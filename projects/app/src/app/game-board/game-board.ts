@@ -297,7 +297,8 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     .your-hand h3 { margin: 0; font: var(--mat-sys-label-large); }
     .your-hand app-hand-view { display: block; }
     /* The action buttons are a narrow column of small buttons: the hand gets the width. */
-    .actions { align-self: center; max-width: 200px; }
+    /* A long list (several conversions with long names) scrolls inside the box instead of being cut off at its edges. */
+    .actions { align-self: center; max-width: 200px; max-height: calc(var(--bottom-height) - 12px); overflow-y: auto; }
     .actions ::ng-deep .action-list { gap: 6px; margin: 0; }
     .actions ::ng-deep .action-list button { height: auto; min-height: 32px; padding: 4px 12px; font-size: 13px; line-height: 1.25; white-space: normal; }
     .history { grid-area: history; }
