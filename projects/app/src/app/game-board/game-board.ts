@@ -296,10 +296,13 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     .hand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .your-hand h3 { margin: 0; font: var(--mat-sys-label-large); }
     .your-hand app-hand-view { display: block; }
-    .actions { align-self: center; max-width: 320px; }
+    /* The action buttons are a narrow column of small buttons: the hand gets the width. */
+    .actions { align-self: center; max-width: 200px; }
+    .actions ::ng-deep .action-list { gap: 6px; margin: 0; }
+    .actions ::ng-deep .action-list button { height: auto; min-height: 32px; padding: 4px 12px; font-size: 13px; line-height: 1.25; white-space: normal; }
     .history { grid-area: history; }
     .discard { grid-area: discard; }
-    .history, .discard { box-sizing: border-box; width: 140px; min-height: 0; overflow: hidden; justify-content: center; }
+    .history, .discard { box-sizing: border-box; width: 104px; min-height: 0; overflow: hidden; justify-content: center; }
     /* Medium layout (layout.service.ts): the history tiles give way to a button for the panel, which sits in the bottom box
        with the hand and the action buttons. Your seat is part of the battlefield, at the foot of the table (round-table.ts
        holds it and keeps the other seats above it), so the board is the table and one bottom box. Nothing beige wraps the
