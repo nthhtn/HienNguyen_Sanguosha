@@ -149,14 +149,21 @@ const OWN_TILE_WIDTH = 150;
       --mat-button-outlined-label-text-color: #fbf7ec; --mat-button-outlined-outline-color: rgb(251 247 236 / 0.5);
       --mat-button-outlined-disabled-label-text-color: rgb(251 247 236 / 0.45);
     }
-    /* Slimmer buttons on one line (spec 3c, the developer's exception to the 44 px rule); a long label ends in "…" and
-       shows in full on a long press. The picked card's Play and Info are full width at the top. */
+    /* Slimmer buttons (spec 3c, the developer's exception to the 44 px rule): 36 px for a short label, and a long label wraps
+       to a second line, centred, so the end of it can still be read; past two lines it ends in "…" and shows in full on a long
+       press. The picked card's Play and Info are full width at the top. */
     .actions ::ng-deep button {
-      height: 36px; min-height: 36px; width: 100%; padding: 0 8px; font-size: 13px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      height: auto; min-height: 36px; width: 100%; padding: 4px 8px; font-size: 13px; line-height: 1.2;
+      overflow: hidden; text-align: center;
       --mat-button-outlined-container-height: 36px; --mat-button-filled-container-height: 36px;
     }
-    .actions ::ng-deep .mdc-button__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* A solid fill on the outlined buttons, so a label reads over the table, and the same corners; the filled Play keeps its colour. */
+    .actions ::ng-deep .mat-mdc-outlined-button { border-radius: 10px; --mat-button-outlined-container-shape: 10px; background-color: #4a4030; }
+    .actions ::ng-deep .mat-mdc-outlined-button:disabled { background-color: #3a3328; }
+    .actions ::ng-deep .mdc-button__label {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis;
+      white-space: normal; text-align: center;
+    }
     .actions app-action-list ::ng-deep .action-list { gap: 6px; margin: 0; }
   `,
 })

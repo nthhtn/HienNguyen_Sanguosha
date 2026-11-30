@@ -296,10 +296,21 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     .hand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .your-hand h3 { margin: 0; font: var(--mat-sys-label-large); }
     .your-hand app-hand-view { display: block; }
-    .actions { align-self: center; max-width: 320px; }
+    /* The action buttons are a narrow column of small buttons: the hand gets the width. */
+    /* A long list (several conversions with long names) scrolls inside the box instead of being cut off at its edges. */
+    .actions { align-self: center; width: 200px; max-height: calc(var(--bottom-height) - 12px); overflow-y: auto; }
+    /* One column of equal buttons: the same width, corners and fill (solid, so the label reads on any background). A long label
+       wraps to a second line, centred. */
+    .actions ::ng-deep .action-list { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .actions ::ng-deep .action-list button {
+      width: 100%; height: auto; min-height: 36px; padding: 6px 12px; box-sizing: border-box;
+      font-size: 13px; line-height: 1.25; white-space: normal; text-align: center;
+      border-radius: 10px; --mat-button-outlined-container-shape: 10px;
+      background-color: var(--mat-sys-surface-container-highest); color: var(--mat-sys-on-surface);
+    }
     .history { grid-area: history; }
     .discard { grid-area: discard; }
-    .history, .discard { box-sizing: border-box; width: 140px; min-height: 0; overflow: hidden; justify-content: center; }
+    .history, .discard { box-sizing: border-box; width: 104px; min-height: 0; overflow: hidden; justify-content: center; }
     /* Medium layout (layout.service.ts): the history tiles give way to a button for the panel, which sits in the bottom box
        with the hand and the action buttons. Your seat is part of the battlefield, at the foot of the table (round-table.ts
        holds it and keeps the other seats above it), so the board is the table and one bottom box. Nothing beige wraps the
@@ -316,7 +327,7 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     :host-context([data-layout='medium']) .your-hand h3 { font-size: 12px; line-height: 1.2; }
     :host-context([data-layout='medium']) .actions {
       --mat-button-outlined-label-text-size: 13px; --mat-button-filled-label-text-size: 13px;
-      display: block; max-width: 170px;
+      display: block; width: 170px;
     }
     :host-context([data-layout='medium']) .actions ::ng-deep .action-list { gap: 4px; margin: 0; }
     .panel-toggle { flex: none; align-self: center; width: 36px; height: 36px; padding: 6px; }

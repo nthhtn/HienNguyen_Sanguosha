@@ -74,7 +74,8 @@ import { PlayingCard } from '../playing-card';
     .buttons { flex: none; display: flex; gap: 6px; }
     .buttons button {
       position: relative; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
-      border: 1px solid rgb(251 247 236 / 0.4); border-radius: 8px; background: transparent; color: inherit; cursor: pointer;
+      /* Solid, like the action buttons, so the icon reads over the table. */
+      border: 1px solid rgb(251 247 236 / 0.4); border-radius: 10px; background-color: #4a4030; color: inherit; cursor: pointer;
     }
     .unread {
       position: absolute; top: -4px; right: -4px; min-width: 18px; padding: 0 4px; border-radius: 9px; box-sizing: border-box;

@@ -105,6 +105,8 @@ export function handStep(width: number, count: number, cardWidth: number, gap: n
     }
     .overlay ::ng-deep mat-icon { margin-right: 2px; font-size: 18px; width: 18px; height: 18px; }
     .empty { color: var(--mat-sys-on-surface-variant); }
+    /* Large layout: the hand is the biggest thing in the bottom row, so its cards are drawn larger (84 by 115 px, not 70 by 96). */
+    :host-context([data-layout='large']) .hand-row ::ng-deep .card-art { width: 84px; height: 115px; }
     /* Medium layout: a shorter row. */
     :host-context([data-layout='medium']) .hand-row { padding: 12px 4px 0; }
     /* Phone board: cards overlap when they do not fit (each card keeps at least 44 px showing, then the row scrolls). A
