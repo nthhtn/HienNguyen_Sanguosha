@@ -36,4 +36,12 @@ describe('the board action buttons', () => {
     expect(label).toMatch(/white-space:\s*normal/);
     expect(label).toMatch(/text-align:\s*center/);
   });
+
+  it('on the phone board: the menu and history buttons beside the status line have the same solid fill and corners', () => {
+    const band = read('game-board/phone/phone-centre-band.ts');
+    const button = rule(band, '.buttons button');
+    expect(button).toMatch(/background-color:\s*#4a4030\b/i);
+    expect(button).toMatch(/border-radius:\s*10px/);
+    expect(button).not.toMatch(/background:\s*transparent/);
+  });
 });
