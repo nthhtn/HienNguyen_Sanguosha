@@ -156,6 +156,9 @@ const OWN_TILE_WIDTH = 150;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       --mat-button-outlined-container-height: 36px; --mat-button-filled-container-height: 36px;
     }
+    /* A solid fill on the outlined buttons, so a label reads over the table, and the same corners; the filled Play keeps its colour. */
+    .actions ::ng-deep .mat-mdc-outlined-button { border-radius: 10px; --mat-button-outlined-container-shape: 10px; background-color: #4a4030; }
+    .actions ::ng-deep .mat-mdc-outlined-button:disabled { background-color: #3a3328; }
     .actions ::ng-deep .mdc-button__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .actions app-action-list ::ng-deep .action-list { gap: 6px; margin: 0; }
   `,
