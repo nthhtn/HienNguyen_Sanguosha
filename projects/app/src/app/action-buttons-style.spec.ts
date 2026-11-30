@@ -24,4 +24,16 @@ describe('the board action buttons', () => {
     expect(button).toMatch(/border-radius:\s*10px/);
     expect(rule(phone, '.actions ::ng-deep .mat-mdc-outlined-button:disabled')).toMatch(/background-color:\s*#[0-9a-f]{6}\b/i);
   });
+
+  it('on the phone board: a long label wraps to at most two lines, centred, and ends in an ellipsis after that', () => {
+    const phone = read('game-board/phone/phone-board.ts');
+    const button = rule(phone, '.actions ::ng-deep button');
+    expect(button).toMatch(/\bheight:\s*auto/);
+    expect(button).toMatch(/min-height:\s*36px/);
+    expect(button).not.toMatch(/white-space:\s*nowrap/);
+    const label = rule(phone, '.actions ::ng-deep .mdc-button__label');
+    expect(label).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(label).toMatch(/white-space:\s*normal/);
+    expect(label).toMatch(/text-align:\s*center/);
+  });
 });

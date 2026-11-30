@@ -210,13 +210,14 @@ describe('windows on the phone board', () => {
     });
   });
 
-  it("keep the phone board's action buttons 36 px tall on one line", () => {
+  it("keep the phone board's action buttons at least 36 px tall, wrapping a long label to two lines", () => {
     const board = read('game-board/phone/phone-board.ts');
     const rule = /\.actions ::ng-deep button \{([^}]*)\}/.exec(board)?.[1] ?? '';
-    expect(px(rule, 'height')).toBe(36);
+    expect(px(rule, 'min-height')).toBe(36);
     expect(px(rule, 'font-size')).toBe(13);
-    expect(rule).toMatch(/white-space:\s*nowrap/);
-    expect(rule).toMatch(/text-overflow:\s*ellipsis/);
+    const label = /\.actions ::ng-deep \.mdc-button__label \{([^}]*)\}/.exec(board)?.[1] ?? '';
+    expect(label).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(label).toMatch(/text-overflow:\s*ellipsis/);
   });
 
   it('keep the menu drawer 220 px wide on the phone board layout', () => {
