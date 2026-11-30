@@ -498,10 +498,10 @@
     229
   ],
   "ravages-of-time/wei/simayi": [
-    79,
-    0,
-    375,
-    375
+    106,
+    6,
+    298,
+    298
   ],
   "ravages-of-time/wu/sunjian": [
     129,
@@ -534,10 +534,10 @@
     238
   ],
   "ravages-of-time/wei/xuhuang": [
-    188,
-    82,
-    146,
-    146
+    256,
+    78,
+    138,
+    138
   ],
   "ravages-of-time/wei/xunyu": [
     96,
@@ -688,5 +688,47 @@
     26,
     334,
     334
+  ],
+  "ravages-of-time/wei/caopi": [
+    157,
+    25,
+    165,
+    165
+  ],
+  "ravages-of-time/wei/dianwei": [
+    189,
+    51,
+    179,
+    179
+  ],
+  "ravages-of-time/qun/huatuo": [
+    139,
+    2,
+    278,
+    278
+  ],
+  "ravages-of-time/wu/sunce": [
+    175,
+    99,
+    200,
+    200
+  ],
+  "ravages-of-time/wei/xiahouyuan": [
+    123,
+    0,
+    254,
+    254
+  ],
+  "ravages-of-time/qun/yuji": [
+    131,
+    71,
+    238,
+    238
+  ],
+  "ravages-of-time/qun/zuoci": [
+    0,
+    33,
+    338,
+    338
   ]
 }
