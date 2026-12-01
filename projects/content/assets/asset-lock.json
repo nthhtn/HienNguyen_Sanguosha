@@ -2260,6 +2260,13 @@
       "generals/skins/ravages-of-time/qun/diaochan.png": "5f5fe2d121cc49762eeb1420b26563517a35f64726a951797fa1ab5063c46806"
     }
   },
+  "generals/faces/ravages-of-time/qun/dongzhuo.webp": {
+    "output": "1948deab77a2b2d53704e5aa2b988898e408635a6fe50cdec55d1b8319bffe34",
+    "settings": "e9de7dc997c92a1fb3ff832becfb1366e8978d03306239fbfba155e0625d79f6",
+    "sources": {
+      "generals/skins/ravages-of-time/qun/dongzhuo.png": "d3348c03ef17d1bc08f141ca00799085b9e71df2b051c7e4373479b70c917252"
+    }
+  },
   "generals/faces/ravages-of-time/qun/huatuo.webp": {
     "output": "8f9abfabc520559b398d576d27a5584c8e2add0296441fa24b60872711d4ffec",
     "settings": "8aff66bcb3bce54c6ff3c38749362dffe7ec41e7a7f2880dffa5e4a76ddf93da",
@@ -2345,10 +2352,10 @@
     }
   },
   "generals/faces/ravages-of-time/qun/zhangjiao.webp": {
-    "output": "0804948419dea10d25a12d848cc9a689154b572159a5c930949e7da833772759",
-    "settings": "3b948125df3329baf3590cd2eb3a809eb7fc86f3b0db1b14ad9dd20647fc9e6f",
+    "output": "23748053a8989c2df592ebc9b3ccdb296a74f5c3a762ba832c39920406863965",
+    "settings": "52712c06512115f3af1d5211e81c2f6645bda29581b37ae6859536e92524fe80",
     "sources": {
-      "generals/skins/ravages-of-time/qun/zhangjiao.png": "522b883a3fdedb5c40929b30bb4c7a085e3766551675063fbbb9e2f013369229"
+      "generals/skins/ravages-of-time/qun/zhangjiao.png": "ee2980652605aebc389e7a86bca7af4377edd73abae6474e3e28b2eaf9ca1cf0"
     }
   },
   "generals/faces/ravages-of-time/qun/zoushi.webp": {
@@ -2393,6 +2400,13 @@
       "generals/skins/ravages-of-time/shu/huangzhong.png": "8c4ca5d28339813e0160fab9b42b6ec00cf8f946ff59deffb68b4af1c2dd620b"
     }
   },
+  "generals/faces/ravages-of-time/shu/jiangwei.webp": {
+    "output": "5d3271e659f8b4d6ca0c1a106764d86c6f0e9b07489a301c2aefea023e6ff441",
+    "settings": "51886f19954cc90146eb8078c16b5bb268f564b83834f2fe51a57a838c6492cf",
+    "sources": {
+      "generals/skins/ravages-of-time/shu/jiangwei.png": "fa5073de31f464073d77b69470d2b343bcc97abe4513b49d068418bbb7f8f0a6"
+    }
+  },
   "generals/faces/ravages-of-time/shu/liubei.webp": {
     "output": "462d3c3f06dc8d291a8bc111b8c3ed2547ea920276efa1695b0f80099bbbb7b2",
     "settings": "033981d0d4910bcafdca27c861660751bbb47721943ba7093797597b2ff01924",
@@ -2401,10 +2415,10 @@
     }
   },
   "generals/faces/ravages-of-time/shu/liushan.webp": {
-    "output": "5986bdf3880b4537676a25f1fc4b9aee83191fcbfc0dbe5746d1e01b90ac4649",
-    "settings": "2d1a06a39f9fc32b1766d583f9bc3b27c205dc60bbc9595c1e2ec5334fbcbb80",
+    "output": "078931b44c11b544f356c89b994dc920f470fb98b6ffc2bceb804de5bffd9822",
+    "settings": "afd9b1aad5e10aa30d5d5e13591d23184355f5b5d6503c99000136155a8b1530",
     "sources": {
-      "generals/skins/ravages-of-time/shu/liushan.png": "27971d40d18f3d456f8fe8782ab4ce2fffc4cd89f9c42c2756c448b6cbb0f976"
+      "generals/skins/ravages-of-time/shu/liushan.png": "084e9c8772c2112c32cfbab695d85746307ed6219ddea69a831968183952a3d6"
     }
   },
   "generals/faces/ravages-of-time/shu/machao.webp": {
@@ -2419,6 +2433,13 @@
     "settings": "7adfcd8ea9c30e096c83c7e30df52706baad16f9eb1913853e7f37a69aad085d",
     "sources": {
       "generals/skins/ravages-of-time/shu/pangtong.png": "ef990ddf815ccdbc8a1d8d2bdfa96d23d2a5b592d8f7a37b98d43b847c768168"
+    }
+  },
+  "generals/faces/ravages-of-time/shu/weiyan.webp": {
+    "output": "a0f7d5ada401af3cd8a4015f4783dbc4e2c4aeaf8f9aa5d9397c8e8256eed6fe",
+    "settings": "c4436d08c14448e93dcb0a5669af3e5964af232b9459976cab209ccc45aaf58b",
+    "sources": {
+      "generals/skins/ravages-of-time/shu/weiyan.png": "ead6b76533597b332cc13653df9d7a444af76bf54d82a4917dfd4eb83cd1e3e1"
     }
   },
   "generals/faces/ravages-of-time/shu/wolong.webp": {
@@ -2470,6 +2491,13 @@
       "generals/skins/ravages-of-time/wei/caoren.png": "c7f639c7a9b2b6f80e0ab00d5d61cd0d7d33baf177aa1b0fe268147278145814"
     }
   },
+  "generals/faces/ravages-of-time/wei/dengai.webp": {
+    "output": "7795e080d5a1fd448f64726558a44e4e0f0a85b41a0ae8f9520a223910866968",
+    "settings": "df6b47b5c72cfe64be774d8db1d91935ca88fe53b827b2ac2fb65082904f5a64",
+    "sources": {
+      "generals/skins/ravages-of-time/wei/dengai.png": "6bcdf5006214e9b3dbb88a1da910ca9d1908ec8efa4377d9c21733cea44ca044"
+    }
+  },
   "generals/faces/ravages-of-time/wei/dianwei.webp": {
     "output": "852b5d53b5481529e824c705aa73fe06a9d2e350d7897615fcc94f56770846c9",
     "settings": "8a47b16f20649c30e08ff4119f6805b8d1ed4a61c2c759b5bf3bd353a0fc91b0",
@@ -2499,10 +2527,10 @@
     }
   },
   "generals/faces/ravages-of-time/wei/xiahouyuan.webp": {
-    "output": "19ad17f2ce53a04a6001f26eb863808ae3bdd198de67a3dfe4dc803115fd1612",
-    "settings": "8bbbf94a96caee2b1ba51aef2a1654e03263523004b5ebf55d5c18764b778831",
+    "output": "b4d819ab982bf79c381ea58b915c48488243fcb7fbdd213677155830757cf7eb",
+    "settings": "d3f1e725b95f4cfd8e1afd00a96be4c185e21c1c0f6a1ea211f231f9a6f3f8c8",
     "sources": {
-      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "c418a6fee994debf2a467493686b067382bac5a4d944012cdedb31fc101412be"
+      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "4ac0dc5a334b3bfb7d8b3afc4aec0dcc1d3e9da609d4e1ae781810c1072f81a2"
     }
   },
   "generals/faces/ravages-of-time/wei/xuchu.webp": {
@@ -2552,6 +2580,13 @@
     "settings": "fa6fa3fddbc361b8e9051b448bd8d94273f4c51f3fba8d5525e501f5da5b1f5c",
     "sources": {
       "generals/skins/ravages-of-time/wu/daqiao.png": "7240c3762e51d12e3be5d75bb58ce29f304f143fe5a99ea34bd5efb4732aad1a"
+    }
+  },
+  "generals/faces/ravages-of-time/wu/erzhang.webp": {
+    "output": "6ea13ff6a30faddf0715c2e4009a35f3bb9cf21b8a902df54613278d1cf4aaeb",
+    "settings": "5d33066f1cd30d623fd534e61c426cc4db29f6ccaa1a8d623096f95766ecf600",
+    "sources": {
+      "generals/skins/ravages-of-time/wu/erzhang.png": "867020912c50d692b139e2de707a5f1865b39cdf4831a545ad272b93ad737a25"
     }
   },
   "generals/faces/ravages-of-time/wu/ganning.webp": {
@@ -2631,6 +2666,13 @@
       "generals/skins/ravages-of-time/wu/xiaoqiao.png": "c52180218bc9b1d555b89fef44c945eabd9ac0784e872c0096bf7adfc09ce841"
     }
   },
+  "generals/faces/ravages-of-time/wu/zhoutai.webp": {
+    "output": "fa0e94631cd42e872885ef1b60c1a2223ea48d5f4251f97a2509f5a2a395f390",
+    "settings": "66f03525de17a77944e80f77d1335adce9ea5c00f9ca6b3d91c87742fcbfae0e",
+    "sources": {
+      "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179"
+    }
+  },
   "generals/faces/ravages-of-time/wu/zhouyu.webp": {
     "output": "c6b8d5644f9cfaa6478fcd582272ece668095254cefcdd1da85a1520a6e5dbce",
     "settings": "d8995094ed7f65f41dd313f51f8e2ca0b12bf7d728d0d2a187cc4d62a922af77",
@@ -2639,8 +2681,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "da05c13d3320ec6365d1c8f11d7f238b164691078bbb962fa03018780fb27d23",
-    "settings": "35944fa3e3013be977326106d4a88c32e871a211a2a0457101076e19151fd9d0",
+    "output": "a166ce3ac97cde83e9528063233e47fb24dc7e447ddae0f18d875e7ffb0de9d2",
+    "settings": "e71d4c980903210a18111c0cf57d299f2181be1199cec889adaeb013cdc66b49",
     "sources": {
       "generals/skins/classic/qun/caiwenji.png": "01cd16ace6c354a120336e5d72a50abbb03bf0fb0939a0060053103bc62fc08a",
       "generals/skins/classic/qun/diaochan.png": "33e79257697749c0eabb9ddf08f323ff591fecde0aec54197bc6d631ee8fa0e5",
@@ -2710,6 +2752,7 @@
       "generals/skins/classic/wu/zhouyu.png": "ebde845fefc6ef82591e58c74ca6c2ef3ebaca4323fcca032c17d72ba39524aa",
       "generals/skins/ravages-of-time/qun/caiwenji.png": "6d0229643be36262159ba1ecbb54007c8d7bcc9536a3af5c26bcc8edd978f9a7",
       "generals/skins/ravages-of-time/qun/diaochan.png": "5f5fe2d121cc49762eeb1420b26563517a35f64726a951797fa1ab5063c46806",
+      "generals/skins/ravages-of-time/qun/dongzhuo.png": "d3348c03ef17d1bc08f141ca00799085b9e71df2b051c7e4373479b70c917252",
       "generals/skins/ravages-of-time/qun/huatuo.png": "9f9b18afaa0378da5d2a7540f3de0f5c35f01174894b4abeb7c005208a60b50e",
       "generals/skins/ravages-of-time/qun/jiaxu.png": "68c6e314c05f52ac457de3bf1573a03ad8beee90f1ddb149d0ececc8adacb9af",
       "generals/skins/ravages-of-time/qun/jiling.png": "17a4379253fc03f5c264a068690a3080c1d24cf03360d2c39154009e5c004b7f",
@@ -2722,17 +2765,19 @@
       "generals/skins/ravages-of-time/qun/yanliangwenchou.png": "dbb410db309cea833c3181ef1d15c78069e7aa535cbabb8fdb116bf66e4062e9",
       "generals/skins/ravages-of-time/qun/yuanshao.png": "c9668df5c2d47b93dd47ea086a8277f7969a9ecc2d62f990eabf57e9cfae1204",
       "generals/skins/ravages-of-time/qun/yuji.png": "a1323d848b4a6a4c4a5cfffedd61c73df0283bacb2e0fe3414d3c930d8ab0fbd",
-      "generals/skins/ravages-of-time/qun/zhangjiao.png": "522b883a3fdedb5c40929b30bb4c7a085e3766551675063fbbb9e2f013369229",
+      "generals/skins/ravages-of-time/qun/zhangjiao.png": "ee2980652605aebc389e7a86bca7af4377edd73abae6474e3e28b2eaf9ca1cf0",
       "generals/skins/ravages-of-time/qun/zoushi.png": "63f77021a5b5d260fe9b6efb7c8e26ae22129fabad026b1fe0609ce6fa25d244",
       "generals/skins/ravages-of-time/qun/zuoci.png": "b3aba892b383656318c0bab2d3864ec118631f3d09fcf84c6dc438bd2df004ba",
       "generals/skins/ravages-of-time/shu/ganfuren.png": "1083df636605a3e53a3c1b1870b2cf66ce0e47970ed681396d663ca81455e59f",
       "generals/skins/ravages-of-time/shu/guanyu.png": "f6abfc1203ee208a45f08092b9d5226fa6a68148e52a20188d717a3abe97efee",
       "generals/skins/ravages-of-time/shu/huangyueying.png": "30a58b7ac3f4a6a0b873eaf7848429ff34e52487067a9fb12a50aab2b7b40aa3",
       "generals/skins/ravages-of-time/shu/huangzhong.png": "8c4ca5d28339813e0160fab9b42b6ec00cf8f946ff59deffb68b4af1c2dd620b",
+      "generals/skins/ravages-of-time/shu/jiangwei.png": "fa5073de31f464073d77b69470d2b343bcc97abe4513b49d068418bbb7f8f0a6",
       "generals/skins/ravages-of-time/shu/liubei.png": "172deddc3c08e4d08334f3efd87981e54a071135b2a60d9663cbf4c6d5019979",
-      "generals/skins/ravages-of-time/shu/liushan.png": "27971d40d18f3d456f8fe8782ab4ce2fffc4cd89f9c42c2756c448b6cbb0f976",
+      "generals/skins/ravages-of-time/shu/liushan.png": "084e9c8772c2112c32cfbab695d85746307ed6219ddea69a831968183952a3d6",
       "generals/skins/ravages-of-time/shu/machao.png": "ce777a2340f6d62ca09d721aba023f91620f7225897cdfaf3a5aad35db3fcbdc",
       "generals/skins/ravages-of-time/shu/pangtong.png": "ef990ddf815ccdbc8a1d8d2bdfa96d23d2a5b592d8f7a37b98d43b847c768168",
+      "generals/skins/ravages-of-time/shu/weiyan.png": "ead6b76533597b332cc13653df9d7a444af76bf54d82a4917dfd4eb83cd1e3e1",
       "generals/skins/ravages-of-time/shu/wolong.png": "c3114ea3cb6e312d76118e2c8b488dba5f769dc68b2dda23a03074de8c7c57d5",
       "generals/skins/ravages-of-time/shu/zhangfei.png": "7bb9166d48a2038b47e1d48e8a05aa0a7b070482f904858f3695b2293612b0d5",
       "generals/skins/ravages-of-time/shu/zhaoyun.png": "dcb66de182aa0f5998233113dea57975ca8dcdd8f3d552a377fb7ceb93def9ec",
@@ -2740,11 +2785,12 @@
       "generals/skins/ravages-of-time/wei/caocao.png": "fe30f65cbb72bce9e535cf7fd36ae0fcd9eed8d80c42da1946cadd2ef29d5d4d",
       "generals/skins/ravages-of-time/wei/caopi.png": "b3c1c50095d7a5d933c47541a31218a0a541d1a185d7782916af4d6265814afa",
       "generals/skins/ravages-of-time/wei/caoren.png": "c7f639c7a9b2b6f80e0ab00d5d61cd0d7d33baf177aa1b0fe268147278145814",
+      "generals/skins/ravages-of-time/wei/dengai.png": "6bcdf5006214e9b3dbb88a1da910ca9d1908ec8efa4377d9c21733cea44ca044",
       "generals/skins/ravages-of-time/wei/dianwei.png": "2022c4042c84b164a2f6285f2d4009e33189122bf0fe8755d062c2376b3bac49",
       "generals/skins/ravages-of-time/wei/guojia.png": "b3371fefad6a12ce0240723d65b59ada1d6be0298ba467ff62bfe56666c91d3b",
       "generals/skins/ravages-of-time/wei/simayi.png": "0f7b3eca7866bb96793f7de7fe3eb1cdf09bc33351b0b13a6c3c782567f0e76d",
       "generals/skins/ravages-of-time/wei/xiahoudun.png": "d70e55d8d7094948fda2e33068cda5cb65533f91f6de532968953dd4fabb0bd8",
-      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "c418a6fee994debf2a467493686b067382bac5a4d944012cdedb31fc101412be",
+      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "4ac0dc5a334b3bfb7d8b3afc4aec0dcc1d3e9da609d4e1ae781810c1072f81a2",
       "generals/skins/ravages-of-time/wei/xuchu.png": "2d4400902256fd1bbe40bcd0a5310dd65c29bb5fa2a073da78b671398fe4630f",
       "generals/skins/ravages-of-time/wei/xuhuang.png": "76ca2f2398392e1b81175ab4ee62e6a1264a7c41fe3942422a9ebd6aaef59d93",
       "generals/skins/ravages-of-time/wei/xunyu.png": "7335a75cc099f9f6b082fc3cf0decabc3c296080980609f11c4b0d812ed1e663",
@@ -2752,6 +2798,7 @@
       "generals/skins/ravages-of-time/wei/zhangliao.png": "4b0ec410fd347a9d7fd1ac01b43e727dc5f6a8d95c01fee887487a3b8006b593",
       "generals/skins/ravages-of-time/wei/zhenji.png": "514cfcefd596f3d3489ba107b28d7d2d3649a3d3e4999fc5ff1be42d52c09af3",
       "generals/skins/ravages-of-time/wu/daqiao.png": "7240c3762e51d12e3be5d75bb58ce29f304f143fe5a99ea34bd5efb4732aad1a",
+      "generals/skins/ravages-of-time/wu/erzhang.png": "867020912c50d692b139e2de707a5f1865b39cdf4831a545ad272b93ad737a25",
       "generals/skins/ravages-of-time/wu/ganning.png": "cc6ca500833c7d655fa193b3531f8a2ad0c0fed0431e56e6f6a2f06decb33d76",
       "generals/skins/ravages-of-time/wu/huanggai.png": "2699092f74216d6e5f724ff56b67d05155a403a9bc36cb9bf6f0ca984d02d87c",
       "generals/skins/ravages-of-time/wu/lumeng.png": "4d8eb3cdc7a017b6df3cc5aeb5a7c497a6d5ca7112387c304b33eacac8e0da34",
@@ -2763,6 +2810,7 @@
       "generals/skins/ravages-of-time/wu/sunshangxiang.png": "6d52de136f5cd83a1e29afeca1632b2afa7e2dfa62822cc7a1ea77a22338fffd",
       "generals/skins/ravages-of-time/wu/taishici.png": "e40fb8fbebf84adf55da35c45269e1663fb724059d804c9d053b8ab29717aa17",
       "generals/skins/ravages-of-time/wu/xiaoqiao.png": "c52180218bc9b1d555b89fef44c945eabd9ac0784e872c0096bf7adfc09ce841",
+      "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "e3170b59d013d08719fd45790135300dddb05f25722b6a6d612b8b664fc82cc4",
       "generals/skins/skins.json": "77c6cbcabc811ec7dae20d63efeae9607b4d7ad5528cdfdcc01a5019e70c7562"
@@ -3244,6 +3292,13 @@
       "generals/skins/ravages-of-time/qun/diaochan.png": "5f5fe2d121cc49762eeb1420b26563517a35f64726a951797fa1ab5063c46806"
     }
   },
+  "generals/skins/ravages-of-time/qun/dongzhuo.webp": {
+    "output": "11603ed72a035cd5ca30b7b6f4c09755683f2f9c170773bb42bdb2921b6557b5",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/qun/dongzhuo.png": "d3348c03ef17d1bc08f141ca00799085b9e71df2b051c7e4373479b70c917252"
+    }
+  },
   "generals/skins/ravages-of-time/qun/huatuo.webp": {
     "output": "117ad2bba6014684cc5ad4fd3cf69d50cdf04aff0ceac51355ad12533c4cb285",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
@@ -3329,10 +3384,10 @@
     }
   },
   "generals/skins/ravages-of-time/qun/zhangjiao.webp": {
-    "output": "f00573ab2ceebe69a66756eb4da3412ab097977372a3f16118c183c8b89bb008",
+    "output": "e680ed17cdadf6e35a455d16a9f10c0615bcf387f468b97bdd25330f7f62bb46",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
-      "generals/skins/ravages-of-time/qun/zhangjiao.png": "522b883a3fdedb5c40929b30bb4c7a085e3766551675063fbbb9e2f013369229"
+      "generals/skins/ravages-of-time/qun/zhangjiao.png": "ee2980652605aebc389e7a86bca7af4377edd73abae6474e3e28b2eaf9ca1cf0"
     }
   },
   "generals/skins/ravages-of-time/qun/zoushi.webp": {
@@ -3377,6 +3432,13 @@
       "generals/skins/ravages-of-time/shu/huangzhong.png": "8c4ca5d28339813e0160fab9b42b6ec00cf8f946ff59deffb68b4af1c2dd620b"
     }
   },
+  "generals/skins/ravages-of-time/shu/jiangwei.webp": {
+    "output": "9d72f25206367b4b608a1eaa2775a6192e587d3d6bec4f666f846e24a808468b",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/shu/jiangwei.png": "fa5073de31f464073d77b69470d2b343bcc97abe4513b49d068418bbb7f8f0a6"
+    }
+  },
   "generals/skins/ravages-of-time/shu/liubei.webp": {
     "output": "dbab3bd9adafc363ae458dcacf77abf72b4965226ce36e40e0d4f8e44fff0abd",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
@@ -3385,10 +3447,10 @@
     }
   },
   "generals/skins/ravages-of-time/shu/liushan.webp": {
-    "output": "df0a3394b667ba3dc24878cbb58551ab58ead9e22e9b5fb134d35d1af37e30c2",
+    "output": "a0957120b67159dce552857af7352c9c1b4a5102295df7ebcc7b5509cfa74ce4",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
-      "generals/skins/ravages-of-time/shu/liushan.png": "27971d40d18f3d456f8fe8782ab4ce2fffc4cd89f9c42c2756c448b6cbb0f976"
+      "generals/skins/ravages-of-time/shu/liushan.png": "084e9c8772c2112c32cfbab695d85746307ed6219ddea69a831968183952a3d6"
     }
   },
   "generals/skins/ravages-of-time/shu/machao.webp": {
@@ -3403,6 +3465,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/ravages-of-time/shu/pangtong.png": "ef990ddf815ccdbc8a1d8d2bdfa96d23d2a5b592d8f7a37b98d43b847c768168"
+    }
+  },
+  "generals/skins/ravages-of-time/shu/weiyan.webp": {
+    "output": "45ad20605dc75d2f0c2c3857a331bcbe8828e3456006490f63566b48ebc389ad",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/shu/weiyan.png": "ead6b76533597b332cc13653df9d7a444af76bf54d82a4917dfd4eb83cd1e3e1"
     }
   },
   "generals/skins/ravages-of-time/shu/wolong.webp": {
@@ -3454,6 +3523,13 @@
       "generals/skins/ravages-of-time/wei/caoren.png": "c7f639c7a9b2b6f80e0ab00d5d61cd0d7d33baf177aa1b0fe268147278145814"
     }
   },
+  "generals/skins/ravages-of-time/wei/dengai.webp": {
+    "output": "a519ac0f6b5bdfae550aba4311d532720e944723f522276145be2bcb67426ad0",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/wei/dengai.png": "6bcdf5006214e9b3dbb88a1da910ca9d1908ec8efa4377d9c21733cea44ca044"
+    }
+  },
   "generals/skins/ravages-of-time/wei/dianwei.webp": {
     "output": "a460d6f6a431b52c187a0f0cd110ed95a7949f14396201140149c4accdf2924b",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
@@ -3483,10 +3559,10 @@
     }
   },
   "generals/skins/ravages-of-time/wei/xiahouyuan.webp": {
-    "output": "175e2c2a9394b27b688f73ecd984f8b7dbb1ffb16d6962ec1a89a54e193e01aa",
+    "output": "5edf0bd9ccbcc56e37349828df5eeb791b3bd4ad55ed06b69fdc1eab1e431e72",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
-      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "c418a6fee994debf2a467493686b067382bac5a4d944012cdedb31fc101412be"
+      "generals/skins/ravages-of-time/wei/xiahouyuan.png": "4ac0dc5a334b3bfb7d8b3afc4aec0dcc1d3e9da609d4e1ae781810c1072f81a2"
     }
   },
   "generals/skins/ravages-of-time/wei/xuchu.webp": {
@@ -3536,6 +3612,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/ravages-of-time/wu/daqiao.png": "7240c3762e51d12e3be5d75bb58ce29f304f143fe5a99ea34bd5efb4732aad1a"
+    }
+  },
+  "generals/skins/ravages-of-time/wu/erzhang.webp": {
+    "output": "987f6ced4d3bf7d1d4197207a99c784429c440cd4d22cee65284315bd91962cd",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/wu/erzhang.png": "867020912c50d692b139e2de707a5f1865b39cdf4831a545ad272b93ad737a25"
     }
   },
   "generals/skins/ravages-of-time/wu/ganning.webp": {
@@ -3613,6 +3696,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/ravages-of-time/wu/xiaoqiao.png": "c52180218bc9b1d555b89fef44c945eabd9ac0784e872c0096bf7adfc09ce841"
+    }
+  },
+  "generals/skins/ravages-of-time/wu/zhoutai.webp": {
+    "output": "edbea740ed9893363e3f5f5898f44b4f7e1973e74a1666d05eab6d703f168c00",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179"
     }
   },
   "generals/skins/ravages-of-time/wu/zhouyu.webp": {
