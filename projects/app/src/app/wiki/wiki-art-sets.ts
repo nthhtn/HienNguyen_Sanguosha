@@ -1,25 +1,26 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
+import { artSetName } from 'content';
+import { ArtSets } from '../art-sets.service';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
-import { ArtSetsByGeneral } from './art-sets-by-general';
-import { ArtSetsBySet } from './art-sets-by-set';
+import { ArtSetGallery } from './art-set-gallery';
 import { tabQueryParam } from './tab-param';
 
-// Every art set to look at, then choose from: By Set (each set's gallery) and By General (one General's artwork across sets).
+// Every art set to look at and choose from, one tab per set (the tab is the set's id in `?tab=`). A General's own art is
+// changed from its entry in the Wiki's General pages, not here.
 @Component({
   selector: 'app-wiki-art-sets',
-  imports: [MatTabsModule, ArtSetsBySet, ArtSetsByGeneral, TPipe],
+  imports: [MatTabsModule, ArtSetGallery, TPipe],
   template: `
     <h2>{{ 'artSetsPage.title' | t }}</h2>
     <p class="intro">{{ 'artSetsPage.intro' | t }}</p>
     <mat-tab-group [selectedIndex]="tab.selectedIndex()" (selectedIndexChange)="tab.select($event)" mat-stretch-tabs="false" animationDuration="0ms">
-      <mat-tab [label]="labels().sets">
-        <ng-template matTabContent><app-art-sets-by-set /></ng-template>
-      </mat-tab>
-      <mat-tab [label]="labels().generals">
-        <ng-template matTabContent><app-art-sets-by-general /></ng-template>
-      </mat-tab>
+      @for (t of tabs(); track t.id) {
+        <mat-tab [label]="t.label">
+          <ng-template matTabContent><app-art-set-gallery [set]="t.id" /></ng-template>
+        </mat-tab>
+      }
     </mat-tab-group>
   `,
   styles: `
@@ -28,7 +29,15 @@ import { tabQueryParam } from './tab-param';
   `,
 })
 export class WikiArtSets {
+  private readonly artSets = inject(ArtSets);
   private readonly i18n = inject(I18n);
-  protected readonly tab = tabQueryParam(['sets', 'generals']);
-  protected readonly labels = computed(() => ({ sets: this.i18n.t('artSetsPage.tab.sets'), generals: this.i18n.t('artSetsPage.tab.generals') }));
+
+  protected readonly tab = tabQueryParam(this.artSets.catalog.order);
+  protected readonly tabs = computed(() => {
+    const locale = this.i18n.locale();
+    return this.artSets.catalog.order.map((id) => {
+      const entry = this.artSets.catalog.sets[id];
+      return { id, label: `${artSetName(entry, locale)} (${entry.portraits.length})` };
+    });
+  });
 }

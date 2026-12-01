@@ -140,3 +140,9 @@ Give players a reference page where they can look at every art set, then choose 
 - **By General lists only Generals more than one set covers,** so its empty state is real today.
 - **Force order** on By Set follows the Wiki: Wei, Shu, Wu, Qun.
 - **A crowded toolbar.** The permanent "Art Sets" link adds one entry to the wide toolbar, which already collapses its labels below 1360 px. The developer has not confirmed the extra entry.
+
+## Changes since approval
+
+- **One tab per set:** The By Set and By General tabs were replaced by one tab per art set, labelled with the set's name and its count.
+- **No per General tab:** One General's art is changed only from its Wiki entry, through the "Art Sets (n)" popup, which keeps the pinning controls.
+- **Intro text:** It points to the General entries for changing a single General.

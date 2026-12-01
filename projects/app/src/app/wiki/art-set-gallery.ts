@@ -1,6 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { artSetName, artSetProvenance, DEFAULT_ART_SET, generalSkinForce, generalSkinUrl, type GeneralForce } from 'content';
+import { artSetProvenance, DEFAULT_ART_SET, generalSkinForce, generalSkinUrl, type GeneralForce } from 'content';
 import { artGeneralName } from '../art-general-name';
 import { ArtSets } from '../art-sets.service';
 import { I18n } from '../i18n/i18n.service';
@@ -9,16 +9,16 @@ import { TPipe } from '../i18n/t.pipe';
 
 const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun'];
 
-// The Art Sets page, By Set: each set's artwork as a gallery of the Generals it covers, grouped by Force, with a button that makes it the global set.
+// One art set on the Art Sets page: its artwork as a gallery of the Generals it covers, grouped by Force, with a button
+// that makes it the global set. It only shows: one General's art is changed from that General's Wiki entry.
 @Component({
-  selector: 'app-art-sets-by-set',
+  selector: 'app-art-set-gallery',
   imports: [MatButtonModule, TPipe],
   template: `
-    @for (set of sets(); track set.id) {
+    @if (view(); as set) {
       <section class="set" [attr.data-set]="set.id">
         <header>
           <div>
-            <h3>{{ set.name }}</h3>
             <p class="coverage">{{ 'artSets.coverage' | t: { count: set.count, total: set.total } }}</p>
             <p class="provenance">{{ set.provenance }}</p>
           </div>
@@ -46,10 +46,9 @@ const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun'];
     }
   `,
   styles: `
-    :host { display: grid; gap: 24px; }
-    .set { padding: 16px 0; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+    :host { display: block; }
+    .set { padding: 16px 0; }
     header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    h3 { margin: 0; font: var(--mat-sys-title-large); }
     h4 { margin: 12px 0 6px; font: var(--mat-sys-title-small); }
     p { margin: 2px 0; }
     .coverage, .provenance, .fallback-note { color: var(--mat-sys-on-surface-variant); font-size: 0.9rem; }
@@ -60,9 +59,11 @@ const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun'];
     figcaption { font-size: 0.8rem; text-align: center; overflow-wrap: anywhere; }
   `,
 })
-export class ArtSetsBySet {
+export class ArtSetGallery {
   protected readonly artSets = inject(ArtSets);
   private readonly i18n = inject(I18n);
+
+  readonly set = input.required<string>();
 
   protected noteKey(missing: number): MessageKey {
     return missing === 1 ? 'artSetsPage.fallbackNote.one' : 'artSetsPage.fallbackNote';
@@ -72,24 +73,23 @@ export class ArtSetsBySet {
     return `label.kingdom.${force}`;
   }
 
-  protected readonly sets = computed(() => {
+  protected readonly view = computed(() => {
     const catalog = this.artSets.catalog;
+    const id = this.set();
+    const entry = catalog.sets[id];
+    if (!entry) return null;
     const locale = this.i18n.locale();
-    const global = this.artSets.global();
     const total = catalog.sets[DEFAULT_ART_SET].portraits.length;
-    return catalog.order.map((id) => {
-      const entry = catalog.sets[id];
-      const groups = FORCES.map((force) => ({
-        force,
-        generals: entry.portraits
-          .filter((general) => generalSkinForce(general) === force)
-          .map((general) => ({
-            id: general,
-            name: artGeneralName(general, this.i18n),
-            url: generalSkinUrl(general, { global: id, overrides: {}, catalog }) ?? '',
-          })),
-      })).filter((group) => group.generals.length > 0);
-      return { id, name: artSetName(entry, locale), count: entry.portraits.length, total, missing: total - entry.portraits.length, provenance: artSetProvenance(entry, locale), inUse: id === global, groups };
-    });
+    const groups = FORCES.map((force) => ({
+      force,
+      generals: entry.portraits
+        .filter((general) => generalSkinForce(general) === force)
+        .map((general) => ({
+          id: general,
+          name: artGeneralName(general, this.i18n),
+          url: generalSkinUrl(general, { global: id, overrides: {}, catalog }) ?? '',
+        })),
+    })).filter((group) => group.generals.length > 0);
+    return { id, count: entry.portraits.length, total, missing: total - entry.portraits.length, provenance: artSetProvenance(entry, locale), inUse: id === this.artSets.global(), groups };
   });
 }

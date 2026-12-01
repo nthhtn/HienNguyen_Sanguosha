@@ -21,25 +21,33 @@ const selectedTab = (el: HTMLElement) => el.querySelector('[role="tab"][aria-sel
 describe('The Art Sets page', () => {
   afterEach(() => localStorage.clear());
 
-  it('has the title, an intro and the By Set and By General tabs, By Set first', async () => {
+  it('has the title and an intro, and one tab per art set with its count, the first set first', async () => {
     const { el } = await open('/wiki/art-sets');
     expect(el().querySelector('h2')!.textContent).toContain('Art Sets');
-    expect(tabLabels(el())).toEqual(['By Set', 'By General']);
-    expect(selectedTab(el())).toBe('By Set');
-    expect(el().querySelector('section.set')).not.toBeNull();
+    expect(tabLabels(el())).toEqual(['Classic (4)', 'Ink Wash (2)']);
+    expect(selectedTab(el())).toBe('Classic (4)');
+    expect(el().querySelector('section.set')!.getAttribute('data-set')).toBe('classic');
   });
 
-  it('opens on the tab named in the address, and falls back to By Set for a bad one', async () => {
-    expect(selectedTab((await open('/wiki/art-sets?tab=generals')).el())).toBe('By General');
+  it('has no By General tab, and the intro points to the General entries for one General', async () => {
+    const { el } = await open('/wiki/art-sets');
+    expect(tabLabels(el()).some((t) => t.includes('General'))).toBe(false);
+    expect(el().querySelector('.intro')!.textContent).toContain('open its entry');
+    expect(el().querySelector('button.tile')).toBeNull();
+  });
+
+  it('opens on the set named in the address, and falls back to the first set for a bad one', async () => {
+    const ink = await open('/wiki/art-sets?tab=ink');
+    expect(selectedTab(ink.el())).toBe('Ink Wash (2)');
+    expect(ink.el().querySelector('section.set')!.getAttribute('data-set')).toBe('ink');
     TestBed.resetTestingModule();
-    expect(selectedTab((await open('/wiki/art-sets?tab=bogus')).el())).toBe('By Set');
+    expect(selectedTab((await open('/wiki/art-sets?tab=bogus')).el())).toBe('Classic (4)');
   });
 
   it('follows a change made through ArtSets, as the picker makes it', async () => {
     const { harness, el } = await open('/wiki/art-sets');
-    TestBed.inject(ArtSets).selectGlobal('ink');
+    TestBed.inject(ArtSets).selectGlobal('classic');
     harness.fixture.detectChanges();
-    const use = el().querySelector('section.set[data-set="ink"] button.use')!;
-    expect(use.textContent!.trim()).toBe('In Use');
+    expect(el().querySelector('button.use')!.textContent!.trim()).toBe('In Use');
   });
 });

@@ -7,7 +7,7 @@ import { TPipe } from '../i18n/t.pipe';
 
 // All the artwork one General has, one tile per art set that covers it. A tile is a choice: pressing it pins the
 // General to that set (as the picker's per General list does). The tile showing now is "In Use", a pinned one is
-// "Pinned", and Follow Global Set takes the pin away. Used in each By General row and in the General entries' popup.
+// "Pinned", and Follow Global Set takes the pin away. Used in the popup a General's Wiki entry opens.
 @Component({
   selector: 'app-general-art-choices',
   imports: [MatButtonModule, TPipe],
