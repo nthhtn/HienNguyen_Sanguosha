@@ -559,7 +559,7 @@ export const en = {
   'artSets.title': 'Art Sets',
   'artSets.global': 'Global Art Set',
   'artSets.globalHint': 'Applies to every General the set has art for. The others keep their Classic portrait.',
-  'artSets.coverage': '{count}/{total}',
+  'artSets.coverage': '{count}/{total} Generals',
   'artSets.done': 'Done',
   'artSetsPage.inUse': 'In Use',
   'artSetsPage.pinned': 'Pinned',

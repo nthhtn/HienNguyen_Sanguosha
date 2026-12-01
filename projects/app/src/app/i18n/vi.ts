@@ -558,7 +558,7 @@ export const vi: Messages = {
   'artSets.title': 'Bộ tranh',
   'artSets.global': 'Bộ tranh chung',
   'artSets.globalHint': 'Áp dụng cho mọi Tướng mà bộ tranh có hình. Các Tướng còn lại giữ hình Cổ điển.',
-  'artSets.coverage': '{count}/{total}',
+  'artSets.coverage': '{count}/{total} Tướng',
   'artSets.done': 'Xong',
   'artSetsPage.inUse': 'Đang dùng',
   'artSetsPage.pinned': 'Đã chọn riêng',

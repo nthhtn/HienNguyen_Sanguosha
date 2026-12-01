@@ -24,7 +24,7 @@ describe('ArtSetGallery', () => {
     const { el } = render('ink');
     expect(el.querySelectorAll('section.set')).toHaveLength(1);
     expect(el.querySelector('section.set')!.getAttribute('data-set')).toBe('ink');
-    expect(text(el.querySelector('.coverage'))).toBe('2/4');
+    expect(text(el.querySelector('.coverage'))).toBe('2/4 Generals');
     expect(text(el.querySelector('.provenance'))).toBe('test');
     expect(el.querySelector('h3')).toBeNull();
   });

@@ -21,16 +21,16 @@ describe('ArtSetsDialog', () => {
     document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 
-  it('offers one radio per set with its coverage as a fraction, and checks the global set', () => {
+  it('offers one radio per set with its coverage as a fraction of Generals, and checks the global set', () => {
     const { el } = render();
     expect(radios(el).map((r) => r.value)).toEqual(['classic', 'ink']);
     expect(radios(el).map((r) => r.checked)).toEqual([true, false]);
     const labels = [...el.querySelectorAll('label.set')].map((l) => l.textContent!.replace(/\s+/g, ' ').trim());
     expect(labels[0]).toContain('Classic');
-    expect(labels[0]).toContain('4/4');
+    expect(labels[0]).toContain('4/4 Generals');
     expect(labels[1]).toContain('Ink Wash');
-    expect(labels[1]).toContain('2/4');
-    expect(labels.join(' ')).not.toMatch(/ of |Generals/);
+    expect(labels[1]).toContain('2/4 Generals');
+    expect(labels.join(' ')).not.toMatch(/ of /);
   });
 
   it('chooses the global set when a radio is picked', () => {
