@@ -495,6 +495,8 @@ export const vi: Messages = {
   'judgment.mayJudgeAgain': '{name} có thể phán xét tiếp',
   'judgment.verdict.good': 'Tốt cho {seat}',
   'judgment.verdict.bad': 'Xấu cho {seat}',
+  'judgment.title.good': 'Phán xét · Có lợi cho {seat}',
+  'judgment.title.bad': 'Phán xét · Bất lợi cho {seat}',
   'judgment.damage': '−{n} Sinh lực',
   'judgment.hp': 'Sinh lực của {seat}: {n}',
   'judgment.nextSeat': 'Người chơi kế tiếp',

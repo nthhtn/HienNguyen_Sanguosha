@@ -2,6 +2,9 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CardZone, EngineEvent, GameState, Seat, usedCardOf } from 'engine';
 import { RoundTable } from './round-table';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
+
+const sequenceLog = (on: boolean) => ({ provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), sequenceLog: on } });
 
 function seat(id: string, index: number, eliminated = false): Seat {
   return {
@@ -55,6 +58,13 @@ function render(s: GameState, viewerSeatId = 'seat-1', thinkingSeatId: string | 
 const tile = (el: HTMLElement, seatId: string) => el.querySelector(`[data-seat-id="${seatId}"]`) as HTMLElement;
 
 describe('RoundTable', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [sequenceLog(true)] }));
+
+  it('leaves the action sequence out of the centre when the sequence log feature is off', () => {
+    TestBed.configureTestingModule({ providers: [sequenceLog(false)] });
+    expect(render(state()).querySelector('.centre .sequence')).toBeNull();
+  });
+
   it('passes each seat the cards in its Judgment slot', () => {
     const lightning = { instanceId: 'L', definitionId: 'lightning', suit: 'spade' as const, rank: 1 };
     const zones: CardZone[] = [...state().zones, { id: 'seat-0:judgment', kind: 'judgment', ownerSeatId: 'seat-0', cards: [lightning] }];

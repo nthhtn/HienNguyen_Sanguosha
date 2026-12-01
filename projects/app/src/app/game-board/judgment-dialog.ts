@@ -1,7 +1,7 @@
-import { Component, Signal, computed, inject } from '@angular/core';
+import { Component, Signal, computed, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import type { Action } from 'engine';
-import { TPipe } from '../i18n/t.pipe';
+import { I18n } from '../i18n/i18n.service';
 import { anchor } from '../tutorial/anchors';
 import { DecisionCountdown } from './decision-countdown';
 import { JudgmentDecisionView } from './judgment-decision';
@@ -34,13 +34,13 @@ export interface JudgmentDialogData {
 // Informational: it asks nothing of the player. Themed in a force colour by its panel class (openForceDialog).
 @Component({
   selector: 'app-judgment-dialog',
-  imports: [MatDialogModule, JudgmentStage, DecisionCountdown, MinimizeButton, TPipe],
+  imports: [MatDialogModule, JudgmentStage, DecisionCountdown, MinimizeButton],
   // A flex column, so the host has a box the Tutorial's spotlight can cut a hole around, and on a short
   // screen the body can shrink and scroll under the title (display:contents, Material's default, has no box).
   host: { 'data-tutorial': anchor.judgmentDialog(), style: 'display: flex; flex-direction: column; min-height: 0' },
   template: `
     <div class="title-row">
-      <h2 mat-dialog-title>{{ 'judgment.title' | t }}</h2>
+      <h2 mat-dialog-title>{{ title() }}</h2>
       <!-- The clock is always in the title, where the body's scrolling never hides it. It shows nothing until a decision is timed. -->
       @if (counting()) {
         <app-decision-countdown class="header-timer title-timer" />
@@ -58,6 +58,7 @@ export interface JudgmentDialogData {
             (chosen)="data.choose?.($event)"
             (revealed)="data.reveal?.($event)"
             (unlocked)="data.done?.()"
+            (stamped)="stamped.set(d.key)"
           />
         }
       </mat-dialog-content>
@@ -78,6 +79,15 @@ export interface JudgmentDialogData {
 })
 export class JudgmentDialog {
   protected readonly data = inject<JudgmentDialogData>(MAT_DIALOG_DATA);
+  private readonly i18n = inject(I18n);
+  // The notice clock. A sequence the table has already left keeps playing without the next decision's clock.
+  // The key of the judgment whose verdict stamp has appeared; a chain's next judgment starts without a verdict in its title.
+  protected readonly stamped = signal<string | null>(null);
+  protected readonly title = computed(() => {
+    const d = this.data.description();
+    const verdict = d && this.stamped() === d.key ? d.verdict : null;
+    return verdict === 'good' || verdict === 'bad' ? this.i18n.t(`judgment.title.${verdict}`, { seat: d!.affectedSeatName }) : this.i18n.t('judgment.title');
+  });
   // The notice clock. A sequence the table has already left keeps playing without the next decision's clock.
   protected readonly counting = computed(() => this.data.showCountdown?.() ?? true);
 }

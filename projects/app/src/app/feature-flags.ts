@@ -21,11 +21,14 @@ export interface FeatureFlags {
   // The Blaze card the target showed is also shown in the "discard a card of the same suit" popup. On everywhere; kept as a switch
   // so it can be turned off in one line (see docs/deferrals.md, "Experiment flags are code constants, not feature toggles").
   showBlazeCard: boolean;
+  // The action sequence log in the middle of the board: the step lines on the large board and the newest line on the phone board.
+  // Off for now; kept as a switch so it can be turned back on in one line (see docs/deferrals.md, "Experiment flags are code constants, not feature toggles").
+  sequenceLog: boolean;
 }
 
 // Test-only features follow DEV_FEATURES (file-replaced in production builds); the phone board and the Tutorial are on in both.
 export function featureFlagsFor(dev: boolean): FeatureFlags {
-  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true };
+  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true, sequenceLog: false };
 }
 
 export const FEATURE_FLAGS = new InjectionToken<FeatureFlags>('FEATURE_FLAGS', {

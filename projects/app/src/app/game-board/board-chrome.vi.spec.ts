@@ -11,13 +11,17 @@ import { GameOver } from './game-over';
 import { PhaseIndicator } from './phase-indicator';
 import { RevealGateOverlay } from './reveal-gate-overlay';
 import { RoundTable } from './round-table';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
 const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
 const text = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim();
 
 beforeEach(async () => {
   localStorage.clear();
-  await TestBed.configureTestingModule({ imports: [GameBoard], providers: [provideRouter([{ path: 'setup', children: [] }])] }).compileComponents();
+  await TestBed.configureTestingModule({
+    imports: [GameBoard],
+    providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), sequenceLog: true } }],
+  }).compileComponents();
   await TestBed.inject(I18n).setLocale('vi');
 });
 afterEach(() => {

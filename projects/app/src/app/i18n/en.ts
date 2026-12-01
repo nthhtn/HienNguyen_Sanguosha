@@ -496,6 +496,8 @@ export const en = {
   'judgment.mayJudgeAgain': '{name} may judge again',
   'judgment.verdict.good': 'Good for {seat}',
   'judgment.verdict.bad': 'Bad for {seat}',
+  'judgment.title.good': 'Judgment · Positive for {seat}',
+  'judgment.title.bad': 'Judgment · Negative for {seat}',
   'judgment.damage': '−{n} HP',
   'judgment.hp': 'HP of {seat}: {n}',
   'judgment.nextSeat': 'Next Seat',

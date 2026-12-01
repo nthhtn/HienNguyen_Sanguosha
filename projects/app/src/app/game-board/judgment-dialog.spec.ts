@@ -51,6 +51,22 @@ describe('JudgmentDialog', () => {
     expect(el.querySelector('.source app-card-art')).not.toBeNull();
   });
 
+  it('puts the result in the title once the verdict stamp appears', () => {
+    const { fixture, el } = render(skillDescription({ verdict: 'bad', affectedSeatName: 'Bo' }));
+    expect(el.querySelector('h2')!.textContent!.trim()).toBe('Judgment');
+    jest.advanceTimersByTime(3000);
+    fixture.detectChanges();
+    expect(el.querySelector('h2')!.textContent!.trim()).toBe('Judgment · Negative for Bo');
+  });
+
+  it('says positive in the title for a good verdict, and keeps the label under the card', () => {
+    const { fixture, el } = render(skillDescription({ verdict: 'good', affectedSeatName: 'Bo' }));
+    jest.advanceTimersByTime(3000);
+    fixture.detectChanges();
+    expect(el.querySelector('h2')!.textContent!.trim()).toBe('Judgment · Positive for Bo');
+    expect(el.querySelector('.verdict-label')!.textContent).toContain('Good for Bo');
+  });
+
   it('names a card source and the seat it sits on', () => {
     const { el } = render(skillDescription({ source: { kind: 'card', cardName: 'Lightning', seatName: 'Bo' } }));
     expect(el.querySelector('.source')!.textContent).toContain('Lightning on Bo');

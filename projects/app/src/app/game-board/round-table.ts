@@ -14,10 +14,12 @@ import { CardArt } from './card-art';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
 import { BattlefieldBackgrounds, battlefieldBackgroundCss } from '../battlefield-background.service';
 import { Layout } from '../layout.service';
+import { FEATURE_FLAGS } from '../feature-flags';
 import { fitTable, seatPlacements } from './table-layout';
 
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
+import { respondingSeatId } from './responding-seat';
 
 // The table's size before it is first measured (and in tests).
 const DEFAULT_SIZE = { width: 1280, height: 640 };
@@ -51,6 +53,7 @@ const STATUS_HEIGHT = 24;
             }
           </div>
         }
+        @if (flags.sequenceLog) {
         <ul class="sequence" [attr.aria-label]="'table.sequence' | t">
           @if (shown().earlier > 0) {
             <li class="step earlier">{{ 'table.earlier' | t: { n: shown().earlier } }}</li>
@@ -68,6 +71,7 @@ const STATUS_HEIGHT = 24;
             </li>
           }
         </ul>
+        }
         @if (waiting(); as line) {
           <div class="waiting">{{ line }}</div>
         }
@@ -83,7 +87,7 @@ const STATUS_HEIGHT = 24;
             [name]="name(p.seat.id)"
             [handCount]="handCount(p.seat.hand.zoneId)"
             [isTurnOwner]="p.seat.id === state().turn.ownerSeatId"
-            [isResponding]="p.seat.id === (state().pendingChoice?.seatId ?? state().pendingResponse?.respondingSeatId)"
+            [isResponding]="p.seat.id === respondingSeatId(state())"
             [isBot]="botSeatIds().includes(p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
@@ -156,6 +160,7 @@ const STATUS_HEIGHT = 24;
   `,
 })
 export class RoundTable {
+  protected readonly respondingSeatId = respondingSeatId;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);
@@ -168,6 +173,7 @@ export class RoundTable {
   readonly reserveBottom = input(0);
 
   private readonly i18n = inject(I18n);
+  protected readonly flags = inject(FEATURE_FLAGS);
   private readonly backgrounds = inject(BattlefieldBackgrounds);
 
   protected readonly background = computed(() => battlefieldBackgroundCss(this.backgrounds.choice()));

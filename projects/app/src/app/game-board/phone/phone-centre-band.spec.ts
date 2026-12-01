@@ -5,6 +5,9 @@ import { signal } from '@angular/core';
 import { BoardChatState } from '../../online/board-chat-state.service';
 import { PhoneCentreBand } from './phone-centre-band';
 import { testSeat } from './phone.testing';
+import { FEATURE_FLAGS, featureFlagsFor } from '../../feature-flags';
+
+const sequenceLog = (on: boolean) => ({ provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), sequenceLog: on } });
 
 function state(processing: CardZone['cards'] = []): GameState {
   const seats = [testSeat('seat-0', 0), testSeat('seat-1', 1)];
@@ -27,6 +30,8 @@ function state(processing: CardZone['cards'] = []): GameState {
 }
 
 describe('PhoneCentreBand', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [sequenceLog(true)] }));
+
   function render(s: GameState) {
     const fixture = TestBed.createComponent(PhoneCentreBand);
     fixture.componentRef.setInput('state', s);
@@ -34,6 +39,13 @@ describe('PhoneCentreBand', () => {
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
+
+  it('leaves the newest history line out when the sequence log feature is off', () => {
+    TestBed.configureTestingModule({ providers: [sequenceLog(false)] });
+    const { el } = render(state());
+    expect(el.querySelector('app-phase-indicator')).not.toBeNull();
+    expect(el.querySelector('.latest')).toBeNull();
+  });
 
   it('shows the phase indicator and the newest history line', () => {
     const { el } = render(state());

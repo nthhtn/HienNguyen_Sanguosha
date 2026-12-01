@@ -19,6 +19,7 @@ import { PhoneCentreBand } from './phone-centre-band';
 import { phoneSeats, phoneSizes } from './phone-seat-layout';
 import { PhoneSeatTile } from './phone-seat-tile';
 import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
+import { respondingSeatId } from '../responding-seat';
 
 // The board's padding (styles below), which phoneSizes counts in.
 const BOARD_PADDING = 8;
@@ -38,7 +39,7 @@ const OWN_TILE_WIDTH = 150;
         [handCount]="handCount(seat)"
         [isViewer]="seat.id === viewerSeatId()"
         [isTurnOwner]="seat.id === state().turn.ownerSeatId"
-        [isResponding]="seat.id === (state().pendingChoice?.seatId ?? state().pendingResponse?.respondingSeatId)"
+        [isResponding]="seat.id === respondingSeatId(state())"
         [isBot]="botSeatIds().includes(seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
@@ -168,6 +169,7 @@ const OWN_TILE_WIDTH = 150;
   `,
 })
 export class PhoneBoard {
+  protected readonly respondingSeatId = respondingSeatId;
   protected readonly ownTileWidth = OWN_TILE_WIDTH;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input<string | null>(null);
