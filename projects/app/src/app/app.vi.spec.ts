@@ -93,7 +93,7 @@ describe('App shell in Vietnamese', () => {
     (el.querySelector('button.account') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(menuItems()).toEqual(['ann@example.com', 'Đăng xuất']);
+    expect(menuItems()).toEqual(['ann@example.com', 'Hồ sơ', 'Đăng xuất']);
   });
 
   it('the Sound menu and its two items, named in Vietnamese in sentence case', async () => {

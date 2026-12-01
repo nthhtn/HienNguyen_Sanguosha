@@ -1,4 +1,4 @@
-import type { Action, GameResult, GameRules } from 'engine';
+import type { Action, GameResult, GameRules, Kingdom } from 'engine';
 import type { ColumnType, Generated } from 'kysely';
 import type { GameSeat } from '../records';
 
@@ -17,6 +17,15 @@ export interface UsersTable {
   created_at: Timestamp;
   updated_at: Timestamp;
   last_seen_at: Timestamp;
+}
+
+export interface IdentitiesTable {
+  id: Generated<string>;
+  user_id: string;
+  provider: 'google';
+  provider_user_id: string;
+  email: string;
+  created_at: Timestamp;
 }
 
 export interface SessionsTable {
@@ -74,6 +83,8 @@ export interface GamesTable {
   action_count: ColumnType<number, number | undefined, number>;
   started_at: Timestamp;
   finished_at: NullableTimestamp;
+  // Set when the game's seat results could not be backfilled.
+  seat_results_failed_at: NullableTimestamp;
 }
 
 export interface GameActionsTable {
@@ -97,13 +108,27 @@ export interface ChatMessagesTable {
   created_at: Timestamp;
 }
 
+export interface GameSeatResultsTable {
+  game_id: string;
+  seat_id: string;
+  user_id: string;
+  main_general_id: string | null;
+  deputy_general_id: string | null;
+  kingdom: Kingdom;
+  allegiance: 'kingdom' | 'ambitionist' | null;
+  eliminated: boolean;
+  won: boolean | null;
+}
+
 export interface Database {
   chat_messages: ChatMessagesTable;
   users: UsersTable;
   sessions: SessionsTable;
+  identities: IdentitiesTable;
   password_reset_tokens: PasswordResetTokensTable;
   rooms: RoomsTable;
   room_players: RoomPlayersTable;
   games: GamesTable;
   game_actions: GameActionsTable;
+  game_seat_results: GameSeatResultsTable;
 }

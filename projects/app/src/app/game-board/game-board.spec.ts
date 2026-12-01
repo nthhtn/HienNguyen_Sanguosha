@@ -15,6 +15,9 @@ import { cardIdDisplayName } from '../labels';
 import { spriteDurationMs } from './sprite-plan';
 import { ScreenWakeLock } from '../screen-wake-lock.service';
 import { GameBoard } from './game-board';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
+import { AUTO_PASS_WINDOWS, AutoPassWindow } from './auto-pass-window';
+import { ResponseDialog } from './response-dialog';
 import { BattlefieldBackgrounds } from '../battlefield-background.service';
 import { GameService } from '../game.service';
 import { PlaybackSpeed } from '../playback-speed.service';
@@ -1000,11 +1003,53 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('opens the popup while a judgment is on show, and closes it when it is acknowledged', async () => {
+    jest.useFakeTimers();
     const fixture = start('vs-bots');
     await settle(fixture);
     expect(popups()).toHaveLength(1);
     expect(overlayText()).toContain('Judgment');
+    // The sequence has played: acknowledging it closes the popup at once.
+    jest.advanceTimersByTime(4100);
+    await settle(fixture);
     gameService.closeJudgment('seat-0');
+    await settle(fixture);
+    expect(popups()).toHaveLength(0);
+  });
+
+  it('keeps the sequence playing when a later state arrives and the viewer owes a decision', async () => {
+    jest.useFakeTimers();
+    const fixture = start('vs-bots');
+    await settle(fixture);
+    const dialog = popups()[0];
+    const stage = document.querySelector('.cdk-overlay-container app-judgment-stage');
+    expect(stage).not.toBeNull();
+    expect(document.querySelector('.cdk-overlay-container .pc.up')).toBeNull();
+    // Online: the server has moved on, and the viewer already owes the next decision.
+    const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown };
+    online.clockWaitsForPlayback = false;
+    online.legalActions = signal<Action[]>([{ kind: 'EndPhaseAction', seatId: 'seat-0' }]);
+    (gameService as unknown as { _state: { update(f: (s: GameState) => GameState): void } })._state.update((s) => ({
+      ...s,
+      judgmentView: undefined,
+      pendingResponse: { id: 'r1', respondingSeatId: 'seat-0', allowedActionKinds: ['PassAction'], context: { effect: { kind: 'noop' } as never } },
+    }));
+    await settle(fixture);
+    expect(popups()).toHaveLength(1);
+    expect(popups()[0]).toBe(dialog);
+    expect(document.querySelector('.cdk-overlay-container app-judgment-stage')).toBe(stage);
+    expect(document.querySelector('.cdk-overlay-container .pc.up')).toBeNull();
+    jest.advanceTimersByTime(2100);
+    fixture.detectChanges();
+    expect(document.querySelector('.cdk-overlay-container .stamp.show')).not.toBeNull();
+    expect(popups()[0]).toBe(dialog);
+    jest.advanceTimersByTime(900);
+    fixture.detectChanges();
+    expect(document.querySelector('.cdk-overlay-container .cons.on')).not.toBeNull();
+    expect(popups()[0]).toBe(dialog);
+    jest.advanceTimersByTime(1099);
+    fixture.detectChanges();
+    expect(popups()[0]).toBe(dialog);
+    jest.advanceTimersByTime(1);
     await settle(fixture);
     expect(popups()).toHaveLength(0);
   });
@@ -1082,11 +1127,15 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('a second judgment after the first is closed gets a new popup', async () => {
+    jest.useFakeTimers();
     const fixture = start('vs-bots');
     await settle(fixture);
     const [first] = popups();
+    jest.advanceTimersByTime(4100);
+    await settle(fixture);
     gameService.closeJudgment('seat-0');
     await settle(fixture);
+    expect(popups()).toHaveLength(0);
     settleJudgment(gameService);
     await settle(fixture);
     expect(popups()).toHaveLength(1);
@@ -1497,16 +1546,20 @@ describe('GameBoard battle playback', () => {
     create();
     await settle();
     expect(openDialogs(JudgmentDialog)).toHaveLength(1);
+    const [first] = openDialogs(JudgmentDialog);
     const view = gameService.state()!.judgmentView;
     const lost = (seatId: string): GameState['log'][number] => ({ kind: 'HpLostEvent', seatId, amount: 1 });
     // The first ends with beats still to play; the next arrives while they play.
+    // The open sequence finishes before that next judgment is shown.
     update((s) => ({ ...s, judgmentView: undefined, log: [...s.log, lost('seat-1')] }));
     await settle();
-    expect(openDialogs(JudgmentDialog)).toHaveLength(0);
+    expect(openDialogs(JudgmentDialog)).toHaveLength(1);
+    expect(openDialogs(JudgmentDialog)[0]).toBe(first);
     update((s) => ({ ...s, judgmentView: view, log: [...s.log, lost('seat-2')] }));
     await settle();
     expect(director().idle()).toBe(false);
-    expect(openDialogs(JudgmentDialog)).toHaveLength(0);
+    expect(openDialogs(JudgmentDialog)).toHaveLength(1);
+    expect(openDialogs(JudgmentDialog)[0]).toBe(first);
     tick(5000);
     await settle();
     expect(openDialogs(JudgmentDialog)).toHaveLength(1);
@@ -1684,3 +1737,56 @@ describe('GameBoard battle playback', () => {
   });
 });
 
+
+describe('GameBoard: skipping response windows with no answer (experiment)', () => {
+  let gameService: GameService;
+  const used = { as: 'sha', colour: 'black', physical: [{ instanceId: 'sha-1', definitionId: 'sha', suit: 'spade', rank: 7 }] };
+  const window = (as: string, allowed: string[]) =>
+    ({ id: `w-${as}`, respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: allowed, reason: { kind: 'card-effect', card: { ...used, as }, userSeatId: 'seat-1' }, context: { effect: { kind: 'noop' } } }) as never;
+  const pass = { kind: 'PassAction', seatId: 'seat-0', pendingResponseId: 'w-sha' } as Action;
+
+  const setup = async (skip: readonly AutoPassWindow[], pending: unknown) => {
+    await TestBed.configureTestingModule({
+      imports: [GameBoard],
+      providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), autoPassWindows: skip } }],
+    }).compileComponents();
+    gameService = TestBed.inject(GameService);
+    TestBed.inject(PlaybackSpeed).speed.set('instant');
+    gameService.startGame(2, 1, 'vs-bots');
+    const owed = signal<Action[]>([pass]);
+    const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown; _state: { update(f: (s: GameState) => GameState): void } };
+    online.clockWaitsForPlayback = false;
+    online.legalActions = owed;
+    const submit = jest.spyOn(gameService, 'submit').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    online._state.update((s) => ({ ...s, pendingResponse: pending as never }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, submit, owed };
+  };
+  const dialogs = () => TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof ResponseDialog);
+
+  it('opens the popup as before while the list is empty', async () => {
+    const { submit } = await setup([], window('sha', ['shan']));
+    expect(dialogs()).toHaveLength(1);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('passes for the seat, once, and opens no popup for a listed window it cannot answer', async () => {
+    const { fixture, submit } = await setup(AUTO_PASS_WINDOWS, window('sha', ['shan']));
+    expect(dialogs()).toHaveLength(0);
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith(pass);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the popup for a window the list leaves out (Coerce)', async () => {
+    const { submit } = await setup(AUTO_PASS_WINDOWS, window('coerce', ['sha']));
+    expect(dialogs()).toHaveLength(1);
+    expect(submit).not.toHaveBeenCalled();
+  });
+});

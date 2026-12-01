@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, CardInstance, ChooseGeneralsAction, Seat, describeDecision, discardOwed, isSeatDying } from 'engine';
+import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -38,6 +38,9 @@ import { actionHistory } from './action-history';
 import { DiscardDialog, DiscardDialogData } from './discard-dialog';
 import { ResponseDialog, ResponseDialogData, ResponseOption } from './response-dialog';
 import { describeResponse, startsOnNoResponse } from './response-description';
+import { FEATURE_FLAGS } from '../feature-flags';
+import { autoPassAction } from './auto-pass-window';
+import { blazeShownCard } from './blaze-shown';
 import { ChoiceDialog, ChoiceDialogData } from './choice-dialog';
 import { AskDialog, AskDialogData } from './ask-dialog';
 import { SelectionDialog, SelectionDialogData } from './selection-dialog';
@@ -52,7 +55,7 @@ import { CompeteDialog } from './compete-dialog';
 import { JudgmentDialog, JudgmentDialogData } from './judgment-dialog';
 import { StartRevealDialog, StartRevealDialogData } from './start-reveal-dialog';
 import { judgmentDecision } from './judgment-decision';
-import { judgmentDescription } from './judgment-description';
+import { JudgmentDescription, judgmentDescription, keepsChainPopupOpen } from './judgment-description';
 import { CompeteResult, competeResults } from './compete-result';
 import { chainEffectsFor, damageEffectsFor, ShownDamage } from './damage-effects';
 import { spriteDurationMs } from './sprite-plan';
@@ -293,10 +296,21 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     .hand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .your-hand h3 { margin: 0; font: var(--mat-sys-label-large); }
     .your-hand app-hand-view { display: block; }
-    .actions { align-self: center; max-width: 320px; }
+    /* The action buttons are a narrow column of small buttons: the hand gets the width. */
+    /* A long list (several conversions with long names) scrolls inside the box instead of being cut off at its edges. */
+    .actions { align-self: center; width: 200px; max-height: calc(var(--bottom-height) - 12px); overflow-y: auto; }
+    /* One column of equal buttons: the same width, corners and fill (solid, so the label reads on any background). A long label
+       wraps to a second line, centred. */
+    .actions ::ng-deep .action-list { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .actions ::ng-deep .action-list button {
+      width: 100%; height: auto; min-height: 36px; padding: 6px 12px; box-sizing: border-box;
+      font-size: 13px; line-height: 1.25; white-space: normal; text-align: center;
+      border-radius: 10px; --mat-button-outlined-container-shape: 10px;
+      background-color: var(--mat-sys-surface-container-highest); color: var(--mat-sys-on-surface);
+    }
     .history { grid-area: history; }
     .discard { grid-area: discard; }
-    .history, .discard { box-sizing: border-box; width: 140px; min-height: 0; overflow: hidden; justify-content: center; }
+    .history, .discard { box-sizing: border-box; width: 104px; min-height: 0; overflow: hidden; justify-content: center; }
     /* Medium layout (layout.service.ts): the history tiles give way to a button for the panel, which sits in the bottom box
        with the hand and the action buttons. Your seat is part of the battlefield, at the foot of the table (round-table.ts
        holds it and keeps the other seats above it), so the board is the table and one bottom box. Nothing beige wraps the
@@ -313,7 +327,7 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
     :host-context([data-layout='medium']) .your-hand h3 { font-size: 12px; line-height: 1.2; }
     :host-context([data-layout='medium']) .actions {
       --mat-button-outlined-label-text-size: 13px; --mat-button-filled-label-text-size: 13px;
-      display: block; max-width: 170px;
+      display: block; width: 170px;
     }
     :host-context([data-layout='medium']) .actions ::ng-deep .action-list { gap: 4px; margin: 0; }
     .panel-toggle { flex: none; align-self: center; width: 36px; height: 36px; padding: 6px; }
@@ -336,6 +350,7 @@ export class GameBoard {
   private readonly i18n = inject(I18n);
   private readonly dock = inject(DecisionDock);
   private readonly injector = inject(Injector);
+  private readonly flags = inject(FEATURE_FLAGS);
   protected readonly director = inject(PlaybackDirector);
   protected readonly layout = inject(Layout);
   // Your own seat's zoom, shared with the other seats (Layout.seatScale, which shrinks with more players) on phone and
@@ -361,6 +376,11 @@ export class GameBoard {
   private discardDialog: MatDialogRef<DiscardDialog, string[]> | null = null;
   private responseDialog: MatDialogRef<ResponseDialog, Action> | null = null;
   private judgmentDialog: MatDialogRef<JudgmentDialog> | null = null;
+  // The description the open popup is playing. Kept after the judgment leaves the table until that
+  // popup's own sequence has finished, so a later state cannot cut the beats short.
+  private readonly shownJudgment = signal<JudgmentDescription | null>(null);
+  // True once the open stage has played its card and outcome, or when no stage is playing.
+  private judgmentSequenceDone = true;
   // A minimized decision is being closed and opened again in the current language.
   private rebuilding = false;
   private startRevealDialog: MatDialogRef<StartRevealDialog, Array<'main' | 'deputy'>> | null = null;
@@ -406,8 +426,22 @@ export class GameBoard {
     const pending = visible?.pendingResponse;
     if (!visible || !pending || pending.respondingSeatId !== this.viewerSeatId()) return null;
     const legal = this.legalActions();
+    // A window the beginner experiment skips has no popup: autoPass answers it.
+    if (this.autoPass()) return null;
     return legal.some((a) => a.kind === 'PassAction' || a.kind === 'RespondAction') ? pending.id : null;
   });
+
+  // The Pass the app submits in place of opening the popup of a window the viewer cannot answer, when the experiment lists
+  // that window (a flag that ships empty); null otherwise. Presentation only: the engine still opens the window and
+  // logs the pass as an ordinary one.
+  private readonly autoPass = computed(() => {
+    const pending = this.visibleState()?.pendingResponse;
+    if (!pending || pending.respondingSeatId !== this.viewerSeatId()) return null;
+    const action = autoPassAction(pending, this.legalActions(), this.flags.autoPassWindows, this.gameService.tutorialActive());
+    return action ? { pendingId: pending.id, action } : null;
+  });
+  // The window already passed for, so a rebuild or a language change never passes twice.
+  private autoPassedFor: string | null = null;
 
   // The turn whose Start window the viewer owes a Confirm for, while the board is on screen and the
   // engine offers it: the popup that picks which hidden Generals to reveal.
@@ -455,15 +489,12 @@ export class GameBoard {
         locale = next;
       });
     });
-    // A judgment on show: its popup is open while the judgment is, whatever the gate or the viewer's seat.
-    // It opens once playback has reached it, and stays open through any playback until the judgment ends.
+    // A judgment on show: its popup opens once playback has reached it, whatever the gate or the viewer's seat,
+    // and stays through any playback. A later state does not close it until its own sequence has finished.
     effect(() => {
-      const on = this.judgmentView() !== null;
+      const view = this.judgmentView();
       const reached = this.judgmentReached();
-      untracked(() => {
-        if (!on) this.closeDialog(this.judgmentDialog);
-        else if (reached) this.openJudgmentDialog();
-      });
+      untracked(() => this.syncJudgmentDialog(view, reached));
     });
     // Event sounds (soundsFor) for whatever the played log gained since the last look, so each sounds
     // with its beat. Beats that take no time play together and are heard together.
@@ -553,6 +584,18 @@ export class GameBoard {
       });
     });
     effect(() => {
+      const due = this.autoPass();
+      untracked(() => {
+        if (!due) {
+          this.autoPassedFor = null;
+          return;
+        }
+        if (this.autoPassedFor === due.pendingId) return;
+        this.autoPassedFor = due.pendingId;
+        this.submit(due.action);
+      });
+    });
+    effect(() => {
       const pendingId = this.responseDue();
       untracked(() => {
         if (this.responseDialogFor && this.responseDialogFor !== pendingId) this.closeDialog(this.responseDialog);
@@ -633,6 +676,14 @@ export class GameBoard {
   private readonly judgmentView = computed(() => {
     const state = this.gameService.publicState();
     return state ? judgmentDescription(state, this.gameService.registry, this.i18n.translator) : null;
+  });
+
+  // The notice countdown belongs to the judgment still on the table. A sequence finishing after the
+  // table has moved on does not show the next decision's clock.
+  private readonly judgmentCountdown = computed(() => {
+    const view = this.judgmentView();
+    const shown = this.shownJudgment();
+    return !!view && !!shown && view.key === shown.key;
   });
 
   // Whether playback has reached the judgment. The fold never carries a judgment, so the displayed state
@@ -851,22 +902,55 @@ export class GameBoard {
     });
   }
 
-  // Opens the judgment popup. It reads the description live, so a replacement or a language switch
-  // updates it in place. It closes when the engine's notice clock runs out; nobody can skip it.
+  // Opens the judgment popup, or keeps the one already open on the description it is playing.
+  // It reads that description live, so a replacement or a language switch updates it in place.
+  // It closes when the engine's notice clock runs out, and not before its own sequence has finished.
   private openJudgmentDialog(resumed = this.rebuilding): void {
-    const description = this.judgmentView();
+    const description = this.shownJudgment();
     if (this.judgmentDialog || !description) return;
     const data: JudgmentDialogData = {
-      description: this.judgmentView,
+      description: this.shownJudgment,
       decision: this.judgmentDecisionView,
       choose: (action) => this.submit(action),
       // A skill's decision whether to change the card is not remembered for a timeout: running out declines it.
       resumed,
       reveal: (seatId) => this.gameService.reveal(seatId),
+      done: () => this.finishJudgmentSequence(),
+      showCountdown: this.judgmentCountdown,
     };
     const ref = openForceDialog<JudgmentDialog, JudgmentDialogData>(this.dialog, JudgmentDialog, description.force, { data, width: 'min(92vw, 560px)', disableClose: true });
     this.judgmentDialog = ref;
     ref.beforeClosed().subscribe(() => (this.judgmentDialog = null));
+  }
+
+  // The stage has played the card and the outcome. A close that arrived during the beats can proceed.
+  private finishJudgmentSequence(): void {
+    this.judgmentSequenceDone = true;
+    // The open that created the stage may still be assigning the ref (reduced motion finishes at once).
+    if (!this.judgmentDialog) return;
+    this.syncJudgmentDialog(this.judgmentView(), this.judgmentReached());
+  }
+
+  // Shows the judgment playback has reached. While a settled sequence is still playing, a later state
+  // (the judgment leaving the table, or the next judgment) waits: the open stage keeps its beats.
+  private syncJudgmentDialog(view: JudgmentDescription | null, reached: boolean): void {
+    const shown = this.shownJudgment();
+    const playing = !!this.judgmentDialog && !!shown && !this.judgmentSequenceDone;
+    if (playing && view && view.key === shown.key) {
+      this.shownJudgment.set(view);
+      return;
+    }
+    if (playing && shown.settled) return;
+    if (this.judgmentDialog && keepsChainPopupOpen(shown, reached)) return;
+    if (!view || !reached) {
+      this.judgmentSequenceDone = true;
+      this.shownJudgment.set(null);
+      this.closeDialog(this.judgmentDialog);
+      return;
+    }
+    if (!shown || shown.key !== view.key) this.judgmentSequenceDone = false;
+    this.shownJudgment.set(view);
+    this.openJudgmentDialog();
   }
 
   // Closes the minimized decision dialog and opens its pending decision again in the current
@@ -892,7 +976,7 @@ export class GameBoard {
       const fresh = this.dialog.openDialogs.at(-1);
       if (!fresh) return;
       // Hidden from the moment it exists, so it never flashes; registered with the dock (title,
-      // banner) as soon as its content has rendered, through its own View Board button.
+      // banner) as soon as its content has rendered, through its own Minimize button.
       fresh.addPanelClass('decision-minimized');
       afterNextRender(() => (document.getElementById(fresh.id)?.querySelector('button.minimize') as HTMLButtonElement | null)?.click(), { injector: this.injector });
     });
@@ -978,7 +1062,7 @@ export class GameBoard {
     if (!description) return;
     this.selectionDialogFor = selectionId;
     const ref = openForceDialog<SelectionDialog, SelectionDialogData, Action>(this.dialog, SelectionDialog, this.viewerForce(), {
-      data: { description, pickedChanged: (action) => this.timer.setTimeoutChoice([action]) },
+      data: { description, pickedChanged: (action) => this.timer.setTimeoutChoice([action]), shown: this.blazeShown(visible) },
       width: 'min(92vw, 640px)',
       disableClose: true,
     });
@@ -988,6 +1072,14 @@ export class GameBoard {
       this.selectionDialog = null;
       if (action) this.submit(action);
     });
+  }
+
+  // The Blaze card the target showed, with its caption, when the experiment is on and the selection is Blaze's discard.
+  private blazeShown(visible: GameState): SelectionDialogData['shown'] {
+    if (!this.flags.showBlazeCard) return undefined;
+    const found = blazeShownCard(visible);
+    if (!found) return undefined;
+    return { card: found.card, caption: this.i18n.translator('selection.blazeShown', { seat: seatName(visible.players, found.seatId, this.i18n.translator) }) };
   }
 
   // Opens the Arrange dialog for one pending arrangement; it closes with the

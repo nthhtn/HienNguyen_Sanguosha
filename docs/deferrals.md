@@ -15,7 +15,6 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Game engine](#game-engine)
 - [Bots](#bots)
 - [Game setup](#game-setup)
-- [Translations](#translations)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -36,49 +35,6 @@ When an item is done, delete its entry and say where it went in the commit.
   - Banish is next touched.
   - Then draw first and turn over second, in the engine, its spec and the two log lines (English and Vietnamese).
   - The Banish and Entrenched films need no change then.
-
-### Warrior Saint (Guan Yu) can use an equipped red card as a Sha
-
-- **What is missing.**
-  - The engine (`fightingSaint` in `projects/content/src/lib/generals/shu.ts`) converts a red card `from: 'hand-and-equipment'`.
-  - The deck says "a red-suited card", and the rule is that only a hand card may be converted, so an equipped card is not a legal one to use.
-  - Noted on 2026-11-10.
-- **Why it waits.**
-  - The Warrior Saint preview films follow the rule and show a hand card only.
-  - No game depends on it yet.
-- **Revisit when.**
-  - Warrior Saint is next touched.
-  - Then restrict the conversion to hand cards, update `shu.spec.ts` and `kingdom-wars-shu.spec.ts`, and check the other conversions that use `hand-and-equipment`.
-  - The films need no change then.
-
-### Horsemanship (Ma Chao): The deck says "distance and range", the engine changes distance only
-
-- **What is missing.**
-  - The deck text is "Your distance and range when calculated to other players is always -1".
-  - `horsemanship` in `projects/content/src/lib/generals/shu.ts` sets `distanceToOthers: -1` and nothing else.
-  - Noted on 2026-11-10.
-- **Why it waits.**
-  - Distance only matches the other Sanguosha versions, and the Horsemanship preview films show distance only.
-  - Whether the deck wording or the engine is the intended rule is not settled.
-- **Revisit when.**
-  - Horsemanship is next touched.
-  - Then decide which is right: Change the engine and its specs, or correct the deck text (and its Vietnamese).
-  - The films need no change if the engine stays as it is.
-
-### Insanity Streak (Wei Yan) heals by attack range and per point, not only at distance 1
-
-- **What is missing.**
-  - The deck says "after you inflict 1 unit of damage to a player within physical distance of 1, you regain 1 unit of health".
-  - The engine (`violentSpirit` in `projects/content/src/lib/generals/wind.ts`) heals after damage to any seat within Wei Yan's attack range, measured after the damage, and heals once per point dealt.
-  - Noted on 2026-11-10.
-- **Why it waits.**
-  - The correct rule is: Heal only when the damaged seat is at distance 1.
-  - The Insanity Streak preview films follow it.
-  - No game depends on it yet.
-- **Revisit when.**
-  - Insanity Streak is next touched.
-  - Then restrict the engine to distance 1 (and settle whether it heals once per damage or per point), and update `wind.ts`, its specs and the skill text.
-  - The films need no change then.
 
 ### The game can end while a seat is still dying
 
@@ -124,22 +80,6 @@ When an item is done, delete its entry and say where it went in the commit.
   - The Identity rules are written and implemented.
   - Then remove `disabled: true` from the `identity` entry in `projects/app/src/app/deck-picker.ts` and restore the click test in `deck-picker.spec.ts`.
 
-## Translations
-
-### "Stack/unstack" in Vietnamese
-
-- **What is missing.**
-  - The deck's "stacks/unstacks his/her character cards" (Cao Pi's Banish, Cao Ren's Entrenched) is translated "lật mặt" in the Vietnamese Banish text.
-  - A face-down seat is labelled "Úp".
-  - The developer wants the term "chồng tướng" (decided 2026-11-09).
-- **Why it waits.**
-  - It touches the Kingdom Wars locale (`projects/content/data/locales/vi/kingdom-wars-generals.json`, Banish) and `projects/app/src/app/i18n/vi.ts` (`history.exiled`, and `seat.faceDown` if that label should follow).
-  - So it belongs in a pass over the Vietnamese terms.
-- **Revisit when.**
-  - The Vietnamese terms are next reviewed.
-  - Then record it in the glossary (`docs/superpowers/specs/2026-10-15-vietnamese-localization-design.md`) first.
-  - The Banish and Entrenched films' Vietnamese captions then change with it, and are re-rendered from `projects/content/preview-films/`.
-
 ## Deployment
 
 ### The phone app as an APK or a store listing
@@ -147,6 +87,18 @@ When an item is done, delete its entry and say where it went in the commit.
 - **What is missing.** The phone app ships only as an installable web app (Chrome on Android, Install). There is no APK and no Play Store listing.
 - **Why it waits.** The developer deferred it (2026-11-22). The installed web app reaches friends with no store, updates with each deploy and needs no second sign-in path (`docs/superpowers/specs/2026-11-13-phone-app-design.md`, Approaches).
 - **Revisit when.** A store listing is wanted, or a phone cannot install the web app. The app can be wrapped (Capacitor over the live site, or a bundled build) without redoing the phone board.
+
+### Linking Google to a password account
+
+- **What is missing.**
+  - A Google sign-in whose email already belongs to a password account is refused (`google_email_in_use`).
+  - There is no way to link Google from Settings, or to unlink it.
+- **Why it waits.**
+  - Nobody verifies email yet, so linking by email would let someone who registered a victim's address first keep their password (`docs/superpowers/specs/2026-11-27-google-signin-design.md`).
+  - The developer chose to refuse instead (2026-11-27).
+- **Revisit when.**
+  - Players with password accounts ask to use Google.
+  - Linking from a signed-in Settings page (start the Google flow while signed in, link on return) is the safe way.
 
 ### A real Mailer
 
@@ -211,9 +163,15 @@ From [Backend](architecture/backend.md#not-done), which holds the detail:
 
 - Spectators, room codes and passwords, share links, matchmaking, ratings and friends lists.
 - A replay viewer. The data and the debug endpoint exist.
+  - Far future (the developer, 2026-11-27): The Profile History tab lists games and has no replay button.
+  - Needs a viewer UI that steps through `GET /api/games/:id/replay` (`docs/superpowers/specs/2026-11-27-profile-design.md`).
 - More than one server process. Live games live in the memory of one process.
 - Merging a guest's games into a new account, and a recovery code for a guest's seat.
 - Email verification.
+- Profile extras (`docs/superpowers/specs/2026-11-27-profile-design.md`, Non-goals):
+  - Public profiles and head-to-head records, which need a privacy decision.
+  - Kills, damage and card stats, which would be derived from the game log.
+- Google sign-in. Needs a Google Cloud client, an `identities` table and an optional `password_hash`.
 
 ## Presentation
 
@@ -389,3 +347,47 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - The browser pane available while building could not paint (screenshots timed out and animation frames ran about once a second).
 - **Revisit when.**
   - Before the Tutorial is announced, or the next time `/tutorial` is opened in a visible browser.
+
+### Experiment flags are code constants, not feature toggles
+
+- **What is missing.**
+  - The beginner-friendly experiments (skip windows with no answer, show the Blaze card in the picker) sit behind entries in `FEATURE_FLAGS` (`projects/app/src/app/feature-flags.ts`).
+  - Those entries are build-time constants; both ship on.
+  - There is no toggle a player or an operator can flip at run time, per user or per room.
+- **Why it waits.**
+  - The experiments are not yet judged worth turning on.
+  - A real toggle system (settings menu, server-side flags, per-room rules) is a design of its own.
+- **Revisit when.**
+  - Feature toggles are designed.
+  - Then move the experiment flags onto them, and either turn the experiments on or delete their code.
+
+### Beginner-friendly changes: only the Lightning Judgment was looked at
+
+- **What is missing.**
+  - In the browser, only the Lightning Judgment preview (`/preview/choice-judgment`) was opened: It renders, with the new 5 s clock.
+  - Not looked at by eye: The Iron Cavalry and Unyielding verdict stamps (affected seat), the tight outcome box for "no effect" outcomes, the new Vietnamese outcome lines, the Harvest notice length, Goddess Luo's 8 s asks, and both experiment flags switched on (skipped windows, the Blaze card in the picker).
+- **Why it waits.**
+  - Reaching those windows needs staged scenarios that do not exist yet (no preview for Iron Cavalry, Capture "spared" or the Blaze picker).
+- **Revisit when.**
+  - Before the experiment flags are turned on, or the next time those windows are opened in a visible browser.
+
+### Identity River Goddess keeps a 20 s "judge again" ask
+
+- **What is missing.**
+  - Kingdom Wars Goddess Luo's "judge again" asks run on the 8 s `judgeAgain` clock.
+  - Identity River Goddess (`river-goddess` in `projects/content/src/lib/generals/wei.ts`) does not chain its judgments (no `chainsJudgment`), so each ask is an ordinary 20 s `ask`.
+- **Why it waits.**
+  - The Identity deck is disabled in setup, so no game reaches it.
+  - Fixing it means either chaining its judgments like Goddess Luo or keying the clock on the ability id, which is a rules-presentation change of its own.
+- **Revisit when.**
+  - The Identity deck is turned on.
+
+### Skipped windows still leave a timing tell online
+
+- **What is missing.**
+  - The server sends every seat the clock kind `noAnswer` (5 s) for a window the seat cannot answer, so an online opponent can already tell that a seat holds no Shan.
+  - This predates the skip experiment and goes against the `announcePass` intent.
+- **Why it waits.**
+  - Hiding it needs a uniform clock for every seat, a design change on the server and the protocol.
+- **Revisit when.**
+  - Online play is judged on fairness, or the skip experiment is turned on.

@@ -42,6 +42,15 @@ describe('ResolutionNoticeDialog', () => {
     expect(skill.el.querySelector('.source .who')!.textContent).toContain('Resurgence');
   });
 
+  it('names the card Blaze turned up, under the picture and in the step', () => {
+    const { el } = render(content({
+      steps: [{ key: 'notice.blaze.shown', params: { targetSeat: 'seat-1', card: 'sha', face: '7 ♥' } }],
+      cards: [{ card: { instanceId: 'c1', definitionId: 'sha', suit: 'heart', rank: 7 } }],
+    }));
+    expect(el.querySelector('.steps li')!.textContent!.trim()).toBe('Seat 1 showed Slash (7 ♥)');
+    expect(el.querySelector('.notice-card figcaption')!.textContent!.trim()).toBe('Slash (7 ♥)');
+  });
+
   it('shows the title, a portrait and name per seat, a line per step, and the cards', () => {
     const { el } = render(content());
     expect(el.querySelector('h2')!.textContent).toBe('Resolution');
@@ -101,11 +110,11 @@ describe('ResolutionNoticeDialog', () => {
     expect(noticeForce(content({ source: { kind: 'skill', id: 'resurgence', seatId: 'seat-1' } }), state)).toBe('Wei');
   });
 
-  it('counts down 3 seconds by default, with no button, then closes itself once', () => {
-    expect(NOTICE_SECONDS).toBe(3);
+  it('counts down 5 seconds by default, with no button, then closes itself once', () => {
+    expect(NOTICE_SECONDS).toBe(5);
     const { fixture, el, close } = render(content());
-    expect(el.querySelector('.timer .seconds')!.textContent).toBe('3s');
-    jest.advanceTimersByTime(2000);
+    expect(el.querySelector('.timer .seconds')!.textContent).toBe('5s');
+    jest.advanceTimersByTime(4000);
     fixture.detectChanges();
     expect(el.querySelector('.timer .seconds')!.textContent).toBe('1s');
     expect(close).not.toHaveBeenCalled();

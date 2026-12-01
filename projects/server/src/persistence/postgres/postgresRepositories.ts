@@ -1,10 +1,12 @@
 import { Kysely, Selectable, sql } from 'kysely';
-import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SessionRecord, UserGameRecord, UserRecord } from '../records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord } from '../records';
 import {
   EmailTakenError,
   GameChanges,
   ChatRepository,
   GameRepository,
+  IdentityRepository,
+  IdentityTakenError,
   LiveRoomRecord,
   NameTakenError,
   NewChatMessage,
@@ -17,7 +19,7 @@ import {
   StaleGameError,
   UserRepository,
 } from '../repositories';
-import { toChatMessageRecord, toUserGameRecord, toGameActionRecord, toGameRecord, toResetTokenRecord, toRoomPlayerRecord, toRoomRecord, toSessionRecord, toUserRecord } from './mappers';
+import { toChatMessageRecord, toIdentityRecord, toUserGameRecord, toGameActionRecord, toGameRecord, toResetTokenRecord, toRoomPlayerRecord, toRoomRecord, toSessionRecord, toUserRecord } from './mappers';
 import { Database, GamesTable } from './schema';
 
 const UNIQUE_VIOLATION = '23505';
@@ -31,6 +33,7 @@ export function createPostgresRepositories(db: Kysely<Database>): Repositories {
   return {
     users: new PostgresUsers(db),
     sessions: new PostgresSessions(db),
+    identities: new PostgresIdentities(db),
     resetTokens: new PostgresResetTokens(db),
     rooms: new PostgresRooms(db),
     games: new PostgresGames(db),
@@ -65,6 +68,20 @@ class PostgresUsers implements UserRepository {
     }
   }
 
+  async createFromGoogle(input: { email: string; displayName: string; now: Date }): Promise<UserRecord> {
+    try {
+      const row = await this.db
+        .insertInto('users')
+        .values({ kind: 'registered', email: input.email, password_hash: null, display_name: input.displayName, email_verified_at: input.now, created_at: input.now, updated_at: input.now, last_seen_at: input.now })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return toUserRecord(row);
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new EmailTakenError();
+      throw err;
+    }
+  }
+
   async createGuest(input: { displayName: string; now: Date }): Promise<UserRecord> {
     const row = await this.db
       .insertInto('users')
@@ -88,6 +105,10 @@ class PostgresUsers implements UserRepository {
     await this.db.updateTable('users').set({ password_hash: passwordHash, updated_at: now }).where('id', '=', userId).execute();
   }
 
+  async setDisplayName(userId: string, displayName: string, now: Date): Promise<void> {
+    await this.db.updateTable('users').set({ display_name: displayName, updated_at: now }).where('id', '=', userId).execute();
+  }
+
   async touch(userId: string, now: Date): Promise<void> {
     await this.db.updateTable('users').set({ last_seen_at: now }).where('id', '=', userId).execute();
   }
@@ -96,6 +117,29 @@ class PostgresUsers implements UserRepository {
     // Sessions and reset tokens go with them (ON DELETE CASCADE).
     const result = await this.db.deleteFrom('users').where('kind', '=', 'guest').where('last_seen_at', '<', cutoff).executeTakeFirst();
     return Number(result.numDeletedRows);
+  }
+}
+
+class PostgresIdentities implements IdentityRepository {
+  constructor(private readonly db: Kysely<Database>) {}
+
+  async findByProviderUser(provider: 'google', providerUserId: string) {
+    const row = await this.db.selectFrom('identities').selectAll().where('provider', '=', provider).where('provider_user_id', '=', providerUserId).executeTakeFirst();
+    return row ? toIdentityRecord(row) : null;
+  }
+
+  async create(input: { userId: string; provider: 'google'; providerUserId: string; email: string; now: Date }) {
+    try {
+      const row = await this.db
+        .insertInto('identities')
+        .values({ user_id: input.userId, provider: input.provider, provider_user_id: input.providerUserId, email: input.email, created_at: input.now })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return toIdentityRecord(row);
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new IdentityTakenError();
+      throw err;
+    }
   }
 }
 
@@ -128,6 +172,10 @@ class PostgresSessions implements SessionRepository {
 
   async revoke(sessionId: string, now: Date): Promise<void> {
     await this.db.updateTable('sessions').set({ revoked_at: now }).where('id', '=', sessionId).where('revoked_at', 'is', null).execute();
+  }
+
+  async revokeOthersForUser(userId: string, exceptSessionId: string, now: Date): Promise<void> {
+    await this.db.updateTable('sessions').set({ revoked_at: now }).where('user_id', '=', userId).where('id', '!=', exceptSessionId).where('revoked_at', 'is', null).execute();
   }
 
   async revokeAllForUser(userId: string, now: Date): Promise<void> {
@@ -343,6 +391,92 @@ class PostgresGames implements GameRepository {
       WHERE g.status = 'finished' AND g.id = ${gameId}::uuid AND s.seat ->> 'roomPlayerId' = rp.id::text
     `.execute(this.db);
     return rows[0] ? toUserGameRecord(rows[0]) : null;
+  }
+
+  async saveSeatResults(rows: SeatResultRecord[]): Promise<void> {
+    if (rows.length === 0) return;
+    // A user purged since the game began (an idle guest) has no row to keep, and must not fail the game's end.
+    const existing = new Set((await this.db.selectFrom('users').select('id').where('id', 'in', [...new Set(rows.map((r) => r.userId))]).execute()).map((u) => u.id));
+    const kept = rows.filter((r) => existing.has(r.userId));
+    if (kept.length === 0) return;
+    await this.db
+      .insertInto('game_seat_results')
+      .values(
+        kept.map((r) => ({
+          game_id: r.gameId,
+          seat_id: r.seatId,
+          user_id: r.userId,
+          main_general_id: r.mainGeneralId,
+          deputy_general_id: r.deputyGeneralId,
+          kingdom: r.kingdom,
+          allegiance: r.allegiance,
+          eliminated: r.eliminated,
+          won: r.won,
+        })),
+      )
+      .onConflict((oc) => oc.columns(['game_id', 'seat_id']).doNothing())
+      .execute();
+  }
+
+  async listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]> {
+    const rows = await this.db
+      .selectFrom('game_seat_results as r')
+      .innerJoin('games as g', 'g.id', 'r.game_id')
+      .innerJoin('rooms as room', 'room.id', 'g.room_id')
+      .where('r.user_id', '=', userId)
+      .where('g.status', '=', 'finished')
+      .select(['r.game_id', 'r.seat_id', 'r.user_id', 'r.main_general_id', 'r.deputy_general_id', 'r.kingdom', 'r.allegiance', 'r.eliminated', 'r.won', 'g.finished_at', 'g.started_at', 'room.visibility'])
+      .orderBy('g.finished_at', 'desc')
+      .orderBy('g.id')
+      .execute();
+    return rows.map((r) => ({
+      gameId: r.game_id,
+      seatId: r.seat_id,
+      userId: r.user_id,
+      mainGeneralId: r.main_general_id,
+      deputyGeneralId: r.deputy_general_id,
+      kingdom: r.kingdom,
+      allegiance: r.allegiance,
+      eliminated: r.eliminated,
+      won: r.won,
+      finishedAt: r.finished_at ?? r.started_at,
+      visibility: r.visibility,
+    }));
+  }
+
+  async findSeatUserIds(gameId: string): Promise<Record<string, string>> {
+    const { rows } = await sql<{ seat_users: Record<string, string> | null }>`
+      SELECT (
+        SELECT jsonb_object_agg(s.seat ->> 'seatId', rp.user_id::text)
+        FROM jsonb_array_elements(g.seats) AS s(seat)
+        JOIN room_players rp ON rp.id = (s.seat ->> 'roomPlayerId')::uuid
+        WHERE rp.user_id IS NOT NULL
+      ) AS seat_users
+      FROM games g
+      WHERE g.id = ${gameId}::uuid
+    `.execute(this.db);
+    return rows[0]?.seat_users ?? {};
+  }
+
+  async markSeatResultsFailed(gameId: string, now: Date): Promise<void> {
+    await this.db.updateTable('games').set({ seat_results_failed_at: now }).where('id', '=', gameId).execute();
+  }
+
+  async listUnrecordedFinishedGames(): Promise<UnrecordedGame[]> {
+    const { rows } = await sql<Selectable<GamesTable> & { seat_users: Record<string, string> | null }>`
+      SELECT g.*, (
+        SELECT jsonb_object_agg(s.seat ->> 'seatId', rp.user_id::text)
+        FROM jsonb_array_elements(g.seats) AS s(seat)
+        JOIN room_players rp ON rp.id = (s.seat ->> 'roomPlayerId')::uuid
+        WHERE rp.user_id IS NOT NULL
+      ) AS seat_users
+      FROM games g
+      WHERE g.status = 'finished'
+        AND g.seat_results_failed_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM game_seat_results r WHERE r.game_id = g.id)
+      ORDER BY g.finished_at, g.id
+    `.execute(this.db);
+    return rows.flatMap((row) => (row.seat_users ? [{ game: toGameRecord(row), userIds: row.seat_users }] : []));
   }
 }
 
