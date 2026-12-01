@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ArtSets } from './art-sets.service';
+import { generalSkinUrl, type ArtSetCatalog } from 'content';
+import { ART_SET_CATALOG_TOKEN, ArtSets } from './art-sets.service';
 import { provideFakeArtSets } from './art-sets.testing';
 import { ArtSetsDialog } from './art-sets-dialog';
 import { I18n } from './i18n/i18n.service';
@@ -31,6 +32,40 @@ describe('ArtSetsDialog', () => {
     expect(labels[1]).toContain('Ink Wash');
     expect(labels[1]).toContain('2/4 Generals');
     expect(labels.join(' ')).not.toMatch(/ of /);
+  });
+
+  describe('previews', () => {
+    const REPRESENTATIVES = ['cao-cao', 'liu-bei', 'sun-quan', 'zhang-jiao'];
+    const entry = (portraits: string[]) => ({ names: { en: 'Set', vi: 'Bộ' }, provenance: { en: 'x', vi: 'x' }, portraits, faces: [] });
+    const previews = (catalog: ArtSetCatalog) => {
+      TestBed.configureTestingModule({ imports: [ArtSetsDialog], providers: [{ provide: ART_SET_CATALOG_TOKEN, useValue: catalog }, provideRouter([])] });
+      const fixture = TestBed.createComponent(ArtSetsDialog);
+      fixture.detectChanges();
+      return [...(fixture.nativeElement as HTMLElement).querySelectorAll('label.set')].map((l) => [...l.querySelectorAll('.previews img')].map((i) => i.getAttribute('data-general')));
+    };
+
+    it('shows one General per Force for each set: Cao Cao, Liu Bei, Sun Quan and Zhang Jiao', () => {
+      const all = ['a-first', 'cao-cao', 'guan-yu', 'liu-bei', 'sun-quan', 'zhang-jiao'];
+      expect(previews({ order: ['classic', 'other'], sets: { classic: entry(all), other: entry(all) } })).toEqual([REPRESENTATIVES, REPRESENTATIVES]);
+    });
+
+    it('shows each representative at that set, as the board does', () => {
+      const catalog: ArtSetCatalog = { order: ['classic', 'other'], sets: { classic: entry(REPRESENTATIVES), other: entry(REPRESENTATIVES) } };
+      TestBed.configureTestingModule({ imports: [ArtSetsDialog], providers: [{ provide: ART_SET_CATALOG_TOKEN, useValue: catalog }, provideRouter([])] });
+      const fixture = TestBed.createComponent(ArtSetsDialog);
+      fixture.detectChanges();
+      const img = (fixture.nativeElement as HTMLElement).querySelector('label.set:nth-of-type(2) .previews img[data-general="liu-bei"]')!;
+      expect(img.getAttribute('src')).toBe(generalSkinUrl('liu-bei', { global: 'other', overrides: {}, catalog }));
+    });
+
+    it("skips a representative the set lacks and fills up to four from the set's other Generals", () => {
+      const partial = ['a-first', 'cao-cao', 'liu-bei', 'zhang-jiao', 'zz-last'];
+      expect(previews({ order: ['classic', 'partial'], sets: { classic: entry(REPRESENTATIVES), partial: entry(partial) } })).toEqual([REPRESENTATIVES, ['cao-cao', 'liu-bei', 'zhang-jiao', 'a-first']]);
+    });
+
+    it('shows only what a small set has', () => {
+      expect(previews({ order: ['classic', 'tiny'], sets: { classic: entry(REPRESENTATIVES), tiny: entry(['guan-yu']) } })[1]).toEqual(['guan-yu']);
+    });
   });
 
   it('chooses the global set when a radio is picked', () => {

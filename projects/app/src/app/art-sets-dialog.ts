@@ -7,6 +7,10 @@ import { ArtSets } from './art-sets.service';
 import { I18n } from './i18n/i18n.service';
 import { TPipe } from './i18n/t.pipe';
 
+// One General for each Force, shown for every set so the sets can be compared by the same faces.
+const REPRESENTATIVES = ['cao-cao', 'liu-bei', 'sun-quan', 'zhang-jiao'];
+const PREVIEWS = REPRESENTATIVES.length;
+
 // The art set picker: one global set for every General. One General's art is changed from its entry in the Wiki's
 // General pages, so there is no per General list here. The choice lives in ArtSets.
 @Component({
@@ -23,8 +27,8 @@ import { TPipe } from './i18n/t.pipe';
             <span class="name">{{ set.name }}</span>
             <span class="coverage">{{ 'artSets.coverage' | t: { count: set.count, total: total() } }}</span>
             <span class="previews">
-              @for (url of set.previews; track url) {
-                <img [src]="url" alt="" />
+              @for (p of set.previews; track p.id) {
+                <img [src]="p.url" [attr.data-general]="p.id" alt="" />
               }
             </span>
           </label>
@@ -60,11 +64,14 @@ export class ArtSetsDialog {
     const locale = this.i18n.locale();
     return catalog.order.map((id) => {
       const entry = catalog.sets[id];
+      // The representatives the set covers; a set missing one is topped up with its own first Generals.
+      const picked = REPRESENTATIVES.filter((general) => entry.portraits.includes(general));
+      const shown = [...picked, ...entry.portraits.filter((general) => !picked.includes(general))].slice(0, PREVIEWS);
       return {
         id,
         name: artSetName(entry, locale),
         count: entry.portraits.length,
-        previews: entry.portraits.slice(0, 3).map((general) => generalSkinUrl(general, { global: id, overrides: {}, catalog }) ?? ''),
+        previews: shown.map((general) => ({ id: general, url: generalSkinUrl(general, { global: id, overrides: {}, catalog }) ?? '' })),
       };
     });
   });
