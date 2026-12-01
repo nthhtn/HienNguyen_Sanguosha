@@ -107,7 +107,7 @@ describe('windows on the phone board', () => {
     it('puts the Judgment card beside the choice, and a long card pick scrolls with its buttons kept (iPhone 18)', () => {
       const stage = read('game-board/judgment-stage.ts');
       const grid = /:host-context\(\[data-layout='compact'\]\) \.stage \{([^}]*)\}/.exec(stage)?.[1] ?? '';
-      expect(grid).toMatch(/grid-template-columns:\s*180px minmax\(0, 1fr\)/);
+      expect(grid).toMatch(/grid-template-columns:\s*220px minmax\(0, 1fr\)/);
       expect(grid).toMatch(/"result source"/);
       expect(grid).toMatch(/"result choice"/);
       const picks = /:host-context\(\[data-layout='compact'\]\) \.choice app-selection-panel \{([^}]*)\}/.exec(stage)?.[1] ?? '';
