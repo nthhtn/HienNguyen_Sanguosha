@@ -4,6 +4,7 @@ import { GameState } from 'engine';
 import { I18n } from '../../i18n/i18n.service';
 import { TPipe } from '../../i18n/t.pipe';
 import { Layout } from '../../layout.service';
+import { FEATURE_FLAGS } from '../../feature-flags';
 import { BoardChatState } from '../../online/board-chat-state.service';
 import { actionHistory } from '../action-history';
 import { seatForce, seatName } from '../../labels';
@@ -20,7 +21,7 @@ import { PlayingCard } from '../playing-card';
   template: `
     <div class="info">
       <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="state()" [viewerSeatId]="viewerSeatId()" [showDrawPile]="false" />
-      @if (latestParts().length) {
+      @if (flags.sequenceLog && latestParts().length) {
         <div class="latest">
           @for (part of latestParts(); track $index) {
             @if (part.force) {
@@ -89,6 +90,7 @@ export class PhoneCentreBand {
   readonly viewerSeatId = input<string | null>(null);
 
   protected readonly layout = inject(Layout);
+  protected readonly flags = inject(FEATURE_FLAGS);
   // The online board's chat, when there is one (the lobby page provides it).
   protected readonly chat = inject(BoardChatState, { optional: true });
   private readonly i18n = inject(I18n);

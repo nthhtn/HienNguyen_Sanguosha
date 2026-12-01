@@ -264,7 +264,7 @@ const PHASES = ['Draw', 'Play', 'Discard'] as const;
        right, so Use, Cancel and Confirm are on screen. A long card pick scrolls inside its list. */
     :host-context([data-layout='compact']) .stage, :host-context([data-layout='compact']) .result { gap: 8px; }
     :host-context([data-layout='compact']) .stage {
-      display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center;
+      display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center;
       grid-template-areas: "result source" "result rule" "result choice"; column-gap: 12px; row-gap: 4px;
     }
     :host-context([data-layout='compact']) .result { grid-area: result; min-height: 0; max-height: 100%; overflow-y: auto; align-self: stretch; }
@@ -273,7 +273,10 @@ const PHASES = ['Draw', 'Play', 'Discard'] as const;
       display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     :host-context([data-layout='compact']) .rule { grid-area: rule; min-width: 0; margin: 0; text-align: start; }
-    :host-context([data-layout='compact']) .arena { min-height: 0; padding: 0; gap: 12px; }
+    /* The card and its verdict are drawn larger, and the result has padding so the card's glow is not clipped. */
+    :host-context([data-layout='compact']) .arena { min-height: 0; padding: 0; gap: 12px; zoom: 1.3; }
+    :host-context([data-layout='compact']) .result { padding: 6px 4px; }
+    :host-context([data-layout='compact']) .stage { min-height: 180px; }
     /* The outcome sentence sits under the set-aside cards and crowds them. On the phone it goes, and that
        height belongs to the cards. The "Aside cards" label stays for screen readers only. */
     :host-context([data-layout='compact']) .cons { display: none; }

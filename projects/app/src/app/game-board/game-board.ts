@@ -71,6 +71,7 @@ import { PlaybackDirector } from './playback/playback-director';
 import { ResolutionNoticeDialog, ResolutionNoticeDialogData, noticeForce } from './resolution-notice-dialog';
 import { TILE_HEIGHT } from './table-layout';
 import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './playback/seat-cues';
+import { hidesAnswerer, respondingSeatId } from './responding-seat';
 
 @Component({
   selector: 'app-game-board',
@@ -148,7 +149,7 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
                       [handCount]="ownHand().length"
                       [isViewer]="true"
                       [isTurnOwner]="seat.id === visible.turn.ownerSeatId"
-                      [isResponding]="seat.id === (visible.pendingChoice?.seatId ?? visible.pendingResponse?.respondingSeatId)"
+                      [isResponding]="seat.id === respondingSeatId(visible)"
                       [isBot]="gameService.botSeatIds().includes(seat.id)"
                       [equipment]="zoneCards(seat.equipped.zoneId)"
                       [judgment]="zoneCards(seat.judgment.zoneId)"
@@ -192,7 +193,7 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
             <div class="board">
               <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="visible" [viewerSeatId]="viewerSeatId()" />
               <div class="board-grid">
-                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
+                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
                   @if (layout.panelAsOverlay()) {
                     <div viewerSeat><ng-container [ngTemplateOutlet]="seatTpl" /></div>
                   }
@@ -341,6 +342,8 @@ import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './pl
 })
 export class GameBoard {
   protected readonly anchor = anchor;
+  protected readonly respondingSeatId = respondingSeatId;
+  protected readonly hidesAnswerer = hidesAnswerer;
   protected readonly gameService = inject(GameService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
