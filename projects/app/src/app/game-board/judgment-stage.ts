@@ -310,8 +310,6 @@ export class JudgmentStage implements OnInit {
   readonly instant = input(false);
   // The sequence has played out: Continue may be pressed.
   readonly unlocked = output<void>();
-  // The verdict stamp has appeared: the popup's title may say how it went.
-  readonly stamped = output<void>();
   // The engine's own action the viewer picked in the decision area.
   readonly chosen = output<Action>();
   // Pass and Play: the asked seat's player took the device and asks to see their view.
@@ -418,7 +416,7 @@ export class JudgmentStage implements OnInit {
     const wait = this.reducedMotion ? 0 : Math.max(0, this.lastChangeAt + JUDGMENT_LEAD_IN_MS.replace - Date.now());
     const amount = d.effect?.kind === 'damage' ? d.effect.amount : 0;
     const beats: Beat[] = [
-      { at: wait, run: () => { this.stampShown.set(true); this.stamped.emit(); } },
+      { at: wait, run: () => this.stampShown.set(true) },
       { at: wait + CONSEQUENCE_AFTER, run: () => this.consequenceOn.set(true) },
       ...Array.from({ length: amount }, (_, n) => ({ at: wait + CONSEQUENCE_AFTER + n * HEART_GAP, run: () => this.lostCount.set(n + 1) })),
       { at: wait + UNLOCK_AFTER, run: () => { this.tailDone.set(true); this.unlocked.emit(); } },
