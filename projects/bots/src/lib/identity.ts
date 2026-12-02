@@ -52,6 +52,23 @@ function baseScores(view: GameState, lordId: string | undefined): Map<string, nu
   return scores;
 }
 
+// How many hostile acts `seat` has made against the Lord (a hit, or a hostile card played outside a response).
+export function hostileActsAgainstLord(view: GameState, seat: Seat): number {
+  const lordId = lordOf(view)?.id;
+  if (!lordId || seat.id === lordId) return 0;
+  let acts = 0;
+  for (const event of view.log ?? []) {
+    if (event.kind === 'DamageDealtEvent') {
+      const { damage } = event as DamageDealtEvent;
+      if (seatTarget(damage.source) === seat.id && seatTarget(damage.target) === lordId) acts += 1;
+    } else if (event.kind === 'CardPlayedEvent') {
+      const played = event as CardPlayedEvent;
+      if (played.seatId === seat.id && !played.inResponseTo && HOSTILE_CARDS.has(played.card.as) && played.targets.some((t) => seatTarget(t) === lordId)) acts += 1;
+    }
+  }
+  return acts;
+}
+
 // How loyal `seat` looks to the Lord, from the public log alone.
 export function loyaltyScore(view: GameState, seat: Seat): number {
   const lord = lordOf(view);

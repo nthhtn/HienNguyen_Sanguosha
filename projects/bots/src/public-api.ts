@@ -14,3 +14,4 @@ export * from './lib/rules/kingdom-wars';
 export * from './lib/table';
 export * from './lib/bot-view';
 export * from './lib/identity';
+export * from './lib/identity-rank';
