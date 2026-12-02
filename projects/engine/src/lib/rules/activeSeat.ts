@@ -16,6 +16,8 @@ export function getActiveSeatId(state: GameState): string | null {
   if (state.result) return null;
   if (state.phase === 'GeneralSelection') {
     const candidates = state.generalSelection?.candidates ?? {};
+    const first = state.generalSelection?.firstSeatId;
+    if (first !== undefined) return Object.prototype.hasOwnProperty.call(candidates, first) ? first : null;
     return state.seats.find((s) => Object.prototype.hasOwnProperty.call(candidates, s.id))?.id ?? null;
   }
   if (awaitsAcknowledgement(state.judgmentView)) return noticeSeatId(state);
@@ -32,10 +34,12 @@ export function getActiveSeatId(state: GameState): string | null {
 
 // Every seat that may act now. During GeneralSelection that is every seat that
 // still has candidates, in seat order: they choose at the same time, in any
-// order. Otherwise it is the active seat alone (none when nobody can act).
+// order (when the selection names a firstSeatId, that seat alone until it has chosen). Otherwise it is the active seat alone (none when nobody can act).
 export function getActingSeatIds(state: GameState): string[] {
   if (state.phase === 'GeneralSelection' && !state.result) {
     const candidates = state.generalSelection?.candidates ?? {};
+    const first = state.generalSelection?.firstSeatId;
+    if (first !== undefined) return Object.prototype.hasOwnProperty.call(candidates, first) ? [first] : [];
     return state.seats.filter((s) => Object.prototype.hasOwnProperty.call(candidates, s.id)).map((s) => s.id);
   }
   const active = getActiveSeatId(state);
