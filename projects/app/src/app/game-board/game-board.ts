@@ -28,11 +28,12 @@ import { HandView } from './hand-view';
 import { GameOver } from './game-over';
 import { GeneralSelection } from './general-selection';
 import { SelectionRoster, SelectionRosterRow } from './selection-roster';
+import { RoleBadge } from './role-badge';
 import { GameStartCountdown } from './game-start-countdown';
 import { PhaseIndicator } from './phase-indicator';
 import { DiscardPile } from './discard-pile';
 import { conversionLabel, seatForce, generalDisplayName, seatName } from '../labels';
-import { isIdentityState, lordPickOf } from '../identity-state';
+import { isIdentityState, lordPickOf, roleOf } from '../identity-state';
 import { discardHistory } from './discard-history';
 import { ActionHistoryPanel } from './action-history-panel';
 import { actionHistory } from './action-history';
@@ -78,7 +79,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
   selector: 'app-game-board',
   // The board's own playback: it lives as long as the board does, and reads the board's GameService (online, the remote one).
   providers: [PlaybackDirector],
-  imports: [TPipe, TMsgPipe, TutorialAnchor, DecisionBanner, RevealGateOverlay, ActionList, PhaseIndicator, RoundTable, SeatTile, HandView, GameOver, GeneralSelection, SelectionRoster, GameStartCountdown, DiscardPile, ActionHistoryPanel, BoardPanel, SmallScreenPrompt, PhoneBoard, CdkTrapFocus, NgTemplateOutlet, RouterLink, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [TPipe, TMsgPipe, TutorialAnchor, DecisionBanner, RevealGateOverlay, ActionList, PhaseIndicator, RoundTable, SeatTile, HandView, GameOver, GeneralSelection, SelectionRoster, RoleBadge, GameStartCountdown, DiscardPile, ActionHistoryPanel, BoardPanel, SmallScreenPrompt, PhoneBoard, CdkTrapFocus, NgTemplateOutlet, RouterLink, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
   template: `
     <!-- On the phone board (fixed over the page) these must sit above it; elsewhere the wrapper adds nothing. -->
     <div class="banners">
@@ -128,6 +129,9 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                         @if (lordPickName()) {
                           <p class="lord-pick">{{ 'select.lordPick' | t: { name: lordPickName() } }}</p>
                         }
+                        @if (viewerRole()) {
+                          <app-role-badge class="own-role" [role]="viewerRole()" [you]="true" />
+                        }
                       </div>
                     </mat-card>
                   } @else {
@@ -144,6 +148,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                     [seatId]="activeSeatId"
                     [seatName]="nameOf(activeSeatId)"
                     [lordPick]="lordPickName()"
+                    [role]="viewerRole()"
                     (chosen)="submit($event)"
                   />
                 }
@@ -281,6 +286,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
     .waiting-others { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     .waiting-choice { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     .waiting-choice .lord-pick { margin: 4px 0 0; color: var(--mat-sys-on-surface-variant); }
+    .waiting-choice .own-role { display: flex; margin-top: 6px; }
     .bots-choosing { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     /* The game board fits the window below the app bar: no page scroll. The
        battlefield takes the room the hand row and the side column leave. */
@@ -811,6 +817,14 @@ export class GameBoard {
     const visible = this.visibleState();
     const id = visible ? lordPickOf(visible) : null;
     return id ? generalDisplayName(id, this.i18n.translator) : '';
+  });
+
+  // The viewer's own role while seats choose, read from their own redacted view (which keeps only it); in Pass and
+  // Play the view exists only once the gate is cleared. Undefined in Guozhan.
+  protected readonly viewerRole = computed(() => {
+    const visible = this.visibleState();
+    const seatId = this.viewerSeatId();
+    return visible && seatId ? roleOf(visible, seatId) : undefined;
   });
 
   // Online only: the General Selection panel's rows, with names.

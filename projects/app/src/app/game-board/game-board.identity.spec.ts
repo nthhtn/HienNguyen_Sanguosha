@@ -155,6 +155,38 @@ describe('GameBoard: Identity in Pass and Play', () => {
     expect(pageText()).not.toContain(roleName(a));
   });
 
+  it('in Pass and Play after the gate the selection screen shows only that seat\'s role and no other role name appears in the DOM', () => {
+    start();
+    const fixture = render();
+    let checked = 0;
+    while (full().phase === 'GeneralSelection') {
+      const seatId = gameService.activeSeatId()!;
+      fixture.detectChanges();
+      // Behind the gate: no role at all.
+      expect(gateUp()).toBe(true);
+      expect(badges()).toEqual([]);
+      for (const role of ROLES) {
+        expect(pageText()).not.toContain(roleDisplayName(role));
+        expect(attributeText()).not.toContain(roleDisplayName(role));
+      }
+      gameService.reveal(seatId);
+      fixture.detectChanges();
+      expect(gateUp()).toBe(false);
+      // After the gate: this seat's own role, once, on the selection screen.
+      expect(badges()).toEqual([roleOfSeat(seatId)]);
+      const own = document.querySelector('app-general-selection app-role-badge .role-name.role-you')!;
+      expect(own.textContent!.trim()).toBe(`Your Role: ${roleName(seatId)}`);
+      // Every other role name is absent (the Lord is public: "The Lord chose …" names it on purpose).
+      for (const role of ROLES.filter((r) => r !== roleOfSeat(seatId) && r !== 'lord')) {
+        expect(pageText()).not.toContain(roleDisplayName(role));
+        expect(attributeText()).not.toContain(roleDisplayName(role));
+      }
+      checked++;
+      gameService.submit(gameService.legalActions()[0]);
+    }
+    expect(checked).toBe(5);
+  });
+
   it('selection in Pass and Play shows each human their own candidates only, Lord first', () => {
     start();
     const lord = lordSeat();
