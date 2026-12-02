@@ -110,7 +110,8 @@ export function identityAlly(view: GameState, me: Seat, other: Seat): boolean {
     case 'traitor': {
       if (!otherIsLord) return false;
       const others = view.seats.filter((s) => !s.eliminated && s.id !== me.id && s.id !== other.id);
-      return others.length >= 2;
+      // The Rebels win if the Lord dies while any seat but the Traitor lives, so he guards the Lord until the final duel.
+      return others.length >= 1;
     }
     default:
       return false;

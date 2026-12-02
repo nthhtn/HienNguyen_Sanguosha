@@ -421,22 +421,28 @@ alone (`loyaltyScore`):
 - **Lord:** A likely-loyal seat.
 - **Loyalist:** The Lord, and likely-loyal seats.
 - **Rebel:** Likely-rebel seats. The Lord is never an ally.
-- **Traitor:** The Lord, while at least 2 seats other than the Lord and the Traitor
-  still live; nobody else. With one other seat left the Lord is a foe.
+- **Traitor:** The Lord, while at least one seat other than the Lord and the Traitor
+  still lives; nobody else. The Rebels win if the Lord dies while anyone but the
+  Traitor lives, so he guards the Lord until the final duel, when the Lord is a foe.
 
 **Whom each role attacks** (`identityRankFor`; `HOLD_FIRE` means never):
 
 | Role | Ranks high | Never attacked (`HOLD_FIRE`) |
 |---|---|---|
-| Lord | Likely-rebel seats (+300) | Unknown seats, unless they made a hostile act at the Lord or at the bot |
-| Loyalist | Likely-rebel seats (+300) | The Lord; unknown seats, unless as above |
+| Lord | Likely-rebel seats (+300) | Unknown and likely-loyal seats, unless they made a hostile act at the Lord or at the bot (all but the last other seat) |
+| Loyalist | Likely-rebel seats (+300) | The Lord; unknown and likely-loyal seats, unless as above (all but the last other seat) |
 | Rebel | The Lord (+1000), then likely-loyal seats (+300) | Unknown seats |
 | Traitor | Likely-rebel seats (+300), then unknown seats | The Lord, until he is the last other seat (+1000) |
 
 - **Last other seat:** When only one other seat lives, no role holds fire on it, so the
-  final duel always plays out.
+  final duel always plays out. The one literal exception is a Loyalist's Lord check,
+  which comes first; it is unreachable in practice, because a Loyalist alone with the
+  Lord has already won.
+- **Traitor stances:** The Traitor gives likely-loyal seats the same 0 as unknown seats;
+  only likely-rebel seats rank higher (+300).
 - **Usual terms:** The shared terms of section 5 still apply on top (a kill +500,
-  20 per danger, 30 per hostile act up to 3, less 10 per HP). `HOLD_FIRE` overrides
+  20 per danger, 30 per hostile act up to 3, less 10 per HP, less 0.01 per seat index
+  as a seat-order tiebreak). `HOLD_FIRE` overrides
   them all.
 - **Constants:** The role terms are `IDENTITY_WEIGHTS` in `identity-rank.ts`.
 - **Passive start:** Every seat starts unknown, so early play is passive until

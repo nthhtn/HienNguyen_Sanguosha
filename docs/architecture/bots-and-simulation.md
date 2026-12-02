@@ -288,10 +288,10 @@ no game unfinished or thrown:
 
 | Seats | Lord side | Rebel | Traitor | Avg actions |
 |---|---|---|---|---|
-| 5 | 57.0% | 26.5% | 16.5% | 254 |
-| 6 | 24.5% | 69.0% | 6.5% | 231 |
-| 7 | 46.0% | 43.5% | 10.5% | 280 |
-| 8 | 19.5% | 77.0% | 3.5% | 244 |
+| 5 | 58.0% | 25.0% | 17.0% | 254 |
+| 6 | 25.0% | 66.5% | 8.5% | 230 |
+| 7 | 46.0% | 43.5% | 10.5% | 285 |
+| 8 | 19.0% | 76.0% | 5.0% | 246 |
 
 - **Acceptance:** Met (no unfinished game, Lord side and Rebel each at least 15% at every
   seat count), with the weights untuned.

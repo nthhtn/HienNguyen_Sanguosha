@@ -63,7 +63,7 @@ describe('identity reading', () => {
     const duel = game([], { 'seat-a': 'lord', 'seat-b': 'traitor' }, ['seat-c', 'seat-d', 'seat-e']);
     expect(identityAlly(duel, seat(duel, 'seat-b'), seat(duel, 'seat-a'))).toBe(false);
     const three = game([], { 'seat-a': 'lord', 'seat-b': 'traitor' }, ['seat-d', 'seat-e']);
-    expect(identityAlly(three, seat(three, 'seat-b'), seat(three, 'seat-a'))).toBe(false);
+    expect(identityAlly(three, seat(three, 'seat-b'), seat(three, 'seat-a'))).toBe(true);
     const four = game([], { 'seat-a': 'lord', 'seat-b': 'traitor' }, ['seat-e']);
     expect(identityAlly(four, seat(four, 'seat-b'), seat(four, 'seat-a'))).toBe(true);
   });

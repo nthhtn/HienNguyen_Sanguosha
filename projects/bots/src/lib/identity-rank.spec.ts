@@ -68,10 +68,15 @@ describe('identity target ranking', () => {
     expect(score(rebels, 'seat-a', 'seat-c')).toBeGreaterThan(0);
   });
 
-  it('a Traitor ranks likely-rebel seats first while the Lord has more than 2 HP', () => {
+  it('a Traitor ranks likely-rebel seats first and holds fire on the Lord while another seat lives', () => {
     const s = game({ 'seat-a': 'lord', 'seat-b': 'traitor' }, rebelC, [], { 'seat-a': 4 });
     expect(score(s, 'seat-b', 'seat-c')).toBeGreaterThan(score(s, 'seat-b', 'seat-d'));
     expect(score(s, 'seat-b', 'seat-d')).toBeGreaterThan(HOLD_FIRE);
+    expect(score(s, 'seat-b', 'seat-a')).toBe(HOLD_FIRE);
+  });
+
+  it('a Traitor holds fire on a Lord at 2 HP with three seats alive', () => {
+    const s = game({ 'seat-a': 'lord', 'seat-b': 'traitor' }, [], ['seat-d', 'seat-e'], { 'seat-a': 2 });
     expect(score(s, 'seat-b', 'seat-a')).toBe(HOLD_FIRE);
   });
 

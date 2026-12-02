@@ -41,7 +41,7 @@
 - **Lord:** a likely-loyal seat.
 - **Loyalist:** the Lord, and likely-loyal seats.
 - **Rebel:** likely-rebel seats. The Lord is never an ally.
-- **Traitor:** the Lord, while at least 2 seats other than the Lord and the Traitor itself still live; nobody else. With only one other seat left (the final duel) the Lord is a foe.
+- **Traitor:** the Lord, while at least 1 seat other than the Lord and the Traitor itself still lives; nobody else. With no other seat left (the final duel) the Lord is a foe.
 
 **Whom to attack** (the ranker; `HOLD_FIRE` means never):
 - **Lord:** a likely-rebel seat ranks high. An unknown seat that has made no hostile act against the Lord is `HOLD_FIRE`; one that has is attackable. Likely-loyal seats are allies and filtered out.

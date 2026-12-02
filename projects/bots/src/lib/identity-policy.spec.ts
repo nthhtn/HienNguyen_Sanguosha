@@ -91,7 +91,7 @@ describe('the rule-based bot in Identity', () => {
 
   describe('a dying Lord', () => {
     // Seat `rescuer` holds a Peach and is asked whether to save the Lord (at 0 HP), the others living.
-    function dyingLord(rescuerRole: string): { s: GameState; rescuer: string } {
+    function dyingLord(rescuerRole: string, dead = 0): { s: GameState; rescuer: string } {
       const base = afterSelection(5);
       const lord = lordOf(base);
       const [rescuer, ...rest] = base.seats.filter((x) => x.id !== lord).map((x) => x.id);
@@ -102,7 +102,7 @@ describe('the rule-based bot in Identity', () => {
         rescuer,
         s: {
           ...s,
-          seats: s.seats.map((x) => (x.id === lord ? { ...x, combinedHp: 0 } : x)),
+          seats: s.seats.map((x) => (x.id === lord ? { ...x, combinedHp: 0 } : [...rest].reverse().slice(0, dead).includes(x.id) ? { ...x, eliminated: true, roleRevealed: true as const } : x)),
           pendingResponse: { id: `dying-${lord}-0`, respondingSeatId: rescuer, allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach'], reason: { kind: 'dying', seatId: lord }, context: { effect: { kind: 'DyingEffect', seatId: lord, order: [rescuer], rescueCardIds: { any: ['peach'], self: [] }, entering: false } } },
         } as GameState,
       };
@@ -119,6 +119,11 @@ describe('the rule-based bot in Identity', () => {
     });
     it('a Traitor bot rescues it while 2 or more other seats live', () => {
       const { s, rescuer } = dyingLord('traitor');
+      expect(decideFor(s, rescuer).action).toMatchObject({ kind: 'RespondAction', cardInstanceId: 'p1' });
+    });
+    it('a Traitor bot rescues it with three seats alive (Lord, Traitor, one other)', () => {
+      const { s, rescuer } = dyingLord('traitor', 2);
+      expect(s.seats.filter((x) => !x.eliminated)).toHaveLength(3);
       expect(decideFor(s, rescuer).action).toMatchObject({ kind: 'RespondAction', cardInstanceId: 'p1' });
     });
   });

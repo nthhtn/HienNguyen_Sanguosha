@@ -124,7 +124,7 @@ When an item is done, delete its entry and say where it went in the commit.
 
 - **What is missing.**
   - A bot reads roles from the log's damage and card events, one pass each decision, with no memory beyond the log.
-  - It does not use seating or turn order, or what was played in a response.
+  - It does not use seating or turn order. Of what was played in a response, it uses only the Peach on a dying Lord and the Wuxie aimed at the Lord.
   - Recorded on 2026-12-02.
 - **Why it waits.**
   - The simple evidence rule finishes every game and keeps both sides above 15% at 5 to 8 seats.
@@ -135,7 +135,7 @@ When an item is done, delete its entry and say where it went in the commit.
 ### Identity bot balance: Rebels dominate at even seat counts
 
 - **What is missing.**
-  - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 57.0, 26.5 and 16.5% at 5 seats; 24.5, 69.0 and 6.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.5, 77.0 and 3.5% at 8.
+  - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 58.0, 25.0 and 17.0% at 5 seats; 25.0, 66.5 and 8.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.0, 76.0 and 5.0% at 8.
   - Rebels dominate at 6 and 8 seats, and the Traitor wins under 10% there.
   - Games average 231 to 280 actions.
 - **Why it waits.**
@@ -512,3 +512,45 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Hiding it needs a uniform clock for every seat, a design change on the server and the protocol.
 - **Revisit when.**
   - Online play is judged on fairness, or the skip experiment is turned on.
+
+### Identity bots re-read the whole log for every seat pair
+
+- **What is missing.**
+  - `loyaltyScore` and `hostileActs` in `identity.ts` read the whole log for every pair of seats, so the cost grows with the square of the log.
+  - It is fine at about 240 actions in the simulator.
+  - There is no per-view cache of the scores.
+- **Why it waits.**
+  - No game is long enough yet to notice.
+- **Revisit when.**
+  - The server hosts long Identity games (Stage 4): Cache the scores per view, for example in a `WeakMap` keyed on `view.log`.
+
+### Identity bots read an area attack on the Lord as hostile
+
+- **What is missing.**
+  - An area attack (Barbarians, Hail of Arrows) that damages the Lord counts as a hostile act against the Lord.
+  - A Loyalist or Traitor who plays one therefore reads as a likely rebel after one landed hit.
+  - `massAttackWorthIt` also ignores a 1-HP Lord ally.
+- **Why it waits.**
+  - The measured effect is none beyond noise in 100 games.
+- **Revisit when.**
+  - Identity bot play is judged to mistake area attacks for rebellion, or the sweep shows the effect.
+
+### The bot view uses seed 0 as its placeholder
+
+- **What is missing.**
+  - `botViewOf` seeds the view with `createRng(0)`, which equals the real starting RNG of a game created with seed 0.
+  - No bot reads it, so the risk is only theoretical.
+- **Why it waits.**
+  - Nothing depends on it today.
+- **Revisit when.**
+  - A bot ever reads `view.rng`: Use a sentinel that is not a valid seed.
+
+### Bots detect an Identity game by the seat role
+
+- **What is missing.**
+  - The bots treat a game as Identity when `me.role !== undefined`.
+  - `Seat.role` is a plain string and `GameState` carries no mode id, so a future mode that also sets it would switch the Identity logic on.
+- **Why it waits.**
+  - Identity is the only mode with roles.
+- **Revisit when.**
+  - Another mode sets `Seat.role`: Check that the role is in the Identity role set, or let the mode register its own ally and ranker.
