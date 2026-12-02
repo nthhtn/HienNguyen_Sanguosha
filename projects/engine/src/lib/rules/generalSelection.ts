@@ -40,15 +40,17 @@ export function applyGeneralChoice(
   if (!getActingSeatIds(state).includes(action.seatId)) {
     throw new Error(`It is not seat ${action.seatId}'s turn to choose generals`);
   }
+  const deputyId = action.deputyId;
+  if (deputyId === undefined) throw new Error('A Deputy General is required');
   const candidates = selection.candidates[action.seatId];
-  for (const id of [action.mainId, action.deputyId]) {
+  for (const id of [action.mainId, deputyId]) {
     if (!candidates.includes(id)) throw new Error(`General ${id} is not a candidate for seat ${action.seatId}`);
   }
-  if (action.mainId === action.deputyId) {
+  if (action.mainId === deputyId) {
     throw new Error('Main and deputy must be different generals');
   }
   const main = lookupGeneral(registry, action.mainId);
-  const deputy = lookupGeneral(registry, action.deputyId);
+  const deputy = lookupGeneral(registry, deputyId);
   if (main.kingdom !== deputy.kingdom) {
     throw new Error(`${main.id} (${main.kingdom}) and ${deputy.id} (${deputy.kingdom}) do not share a kingdom`);
   }

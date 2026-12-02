@@ -126,7 +126,7 @@ function decide(
   if (view.phase === 'GeneralSelection') {
     const choices = legal.filter((a): a is ChooseGenerals => a.kind === 'ChooseGeneralsAction');
     const hp = (a: ChooseGenerals) =>
-      (registry.generals.get(a.mainId)?.maxHp ?? 0) + (registry.generals.get(a.deputyId)?.maxHp ?? 0);
+      (registry.generals.get(a.mainId)?.maxHp ?? 0) + (registry.generals.get(a.deputyId ?? '')?.maxHp ?? 0);
     if (choices.length > 0) return take(generalValues ? bestPair(generalValues, registry, choices) : choices.reduce((best, a) => (hp(a) > hp(best) ? a : best)));
   }
 

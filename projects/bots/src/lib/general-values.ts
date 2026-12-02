@@ -43,9 +43,11 @@ export function generalValueIn(tables: PickTables, generalId: string): number {
 export function pairScore(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choice: Choice): number {
   const t = pickTablesOf(tables);
   const hp = (id: string) => registry.generals.get(id)?.maxHp ?? 0;
-  const bothKw = choice.mainId.startsWith(KINGDOM_WARS_PREFIX) && choice.deputyId.startsWith(KINGDOM_WARS_PREFIX);
-  const bonus = t.kingdomWars && bothKw ? (t.kingdomWars.pairBonuses[pairKey(choice.mainId, choice.deputyId)] ?? 0) : 0;
-  return generalValueIn(t, choice.mainId) + generalValueIn(t, choice.deputyId) + bonus + HP_TIEBREAK * (hp(choice.mainId) + hp(choice.deputyId));
+  // Guozhan choices always carry a Deputy; a one-General choice (a later mode) scores the Main alone.
+  const deputyId = choice.deputyId ?? '';
+  const bothKw = choice.mainId.startsWith(KINGDOM_WARS_PREFIX) && deputyId.startsWith(KINGDOM_WARS_PREFIX);
+  const bonus = t.kingdomWars && bothKw ? (t.kingdomWars.pairBonuses[pairKey(choice.mainId, deputyId)] ?? 0) : 0;
+  return generalValueIn(t, choice.mainId) + generalValueIn(t, deputyId) + bonus + HP_TIEBREAK * (hp(choice.mainId) + hp(deputyId));
 }
 
 // The highest-scoring choice; the first one on a tie.

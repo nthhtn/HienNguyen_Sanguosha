@@ -56,6 +56,8 @@ export interface GameResult {
   winningKingdom?: Kingdom;
   winningSeatIds: string[];
   losingSeatIds: string[];
+  // The side that won, named by the mode (Identity); the engine treats it as opaque.
+  winningSide?: string;
 }
 
 export interface GeneralInstance {
@@ -72,6 +74,10 @@ export interface SeatGenerals {
 // seat that has not chosen yet; a seat's entry is removed once it chooses.
 export interface GeneralSelectionState {
   candidates: Record<string, string[]>;
+  // Set by a mode: each seat chooses one General, no Deputy. Absent means two.
+  generalsPerSeat?: 1;
+  // Set by a mode: while set, only this seat may choose.
+  firstSeatId?: string;
 }
 
 export interface CardZoneRef {
@@ -81,6 +87,10 @@ export interface CardZoneRef {
 export interface Seat {
   id: string;
   index: number;
+  // The mode's opaque role for this seat (Identity); the engine never reads it.
+  role?: string;
+  // Set by a mode once the role is public.
+  roleRevealed?: true;
   kingdom: Kingdom;
   // null only during the GeneralSelection phase, before this seat has chosen.
   generals: SeatGenerals | null;

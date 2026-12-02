@@ -350,7 +350,7 @@ export class GeneralSelection {
     const action = this.matchingAction();
     if (!action) return null;
     const main = this.registry().generals.get(action.mainId);
-    const deputy = this.registry().generals.get(action.deputyId);
+    const deputy = this.registry().generals.get(action.deputyId ?? '');
     if (!main || !deputy) return null;
     // The engine decides the seat's max HP; the screen only shows it.
     const hp = combinedMaxHp(main.maxHp, deputy.maxHp);
