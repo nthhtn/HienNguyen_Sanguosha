@@ -53,6 +53,9 @@ const TOOL_VOICES: Partial<Record<string, Voice>> = {
   capture: 'capture',
   lightning: 'lightning',
   duel: 'duel',
+  amass: 'amass',
+  ascertain: 'ascertain',
+  'ally-far-attack-near': 'ally-far-attack-near',
 };
 
 export interface VoiceCue {
