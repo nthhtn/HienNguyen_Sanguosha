@@ -181,7 +181,8 @@ export function formatDeckTable(fit: Fit, pairs: PairFit, forces: Record<string,
 
 // Plays `rule-based`, but picks a pseudo-random legal pair (from the game seed and the seat), so a General's
 // value is not mixed up with its max HP.
-function randomPicks(): BotPolicy {
+// `seedOf` gives the RNG seed of the full game state: a bot's own view no longer carries the seed.
+function randomPicks(seedOf: () => number): BotPolicy {
   const base = policyById('rule-based');
   return {
     id: RANDOM_PICKS_ID,
@@ -189,20 +190,25 @@ function randomPicks(): BotPolicy {
       const decision = base.decide(view, seatId, legal, registry, memory);
       if (view.phase !== 'GeneralSelection') return decision;
       const choices = legal.filter((a) => a.kind === 'ChooseGeneralsAction');
-      const index = (view.rng.seed + 7919 * view.seats.findIndex((s) => s.id === seatId)) % choices.length;
+      const index = (seedOf() + 7919 * view.seats.findIndex((s) => s.id === seatId)) % choices.length;
       return { ...decision, action: choices[index] ?? decision.action };
     },
   };
 }
 
 export function collectSamples(games: number, seats: number, firstSeed: number, deck: FitDeck): PickSample[] {
-  registerPolicy(randomPicks());
+  let currentSeed = 0;
+  registerPolicy(randomPicks(() => currentSeed));
   const registry = buildContentRegistry();
   const seatIds = Array.from({ length: seats }, (_, i) => `seat-${i}`);
   const samples: PickSample[] = [];
   for (let game = 0; game < games; game++) {
     const seed = firstSeed + game;
-    const { finalState } = runGame(createGame(guozhanMode, registry, seatIds, seed, { deck }), { registry, mode: guozhanMode }, seed, 20000, RANDOM_PICKS_ID);
+    const initial = createGame(guozhanMode, registry, seatIds, seed, { deck });
+    currentSeed = initial.rng.seed;
+    const { finalState } = runGame(initial, { registry, mode: guozhanMode }, seed, 20000, RANDOM_PICKS_ID, (state) => {
+      currentSeed = state.rng.seed;
+    });
     if (!finalState.result) continue;
     const winners = new Set(finalState.result.winningSeatIds);
     for (const seat of finalState.seats) {
