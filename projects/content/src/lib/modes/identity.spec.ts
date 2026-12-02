@@ -1,9 +1,12 @@
-import { createGame, resolve, getActingSeatIds, getLegalActions } from 'engine';
+import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActions } from 'engine';
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
 import { identityMode, identityCandidateCounts, identityMaxSeats, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
 import { roleSet } from './identityRules';
+import type { IdentityRole } from './identityRules';
+import { guozhanMode } from './guozhan';
+import { MODES, modeById } from './index';
 
 const seatsOf = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 const lordOf = (state: GameState) => state.seats.find((s) => s.role === 'lord')!;
@@ -150,5 +153,113 @@ describe('Identity mode setup', () => {
     // resolve carries on from Start and rests in the Lord's Play Phase.
     expect(state.phase).toBe('Play');
     expect(state.turn.ownerSeatId).toBe(lordOf(state).id);
+  });
+});
+
+describe('Identity kill rules', () => {
+  const registry = buildContentRegistry();
+  const ctx = { registry, mode: identityMode };
+  const handOf = (state: GameState, seatId: string) => state.zones.find((z) => z.id === state.seats.find((s) => s.id === seatId)!.hand.zoneId)!;
+  const equipOf = (state: GameState, seatId: string) => state.zones.find((z) => z.id === state.seats.find((s) => s.id === seatId)!.equipped.zoneId)!;
+
+  // A 5-seat game in the Play phase with the given roles (seat-0 .. seat-4), `dead` seats already out.
+  function table(roles: IdentityRole[], dead: string[] = []): GameState {
+    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(5), 21), registry);
+    // Rest in the Play phase, whatever the first seat's General asked at the start of its turn.
+    const { pendingChoice: _asked, ...settled } = state;
+    return {
+      ...settled,
+      phase: 'Play',
+      // Seat-0 holds the turn and never dies here, so no later seat's Draw Phase muddies the hand counts.
+      turn: { ...settled.turn, ownerSeatId: 'seat-0' },
+      seats: state.seats.map((s, i) => ({ ...s, role: roles[i], eliminated: dead.includes(s.id) })),
+    };
+  }
+
+  // Kill `victimId` through the real dying round: it drops to 0 HP, passes, and is eliminated.
+  function kill(state: GameState, victimId: string, killerSeatId?: string): GameState {
+    const zeroed = {
+      ...state,
+      seats: state.seats.map((s) => (s.id === victimId ? { ...s, combinedHp: 0 } : s)),
+      resolutionQueue: [
+        { kind: 'DyingEffect' as const, seatId: victimId, order: [victimId], rescueCardIds: { any: [], self: [] }, entering: true, ...(killerSeatId ? { killerSeatId } : {}) },
+      ],
+    };
+    const asked = advanceToDecision(zeroed, ctx).state;
+    const pending = asked.pendingResponse!;
+    return resolve(asked, { kind: 'PassAction', seatId: pending.respondingSeatId, pendingResponseId: pending.id }, ctx).state;
+  }
+
+  const roles: IdentityRole[] = ['lord', 'loyalist', 'rebel', 'rebel', 'traitor'];
+
+  it('killing a Rebel draws 3 for the killer, whatever its role', () => {
+    for (const killerId of ['seat-0', 'seat-1', 'seat-3', 'seat-4']) {
+      const before = table(roles);
+      const after = kill(before, 'seat-2', killerId);
+      expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);
+      expect(handOf(after, killerId).cards.length).toBe(handOf(before, killerId).cards.length + 3);
+    }
+  });
+
+  it('killing a Loyalist or the Traitor gives nothing', () => {
+    for (const [victim, killer] of [['seat-1', 'seat-2'], ['seat-4', 'seat-2'], ['seat-4', 'seat-0']] as const) {
+      const before = table(roles);
+      const after = kill(before, victim, killer);
+      expect(after.seats.find((s) => s.id === victim)!.eliminated).toBe(true);
+      expect(handOf(after, killer).cards.length).toBe(handOf(before, killer).cards.length);
+    }
+  });
+
+  it('the Lord killing a Loyalist discards every hand and equipped card', () => {
+    const base = table(roles);
+    const lordHand = handOf(base, 'seat-0');
+    const equipped = lordHand.cards[0];
+    const withEquip: GameState = {
+      ...base,
+      zones: base.zones.map((z) =>
+        z.id === lordHand.id ? { ...z, cards: z.cards.slice(1) } : z.id === equipOf(base, 'seat-0').id ? { ...z, cards: [equipped] } : z
+      ),
+    };
+    expect(handOf(withEquip, 'seat-0').cards.length).toBeGreaterThan(0);
+    const after = kill(withEquip, 'seat-1', 'seat-0');
+    expect(handOf(after, 'seat-0').cards).toHaveLength(0);
+    expect(equipOf(after, 'seat-0').cards).toHaveLength(0);
+  });
+
+  it('a Rebel killing a Loyalist has no penalty', () => {
+    const before = table(roles);
+    const after = kill(before, 'seat-1', 'seat-2');
+    expect(handOf(after, 'seat-2').cards.length).toBe(handOf(before, 'seat-2').cards.length);
+  });
+
+  it('a death with no killer gives no reward and no penalty', () => {
+    for (const victim of ['seat-1', 'seat-2', 'seat-4']) {
+      const before = table(roles);
+      const after = kill(before, victim);
+      for (const seat of before.seats.filter((s) => s.id !== victim)) {
+        expect(handOf(after, seat.id).cards.length).toBe(handOf(before, seat.id).cards.length);
+      }
+    }
+    // A self-kill is no kill either.
+    const before = table(roles);
+    const after = kill(before, 'seat-2', 'seat-2');
+    expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);
+    for (const seat of before.seats.filter((s) => s.id !== 'seat-2')) {
+      expect(handOf(after, seat.id).cards.length).toBe(handOf(before, seat.id).cards.length);
+    }
+  });
+
+  it('a kill that ends the game pays no reward', () => {
+    const before = table(['lord', 'loyalist', 'rebel', 'traitor', 'rebel'], ['seat-3', 'seat-4']);
+    const after = kill(before, 'seat-2', 'seat-1');
+    expect(after.result).not.toBeNull();
+    expect(handOf(after, 'seat-1').cards.length).toBe(handOf(before, 'seat-1').cards.length);
+  });
+
+  it('modeById returns guozhan and identity and throws on \'nope\'', () => {
+    expect(modeById('guozhan')).toBe(guozhanMode);
+    expect(modeById('identity')).toBe(identityMode);
+    expect(Object.keys(MODES).sort()).toEqual(['guozhan', 'identity']);
+    expect(() => modeById('nope')).toThrow('Unknown mode "nope"');
   });
 });

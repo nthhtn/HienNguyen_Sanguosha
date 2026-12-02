@@ -1,4 +1,4 @@
-import type { CardZone, ContentRegistry, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, Seat, SkillTrigger } from 'engine';
+import type { CardZone, ContentRegistry, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, Seat, SeatEliminatedEvent, SkillTrigger } from 'engine';
 import { buildDeck, drawTop, shuffle } from 'engine';
 import { deckFor } from '../decks';
 import { buildDeckSpec, generalPool } from './guozhan';
@@ -70,6 +70,42 @@ const lordHpBonusTrigger: SkillTrigger = {
   condition: (state, subject) =>
     state.seats.length >= LORD_BONUS_MIN_SEATS && state.seats.find((s) => s.id === (subject as GeneralsChosenEvent).seatId)?.role === 'lord',
   effect: (_state, subject) => [{ kind: 'GrantMaxHpEffect', seatId: (subject as GeneralsChosenEvent).seatId, amount: 1 }],
+};
+
+// Cards the killer draws for killing a Rebel.
+const REBEL_KILL_DRAW = 3;
+
+// The kill that counts: a living killer other than the victim, while the game goes on (a kill that ends the game
+// pays and penalizes nothing; the state here is already after the elimination).
+const killOf = (state: GameState, subject: unknown) => {
+  const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
+  if (!killerSeatId || killerSeatId === seatId || identityResult(state) !== null) return null;
+  const victim = state.seats.find((s) => s.id === seatId);
+  const killer = state.seats.find((s) => s.id === killerSeatId && !s.eliminated);
+  return victim && killer ? { victim, killer } : null;
+};
+
+// Killing a Rebel draws 3 cards for the killer, whatever its own role.
+const rebelKillRewardTrigger: SkillTrigger = {
+  point: 'after:SeatEliminatedEvent',
+  condition: (state, subject) => killOf(state, subject)?.victim.role === 'rebel',
+  effect: (state, subject) => [{ kind: 'DrawCardsEffect', seatId: killOf(state, subject)!.killer.id, count: REBEL_KILL_DRAW }],
+};
+
+// The Lord killing a Loyalist discards every hand card and every equipped card.
+const loyalistKillPenaltyTrigger: SkillTrigger = {
+  point: 'after:SeatEliminatedEvent',
+  condition: (state, subject) => {
+    const kill = killOf(state, subject);
+    return !!kill && kill.victim.role === 'loyalist' && kill.killer.role === 'lord';
+  },
+  effect: (state, subject) => {
+    const { killer } = killOf(state, subject)!;
+    return [
+      { kind: 'DiscardZoneEffect', zoneId: killer.hand.zoneId },
+      { kind: 'DiscardZoneEffect', zoneId: killer.equipped.zoneId },
+    ];
+  },
 };
 
 export const identityMode: GameModeDefinition = {
@@ -153,5 +189,7 @@ export const identityMode: GameModeDefinition = {
     lordHpBonusTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
+    rebelKillRewardTrigger,
+    loyalistKillPenaltyTrigger,
   ],
 };
