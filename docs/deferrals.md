@@ -471,16 +471,45 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - Before the experiment flags are turned on, or the next time those windows are opened in a visible browser.
 
-### One-General seats are not checked in a browser
+### One-General seats are only partly checked in a browser
 
 - **What is missing.**
-  - No screen has been looked at in a browser with a seat that has no Deputy General: The one-General selection, the seat tiles, the phone tiles, the seat details dialog and the Identity result.
-  - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested only with unit and component specs.
+  - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
+    - Setup in Play vs Bots and Pass and Play: The Identity radio, the seat range of 4 to 8, the Guozhan-only rows hidden, and the Identity how-to bullets and hint.
+    - A 5-seat Play vs Bots game on the large board: The single-pick bar, the Lord's public pick line, the waiting card, your own role chip while choosing, and the board with your own role badge and the Lord's badge (no other role shown), the Lord at 5 of 5 HP, one portrait per seat and the Lord taking turn 1.
+    - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
+    - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
+  - **Not seen in a browser:**
+    - The Identity result screen (game over).
+    - The Pass and Play board after the gate, and the history panel.
+    - The online screens (Stage 4).
+    - The large board with a one-General seat details dialog, and the targets dialogs.
+  - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
   - The `deputyId ?? ''` fallback in `projects/app/src/app/labels.ts` (the choose-Generals label) still names an empty Deputy for a one-General action; the selection screen does not show that label, but other places that print an action may.
 - **Why it waits.**
   - Identity reaches only development builds, so no player sees these screens yet.
 - **Revisit when.**
-  - The Stage 3 browser check is done, or before Identity is turned on in production builds: Give the one-General action its own label and look at every seat view in a browser.
+  - Before Identity is turned on in production builds: Give the one-General action its own label and look at the screens that were not seen in a browser.
+
+### The phone seat badge truncates role names
+
+- **What is missing.**
+  - On the phone board, the seat role badge cuts a role name short with an ellipsis ("Ph…" for Rebel, "Ch…" for Lord) in the Vietnamese UI; the Lord also has the crown.
+  - Seen in the 2026-12-02 browser check (844x390).
+- **Why it waits.**
+  - The badge is still readable by its colour and the crown, and Identity reaches only development builds.
+- **Revisit when.**
+  - The phone seat tile is next touched, or before Identity is turned on in production builds: Give the badge room for the whole name, or show an icon instead.
+
+### The "needs a larger screen" notice names Guozhan for Identity
+
+- **What is missing.**
+  - On phones, the notice for a game that needs a larger screen (`board.small.hint`, in `projects/app/src/app/i18n/en.ts`) says "Guozhan needs a tablet or computer screen", also when the blocked game is Identity.
+  - Seen in the 2026-12-02 browser check.
+- **Why it waits.**
+  - The text is one fixed string for the mode that was first blocked, and Identity reaches only development builds.
+- **Revisit when.**
+  - Identity is turned on in production builds: Name the game that is blocked, or use wording that fits every mode (the Vietnamese text in `vi.ts` needs the same change).
 
 ### The single-pick screen shows a General's printed HP
 
