@@ -547,3 +547,46 @@ describe('redactStateForSeat allegiance', () => {
     expect(redactStateForSeat(withAllegiance, 'seat-b').seats.find((s) => s.id === 'seat-b')!.allegiance).toBe('ambitionist');
   });
 });
+
+describe('redactStateForSeat roles', () => {
+  const withRoles = (): GameState => {
+    const state = makeState();
+    state.seats[0].role = 'lord';
+    state.seats[1].role = 'rebel';
+    return state;
+  };
+
+  it('a viewer sees its own role and a revealed role, not the rest', () => {
+    const state = withRoles();
+    const view = redactStateForSeat(state, 'seat-a');
+    expect(view.seats[0].role).toBe('lord');
+    expect('role' in view.seats[1]).toBe(false);
+    expect(JSON.stringify(view)).not.toContain('rebel');
+
+    state.seats[1].roleRevealed = true;
+    const revealed = redactStateForSeat(state, 'seat-a');
+    expect(revealed.seats[1].role).toBe('rebel');
+  });
+
+  it('after the game ends every role is shown', () => {
+    const state = withRoles();
+    state.result = { endedAt: 1, winningKingdom: 'Wei' as const, winningSeatIds: ['seat-a'], losingSeatIds: ['seat-b'] };
+    const view = redactStateForSeat(state, 'seat-a');
+    expect(view.seats.map((s) => s.role)).toEqual(['lord', 'rebel']);
+  });
+
+  it('keeps the role out of every event and pending field', () => {
+    const state = withRoles();
+    const view = redactStateForSeat(state, 'seat-b');
+    expect(view.seats[1].role).toBe('rebel');
+    expect(JSON.stringify({ ...view, seats: [] })).not.toContain('lord');
+  });
+
+  it('a table with no roles is unchanged', () => {
+    const state = makeState();
+    for (const viewer of ['seat-a', 'seat-b']) {
+      const view = redactStateForSeat(state, viewer);
+      expect(JSON.stringify(view)).not.toContain('"role"');
+    }
+  });
+});

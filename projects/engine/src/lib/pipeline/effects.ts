@@ -499,7 +499,7 @@ function eliminateIn(seats: Seat[], seatId: string): { seats: Seat[]; events: En
       }
     }
     const shown = generals ? { generals: { main: { ...generals.main, revealed: true }, ...(generals.deputy ? { deputy: { ...generals.deputy, revealed: true } } : {}) } } : {};
-    return { ...withoutChain(seat, true), ...shown, eliminated: true };
+    return { ...withoutChain(seat, true), ...shown, ...(seat.role !== undefined ? { roleRevealed: true as const } : {}), eliminated: true };
   });
   return { seats: out, events };
 }

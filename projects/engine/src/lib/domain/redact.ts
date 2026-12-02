@@ -225,6 +225,14 @@ function redactSeat(seat: Seat, viewerSeatId: string): Seat {
   };
 }
 
+// A seat's mode role as the viewer may see it: its own, a revealed one, or
+// any once the game is over; otherwise the `role` key is dropped.
+function hideRole(seat: Seat, viewerSeatId: string, gameOver: boolean): Seat {
+  if (seat.role === undefined || seat.id === viewerSeatId || seat.roleRevealed || gameOver) return seat;
+  const { role: _hidden, ...rest } = seat;
+  return rest;
+}
+
 function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: string): GeneralSelectionState | null {
   if (!selection) return null;
   const candidates = Object.fromEntries(
@@ -283,7 +291,7 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
     ...(state.spareGenerals ? { spareGenerals: [] } : {}),
     log: maskEvents(state.log, skills) as EngineEvent[],
     // Once the game is over every seat shows its Generals, Kingdom and allegiance (the Victory window); all else stays redacted.
-    seats: state.seats.map((seat) => (state.result ? redactEndedSeat(seat, viewerSeatId) : redactSeat(seat, viewerSeatId))),
+    seats: state.seats.map((seat) => hideRole(state.result ? redactEndedSeat(seat, viewerSeatId) : redactSeat(seat, viewerSeatId), viewerSeatId, !!state.result)),
     zones: state.zones.map((zone) => redactZone(zone, viewerSeatId, shown)),
     generalSelection: redactSelection(state.generalSelection, viewerSeatId),
     pendingResponse: maskSkills(maskHiddenCards(hideSecrets(state.pendingResponse), hidden), skills),

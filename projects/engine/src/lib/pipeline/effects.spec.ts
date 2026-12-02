@@ -96,3 +96,23 @@ describe('HealEffect', () => {
     expect(events).toEqual([]);
   });
 });
+
+describe('EliminateSeatEffect and roles', () => {
+  const table = (role?: string) => ({
+    seats: [{ id: 'a', index: 0, kingdom: 'Wei' as const, generals: null, combinedHp: 0, maxCombinedHp: 4, eliminated: false, ...(role ? { role } : {}),
+      hand: { zoneId: 'a:hand' }, equipped: { zoneId: 'a:equip' }, judgment: { zoneId: 'a:judgment' } }],
+    players: [], turn: { turnNumber: 1, ownerSeatId: 'a', extraTurnStack: [] }, phase: 'Play' as const, zones: [],
+    pendingResponse: null, log: [], rng: { seed: 1, counter: 0 }, result: null, generalSelection: null,
+  });
+
+  it('elimination reveals the dead seat\'s role', () => {
+    const { state } = applyEffect(table('rebel'), { kind: 'EliminateSeatEffect', seatId: 'a' });
+    expect(state.seats[0]).toMatchObject({ eliminated: true, role: 'rebel', roleRevealed: true });
+  });
+
+  it('elimination adds no role keys to a seat without one', () => {
+    const { state } = applyEffect(table(), { kind: 'EliminateSeatEffect', seatId: 'a' });
+    expect('role' in state.seats[0]).toBe(false);
+    expect('roleRevealed' in state.seats[0]).toBe(false);
+  });
+});
