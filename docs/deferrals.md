@@ -479,8 +479,10 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - A 5-seat Play vs Bots game on the large board: The single-pick bar, the Lord's public pick line, the waiting card, your own role chip while choosing, and the board with your own role badge and the Lord's badge (no other role shown), the Lord at 5 of 5 HP, one portrait per seat and the Lord taking turn 1.
     - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
     - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
+    - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
   - **Not seen in a browser:**
-    - The Identity result screen (game over).
+    - The Identity result screen on the phone layout and in English.
+    - The Identity result screen reached at the end of a real game (the preview uses fixtures).
     - The Pass and Play board after the gate, and the history panel.
     - The online screens (Stage 4).
     - The large board with a one-General seat details dialog, and the targets dialogs.
