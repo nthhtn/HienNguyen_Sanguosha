@@ -346,4 +346,23 @@ describe('SeatTile', () => {
     expect(el.querySelector('.tile.viewer .callout')?.textContent).toContain('No Dodge');
     expect(el.querySelector('.tile.viewer .float')?.textContent).toContain('−1');
   });
+
+  it('shows the role badge only for a seat whose role the view carries', () => {
+    const own = render(makeSeat({ role: 'rebel', generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } }), { isViewer: true });
+    expect(own.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Rebel');
+    const hidden = render(makeSeat({ generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } }));
+    expect(hidden.querySelector('app-role-badge .role-badge')).toBeNull();
+  });
+
+  it('a dead seat shows its role', () => {
+    const el = render(makeSeat({ eliminated: true, role: 'traitor', roleRevealed: true, generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } }));
+    expect(el.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Traitor');
+  });
+
+  it('a one-General seat shows one portrait and no Deputy slot', () => {
+    const el = render(makeSeat({ role: 'lord', generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } }));
+    expect(el.querySelectorAll('app-seat-avatar .half')).toHaveLength(1);
+    expect(el.querySelector('app-seat-avatar [data-slot="deputy"]')).toBeNull();
+    expect(el.querySelector('app-role-badge .lord-mark')).not.toBeNull();
+  });
 });

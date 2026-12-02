@@ -310,3 +310,22 @@ describe('CardInfoDialog.nameFor', () => {
     expect(CardInfoDialog.nameFor('sha', undefined, makeTranslator(vi, 'vi'))).toBe('Sát');
   });
 });
+
+describe('Role badge in Vietnamese', () => {
+  const render = (seat: Seat, inputs: Record<string, unknown> = {}) => {
+    const fixture = TestBed.createComponent(SeatTile);
+    fixture.componentRef.setInput('seat', seat);
+    fixture.componentRef.setInput('name', 'Seat 1');
+    fixture.componentRef.setInput('handCount', 4);
+    for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+  const one: Seat['generals'] = { main: { generalDefinitionId: 'cao-cao', revealed: true } };
+
+  it('shows Vietnamese role names', () => {
+    const names = ['lord', 'loyalist', 'rebel', 'traitor'].map((role) => text(render(makeSeat({ generals: one, role }), { isViewer: true }).querySelector('app-role-badge .role-name')));
+    expect(names).toEqual(['Chủ công', 'Trung thần', 'Phản tặc', 'Nội gián']);
+    expect(render(makeSeat({ generals: one, role: 'lord' })).querySelector('app-role-badge .role-badge')!.getAttribute('aria-label')).toBe('Chủ công');
+  });
+});

@@ -833,6 +833,50 @@ describe('GameBoard in vs-bots mode', () => {
       expect(el.querySelector('.waiting-choice .lord-pick')!.textContent!.trim()).toBe(`The Lord chose ${lordGeneralName()}.`);
     });
 
+    // Every seat chooses: the human its first offer, the bots on their timers.
+    const chooseAll = () => {
+      for (let i = 0; i < 50 && gameService.state()!.phase === 'GeneralSelection'; i++) {
+        if (gameService.activeSeatId() === 'seat-0') gameService.submit(gameService.legalActions()[0]);
+        else jest.runOnlyPendingTimers();
+      }
+      expect(gameService.state()!.phase).not.toBe('GeneralSelection');
+    };
+    const startAsRebel = () => {
+      for (let seed = 1; seed < 200; seed++) {
+        gameService.startGame(5, seed, 'vs-bots', [], identity);
+        if (gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role === 'rebel') return;
+      }
+      throw new Error('no seed found');
+    };
+    const badgeOf = (tile: Element) => tile.querySelector('app-role-badge .role-name')?.textContent!.trim() ?? null;
+
+    it('your own seat and the Lord show a badge, another living seat shows none', () => {
+      startAsRebel();
+      chooseAll();
+      const el = render();
+      const tiles = [...el.querySelectorAll('app-seat-tile')];
+      expect(tiles).toHaveLength(5);
+      const own = el.querySelector('app-seat-tile .tile.viewer')!.closest('app-seat-tile')!;
+      expect(badgeOf(own)).toBe('Rebel');
+      const lordTile = tiles.find((t) => t.querySelector('app-role-badge .lord-mark'))!;
+      expect(badgeOf(lordTile)).toBe('Lord');
+      expect(tiles.filter((t) => badgeOf(t) !== null)).toHaveLength(2);
+      // Review Focus: no other living seat's role is anywhere in the DOM (a 5-seat table holds a Loyalist and a Traitor).
+      const text = el.textContent!;
+      expect(text).not.toContain('Loyalist');
+      expect(text).not.toContain('Traitor');
+    });
+
+    it('a one-General seat shows one portrait on the board', () => {
+      startAsRebel();
+      chooseAll();
+      const el = render();
+      for (const avatar of el.querySelectorAll('app-seat-tile app-seat-avatar')) {
+        expect(avatar.querySelectorAll('.half')).toHaveLength(1);
+        expect(avatar.querySelector('[data-slot="deputy"]')).toBeNull();
+      }
+    });
+
     it('the human Lord chooses first, on the one-General screen', () => {
       startWhere(true);
       const el = render();

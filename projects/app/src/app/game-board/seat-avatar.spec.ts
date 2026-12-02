@@ -145,4 +145,21 @@ describe('SeatAvatar art sets', () => {
     const el = render({ main: { generalDefinitionId: 'hidden', revealed: false }, deputy: { generalDefinitionId: 'guan-yu', revealed: true } });
     expect(src(half(el, 'main'))).toBe('/images/generals/special/hidden.jpg');
   });
+
+  it('a one-General seat shows one portrait and no Deputy slot', () => {
+    const fixture = TestBed.createComponent(SeatAvatar);
+    fixture.componentRef.setInput('generals', { main: { generalDefinitionId: 'guan-yu', revealed: true } });
+    fixture.componentRef.setInput('skills', [{ slot: 'main', skillId: 'wusheng', label: 'Warrior Saint', action: null }] satisfies AvatarSkill[]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.frame > .half')).toHaveLength(1);
+    expect(el.querySelectorAll('.skill-column')).toHaveLength(1);
+    expect(el.querySelector('[data-slot="deputy"]')).toBeNull();
+  });
+
+  it('a masked one-General seat shows the card back', () => {
+    const el = render({ main: { generalDefinitionId: 'hidden', revealed: false } });
+    expect(el.querySelectorAll('.frame > .half')).toHaveLength(1);
+    expect(src(half(el, 'main'))).toBe('/images/generals/special/hidden.jpg');
+  });
 });

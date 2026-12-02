@@ -164,3 +164,49 @@ describe('SeatDetailsDialog art sets', () => {
     expect(portrait.getAttribute('src')).toBe('/images/generals/skins/ink/wei/caocao.webp');
   });
 });
+
+describe('SeatDetailsDialog in an Identity game', () => {
+  function render(seat: Seat, viewerSeatId?: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MAT_DIALOG_DATA, useValue: { state: signal(state(seat)), seatId: seat.id, viewerSeatId } satisfies SeatDetailsData },
+        { provide: MatDialogRef, useValue: { close: jest.fn() } },
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SeatDetailsDialog);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+  const one = { main: { generalDefinitionId: 'cao-cao', revealed: true } };
+
+  it('a one-General seat shows one portrait and no Deputy slot', () => {
+    const el = render(testSeat('seat-2', 2, { generals: one }));
+    expect(el.querySelectorAll('.general')).toHaveLength(1);
+    expect(el.querySelectorAll('img.portrait')).toHaveLength(1);
+    expect(el.querySelector('[data-slot="deputy"]')).toBeNull();
+  });
+
+  it('a masked one-General seat shows the hidden General', () => {
+    const el = render(testSeat('seat-2', 2, { generals: { main: { generalDefinitionId: 'hidden', revealed: false } } }));
+    expect(el.querySelectorAll('.general')).toHaveLength(1);
+    expect(el.querySelector('img.portrait.hidden')!.getAttribute('src')).toBe(HIDDEN_GENERAL_ART_URL);
+  });
+
+  it('your own seat shows Your Role with the role name', () => {
+    const el = render(testSeat('seat-2', 2, { generals: one, role: 'rebel' }), 'seat-2');
+    expect(el.querySelector('app-role-badge .role-you')!.textContent!.trim()).toBe('Your Role');
+    expect(el.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Rebel');
+  });
+
+  it('the Lord and a dead seat show their role; a hidden living seat shows none', () => {
+    const lord = render(testSeat('seat-2', 2, { generals: one, role: 'lord', roleRevealed: true }), 'seat-0');
+    expect(lord.querySelector('app-role-badge .lord-mark')).not.toBeNull();
+    expect(lord.querySelector('app-role-badge .role-you')).toBeNull();
+    TestBed.resetTestingModule();
+    const dead = render(testSeat('seat-2', 2, { generals: one, role: 'traitor', roleRevealed: true, eliminated: true }), 'seat-0');
+    expect(dead.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Traitor');
+    TestBed.resetTestingModule();
+    expect(render(testSeat('seat-2', 2, { generals: one }), 'seat-0').querySelector('.role-badge')).toBeNull();
+  });
+});
