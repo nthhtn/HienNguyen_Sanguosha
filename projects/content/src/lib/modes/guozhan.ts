@@ -83,7 +83,7 @@ function dealCandidates(seatIds: string[], registry: ContentRegistry, poolIds: s
 // A card the registry has no definition for yet is left out of the deal.
 // Cards go in registry order, so a deck's order (and with it a seeded shuffle)
 // does not depend on how its data file is ordered.
-function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
+export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
   const entries = new Map(deck.entries.map((e) => [e.cardId, e]));
   return [...registry.cards.keys()].flatMap((cardId) => {
     // A card marked outOfDeck (made only by a skill) is never dealt.

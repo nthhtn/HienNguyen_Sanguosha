@@ -37,6 +37,8 @@ export type Effect =
   | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
+  // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
+  | { kind: 'GrantMaxHpEffect'; seatId: string; amount: number }
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // The seat loses every skill for the rest of the game.
@@ -447,6 +449,15 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         ...(out ? [{ kind: 'SeatEliminatedEvent' as const, seatId: seat.id }] : []),
       ];
       return { state: { ...state, seats, log: [...state.log, ...events] }, events };
+    }
+    case 'GrantMaxHpEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (seat.eliminated || effect.amount <= 0) return { state, events: [] };
+      const seats = state.seats.map((s) =>
+        s.id === seat.id ? { ...s, maxCombinedHp: s.maxCombinedHp + effect.amount, combinedHp: s.combinedHp + effect.amount } : s
+      );
+      return { state: { ...state, seats }, events: [] };
     }
     case 'SetChainedEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
