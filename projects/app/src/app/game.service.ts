@@ -4,6 +4,7 @@ import {
   ContentRegistry,
   Effect,
   EngineContext,
+  GameModeDefinition,
   GameRules,
   GameState,
   createGame,
@@ -15,7 +16,9 @@ import {
   redactStateForSeat,
   resolve,
 } from 'engine';
-import { botNameDisplay, buildContentRegistry, drawBotNameIds, guozhanMaxSeats, guozhanMode } from 'content';
+import { botNameDisplay, buildContentRegistry, drawBotNameIds, guozhanMaxSeats, guozhanMode, identityMaxSeats, identityMode, modeForDeck } from 'content';
+import type { DeckId } from 'content';
+import { isIdentityState } from './identity-state';
 import type { Msg } from './i18n/msg';
 import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
 import { BOT_THINK_MS, botName } from 'protocol';
@@ -60,6 +63,21 @@ function seededRandom(seed: number): () => number {
   };
 }
 
+const GUOZHAN_MIN_SEATS = 2;
+const IDENTITY_MIN_SEATS = 4;
+
+// The rules a new local game gets. Every game waits for a judgment's popup (judgmentNotice) and logs passes
+// (logPasses) unless a rule says otherwise; Guozhan also rewards Synergistic Partners (partnerReward). Identity has
+// no reveals and no partners, so it never gets firstRevealDraw or partnerReward.
+function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
+  const common = { judgmentNotice: rules?.judgmentNotice ?? true, logPasses: rules?.logPasses ?? true };
+  if (mode === identityMode) {
+    const { firstRevealDraw: _reveal, partnerReward: _partner, ...rest } = rules ?? {};
+    return { ...rest, ...common };
+  }
+  return { ...rules, ...common, partnerReward: rules?.partnerReward ?? true };
+}
+
 // The engine's own error text is developer English and the engine never sees a
 // locale, so the banner says something went wrong in the player's language and
 // keeps the engine's text as the detail.
@@ -70,9 +88,20 @@ function engineError(err: unknown): Msg {
 @Injectable({ providedIn: 'root' })
 export class GameService {
   readonly registry: ContentRegistry = buildContentRegistry();
-  private readonly ctx: EngineContext = { registry: this.registry, mode: guozhanMode };
+  // The running game's mode: every resolve uses the mode the game was created in. Guozhan until a game says otherwise.
+  private ctx: EngineContext = { registry: this.registry, mode: guozhanMode };
 
+  // The default deck's seat cap (Guozhan, Kingdom Wars).
   readonly maxSeats: number = guozhanMaxSeats(this.registry);
+
+  // The seat range of the mode a deck plays: Guozhan 2 to its deck's cap, Identity 4 to what the Identity pool can deal.
+  maxSeatsFor(deck: DeckId | undefined): number {
+    return modeForDeck(deck) === identityMode ? identityMaxSeats(this.registry) : guozhanMaxSeats(this.registry, deck);
+  }
+
+  minSeatsFor(deck: DeckId | undefined): number {
+    return modeForDeck(deck) === identityMode ? IDENTITY_MIN_SEATS : GUOZHAN_MIN_SEATS;
+  }
 
   private readonly gate = inject(PlaybackGate);
   private readonly speed = inject(PlaybackSpeed);
@@ -186,8 +215,9 @@ export class GameService {
     const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
     const rngSeed = seed ?? Math.floor(Math.random() * 2 ** 31);
     try {
-      // Every game waits for a judgment's popup (the judgmentNotice rule), logs passes (logPasses) and rewards Synergistic Partners (partnerReward) unless a rule says otherwise.
-      const created = createGame(guozhanMode, this.registry, seatIds, rngSeed, { ...rules, judgmentNotice: rules?.judgmentNotice ?? true, logPasses: rules?.logPasses ?? true, partnerReward: rules?.partnerReward ?? true });
+      const gameMode = modeForDeck(rules?.deck);
+      this.ctx = { registry: this.registry, mode: gameMode };
+      const created = createGame(gameMode, this.registry, seatIds, rngSeed, rulesFor(gameMode, rules));
       const isBot = (seatId: string) => mode === 'vs-bots' && seatId !== HUMAN_SEAT_ID;
       const botNames = drawBotNameIds(created.players.filter((p) => isBot(p.seatId)).length, [], seededRandom(rngSeed ^ BOT_NAMES_SALT));
       const players = created.players.map((p, i) => {
@@ -205,8 +235,10 @@ export class GameService {
   }
 
   // Dev scenarios: plays on from a prepared state instead of a fresh game. A bot due to act moves as usual.
+  // A state with roles plays Identity; any other plays Guozhan.
   startFromState(state: GameState, mode: GameMode = 'vs-bots'): void {
     this.reset(mode);
+    this.ctx = { registry: this.registry, mode: isIdentityState(state) ? identityMode : guozhanMode };
     this.adopt(state);
     this.scheduleBotIfDue();
   }
@@ -249,6 +281,7 @@ export class GameService {
     this.botMemories.clear();
     this._moveStart.set(null);
     this._mode.set(mode);
+    this.ctx = { registry: this.registry, mode: guozhanMode };
     this._gameNumber.update((n) => n + 1);
   }
 
