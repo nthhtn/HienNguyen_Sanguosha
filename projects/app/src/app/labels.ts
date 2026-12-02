@@ -1,4 +1,4 @@
-import { Action, CardInstance, ContentRegistry, GameState, JudgmentReader, Kingdom, Player, Seat, Target, UsedCard, findSkill } from 'engine';
+import { Action, CardInstance, ContentRegistry, GameState, JudgmentReader, Kingdom, Player, Seat, Target, UsedCard, findSkill, anyRevealed } from 'engine';
 import { abilityName, baseGeneralId, botNameDisplay, cardDisplayData, generalDisplayData, isKingdomWarsGeneralId, isRecastPlay } from 'content';
 import { botName } from 'protocol';
 import type { MessageKey } from './i18n/messages';
@@ -93,7 +93,7 @@ export function forceOf(kingdom: Kingdom | undefined): Force {
 // face up a seat has no force colour, its own viewer's included: the viewer's seat is not masked, so it knows its Kingdom,
 // but it may still become an Ambitionist, so it keeps the hidden colour until its first General is revealed.
 export function seatForce(seat: (Pick<Seat, 'kingdom' | 'allegiance'> & Partial<Pick<Seat, 'generals'>>) | null | undefined): Force {
-  if (seat?.generals && !seat.generals.main.revealed && !seat.generals.deputy.revealed) return 'none';
+  if (seat?.generals && !anyRevealed(seat.generals)) return 'none';
   return seat?.allegiance === 'ambitionist' ? 'Ambitionist' : forceOf(seat?.kingdom);
 }
 
@@ -187,7 +187,7 @@ export function conversionLabel(
     const conversion = worn && registry.cards.get(worn.definitionId)?.abilities?.conversions?.find((c) => c.id === action.via.conversionId);
     if (conversion) base = tr('label.useCardsAs', { count: conversion.cards, card: cardName(conversion.as) });
   } else {
-    const generalId = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot].generalDefinitionId;
+    const generalId = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId;
     const skill = (generalId ? registry.generals.get(generalId)?.skills.find((s) => s.id === owner.skillId) : undefined) ?? findSkill(registry, owner.skillId);
     const conversion = skill?.conversions?.find((c) => c.id === action.via.conversionId);
     if (conversion) base = tr('label.asCardVia', { card: cardName(conversion.as), ability: abilityDisplayName(owner.skillId, tr) });

@@ -2,7 +2,7 @@ import { Component, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, EQUIP_SLOTS, GameState, GeneralInstance, isSeatDying } from 'engine';
+import { CardInstance, EQUIP_SLOTS, GameState, GeneralInstance, isSeatDying, generalSlots } from 'engine';
 import { abilityName, equipSlotOf, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
@@ -193,7 +193,8 @@ export class SeatDetailsDialog {
   protected readonly generals = computed(() => {
     const seat = this.seat();
     if (!seat?.generals) return [];
-    return [this.general('main', seat.generals.main), this.general('deputy', seat.generals.deputy)];
+    const generals = seat.generals;
+    return generalSlots(generals).map((slot) => this.general(slot, generals[slot]!));
   });
 
   protected readonly hiddenArt = HIDDEN_GENERAL_ART_URL;

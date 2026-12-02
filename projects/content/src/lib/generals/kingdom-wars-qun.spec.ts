@@ -185,7 +185,7 @@ describe('Kingdom Wars Cai Wenji, Sorrow', () => {
     for (const viewer of ['seat-b', 'seat-c']) expect(redactStateForSeat(asked, viewer).pendingChoice!.options).toEqual([]);
     const s = hk.choose(asked, 'deputy');
     expect(seat(s, 'seat-c').generals!.main.revealed).toBe(false);
-    expect(seat(s, 'seat-c').generals!.deputy.revealed).toBe(false);
+    expect(seat(s, 'seat-c').generals!.deputy!.revealed).toBe(false);
     expect(s.log.some((e) => e.kind === 'GeneralRevealedEvent' && e.seatId === 'seat-c')).toBe(false);
     expect(s.log.find((e) => e.kind === 'ChoiceMadeEvent' && e.seatId === 'seat-a')).toMatchObject({ secret: true });
     for (const viewer of ['seat-b', 'seat-d']) expect(JSON.stringify(redactStateForSeat(s, viewer))).not.toMatch(names);
@@ -640,7 +640,7 @@ describe('Kingdom Wars Kong Rong, Celebrity', () => {
   // Seat-a is Kong Rong; seat-b's Main is revealed, its Deputy is hidden unless told otherwise.
   const setup = (o: { revealed?: boolean; ownRevealed?: boolean; hp?: number } = {}) => {
     const t = table({ drawPile: [card('d1', 'shan')] }, { generals: { 'seat-a': ['kingdomWars:kong-rong', 'filler-jia-xu', o.ownRevealed ?? true] }, hp: { 'seat-a': o.hp ?? 4 }, maxHp: { 'seat-a': 4 } });
-    return { ...t, seats: t.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: x.generals!.main, deputy: { ...x.generals!.deputy, revealed: o.revealed ?? false } } } : x)) };
+    return { ...t, seats: t.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: x.generals!.main, deputy: { ...x.generals!.deputy!, revealed: o.revealed ?? false } } } : x)) };
   };
 
   it('reduces damage by 1 when the source has a hidden General', () => {
@@ -674,7 +674,7 @@ describe('Kingdom Wars Kong Rong, Celebrity', () => {
       { 'seat-b:hand': [card('s1', 'sha', 'heart', 7)], 'seat-a:equip': [card('e1', 'crossbow', 'club', 1)] },
       { generals: { 'seat-a': ['kingdomWars:kong-rong', 'filler-jia-xu', true], 'seat-b': ['kingdomWars:pan-feng', 'filler-dong-zhuo', true] }, owner: 'seat-b' }
     );
-    const hidden = { ...t, seats: t.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: x.generals!.main, deputy: { ...x.generals!.deputy, revealed: false } } } : x)) };
+    const hidden = { ...t, seats: t.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: x.generals!.main, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)) };
     const s = hk.pass(hk.play(hidden, 's1', 'seat-a'));
     expect(hp(s, 'seat-a')).toBe(4);
     expect(askedAbout(s)).toBeNull();
@@ -1019,7 +1019,7 @@ describe('Kingdom Wars Zou Shi, Femme Fatale', () => {
     expect(offered(s0, 'seat-a', id)).toBe(true);
     const s = h.useSkill(s0, 'seat-a', id);
     expect(seatOf(s, 'seat-a').generals!.main.revealed).toBe(true);
-    expect(seatOf(s, 'seat-a').generals!.deputy.revealed).toBe(false);
+    expect(seatOf(s, 'seat-a').generals!.deputy!.revealed).toBe(false);
     expect(handIds(s, 'seat-a')).toEqual(['sa', 'xa']);
     expect(hp(s, 'seat-a')).toBe(4);
     expect(s.pendingChoice ?? s.pendingSelection ?? s.pendingResponse ?? null).toBeNull();
@@ -1040,7 +1040,7 @@ describe('Kingdom Wars Zou Shi, Femme Fatale', () => {
     const hit = h.pass(s);
     expect(hp(hit, 'seat-b')).toBe(3);
     expect(askedAbout(hit)).toBeNull();
-    expect(seatOf(hit, 'seat-b').generals!.deputy.revealed).toBe(false);
+    expect(seatOf(hit, 'seat-b').generals!.deputy!.revealed).toBe(false);
   });
 
   it('in another seat’s turn the same seat may expose by a conversion or a trigger ask', () => {
@@ -1048,7 +1048,7 @@ describe('Kingdom Wars Zou Shi, Femme Fatale', () => {
     expect(conversions(s).length).toBeGreaterThan(0);
     const hit = h.pass(s);
     expect(askedAbout(hit)).toBe('feedback');
-    expect(seatOf(h.use(hit), 'seat-b').generals!.deputy.revealed).toBe(true);
+    expect(seatOf(h.use(hit), 'seat-b').generals!.deputy!.revealed).toBe(true);
   });
 
   it('in another seat’s turn, its Start-window reveal and a Roar reveal-on-use go ahead', () => {
@@ -1086,7 +1086,7 @@ describe('Kingdom Wars Zou Shi, Femme Fatale', () => {
       'seat-a', 'deputy', false
     );
     const twice = h.play(h.pass(h.play(s0, 's1', 'seat-b')), 's2', 'seat-b');
-    expect(seatOf(twice, 'seat-a').generals!.deputy.revealed).toBe(true);
+    expect(seatOf(twice, 'seat-a').generals!.deputy!.revealed).toBe(true);
   });
 });
 
@@ -1100,7 +1100,7 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
       { 'seat-a:hand': [card('e1', 'red-hare'), card('e2', 'eight-trigrams'), card('k', 'shan')], ...cards },
       { generals: { 'seat-a': ['kingdomWars:zou-shi', 'filler-jia-xu', o.zouShi ?? true], 'seat-b': ['zhang-fei', 'ma-chao', true], 'seat-c': ['sima-yi', 'filler-dong-zhuo', true] } }
     );
-    return { ...s, seats: s.seats.map((x) => (x.id === 'seat-c' ? { ...x, generals: { ...x.generals!, deputy: { ...x.generals!.deputy, revealed: false } } } : x)) };
+    return { ...s, seats: s.seats.map((x) => (x.id === 'seat-c' ? { ...x, generals: { ...x.generals!, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)) };
   };
   const hide = (s: GameState, cardId: string, seatId: string, slot: 'main' | 'deputy') => h.choose(h.select(h.select(h.useSkill(s, 'seat-a', id), cardId), seatId), slot);
   const inPlay = (s: GameState, seatId: string) => skillsInPlay(s, seatId, registry).map((x) => x.skill.id);
@@ -1136,7 +1136,7 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
     const s = h.choose(picking, 'main');
     expect(pile(s)).toEqual(['e1']);
     expect(seatOf(s, 'seat-b').generals!.main.revealed).toBe(false);
-    expect(seatOf(s, 'seat-b').generals!.deputy.revealed).toBe(true);
+    expect(seatOf(s, 'seat-b').generals!.deputy!.revealed).toBe(true);
     expect(s.log.filter((e) => e.kind === 'GeneralHiddenEvent')).toEqual([{ kind: 'GeneralHiddenEvent', seatId: 'seat-b', slot: 'main' }]);
     expect(s.log.some((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === id && e.targetSeatId === 'seat-b')).toBe(true);
   });
@@ -1162,7 +1162,7 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
     expect(h.select(h.useSkill(once, 'seat-a', id), 'e2').pendingSelection!.eligibleIds).toEqual(['seat-d']);
     const s = hide(once, 'e2', 'seat-d', 'deputy');
     expect(pile(s)).toEqual(['e1', 'e2']);
-    expect(seatOf(s, 'seat-d').generals!.deputy.revealed).toBe(false);
+    expect(seatOf(s, 'seat-d').generals!.deputy!.revealed).toBe(false);
     expect(s.log.flatMap((e) => (e.kind === 'AbilityUsedEvent' && e.abilityId === id && e.targetSeatId ? [e.targetSeatId] : []))).toEqual(['seat-b', 'seat-d']);
   });
 
@@ -1181,7 +1181,7 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
   it('a hidden Zou Shi may use it, which exposes her', () => {
     const s = hide(scene({}, { zouShi: false }), 'e1', 'seat-b', 'deputy');
     expect(seatOf(s, 'seat-a').generals!.main.revealed).toBe(true);
-    expect(seatOf(s, 'seat-b').generals!.deputy.revealed).toBe(false);
+    expect(seatOf(s, 'seat-b').generals!.deputy!.revealed).toBe(false);
   });
 
   it('the hidden General can be exposed again outside her turn, not during it', () => {

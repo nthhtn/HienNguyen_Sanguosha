@@ -240,7 +240,7 @@ describe('Kingdom Wars Gan Fu Ren', () => {
       { generals: at('seat-a', 'kingdomWars:gan-fu-ren'), hp: { 'seat-a': o.hp ?? 1 }, kingdoms: o.kingdoms ?? { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Shu', 'seat-d': 'Wei' }, phase: o.phase, owner: o.owner }
     );
     const hide = new Set(o.hidden ?? []);
-    return { ...t, seats: t.seats.map((x) => (hide.has(x.id) ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy, revealed: false } } } : x)) };
+    return { ...t, seats: t.seats.map((x) => (hide.has(x.id) ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)) };
   };
   const healOf = (s: GameState, amount: number) => h.run(s, [{ kind: 'HealEffect' as const, target: { kind: 'seat' as const, seatId: 'seat-a' }, amount }]);
 

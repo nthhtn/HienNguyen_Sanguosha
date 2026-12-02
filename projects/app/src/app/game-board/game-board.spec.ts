@@ -210,7 +210,7 @@ describe('GameBoard', () => {
     expect(gameService.lastError()).toBeNull();
     expect(gameService.state()!.turn.startWindow).toBeFalsy();
     expect(seat.generals!.main.revealed).toBe(false);
-    expect(seat.generals!.deputy.revealed).toBe(true);
+    expect(seat.generals!.deputy!.revealed).toBe(true);
     overlay.replaceChildren();
   });
 
@@ -229,7 +229,7 @@ describe('GameBoard', () => {
     const seat = gameService.state()!.seats.find((x) => x.id === seatId)!;
     expect(gameService.state()!.turn.startWindow).toBeFalsy();
     expect(gameService.state()!.phase).toBe('Play');
-    expect(seat.generals!.main.revealed || seat.generals!.deputy.revealed).toBe(false);
+    expect(seat.generals!.main.revealed || seat.generals!.deputy!.revealed).toBe(false);
     overlay.replaceChildren();
   });
 

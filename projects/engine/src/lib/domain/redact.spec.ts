@@ -67,7 +67,7 @@ describe('redactStateForSeat', () => {
 
     const otherSeat = viewFromA.seats.find((s) => s.id === 'seat-b')!;
     expect(otherSeat.generals!.main.generalDefinitionId).toBe('hidden');
-    expect(otherSeat.generals!.deputy.generalDefinitionId).toBe('hidden');
+    expect(otherSeat.generals!.deputy!.generalDefinitionId).toBe('hidden');
   });
 
   it('reveals a general to everyone once revealed is true', () => {
@@ -77,7 +77,7 @@ describe('redactStateForSeat', () => {
 
     const otherSeat = viewFromA.seats.find((s) => s.id === 'seat-b')!;
     expect(otherSeat.generals!.main.generalDefinitionId).toBe('general-z');
-    expect(otherSeat.generals!.deputy.generalDefinitionId).toBe('hidden');
+    expect(otherSeat.generals!.deputy!.generalDefinitionId).toBe('hidden');
   });
 
   it("masks another seat's hand contents but preserves card count and instance ids", () => {
@@ -126,7 +126,7 @@ describe('redactStateForSeat', () => {
 
   it('reveals a kingdom once either of that seat\'s generals is revealed', () => {
     const state = makeState();
-    state.seats[1].generals!.deputy.revealed = true;
+    state.seats[1].generals!.deputy!.revealed = true;
     const viewFromA = redactStateForSeat(state, 'seat-a');
 
     expect(viewFromA.seats.find((s) => s.id === 'seat-b')!.kingdom).toBe('Shu');

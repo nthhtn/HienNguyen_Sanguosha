@@ -27,7 +27,7 @@ export function finalSeatViews(state: Pick<GameState, 'seats'>): FinalSeatView[]
     kingdom: seat.kingdom,
     allegiance: seat.allegiance ?? null,
     mainGeneralId: shownGeneralId(seat.generals?.main.generalDefinitionId),
-    deputyGeneralId: shownGeneralId(seat.generals?.deputy.generalDefinitionId),
+    deputyGeneralId: shownGeneralId(seat.generals?.deputy?.generalDefinitionId),
     eliminated: seat.eliminated,
   }));
 }

@@ -65,7 +65,7 @@ export interface GeneralInstance {
 
 export interface SeatGenerals {
   main: GeneralInstance;
-  deputy: GeneralInstance;
+  deputy?: GeneralInstance;
 }
 
 // Pre-game general selection. `candidates` holds the general ids dealt to each

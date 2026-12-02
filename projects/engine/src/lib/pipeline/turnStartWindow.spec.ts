@@ -124,7 +124,7 @@ describe('the Start window as a turn begins', () => {
   it('a General revealed in the window fires its Start trigger in that Start', () => {
     const waiting = endTurnOfA(table({ deputy: { id: 'herald', revealed: false } }));
     const s = confirm(waiting, ['deputy']);
-    expect(s.seats[1].generals!.deputy.revealed).toBe(true);
+    expect(s.seats[1].generals!.deputy!.revealed).toBe(true);
     expect(s.seats[1].generals!.main.revealed).toBe(false);
     expect(s.turn.startWindow).toBeUndefined();
     const log = s.log as EngineEvent[];
@@ -141,7 +141,7 @@ describe('the Start window as a turn begins', () => {
   it('both Generals can be revealed in one window', () => {
     const s = confirm(endTurnOfA(table()), ['main', 'deputy']);
     expect(s.seats[1].generals!.main.revealed).toBe(true);
-    expect(s.seats[1].generals!.deputy.revealed).toBe(true);
+    expect(s.seats[1].generals!.deputy!.revealed).toBe(true);
     expect(s.phase).toBe('Play');
     expect(s.turn.startWindow).toBeUndefined();
   });
@@ -149,7 +149,7 @@ describe('the Start window as a turn begins', () => {
   it('confirming with nothing picked reveals nothing and starts the turn', () => {
     const s = continueAs(endTurnOfA(table()));
     expect(s.seats[1].generals!.main.revealed).toBe(false);
-    expect(s.seats[1].generals!.deputy.revealed).toBe(false);
+    expect(s.seats[1].generals!.deputy!.revealed).toBe(false);
     expect(startsOf(s, 'b')).toHaveLength(1);
     expect(s.phase).toBe('Play');
   });

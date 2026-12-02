@@ -16,7 +16,7 @@ describe('the Turn Structure lesson start', () => {
 
   it('has both of the beginner’s Generals face up, so no Start window opens for them', () => {
     expect(state.seats[0].generals?.main.revealed).toBe(true);
-    expect(state.seats[0].generals?.deputy.revealed).toBe(true);
+    expect(state.seats[0].generals?.deputy!.revealed).toBe(true);
   });
 
   it('lets the engine pass the beginner’s Start, Judgment and Draw phases and wait in the Play Phase', () => {

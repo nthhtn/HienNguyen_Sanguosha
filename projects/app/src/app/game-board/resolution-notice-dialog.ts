@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, GameState } from 'engine';
+import { generalInstances } from 'engine';
 import { CARD_BACK_ART_URL, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import type { Force } from '../labels';
@@ -251,7 +252,7 @@ export class ResolutionNoticeDialog {
     (this.data.content.seatCards ?? []).map(({ seatId, card }) => {
       const seat = this.data.state.seats.find((s) => s.id === seatId);
       const tr = this.i18n.translator;
-      const generalNames = seat?.generals ? [seat.generals.main, seat.generals.deputy].filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, tr)).join(' / ') : '';
+      const generalNames = seat?.generals ? generalInstances(seat.generals).filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, tr)).join(' / ') : '';
       return { id: seatId, card, name: seatName(this.data.state.players, seatId, tr), generalNames, force: seatForce(seat) };
     })
   );

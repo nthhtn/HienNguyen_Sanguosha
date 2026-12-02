@@ -1,3 +1,4 @@
+import { anyRevealed } from '../domain/seatGenerals';
 import { GameState, GameEvent, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -329,7 +330,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
 function withAllegiance(before: GameState, after: GameState, ctx: EngineContext): GameState {
   const decide = ctx.mode.decideAllegiance;
   if (!decide) return after;
-  const shown = (seat: GameState['seats'][number]) => !!seat.generals && (seat.generals.main.revealed || seat.generals.deputy.revealed);
+  const shown = (seat: GameState['seats'][number]) => !!seat.generals && anyRevealed(seat.generals);
   let current = after;
   for (const seat of after.seats) {
     if (seat.allegiance || !shown(seat) || shown(before.seats.find((s) => s.id === seat.id) ?? seat)) continue;
@@ -342,7 +343,7 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot].revealed) return false;
+  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 

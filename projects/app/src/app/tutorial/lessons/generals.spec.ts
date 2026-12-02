@@ -21,7 +21,7 @@ describe('the Your Generals lesson start', () => {
   it('leaves the bots’ Generals face down', () => {
     for (const bot of state.seats.slice(1)) {
       expect(bot.generals?.main.revealed).toBe(false);
-      expect(bot.generals?.deputy.revealed).toBe(false);
+      expect(bot.generals?.deputy!.revealed).toBe(false);
     }
   });
 });

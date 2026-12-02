@@ -41,7 +41,7 @@ const handSize = (view: GameState, seat: Seat) => view.zones.find((z) => z.id ==
 export function genderOf(seat: Seat, registry: ContentRegistry): 'male' | 'female' | null {
   const generals = seat.generals;
   if (!generals) return null;
-  const shown = generals.main.revealed ? generals.main : generals.deputy.revealed ? generals.deputy : null;
+  const shown = generals.main.revealed ? generals.main : generals.deputy?.revealed ? generals.deputy : null;
   return (shown && registry.generals.get(shown.generalDefinitionId)?.gender) ?? null;
 }
 

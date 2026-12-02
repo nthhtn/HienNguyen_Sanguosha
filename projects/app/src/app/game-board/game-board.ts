@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying } from 'engine';
+import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -890,9 +890,9 @@ export class GameBoard {
     if (this.startRevealDialog || !seat?.generals || !template) return;
     const tr = this.i18n.translator;
     const generals = seat.generals;
-    const options = (['main', 'deputy'] as const)
-      .filter((slot) => !generals[slot].revealed)
-      .map((slot) => ({ slot, slotLabel: tr(slot === 'main' ? 'startReveal.main' : 'startReveal.deputy'), name: generalDisplayName(generals[slot].generalDefinitionId, tr), generalId: generals[slot].generalDefinitionId }));
+    const options = generalSlots(generals)
+      .filter((slot) => !generals[slot]!.revealed)
+      .map((slot) => ({ slot, slotLabel: tr(slot === 'main' ? 'startReveal.main' : 'startReveal.deputy'), name: generalDisplayName(generals[slot]!.generalDefinitionId, tr), generalId: generals[slot]!.generalDefinitionId }));
     const ref = openForceDialog<StartRevealDialog, StartRevealDialogData, Array<'main' | 'deputy'>>(this.dialog, StartRevealDialog, this.viewerForce(), {
       data: { options },
       width: 'min(92vw, 480px)',

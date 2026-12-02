@@ -5,6 +5,7 @@ export * from './lib/rng/rng';
 export * from './lib/domain/types';
 export * from './lib/domain/factories';
 export * from './lib/domain/redact';
+export * from './lib/domain/seatGenerals';
 export * from './lib/cards/zones';
 export * from './lib/cards/deck';
 export * from './lib/registry/types';

@@ -52,7 +52,7 @@ export function actionHistory(
   const cards = (n: number) => tr(n === 1 ? 'history.cards.one' : 'history.cards.other', { n });
   // The General in `slot` of a seat, by name, when the viewer can see it.
   const generalIn = (seatId: string, slot: 'main' | 'deputy'): string | null => {
-    const id = seats.find((s) => s.id === seatId)?.generals?.[slot].generalDefinitionId;
+    const id = seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
     return id && id !== 'hidden' ? (generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr)) : null;
   };
   // How many cards a seat picked last, for "gave 2 cards".

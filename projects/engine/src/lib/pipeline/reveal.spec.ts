@@ -58,7 +58,7 @@ describe('reveal to use: asks (Review Focus 1)', () => {
     const s = table([ask]);
     expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'deputy' });
     const used = choose(s, 'use');
-    expect(used.seats[0].generals!.deputy.revealed).toBe(true);
+    expect(used.seats[0].generals!.deputy!.revealed).toBe(true);
     expect(used.log.filter((e) => e.kind !== 'ChoiceMadeEvent')).toEqual([
       { kind: 'GeneralRevealedEvent', seatId: 'a', slot: 'deputy', forAbilityId: 'hint' },
       { kind: 'CardsDrawnEvent', seatId: 'a', cardInstanceIds: ['d1'] },
@@ -67,7 +67,7 @@ describe('reveal to use: asks (Review Focus 1)', () => {
 
   it('Don’t leaves the General hidden and logs no reveal', () => {
     const declined = choose(table([ask]), 'decline');
-    expect(declined.seats[0].generals!.deputy.revealed).toBe(false);
+    expect(declined.seats[0].generals!.deputy!.revealed).toBe(false);
     expect(kinds(declined)).toEqual(['ChoiceMadeEvent']);
   });
 
@@ -126,7 +126,7 @@ describe('hiding a General', () => {
   it('hides that General only, and logs it', () => {
     const s = hide('main');
     expect(s.seats[0].generals!.main.revealed).toBe(false);
-    expect(s.seats[0].generals!.deputy.revealed).toBe(true);
+    expect(s.seats[0].generals!.deputy!.revealed).toBe(true);
     expect(s.log).toEqual([{ kind: 'GeneralHiddenEvent', seatId: 'a', slot: 'main' }]);
   });
 
@@ -147,7 +147,7 @@ describe('hiding a General', () => {
   it('another seat’s view shows the General as hidden again', () => {
     const view = redactStateForSeat(hide('main'), 'b');
     expect(view.seats[0].generals!.main.generalDefinitionId).toBe('hidden');
-    expect(view.seats[0].generals!.deputy.generalDefinitionId).toBe('seer');
+    expect(view.seats[0].generals!.deputy!.generalDefinitionId).toBe('seer');
     expect(view.seats[0].kingdom).toBe('Wei');
   });
 
@@ -186,7 +186,7 @@ describe('reveals blocked during another seat’s turn', () => {
     const skipped: Effect = { ...ask, otherwise: [{ kind: 'DrawCardsEffect', seatId: 'b', count: 1 }] };
     const s = advanceToDecision(blocked(true, { resolutionQueue: [skipped] }), bctx).state;
     expect(s.pendingChoice).toBeFalsy();
-    expect(s.seats[0].generals!.deputy.revealed).toBe(false);
+    expect(s.seats[0].generals!.deputy!.revealed).toBe(false);
     expect(kinds(s)).toEqual(['CardsDrawnEvent']);
     expect(s.log[0]).toMatchObject({ seatId: 'b' });
   });

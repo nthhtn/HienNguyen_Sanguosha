@@ -1,4 +1,5 @@
 import type { Seat } from 'engine';
+import { anyRevealed } from 'engine';
 import { definitionIdOf, isAlly } from '../helpers';
 import type { BotRule } from './registry';
 
@@ -8,7 +9,7 @@ import type { BotRule } from './registry';
 // cancels for every later target of that Kingdom); otherwise the plain Wuxie, keeping Wuxie Kingdom. Holding
 // only one of them, that one.
 const MASS_TOOLS = new Set(['barbarians', 'hail-of-arrows']);
-const exposed = (seat: Seat) => !!seat.generals && (seat.generals.main.revealed || seat.generals.deputy.revealed);
+const exposed = (seat: Seat) => !!seat.generals && anyRevealed(seat.generals);
 
 export const wuxieKingdomRule: BotRule = {
   id: 'wuxie-guo',

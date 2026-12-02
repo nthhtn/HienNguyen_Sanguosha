@@ -450,7 +450,7 @@ describe('Kingdom Wars Yue Jin, Dauntless', () => {
 
   it('a hidden Yue Jin is asked too (using the skill reveals her)', () => {
     const t = yue();
-    const hidden = { ...t, seats: t.seats.map((x) => (x.id === 'seat-a' ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy, revealed: false } } } : x)) };
+    const hidden = { ...t, seats: t.seats.map((x) => (x.id === 'seat-a' ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)) };
     expect(askedAbout(endTurn(hidden))).toBe(id);
   });
 });

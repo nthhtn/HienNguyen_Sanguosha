@@ -1,4 +1,5 @@
 import type { EngineEvent } from '../pipeline/events';
+import { allRevealed, anyRevealed } from './seatGenerals';
 import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState, PendingChoice, PendingSelection, Seat, SeatGenerals } from './types';
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -191,7 +192,7 @@ function redactPendingSelection(selection: PendingSelection, hidden: ReadonlySet
 }
 
 function isKingdomRevealed(generals: SeatGenerals): boolean {
-  return generals.main.revealed || generals.deputy.revealed;
+  return anyRevealed(generals);
 }
 
 // A seat's spare Generals as others see them: how many, never which.
@@ -211,7 +212,7 @@ function redactSeat(seat: Seat, viewerSeatId: string): Seat {
   const { main, deputy } = seat.generals;
   // Spare Generals: none shown while their holder is hidden, and never which.
   const { forms, allegiance, ...rest } = seat;
-  const holderShown = !!forms && seat.generals[forms.slot].revealed;
+  const holderShown = !!forms && !!seat.generals[forms.slot]?.revealed;
   return {
     ...rest,
     ...(forms && holderShown ? { forms: maskHeld(forms) } : {}),
@@ -219,7 +220,7 @@ function redactSeat(seat: Seat, viewerSeatId: string): Seat {
     kingdom: isKingdomRevealed(seat.generals) ? seat.kingdom : 'hidden',
     generals: {
       main: main.revealed ? main : { ...main, generalDefinitionId: HIDDEN_GENERAL_ID },
-      deputy: deputy.revealed ? deputy : { ...deputy, generalDefinitionId: HIDDEN_GENERAL_ID },
+      ...(deputy ? { deputy: deputy.revealed ? deputy : { ...deputy, generalDefinitionId: HIDDEN_GENERAL_ID } } : {}),
     },
   };
 }
@@ -240,7 +241,7 @@ function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: 
 // One set per state and viewer, for the log and every pending field alike.
 function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly unknown[] = []): ReadonlySet<string> {
   // Nothing to hide when every other seat's Generals are shown (or it has none yet).
-  const anyHidden = state.seats.some((s) => s.id !== viewerSeatId && !!s.generals && !(s.generals.main.revealed && s.generals.deputy.revealed));
+  const anyHidden = state.seats.some((s) => s.id !== viewerSeatId && !!s.generals && !allRevealed(s.generals));
   if (!anyHidden) return new Set();
   return hiddenSkillIds(
     [...state.log, state.pendingResponse, state.pendingChoice, state.pendingSelection, state.pendingArrangement, state.judgmentView, state.resolutionQueue, ...extra],

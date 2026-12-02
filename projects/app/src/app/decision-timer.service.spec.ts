@@ -117,7 +117,7 @@ describe('DecisionTimer', () => {
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.start - 10);
       advance(DECISION_SECONDS.start - 10);
       expect(game.state()!.turn.startWindow).toBeFalsy();
-      expect(game.state()!.seats[0].generals!.main.revealed || game.state()!.seats[0].generals!.deputy.revealed).toBe(false);
+      expect(game.state()!.seats[0].generals!.main.revealed || game.state()!.seats[0].generals!.deputy!.revealed).toBe(false);
       expect(game.lastError()).toBeNull();
     });
 

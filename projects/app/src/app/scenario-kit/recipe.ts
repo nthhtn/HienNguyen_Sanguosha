@@ -167,7 +167,7 @@ export function revealGenerals(state: GameState, seatId: string, slots: Array<'m
     ...state,
     seats: state.seats.map((s) =>
       s.id === seatId && s.generals
-        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } }
+        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, ...(s.generals.deputy ? { deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } : {}) } }
         : s
     ),
   };

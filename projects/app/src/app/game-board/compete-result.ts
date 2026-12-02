@@ -42,7 +42,7 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
   const lastShown = new Map<string, CardInstance>();
   const faceUpGeneral = (seat: Seat | undefined): string | null => {
     const generals = seat?.generals;
-    const shown = generals && (generals.main.revealed ? generals.main : generals.deputy.revealed ? generals.deputy : null);
+    const shown = generals && (generals.main.revealed ? generals.main : generals.deputy?.revealed ? generals.deputy : null);
     return shown && shown.generalDefinitionId !== 'hidden' ? shown.generalDefinitionId : null;
   };
   log.forEach((event, index) => {
@@ -59,7 +59,7 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
     const targetName = seatName(players, event.targetSeatId, tr);
     // The General whose skill it is, when the viewer can see it.
     const slot = event.owner.kind === 'general' ? event.owner.slot : null;
-    const sourceGeneral = slot ? sourceSeat?.generals?.[slot].generalDefinitionId : undefined;
+    const sourceGeneral = slot ? sourceSeat?.generals?.[slot]?.generalDefinitionId : undefined;
     const generalId = sourceGeneral && sourceGeneral !== 'hidden' ? sourceGeneral : null;
     const display = generalId ? generalDisplayData(generalId, localeOf(tr)) : null;
     const name = abilityDisplayName(event.abilityId, tr);

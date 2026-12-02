@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, inject } from '@angular/core';
-import { GameState, Target } from 'engine';
+import { GameState, Target, generalInstances } from 'engine';
 import { seatForce, generalDisplayName, targetLabel } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 
@@ -43,9 +43,8 @@ export class TargetLabel {
       if (!seat) return { sep, name, generals: '', force: null };
       const force = seatForce(seat);
       if (force === 'none' || !seat.generals) return { sep, name, generals: '', force };
-      const { main, deputy } = seat.generals;
-      // Only the Generals that are face up.
-      const shown = [main, deputy].filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, this.i18n.translator));
+            // Only the Generals that are face up.
+      const shown = generalInstances(seat.generals).filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, this.i18n.translator));
       return { sep, name, generals: shown.join(' / '), force };
     });
   });

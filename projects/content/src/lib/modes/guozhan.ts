@@ -15,7 +15,7 @@ import type {
   Seat,
   RngState,
 } from 'engine';
-import { buildDeck, drawTop, shuffle } from 'engine';
+import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
@@ -116,7 +116,7 @@ function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry
   const generals = state.seats.find((s) => s.id === seatId)?.generals;
   if (!generals || !registry) return [];
   return (['main', 'deputy'] as const).flatMap((slot) =>
-    (registry.generals.get(generals[slot].generalDefinitionId)?.skills ?? []).flatMap((s) =>
+    (registry.generals.get(generals[slot]?.generalDefinitionId ?? '')?.skills ?? []).flatMap((s) =>
       s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
     )
   );
@@ -208,9 +208,9 @@ const revealBonusTriggers: SkillTrigger[] = [
       const event = subject as GeneralRevealedEvent;
       if (event.onDeath) return false;
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
-      if (!generals || !generals.main.revealed || !generals.deputy.revealed || !registry) return false;
+      if (!generals?.deputy || !allRevealed(generals) || !registry) return false;
       if (!firstTimeBothRevealed(state, event.seatId)) return false;
-      const printed = [generals.main, generals.deputy].map((g) => registry.generals.get(g.generalDefinitionId)?.maxHp ?? 0);
+      const printed = generalInstances(generals).map((g) => registry.generals.get(g.generalDefinitionId)?.maxHp ?? 0);
       return (printed[0] + printed[1]) % 2 === 1;
     },
     effect: (_state, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as GeneralRevealedEvent).seatId, count: 1 }],
@@ -224,7 +224,7 @@ const revealBonusTriggers: SkillTrigger[] = [
       const event = subject as GeneralRevealedEvent;
       if (!state.rules?.partnerReward || event.onDeath) return false;
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
-      if (!generals || !generals.main.revealed || !generals.deputy.revealed) return false;
+      if (!generals?.deputy || !allRevealed(generals)) return false;
       // The pair table is the Kingdom Wars deck's: its Generals are seated as `kingdomWars:<id>`, Identity's have no prefix.
       const [main, deputy] = [generals.main.generalDefinitionId, generals.deputy.generalDefinitionId];
       if (!isKingdomWarsGeneralId(main) || !isKingdomWarsGeneralId(deputy)) return false;
@@ -377,12 +377,12 @@ export const guozhanMode: GameModeDefinition = {
         const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
         const dead = state.seats.find((s) => s.id === seatId)!;
         const killer = state.seats.find((s) => s.id === killerSeatId)!;
-        const revealedAny = !!killer.generals && (killer.generals.main.revealed || killer.generals.deputy.revealed);
+        const revealedAny = !!killer.generals && anyRevealed(killer.generals);
         // An Ambitionist is a group of one: killing one draws 3, and an Ambitionist killer is never "the same Kingdom".
         // (`isAmbitionist` reads the decided allegiance, or works it out from the cap when the seat is not decided yet.)
         if (isAmbitionist(state, dead)) return [{ kind: 'DrawCardsEffect', seatId: killer.id, count: AMBITIONIST_KILL_DRAW }];
         if (revealedAny && !isAmbitionist(state, killer) && killer.kingdom === dead.kingdom) return [{ kind: 'DiscardZoneEffect', zoneId: killer.hand.zoneId }];
-        const exposed = (s: Seat) => !!s.generals && (s.generals.main.revealed || s.generals.deputy.revealed);
+        const exposed = (s: Seat) => !!s.generals && anyRevealed(s.generals);
         const count = state.seats.filter((s) => s.kingdom === dead.kingdom && s.allegiance !== 'ambitionist' && (s.id === dead.id || (!s.eliminated && exposed(s)))).length;
         return [{ kind: 'DrawCardsEffect', seatId: killer.id, count }];
       },

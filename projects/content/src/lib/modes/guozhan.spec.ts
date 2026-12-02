@@ -259,7 +259,7 @@ describe('Guozhan setup and deal', () => {
     expect(state.generalSelection).toBeNull();
     for (const seat of state.seats) {
       const main = registry.generals.get(seat.generals!.main.generalDefinitionId)!;
-      const deputy = registry.generals.get(seat.generals!.deputy.generalDefinitionId)!;
+      const deputy = registry.generals.get(seat.generals!.deputy!.generalDefinitionId)!;
       expect(seat.kingdom).toBe(main.kingdom);
       expect(deputy.kingdom).toBe(main.kingdom);
       expect(seat.maxCombinedHp).toBe(Math.floor((main.maxHp + deputy.maxHp) / 2));
@@ -324,7 +324,7 @@ describe('Guozhan forced reveal, dying and elimination', () => {
   it('reveals nothing by itself: a seat that drops below 0 HP is dying, its Generals still hidden', () => {
     const { next } = hitSeatB(10);
     expect(seatB(next).generals!.main.revealed).toBe(false);
-    expect(seatB(next).generals!.deputy.revealed).toBe(false);
+    expect(seatB(next).generals!.deputy!.revealed).toBe(false);
     expect(next.log.some((e) => e.kind === 'GeneralRevealedEvent')).toBe(false);
     expect(seatB(next).eliminated).toBe(false);
     expect(seatB(next).combinedHp).toBeLessThan(0);
@@ -344,7 +344,7 @@ describe('Guozhan forced reveal, dying and elimination', () => {
   it('a death reveals both Generals, logged before the elimination and marked as a death reveal', () => {
     const { next, ctx } = hitSeatB(10);
     const out = resolve(next, { kind: 'PassAction', seatId: 'seat-b', pendingResponseId: next.pendingResponse!.id }, ctx).state;
-    expect(seatB(out).generals!.main.revealed && seatB(out).generals!.deputy.revealed).toBe(true);
+    expect(seatB(out).generals!.main.revealed && seatB(out).generals!.deputy!.revealed).toBe(true);
     const tail = out.log.map((e) => e.kind);
     const revealed = out.log.filter((e) => e.kind === 'GeneralRevealedEvent');
     expect(revealed).toEqual([
@@ -454,7 +454,7 @@ describe('Guozhan: losing HP', () => {
   it('at 0 HP the seat is dying, its Generals still hidden, and a Peach saves it — with no damage at all (Review Focus 4)', () => {
     const { next, ctx } = loseHp(4, [{ instanceId: 'pb', definitionId: 'peach', suit: 'heart', rank: 12 }]);
     expect(seatB(next).combinedHp).toBe(0);
-    expect(seatB(next).generals!.main.revealed || seatB(next).generals!.deputy.revealed).toBe(false);
+    expect(seatB(next).generals!.main.revealed || seatB(next).generals!.deputy!.revealed).toBe(false);
     expect(next.log.some((e) => e.kind === 'DamageDealtEvent')).toBe(false);
     expect(next.pendingResponse).toMatchObject({ respondingSeatId: 'seat-b', reason: { kind: 'dying', seatId: 'seat-b' } });
     const saved = resolve(next, { kind: 'RespondAction', seatId: 'seat-b', pendingResponseId: next.pendingResponse!.id, cardInstanceId: 'pb' }, ctx).state;

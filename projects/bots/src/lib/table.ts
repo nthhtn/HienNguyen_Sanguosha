@@ -1,4 +1,5 @@
 import type { ContentRegistry, GameState, Seat } from 'engine';
+import { anyRevealed } from 'engine';
 import { isAlly } from './helpers';
 
 // Reading the table: forces, the leading force, each seat's relation to the bot and a seat's danger.
@@ -13,7 +14,7 @@ export interface Force {
   hp: number;
 }
 
-const shown = (seat: Seat) => !!seat.generals && (seat.generals.main.revealed || seat.generals.deputy.revealed);
+const shown = (seat: Seat) => !!seat.generals && anyRevealed(seat.generals);
 
 // The force a seat belongs to on the table, or null (a hidden or dead seat belongs to none).
 function forceKeyOf(seat: Seat): string | null {
@@ -77,7 +78,7 @@ export function seatDanger(
 ): number {
   if (!seat.generals) return 0;
   const { main, deputy } = seat.generals;
-  return [main, deputy].reduce((sum, g) => sum + (g.revealed ? danger(g.generalDefinitionId) : 0), 0);
+  return [main, deputy].reduce((sum, g) => sum + (g?.revealed ? danger(g.generalDefinitionId) : 0), 0);
 }
 
 // Rule 4: dangerous at 2 or more.

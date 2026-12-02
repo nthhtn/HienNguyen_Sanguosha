@@ -1,4 +1,4 @@
-import { isFaceUpZoneKind, redactEventsForSeat, redactStateForSeat } from 'engine';
+import { generalInstances, isFaceUpZoneKind, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { CardInstance, ContentRegistry, EngineEvent, GameState, Seat } from 'engine';
 
 const HIDDEN = 'hidden';
@@ -13,7 +13,7 @@ export function secretGeneralIds(state: GameState, viewerSeatId: string | null, 
   for (const seat of state.seats) {
     if (seat.id === viewerSeatId) continue;
     if (seat.generals && !gameOver) {
-      for (const general of [seat.generals.main, seat.generals.deputy]) if (!general.revealed) ids.add(general.generalDefinitionId);
+      for (const general of generalInstances(seat.generals)) if (!general.revealed) ids.add(general.generalDefinitionId);
     }
     for (const id of seat.forms?.held ?? []) if (id !== seat.forms?.chosen?.generalId) ids.add(id);
   }

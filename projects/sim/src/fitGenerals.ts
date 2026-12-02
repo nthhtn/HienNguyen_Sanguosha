@@ -206,7 +206,7 @@ export function collectSamples(games: number, seats: number, firstSeed: number, 
     if (!finalState.result) continue;
     const winners = new Set(finalState.result.winningSeatIds);
     for (const seat of finalState.seats) {
-      if (!seat.generals) continue;
+      if (!seat.generals?.deputy) continue;
       const main = seat.generals.main.generalDefinitionId;
       const kingdom = registry.generals.get(main)?.kingdom;
       if (!kingdom) throw new Error(`General ${main} is not in the registry`);

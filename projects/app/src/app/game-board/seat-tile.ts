@@ -346,7 +346,7 @@ export class SeatTile {
   protected readonly bannerUrl = computed(() => {
     const seat = this.seat();
     if (seat.allegiance === 'ambitionist') return null;
-    if (this.isViewer() && !(seat.generals?.main.revealed || seat.generals?.deputy.revealed)) return null;
+    if (this.isViewer() && !(seat.generals?.main.revealed || seat.generals?.deputy?.revealed)) return null;
     return kingdomBannerUrl(seat.kingdom);
   });
   protected readonly hpIcons = computed(() => hpIconUrls(this.seat().combinedHp));

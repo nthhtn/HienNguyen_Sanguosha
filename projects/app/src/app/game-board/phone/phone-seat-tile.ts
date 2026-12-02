@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { BOT_NAME_PREFIX } from 'protocol';
-import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat } from 'engine';
+import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat, generalSlots } from 'engine';
 import { AMBITIONIST_ICON_URL, equipSlotOf, generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, seatForce } from '../../labels';
@@ -265,7 +265,7 @@ export class PhoneSeatTile {
     const generals = this.seat().generals;
     if (!generals) return [];
     const useFace = this.isViewer() || this.slim() || generalArtFitsFaceCrop(this.tileWidth(), this.tileHeight(), this.pixelRatio());
-    return [this.general('main', generals.main, useFace), this.general('deputy', generals.deputy, useFace)];
+    return generalSlots(generals).map((slot) => this.general(slot, generals[slot]!, useFace));
   });
 
   // A badge about the whole seat lies across both Generals (spec): Face Down, No Skills for the seat, Dying.
