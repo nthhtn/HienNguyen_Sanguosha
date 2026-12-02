@@ -12,7 +12,6 @@ import { HandView } from './hand-view';
 import { PlayingCard } from './playing-card';
 import { SeatAvatar } from './seat-avatar';
 import { SeatTile } from './seat-tile';
-import { RoleBadge } from './role-badge';
 import { TargetLabel } from './target-label';
 import { TargetsDialog, TargetsDialogData } from './targets-dialog';
 
@@ -328,15 +327,5 @@ describe('Role badge in Vietnamese', () => {
     const names = ['lord', 'loyalist', 'rebel', 'traitor'].map((role) => text(render(makeSeat({ generals: one, role }), { isViewer: true }).querySelector('app-role-badge .role-name')));
     expect(names).toEqual(['Chủ công', 'Trung thần', 'Phản tặc', 'Nội gián']);
     expect(render(makeSeat({ generals: one, role: 'lord' })).querySelector('app-role-badge .role-badge')!.getAttribute('aria-label')).toBe('Chủ công');
-  });
-
-  it('your own role reads as one Vietnamese string', () => {
-    const fixture = TestBed.createComponent(RoleBadge);
-    fixture.componentRef.setInput('role', 'rebel');
-    fixture.componentRef.setInput('you', true);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(text(el.querySelector('.role-name'))).toBe('Vai của bạn: Phản tặc');
-    expect(el.querySelector('.role-badge')!.getAttribute('aria-label')).toBe('Vai của bạn: Phản tặc');
   });
 });

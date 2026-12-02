@@ -195,8 +195,8 @@ describe('SeatDetailsDialog in an Identity game', () => {
 
   it('your own seat shows Your Role with the role name', () => {
     const el = render(testSeat('seat-2', 2, { generals: one, role: 'rebel' }), 'seat-2');
-    expect(el.querySelector('app-role-badge .role-name.role-you')!.textContent!.trim()).toBe('Your Role: Rebel');
-    expect(el.querySelector('app-role-badge .role-badge')!.getAttribute('aria-label')).toBe('Your Role: Rebel');
+    expect(el.querySelector('app-role-badge .role-you')!.textContent!.trim()).toBe('Your Role');
+    expect(el.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Rebel');
   });
 
   it('the Lord and a dead seat show their role; a hidden living seat shows none', () => {

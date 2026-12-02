@@ -7,12 +7,15 @@ import { roleDisplayName } from '../labels';
 @Component({
   selector: 'app-role-badge',
   template: `
-    @if (name()) {
+    @if (name(); as n) {
       <span class="role-badge" role="img" [attr.data-role]="role()" [attr.aria-label]="label()" [attr.title]="label()">
         @if (role() === 'lord') {
           <span class="lord-mark" aria-hidden="true"></span>
         }
-        <span class="role-name" [class.role-you]="you()" aria-hidden="true">{{ label() }}</span>
+        @if (you()) {
+          <span class="role-you" aria-hidden="true">{{ yours() }}</span>
+        }
+        <span class="role-name" aria-hidden="true">{{ n }}</span>
       </span>
     }
   `,
@@ -24,7 +27,9 @@ import { roleDisplayName } from '../labels';
       background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface);
       font-size: 11px; font-weight: 600; line-height: 16px; white-space: nowrap;
     }
-    .role-name { overflow: hidden; text-overflow: ellipsis; }
+    .role-name, .role-you { overflow: hidden; text-overflow: ellipsis; }
+    .role-you { font-weight: 500; }
+    .role-you::after { content: ':'; }
     /* Each role differs by its name and its border, not by colour alone. */
     .role-badge[data-role='lord'] { border: 2px solid var(--mat-sys-primary); background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
     .role-badge[data-role='loyalist'] { border-style: double; border-width: 3px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
@@ -35,7 +40,7 @@ import { roleDisplayName } from '../labels';
 })
 export class RoleBadge {
   readonly role = input<string | undefined>(undefined);
-  // The viewer's own role, read as one translated string, "Your Role: Rebel" (the details window has the room).
+  // The viewer's own role: prefixed with "Your Role" (the details window has the room).
   readonly you = input(false);
 
   private readonly i18n = inject(I18n);
@@ -43,8 +48,6 @@ export class RoleBadge {
     const role = this.role();
     return role ? roleDisplayName(role, this.i18n.translator) : null;
   });
-  protected readonly label = computed(() => {
-    const name = this.name();
-    return name && this.you() ? this.i18n.t('role.yourRole', { role: name }) : name;
-  });
+  protected readonly yours = computed(() => this.i18n.t('role.yours'));
+  protected readonly label = computed(() => (this.you() ? `${this.yours()}: ${this.name()}` : this.name()));
 }

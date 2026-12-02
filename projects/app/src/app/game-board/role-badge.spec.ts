@@ -36,7 +36,7 @@ describe('RoleBadge', () => {
 
   it('your own role carries the longer Your Role label when asked', () => {
     const el = render('traitor', true);
-    expect(text(el.querySelector('.role-name.role-you'))).toBe('Your Role: Traitor');
+    expect(text(el.querySelector('.role-you'))).toBe('Your Role');
     expect(el.querySelector('.role-badge')!.getAttribute('aria-label')).toBe('Your Role: Traitor');
     expect(render('traitor').querySelector('.role-you')).toBeNull();
   });
