@@ -20,6 +20,7 @@ A second game mode beside Guozhan: Lord, Loyalist, Rebel and Traitor, one Genera
   - 2, 3, 9 and 10 seats.
   - Wiki pages, the Tutorial and the Vietnamese native review.
   - Role-option variants (the alternative 4, 8 and 10 seat sets).
+  - Double General for Identity, and every later mode, pack and variant named under "Modes, content packs and variants".
 - **Anti-goals.**
   - A seat's hidden role must never reach another viewer: Not in state, events, logs or bot views.
   - No copy of the card, damage or response code for Identity.
@@ -28,7 +29,7 @@ A second game mode beside Guozhan: Lord, Loyalist, Rebel and Traitor, one Genera
 ## Constraints
 
 - **Layering.** The engine stays free of Angular and browser code. The UI asks the engine for legal actions and never decides rules.
-- **Extensibility.** Identity is a `GameModeDefinition` registered beside `guozhan`, not a branch inside it.
+- **Extensibility.** Identity is a `GameModeDefinition` registered beside `guozhan`, not a branch inside it. See "Modes, content packs and variants" for what the rooms and setup must allow for.
 - **Process.** Rule text is written here before code. Each stage is its own branch and pull request, and the agent never merges or pushes to `main`.
 - **UI text.** English Title Case for labels and sentence case for sentences, and a Vietnamese draft for every new string.
 - **Production gate.** Online Identity is switched off in production on the server as well as in the app.
@@ -40,6 +41,19 @@ A second game mode beside Guozhan: Lord, Loyalist, Rebel and Traitor, one Genera
   - Reuses turn, card, damage and response code; costs a "no Deputy" path in the code that reads Deputies (11 engine files, 9 bot files, 37 app files mention Deputy).
 - **B. Guozhan with a hidden placeholder Deputy.** Rejected: Dead values leak into HP, reveal and skill ownership, and every later rule works around them.
 - **C. A separate engine.** Rejected: It duplicates cards and the response pipeline, so every new card would be built twice.
+
+## Modes, content packs and variants
+
+The developer's roadmap needs three separate axes, so a room never says just "which deck".
+
+- **Mode.** The rules and the win condition: Guozhan and Identity now; Hu Lao Gate, Couples, Boss, Reincarnation, 1 vs 1 and 3 vs 3 later.
+- **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now; Kingdom Wars expansions (Quan Lam Thien Ha, The Bi Thien) later.
+- **Variant.** A rule option inside one mode: Double General (a seat holds two Generals) for Identity.
+- **A room carries all three:** `{ modeId, contentPackIds, rules }`. The server and protocol use the mode registry and the pack registry, not a fixed list of deck ids.
+- **A mode owns its seat data.** Roles are Identity's, not the engine core's. A team mode (1 vs 1, 3 vs 3, Couples) or Boss will hold its own per-seat data and win check, so the core must not assume roles or Forces.
+- **Variant rules are the optional Deputy.** Approach A's seat with a main General and an optional Deputy is exactly what Double General needs, so the "no Deputy" path in Stage 1 is a rule of the mode, not a removal of Deputy support.
+- **Names.** The two Kingdom Wars expansions are named here as the developer gave them; their English names are confirmed when each is specified.
+- **Out of scope now.** None of these later modes, packs or variants is built here. This design only keeps their seams open.
 
 ## Rules
 
@@ -106,7 +120,9 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 
 ### Content
 
-- **Mode follows deck (call).** The Identity deck means the Identity mode, and the Kingdom Wars deck means Guozhan. Guozhan with the Identity deck stays possible in engine tests and the simulator, and not in setup.
+- **Mode and pack are separate (call).**
+  - The Identity pack is the pool Identity mode draws from today, and the Kingdom Wars pack is Guozhan's.
+  - A mode lists the packs it accepts. Guozhan with the Identity pack stays possible in engine tests and the simulator, and setup offers only accepted pairs.
 - **Lord skill gating** reads the seat's role.
 
 ### Bots
@@ -117,12 +133,13 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 
 ### Server and protocol
 
-- **Protocol** carries the game mode and the role fields, with the mapping layer kept.
-- **Server gate.** Creating an Identity room is refused when `NODE_ENV` is production, with a clear error.
+- **Protocol** carries `modeId`, `contentPackIds` and `rules` in place of the fixed deck list (`DECK_IDS`), plus the role fields, with the mapping layer kept.
+- **Registries.** Modes and packs are registered, and each registration says whether it may run in production. Identity registers as development-only.
+- **Server gate.** Creating a room for a development-only mode is refused when `NODE_ENV` is production, with a clear error. A later mode uses the same gate with no new code.
 
 ### App
 
-- **Deck picker.** The Identity radio is enabled. Online setup shows it only with the dev flag.
+- **Setup.** The deck picker becomes a mode picker with a pack choice under it, filtered to the pairs the mode accepts. Variants appear as options of the chosen mode. Online setup lists a development-only mode only with the dev flag.
 - **Flags.** A new entry in `FEATURE_FLAGS` follows `DEV_FEATURES`, like `playOffline`, so production builds leave it off.
 - **Board.** Shows the viewer's own role, the Lord's role, a role badge on dead seats, and a result screen listing every role.
 - **Text.** Role names, win text and kill-reward lines in English and a Vietnamese draft.
@@ -131,13 +148,13 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 
 1. **Engine and rules.** The mode, roles, selection, wins, kills, redaction, tests and a simulation run.
 2. **Bots.** Role-aware bots and balance runs in the simulator.
-3. **App.** Pass and Play and Play vs Bots, the board and the result screen.
-4. **Online, local only.** Protocol, server gate and the dev flag.
+3. **App.** Pass and Play and Play vs Bots, the mode picker, the board and the result screen.
+4. **Online, local only.** The room contract (`modeId`, `contentPackIds`, `rules`), the registries with the production gate, and the dev flag.
 
 ## Calls made after the builder check
 
 - **Deck content.**
-  - The Identity deck is dealt as it is today, and Kingdom Wars cards (Wuxie Kingdom, Ally Far Attack Near, Amass, Ascertain) stay in the Kingdom Wars deck only.
+  - The Identity pack is dealt as it is today, and Kingdom Wars cards (Wuxie Kingdom, Ally Far Attack Near, Amass, Ascertain) stay in the Kingdom Wars deck only.
   - Stage 1 starts with an audit: Every General in the Identity deck is checked for skills that need a Deputy, a Force or a reveal, and each hit is fixed or the General is left out of Identity candidates.
   - If the audited pool cannot deal 3 candidates to each seat, `maxSeats` lowers the table size and setup refuses larger tables.
 - **Lord candidates.** The Lord's pool is Generals whose Lord skill is implemented, plus two random others. A Lord never holds an inert Lord skill.
