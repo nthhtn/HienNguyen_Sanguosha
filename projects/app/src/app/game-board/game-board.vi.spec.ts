@@ -4,7 +4,7 @@ import { GameService } from '../game.service';
 import { I18n } from '../i18n/i18n.service';
 import { MUSIC_PLAYER_FACTORY } from '../music.service';
 import { GameBoard } from './game-board';
-import { seatName } from '../labels';
+import { roleDisplayName, seatName } from '../labels';
 
 function finishSelection(gameService: GameService): void {
   while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
@@ -67,6 +67,26 @@ describe('GameBoard in Vietnamese', () => {
     const el = fixture.nativeElement as HTMLElement;
     const name = seatName(gameService.state()!.players, lordOf(), TestBed.inject(I18n).translator);
     expect(el.querySelector('.waiting-choice .waiting-line')!.textContent!.trim()).toBe(`Đang chờ ${name} chọn Tướng…`);
+    fixture.destroy();
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+  it('the Identity waiting card and selection screen show your role in Vietnamese', () => {
+    jest.useFakeTimers(); // the bot Lord stays on its choice until the timers run
+    const gameService = TestBed.inject(GameService);
+    const tr = TestBed.inject(I18n).translator;
+    const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
+    for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
+      gameService.startGame(5, seed, 'vs-bots', [], { deck: 'identity' });
+    }
+    const role = roleDisplayName(gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role!, tr);
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.waiting-choice app-role-badge .role-name')!.textContent!.trim()).toBe(`Vai của bạn: ${role}`);
+    jest.runOnlyPendingTimers(); // the bot Lord chooses
+    fixture.detectChanges();
+    expect(el.querySelector('app-general-selection .intro app-role-badge .role-name')!.textContent!.trim()).toBe(`Vai của bạn: ${role}`);
     fixture.destroy();
     jest.clearAllTimers();
     jest.useRealTimers();

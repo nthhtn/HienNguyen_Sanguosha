@@ -11,7 +11,7 @@ import { DecisionDock } from './decision-dock';
 import { AskDialog } from './ask-dialog';
 import { JudgmentDialog } from './judgment-dialog';
 import { askToChange, askToContinue, settleJudgment } from '../settled-judgment.testing';
-import { cardIdDisplayName, generalDisplayName, seatName } from '../labels';
+import { cardIdDisplayName, generalDisplayName, roleDisplayName, seatName } from '../labels';
 import { spriteDurationMs } from './sprite-plan';
 import { ScreenWakeLock } from '../screen-wake-lock.service';
 import { GameBoard } from './game-board';
@@ -875,6 +875,34 @@ describe('GameBoard in vs-bots mode', () => {
         expect(avatar.querySelectorAll('.half')).toHaveLength(1);
         expect(avatar.querySelector('[data-slot="deputy"]')).toBeNull();
       }
+    });
+
+    const humanRole = () => gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role!;
+    const ownBadge = (scope: Element | null) => scope!.querySelector('app-role-badge .role-name.role-you')?.textContent!.trim() ?? null;
+    // The role names of the seats other than the human's (the Lord's is public, so it may show).
+    const hiddenRoleNames = () => ['loyalist', 'rebel', 'traitor'].filter((r) => r !== humanRole()).map((r) => roleDisplayName(r));
+
+    it("in an Identity vs-bots game the human's selection screen shows their role", () => {
+      startWhere(false);
+      jest.runOnlyPendingTimers(); // the bot Lord chooses
+      expect(gameService.activeSeatId()).toBe('seat-0');
+      const el = render();
+      const screen = el.querySelector('app-general-selection');
+      expect(ownBadge(screen)).toBe(`Your Role: ${roleDisplayName(humanRole())}`);
+      expect(screen!.querySelectorAll('app-role-badge .role-badge')).toHaveLength(1);
+      for (const name of hiddenRoleNames()) expect(el.textContent).not.toContain(name);
+
+      startWhere(true);
+      expect(ownBadge(render().querySelector('app-general-selection'))).toBe('Your Role: Lord');
+    });
+
+    it("the waiting card shows the viewer's role", () => {
+      startWhere(false);
+      const el = render();
+      const card = el.querySelector('.waiting-choice');
+      expect(ownBadge(card)).toBe(`Your Role: ${roleDisplayName(humanRole())}`);
+      expect(card!.querySelectorAll('app-role-badge .role-badge')).toHaveLength(1);
+      for (const name of hiddenRoleNames()) expect(el.textContent).not.toContain(name);
     });
 
     it('the human Lord chooses first, on the one-General screen', () => {
