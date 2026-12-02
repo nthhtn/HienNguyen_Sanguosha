@@ -94,6 +94,36 @@ When an item is done, delete its entry and say where it went in the commit.
   - Identity's Zuo Ci rules are written.
   - Then deal his Forms in Identity setup and remove him from the exclusion list.
 
+### Chosen Generals are visible while other seats are still choosing
+
+- **What is missing.**
+  - `applyOneGeneralChoice` seats each one-General choice revealed at once, so every seat sees the others' chosen Generals before all have chosen.
+  - The spec only requires the Lord's choice to be public.
+- **Why it waits.**
+  - Stage 1 is the engine only, and no screen shows the selection yet.
+- **Revisit when.**
+  - Stage 3 builds the Identity selection screen: Decide whether to hide the non-Lord choices until every seat has chosen.
+
+### Bots use the Deputy to test for exposure on one-General seats
+
+- **What is missing.**
+  - Bot exposure checks read `!!s.generals.deputy?.revealed` (`projects/bots/src/lib/rules/skills.ts`, around line 29).
+  - A one-General seat has no Deputy, so the check is wrong for it; it should use `allRevealed`.
+- **Why it waits.**
+  - The bots know nothing of Identity yet.
+- **Revisit when.**
+  - Stage 2 teaches the bots Identity.
+
+### The redacted view still carries the RNG state
+
+- **What is missing.**
+  - `redactStateForSeat` keeps `state.rng`, so a bot's view could re-derive the dealt roles.
+  - The server already strips it for clients.
+- **Why it waits.**
+  - Nothing in Stage 1 hands a redacted state to a bot.
+- **Revisit when.**
+  - Stage 2 builds the bot view: Strip `rng` from it.
+
 ## Bots
 
 ### Part 4's all-bot balance gate failed on one run and shipped anyway

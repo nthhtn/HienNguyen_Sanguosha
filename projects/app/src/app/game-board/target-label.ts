@@ -43,7 +43,7 @@ export class TargetLabel {
       if (!seat) return { sep, name, generals: '', force: null };
       const force = seatForce(seat);
       if (force === 'none' || !seat.generals) return { sep, name, generals: '', force };
-            // Only the Generals that are face up.
+      // Only the Generals that are face up.
       const shown = generalInstances(seat.generals).filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, this.i18n.translator));
       return { sep, name, generals: shown.join(' / '), force };
     });

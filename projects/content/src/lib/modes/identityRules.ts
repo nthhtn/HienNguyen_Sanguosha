@@ -63,5 +63,6 @@ export function identityResult(state: GameState): GameResult | null {
     winningSide,
     winningSeatIds: state.seats.filter((s) => onWinningSide(s.role)).map((s) => s.id),
     losingSeatIds: state.seats.filter((s) => !onWinningSide(s.role)).map((s) => s.id),
+    seatRoles: Object.fromEntries(state.seats.filter((s) => s.role !== undefined).map((s) => [s.id, s.role as string])),
   };
 }

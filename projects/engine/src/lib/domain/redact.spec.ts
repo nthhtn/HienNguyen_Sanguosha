@@ -1,6 +1,7 @@
 import { redactEventsForSeat, redactStateForSeat } from './redact';
 import type { EngineEvent } from '../pipeline/events';
 import { createSeat, createPlayer } from './factories';
+import { getActingSeatIds } from '../rules/activeSeat';
 import { GameState, CardZone, ChoiceOption, PendingChoice } from './types';
 
 function makeZones(): CardZone[] {
@@ -588,5 +589,23 @@ describe('redactStateForSeat roles', () => {
       const view = redactStateForSeat(state, viewer);
       expect(JSON.stringify(view)).not.toContain('"role"');
     }
+  });
+
+  it('keeps the public selection fields, so the acting seats still show in a redacted view', () => {
+    const state = makeState();
+    state.generalSelection = { candidates: { 'seat-a': ['x'], 'seat-b': ['y'] }, generalsPerSeat: 1, firstSeatId: 'seat-a' };
+    const view = redactStateForSeat(state, 'seat-b');
+
+    expect(view.generalSelection!.generalsPerSeat).toBe(1);
+    expect(view.generalSelection!.firstSeatId).toBe('seat-a');
+    expect(getActingSeatIds(view)).toEqual(['seat-a']);
+  });
+
+  it('adds no keys to a Guozhan-shaped selection', () => {
+    const state = makeState();
+    state.generalSelection = { candidates: { 'seat-a': ['x'], 'seat-b': ['y'] } };
+    const view = redactStateForSeat(state, 'seat-b');
+
+    expect(Object.keys(view.generalSelection!)).toEqual(['candidates']);
   });
 });

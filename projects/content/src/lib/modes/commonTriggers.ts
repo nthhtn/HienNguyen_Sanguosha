@@ -65,7 +65,6 @@ export function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
   ];
 }
 
-
 // A seat that is out discards every card it holds: hand, equipment and
 // Judgment slot (so a Lightning there stays in the game).
 export const discardEliminatedSeatTrigger: SkillTrigger = {

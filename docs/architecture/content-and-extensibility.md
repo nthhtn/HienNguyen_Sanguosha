@@ -238,7 +238,7 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
 
 The Identity design
 ([2026-12-02-identity-mode-design.md](../superpowers/specs/2026-12-02-identity-mode-design.md))
-keeps three ideas apart:
+keeps three ideas apart, plus two notes:
 
 - **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
 - **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.

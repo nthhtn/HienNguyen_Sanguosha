@@ -58,6 +58,8 @@ export interface GameResult {
   losingSeatIds: string[];
   // The side that won, named by the mode (Identity); the engine treats it as opaque.
   winningSide?: string;
+  // A mode owns it: The role of every seat, public once the game ends.
+  seatRoles?: Record<string, string>;
 }
 
 export interface GeneralInstance {
@@ -87,7 +89,8 @@ export interface CardZoneRef {
 export interface Seat {
   id: string;
   index: number;
-  // The mode's opaque role for this seat (Identity); the engine never reads it.
+  // The mode's opaque role for this seat (Identity). The one place the engine reads it
+  // is lordSkillInert (seatGenerals.ts), which gates Lord skills.
   role?: string;
   // Set by a mode once the role is public.
   roleRevealed?: true;

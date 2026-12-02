@@ -48,6 +48,14 @@ describe('identity roles', () => {
     expect(Object.keys(first.roles).sort()).toEqual(ids);
     expect(Object.values(first.roles).sort()).toEqual([...roleSet(6)].sort());
   });
+
+  it('dealRoles gives different assignments for different seeds (it really shuffles)', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const identity = Object.fromEntries(ids.map((id, i) => [id, roleSet(8)[i]]));
+    const deals = [1, 2, 3, 4].map((seed) => dealRoles(ids, createRng(seed)).roles);
+    expect(deals.some((d) => JSON.stringify(d) !== JSON.stringify(deals[0]))).toBe(true);
+    expect(deals.some((d) => JSON.stringify(d) !== JSON.stringify(identity))).toBe(true);
+  });
 });
 
 describe('identityResult', () => {
@@ -60,6 +68,7 @@ describe('identityResult', () => {
       winningSide: 'lord',
       winningSeatIds: ['seat-0', 'seat-1'],
       losingSeatIds: ['seat-2', 'seat-3', 'seat-4'],
+      seatRoles: { 'seat-0': 'lord', 'seat-1': 'loyalist', 'seat-2': 'rebel', 'seat-3': 'rebel', 'seat-4': 'traitor' },
     });
   });
 
@@ -70,6 +79,7 @@ describe('identityResult', () => {
     expect(result?.winningSide).toBe('rebel');
     expect(result?.winningSeatIds).toEqual(['seat-2', 'seat-3']);
     expect(result?.losingSeatIds).toEqual(['seat-0', 'seat-1', 'seat-4']);
+    expect(result?.seatRoles).toEqual({ 'seat-0': 'lord', 'seat-1': 'loyalist', 'seat-2': 'rebel', 'seat-3': 'rebel', 'seat-4': 'traitor' });
   });
 
   it('the Lord dead and only the Traitor alive: the Traitor wins', () => {
@@ -79,6 +89,7 @@ describe('identityResult', () => {
     expect(result?.winningSide).toBe('traitor');
     expect(result?.winningSeatIds).toEqual(['seat-3']);
     expect(result?.losingSeatIds).toEqual(['seat-0', 'seat-1', 'seat-2']);
+    expect(result?.seatRoles).toEqual({ 'seat-0': 'lord', 'seat-1': 'loyalist', 'seat-2': 'rebel', 'seat-3': 'traitor' });
   });
 
   it('the Lord and the Traitor die together, nobody else alive: Rebels win', () => {
@@ -87,6 +98,16 @@ describe('identityResult', () => {
     );
     expect(result?.winningSide).toBe('rebel');
     expect(result?.winningSeatIds).toEqual(['seat-2']);
+    expect(result?.seatRoles).toEqual({ 'seat-0': 'lord', 'seat-1': 'loyalist', 'seat-2': 'rebel', 'seat-3': 'traitor' });
+  });
+
+  it('the Lord and a Rebel dead, a Loyalist and the Traitor alive: Rebels win (the Traitor is not alone)', () => {
+    const result = identityResult(
+      table([['lord', true], ['loyalist', false], ['traitor', false], ['rebel', true]]),
+    );
+    expect(result?.winningSide).toBe('rebel');
+    expect(result?.winningSeatIds).toEqual(['seat-3']);
+    expect(result?.seatRoles).toEqual({ 'seat-0': 'lord', 'seat-1': 'loyalist', 'seat-2': 'traitor', 'seat-3': 'rebel' });
   });
 
   it('the Lord alive and a Traitor alive after the Rebels are dead: no result yet', () => {

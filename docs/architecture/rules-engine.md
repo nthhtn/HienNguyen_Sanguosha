@@ -78,7 +78,7 @@ The engine supports a seat with one General as well as two:
 - **One-General selection.** A `generalSelection` with `generalsPerSeat: 1` takes a `ChooseGeneralsAction` with a `mainId` and no `deputyId`. The General is seated revealed, with its printed HP and Kingdom.
 - **Lord first.** A `generalSelection.firstSeatId` lets that seat choose alone. Once it has chosen, every other seat chooses at the same time (`getActiveSeatId`, `getActingSeatIds`).
 - **`Seat.role`.** An opaque string a mode may set (Identity's `lord`, `loyalist`, `rebel`, `traitor`); the engine core never reads its meaning, with one exception:
-  - **Lord skills.** A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
+  - **Lord skills.** `lordSkillInert(skill, seat)` (`seatGenerals.ts`) is the single place the engine knows the Lord role. A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
 - **`Seat.roleRevealed`.** Set when a role is public: By the mode at setup (the Identity Lord), and by the engine when the seat is eliminated. No event is logged for it.
 
 ### Hidden information
