@@ -2,7 +2,7 @@ import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActio
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
-import { identityMode, identityCandidateCounts, identityMaxSeats, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
+import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
 import { roleSet } from './identityRules';
 import type { IdentityRole } from './identityRules';
 import { guozhanMode } from './guozhan';
@@ -95,6 +95,16 @@ describe('Identity mode setup', () => {
     expect(identityCandidateCounts(4, 57, 3)).toEqual({ lord: 5, others: 5 });
   });
 
+  it('keeps Zuo Ci out of the Identity pool: his Forms need a spare pool and a reveal', () => {
+    expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual(['zuo-ci']);
+    expect(identityPool(registry)).toHaveLength(56);
+    expect(identityPool(registry)).not.toContain('zuo-ci');
+    for (let seed = 1; seed <= 30; seed++) {
+      const state = createGame(identityMode, registry, seatsOf(8), seed);
+      expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain('zuo-ci');
+    }
+  });
+
   it('identityMaxSeats is 8 for the real pool and lower for a short one', () => {
     expect(generalPool(registry, 'identity').length).toBe(57);
     expect(identityMaxSeats(registry)).toBe(8);
@@ -150,8 +160,9 @@ describe('Identity mode setup', () => {
     const { state, lastEvents } = chooseAll(createGame(identityMode, registry, seatsOf(5), 13), registry);
     expect(state.generalSelection).toBeNull();
     expect(lastEvents).toContainEqual({ kind: 'PhaseChangedEvent', seatId: lordOf(state).id, phase: 'Start' });
-    // resolve carries on from Start and rests in the Lord's Play Phase.
-    expect(state.phase).toBe('Play');
+    // resolve carries on from Start and rests in the Lord's Play Phase, or at a Start skill's ask (Zhen Ji's River Goddess).
+    if (state.phase === 'Start') expect(state.pendingChoice?.seatId).toBe(lordOf(state).id);
+    else expect(state.phase).toBe('Play');
     expect(state.turn.ownerSeatId).toBe(lordOf(state).id);
   });
 });

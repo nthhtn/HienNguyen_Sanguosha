@@ -9,6 +9,16 @@ import { dealRoles, identityResult, IDENTITY_MAX_SEATS, IDENTITY_MIN_SEATS } fro
 // a General with any other Lord skill is never dealt to the Lord, so a Lord never holds an inert Lord skill.
 export const IMPLEMENTED_LORD_SKILL_IDS: ReadonlySet<string> = new Set<string>();
 
+// Generals of the Identity deck that a one-General Identity seat cannot play, each with its reason. They are never dealt.
+// - Zuo Ci (`zuo-ci`): Incarnation's Forms are dealt from Guozhan's spare-General pool and first chosen when he is revealed;
+//   Identity deals no spare pool and seats its Generals face up, so neither Incarnation nor New Life would ever work.
+export const IDENTITY_EXCLUDED_GENERAL_IDS: ReadonlySet<string> = new Set<string>(['zuo-ci']);
+
+// The Generals Identity deals: the Identity deck's, less the excluded ones.
+export function identityPool(registry: ContentRegistry): string[] {
+  return generalPool(registry, 'identity').filter((id) => !IDENTITY_EXCLUDED_GENERAL_IDS.has(id));
+}
+
 // Candidates each seat is dealt: other seats get 5, or 3 when the pool is too small for 5 each.
 const OTHERS_FULL = 5;
 const OTHERS_SHORT = 3;
@@ -33,7 +43,7 @@ const isLordGeneral = (registry: ContentRegistry, id: string) => lordSkills(regi
 
 // The largest table from 4 to 8 seats the Identity pool can deal; below 4 (no table fits) setup always refuses.
 export function identityMaxSeats(registry: ContentRegistry): number {
-  const pool = generalPool(registry, 'identity');
+  const pool = identityPool(registry);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id)).length;
   for (let seats = IDENTITY_MAX_SEATS; seats >= IDENTITY_MIN_SEATS; seats--) {
     if (identityCandidateCounts(seats, pool.length, lordGenerals)) return seats;
@@ -44,7 +54,7 @@ export function identityMaxSeats(registry: ContentRegistry): number {
 // The Lord first: every implemented Lord General, filled up from a seeded shuffle of the Generals with no
 // Lord skill at all. Then each other seat, in seat order, from a shuffle of what is left.
 function dealCandidates(seatIds: string[], lordSeatId: string, registry: ContentRegistry, rng: RngState) {
-  const pool = generalPool(registry, 'identity');
+  const pool = identityPool(registry);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id));
   const counts = identityCandidateCounts(seatIds.length, pool.length, lordGenerals.length)!;
   const plain = pool.filter((id) => lordSkills(registry, id).length === 0);
@@ -119,7 +129,7 @@ export const identityMode: GameModeDefinition = {
     const limit = identityMaxSeats(registry);
     if (seatIds.length < IDENTITY_MIN_SEATS || seatIds.length > limit) {
       throw new Error(
-        `Identity needs between ${IDENTITY_MIN_SEATS} and ${limit} seats with ${generalPool(registry, 'identity').length} Generals; got ${seatIds.length}`
+        `Identity needs between ${IDENTITY_MIN_SEATS} and ${limit} seats with ${identityPool(registry).length} Generals; got ${seatIds.length}`
       );
     }
     const { roles, rng: afterRoles } = dealRoles(seatIds, rng);

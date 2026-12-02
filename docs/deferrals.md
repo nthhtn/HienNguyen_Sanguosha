@@ -49,6 +49,51 @@ When an item is done, delete its entry and say where it went in the commit.
   - The rule is decided.
   - Then either hold the win check until no rescue round is open (engine) or keep the invariant as it is.
 
+### Identity Lord skills are inert
+
+- **What is missing.**
+  - The 9 skills marked `lord: true` do nothing in Identity yet, even for the Lord.
+  - `IMPLEMENTED_LORD_SKILL_IDS` in `projects/content/src/lib/modes/identity.ts` is empty, so no General with a Lord skill is dealt to the Lord.
+  - Recorded on 2026-12-02.
+- **Why it waits.**
+  - Each Lord skill needs its rule text before it is built (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`, "Lord skills").
+- **Revisit when.**
+  - A Lord skill's rule text is written.
+  - Then build it with the add-general skill flow and add its id to `IMPLEMENTED_LORD_SKILL_IDS`.
+
+### Identity HP lives in the combined HP fields
+
+- **What is missing.**
+  - The spec says Identity uses plain HP: The General's printed HP.
+  - A one-General seat keeps it in `combinedHp` and `maxCombinedHp`, the fields Guozhan uses for its shared pool.
+- **Why it waits.**
+  - The values are right, and renaming the fields touches the engine, content, bots, app and server for no change in play.
+- **Revisit when.**
+  - The seat HP fields are next reworked, or a mode needs both kinds of HP.
+
+### Role reveals and the Lord's HP bonus log no event
+
+- **What is missing.**
+  - A role turning public (`roleRevealed`, at setup for the Lord and on death for the rest) is not logged as an event.
+  - `GrantMaxHpEffect` (Identity's Lord bonus) is not logged either.
+  - The Action History and playback cannot show either.
+- **Why it waits.**
+  - The seat's `roleRevealed` and its HP carry the facts, and Stage 1 has no UI that would show them.
+- **Revisit when.**
+  - The Identity UI (a later stage) wants a log line or an animation for a role reveal or the HP bonus.
+
+### Zuo Ci is left out of Identity
+
+- **What is missing.**
+  - Zuo Ci (`zuo-ci`) is in `IDENTITY_EXCLUDED_GENERAL_IDS` (`projects/content/src/lib/modes/identity.ts`), so Identity never deals him; the pool is 56 Generals and tables still seat up to 8.
+  - Incarnation's Forms come from Guozhan's spare-General pool and are first chosen on a reveal; Identity deals no spare pool and seats Generals face up.
+  - Found by the Stage 1 audit on 2026-12-02.
+- **Why it waits.**
+  - Giving Identity its own Form deal (the classic rule picks Forms at the start of the game) is a rule of its own that needs its text first.
+- **Revisit when.**
+  - Identity's Zuo Ci rules are written.
+  - Then deal his Forms in Identity setup and remove him from the exclusion list.
+
 ## Bots
 
 ### Part 4's all-bot balance gate failed on one run and shipped anyway
@@ -74,11 +119,22 @@ When an item is done, delete its entry and say where it went in the commit.
   - New games are always dealt from Kingdom Wars, the default deck.
   - Disabled on 2026-10-26.
 - **Why it waits.**
-  - The engine has no explicit rules for Identity yet; they get specified first.
-  - The deck, its data and its text are kept, and the server still accepts the `identity` deck.
+  - The engine now has the Identity mode (`identityMode` in `projects/content/src/lib/modes/identity.ts`, Stage 1, 2026-12-02), but the app and the server do not offer it yet (see the next entry).
+  - The deck, its data and its text are kept, and the server still accepts the `identity` deck for Guozhan.
 - **Revisit when.**
-  - The Identity rules are written and implemented.
+  - The app and server stages of Identity are built.
   - Then remove `disabled: true` from the `identity` entry in `projects/app/src/app/deck-picker.ts` and restore the click test in `deck-picker.spec.ts`.
+
+### Identity has no app, bot or server support yet
+
+- **What is missing.**
+  - Identity Stage 1 is the engine and content only: `identityMode`, its rules and its tests.
+  - No setup screen, room or protocol message chooses the mode, the bots know nothing of roles, and the server cannot host an Identity game.
+  - Identity stays disabled in setup.
+- **Why it waits.**
+  - The design splits the work into stages, and Stages 2 to 4 are separate branches (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`).
+- **Revisit when.**
+  - The next Identity stage starts.
 
 ## Deployment
 
@@ -370,6 +426,17 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Reaching those windows needs staged scenarios that do not exist yet (no preview for Iron Cavalry, Capture "spared" or the Blaze picker).
 - **Revisit when.**
   - Before the experiment flags are turned on, or the next time those windows are opened in a visible browser.
+
+### One-General seats are not checked in a browser
+
+- **What is missing.**
+  - No screen has shown a seat with no Deputy General yet.
+  - The seat avatar and portrait (`projects/app/src/app/game-board/seat-avatar.ts`, `seat-portrait.ts`) draw the Main General alone when there is no Deputy, unseen.
+  - The `deputyId ?? ''` fallbacks in `projects/app/src/app/labels.ts` (the choose-Generals label) and `projects/app/src/app/game-board/general-selection.ts` would name an empty Deputy for a one-General choice.
+- **Why it waits.**
+  - Identity is disabled in setup, so no game reaches these screens.
+- **Revisit when.**
+  - The Identity UI stage starts: Then give the one-General choice its own label and look at every seat view in a browser.
 
 ### Identity River Goddess keeps a 20 s "judge again" ask
 
