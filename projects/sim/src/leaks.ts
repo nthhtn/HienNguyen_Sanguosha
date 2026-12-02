@@ -87,6 +87,35 @@ export function findViewLeaks(state: GameState, view: object, viewerSeatId: stri
   return leaks;
 }
 
+// Where `view` (as sent to, or built for, `viewerSeatId`) shows the mode role of another
+// living seat whose role is not revealed: on that seat's own object (a `role` key beside its
+// `id`), or under its seat id (a `{ 'seat-1': 'rebel' }` map). The viewer's own role, the
+// Lord's (revealed from the start) and dead seats' (revealed) are public, and once the game
+// has a result every role is.
+export function findRoleLeaks(state: GameState, view: object, viewerSeatId: string): string[] {
+  if (state.result) return [];
+  const secret = new Map(
+    state.seats.filter((s) => s.id !== viewerSeatId && s.role !== undefined && !s.roleRevealed && !s.eliminated).map((s) => [s.id, s.role as string])
+  );
+  if (secret.size === 0) return [];
+  const leaks: string[] = [];
+  walk(
+    view,
+    (v, path) => {
+      if (v === null || typeof v !== 'object' || Array.isArray(v)) return;
+      const record = v as Record<string, unknown>;
+      if (typeof record['id'] === 'string' && secret.has(record['id']) && 'role' in record) {
+        leaks.push(`${viewerSeatId}: ${path}.role shows ${record['id']} as ${String(record['role'])}`);
+      }
+      for (const [key, value] of Object.entries(record)) {
+        if (secret.has(key) && secret.get(key) === value) leaks.push(`${viewerSeatId}: ${path}.${key} shows ${key} as ${value}`);
+      }
+    },
+    'view'
+  );
+  return leaks;
+}
+
 // What `events` (the log every seat sees) give away, judged against `state`,
 // the state right after them.
 export function findEventLeaks(state: GameState, events: readonly EngineEvent[]): string[] {
