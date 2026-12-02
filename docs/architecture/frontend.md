@@ -543,6 +543,25 @@ How the window gets its seats:
 - The server only sends the Generals because
   `redactStateForSeat` lifts them once a result exists.
 
+### Identity mode in the local screens
+
+The local screens (Pass and Play and Play vs Bots) can play Identity. Online rooms, the room contract and the server stay on Guozhan until Stage 4.
+
+- **Mode follows the deck:** `modeForDeck(deck)` (content, `modes/index.ts`) maps the deck `identity` to `identityMode` and every other deck to `guozhanMode`. `GameService` keeps one engine context per game: It is set when a game starts (`modeForDeck(rules.deck)`) and restored from the state when one is loaded (a state with roles is Identity; see `identity-state.ts`).
+- **Rules and seats:** `rulesFor` in `game.service.ts` leaves `firstRevealDraw` and `partnerReward` out of an Identity game. `maxSeatsFor(deck)` and `minSeatsFor(deck)` give the seat range of the deck's mode (Identity: 4 up to what its pool can deal), and Setup follows them.
+- **Dev flag:** `FEATURE_FLAGS.identity` follows `DEV_FEATURES` (`featureFlagsFor`), so it is off in production builds. Setup passes it to `DeckPicker` as `includeIdentity` (default false, so the online dialogs keep the Identity radio disabled).
+- **Hidden picks:** `redactStateForSeat` masks every other seat's General (id `hidden`), Kingdom (`hidden`) and HP (0) while a one-General selection runs; the Lord's pick stays public (see [rules engine](rules-engine.md)).
+- **One-General selection:** [general-selection.ts](../../projects/app/src/app/game-board/general-selection.ts) turns the same cards into a single pick when no offered action has a Deputy.
+  - It shows one slot and the General's printed HP, with no Kingdom and no swap.
+  - The board shows a waiting line (`select.waitingFor`) for the other seats and the Lord's pick as a line (`lordPickOf` in `identity-state.ts`).
+  - The Action History says "chose their General" (`history.generalChosen`) for a seat that holds no Deputy.
+- **Role badge:** `app-role-badge` ([role-badge.ts](../../projects/app/src/app/game-board/role-badge.ts)) sits on `seat-tile`, `phone-seat-tile` and `seat-details-dialog`. It shows only the role the redacted view carries (the viewer's own, the Lord's and a dead seat's), named by `roleDisplayName` (keys `role.*`). A one-General seat renders one portrait.
+- **Result columns:** An Identity result (one with `winningSide`) gets one column per side from `victoryColumns`: Lord side (Lord and Loyalists), Rebels and Traitor.
+  - The whole winning side wins, its fallen members included.
+  - Each seat's role comes from `FinalSeatView.role` (protocol), else from `GameResult.seatRoles`.
+  - A seat with no known role is left out of the columns.
+- **Pass and Play privacy:** A seat's role shows only on the viewer's own board, behind the hand-off gate. No other living seat's role is in the DOM (tests in `game-board.identity.spec.ts`).
+
 ### Describing decisions without knowing the rules
 
 The engine's pending decisions are data, so the app has pure "describe"

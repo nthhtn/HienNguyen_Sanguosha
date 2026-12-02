@@ -113,7 +113,7 @@
 - Modify: `projects/app/src/app/i18n/messages.ts`, `en.ts`, `vi.ts`, `projects/app/src/app/labels.ts` (+ specs `catalogs.spec.ts`, `labels.spec.ts`, `labels.vi.spec.ts`)
 
 **Interfaces:**
-- Produces: `roleDisplayName(role: string, tr: Translator): string` in `labels.ts`; message keys (English / Vietnamese draft): `role.lord` Lord / Chủ công, `role.loyalist` Loyalist / Trung thần, `role.rebel` Rebel / Phản tặc, `role.traitor` Traitor / Nội gián, `role.yours` Your Role / Vai của bạn, `role.hidden` Hidden Role / Vai ẩn, `setup.deck.identity.hint` and the selection and result strings Tasks 5 to 8 use (each task lists its keys; this task adds the role keys and any key a later task asks for in its own commit).
+- Produces: `roleDisplayName(role: string, tr: Translator): string` in `labels.ts`; message keys (English / Vietnamese draft): `role.lord` Lord / Chủ công, `role.loyalist` Loyalist / Trung thần, `role.rebel` Rebel / Phản tặc, `role.traitor` Traitor / Nội gián, `role.yourRole` Your Role: {role} / Vai của bạn: {role}, `role.hidden` Hidden Role / Vai ẩn, `setup.identity.hint` and the selection and result strings Tasks 5 to 8 use (each task lists its keys; this task adds the role keys and any key a later task asks for in its own commit).
 
 - [ ] **Step 1: Write the failing tests:** `roleDisplayName gives the four names in English and Vietnamese`; `an unknown role id is never shown as raw text` (falls back to a title-cased label, not the id); the catalog completeness specs for the new keys.
 - [ ] **Step 2: Run** `npx jest projects/app/src/app/i18n projects/app/src/app/labels.spec.ts projects/app/src/app/labels.vi.spec.ts`. Expected: FAIL.
