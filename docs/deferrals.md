@@ -539,15 +539,36 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - The Vietnamese review happens: Rephrase the English and Vietnamese hint together.
 
-### The dev scenarios and game-over fixtures have no Identity case
+### The dev scenarios have no Identity case
 
 - **What is missing.**
-  - The dev scenarios (`/preview`) have no Identity scenario, and the dev game-over fixtures (`projects/app/src/app/dev/game-over-fixtures.ts`) have no Identity result.
-  - Nothing there shows the role badge, the one-General selection or the side columns.
+  - The dev scenarios (`/preview`) have no in-game Identity scenario.
+  - Nothing there shows the role badge on the board or the one-General selection.
+  - The Game Over previews now cover the Identity results (`identity-lord`, `identity-rebels`, `identity-traitor` in `projects/app/src/app/dev/game-over-fixtures.ts`).
 - **Why it waits.**
   - The Identity screens were built and tested through component specs.
 - **Revisit when.**
-  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection, the board with roles and the result.
+  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection and the board with roles.
+
+### Identity skill ids are not masked during selection
+
+- **What is missing.**
+  - `hiddenSkillsFor` in `projects/engine/src/lib/domain/redact.ts` decides which skill ids are hidden from the raw seats, where a one-General pick is `revealed: true`.
+  - A masked pick's skill ids are therefore not masked in log events or pending windows during selection.
+- **Why it waits.**
+  - It is safe today: Only `GeneralsChosenEvent` (a seat id) is logged before selection ends, and the mask lifts in the same resolve as the last pick.
+- **Revisit when.**
+  - Any skill event can be logged during selection: Compute the hidden set from the post-mask seats.
+
+### `deck: 'identity'` means two things
+
+- **What is missing.**
+  - Locally, `GameService.modeForDeck` turns the `identity` deck into the Identity mode.
+  - On the server, `identity` still means a Guozhan game dealt from the Identity deck: `projects/server/src/game/engineGame.ts` hardcodes `guozhanMode`, and the protocol (`RoomRulesSchema`, `DECK_IDS`) accepts `identity`.
+- **Why it waits.**
+  - The online dialogs keep Identity disabled, so no client sends it.
+- **Revisit when.**
+  - Stage 4 (the server): Reject `identity` on the server until the production gate exists, or route it through `modeForDeck` behind the gate.
 
 ### SeatPortrait with no Generals shows two card backs
 

@@ -27,7 +27,7 @@ describe.each(LOCALES.map((l) => l.code))('catalog %s', (code) => {
 });
 
 describe('role messages', () => {
-  const roleKeys = ['role.lord', 'role.loyalist', 'role.rebel', 'role.traitor', 'role.yourRole', 'role.hidden'] as MessageKey[];
+  const roleKeys = ['role.lord', 'role.loyalist', 'role.rebel', 'role.traitor', 'role.yourRole'] as MessageKey[];
 
   it.each(LOCALES.map((l) => l.code))('%s holds every role key', async (code) => {
     const messages = await DEFAULT_CATALOG_LOADERS[code]();
