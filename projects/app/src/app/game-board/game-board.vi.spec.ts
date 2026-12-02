@@ -4,6 +4,7 @@ import { GameService } from '../game.service';
 import { I18n } from '../i18n/i18n.service';
 import { MUSIC_PLAYER_FACTORY } from '../music.service';
 import { GameBoard } from './game-board';
+import { seatName } from '../labels';
 
 function finishSelection(gameService: GameService): void {
   while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
@@ -53,5 +54,21 @@ describe('GameBoard in Vietnamese', () => {
     fixture.detectChanges();
     expect(banner.firstChild!.textContent).toBe('Something went wrong. Please try again');
     expect(banner.querySelector('.detail')!.textContent).toMatch(/^Details: /);
+  });
+  it('the Identity waiting line reads in Vietnamese', () => {
+    jest.useFakeTimers(); // the bot Lord stays on its choice
+    const gameService = TestBed.inject(GameService);
+    const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
+    for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
+      gameService.startGame(5, seed, 'vs-bots', [], { deck: 'identity' });
+    }
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const name = seatName(gameService.state()!.players, lordOf(), TestBed.inject(I18n).translator);
+    expect(el.querySelector('.waiting-choice .waiting-line')!.textContent!.trim()).toBe(`Đang chờ ${name} chọn Tướng…`);
+    fixture.destroy();
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 });
