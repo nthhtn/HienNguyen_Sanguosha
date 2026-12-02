@@ -17,7 +17,7 @@ import {
 } from 'engine';
 import { botNameDisplay, buildContentRegistry, drawBotNameIds, guozhanMaxSeats, guozhanMode } from 'content';
 import type { Msg } from './i18n/msg';
-import { BotTurnMemory, ruleBasedPolicy } from 'bots';
+import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
 import { BOT_THINK_MS, botName } from 'protocol';
 import { PlaybackGate } from './playback-gate.service';
 import { PlaybackSpeed } from './playback-speed.service';
@@ -380,7 +380,7 @@ export class GameService {
         action = scripted;
       } else {
         const decision = ruleBasedPolicy.decide(
-          redactStateForSeat(state, seatId),
+          botViewOf(state, seatId),
           seatId,
           legal,
           this.registry,

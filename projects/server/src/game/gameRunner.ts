@@ -1,5 +1,6 @@
+import { botViewOf } from 'bots';
 import type { BotPolicy, BotTurnMemory } from 'bots';
-import { awaitsAcknowledgement, batchPlaybackMs, defaultActionsFor, describeDecision, EMPTY_CLOCK, expireClock, GAME_START_LEAD_IN_MS, getActingSeatIds, getActiveSeatId, getLegalActions, redactStateForSeat, switchClock } from 'engine';
+import { awaitsAcknowledgement, batchPlaybackMs, defaultActionsFor, describeDecision, EMPTY_CLOCK, expireClock, GAME_START_LEAD_IN_MS, getActingSeatIds, getActiveSeatId, getLegalActions, switchClock } from 'engine';
 import type { Action, ClockState, DecisionKind, DecisionSpec, EngineContext, GameState } from 'engine';
 import { BOT_THINK_MS } from 'protocol';
 import type { ActionSource, GameClockView, GameUpdate } from 'protocol';
@@ -409,7 +410,7 @@ export class GameRunner {
     let steps: GameState[];
     try {
       const legal = getLegalActions(this.state, seatId, this.ctx.registry);
-      const decision = this.options.policy.decide(redactStateForSeat(this.state, seatId), seatId, legal, this.ctx.registry, this.memories.get(seatId) ?? null);
+      const decision = this.options.policy.decide(botViewOf(this.state, seatId), seatId, legal, this.ctx.registry, this.memories.get(seatId) ?? null);
       action = decision.action;
       memory = decision.memory;
       steps = applyActions(this.ctx, this.state, [action]);
