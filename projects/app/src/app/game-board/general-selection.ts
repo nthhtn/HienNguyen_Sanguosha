@@ -14,7 +14,6 @@ import { generalDisplayName, kingdomDisplayName } from '../labels';
 import { TPipe } from '../i18n/t.pipe';
 import { SkillTraits } from '../skill-traits';
 import { I18n } from '../i18n/i18n.service';
-import { RoleBadge } from './role-badge';
 
 interface CandidateViewModel {
   id: string;
@@ -34,14 +33,11 @@ interface CandidateViewModel {
 // cards into a single pick: one General, no Main or Deputy slots.
 @Component({
   selector: 'app-general-selection',
-  imports: [MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, CardArt, DecisionCountdown, HpIcons, SkillTraits, TPipe, RoleBadge],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, CardArt, DecisionCountdown, HpIcons, SkillTraits, TPipe],
   template: `
     <header class="intro">
       @if (oneGeneral()) {
         <h2>{{ seatName() ? ('select.titleOneFor' | t: { name: seatName() }) : ('select.titleOne' | t) }}</h2>
-        @if (role()) {
-          <app-role-badge class="own-role" [role]="role()" [you]="true" />
-        }
         <p class="hint">{{ 'select.hintOne' | t }}</p>
         @if (lordPick()) {
           <p class="lord-pick">{{ 'select.lordPick' | t: { name: lordPick() } }}</p>
@@ -175,8 +171,6 @@ interface CandidateViewModel {
     .intro h2 { margin: 8px 0 0; font: var(--mat-sys-headline-small); }
     .hint { color: var(--mat-sys-on-surface-variant); margin: 4px 0 8px; }
     .lord-pick { margin: 0 0 8px; font: var(--mat-sys-title-small); }
-    /* The viewer's own role (Identity), on its own line under the title. */
-    .own-role { display: flex; margin-top: 4px; }
     /* Candidates are always 5 (3 + 2) or 7 (4 + 3), centred; the cards fill the height left between the header and
        the bottom bar. */
     .candidates {
@@ -274,7 +268,6 @@ interface CandidateViewModel {
     }
     :host-context([data-layout='compact']) .intro h2 { margin-top: 0; font: var(--mat-sys-title-large); }
     :host-context([data-layout='compact']) .hint { margin: 2px 0 4px; }
-    :host-context([data-layout='compact']) .own-role { margin-top: 2px; }
     :host-context([data-layout='compact']) .candidates {
       display: flex; flex-direction: column; justify-content: center; gap: 6px;
       overflow: hidden; margin: 4px 0; padding: 4px;
@@ -316,8 +309,6 @@ export class GeneralSelection {
   readonly seatName = input<string>('');
   // A one-General table: the Lord's General, by name, once the Lord has chosen (it is public). Empty for none.
   readonly lordPick = input<string>('');
-  // A one-General table: the viewer's own role, from their own view (Identity). Undefined for none (Guozhan).
-  readonly role = input<string | undefined>(undefined);
   readonly chosen = output<ChooseGeneralsAction>();
 
   private readonly i18n = inject(I18n);

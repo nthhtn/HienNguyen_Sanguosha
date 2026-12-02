@@ -134,11 +134,6 @@ describe('GeneralSelection', () => {
     expect(slot('deputy')).toContain('W2');
   });
 
-  it('the Guozhan pair screen shows no role badge', () => {
-    expect(el.querySelector('app-role-badge')).toBeNull();
-    expect(el.querySelector('.role-badge')).toBeNull();
-  });
-
   it('draws one HP icon per point of max HP', () => {
     expect(card('q1').querySelectorAll('app-hp-icons img')).toHaveLength(5);
   });
@@ -285,19 +280,5 @@ describe('GeneralSelection with one-General actions', () => {
 
   it('shows no Lord’s pick line when there is none', () => {
     expect(el.querySelector('.lord-pick')).toBeNull();
-  });
-
-  it("the one-General selection header shows the viewer's own role", () => {
-    expect(el.querySelector('.intro app-role-badge .role-badge')).toBeNull();
-    fixture.componentRef.setInput('role', 'rebel');
-    fixture.detectChanges();
-    const badge = el.querySelector('.intro app-role-badge .role-badge')!;
-    expect(badge.getAttribute('data-role')).toBe('rebel');
-    expect(badge.querySelector('.role-name.role-you')!.textContent!.trim()).toBe('Your Role: Rebel');
-    // The title stays the title alone.
-    expect(el.querySelector('h2')!.textContent).toBe('Choose Your General');
-    fixture.componentRef.setInput('role', undefined);
-    fixture.detectChanges();
-    expect(el.querySelector('app-role-badge .role-badge')).toBeNull();
   });
 });
