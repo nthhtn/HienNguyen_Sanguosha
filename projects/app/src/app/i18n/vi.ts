@@ -255,7 +255,7 @@ export const vi: Messages = {
   'role.loyalist': 'Trung thần',
   'role.rebel': 'Phản tặc',
   'role.traitor': 'Nội gián',
-  'role.yours': 'Vai của bạn',
+  'role.yourRole': 'Vai của bạn: {role}',
   'role.hidden': 'Vai ẩn',
   'label.action.draw.one': 'Rút {n} lá bài',
   'label.action.draw.other': 'Rút {n} lá bài',

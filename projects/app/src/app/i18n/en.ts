@@ -256,7 +256,7 @@ export const en = {
   'role.loyalist': 'Loyalist',
   'role.rebel': 'Rebel',
   'role.traitor': 'Traitor',
-  'role.yours': 'Your Role',
+  'role.yourRole': 'Your Role: {role}',
   'role.hidden': 'Hidden Role',
   'label.action.draw.one': 'Draw {n} Card',
   'label.action.draw.other': 'Draw {n} Cards',
