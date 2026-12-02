@@ -104,26 +104,6 @@ When an item is done, delete its entry and say where it went in the commit.
 - **Revisit when.**
   - Stage 3 builds the Identity selection screen: Decide whether to hide the non-Lord choices until every seat has chosen.
 
-### Bots use the Deputy to test for exposure on one-General seats
-
-- **What is missing.**
-  - Bot exposure checks read `!!s.generals.deputy?.revealed` (`projects/bots/src/lib/rules/skills.ts`, around line 29).
-  - A one-General seat has no Deputy, so the check is wrong for it; it should use `allRevealed`.
-- **Why it waits.**
-  - The bots know nothing of Identity yet.
-- **Revisit when.**
-  - Stage 2 teaches the bots Identity.
-
-### The redacted view still carries the RNG state
-
-- **What is missing.**
-  - `redactStateForSeat` keeps `state.rng`, so a bot's view could re-derive the dealt roles.
-  - The server already strips it for clients.
-- **Why it waits.**
-  - Nothing in Stage 1 hands a redacted state to a bot.
-- **Revisit when.**
-  - Stage 2 builds the bot view: Strip `rng` from it.
-
 ## Bots
 
 ### Part 4's all-bot balance gate failed on one run and shipped anyway
@@ -140,6 +120,49 @@ When an item is done, delete its entry and say where it went in the commit.
   - Force balance or General picks are tuned again.
   - Then use a minimum group size or the four Kingdoms only, and look at why Qun dominates all-bot games.
 
+### Identity bots infer roles only from the public log
+
+- **What is missing.**
+  - A bot reads roles from the log's damage and card events, one pass each decision, with no memory beyond the log.
+  - It does not use seating or turn order, or what was played in a response.
+  - Recorded on 2026-12-02.
+- **Why it waits.**
+  - The simple evidence rule finishes every game and keeps both sides above 15% at 5 to 8 seats.
+  - Memory and seating would need a measured design.
+- **Revisit when.**
+  - Identity bot play is judged too passive or too easy to fool.
+
+### Identity bot balance: Rebels dominate at even seat counts
+
+- **What is missing.**
+  - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 57.0, 26.5 and 16.5% at 5 seats; 24.5, 69.0 and 6.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.5, 77.0 and 3.5% at 8.
+  - Rebels dominate at 6 and 8 seats, and the Traitor wins under 10% there.
+  - Games average 231 to 280 actions.
+- **Why it waits.**
+  - The acceptance criterion (no unfinished game, Lord side and Rebel each at least 15% at every seat count) is met with the untuned weights, so nothing was tuned.
+  - Human play has no data yet.
+- **Revisit when.**
+  - The developer decides the even-seat balance matters: Tune `IDENTITY_WEIGHTS` in `identity-rank.ts` and re-run the sweep.
+
+### Identity bots are not tuned for Lord skills
+
+- **What is missing.**
+  - No Lord skill is implemented (see "Identity Lord skills are inert"), so the bots have no rules for them.
+- **Why it waits.**
+  - There is nothing to play yet.
+- **Revisit when.**
+  - Lord skills are implemented: Add bot rules and re-run the sweep.
+
+### The role leak check misses some shapes
+
+- **What is missing.**
+  - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object or under a seat id key only.
+  - A copy shaped like a record with a seat id value and a role field would pass unseen.
+- **Why it waits.**
+  - No view has such a shape today, and a general scan would flag public roles.
+- **Revisit when.**
+  - A new view or log event carries seats in another shape.
+
 ## Game setup
 
 ### The Identity deck (`identity`) in Game Setup
@@ -155,11 +178,12 @@ When an item is done, delete its entry and say where it went in the commit.
   - The app and server stages of Identity are built.
   - Then remove `disabled: true` from the `identity` entry in `projects/app/src/app/deck-picker.ts` and restore the click test in `deck-picker.spec.ts`.
 
-### Identity has no app, bot or server support yet
+### Identity has no app or server support yet
 
 - **What is missing.**
   - Identity Stage 1 is the engine and content only: `identityMode`, its rules and its tests.
-  - No setup screen, room or protocol message chooses the mode, the bots know nothing of roles, and the server cannot host an Identity game.
+  - No setup screen, room or protocol message chooses the mode, and the server cannot host an Identity game.
+  - The bots play Identity since Stage 2 (see the Bots section).
   - Identity stays disabled in setup.
 - **Why it waits.**
   - The design splits the work into stages, and Stages 2 to 4 are separate branches (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`).

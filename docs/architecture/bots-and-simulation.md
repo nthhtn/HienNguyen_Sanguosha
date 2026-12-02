@@ -47,6 +47,20 @@ The rule-based bot's per-pack knowledge sits beside it (`wind.ts`, `fire.ts`,
 `BotTurnMemory` tracks a little per-turn state (Sha played, actions taken) and
 `MAX_BOT_ACTIONS_PER_TURN` caps a turn so a bot always ends its phase.
 
+### Identity (`identity.ts`, `identity-rank.ts`, `bot-view.ts`)
+
+Identity games add three modules (the rules are in
+[How the bots decide](how-bots-decide.md#10-identity)):
+
+- **`botViewOf`** (`bot-view.ts`): `redactStateForSeat` with `rng` replaced by a
+  fixed placeholder. `runGame`, the server's `GameRunner` and the app's
+  `GameService` hand it to a bot, so a view never carries the seed.
+- **`identity.ts`:** Role knowledge (`knownRoleOf`), the evidence (`loyaltyScore`,
+  `hostileActsAgainstLord`), `stanceOf` and `identityAlly`. It is pure and imports
+  neither `helpers.ts` nor `targeting.ts`, because `helpers.ts` imports it.
+- **`identity-rank.ts`:** `identityRankFor`, the Identity ranker, and its
+  constants `IDENTITY_WEIGHTS`. `tableRankFor` chooses it when the bot has a role.
+
 ### The rule registry (`projects/bots/src/lib/rules`)
 
 Newer play judgment lives in a data-driven registry, `KINGDOM_WARS_RULES`
@@ -255,6 +269,35 @@ challenger's uses of the Kingdom Wars keys (`PART_1_KEYS`) minus the
 baseline's, with a 95% interval over pairs; a key at 0 for the challenger means
 its rule never fires.
 
+### Identity games (`identity.ts`)
+
+[identity.ts](../../projects/sim/src/identity.ts) plays Identity games and
+reports who wins:
+
+- **`playIdentityGame(seats, seed, policy)`:** One game with `identityMode`, every
+  seat a bot, through `runGame`.
+- **`runIdentityBalance(config)`:** Plays a range of seat counts and seeds and tallies
+  the winning side (the Lord's side is the Lord and Loyalists), with an interval.
+- **`formatIdentityBalance`:** Prints the report as a table.
+- **Command:** `identity-balance <games> <seats>|<min>-<max> [policy] [firstSeed]`
+  (defaults 100, 5-8, `rule-based`, 0); a bare seat count `N` means `N-N`.
+
+<a id="identity-balance"></a>
+Sweep of 2026-12-02, `npm run sim -- identity-balance 200 5-8 rule-based 1`, with
+no game unfinished or thrown:
+
+| Seats | Lord side | Rebel | Traitor | Avg actions |
+|---|---|---|---|---|
+| 5 | 57.0% | 26.5% | 16.5% | 254 |
+| 6 | 24.5% | 69.0% | 6.5% | 231 |
+| 7 | 46.0% | 43.5% | 10.5% | 280 |
+| 8 | 19.5% | 77.0% | 3.5% | 244 |
+
+- **Acceptance:** Met (no unfinished game, Lord side and Rebel each at least 15% at every
+  seat count), with the weights untuned.
+- **Open balance item:** Rebels dominate at 6 and 8 seats and the Traitor rarely wins
+  (`docs/deferrals.md`).
+
 ### Invariants
 
 [invariants.ts](../../projects/sim/src/invariants.ts) holds checks that must be
@@ -287,6 +330,9 @@ view, each log event and every reshuffle reveal none of these:
 - **A hidden card.**
 - **An unrevealed General** (including candidates, spares and forms a seat holds).
 - **A hidden skill id.**
+- **A hidden role** (`findRoleLeaks`, Identity games): Another living seat's
+  unrevealed role, on a seat object or under a seat id key. The viewer's own role,
+  the Lord's and dead seats' are public.
 
 Around that test:
 
