@@ -111,6 +111,19 @@ export function kingdomDisplayName(kingdom: Kingdom, tr: Translator = englishTra
   return key ? tr(key) : kingdom;
 }
 
+const ROLE_KEYS: Record<string, MessageKey> = {
+  lord: 'role.lord',
+  loyalist: 'role.loyalist',
+  rebel: 'role.rebel',
+  traitor: 'role.traitor',
+};
+
+// An Identity role by its engine id. An id outside the four is never shown as stored: its Title Case.
+export function roleDisplayName(role: string, tr: Translator = englishTranslator): string {
+  const key = Object.hasOwn(ROLE_KEYS, role) ? ROLE_KEYS[role] : undefined;
+  return key ? tr(key) : titleCaseId(role);
+}
+
 // What a seat is shown as: "Ambitionist", else its Kingdom.
 export function seatKingdomLabel(seat: Pick<Seat, 'kingdom' | 'allegiance'>, tr: Translator = englishTranslator): string {
   return seat.allegiance === 'ambitionist' ? tr('label.kingdom.Ambitionist') : kingdomDisplayName(seat.kingdom, tr);
