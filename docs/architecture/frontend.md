@@ -555,7 +555,7 @@ The local screens (Pass and Play and Play vs Bots) can play Identity. Online roo
   - It shows one slot and the General's printed HP, with no Kingdom and no swap.
   - The board shows a waiting line (`select.waitingFor`) for the other seats and the Lord's pick as a line (`lordPickOf` in `identity-state.ts`).
   - The Action History says "chose their General" (`history.generalChosen`) for a seat that holds no Deputy.
-- **Role badge:** `app-role-badge` ([role-badge.ts](../../projects/app/src/app/game-board/role-badge.ts)) sits on `seat-tile`, `phone-seat-tile`, `seat-details-dialog` and each member row of `victory-board`. It shows only the role the redacted view carries (the viewer's own, the Lord's and a dead seat's), named by `roleDisplayName` (keys `role.*`). A one-General seat renders one portrait.
+- **Role badge:** `app-role-badge` ([role-badge.ts](../../projects/app/src/app/game-board/role-badge.ts)) sits on `seat-tile`, `phone-seat-tile` and `seat-details-dialog`. It shows only the role the redacted view carries (the viewer's own, the Lord's and a dead seat's), named by `roleDisplayName` (keys `role.*`). A one-General seat renders one portrait.
 - **Result columns:** An Identity result (one with `winningSide`) gets one column per side from `victoryColumns`: Lord side (Lord and Loyalists), Rebels and Traitor.
   - The whole winning side wins, its fallen members included.
   - Each seat's role comes from `FinalSeatView.role` (protocol), else from `GameResult.seatRoles`.

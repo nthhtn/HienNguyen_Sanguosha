@@ -471,47 +471,16 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - Before the experiment flags are turned on, or the next time those windows are opened in a visible browser.
 
-### One-General seats are only partly checked in a browser
+### One-General seats are not checked in a browser
 
 - **What is missing.**
-  - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
-    - Setup in Play vs Bots and Pass and Play: The Identity radio, the seat range of 4 to 8, the Guozhan-only rows hidden, and the Identity how-to bullets and hint.
-    - A 5-seat Play vs Bots game on the large board: The single-pick bar, the Lord's public pick line, the waiting card, your own role chip while choosing, and the board with your own role badge and the Lord's badge (no other role shown), the Lord at 5 of 5 HP, one portrait per seat and the Lord taking turn 1.
-    - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
-    - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
-    - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
-  - **Not seen in a browser:**
-    - The Identity result screen on the phone layout and in English.
-    - The Identity result screen reached at the end of a real game (the preview uses fixtures).
-    - The Pass and Play board after the gate, and the history panel.
-    - The online screens (Stage 4).
-    - The large board with a one-General seat details dialog, and the targets dialogs.
-  - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
+  - No screen has been looked at in a browser with a seat that has no Deputy General: The one-General selection, the seat tiles, the phone tiles, the seat details dialog and the Identity result.
+  - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested only with unit and component specs.
   - The `deputyId ?? ''` fallback in `projects/app/src/app/labels.ts` (the choose-Generals label) still names an empty Deputy for a one-General action; the selection screen does not show that label, but other places that print an action may.
 - **Why it waits.**
   - Identity reaches only development builds, so no player sees these screens yet.
 - **Revisit when.**
-  - Before Identity is turned on in production builds: Give the one-General action its own label and look at the screens that were not seen in a browser.
-
-### The phone seat badge truncates role names
-
-- **What is missing.**
-  - On the phone board, the seat role badge cuts a role name short with an ellipsis ("Ph…" for Rebel, "Ch…" for Lord) in the Vietnamese UI; the Lord also has the crown.
-  - Seen in the 2026-12-02 browser check (844x390).
-- **Why it waits.**
-  - The badge is still readable by its colour and the crown, and Identity reaches only development builds.
-- **Revisit when.**
-  - The phone seat tile is next touched, or before Identity is turned on in production builds: Give the badge room for the whole name, or show an icon instead.
-
-### The "needs a larger screen" notice names Guozhan for Identity
-
-- **What is missing.**
-  - On phones, the notice for a game that needs a larger screen (`board.small.hint`, in `projects/app/src/app/i18n/en.ts`) says "Guozhan needs a tablet or computer screen", also when the blocked game is Identity.
-  - Seen in the 2026-12-02 browser check.
-- **Why it waits.**
-  - The text is one fixed string for the mode that was first blocked, and Identity reaches only development builds.
-- **Revisit when.**
-  - Identity is turned on in production builds: Name the game that is blocked, or use wording that fits every mode (the Vietnamese text in `vi.ts` needs the same change).
+  - The Stage 3 browser check is done, or before Identity is turned on in production builds: Give the one-General action its own label and look at every seat view in a browser.
 
 ### The single-pick screen shows a General's printed HP
 
@@ -541,36 +510,15 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - The Vietnamese review happens: Rephrase the English and Vietnamese hint together.
 
-### The dev scenarios have no Identity case
+### The dev scenarios and game-over fixtures have no Identity case
 
 - **What is missing.**
-  - The dev scenarios (`/preview`) have no in-game Identity scenario.
-  - Nothing there shows the role badge on the board or the one-General selection.
-  - The Game Over previews now cover the Identity results (`identity-lord`, `identity-rebels`, `identity-traitor` in `projects/app/src/app/dev/game-over-fixtures.ts`).
+  - The dev scenarios (`/preview`) have no Identity scenario, and the dev game-over fixtures (`projects/app/src/app/dev/game-over-fixtures.ts`) have no Identity result.
+  - Nothing there shows the role badge, the one-General selection or the side columns.
 - **Why it waits.**
   - The Identity screens were built and tested through component specs.
 - **Revisit when.**
-  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection and the board with roles.
-
-### Identity skill ids are not masked during selection
-
-- **What is missing.**
-  - `hiddenSkillsFor` in `projects/engine/src/lib/domain/redact.ts` decides which skill ids are hidden from the raw seats, where a one-General pick is `revealed: true`.
-  - A masked pick's skill ids are therefore not masked in log events or pending windows during selection.
-- **Why it waits.**
-  - It is safe today: Only `GeneralsChosenEvent` (a seat id) is logged before selection ends, and the mask lifts in the same resolve as the last pick.
-- **Revisit when.**
-  - Any skill event can be logged during selection: Compute the hidden set from the post-mask seats.
-
-### `deck: 'identity'` means two things
-
-- **What is missing.**
-  - Locally, `GameService.modeForDeck` turns the `identity` deck into the Identity mode.
-  - On the server, `identity` still means a Guozhan game dealt from the Identity deck: `projects/server/src/game/engineGame.ts` hardcodes `guozhanMode`, and the protocol (`RoomRulesSchema`, `DECK_IDS`) accepts `identity`.
-- **Why it waits.**
-  - The online dialogs keep Identity disabled, so no client sends it.
-- **Revisit when.**
-  - Stage 4 (the server): Reject `identity` on the server until the production gate exists, or route it through `modeForDeck` behind the gate.
+  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection, the board with roles and the result.
 
 ### SeatPortrait with no Generals shows two card backs
 
@@ -598,7 +546,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Kingdom Wars Goddess Luo's "judge again" asks run on the 8 s `judgeAgain` clock.
   - Identity River Goddess (`river-goddess` in `projects/content/src/lib/generals/wei.ts`) does not chain its judgments (no `chainsJudgment`), so each ask is an ordinary 20 s `ask`.
 - **Why it waits.**
-  - Identity reaches only development builds (local screens), so no player sees it yet.
+  - The Identity deck is disabled in setup, so no game reaches it.
   - Fixing it means either chaining its judgments like Goddess Luo or keying the clock on the ability id, which is a rules-presentation change of its own.
 - **Revisit when.**
   - The Identity deck is turned on.
