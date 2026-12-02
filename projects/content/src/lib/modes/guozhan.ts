@@ -2,15 +2,11 @@ import type {
   GameModeDefinition,
   GameState,
   ContentRegistry,
-  DamageDealtEvent,
-  HpLostEvent,
   SeatEliminatedEvent,
   GeneralsChosenEvent,
   GeneralRevealedEvent,
   Effect,
   SkillTrigger,
-  TriggerPoint,
-  PhaseChangedEvent,
   CardZone,
   Seat,
   RngState,
@@ -20,11 +16,13 @@ import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
-import { judgmentPhaseTrigger } from '../shared/delayed';
-import { peachLockedTo } from '../shared/abilities';
+import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS } from './commonTriggers';
 import { isAmbitionist } from '../shared/kingdom';
 import { draw, heal, isHurt } from '../shared/skills';
 import { areSynergisticPartners } from '../synergisticPartners';
+
+// Public export, kept here for existing importers.
+export { RESCUE_CARD_IDS };
 
 // How many Generals each seat is dealt to choose from. Kingdom Wars: 7 at a table of 2-8, 5 at a table of 9-12.
 // Identity keeps its own deal: always 5.
@@ -101,16 +99,6 @@ function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
   });
 }
 
-// Cards that can save a dying seat: anyone's Peach, and the dying seat's own Wine.
-export const RESCUE_CARD_IDS = { any: ['peach'], self: ['wine'] };
-
-// Living seats in turn order, starting with `firstSeatId`.
-function turnOrderFrom(state: GameState, firstSeatId: string): string[] {
-  const living = [...state.seats].filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
-  const start = Math.max(0, living.findIndex((s) => s.id === firstSeatId));
-  return [...living.slice(start), ...living.slice(0, start)].map((s) => s.id);
-}
-
 // One DealSpareGeneralsEffect per chosen General that deals spare Generals.
 function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry): Effect[] {
   const generals = state.seats.find((s) => s.id === seatId)?.generals;
@@ -120,48 +108,6 @@ function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry
       s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
     )
   );
-}
-
-// The seat whose HP just dropped: a damaged seat, or one that lost HP.
-function droppedSeatId(subject: unknown): string | null {
-  const event = subject as DamageDealtEvent | HpLostEvent;
-  if (event.kind === 'HpLostEvent') return event.seatId;
-  return event.damage.target.kind === 'seat' ? event.damage.target.seatId : null;
-}
-
-// What happens when a seat's HP drops, by damage or by losing HP: at 0 or below
-// it is dying (the rescue round asks every living seat in turn order from the
-// turn owner). Nothing is revealed by an HP drop; a death reveals both Generals.
-function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
-  const seatOf = (state: GameState, subject: unknown) => state.seats.find((s) => s.id === droppedSeatId(subject));
-  return [
-    {
-      point,
-      condition: (state, subject) => {
-        const seat = seatOf(state, subject);
-        return !!seat && !seat.eliminated && seat.combinedHp <= 0;
-      },
-      effect: (state, subject, _owner, registry) => {
-        const seat = seatOf(state, subject)!;
-        const event = subject as DamageDealtEvent | HpLostEvent;
-        const amount = event.kind === 'HpLostEvent' ? event.amount : event.damage.amount;
-        const everyone = turnOrderFrom(state, state.turn.ownerSeatId);
-        // Complete Kill: in its owner's turn only the owner and the dying seat are asked.
-        const locked = registry ? peachLockedTo(state, registry) : null;
-        return [{
-          kind: 'DyingEffect',
-          seatId: seat.id,
-          order: locked ? everyone.filter((id) => id === locked || id === seat.id) : everyone,
-          rescueCardIds: RESCUE_CARD_IDS,
-          entering: true,
-          // How many points of HP this drop took below 1 (Refusing Death turns one card each).
-          pointsBelowOne: Math.min(amount, 1 - seat.combinedHp),
-          // The seat whose damage brought it down, for Heartbroken.
-          ...(event.kind === 'DamageDealtEvent' && event.damage.source?.kind === 'seat' && event.damage.source.seatId !== seat.id ? { killerSeatId: event.damage.source.seatId } : {}),
-        }];
-      },
-    },
-  ];
 }
 
 // The first-reveal rule needs a table of at least this many seats.
@@ -351,17 +297,7 @@ export const guozhanMode: GameModeDefinition = {
   triggers: [
     judgmentPhaseTrigger,
     ...revealBonusTriggers,
-    // A seat that is out discards every card it holds: hand, equipment and
-    // Judgment slot (so a Lightning there stays in the game).
-    {
-      point: 'after:SeatEliminatedEvent',
-      condition: () => true,
-      effect: (state, subject) => {
-        const { seatId } = subject as SeatEliminatedEvent;
-        const seat = state.seats.find((s) => s.id === seatId);
-        return seat ? [seat.hand, seat.equipped, seat.judgment, ...(seat.pile ? [seat.pile] : []), ...(seat.stash ? [seat.stash] : [])].map(({ zoneId }) => ({ kind: 'DiscardZoneEffect', zoneId })) : [];
-      },
-    },
+    discardEliminatedSeatTrigger,
     // Kill reward and penalty: the seat whose damage killed another. Another
     // Kingdom (a killer with no revealed General always counts as one) draws one
     // card per living seat of the dead seat's Kingdom, the dead seat included;
@@ -387,17 +323,7 @@ export const guozhanMode: GameModeDefinition = {
         return [{ kind: 'DrawCardsEffect', seatId: killer.id, count }];
       },
     },
-    {
-      point: 'after:PhaseChangedEvent',
-      condition: (_state, subject) => {
-        const event = subject as PhaseChangedEvent;
-        return event.phase === 'Draw';
-      },
-      effect: (_state, subject) => {
-        const event = subject as PhaseChangedEvent;
-        return [{ kind: 'DrawPhaseEffect', seatId: event.seatId, count: 2 }];
-      },
-    },
+    drawPhaseTrigger,
     // A seat that chose a General with spare Generals to deal gets them (Incarnation).
     {
       point: 'after:GeneralsChosenEvent',
