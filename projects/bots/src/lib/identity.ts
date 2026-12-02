@@ -1,0 +1,101 @@
+import type { CardPlayedEvent, DamageDealtEvent, GameState, Seat } from 'engine';
+
+// What an Identity bot can tell about roles. Pure, and it imports neither helpers nor targeting
+// (helpers imports this file for `isAlly`), so the hostile-card set and the log reading are kept here.
+
+export type Stance = 'loyal' | 'rebel' | 'unknown';
+
+const LIKELY_LOYAL = 2;
+const LIKELY_REBEL = -2;
+const HELPED_LORD = 1;
+const HIT_LORD = -2;
+const HIT_LOYAL = -1;
+
+// Cards that, played at a seat outside a response, are an attack (the same set as targeting.ts).
+const HOSTILE_CARDS = new Set(['sha', 'duel', 'steal', 'break', 'capture', 'starvation', 'barbarians', 'hail-of-arrows', 'lightning']);
+// Cards that help the seat they are played at or for.
+const HELPING_CARDS = new Set(['peach']);
+const COUNTER_CARDS = new Set(['wuxie', 'wuxie-guo']);
+
+const seatTarget = (target: { kind: string; seatId?: string } | null | undefined): string | undefined => (target?.kind === 'seat' ? target.seatId : undefined);
+
+export const isIdentityView = (_view: GameState, me: Seat): boolean => me.role !== undefined;
+
+// Self, the Lord (public) and any seat whose role was revealed (a dead seat).
+export function knownRoleOf(_view: GameState, me: Seat, other: Seat): string | undefined {
+  if (other.id === me.id || other.role === 'lord' || other.roleRevealed) return other.role;
+  return undefined;
+}
+
+const lordOf = (view: GameState): Seat | undefined => view.seats.find((s) => s.role === 'lord');
+
+// The score from help and hits on the Lord, before the penalty for hitting a suspected Loyalist.
+function baseScores(view: GameState, lordId: string | undefined): Map<string, number> {
+  const scores = new Map<string, number>();
+  const add = (seatId: string, by: number): void => void scores.set(seatId, (scores.get(seatId) ?? 0) + by);
+  if (!lordId) return scores;
+  for (const event of view.log ?? []) {
+    if (event.kind === 'DamageDealtEvent') {
+      const { damage } = event as DamageDealtEvent;
+      const source = seatTarget(damage.source);
+      if (source && seatTarget(damage.target) === lordId) add(source, HIT_LORD);
+    } else if (event.kind === 'CardPlayedEvent') {
+      const played = event as CardPlayedEvent;
+      const aimed = played.targets.some((t) => seatTarget(t) === lordId);
+      if (!played.inResponseTo && HOSTILE_CARDS.has(played.card.as) && aimed) add(played.seatId, HIT_LORD);
+      // A HealEvent names no source, so help is read from the card: a Peach played on the Lord (or to save
+      // the dying Lord), or a Wuxie that cancelled a Tool on the Lord.
+      else if (HELPING_CARDS.has(played.card.as) && (aimed || played.inResponseTo?.dyingSeatId === lordId)) add(played.seatId, HELPED_LORD);
+      else if (COUNTER_CARDS.has(played.card.as) && played.inResponseTo?.targetSeatId === lordId) add(played.seatId, HELPED_LORD);
+    }
+  }
+  return scores;
+}
+
+// How loyal `seat` looks to the Lord, from the public log alone.
+export function loyaltyScore(view: GameState, seat: Seat): number {
+  const lord = lordOf(view);
+  const base = baseScores(view, lord?.id);
+  let score = base.get(seat.id) ?? 0;
+  for (const event of view.log ?? []) {
+    const hits: string[] = [];
+    if (event.kind === 'DamageDealtEvent') {
+      const { damage } = event as DamageDealtEvent;
+      if (seatTarget(damage.source) === seat.id) hits.push(seatTarget(damage.target) ?? '');
+    } else if (event.kind === 'CardPlayedEvent') {
+      const played = event as CardPlayedEvent;
+      if (played.seatId === seat.id && !played.inResponseTo && HOSTILE_CARDS.has(played.card.as)) hits.push(...played.targets.map((t) => seatTarget(t) ?? ''));
+    }
+    for (const victim of hits) if (victim && victim !== lord?.id && victim !== seat.id && (base.get(victim) ?? 0) >= LIKELY_LOYAL) score += HIT_LOYAL;
+  }
+  return score;
+}
+
+// Known roles decide (Lord and Loyalist side with the Lord, Rebel against, Traitor unknown); else the score.
+export function stanceOf(view: GameState, me: Seat, other: Seat): Stance {
+  const known = knownRoleOf(view, me, other);
+  if (known !== undefined) return known === 'lord' || known === 'loyalist' ? 'loyal' : known === 'rebel' ? 'rebel' : 'unknown';
+  const score = loyaltyScore(view, other);
+  return score >= LIKELY_LOYAL ? 'loyal' : score <= LIKELY_REBEL ? 'rebel' : 'unknown';
+}
+
+// Whether `other` counts as an ally of `me` in an Identity game.
+export function identityAlly(view: GameState, me: Seat, other: Seat): boolean {
+  if (other.id === me.id) return true;
+  const otherIsLord = knownRoleOf(view, me, other) === 'lord';
+  switch (me.role) {
+    case 'lord':
+      return stanceOf(view, me, other) === 'loyal';
+    case 'loyalist':
+      return otherIsLord || stanceOf(view, me, other) === 'loyal';
+    case 'rebel':
+      return !otherIsLord && stanceOf(view, me, other) === 'rebel';
+    case 'traitor': {
+      if (!otherIsLord) return false;
+      const others = view.seats.filter((s) => !s.eliminated && s.id !== me.id && s.id !== other.id);
+      return others.length >= 2;
+    }
+    default:
+      return false;
+  }
+}
