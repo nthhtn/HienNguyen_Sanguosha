@@ -27,6 +27,20 @@ const texts = (log: EngineEvent[]) =>
   actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
 
 describe('actionHistory', () => {
+  it('the history line for a one-General pick says General in the singular and the Guozhan line is unchanged', () => {
+    const base = { kingdom: 'Wei' as const, combinedHp: 4, maxCombinedHp: 4, eliminated: false, hand: { zoneId: 'h' }, equipped: { zoneId: 'e' }, judgment: { zoneId: 'j' } };
+    const seats = [
+      { ...base, id: 'seat-0', index: 0, generals: { main: { generalDefinitionId: 'cao-cao', revealed: true } } },
+      // Another seat's one-General pick, still masked while seats choose.
+      { ...base, id: 'seat-1', index: 1, generals: { main: { generalDefinitionId: 'hidden', revealed: false } } },
+      { ...base, id: 'seat-2', index: 2, generals: { main: { generalDefinitionId: 'hidden', revealed: false }, deputy: { generalDefinitionId: 'hidden', revealed: false } } },
+    ] as Seat[];
+    const chose = (seatId: string): EngineEvent => ({ kind: 'GeneralsChosenEvent', seatId });
+    const lines = actionHistory([chose('seat-0'), chose('seat-1'), chose('seat-2')], zones, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
+    expect(lines).toEqual(['Seat 2 chose their generals', 'Seat 1 chose their General', 'Seat 0 chose their General']);
+    expect(texts([chose('seat-0')])).toEqual(['Seat 0 chose their generals']);
+  });
+
   it('describes a pass', () => {
     const log: EngineEvent[] = [{ kind: 'ResponsePassedEvent', seatId: 'seat-1', pendingResponseId: 'r-1', allowedCardIds: ['shan'] }];
     expect(texts(log)).toEqual(['Seat 1 had no Dodge']);

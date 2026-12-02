@@ -4,7 +4,7 @@ import type { MessageKey } from '../i18n/messages';
 
 // Fixture end-of-game results for the Game Over dev scenarios: one per shape of ending.
 const seat = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], main: string | null, deputy: string | null, eliminated: boolean): FinalSeatView => ({
-  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated,
+  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated, role: null,
 });
 const res = (over: Partial<GameResult>): GameResult => ({ endedAt: 1, winningSeatIds: [], losingSeatIds: [], ...over });
 

@@ -51,9 +51,9 @@ async function copyUnrecorded(from: Awaited<ReturnType<typeof playOne>>, into: R
 
 describe('buildSeatResults', () => {
   const finalSeats: FinalSeatView[] = [
-    { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: null, eliminated: false },
-    { seatId: 'seat-1', kingdom: 'hidden', allegiance: null, mainGeneralId: null, deputyGeneralId: null, eliminated: true },
-    { seatId: 'seat-2', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: 'liu-bei', deputyGeneralId: 'guan-yu', eliminated: false },
+    { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: null, eliminated: false, role: null },
+    { seatId: 'seat-1', kingdom: 'hidden', allegiance: null, mainGeneralId: null, deputyGeneralId: null, eliminated: true, role: null },
+    { seatId: 'seat-2', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: 'liu-bei', deputyGeneralId: 'guan-yu', eliminated: false, role: null },
   ];
   const result = { endedAt: 1, winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1'] };
 
