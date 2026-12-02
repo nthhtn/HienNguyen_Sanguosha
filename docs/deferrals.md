@@ -546,7 +546,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Kingdom Wars Goddess Luo's "judge again" asks run on the 8 s `judgeAgain` clock.
   - Identity River Goddess (`river-goddess` in `projects/content/src/lib/generals/wei.ts`) does not chain its judgments (no `chainsJudgment`), so each ask is an ordinary 20 s `ask`.
 - **Why it waits.**
-  - The Identity deck is disabled in setup, so no game reaches it.
+  - Identity reaches only development builds (local screens), so no player sees it yet.
   - Fixing it means either chaining its judgments like Goddess Luo or keying the clock on the ability id, which is a rules-presentation change of its own.
 - **Revisit when.**
   - The Identity deck is turned on.
