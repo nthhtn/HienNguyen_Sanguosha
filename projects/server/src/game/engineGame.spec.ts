@@ -63,6 +63,25 @@ describe('engineGame', () => {
     });
   });
 
+  describe('engineContext', () => {
+    it('keeps Guozhan as the mode when none is given', () => {
+      expect(engineContext(registry).mode.id).toBe('guozhan');
+      expect(engineContext(registry, 'guozhan').mode.id).toBe('guozhan');
+    });
+
+    it('engineContext builds Identity seats with roles for modeId identity', () => {
+      const identity = engineContext(registry, 'identity');
+      expect(identity.mode.id).toBe('identity');
+      const seats: GameSeat[] = ['Ann', 'Bo', 'Cy', 'Di', 'Ed'].map((name, i) => ({ seatId: `seat-${i}`, roomPlayerId: `p-${name}`, name, kind: 'human' }));
+      const state = openingState(identity, SEED, seats, { deck: 'identity' });
+      expect(state.seats.every((s) => s.role !== undefined)).toBe(true);
+      const lords = state.seats.filter((s) => s.role === 'lord');
+      expect(lords).toHaveLength(1);
+      expect(state.generalSelection!.firstSeatId).toBe(lords[0].id);
+      expect(state.players.map((p) => p.name)).toEqual(['Ann', 'Bo', 'Cy', 'Di', 'Ed']);
+    });
+  });
+
   describe('bot name ids', () => {
     const named: GameSeat[] = [
       { seatId: 'seat-0', roomPlayerId: 'p-ann', name: 'Ann', kind: 'human' },

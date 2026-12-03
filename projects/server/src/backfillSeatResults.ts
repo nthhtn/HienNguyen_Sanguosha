@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { buildContentRegistry } from 'content';
 import { loadConfig } from './config';
-import { engineContext } from './game/engineGame';
 import { migrateToLatest } from './persistence/migrate';
 import { createDb } from './persistence/postgres/db';
 import { createPostgresRepositories } from './persistence/postgres/postgresRepositories';
@@ -16,8 +15,7 @@ async function main(): Promise<void> {
   const db = createDb(config.databaseUrl, config.databaseSsl);
   try {
     await migrateToLatest(db);
-    const ctx = engineContext(buildContentRegistry());
-    const result = await backfillSeatResults({ repos: createPostgresRepositories(db), ctx, log: (message, err) => console.error(message, err) });
+    const result = await backfillSeatResults({ repos: createPostgresRepositories(db), registry: buildContentRegistry(), log: (message, err) => console.error(message, err) });
     console.log(`Filled ${result.filled} game(s), ${result.failed} could not be replayed`);
   } finally {
     await db.destroy();

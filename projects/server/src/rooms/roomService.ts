@@ -5,7 +5,7 @@ import { botNameDisplay, buildContentRegistry, drawBotNameIds, MODE_REGISTRATION
 import type { Action, ContentRegistry, EngineContext, GameResult, GameState } from 'engine';
 import { botName, finalSeatViews, normalizeDisplayName } from 'protocol';
 import type { CreateRoomBody, FinalSeatView, GameOutcome, ModeOffer, RoomCommand, RoomLeftReason, RoomList, RoomSnapshot, SeatLimits, ServerMessage, SoloRoomBody } from 'protocol';
-import { drawSeats, engineContext, openingState, replay } from '../game/engineGame';
+import { drawSeats, engineContext, gameModeId, openingState, replay } from '../game/engineGame';
 import { BOT_DELAY_MS, GameRunner, RunnerHost, TAKEOVER_AWAY_MS } from '../game/gameRunner';
 import { realScheduler, Scheduler } from '../game/scheduler';
 import { GameRecord, RoomPlayerRecord, UserRecord } from '../persistence/records';
@@ -36,8 +36,9 @@ export interface RoomServiceDeps {
   repos: Repositories;
   // The Guozhan seat limits. Other modes take theirs from the mode registry.
   seatLimits: SeatLimits;
-  // A production server (config.production) refuses development-only modes and content packs. Default false.
-  production?: boolean;
+  // A production server (config.production) refuses development-only modes and content packs.
+  // Required, so a server never fails open by leaving it out.
+  production: boolean;
   // Clock in ms.
   now?: () => number;
   // Where failures of background work (tick, game timers) go.
@@ -117,7 +118,8 @@ export class RoomService {
   private readonly pacePlayback: boolean;
   private readonly botPolicy: BotPolicy;
   private readonly chat: ChatService;
-  private engine: EngineContext | null = null;
+  // The engine of each mode, built on first use.
+  private readonly engines = new Map<string, EngineContext>();
   private readonly live = new Map<string, LiveRoom>();
   // Create and join check memberships across rooms, so they run one at a time.
   private readonly membership = new SerialQueue();
@@ -125,7 +127,7 @@ export class RoomService {
   constructor(deps: RoomServiceDeps) {
     this.repos = deps.repos;
     this.seatLimits = deps.seatLimits;
-    this.production = deps.production ?? false;
+    this.production = deps.production;
     this.now = deps.now ?? Date.now;
     this.logError = deps.logError ?? ((err, message) => console.error(message, err));
     this.registry = deps.registry ?? null;
@@ -147,10 +149,14 @@ export class RoomService {
     return this.registry;
   }
 
-  // The engine, built on first use.
-  private get ctx(): EngineContext {
-    this.engine ??= engineContext(this.content);
-    return this.engine;
+  // The engine of a mode, built on first use and kept.
+  ctxFor(modeId: string): EngineContext {
+    let ctx = this.engines.get(modeId);
+    if (!ctx) {
+      ctx = engineContext(this.content, modeId);
+      this.engines.set(modeId, ctx);
+    }
+    return ctx;
   }
 
   // Reloads every live room from the store after a restart. Nobody is
@@ -458,9 +464,11 @@ export class RoomService {
   }
 
   // Start Game, step by step (spec "Rules"): the seed, the seats drawn from
-  // it, the opening state; then store the game, and run it.
+  // it, the opening state under the room's mode; then store the game with
+  // the room's setup, and run it.
   private async startGame(entry: LiveRoom): Promise<void> {
     const { room } = entry;
+    const setup = roomSetupOf(room.record);
     const now = this.now();
     const at = new Date(now);
     const seed = this.randomSeed();
@@ -471,9 +479,9 @@ export class RoomService {
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
     const rules = { ...room.record.rules, judgmentNotice: true, logPasses: true, partnerReward: true };
-    const state = openingState(this.ctx, seed, seats, rules);
+    const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {
-      const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, now: at });
+      const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, ...setup, now: at });
       await tx.rooms.update(room.id, { status: 'playing' }, at);
       return created;
     });
@@ -495,7 +503,7 @@ export class RoomService {
         connected: new Set(entry.connections.keys()),
         present: new Set(entry.room.members.map((m) => m.id)),
       },
-      this.ctx,
+      this.ctxFor(gameModeId(game)),
       this.runnerHost(entry, game.id),
       { solo: entry.room.record.visibility === 'solo', botDelayMs: this.botDelayMs, takeoverAwayMs: this.takeoverAwayMs, startHoldMs: this.startHoldMs, pacePlayback: this.pacePlayback, policy: this.botPolicy }
     );
@@ -592,7 +600,8 @@ export class RoomService {
     const at = new Date(now);
     await this.repos.transaction(async (tx) => {
       await tx.games.update(game.id, { status: outcome === 'finished' ? 'finished' : 'broken', result, finishedAt: at });
-      if (outcome === 'finished') await tx.games.saveSeatResults(buildSeatResults({ gameId: game.id, finalSeats, result, userIds: await tx.games.findSeatUserIds(game.id) }));
+      // Seat results are a Guozhan record; other modes write none.
+      if (outcome === 'finished' && gameModeId(game) === DEFAULT_MODE_ID) await tx.games.saveSeatResults(buildSeatResults({ gameId: game.id, finalSeats, result, userIds: await tx.games.findSeatUserIds(game.id) }));
       await tx.rooms.update(room.id, { status: 'lobby' }, at);
     });
     room.record = { ...room.record, status: 'lobby', updatedAt: at };
@@ -624,7 +633,7 @@ export class RoomService {
     const actions = await this.repos.games.listActions(game.id);
     let state: GameState;
     try {
-      state = replay(this.ctx, game, actions, game.buildId !== this.buildId);
+      state = replay(this.ctxFor(gameModeId(game)), game, actions, game.buildId !== this.buildId);
     } catch (err) {
       this.logError(err, `Game ${game.id} can't continue after an update`);
       return this.closeGame(entry, game, 'outdated', null, []);

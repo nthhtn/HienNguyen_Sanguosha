@@ -27,6 +27,7 @@ async function setup(options: Partial<RoomServiceDeps> = {}) {
   const rooms = new RoomService({
     repos,
     seatLimits: LIMITS,
+    production: false,
     now: scheduler.clock,
     logError,
     registry,
@@ -303,6 +304,29 @@ describe('RoomService games', () => {
     expect(await repos.games.findById(gameId)).toMatchObject({ status: 'broken' });
     expect(logError).toHaveBeenCalled();
   });
+
+  it('a finished Identity game writes no seat results and a finished Guozhan game still does', async () => {
+    const { rooms, repos, scheduler, registered, connect, command, start, withBot } = await setup();
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 5, rules: {}, displayName: 'Ann', modeId: 'identity' });
+    const a = await connect(annUser, roomId);
+    for (let i = 0; i < 4; i += 1) await command(a, roomId, { type: 'lobby.addBot' });
+    await start(a, roomId);
+    const identityGameId = a.connection.game!.gameId;
+    await rooms.disconnect(roomId, a.playerId, a.connection);
+    await scheduler.runUntil(() => rooms.snapshot(annUser, roomId).status === 'lobby', 50_000);
+    expect(await repos.games.findById(identityGameId)).toMatchObject({ modeId: 'identity', status: 'finished' });
+    expect(rooms.snapshot(annUser, roomId).lastGame).toMatchObject({ gameId: identityGameId, outcome: 'finished' });
+    expect(await repos.games.listSeatResultsForUser(annUser.id)).toEqual([]);
+    // Guozhan, as before.
+    const guozhan = await withBot();
+    await start(guozhan.a, guozhan.roomId);
+    const guozhanGameId = guozhan.a.connection.game!.gameId;
+    await rooms.disconnect(guozhan.roomId, guozhan.a.playerId, guozhan.a.connection);
+    await scheduler.runUntil(() => rooms.snapshot(guozhan.a.user, guozhan.roomId).status === 'lobby', 50_000);
+    expect(await repos.games.findById(guozhanGameId)).toMatchObject({ modeId: 'guozhan', contentPackIds: ['kingdomWars'], status: 'finished' });
+    expect(await repos.games.listSeatResultsForUser(guozhan.a.user.id)).toEqual([expect.objectContaining({ gameId: guozhanGameId })]);
+  }, 120_000);
 
   it('stores a seat result for the human seat of a finished game, and none for the bot', async () => {
     const { rooms, repos, scheduler, withBot, start } = await setup();
