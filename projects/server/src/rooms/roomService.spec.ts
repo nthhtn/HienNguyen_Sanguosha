@@ -18,7 +18,7 @@ async function setup(options: Partial<RoomServiceDeps> = {}) {
   const repos = createMemoryRepositories();
   let now = T0;
   const logError = jest.fn();
-  const rooms = new RoomService({ repos, seatLimits: LIMITS, now: () => now, logError, ...options });
+  const rooms = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => now, logError, ...options });
   const advance = (ms: number) => {
     now += ms;
   };
@@ -534,7 +534,7 @@ describe('RoomService', () => {
         rooms: failing(repos.rooms),
         transaction: (work) => repos.transaction((tx) => work({ ...tx, rooms: failing(tx.rooms) })),
       };
-      const rooms = new RoomService({ repos: wrapped, seatLimits: LIMITS, now: () => T0 });
+      const rooms = new RoomService({ repos: wrapped, seatLimits: LIMITS, production: false, now: () => T0 });
       const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: new Date(T0) });
       const bo = await repos.users.createRegistered({ email: 'bo@example.com', passwordHash: 'h', displayName: 'Bo', now: new Date(T0) });
       const id = await rooms.create(ann, { seatCount: 4, rules: {}, displayName: 'Ann' });
@@ -669,7 +669,7 @@ describe('RoomService', () => {
       await repos.rooms.addPlayer({ roomId: room.id, userId: bo.id, kind: 'human', displayName: 'Bo', now: new Date(T0 + 1) });
       await repos.rooms.update(room.id, { hostPlayerId: host.id }, new Date(T0));
 
-      const restarted = new RoomService({ repos, seatLimits: LIMITS, now: () => T0, registry: registry(), startHoldMs: 0, pacePlayback: false });
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0, registry: registry(), startHoldMs: 0, pacePlayback: false });
       await restarted.restore();
       expect(restarted.list(ann).rooms).toEqual([expect.objectContaining({ id: room.id, modeId: 'guozhan', contentPackIds: ['identity'] })]);
       const connection = new FakeConnection();
@@ -714,7 +714,7 @@ describe('RoomService', () => {
       const host = await connect(ann, id);
       await rooms.command(ann, id, host.playerId, { type: 'lobby.addBot' });
 
-      const restarted = new RoomService({ repos, seatLimits: LIMITS, now: () => T0 + 5000 });
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0 + 5000 });
       await restarted.restore();
 
       const snapshot = restarted.snapshot(ann, id);
@@ -730,7 +730,7 @@ describe('RoomService', () => {
       const room = await repos.rooms.create({ visibility: 'open', seatCount: 4, rules: {}, now: new Date(T0) });
       await repos.rooms.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: 'Bot 1', now: new Date(T0) });
 
-      const restarted = new RoomService({ repos, seatLimits: LIMITS, now: () => T0 });
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0 });
       await restarted.restore();
 
       expect((await repos.rooms.listLive()).find((entry) => entry.room.id === room.id)).toBeUndefined();

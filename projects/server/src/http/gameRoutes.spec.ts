@@ -23,7 +23,7 @@ const minutes = (n: number) => new Date(NOW.getTime() + n * 60_000);
 async function setup() {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const rateLimits = new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   return { app, repos };

@@ -43,6 +43,32 @@ describe('createServer', () => {
       await server.close();
     }
   });
+
+  it('passes config.production to the rooms: a production server refuses an Identity room with mode_not_available', async () => {
+    const server = await createServer({ ...loadConfig({}), production: true }, { logger: false });
+    try {
+      const guest = await server.app.inject({
+        method: 'POST',
+        url: '/api/auth/guest',
+        payload: { displayName: 'Guest' },
+        headers: { origin: 'http://localhost:4200' },
+      });
+      const cookies = { sgs_session: guest.cookies.find((c) => c.name === 'sgs_session')!.value };
+      const list = await server.app.inject({ method: 'GET', url: '/api/rooms', cookies });
+      expect(list.json().modes.map((m: { id: string }) => m.id)).toEqual(['guozhan']);
+      const solo = await server.app.inject({
+        method: 'POST',
+        url: '/api/rooms/solo',
+        payload: { seatCount: 5, rules: {}, modeId: 'identity' },
+        headers: { origin: 'http://localhost:4200' },
+        cookies,
+      });
+      expect(solo.statusCode).toBe(403);
+      expect(solo.json()).toMatchObject({ code: 'mode_not_available' });
+    } finally {
+      await server.close();
+    }
+  });
 });
 
 // Needs a running Postgres: `npm run db:up`, then `npm run test:db`.

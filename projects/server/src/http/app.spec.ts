@@ -15,7 +15,7 @@ async function setup(overrides: Partial<AppDeps> = {}) {
   const mailer = new RecordingMailer();
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer, publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, ...overrides });
   return { app, mailer };
 }

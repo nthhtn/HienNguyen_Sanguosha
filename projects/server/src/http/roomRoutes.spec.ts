@@ -105,7 +105,7 @@ describe('room routes', () => {
     expect((await get(app, '/api/rooms', ann)).json().rooms).toEqual([]);
   });
 
-  it('still drops an unknown key outside the rules, as before', async () => {
+  it('still ignores an unknown top-level key outside the rules, as before', async () => {
     ({ app } = await setup());
     const res = await createRoom(app, await signUp(app, 'Ann'), { colour: 'red' });
     expect(res.statusCode).toBe(201);

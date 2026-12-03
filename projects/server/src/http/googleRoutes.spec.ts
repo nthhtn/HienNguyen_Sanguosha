@@ -21,7 +21,7 @@ async function setup(options: { google?: GoogleClient | null; rateLimits?: AuthR
   const google: GoogleClient | null =
     options.google === undefined ? { authorizeUrl: ({ state, nonce, codeChallenge }) => `https://google.test/auth?state=${state}&nonce=${nonce}&cc=${codeChallenge}`, exchange } : options.google;
   const rateLimits = options.rateLimits ?? new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } });
-  const app = await buildApp({ accounts, rooms: new RoomService({ repos, seatLimits: { min: 2, max: 6 } }), history: new GameHistory(repos), profile: new ProfileService({ repos }), google, publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
+  const app = await buildApp({ accounts, rooms: new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false }), history: new GameHistory(repos), profile: new ProfileService({ repos }), google, publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   return { app, repos, exchange };
 }
 

@@ -8,10 +8,11 @@ import { TypedApp } from './types';
 
 const RULE_KEYS = new Set(Object.keys(RoomRulesSchema.properties));
 
-// Fastify strips unknown keys from a body before validating it. Inside
-// `rules` that would hide a stale client's choice (an old `deck` key), so a
-// rules key the server does not take is refused, as the socket refuses it.
-// Unknown keys elsewhere in the body are still dropped.
+// Fastify strips unknown keys only where a schema forbids them: inside
+// `rules` (additionalProperties: false). That would hide a stale client's
+// choice (an old `deck` key), so a rules key the server does not take is
+// refused, as the socket refuses it. Unknown top-level keys are not stripped:
+// the schema allows them, and the room service ignores them.
 async function refuseUnknownRules(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const body: unknown = request.body;
   if (typeof body !== 'object' || body === null || !('rules' in body)) return;
