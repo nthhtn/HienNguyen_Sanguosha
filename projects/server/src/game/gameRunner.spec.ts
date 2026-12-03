@@ -308,7 +308,7 @@ describe('GameRunner: Lord-first General Selection (Identity)', () => {
     expect(host.stored.map((r) => [r.seatId, r.source])).toEqual([[lordSeatId, 'timeout']]);
     expect(runner.state.phase).toBe('GeneralSelection');
     const clock = runner.updateFor(rebelPlayer, 0)!.clock!;
-    expect(clock).toMatchObject({ kind: 'selection', seatId: lordSeatId === 'seat-x' ? '' : `seat-${others[0]}`, totalSeconds: 300 });
+    expect(clock).toMatchObject({ kind: 'selection', seatId: `seat-${others[0]}`, totalSeconds: 300 });
     expect(clock.endsAt - clock.serverNow).toBe(300_000);
     expect(runner.updateFor(rebelPlayer, 0)!.legalActions.length).toBeGreaterThan(0);
     await scheduler.advance(299_999);
@@ -348,7 +348,7 @@ describe('GameRunner: Lord-first General Selection (Identity)', () => {
     const { runner, host } = allHumans();
     // The Rebel's own candidates, as it will be offered them once the Lord has chosen.
     const candidate = runner.state.generalSelection!.candidates[`seat-${others[0]}`][0];
-    const early = { kind: 'ChooseGeneralsAction', seatId: `seat-${others[0]}`, generalIds: [candidate] } as unknown as Action;
+    const early: Action = { kind: 'ChooseGeneralsAction', seatId: `seat-${others[0]}`, mainId: candidate };
     await expect(runner.submit(rebelPlayer, GAME_ID, 0, [early])).rejects.toEqual(code('not_your_turn'));
     expect(host.stored).toEqual([]);
     await pick(runner, lordPlayer);
