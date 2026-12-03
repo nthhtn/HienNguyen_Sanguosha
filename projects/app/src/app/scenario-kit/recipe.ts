@@ -8,10 +8,9 @@ import {
   getActiveSeatId,
   getLegalActions,
   moveCard,
-  redactStateForSeat,
   resolve,
 } from 'engine';
-import { BotTurnMemory, ruleBasedPolicy } from 'bots';
+import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
 import { botNameDisplay, drawBotNameIds, guozhanMode } from 'content';
 import { botName } from 'protocol';
 
@@ -45,7 +44,7 @@ function takeMove(state: GameState, registry: ContentRegistry, memories: Memorie
   const seatId = getActiveSeatId(state);
   if (!seatId) throw new Error('No seat is due to act');
   const legal = getLegalActions(state, seatId, registry);
-  const decision = ruleBasedPolicy.decide(redactStateForSeat(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
+  const decision = ruleBasedPolicy.decide(botViewOf(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
   memories.set(seatId, decision.memory);
   return act(state, registry, decision.action);
 }

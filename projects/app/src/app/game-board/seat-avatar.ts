@@ -66,7 +66,7 @@ function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translato
     </div>
     @if (skills().length) {
       <div class="skills">
-        @for (slot of slots; track slot) {
+        @for (slot of slots(); track slot) {
           <div class="skill-column" [attr.data-slot]="slot">
             @for (s of skillsOf(slot); track s.skillId) {
               <button type="button" class="skill" [disabled]="!s.action" (click)="s.action && useSkill.emit(s.action)">{{ s.label }}</button>
@@ -136,7 +136,8 @@ export class SeatAvatar {
   readonly useSkill = output<Action>();
   private readonly i18n = inject(I18n);
   private readonly artSets = inject(ArtSets);
-  protected readonly slots = ['main', 'deputy'] as const;
+  // A skill column per General: one on a one-General (Identity) seat.
+  protected readonly slots = computed(() => generalSlots(this.generals()));
   protected skillsOf(slot: 'main' | 'deputy'): AvatarSkill[] {
     return this.skills().filter((s) => s.slot === slot);
   }

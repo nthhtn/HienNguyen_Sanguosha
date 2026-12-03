@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { ruleBasedPolicy } from 'bots';
+import { botViewOf, ruleBasedPolicy } from 'bots';
 import { buildContentRegistry } from 'content';
-import { getActiveSeatId, getLegalActions, redactStateForSeat } from 'engine';
+import { getActiveSeatId, getLegalActions } from 'engine';
 import type { GameState } from 'engine';
 import { applyActions, drawSeats, engineContext, openingState, stateHash } from '../game/engineGame';
 import { TAKEOVER_AWAY_MS } from '../game/gameRunner';
@@ -54,7 +54,7 @@ async function storedGame(repos: Repositories, options: { buildId?: string; tamp
   const rows: NewGameAction[] = [];
   for (let seq = 1; seq <= 3; seq += 1) {
     const seatId = getActiveSeatId(state)!;
-    const action = ruleBasedPolicy.decide(redactStateForSeat(state, seatId), seatId, getLegalActions(state, seatId, registry), registry, null).action;
+    const action = ruleBasedPolicy.decide(botViewOf(state, seatId), seatId, getLegalActions(state, seatId, registry), registry, null).action;
     state = applyActions(ctx, state, [action]).at(-1)!;
     rows.push({ seq, seatId, source: 'bot', action, stateHash: stateHash(state) });
   }

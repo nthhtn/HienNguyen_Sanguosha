@@ -10,3 +10,8 @@ export function modeById(id: string): GameModeDefinition {
   if (!mode) throw new Error(`Unknown mode "${id}"`);
   return mode;
 }
+
+// The mode a deck is played in: the Identity deck plays Identity, every other deck (and no deck) plays Guozhan.
+export function modeForDeck(deck: string | undefined): GameModeDefinition {
+  return deck === 'identity' ? identityMode : guozhanMode;
+}

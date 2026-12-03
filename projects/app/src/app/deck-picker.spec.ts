@@ -18,13 +18,21 @@ describe('DeckPicker', () => {
     expect(radios(el).map((r) => input(r).checked)).toEqual([true, false]);
   });
 
-  it('disables Identity for now (deferred): it stays listed but cannot be chosen', async () => {
+  it('the deck picker disables Identity unless includeIdentity is set', async () => {
     const { fixture, el } = await create();
     expect(radios(el).map((r) => input(r).disabled)).toEqual([false, true]);
     input(radios(el)[1]).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBe('kingdomWars');
     expect(radios(el).map((r) => input(r).checked)).toEqual([true, false]);
+
+    fixture.componentRef.setInput('includeIdentity', true);
+    fixture.detectChanges();
+    expect(radios(el).map((r) => input(r).disabled)).toEqual([false, false]);
+    input(radios(el)[1]).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value()).toBe('identity');
+    expect(radios(el).map((r) => input(r).checked)).toEqual([false, true]);
   });
 
   it('shows the hint, and can be disabled', async () => {

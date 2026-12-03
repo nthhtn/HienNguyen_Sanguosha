@@ -55,6 +55,12 @@ export function actionHistory(
     const id = seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
     return id && id !== 'hidden' ? (generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr)) : null;
   };
+  // A seat that holds one General and no Deputy (an Identity pick), as the viewer's seats show it:
+  // a pick still masked during selection keeps that shape. Without seats, the Guozhan pair.
+  const choseOneGeneral = (seatId: string): boolean => {
+    const generals = seats.find((s) => s.id === seatId)?.generals;
+    return !!generals && !generals.deputy;
+  };
   // How many cards a seat picked last, for "gave 2 cards".
   let lastPicked: { seatId: string; count: number } | null = null;
   // The last face seen of each card, from moves into face-up zones.
@@ -244,7 +250,7 @@ export function actionHistory(
         status(event.seatId, tr('history.eliminated', { seat: name(event.seatId) }));
         break;
       case 'GeneralsChosenEvent':
-        action(tr('history.generalsChosen', { seat: name(event.seatId) }));
+        action(tr(choseOneGeneral(event.seatId) ? 'history.generalChosen' : 'history.generalsChosen', { seat: name(event.seatId) }));
         break;
       case 'ChoiceMadeEvent': {
         // A secret pick (Ascertain's look, a Form's skill) is told by what follows, or not at all.

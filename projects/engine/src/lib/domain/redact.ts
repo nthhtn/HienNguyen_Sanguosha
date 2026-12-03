@@ -233,6 +233,19 @@ function hideRole(seat: Seat, viewerSeatId: string, gameOver: boolean): Seat {
   return rest;
 }
 
+// A one-General table while seats still choose: the Lord's pick is public, every
+// other seat's stays hidden (General, Kingdom, HP) from all but its own seat.
+function maskUnrevealedPick(seat: Seat, viewerSeatId: string, state: GameState): Seat {
+  if (state.generalSelection?.generalsPerSeat !== 1 || seat.id === viewerSeatId || seat.roleRevealed || !seat.generals) return seat;
+  return {
+    ...seat,
+    kingdom: 'hidden',
+    combinedHp: 0,
+    maxCombinedHp: 0,
+    generals: { main: { generalDefinitionId: HIDDEN_GENERAL_ID, revealed: false } },
+  };
+}
+
 function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: string): GeneralSelectionState | null {
   if (!selection) return null;
   const candidates = Object.fromEntries(
@@ -291,7 +304,9 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
     ...(state.spareGenerals ? { spareGenerals: [] } : {}),
     log: maskEvents(state.log, skills) as EngineEvent[],
     // Once the game is over every seat shows its Generals, Kingdom and allegiance (the Victory window); all else stays redacted.
-    seats: state.seats.map((seat) => hideRole(state.result ? redactEndedSeat(seat, viewerSeatId) : redactSeat(seat, viewerSeatId), viewerSeatId, !!state.result)),
+    seats: state.seats.map((seat) =>
+      hideRole(state.result ? redactEndedSeat(seat, viewerSeatId) : redactSeat(maskUnrevealedPick(seat, viewerSeatId, state), viewerSeatId), viewerSeatId, !!state.result)
+    ),
     zones: state.zones.map((zone) => redactZone(zone, viewerSeatId, shown)),
     generalSelection: redactSelection(state.generalSelection, viewerSeatId),
     pendingResponse: maskSkills(maskHiddenCards(hideSecrets(state.pendingResponse), hidden), skills),
