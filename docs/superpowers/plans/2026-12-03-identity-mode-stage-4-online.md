@@ -48,6 +48,27 @@
 
 ---
 
+## Batches
+
+Tasks grouped by dependency, so each batch can run with its own strategy. Tasks inside a batch are numbered as below; "parallel" means disjoint files and no shared interface.
+
+- **Batch A: Independent foundations (parallel).** Tasks 1, 3, 6, 7.
+  - **Why:** They touch different projects and files (`content/modes`, `server/persistence`, `server/game/gameRunner.ts`, `engine/redact.ts`) and need nothing from each other.
+  - **Gate:** `npx jest projects/content projects/engine projects/bots projects/sim projects/server` passes; Task 6's tests build the Identity context directly with `identityMode`.
+- **Batch B: Contract and server wiring (sequential, one writer).** Tasks 2, 4, 5, in that order.
+  - **Why:** Task 2 changes shared types, so other projects do not compile until Tasks 4 and 9 land; Task 4 needs Tasks 1 to 3; Task 5 needs Tasks 3 and 4. Both edit `roomService.ts`.
+  - **Gate:** `npx jest projects/protocol projects/server` passes and the server compiles.
+- **Batch C: Server proof (sequential).** Task 8.
+  - **Needs:** Batches A and B. Runs in parallel with Batch D (server files only).
+- **Batch D: App (mostly sequential).** Tasks 9, 10, 11, 12.
+  - **Needs:** Task 2 (Batch B) only; it can start as soon as the protocol types exist.
+  - **Order:** Tasks 9 and 10 are independent and can run in parallel; Task 11 needs both; Task 12 needs Task 9 and can run beside Task 11.
+  - **Gate:** `npx jest projects/app` passes.
+- **Batch E: Close (controller).** Tasks 13 and 14.
+  - **Needs:** Everything above. Task 13 runs the full check; Task 14 is the browser check and is never given to an implementer.
+
+---
+
 ## File Structure
 
 - Create `projects/content/src/lib/modes/registry.ts` (+ spec): mode and pack registrations, `checkRoomSetup`, `seatLimitsFor`.
