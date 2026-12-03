@@ -39,4 +39,34 @@ describe('Game Over preview', () => {
     fixture.detectChanges();
     expect(el.querySelector('app-game-over')).not.toBe(before);
   });
+
+  describe('Identity endings', () => {
+    it.each(['identity-lord', 'identity-rebels', 'identity-traitor'])('%s renders on the real Game Over screen with side columns and role badges', (key) => {
+      expect(Object.keys(GAME_OVER_CASES)).toContain(key);
+      const { fixture, el } = open();
+      choose(fixture, el, key);
+      expect(el.querySelectorAll('app-game-over')).toHaveLength(1);
+      expect(el.querySelectorAll('.cols .col').length).toBeGreaterThanOrEqual(2);
+      expect(el.querySelectorAll('app-role-badge')).toHaveLength(GAME_OVER_CASES[key].seats.length);
+    });
+
+    it('the headline names the winning side', () => {
+      const { fixture, el } = open();
+      const headline = () => text(el.querySelector('app-game-over .headline'));
+      choose(fixture, el, 'identity-lord');
+      expect(headline()).toContain('Lord');
+      choose(fixture, el, 'identity-rebels');
+      expect(headline()).toContain('Rebels');
+      choose(fixture, el, 'identity-traitor');
+      expect(headline()).toContain('Traitor');
+    });
+
+    it('the You tag shows on a non-Lord side (seat-0 is a Rebel or Loyalist)', () => {
+      const { fixture, el } = open();
+      choose(fixture, el, 'identity-rebels');
+      const you = Array.from(el.querySelectorAll('li.m')).filter((li) => li.querySelector('.you'));
+      expect(you).toHaveLength(1);
+      expect(text(you[0].querySelector('.role-name'))).toBe('Rebel');
+    });
+  });
 });

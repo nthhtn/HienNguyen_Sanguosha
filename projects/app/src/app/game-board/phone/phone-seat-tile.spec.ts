@@ -147,6 +147,11 @@ describe('PhoneSeatTile', () => {
       expect(generalArtFitsFaceCrop(150, 124, 2)).toBe(false);
       expect(generalArtFitsFaceCrop(150, 124, 3.5)).toBe(false);
     });
+
+    it('a lone General fills the tile width, so it takes the portrait sooner', () => {
+      expect(generalArtFitsFaceCrop(200, 100, 1)).toBe(true);
+      expect(generalArtFitsFaceCrop(200, 100, 1, 1)).toBe(false);
+    });
   });
 
   describe('face avatars', () => {
@@ -230,6 +235,34 @@ describe('PhoneSeatTile', () => {
       const el = render(testSeat('seat-3', 3), { slim: true });
       expect(el.querySelectorAll('.hp .hp-icon')).toHaveLength(0);
       expect(el.querySelector('.hp')!.textContent!.trim()).toBe('favorite4/4');
+    });
+  });
+
+  describe('Identity', () => {
+    const one = { main: { generalDefinitionId: 'cao-cao', revealed: true } };
+
+    it('a one-General seat shows one portrait and no Deputy slot', () => {
+      const el = render(testSeat('seat-3', 3, { generals: one }));
+      expect(el.querySelectorAll('.general')).toHaveLength(1);
+      expect(el.querySelector('[data-slot="deputy"]')).toBeNull();
+    });
+
+    it('a masked one-General seat shows the hidden General art', () => {
+      const el = render(testSeat('seat-3', 3, { generals: { main: { generalDefinitionId: 'hidden', revealed: false } } }));
+      expect(el.querySelectorAll('.general')).toHaveLength(1);
+      expect(el.querySelector('.general img')!.getAttribute('src')).toBe(HIDDEN_GENERAL_ART_URL);
+    });
+
+    it('your own seat and the Lord show a badge, another living seat shows none', () => {
+      expect(render(testSeat('seat-0', 0, { generals: one, role: 'loyalist' }), { isViewer: true }).querySelector('.name-row app-role-badge .role-name')!.textContent!.trim()).toBe('Loyalist');
+      const lord = render(testSeat('seat-3', 3, { generals: one, role: 'lord', roleRevealed: true }));
+      expect(lord.querySelector('app-role-badge .lord-mark')).not.toBeNull();
+      expect(render(testSeat('seat-3', 3, { generals: one })).querySelector('.role-badge')).toBeNull();
+    });
+
+    it('a dead seat shows its role', () => {
+      const el = render(testSeat('seat-3', 3, { generals: one, role: 'rebel', roleRevealed: true, eliminated: true }));
+      expect(el.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Rebel');
     });
   });
 });

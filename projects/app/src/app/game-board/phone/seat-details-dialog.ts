@@ -13,12 +13,15 @@ import { localeOf } from '../../i18n/translator';
 import { CardInfoDialog, CardInfoDialogData } from '../card-info-dialog';
 import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog';
 import { PlayingCard } from '../playing-card';
+import { RoleBadge } from '../role-badge';
 import { SLOT_ICONS } from './phone-seat-tile';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
 export interface SeatDetailsData {
   state: Signal<GameState>;
   seatId: string;
+  // The seat whose board this is, so its own role reads "Your Role".
+  viewerSeatId?: string | null;
 }
 
 interface CardSection {
@@ -31,7 +34,7 @@ interface CardSection {
 // with each General and card opening its existing info window. It shows only what the visible state holds.
 @Component({
   selector: 'app-seat-details-dialog',
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, MatIconModule, PlayingCard, TPipe],
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, MatIconModule, PlayingCard, RoleBadge, TPipe],
   template: `
     @if (seat(); as seat) {
       <h2 mat-dialog-title [attr.data-force]="force()">{{ name() }}</h2>
@@ -39,6 +42,10 @@ interface CardSection {
         <p class="summary">
           {{ 'seat.hp' | t: { hp: seat.combinedHp, max: seat.maxCombinedHp } }} · {{ 'seat.handAria' | t: { n: handCount() } }}
         </p>
+        <!-- Only a role the view carries: your own, the Lord's, a dead seat's (Identity). -->
+        @if (seat.role; as role) {
+          <p class="role"><app-role-badge [role]="role" [you]="seat.id === data.viewerSeatId" /></p>
+        }
         @if (states().length) {
           <p class="states">
             @for (state of states(); track state) {
@@ -125,7 +132,7 @@ interface CardSection {
   styles: `
     /* Material's own title colour rule is more specific than a bare h2, so the class is part of the selector. */
     h2.mdc-dialog__title { color: var(--force-text, inherit); }
-    .summary, .states, .form { margin: 0 0 8px; font-size: 14px; }
+    .summary, .states, .form, .role { margin: 0 0 8px; font-size: 14px; }
     .summary { font-weight: 700; }
     .states { display: flex; flex-wrap: wrap; gap: 6px; }
     .state { padding: 2px 8px; border-radius: 10px; background: var(--mat-sys-surface-container-high); font-size: 14px; }
@@ -161,7 +168,7 @@ interface CardSection {
   `,
 })
 export class SeatDetailsDialog {
-  private readonly data = inject<SeatDetailsData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<SeatDetailsData>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef<SeatDetailsDialog>);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18n);

@@ -6,12 +6,12 @@ import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
 
 // The decks the host can pick, in the order shown. A new deck is one line here
-// plus its catalog keys (and the engine's own list of decks). `disabled`: listed
-// but not choosable. Identity (`identity`) waits for its own engine rules
-// (see docs/deferrals.md); drop its `disabled` to bring it back.
-const OPTIONS: { id: DeckId; label: MessageKey; disabled?: true }[] = [
+// plus its catalog keys (and the engine's own list of decks). `identityOnly`:
+// listed always, but choosable only when the host sets `includeIdentity` (the
+// local Setup screen behind the development flag; online dialogs wait for Stage 4).
+const OPTIONS: { id: DeckId; label: MessageKey; identityOnly?: true }[] = [
   { id: 'kingdomWars', label: 'setup.deck.kingdomWars' },
-  { id: 'identity', label: 'setup.deck.identity', disabled: true },
+  { id: 'identity', label: 'setup.deck.identity', identityOnly: true },
 ];
 
 let nextId = 0;
@@ -27,7 +27,7 @@ let nextId = 0;
       <span class="label" [id]="labelId">{{ 'setup.deck' | t }}</span>
       <mat-radio-group class="options" [attr.aria-labelledby]="labelId" [value]="value()" [disabled]="disabled()" (change)="value.set($event.value)">
         @for (option of options; track option.id) {
-          <mat-radio-button [value]="option.id" [disabled]="!!option.disabled">{{ option.label | t }}</mat-radio-button>
+          <mat-radio-button [value]="option.id" [disabled]="!!option.identityOnly && !includeIdentity()">{{ option.label | t }}</mat-radio-button>
         }
       </mat-radio-group>
       <p class="hint">{{ 'setup.deck.hint' | t }}</p>
@@ -43,6 +43,8 @@ let nextId = 0;
 export class DeckPicker {
   readonly value = model<DeckId>(DEFAULT_DECK_ID);
   readonly disabled = input(false);
+  // Whether the Identity radio can be chosen. Off unless the host turns it on.
+  readonly includeIdentity = input(false);
   protected readonly options = OPTIONS;
   protected readonly labelId = `deck-label-${nextId++}`;
 }

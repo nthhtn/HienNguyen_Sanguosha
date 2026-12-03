@@ -11,7 +11,7 @@ import { DecisionDock } from './decision-dock';
 import { AskDialog } from './ask-dialog';
 import { JudgmentDialog } from './judgment-dialog';
 import { askToChange, askToContinue, settleJudgment } from '../settled-judgment.testing';
-import { cardIdDisplayName } from '../labels';
+import { cardIdDisplayName, generalDisplayName, roleDisplayName, seatName } from '../labels';
 import { spriteDurationMs } from './sprite-plan';
 import { ScreenWakeLock } from '../screen-wake-lock.service';
 import { GameBoard } from './game-board';
@@ -782,6 +782,136 @@ describe('GameBoard in vs-bots mode', () => {
     newGame.click();
     expect(navigate).toHaveBeenCalledWith('/setup');
     jest.restoreAllMocks();
+  });
+
+  describe('Identity General Selection', () => {
+    const identity = { deck: 'identity' as const };
+    const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
+    const nameOf = (seatId: string) => seatName(gameService.state()!.players, seatId);
+    // A 5-seat vs-bots Identity game on the first seed whose Lord is (or is not) the human.
+    const startWhere = (lordIsHuman: boolean) => {
+      for (let seed = 1; seed < 200; seed++) {
+        gameService.startGame(5, seed, 'vs-bots', [], identity);
+        if ((lordOf() === 'seat-0') === lordIsHuman) return;
+      }
+      throw new Error('no seed found');
+    };
+    const render = () => {
+      const fixture = TestBed.createComponent(GameBoard);
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+    const lordGeneralName = () => generalDisplayName(gameService.state()!.seats.find((s) => s.id === lordOf())!.generals!.main.generalDefinitionId);
+
+    it('a seat that may not act yet sees the waiting line naming the Lord', () => {
+      startWhere(false);
+      const el = render();
+      expect(el.querySelector('app-general-selection')).toBeNull();
+      expect(el.querySelector('.bots-choosing')).toBeNull();
+      expect(el.querySelector('.waiting-choice .waiting-line')!.textContent!.trim()).toBe(`Waiting for ${nameOf(lordOf())} to choose a General…`);
+      expect(el.querySelector('.waiting-choice .lord-pick')).toBeNull();
+    });
+
+    it('once the Lord has chosen, the human picks one General and sees the Lord’s pick', () => {
+      startWhere(false);
+      jest.runOnlyPendingTimers(); // the bot Lord chooses
+      expect(gameService.activeSeatId()).toBe('seat-0');
+      const el = render();
+      expect(el.querySelector('app-general-selection h2')!.textContent).toBe(`Choose a General for ${nameOf('seat-0')}`);
+      expect(el.querySelector('app-general-selection .slot.deputy')).toBeNull();
+      expect(el.querySelector('app-general-selection .lord-pick')!.textContent!.trim()).toBe(`The Lord chose ${lordGeneralName()}.`);
+    });
+
+    it('after choosing, the human sees who is choosing now and the Lord’s pick', () => {
+      startWhere(false);
+      jest.runOnlyPendingTimers(); // the bot Lord chooses
+      gameService.submit(gameService.legalActions()[0]);
+      const choosing = gameService.activeSeatId()!;
+      expect(choosing).not.toBe('seat-0');
+      const el = render();
+      expect(el.querySelector('.waiting-choice .waiting-line')!.textContent!.trim()).toBe(`Waiting for ${nameOf(choosing)} to choose a General…`);
+      expect(el.querySelector('.waiting-choice .lord-pick')!.textContent!.trim()).toBe(`The Lord chose ${lordGeneralName()}.`);
+    });
+
+    // Every seat chooses: the human its first offer, the bots on their timers.
+    const chooseAll = () => {
+      for (let i = 0; i < 50 && gameService.state()!.phase === 'GeneralSelection'; i++) {
+        if (gameService.activeSeatId() === 'seat-0') gameService.submit(gameService.legalActions()[0]);
+        else jest.runOnlyPendingTimers();
+      }
+      expect(gameService.state()!.phase).not.toBe('GeneralSelection');
+    };
+    const startAsRebel = () => {
+      for (let seed = 1; seed < 200; seed++) {
+        gameService.startGame(5, seed, 'vs-bots', [], identity);
+        if (gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role === 'rebel') return;
+      }
+      throw new Error('no seed found');
+    };
+    const badgeOf = (tile: Element) => tile.querySelector('app-role-badge .role-name')?.textContent!.trim() ?? null;
+
+    it('your own seat and the Lord show a badge, another living seat shows none', () => {
+      startAsRebel();
+      chooseAll();
+      const el = render();
+      const tiles = [...el.querySelectorAll('app-seat-tile')];
+      expect(tiles).toHaveLength(5);
+      const own = el.querySelector('app-seat-tile .tile.viewer')!.closest('app-seat-tile')!;
+      expect(badgeOf(own)).toBe('Rebel');
+      const lordTile = tiles.find((t) => t.querySelector('app-role-badge .lord-mark'))!;
+      expect(badgeOf(lordTile)).toBe('Lord');
+      expect(tiles.filter((t) => badgeOf(t) !== null)).toHaveLength(2);
+      // Review Focus: no other living seat's role is anywhere in the DOM (a 5-seat table holds a Loyalist and a Traitor).
+      const text = el.textContent!;
+      expect(text).not.toContain('Loyalist');
+      expect(text).not.toContain('Traitor');
+    });
+
+    it('a one-General seat shows one portrait on the board', () => {
+      startAsRebel();
+      chooseAll();
+      const el = render();
+      for (const avatar of el.querySelectorAll('app-seat-tile app-seat-avatar')) {
+        expect(avatar.querySelectorAll('.half')).toHaveLength(1);
+        expect(avatar.querySelector('[data-slot="deputy"]')).toBeNull();
+      }
+    });
+
+    const humanRole = () => gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role!;
+    const ownBadge = (scope: Element | null) => scope!.querySelector('app-role-badge .role-name.role-you')?.textContent!.trim() ?? null;
+    // The role names of the seats other than the human's (the Lord's is public, so it may show).
+    const hiddenRoleNames = () => ['loyalist', 'rebel', 'traitor'].filter((r) => r !== humanRole()).map((r) => roleDisplayName(r));
+
+    it("in an Identity vs-bots game the human's selection screen shows their role", () => {
+      startWhere(false);
+      jest.runOnlyPendingTimers(); // the bot Lord chooses
+      expect(gameService.activeSeatId()).toBe('seat-0');
+      const el = render();
+      const screen = el.querySelector('app-general-selection');
+      expect(ownBadge(screen)).toBe(`Your Role: ${roleDisplayName(humanRole())}`);
+      expect(screen!.querySelectorAll('app-role-badge .role-badge')).toHaveLength(1);
+      for (const name of hiddenRoleNames()) expect(el.textContent).not.toContain(name);
+
+      startWhere(true);
+      expect(ownBadge(render().querySelector('app-general-selection'))).toBe('Your Role: Lord');
+    });
+
+    it("the waiting card shows the viewer's role", () => {
+      startWhere(false);
+      const el = render();
+      const card = el.querySelector('.waiting-choice');
+      expect(ownBadge(card)).toBe(`Your Role: ${roleDisplayName(humanRole())}`);
+      expect(card!.querySelectorAll('app-role-badge .role-badge')).toHaveLength(1);
+      for (const name of hiddenRoleNames()) expect(el.textContent).not.toContain(name);
+    });
+
+    it('the human Lord chooses first, on the one-General screen', () => {
+      startWhere(true);
+      const el = render();
+      expect(el.querySelector('app-general-selection')).not.toBeNull();
+      expect(el.querySelector('app-general-selection button.swap')).toBeNull();
+      expect(el.querySelector('app-general-selection .lord-pick')).toBeNull();
+    });
   });
 });
 

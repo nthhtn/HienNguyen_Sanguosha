@@ -5,7 +5,7 @@ import { I18n } from '../i18n/i18n.service';
 import { VictoryBoard } from './victory-board';
 
 const seat = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], main: string | null, deputy: string | null, eliminated = false): FinalSeatView => ({
-  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated,
+  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated, role: null,
 });
 const result = (over: Partial<GameResult> = {}): GameResult => ({ endedAt: 1, winningSeatIds: [], losingSeatIds: [], ...over });
 const NAMES: Record<string, string> = { 'seat-0': 'Hing', 'seat-1': 'Bot An', 'seat-2': 'Bot Binh', 'seat-3': 'Bot Chi' };
@@ -227,5 +227,75 @@ describe('VictoryBoard', () => {
     jest.advanceTimersByTime(600);
     moving.fixture.destroy();
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  describe('an Identity result', () => {
+    const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
+      seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,
+    });
+    // Hing is the Lord, Bot An the Loyalist, Bot Binh the Rebel, Bot Chi the Traitor.
+    const table = (fallen: readonly number[]) => [
+      roleSeat(0, 'lord', 'cao-cao', fallen.includes(0)),
+      roleSeat(1, 'loyalist', 'xiahou-dun', fallen.includes(1)),
+      roleSeat(2, 'rebel', 'liu-bei', fallen.includes(2)),
+      roleSeat(3, 'traitor', 'guan-yu', fallen.includes(3)),
+    ];
+    const lordWin = result({ winningSide: 'lord', winningSeatIds: ['seat-0', 'seat-1'], losingSeatIds: ['seat-2', 'seat-3'] });
+    const rebelWin = result({ winningSide: 'rebel', winningSeatIds: ['seat-2'], losingSeatIds: ['seat-0', 'seat-1', 'seat-3'] });
+    const traitorWin = result({ winningSide: 'traitor', winningSeatIds: ['seat-3'], losingSeatIds: ['seat-0', 'seat-1', 'seat-2'] });
+
+    it('a Rebels-only win, a Traitor-only win and a Lord-side win headline and subline correctly', () => {
+      const lord = render(table([1, 2, 3]), lordWin).el;
+      expect(text(lord.querySelector('.headline'))).toBe('The Lord Side Wins');
+      expect(text(lord.querySelector('.sub'))).toBe('The Lord survived and every Rebel and the Traitor fell.');
+      expect(Array.from(lord.querySelectorAll('section.col .title')).map(text)).toEqual(['Lord Side', 'Rebels', 'Traitor']);
+      expect(Array.from(lord.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Lord Side']);
+
+      const rebels = render(table([0, 1, 3]), rebelWin).el;
+      expect(text(rebels.querySelector('.headline'))).toBe('The Rebels Win');
+      expect(text(rebels.querySelector('.sub'))).toBe('The Lord fell.');
+      expect(Array.from(rebels.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Rebels']);
+
+      const traitor = render(table([0, 1, 2]), traitorWin).el;
+      expect(text(traitor.querySelector('.headline'))).toBe('The Traitor Wins');
+      expect(text(traitor.querySelector('.sub'))).toBe('The Traitor stood last, after the Lord fell.');
+      expect(Array.from(traitor.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Traitor']);
+    });
+
+    it('a Rebels-only win, a Traitor-only win and a Lord-side win headline and subline correctly in Vietnamese', async () => {
+      await TestBed.inject(I18n).setLocale('vi');
+      const lord = render(table([1, 2, 3]), lordWin).el;
+      expect(text(lord.querySelector('.headline'))).toBe('Phe Chủ công thắng');
+      expect(text(lord.querySelector('.sub'))).toBe('Chủ công sống sót, mọi Phản tặc và Nội gián đều trận vong.');
+      expect(Array.from(lord.querySelectorAll('section.col .title')).map(text)).toEqual(['Phe Chủ công', 'Phản tặc', 'Nội gián']);
+      const rebels = render(table([0, 1, 3]), rebelWin).el;
+      expect(text(rebels.querySelector('.headline'))).toBe('Phản tặc thắng');
+      expect(text(rebels.querySelector('.sub'))).toBe('Chủ công đã trận vong.');
+      const traitor = render(table([0, 1, 2]), traitorWin).el;
+      expect(text(traitor.querySelector('.headline'))).toBe('Nội gián thắng');
+      expect(text(traitor.querySelector('.sub'))).toBe('Nội gián đứng đến cuối cùng, sau khi Chủ công trận vong.');
+      expect(Array.from(traitor.querySelectorAll('li.m .role-name')).map(text)).toEqual(['Chủ công', 'Trung thần', 'Phản tặc', 'Nội gián']);
+    });
+
+    it('every member shows its role, the Lord with its mark, and the viewer is tagged You', () => {
+      const { el } = render(table([1, 2, 3]), lordWin, 'seat-2');
+      const rows = Array.from(el.querySelectorAll('li.m'));
+      expect(rows.map((r) => [text(r.querySelector('.name')), text(r.querySelector('.role-name'))])).toEqual([
+        ['Hing', 'Lord'], ['Bot An', 'Loyalist'], ['Bot Binh', 'Rebel'], ['Bot Chi', 'Traitor'],
+      ]);
+      expect(rows.map((r) => r.querySelector('.lord-mark') !== null)).toEqual([true, false, false, false]);
+      expect(rows.filter((r) => r.querySelector('.you')).map((r) => text(r.querySelector('.name')))).toEqual(['Bot Binh']);
+      // A dead winner stays in the winning column, marked Fallen.
+      const winners = el.querySelector('section.col[data-winning]')!;
+      expect(Array.from(winners.querySelectorAll('li.m')).map((r) => [text(r.querySelector('.name')), text(r.querySelector('.state'))])).toEqual([
+        ['Hing', '✓ Survived'], ['Bot An', '✕ Fallen'],
+      ]);
+    });
+
+    it('a Guozhan result renders exactly as before, with no role on any member', () => {
+      const { el } = render(weiSeats, weiResult);
+      expect(el.querySelectorAll('app-role-badge').length).toBe(0);
+      expect(Array.from(el.querySelectorAll('section.col .title')).map(text)).toEqual(['Wei', 'Shu']);
+    });
   });
 });

@@ -93,8 +93,8 @@ describe('GameOver in Vietnamese', () => {
     const fixture = TestBed.createComponent(GameOver);
     fixture.componentRef.setInput('result', { endedAt: 12, winningKingdom: 'Wei', winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1'] } satisfies GameResult);
     fixture.componentRef.setInput('seats', [
-      { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated: false },
-      { seatId: 'seat-1', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated: true },
+      { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated: false, role: null },
+      { seatId: 'seat-1', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated: true, role: null },
     ]);
     fixture.componentRef.setInput('youSeatId', null);
     fixture.detectChanges();

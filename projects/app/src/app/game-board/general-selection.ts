@@ -14,6 +14,7 @@ import { generalDisplayName, kingdomDisplayName } from '../labels';
 import { TPipe } from '../i18n/t.pipe';
 import { SkillTraits } from '../skill-traits';
 import { I18n } from '../i18n/i18n.service';
+import { RoleBadge } from './role-badge';
 
 interface CandidateViewModel {
   id: string;
@@ -22,19 +23,33 @@ interface CandidateViewModel {
   kingdom: Kingdom;
   maxHp: number;
   role: 'Main' | 'Deputy' | null;
+  selected: boolean;
   enabled: boolean;
   disabledReason: string;
 }
 
 // Presentational: which pairs are legal comes entirely from `actions` (the
 // engine's getLegalActions); this component never compares kingdoms itself.
+// Actions without a `deputyId` (a one-General table, Identity) turn the same
+// cards into a single pick: one General, no Main or Deputy slots.
 @Component({
   selector: 'app-general-selection',
-  imports: [MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, CardArt, DecisionCountdown, HpIcons, SkillTraits, TPipe],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, CardArt, DecisionCountdown, HpIcons, SkillTraits, TPipe, RoleBadge],
   template: `
     <header class="intro">
-      <h2>{{ seatName() ? ('select.titleFor' | t: { name: seatName() }) : ('select.title' | t) }}</h2>
-      <p class="hint">{{ 'select.hint' | t }}</p>
+      @if (oneGeneral()) {
+        <h2>{{ seatName() ? ('select.titleOneFor' | t: { name: seatName() }) : ('select.titleOne' | t) }}</h2>
+        @if (role()) {
+          <app-role-badge class="own-role" [role]="role()" [you]="true" />
+        }
+        <p class="hint">{{ 'select.hintOne' | t }}</p>
+        @if (lordPick()) {
+          <p class="lord-pick">{{ 'select.lordPick' | t: { name: lordPick() } }}</p>
+        }
+      } @else {
+        <h2>{{ seatName() ? ('select.titleFor' | t: { name: seatName() }) : ('select.title' | t) }}</h2>
+        <p class="hint">{{ 'select.hint' | t }}</p>
+      }
     </header>
 
     <div class="candidates">
@@ -47,9 +62,9 @@ interface CandidateViewModel {
               role="button"
               [attr.tabindex]="vm.enabled ? 0 : -1"
               [attr.aria-disabled]="!vm.enabled"
-              [attr.aria-pressed]="vm.role !== null"
+              [attr.aria-pressed]="vm.selected"
               [attr.data-general-id]="vm.id"
-              [class.selected]="vm.role !== null"
+              [class.selected]="vm.selected"
               [class.disabled]="!vm.enabled"
               [matTooltip]="vm.disabledReason"
               [matTooltipDisabled]="vm.enabled"
@@ -109,25 +124,39 @@ interface CandidateViewModel {
     </div>
 
     <mat-card class="bar" appearance="raised">
-      <div class="slots">
-        <div class="slot main">
-          <span class="slot-label">{{ 'select.main' | t }}</span>
-          <span class="slot-name">{{ slotName(0) }}</span>
+      @if (oneGeneral()) {
+        <div class="slots">
+          <div class="slot one">
+            <span class="slot-label">{{ 'select.slot' | t }}</span>
+            <span class="slot-name">{{ slotName(0) }}</span>
+          </div>
         </div>
-        <button mat-icon-button type="button" class="swap" [attr.aria-label]="'select.swap' | t"
-                [disabled]="selected().length !== 2" (click)="swap()">
-          <mat-icon>swap_horiz</mat-icon>
-        </button>
-        <div class="slot deputy">
-          <span class="slot-label">{{ 'select.deputy' | t }}</span>
-          <span class="slot-name">{{ slotName(1) }}</span>
+        <span class="summary">
+          @if (summary(); as s) {
+            {{ 'select.hp' | t: { n: s.hp } }}
+          }
+        </span>
+      } @else {
+        <div class="slots">
+          <div class="slot main">
+            <span class="slot-label">{{ 'select.main' | t }}</span>
+            <span class="slot-name">{{ slotName(0) }}</span>
+          </div>
+          <button mat-icon-button type="button" class="swap" [attr.aria-label]="'select.swap' | t"
+                  [disabled]="selected().length !== 2" (click)="swap()">
+            <mat-icon>swap_horiz</mat-icon>
+          </button>
+          <div class="slot deputy">
+            <span class="slot-label">{{ 'select.deputy' | t }}</span>
+            <span class="slot-name">{{ slotName(1) }}</span>
+          </div>
         </div>
-      </div>
-      <span class="summary">
-        @if (summary(); as s) {
-          {{ 'select.kingdom' | t }} <span class="force-name" [attr.data-force]="s.kingdom">{{ kingdomName(s.kingdom) }}</span> {{ 'select.combinedHp' | t: { hp: s.hp } }}
-        }
-      </span>
+        <span class="summary">
+          @if (summary(); as s) {
+            {{ 'select.kingdom' | t }} <span class="force-name" [attr.data-force]="s.kingdom">{{ kingdomName(s.kingdom) }}</span> {{ 'select.combinedHp' | t: { hp: s.hp } }}
+          }
+        </span>
+      }
       <app-decision-countdown class="timer" />
       <button mat-flat-button type="button" class="confirm" [disabled]="!matchingAction()" (click)="confirm()">
         <mat-icon>check</mat-icon> {{ 'ui.confirm' | t }}
@@ -145,6 +174,9 @@ interface CandidateViewModel {
     .intro { flex: none; }
     .intro h2 { margin: 8px 0 0; font: var(--mat-sys-headline-small); }
     .hint { color: var(--mat-sys-on-surface-variant); margin: 4px 0 8px; }
+    .lord-pick { margin: 0 0 8px; font: var(--mat-sys-title-small); }
+    /* The viewer's own role (Identity), on its own line under the title. */
+    .own-role { display: flex; margin-top: 4px; }
     /* Candidates are always 5 (3 + 2) or 7 (4 + 3), centred; the cards fill the height left between the header and
        the bottom bar. */
     .candidates {
@@ -242,6 +274,7 @@ interface CandidateViewModel {
     }
     :host-context([data-layout='compact']) .intro h2 { margin-top: 0; font: var(--mat-sys-title-large); }
     :host-context([data-layout='compact']) .hint { margin: 2px 0 4px; }
+    :host-context([data-layout='compact']) .own-role { margin-top: 2px; }
     :host-context([data-layout='compact']) .candidates {
       display: flex; flex-direction: column; justify-content: center; gap: 6px;
       overflow: hidden; margin: 4px 0; padding: 4px;
@@ -281,6 +314,10 @@ export class GeneralSelection {
   readonly registry = input.required<ContentRegistry>();
   readonly seatId = input<string>('');
   readonly seatName = input<string>('');
+  // A one-General table: the Lord's General, by name, once the Lord has chosen (it is public). Empty for none.
+  readonly lordPick = input<string>('');
+  // A one-General table: the viewer's own role, from their own view (Identity). Undefined for none (Guozhan).
+  readonly role = input<string | undefined>(undefined);
   readonly chosen = output<ChooseGeneralsAction>();
 
   private readonly i18n = inject(I18n);
@@ -290,12 +327,19 @@ export class GeneralSelection {
     this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId }, width: 'min(92vw, 520px)' });
   }
 
-  // UI-only state: the player's picks in order, [main, deputy].
+  // UI-only state: the player's picks in order, [main, deputy]; on a one-General table, [general].
   protected readonly selected = signal<string[]>([]);
+
+  // The engine offers single Generals (no Deputy) on a one-General table.
+  protected readonly oneGeneral = computed(() => {
+    const actions = this.actions();
+    return actions.length > 0 && actions.every((a) => a.deputyId === undefined);
+  });
 
   protected readonly candidateViewModels = computed<CandidateViewModel[]>(() => {
     const selected = this.selected();
     const actions = this.actions();
+    const oneGeneral = this.oneGeneral();
     // Nothing picked yet: a disabled card has no same-kingdom partner in the
     // whole pool. Once a first pick exists: it doesn't pair with that pick.
     // Either way, legality itself still comes only from `actions` above.
@@ -310,8 +354,9 @@ export class GeneralSelection {
         display,
         kingdom: definition?.kingdom ?? 'hidden',
         maxHp: definition?.maxHp ?? 0,
-        role: index === 0 ? 'Main' : index === 1 ? 'Deputy' : null,
-        enabled: this.isSelectable(id, selected, actions),
+        role: oneGeneral || index === -1 ? null : index === 0 ? 'Main' : 'Deputy',
+        selected: index !== -1,
+        enabled: oneGeneral ? actions.some((a) => a.mainId === id) : this.isSelectable(id, selected, actions),
         disabledReason,
       };
     });
@@ -350,6 +395,7 @@ export class GeneralSelection {
     const action = this.matchingAction();
     if (!action) return null;
     const main = this.registry().generals.get(action.mainId);
+    if (this.oneGeneral()) return main ? { kingdom: main.kingdom, hp: main.maxHp } : null;
     const deputy = this.registry().generals.get(action.deputyId ?? '');
     if (!main || !deputy) return null;
     // The engine decides the seat's max HP; the screen only shows it.
@@ -370,7 +416,9 @@ export class GeneralSelection {
   protected toggle(vm: CandidateViewModel): void {
     if (!vm.enabled) return;
     const selected = this.selected();
-    if (selected.includes(vm.id)) {
+    if (this.oneGeneral()) {
+      this.selected.set(selected.includes(vm.id) ? [] : [vm.id]);
+    } else if (selected.includes(vm.id)) {
       this.selected.set(selected.filter((id) => id !== vm.id));
     } else if (selected.length < 2) {
       this.selected.set([...selected, vm.id]);

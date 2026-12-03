@@ -56,4 +56,13 @@ describe('Setup in Vietnamese', () => {
     expect(text(el.querySelector('button.start'))).toContain('Bắt đầu ván chơi');
     expect(text(el.querySelector('mat-card-title'))).toBe('Tam quốc sát');
   });
+
+  it('the Identity hint and bullets in Vietnamese', () => {
+    const { fixture, el } = render();
+    fixture.componentInstance.deck.set('identity');
+    fixture.detectChanges();
+    expect(text(el.querySelector('.identity-hint'))).toBe('Vai được chia kín, và Chủ công chọn Tướng trước.');
+    expect(text(el.querySelector('.how'))).toContain('Mỗi người chơi chọn một Tướng.');
+    expect(text(el.querySelector('.how'))).toContain('Bên nào hoàn thành mục tiêu của mình sẽ thắng.');
+  });
 });

@@ -608,4 +608,65 @@ describe('redactStateForSeat roles', () => {
 
     expect(Object.keys(view.generalSelection!)).toEqual(['candidates']);
   });
+  describe('one-General selection hides non-Lord picks', () => {
+    function pickedState(): GameState {
+      const state = makeState();
+      const chosen = (id: string, index: number, kingdom: 'Wei' | 'Shu' | 'Wu', general: string) => {
+        const seat = createSeat(id, index, kingdom, general, general, () => 4);
+        return { ...seat, generals: { main: { generalDefinitionId: general, revealed: true } }, kingdom, combinedHp: 4, maxCombinedHp: 4 };
+      };
+      state.seats = [
+        { ...chosen('seat-a', 0, 'Wei', 'lord-gen'), role: 'lord', roleRevealed: true as const },
+        { ...chosen('seat-b', 1, 'Shu', 'b-gen'), role: 'rebel' },
+        { ...chosen('seat-c', 2, 'Wu', 'c-gen'), role: 'spy' },
+        { ...createSeat('seat-d', 3, 'Wei', 'x', 'y', () => 4), role: 'loyalist', generals: null, kingdom: 'hidden' as const, combinedHp: 0, maxCombinedHp: 0 },
+      ];
+      state.generalSelection = { candidates: { 'seat-d': ['d1', 'd2'] }, generalsPerSeat: 1 };
+      return state;
+    }
+
+    it("a viewer sees its own pick and the Lord's pick, not the others'", () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
+      expect(view.seats[1].generals!.main.generalDefinitionId).toBe('b-gen');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('hidden');
+      expect(JSON.stringify(view)).not.toContain('c-gen');
+    });
+
+    it("masked seats show general id 'hidden', kingdom 'hidden' and zero HP", () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[2].kingdom).toBe('hidden');
+      expect(view.seats[2].combinedHp).toBe(0);
+      expect(view.seats[2].maxCombinedHp).toBe(0);
+      expect(view.seats[2].generals!.main.revealed).toBe(false);
+      expect(view.seats[1].kingdom).toBe('Shu');
+      expect(view.seats[1].combinedHp).toBe(4);
+      expect(view.seats[0].kingdom).toBe('Wei');
+    });
+
+    it('after selection ends every pick shows', () => {
+      const state = pickedState();
+      state.generalSelection = null;
+      const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('c-gen');
+      expect(view.seats[2].kingdom).toBe('Wu');
+      expect(view.seats[2].combinedHp).toBe(4);
+    });
+
+    it('a Guozhan selection state is unchanged (no new masking)', () => {
+      const state = pickedState();
+      state.generalSelection = { candidates: { 'seat-d': ['d1'] } };
+      const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('c-gen');
+      expect(view.seats[2].kingdom).toBe('Wu');
+      expect(view.seats[2].combinedHp).toBe(4);
+    });
+
+    it('a seat that has not chosen yet has nothing to mask (generals null)', () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[3].generals).toBeNull();
+      expect(view.seats[3].kingdom).toBe('hidden');
+      expect(view.seats[3].combinedHp).toBe(0);
+    });
+  });
 });

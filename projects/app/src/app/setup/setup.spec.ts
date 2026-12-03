@@ -4,6 +4,9 @@ import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
 import { Setup } from './setup';
 import { GameService } from '../game.service';
+import { identityMaxSeats } from 'content';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
+import { isIdentityState } from '../identity-state';
 
 describe('Setup', () => {
   beforeEach(() => jest.useFakeTimers());
@@ -100,7 +103,8 @@ describe('Setup', () => {
     async function create() {
       await TestBed.configureTestingModule({
         imports: [Setup],
-        providers: [provideRouter([{ path: 'game', children: [] }])],
+        // The Guozhan screen as it ships in production: Identity off.
+        providers: [provideRouter([{ path: 'game', children: [] }]), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }],
       }).compileComponents();
       const fixture = TestBed.createComponent(Setup);
       fixture.detectChanges();
@@ -284,6 +288,98 @@ describe('Setup', () => {
       fixture.detectChanges();
       expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('pass-and-play on one device');
       expect(el.querySelector('.how')!.textContent).toContain('Pass the device');
+    });
+  });
+  describe('Identity', () => {
+    async function create(identity: boolean) {
+      await TestBed.configureTestingModule({
+        imports: [Setup],
+        providers: [provideRouter([{ path: 'game', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), identity } }],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(Setup);
+      fixture.detectChanges();
+      return { fixture, el: fixture.nativeElement as HTMLElement, gameService: TestBed.inject(GameService) };
+    }
+    const radio = (el: HTMLElement, label: string) =>
+      [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement;
+    const choose = (fixture: { detectChanges(): void }, el: HTMLElement, label: string) => {
+      radio(el, label).click();
+      fixture.detectChanges();
+    };
+    const seatLabels = (el: HTMLElement) => [...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent!.trim());
+    const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+
+    it('with the flag on, Identity is selectable and Start creates an Identity game', async () => {
+      const { fixture, el, gameService } = await create(true);
+      expect(radio(el, 'Identity').disabled).toBe(false);
+      choose(fixture, el, 'Identity');
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      const state = gameService.state()!;
+      expect(isIdentityState(state)).toBe(true);
+      expect(state.seats.every((s) => s.role !== undefined)).toBe(true);
+      expect(state.rules).not.toHaveProperty('firstRevealDraw');
+    });
+
+    it('choosing Identity moves the seats to 4 to the maximum and clamps a seat count of 2 to 4', async () => {
+      const { fixture, el, gameService } = await create(true);
+      fixture.componentInstance.seatCount.set(2);
+      fixture.detectChanges();
+      choose(fixture, el, 'Identity');
+      expect(seatLabels(el)).toEqual(range(4, identityMaxSeats(gameService.registry)));
+      expect(fixture.componentInstance.seatCount()).toBe(4);
+      expect(el.querySelector('.seats mat-button-toggle-checked, .seats .mat-button-toggle-checked')!.textContent!.trim()).toBe('4');
+    });
+
+    it('keeps a seat count that is still in range, and clamps one above the Identity maximum', async () => {
+      const { fixture, el, gameService } = await create(true);
+      fixture.componentInstance.seatCount.set(6);
+      fixture.detectChanges();
+      choose(fixture, el, 'Identity');
+      expect(fixture.componentInstance.seatCount()).toBe(Math.min(6, identityMaxSeats(gameService.registry)));
+      fixture.componentInstance.seatCount.set(gameService.maxSeats);
+      fixture.detectChanges();
+      choose(fixture, el, 'Kingdom Wars');
+      fixture.componentInstance.seatCount.set(gameService.maxSeats);
+      fixture.detectChanges();
+      choose(fixture, el, 'Identity');
+      expect(fixture.componentInstance.seatCount()).toBe(identityMaxSeats(gameService.registry));
+    });
+
+    it('choosing Guozhan again restores 2 to the maximum', async () => {
+      const { fixture, el, gameService } = await create(true);
+      choose(fixture, el, 'Identity');
+      choose(fixture, el, 'Kingdom Wars');
+      expect(seatLabels(el)).toEqual(range(2, gameService.maxSeats));
+      expect(fixture.componentInstance.seatCount()).toBe(4);
+    });
+
+    it('the Guozhan-only rows are hidden for Identity', async () => {
+      const { fixture, el } = await create(true);
+      expect(el.querySelector('.generals-dealt')).not.toBeNull();
+      expect(el.querySelector('.first-reveal')).not.toBeNull();
+      expect(el.querySelector('.identity-hint')).toBeNull();
+      choose(fixture, el, 'Identity');
+      expect(el.querySelector('.generals-dealt')).toBeNull();
+      expect(el.querySelector('.first-reveal')).toBeNull();
+      expect(el.querySelector('.rule-hint')).toBeNull();
+      expect(el.querySelector('.identity-hint')!.textContent!.trim()).toBe('Roles are dealt in secret, and the Lord chooses a General first.');
+      expect(el.querySelector('.how')!.textContent).not.toContain('kingdom');
+    });
+
+    it('never starts with an invalid seat count after the deck changes', async () => {
+      const { fixture, gameService } = await create(true);
+      fixture.componentInstance.seatCount.set(2);
+      fixture.componentInstance.deck.set('identity');
+      fixture.componentInstance.startGame();
+      expect(gameService.state()!.seats).toHaveLength(4);
+    });
+
+    it('with the flag off the Identity option is disabled as today', async () => {
+      const { fixture, el } = await create(false);
+      expect(radio(el, 'Identity').disabled).toBe(true);
+      expect(seatLabels(el)).toEqual(range(2, TestBed.inject(GameService).maxSeats));
+      expect(el.querySelector('.identity-hint')).toBeNull();
+      fixture.detectChanges();
     });
   });
 });

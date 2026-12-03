@@ -93,8 +93,8 @@ export const LAST_GAME: LastGame = {
   ],
   // Ann (Wei) survived; Bo (Shu) fell.
   finalSeats: [
-    { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: 'xiahou-dun', eliminated: false },
-    { seatId: 'seat-1', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: 'liu-bei', deputyGeneralId: 'guan-yu', eliminated: true },
+    { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: 'xiahou-dun', eliminated: false, role: null },
+    { seatId: 'seat-1', kingdom: 'Shu', allegiance: 'kingdom', mainGeneralId: 'liu-bei', deputyGeneralId: 'guan-yu', eliminated: true, role: null },
   ],
 };
 
