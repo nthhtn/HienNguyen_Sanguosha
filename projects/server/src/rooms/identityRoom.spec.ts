@@ -159,6 +159,7 @@ describe('Identity rooms on the server', () => {
     expect(rolePaths(rooms.list(a.user))).toEqual([]);
     await start(a, roomId);
     await scheduler.runUntil(() => (a.connection.game?.seq ?? 0) >= 20, 5_000);
+    expect(rooms.snapshot(a.user, roomId).status).toBe('playing');
     expect(rolePaths(rooms.snapshot(a.user, roomId))).toEqual([]);
     expect(rolePaths(rooms.list(b.user))).toEqual([]);
     expect(rolePaths(a.connection.room)).toEqual([]);
@@ -192,6 +193,7 @@ describe('Identity rooms on the server', () => {
     await start(a, roomId);
     const seatB = seatOf(b.connection.room!, b.playerId);
     await scheduler.runUntil(() => (b.connection.game?.seq ?? 0) >= 30, 5_000);
+    expect(b.connection.game!.seq).toBeGreaterThanOrEqual(30);
     await rooms.command(b.user, roomId, b.playerId, { type: 'game.resync', reqId: 'r1' });
     const resynced = b.connection.last('game.update')!;
     expect(resynced.game.logFrom).toBe(0);
@@ -205,6 +207,7 @@ describe('Identity rooms on the server', () => {
     await start(a, roomId);
     await scheduler.runUntil(() => (a.connection.game?.seq ?? 0) >= 40, 5_000);
     const stored = (await repos.games.listActions(a.connection.game!.gameId)).length;
+    expect(stored).toBeGreaterThanOrEqual(40);
     const [game] = await repos.games.listRunning();
     expect(game).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'] });
     const after = new ManualScheduler(scheduler.now);
