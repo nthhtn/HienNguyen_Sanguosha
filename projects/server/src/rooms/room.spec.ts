@@ -10,6 +10,8 @@ const RECORD: RoomRecord = {
   status: 'lobby',
   seatCount: 4,
   rules: {},
+  modeId: null,
+  contentPackIds: null,
   hostPlayerId: 'p-ann',
   createdAt: at(0),
   updatedAt: at(0),

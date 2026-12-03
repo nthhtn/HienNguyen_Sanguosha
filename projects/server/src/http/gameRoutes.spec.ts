@@ -126,7 +126,7 @@ describe('game history routes', () => {
     expect(body.actions).toHaveLength(actionCount);
     expect(body.chat).toEqual([{ id: expect.any(Number), from: { playerId: person.id, name: 'Ann' }, body: 'gg', at: NOW.getTime() }]);
     // Every stored hash must match what the engine computes again from the seed and the actions.
-    const record = { id: game.id, roomId: room.id, seed: body.seed, seats: body.seats, rules: body.rules, buildId: body.buildId, status: 'finished' as const, result: null, actionCount, startedAt: NOW, finishedAt: NOW };
+    const record = { id: game.id, roomId: room.id, seed: body.seed, seats: body.seats, rules: body.rules, buildId: body.buildId, modeId: null, contentPackIds: null, status: 'finished' as const, result: null, actionCount, startedAt: NOW, finishedAt: NOW };
     const rows = body.actions.map((action) => ({ ...action, gameId: game.id, createdAt: NOW }));
     expect(() => replayGame(ctx, record, rows, true)).not.toThrow();
   });

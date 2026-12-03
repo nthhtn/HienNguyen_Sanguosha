@@ -24,6 +24,8 @@ const record = (): GameRecord => ({
   seats: SEATS,
   rules: {},
   buildId: 'build-1',
+  modeId: null,
+  contentPackIds: null,
   status: 'running',
   result: null,
   actionCount: 0,
