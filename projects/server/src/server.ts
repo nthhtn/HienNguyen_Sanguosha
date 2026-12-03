@@ -42,6 +42,7 @@ export async function createServer(config: ServerConfig, options: { logger?: boo
   const rooms = new RoomService({
     repos: store.repos,
     seatLimits: { min: MIN_SEATS, max: guozhanMaxSeats(registry) },
+    production: config.production,
     registry,
     buildId: config.buildId,
     logError: (err, message) => app.log.error(err, message),

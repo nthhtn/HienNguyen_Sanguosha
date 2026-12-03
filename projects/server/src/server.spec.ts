@@ -34,7 +34,11 @@ describe('createServer', () => {
       });
       const session = guest.cookies.find((c) => c.name === 'sgs_session')!.value;
       const list = await server.app.inject({ method: 'GET', url: '/api/rooms', cookies: { sgs_session: session } });
-      expect(list.json()).toEqual({ rooms: [], seatLimits: { min: 2, max: guozhanMaxSeats(buildContentRegistry()) } });
+      const max = guozhanMaxSeats(buildContentRegistry());
+      expect(list.json()).toEqual({ rooms: [], seatLimits: { min: 2, max }, modes: expect.any(Array) });
+      // Not production: the development-only modes are offered, marked.
+      expect(list.json().modes.map((m: { id: string; developmentOnly: boolean }) => [m.id, m.developmentOnly])).toEqual([['guozhan', false], ['identity', true]]);
+      expect(list.json().modes[0].seatLimits).toEqual({ min: 2, max });
     } finally {
       await server.close();
     }
