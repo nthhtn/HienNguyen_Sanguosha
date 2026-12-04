@@ -143,4 +143,15 @@ describe('ModePicker', () => {
     fixture.detectChanges();
     expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['guozhan', 'kingdomWars']);
   });
+
+  it('with the production flags (featureFlagsFor(false)) offers only Guozhan and Kingdom Wars, even when the server offers more', async () => {
+    await TestBed.configureTestingModule({ imports: [ModePicker], providers: [{ provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }] }).compileComponents();
+    const fixture = TestBed.createComponent(ModePicker);
+    fixture.componentRef.setInput('offers', [GUOZHAN, IDENTITY]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(texts(group(el, 'modes'))).toEqual(['Guozhan']);
+    expect(group(el, 'packs')).toEqual([]);
+    expect(el.innerHTML).not.toContain('Identity');
+  });
 });
