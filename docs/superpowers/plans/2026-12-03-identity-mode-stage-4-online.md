@@ -62,7 +62,7 @@ Tasks grouped by dependency, so each batch can run with its own strategy. Tasks 
   - **Needs:** Batches A and B. Runs in parallel with Batch D (server files only).
 - **Batch D: App (mostly sequential).** Tasks 9, 10, 11, 12.
   - **Needs:** Task 2 (Batch B) only; it can start as soon as the protocol types exist.
-  - **Order:** Tasks 9 and 10 are independent and can run in parallel; Task 11 needs both; Task 12 needs Task 9 and can run beside Task 11.
+  - **Order:** Task 9, then Task 10 (it uses Task 9's `roomModeLabel` and `roomPackLabel`, so they do not run in parallel), then Task 11 (needs both), then Task 12.
   - **Gate:** `npx jest projects/app` passes.
 - **Batch E: Close (controller).** Tasks 13 and 14.
   - **Needs:** Everything above. Task 13 runs the full check; Task 14 is the browser check and is never given to an implementer.
