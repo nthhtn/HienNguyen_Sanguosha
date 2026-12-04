@@ -2,11 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import type { RoomList, RoomListItem } from 'protocol';
 import { ApiError } from '../auth/auth.service';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { PlayVsBotsDialog, PlayVsBotsDialogData } from './play-vs-bots-dialog';
 import { RoomsService } from './rooms.service';
+import { MODE_OFFERS } from './testing';
 
 describe('PlayVsBotsDialog', () => {
-  const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn() };
+  const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn(), modes: () => MODE_OFFERS };
   const listing = (rooms: Partial<RoomListItem>[]): RoomList => ({
     seatLimits: { min: 2, max: 8 },
     modes: [],
@@ -14,12 +16,13 @@ describe('PlayVsBotsDialog', () => {
   });
   const dialogRef = { close: jest.fn() };
 
-  async function create(existingRoomId: string | null = null) {
+  async function create(existingRoomId: string | null = null, identity = false) {
     const data: PlayVsBotsDialogData = { seatLimits: { min: 2, max: 8 }, existingRoomId };
     await TestBed.configureTestingModule({
       imports: [PlayVsBotsDialog],
       providers: [
         { provide: RoomsService, useValue: rooms },
+        { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: data },
       ],
@@ -30,11 +33,12 @@ describe('PlayVsBotsDialog', () => {
   }
 
 
-  const clickIdentity = (fixture: { detectChanges(): void }, el: HTMLElement) => {
-    const radio = [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent!.trim() === 'Identity')!;
-    (radio.querySelector('input') as HTMLInputElement).click();
+  const radios = (el: HTMLElement, group: 'modes' | 'packs') => [...el.querySelectorAll(`.${group} mat-radio-button`)];
+  const click = (fixture: { detectChanges(): void }, el: HTMLElement, group: 'modes' | 'packs', label: string) => {
+    (radios(el, group).find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement).click();
     fixture.detectChanges();
   };
+  const seatLabels = (el: HTMLElement) => [...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim());
 
   beforeEach(() => {
     rooms.createSolo.mockReset();
@@ -103,12 +107,49 @@ describe('PlayVsBotsDialog', () => {
     expect(dialogRef.close).toHaveBeenLastCalledWith('r-new');
   });
 
-  it('offers the deck and sends no deck rule for Kingdom Wars, the default; Identity is disabled for now (deferred)', async () => {
+  it('offers only Guozhan with the flag off: no Identity mode and no pack choice', async () => {
+    const { el } = await create();
+    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan']);
+    expect(radios(el, 'packs')).toEqual([]);
+  });
+
+  it('sends no mode fields for Guozhan with Kingdom Wars, beside First Reveal Bonus from 5 seats', async () => {
     rooms.createSolo.mockResolvedValue('r-solo');
-    const { fixture, component, el } = await create();
-    expect([...el.querySelectorAll('.deck mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
-    clickIdentity(fixture, el);
+    const { component } = await create(null, true);
     await component.submit();
     expect(rooms.createSolo).toHaveBeenLastCalledWith({ seatCount: 4, rules: {} });
+    component.seatCount.set(6);
+    await component.submit();
+    expect(rooms.createSolo).toHaveBeenLastCalledWith({ seatCount: 6, rules: { firstRevealDraw: true } });
+  });
+
+  it('with the flag on, Identity sends modeId identity and contentPackIds ["identity"] and no firstRevealDraw', async () => {
+    rooms.createSolo.mockResolvedValue('r-solo');
+    const { fixture, component, el } = await create(null, true);
+    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    click(fixture, el, 'modes', 'Identity');
+    component.seatCount.set(6);
+    await component.submit();
+    expect(rooms.createSolo).toHaveBeenLastCalledWith({ seatCount: 6, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+  });
+
+  it('choosing Identity moves the seats to 4 to the maximum and clamps a seat count of 2; Guozhan restores 2 to the maximum', async () => {
+    const { fixture, component, el } = await create(null, true);
+    component.seatCount.set(2);
+    fixture.detectChanges();
+    click(fixture, el, 'modes', 'Identity');
+    expect(seatLabels(el)).toEqual(['4', '5', '6', '7', '8']);
+    expect(component.seatCount()).toBe(4);
+    click(fixture, el, 'modes', 'Guozhan');
+    expect(seatLabels(el)).toEqual(['2', '3', '4', '5', '6', '7', '8']);
+  });
+
+  it('hides the Guozhan-only rows for Identity', async () => {
+    const { fixture, el } = await create(null, true);
+    expect(el.querySelector('.generals-dealt')).not.toBeNull();
+    expect(el.querySelector('.first-reveal')).not.toBeNull();
+    click(fixture, el, 'modes', 'Identity');
+    expect(el.querySelector('.generals-dealt')).toBeNull();
+    expect(el.querySelector('.first-reveal')).toBeNull();
   });
 });

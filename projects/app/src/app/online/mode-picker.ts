@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, model } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
 import type { ModeOffer, SeatLimits } from 'protocol';
 import { FEATURE_FLAGS } from '../feature-flags';
@@ -25,7 +25,7 @@ let nextId = 0;
         </mat-radio-group>
         @if (packs().length > 1) {
           <span class="label" [id]="packLabelId">{{ 'roomPack.label' | t }}</span>
-          <mat-radio-group class="packs options" [attr.aria-labelledby]="packLabelId" [value]="packId()" [disabled]="disabled()" (change)="packId.set($event.value)">
+          <mat-radio-group class="packs options" [attr.aria-labelledby]="packLabelId" [value]="packId()" [disabled]="disabled()" (change)="choosePack($event.value)">
             @for (pack of packs(); track pack.id) {
               <mat-radio-button [value]="pack.id">{{ packLabel(pack.id) }}</mat-radio-button>
             }
@@ -45,6 +45,9 @@ export class ModePicker {
   readonly disabled = input(false);
   readonly modeId = model<string>('guozhan');
   readonly packId = model<string>('kingdomWars');
+  // What the person picked, as one change: only a click fires it, never the fallback below. A parent that
+  // saves each pick (the lobby) listens here instead of to the two models, so a new mode and its pack arrive together.
+  readonly picked = output<{ modeId: string; packId: string }>();
 
   private readonly identity = inject(FEATURE_FLAGS).identity;
   private readonly i18n = inject(I18n);
@@ -89,6 +92,12 @@ export class ModePicker {
     if (!mode) return;
     this.modeId.set(mode.id);
     this.packId.set(mode.defaultPackId);
+    this.picked.emit({ modeId: mode.id, packId: mode.defaultPackId });
+  }
+
+  protected choosePack(packId: string): void {
+    this.packId.set(packId);
+    this.picked.emit({ modeId: this.modeId(), packId });
   }
 
   private allowedPacks(mode: ModeOffer | undefined): ModeOffer['packs'] {

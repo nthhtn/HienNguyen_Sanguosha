@@ -21,7 +21,7 @@ import { PlayVsBotsDialog } from './play-vs-bots-dialog';
 import { canJoin, roomStatusLabel, roomTitle } from './room-labels';
 import { RoomsPage } from './rooms-page';
 import { RoomsService } from './rooms.service';
-import { LAST_GAME, chatMessage } from './testing';
+import { LAST_GAME, MODE_OFFERS, chatMessage } from './testing';
 
 const text = (el: Element | null) => el!.textContent!.replace(/\s+/g, ' ').trim();
 const buttons = (el: HTMLElement) => [...el.querySelectorAll('mat-dialog-actions button')].map(text);
@@ -191,7 +191,7 @@ describe('Rooms, My Games and the dialogs in Vietnamese', () => {
       TestBed.configureTestingModule({
         imports: [component as never],
         providers: [
-          { provide: RoomsService, useValue: { create: jest.fn(), join: jest.fn(), createSolo: jest.fn() } },
+          { provide: RoomsService, useValue: { create: jest.fn(), join: jest.fn(), createSolo: jest.fn(), modes: () => MODE_OFFERS } },
           { provide: MatDialogRef, useValue: { close: jest.fn() } },
           { provide: MAT_DIALOG_DATA, useValue: data },
         ],
@@ -210,6 +210,8 @@ describe('Rooms, My Games and the dialogs in Vietnamese', () => {
       expect(text(el.querySelector('mat-label'))).toBe('Tên của bạn');
       expect(text(el.querySelector('.field .label'))).toBe('Số người chơi');
       expect(text(el.querySelector('.first-reveal'))).toBe('Thưởng lật đầu tiên');
+      expect(text(el.querySelector('.picker .label'))).toBe('Chế độ');
+      expect([...el.querySelectorAll('.modes mat-radio-button')].map(text)).toEqual(['Quốc chiến', 'Vương triều chiến']);
       expect(buttons(el)).toEqual(['Hủy', 'Tạo phòng']);
     });
 

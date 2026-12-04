@@ -120,6 +120,7 @@ describe('RoomsPage', () => {
     expect(el.querySelector('mat-card-title')?.textContent).toContain('Rooms');
     const open = row(el, 'Bo');
     expect(open.querySelector('.count')?.textContent?.trim()).toBe('2 / 4');
+    expect(open.querySelector('.setup')?.textContent?.trim()).toBe('Guozhan · Kingdom Wars');
     expect(open.querySelector('.status')?.textContent?.trim()).toBe('Waiting for Players');
     expect((open.querySelector('button.join') as HTMLButtonElement).disabled).toBe(false);
     expect(row(el, 'Cy').querySelector('.status')?.textContent?.trim()).toBe('Full');

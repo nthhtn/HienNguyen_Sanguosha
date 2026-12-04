@@ -1,7 +1,7 @@
 import type { RoomListItem } from 'protocol';
 import { vi } from '../i18n/vi';
 import { makeTranslator } from '../i18n/translator';
-import { canJoin, roomModeLabel, roomPackLabel, roomStatusLabel, roomTitle } from './room-labels';
+import { canJoin, roomModeLabel, roomPackLabel, roomSetupLabel, roomStatusLabel, roomTitle } from './room-labels';
 
 const room = (overrides: Partial<RoomListItem>): RoomListItem => ({
   id: 'r1',
@@ -47,5 +47,14 @@ describe('room labels', () => {
     expect(roomModeLabel('last-stand')).toBe('Last Stand');
     expect(roomPackLabel('extra_pack-1')).toBe('Extra Pack 1');
     expect(roomModeLabel('last-stand')).not.toContain('-');
+  });
+
+  it('names a room\'s setup as the mode and the pack, with the mode alone when the pack carries its name', () => {
+    const viTr = makeTranslator(vi, 'vi');
+    expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] })).toBe('Guozhan · Kingdom Wars');
+    expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['identity'] })).toBe('Guozhan · Identity');
+    expect(roomSetupLabel({ modeId: 'identity', contentPackIds: ['identity'] })).toBe('Identity');
+    expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, viTr)).toBe('Quốc chiến');
+    expect(roomSetupLabel({ modeId: 'identity', contentPackIds: [] })).toBe('Identity');
   });
 });

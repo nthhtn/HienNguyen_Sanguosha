@@ -99,4 +99,48 @@ describe('ModePicker', () => {
     expect(fixture.componentInstance.seatLimitsOf('guozhan')).toEqual({ min: 2, max: 8 });
     expect(fixture.componentInstance.seatLimitsOf('identity')).toBeNull();
   });
+
+  it('reports a pick as one change, a mode with its pack or a pack in its mode, and never reports the fallback', async () => {
+    const { fixture, el } = await create(true);
+    const picks: { modeId: string; packId: string }[] = [];
+    fixture.componentInstance.picked.subscribe((pick) => picks.push(pick));
+    input(group(el, 'modes')[1]).click();
+    fixture.detectChanges();
+    expect(picks).toEqual([{ modeId: 'identity', packId: 'identity' }]);
+    input(group(el, 'modes')[0]).click();
+    fixture.detectChanges();
+    input(group(el, 'packs')[1]).click();
+    fixture.detectChanges();
+    expect(picks.slice(1)).toEqual([
+      { modeId: 'guozhan', packId: 'kingdomWars' },
+      { modeId: 'guozhan', packId: 'identity' },
+    ]);
+    // A choice the server stopped offering falls back without a report.
+    fixture.componentRef.setInput('offers', [GUOZHAN]);
+    fixture.componentInstance.modeId.set('identity');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.modeId()).toBe('guozhan');
+    expect(picks).toHaveLength(3);
+  });
+
+  it('keeps the parent\'s valid choice when the offers arrive late, and renders nothing until they do', async () => {
+    const { fixture, el } = await create(true, []);
+    fixture.componentRef.setInput('modeId', 'identity');
+    fixture.componentRef.setInput('packId', 'identity');
+    fixture.detectChanges();
+    expect(el.querySelector('.picker')).toBeNull();
+    expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['identity', 'identity']);
+    fixture.componentRef.setInput('offers', [GUOZHAN, IDENTITY]);
+    fixture.detectChanges();
+    expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['identity', 'identity']);
+    expect(texts(group(el, 'modes'))).toEqual(['Guozhan', 'Identity']);
+  });
+
+  it('resets only the pack to the mode\'s default when the mode stays offered but its pack is not allowed', async () => {
+    const { fixture } = await create(false, [GUOZHAN, IDENTITY]);
+    fixture.componentRef.setInput('modeId', 'guozhan');
+    fixture.componentRef.setInput('packId', 'identity');
+    fixture.detectChanges();
+    expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['guozhan', 'kingdomWars']);
+  });
 });

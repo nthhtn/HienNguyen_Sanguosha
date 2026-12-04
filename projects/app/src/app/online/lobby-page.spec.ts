@@ -1,6 +1,7 @@
 import { clearDisplayMode, setWindowSize, stubDisplayMode } from '../layout.testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
@@ -14,8 +15,9 @@ import { LobbyPage } from './lobby-page';
 import { LobbyService } from './lobby.service';
 import { OnlineGame } from './online-game';
 import { RemoteGameService } from './remote-game.service';
+import { RoomsService } from './rooms.service';
 import { SocketStatus } from './socket.service';
-import { LAST_GAME, ROOM } from './testing';
+import { LAST_GAME, MODE_OFFERS, ROOM } from './testing';
 import { msg, type Msg } from '../i18n/msg';
 
 const MIXED: RoomSnapshot = {
@@ -69,8 +71,11 @@ describe('LobbyPage', () => {
   let lobby: ReturnType<typeof fakeLobby>;
   let game: ReturnType<typeof fakeGame>;
 
-  async function render() {
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'rooms/:id', component: LobbyPage }, { path: 'rooms', children: [] }])] });
+  async function render(identity = true) {
+    const rooms = { list: () => ({ rooms: [], seatLimits: { min: 2, max: 8 }, modes: MODE_OFFERS }), modes: () => MODE_OFFERS, refresh: jest.fn() };
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'rooms/:id', component: LobbyPage }, { path: 'rooms', children: [] }]), { provide: RoomsService, useValue: rooms }, { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }],
+    });
     TestBed.overrideComponent(OnlineGame, { set: { imports: [], providers: [], template: '' } });
     TestBed.overrideComponent(LobbyPage, { set: { providers: [{ provide: LobbyService, useValue: lobby }, { provide: RemoteGameService, useValue: game }, { provide: ChatService, useValue: fakeChat() }, BoardChatState] } });
     const harness = await RouterTestingHarness.create();
@@ -177,42 +182,65 @@ describe('LobbyPage', () => {
     expect(lobby.setRules).not.toHaveBeenCalled();
   });
 
-  it('gives the host a deck choice that sends the new deck beside the other rules', async () => {
+  const packRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.packs mat-radio-button')].find((r) => r.textContent?.trim() === label)!;
+  const modeRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.modes mat-radio-button')].find((r) => r.textContent?.trim() === label)!;
+
+  it('gives the host a pack choice that sends the new pack with the room\'s mode, beside the other rules', async () => {
     lobby.room.set({ ...MIXED, rules: { firstRevealDraw: true }, contentPackIds: ['identity'] });
     const { el, harness } = await render();
-    expect([...el.querySelectorAll('.deck mat-radio-button')].map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true]);
-    const kingdomWars = [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent?.trim() === 'Kingdom Wars')!;
-    (kingdomWars.querySelector('input') as HTMLInputElement).click();
+    expect([...el.querySelectorAll('.packs mat-radio-button')].map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true]);
+    (packRadio(el, 'Kingdom Wars').querySelector('input') as HTMLInputElement).click();
     harness.detectChanges();
     expect(lobby.setRules).toHaveBeenCalledWith(5, { firstRevealDraw: true }, { modeId: 'guozhan', contentPackIds: ['kingdomWars'] });
   });
 
-  it('puts the deck choice back when the server refuses the change', async () => {
-    lobby.setRules.mockResolvedValue(false);
-    lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['identity'] });
-    lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['identity'] });
+  it('the host switches the mode and the lobby sends setRules with the new mode and a seat count inside its limits', async () => {
+    lobby.room.set({ ...ROOM, seatCount: 3, rules: {} });
     const { el, harness } = await render();
-    const checked = () => [...el.querySelectorAll('.deck mat-radio-button input')].map((i) => (i as HTMLInputElement).checked);
-    const kingdomWars = [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent?.trim() === 'Kingdom Wars')!;
-    (kingdomWars.querySelector('input') as HTMLInputElement).click();
+    (modeRadio(el, 'Identity').querySelector('input') as HTMLInputElement).click();
     harness.detectChanges();
-    expect(checked()).toEqual([true, false]);
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(checked()).toEqual([false, true]);
+    expect(lobby.setRules).toHaveBeenCalledTimes(1);
+    expect(lobby.setRules).toHaveBeenCalledWith(4, {}, { modeId: 'identity', contentPackIds: ['identity'] });
   });
 
-  it('shows a non-host which deck the room uses', async () => {
+  it('puts the mode choice back when the server refuses the change', async () => {
+    lobby.setRules.mockResolvedValue(false);
+    lobby.room.set({ ...MIXED, rules: {} });
+    const { el, harness } = await render();
+    const checked = () => [...el.querySelectorAll('.modes mat-radio-button input')].map((i) => (i as HTMLInputElement).checked);
+    (modeRadio(el, 'Identity').querySelector('input') as HTMLInputElement).click();
+    harness.detectChanges();
+    expect(checked()).toEqual([false, true]);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(checked()).toEqual([true, false]);
+  });
+
+  it('shows a non-host the mode and pack the room uses, with no picker', async () => {
     lobby.you.set('p-bo');
     lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['identity'] });
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Deck: Identity · First Reveal Bonus: Off');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content pack: Identity · First Reveal Bonus: Off');
+    expect(el.querySelector('.picker')).toBeNull();
   });
 
-  it('disables the deck choice while the socket is down', async () => {
+  it('disables the mode and pack choice while the socket is down', async () => {
     lobby.status.set('reconnecting');
     const { el } = await render();
-    expect([...el.querySelectorAll('.deck mat-radio-button input')].map((i) => (i as HTMLInputElement).disabled)).toEqual([true, true]);
+    expect([...el.querySelectorAll('.picker mat-radio-button input')].map((i) => (i as HTMLInputElement).disabled)).toEqual([true, true, true, true]);
+  });
+
+  it('shows an Identity room without the Guozhan-only rows', async () => {
+    lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+    const { el } = await render();
+    expect(el.querySelector('.generals-dealt')).toBeNull();
+    expect(el.querySelector('.first-reveal')).toBeNull();
+    expect([...el.querySelectorAll('.modes mat-radio-button input')].map((i) => (i as HTMLInputElement).checked)).toEqual([false, true]);
+  });
+
+  it('offers only Guozhan with the flag off', async () => {
+    const { el } = await render(false);
+    expect([...el.querySelectorAll('.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan']);
   });
 
   it('offers seat counts from the member count up to the limit', async () => {
@@ -230,8 +258,8 @@ describe('LobbyPage', () => {
   it('shows a non-host the rules, with no host controls', async () => {
     lobby.you.set('p-bo');
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Deck: Kingdom Wars · First Reveal Bonus: On');
-    expect(el.querySelector('.deck')).toBeNull();
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content pack: Kingdom Wars · First Reveal Bonus: On');
+    expect(el.querySelector('.picker')).toBeNull();
     expect(el.querySelector('button.add-bot')).toBeNull();
     expect(el.querySelector('button.remove')).toBeNull();
     expect(el.querySelector('.seats')).toBeNull();

@@ -34,6 +34,14 @@ export function roomModeLabel(modeId: string, tr: Translator = englishTranslator
   return titleCaseId(modeId);
 }
 
+// A room's setup in one line: the mode and, when it says more, the content pack (Guozhan · Kingdom Wars; just
+// Identity when the pack carries the mode's own name).
+export function roomSetupLabel(room: { modeId: string; contentPackIds: readonly string[] }, tr: Translator = englishTranslator): string {
+  const mode = roomModeLabel(room.modeId, tr);
+  const pack = room.contentPackIds.length > 0 ? roomPackLabel(room.contentPackIds[0], tr) : '';
+  return pack === '' || pack === mode ? mode : `${mode} · ${pack}`;
+}
+
 // A content pack of a room: Kingdom Wars, Identity.
 export function roomPackLabel(packId: string, tr: Translator = englishTranslator): string {
   if (packId === 'kingdomWars') return tr('roomPack.kingdomWars');
