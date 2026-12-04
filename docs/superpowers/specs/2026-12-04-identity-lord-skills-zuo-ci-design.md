@@ -1,0 +1,105 @@
+# Identity Lord Skills and Zuo Ci Design
+
+Switches on the nine Lord skills in Identity and gives Zuo Ci an Identity deal rule. Discussed in conversation on 2026-12-04; the rule text below is the draft the developer confirms skill by skill.
+
+## Intent
+
+- **What.** The 9 Lord skills work for the Lord seat in Identity, and Zuo Ci returns to the Identity pool.
+- **Why.** Both are open entries in `docs/deferrals.md` ("Identity Lord skills are inert", "Zuo Ci is left out of Identity"). Until they are done, no Lord skill General is dealt to the Lord and Zuo Ci is never dealt at all.
+- **Source.** The skill text in `projects/content/data/generals/*`, from the English Sanguosha site. Their wording says "King Ability" and names Forces, which Identity has to translate.
+
+## Goals, non-goals, anti-goals
+
+- **Goals.**
+  - Each Lord skill works as its text says, for the Lord seat only (`lordSkillInert` already gates this).
+  - Generals with an implemented Lord skill join the Lord's candidates, and `IMPLEMENTED_LORD_SKILL_IDS` lists the nine.
+  - Zuo Ci is dealt in Identity, with Forms, and leaves `IDENTITY_EXCLUDED_GENERAL_IDS`.
+  - Guozhan plays exactly as before.
+- **Non-goals.**
+  - Bot tuning for Lord skills (the deferral stays). Bots only answer the new windows legally.
+  - Lord skills in Guozhan, which stay inert.
+  - A parallel multi-responder window (approach B) or out-of-turn "play for the Lord" actions (approach C).
+- **Anti-goals.**
+  - No role-specific `if` inside cards or skills: A Force-based Lord skill reads printed Forces, never roles.
+  - No hidden role or hidden Form reaches another viewer.
+
+## Rules
+
+### Members of a Force
+
+- **Printed Force (developer's decision).** A "member of Wei, Shu or Wu" is any seat whose General is printed with that Force, whatever its role. A Rebel from Wei can answer Escort.
+- **Zuo Ci (developer's decision).** From the moment he picks a Form, that Form's Force is his Force for every Force-based Lord skill, and it can change when he picks another Form. Before he picks one, he belongs to no Force.
+- **Other seats.** A seat's Force is its General's printed Force for the whole game.
+
+### The nine Lord skills
+
+All work only while their holder is the Lord. "Other" means a seat that is not the Lord.
+
+- **Escort (Cao Cao).** When Cao Cao needs to use a Shan, each other Wei seat may use a Shan for him, in turn order from him.
+- **Fierce General (Liu Bei).** When Liu Bei needs to use a Sha, each other Shu seat may provide one, in turn order from him.
+- **Rescued (Sun Quan).** A Peach from another Wu seat that saves Sun Quan from the brink of death heals him 2 HP.
+- **Takeover (Sun Ce).** Other Wu seats may Compete with Sun Ce. If he wins, he keeps both cards. After Soul Position, he may refuse to Compete.
+- **Exaltation (Cao Pi).** When another Wei seat flips a black Judgment card, that seat may let Cao Pi draw a card.
+- **Violent Tyrant (Dong Zhuo).** When another seat deals damage to a player, that seat may let Dong Zhuo flip a Judgment card. On a spade, Dong Zhuo heals 1 HP.
+- **Amber Sky (Zhang Jiao).** During their own turn, other seats may give Zhang Jiao a Shan or a Lightning.
+- **Bloodline (Yuan Shao).** His maximum hand limit rises by 2 for every other living seat.
+- **Seem Foolish (Liu Shan).** At the start of his turn, if his HP is the lowest or tied for the lowest, he gains 1 max HP, heals 1 HP and keeps Fierce General for good.
+
+### Zuo Ci in Identity
+
+- **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.
+- **Visibility.** The Forms stay secret to the other seats. The Form he picks is public, as in Guozhan.
+- **Incarnation and New Life.** Their rule text is unchanged. New Life adds a Form per unit of damage while the spare pool lasts.
+- **Lord extra.** Zuo Ci has no Lord skill, so he can be one of the Lord's two extra candidates (my call). He cannot use a Lord skill as a Form.
+
+## Approaches
+
+- **A. Ask the seats in turn (chosen).** For Escort and Fierce General, when the Lord needs a Shan or Sha, the engine asks each eligible other seat in turn order, one at a time, and one answer settles the demand. One shared helper serves both. It reuses the one-seat response windows and the auto-pass for seats with no answer, so the protocol, server clocks and UI do not change.
+- **B. One window with several responders.** Everyone is asked at once and the first answer wins. It is faster but changes `PendingResponse`, the protocol version, the server clocks and every client, and it needs a race rule.
+- **C. Out-of-turn "play for the Lord" actions.** Others offer a card on their own initiative. It needs new action kinds, a new UI path and a way for bots to find them.
+- **Why A.** Asking in turn is how Wuxie already works, and it is the only approach with no protocol change.
+
+## Calls made after the builder check
+
+- **Asking in turn needs no protocol change.** Wuxie already carries its asking order inside an effect (`WuxieCheckEffect.order`), one `PendingResponse` per seat, so the helper does the same.
+- **When "needs" fires (my call).** Whenever the engine opens a response window that asks the Lord for a Shan (Escort) or a Sha (Fierce General): Sha, Duel, Barbarians, Hail of Arrows and skills that demand one. It does not fire when the Lord merely wants to play a card on his own turn.
+- **Order and skipping (my call).**
+  - The Lord is asked first. Only when he passes do the other seats of the Force get asked, in turn order from him.
+  - Dead seats, seats outside the Force and seats holding no matching card are skipped (the existing no-answer auto-pass).
+  - The first answer settles the window, and a seat that answers plays the card from its own hand.
+  - The answer counts as the Lord's answer for the window. It adds nothing to the Lord's own Sha count, and it does not make the Lord "use" a card.
+- **Compete is pairwise (answered by the code).** `competeStart` takes one user and one target. Takeover is one Compete between Sun Ce and one volunteer.
+- **Soul Position (answered by the code).** It is Sun Ce's awakening skill (`soul-position`). "After Soul Position" means once it has awakened, and from then on Sun Ce may refuse a Takeover Compete when it is offered.
+- **Triggers (my call).**
+  - **Exaltation:** Any black Judgment card flipped by another Wei seat, for any Judgment, and the flipping seat is asked.
+  - **Violent Tyrant:** Any damage dealt by a living seat other than Dong Zhuo to any player, chain damage included, and the dealing seat is asked. The skill text names no Force, so any seat qualifies.
+  - **Rescued:** The Peach heals Sun Quan 2 HP instead of 1, in any of his dying rounds.
+- **Seem Foolish (my call).** Only the Lord has the skill, so the Fierce General he gains is always the Lord's. It is gained as an ordinary skill through `GainSkillEffect`. "Lowest HP" counts living seats only.
+- **Bloodline (my call).** The limit is read live: Every time the hand limit is checked, it counts the other living seats.
+- **Zuo Ci pool order (my call).**
+  - The deal runs in this order: roles, candidates for every seat (the Lord's included), then the spare pool from what is left, less any General that deals spare Generals.
+  - A Form may be any General in the spare pool, Lord-skill Generals too (their Lord skill is unusable as a Form).
+  - At 8 seats the pool is 56 Generals plus Zuo Ci, the Lord gets 11 candidates (9 Lord Generals plus 2), the others 5 each, and 10 Generals are left for Forms.
+  - If the pool runs short, Zuo Ci holds fewer Forms, as New Life already allows.
+
+## Amber Sky and Takeover (developer's decision)
+
+- **A Play Phase button.** Another seat, not the Lord, acts. Each is a button in that seat's own Play Phase, once per turn per seat, started with the existing `UseSkillAction` and its `owner` naming the Lord's skill.
+- **Amber Sky.** Any other seat may give Zhang Jiao a Shan or a Lightning from its hand. The card goes into Zhang Jiao's hand. The button is hidden when the seat holds neither.
+- **Takeover.** Any other Wu seat may Compete with Sun Ce. The button is hidden when either has no hand card. If Sun Ce has awakened Soul Position, he may refuse when the Compete is offered.
+- **Left to the builder.** Letting a seat use a skill owned by another seat, and a "give card" effect if none fits. If either needs a protocol change, stop and ask.
+
+## Build order (my call)
+
+1. **Passive and self rules.** Bloodline, Seem Foolish and Zuo Ci in Identity.
+2. **Event triggers.** Exaltation, Violent Tyrant and Rescued.
+3. **Answers for the Lord.** Escort and Fierce General (the shared helper), then Amber Sky and Takeover.
+4. **Switch on.** Add the nine ids to `IMPLEMENTED_LORD_SKILL_IDS`, remove `zuo-ci` from the exclusion list, and update the pool counts and tests.
+5. **Docs.** Remove the two deferrals, and update the Identity design and architecture docs.
+
+## Left to the builder
+
+- Exact event, effect and helper names, and the test structure.
+- How the turn-order asking helper is stored in `PendingResponse` data.
+- Vietnamese text for the new windows (draft until reviewed).
+- Whether the Lord's candidate counts change (`identityMaxSeats` is recomputed from the pool).
