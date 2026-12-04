@@ -1023,7 +1023,7 @@ export const en = {
   'lobby.seats': '{n} Seats',
   'lobby.rulesSummary': '{seats} · First Reveal Bonus: {state}',
   'lobby.deckSummary': 'Deck: {deck}',
-  'lobby.setupSummary': 'Mode: {mode} · Content pack: {pack}',
+  'lobby.setupSummary': 'Mode: {mode} · Content Pack: {pack}',
   'lobby.on': 'On',
   'lobby.off': 'Off',
   'lobby.host': 'Host',
