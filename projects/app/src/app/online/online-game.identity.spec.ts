@@ -8,6 +8,7 @@ import { OnlineGame } from './online-game';
 import { OnlineResult } from './online-result';
 import { RemoteDecisionClock, RemoteGameService } from './remote-game.service';
 import { SocketService, WEB_SOCKET_FACTORY } from './socket.service';
+import { generalDisplayName } from '../labels';
 import { FakeSocket, GAME_ID, ROOM, welcome } from './testing';
 
 const registry = buildContentRegistry();
@@ -46,9 +47,9 @@ function started(): GameState {
 }
 
 // What `seatId` is sent for `state`, as the server would.
-function updateFor(state: GameState, seatId: string, seq = 0): GameUpdate {
+function updateFor(state: GameState, seatId: string, seq = 0, logFrom = 0): GameUpdate {
   const { rng: _rng, log, ...view } = redactStateForSeat(state, seatId);
-  return { gameId: GAME_ID, seq, view, legalActions: getLegalActions(state, seatId, registry), logFrom: 0, events: log, clock: null, paused: false };
+  return { gameId: GAME_ID, seq, view, legalActions: getLegalActions(state, seatId, registry), logFrom, events: log.slice(logFrom), clock: null, paused: false };
 }
 
 describe('OnlineGame for Identity', () => {
@@ -86,7 +87,10 @@ describe('OnlineGame for Identity', () => {
     // Two badges: yours and the Lord's, and the hidden roles' names appear nowhere.
     expect(badgeRoles(el)).toEqual(['lord', mine].sort());
     const others = state.seats.filter((s) => s.id !== viewer && s.role !== 'lord' && s.role !== mine).map((s) => ROLE_NAMES[s.role!]);
+    expect(others.length).toBeGreaterThan(0);
     for (const name of others) expect(el.textContent).not.toContain(name);
+    // Nor in an attribute (a badge's aria-label and title carry the role name too).
+    for (const role of state.seats.filter((s) => s.id !== viewer && s.role !== 'lord' && s.role !== mine).map((s) => s.role!)) expect(el.innerHTML).not.toContain(`data-role="${role}"`);
   });
 
   it('a non-Lord human sees the waiting line naming the Lord while the Lord chooses', async () => {
@@ -99,6 +103,7 @@ describe('OnlineGame for Identity', () => {
     expect(updateFor(state, viewer).legalActions).toEqual([]);
     expect(el.querySelector('.waiting-line')?.textContent?.trim()).toBe(`Waiting for P${SEATS.indexOf(lord)} to choose a General…`);
     expect(el.querySelector('app-general-selection .confirm')).toBeNull();
+    expect(el.querySelector('.waiting-choice app-role-badge')).not.toBeNull();
   });
 
   it('once the Lord has chosen and this human chose too, the board waits for the other players', async () => {
@@ -114,7 +119,7 @@ describe('OnlineGame for Identity', () => {
     expect(el.querySelector('.waiting-line')).toBeNull();
   });
 
-  it('a Lord human chooses one General and the board then shows the pick', async () => {
+  it('a Lord human chooses one General, and the move goes to the server without a Deputy', async () => {
     const state = opening();
     const lord = lordOf(state);
     const { fixture, el } = open(state, lord);
@@ -122,6 +127,7 @@ describe('OnlineGame for Identity', () => {
     fixture.detectChanges();
     expect(el.querySelectorAll('app-general-selection .candidate')).toHaveLength(state.generalSelection!.candidates[lord].length);
     expect(el.querySelector('app-general-selection .slot.deputy')).toBeNull();
+    expect(el.querySelector('app-general-selection .slot.one')).not.toBeNull();
     (el.querySelector('app-general-selection .candidate') as HTMLElement).click();
     fixture.detectChanges();
     (el.querySelector('app-general-selection .confirm') as HTMLButtonElement).click();
@@ -129,13 +135,31 @@ describe('OnlineGame for Identity', () => {
     const action = (submit['actions'] as Action[])[0];
     expect(action.kind).toBe('ChooseGeneralsAction');
     expect(action).not.toHaveProperty('deputyId');
-    // The server's answer: the Lord's pick is public, the others still choose.
-    const chosen = resolve(state, action, ctx).state;
-    socket.serverSends({ type: 'game.update', game: updateFor(chosen, lord, 1) });
+  });
+
+  it('the Lord, once chosen, waits for the others while the board shows the roster', async () => {
+    const state = opening();
+    const lord = lordOf(state);
+    const chosen = resolve(state, getLegalActions(state, lord, registry)[0], ctx).state;
+    const { fixture, el } = open(chosen, lord);
+    await fixture.whenStable();
     fixture.detectChanges();
-    const pick = chosen.seats.find((s) => s.id === lord)!.generals!.main.generalDefinitionId;
-    expect(redactStateForSeat(chosen, firstOther(chosen)).seats.find((s) => s.id === lord)!.generals!.main.generalDefinitionId).toBe(pick);
-    expect(el.querySelector('app-general-selection .confirm')).toBeNull();
+    expect(el.querySelector('app-general-selection')).toBeNull();
+    expect(el.querySelector('.waiting-others')).not.toBeNull();
+    expect(el.querySelector('app-selection-roster')).not.toBeNull();
+  });
+
+  it('the other seats then see the Lord\'s pick on their own screen', async () => {
+    const state = opening();
+    const lord = lordOf(state);
+    const viewer = firstOther(state);
+    const chosen = resolve(state, getLegalActions(state, lord, registry)[0], ctx).state;
+    const pick = generalDisplayName(chosen.seats.find((s) => s.id === lord)!.generals!.main.generalDefinitionId);
+    const { fixture, el } = open(chosen, viewer);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('app-general-selection .lord-pick')?.textContent?.trim()).toBe(`The Lord chose ${pick}.`);
+    expect(el.querySelector('app-general-selection .confirm')).not.toBeNull();
   });
 
   it('a dead seat shows its role badge', async () => {
