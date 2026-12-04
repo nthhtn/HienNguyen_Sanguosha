@@ -147,6 +147,7 @@ export function actionLabel(action: Action, state: GameState, registry: ContentR
       return tr('label.action.playTargeting', { card, targets: action.targets.map((t) => targetLabel(t, state.players, tr)).join(', ') });
     }
     case 'ChooseGeneralsAction':
+      if (!action.deputyId) return tr('label.action.chooseGeneral', { main: generalDisplayName(action.mainId, tr) });
       return tr('label.action.chooseGenerals', { main: generalDisplayName(action.mainId, tr), deputy: generalDisplayName(action.deputyId ?? '', tr) });
     case 'ConfirmRevealsAction':
       return tr('label.action.confirm');

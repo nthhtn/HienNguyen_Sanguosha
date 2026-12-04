@@ -362,7 +362,7 @@ describe('Setup', () => {
       expect(el.querySelector('.generals-dealt')).toBeNull();
       expect(el.querySelector('.first-reveal')).toBeNull();
       expect(el.querySelector('.rule-hint')).toBeNull();
-      expect(el.querySelector('.identity-hint')!.textContent!.trim()).toBe('Roles are dealt in secret, and the Lord chooses a General first.');
+      expect(el.querySelector('.identity-hint')!.textContent!.trim()).toBe("Only the Lord's role is public, and the Lord chooses a General first.");
       expect(el.querySelector('.how')!.textContent).not.toContain('kingdom');
     });
 

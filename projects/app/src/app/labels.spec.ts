@@ -156,6 +156,11 @@ describe('actionLabel', () => {
     expect(actionLabel(action, stateWithZones(), registryWithSha())).toBe('Choose Cao Cao (Main) and Xu Chu (Deputy)');
   });
 
+  it('labels a one-General ChooseGeneralsAction without a Deputy', () => {
+    const action: Action = { kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId: 'cao-cao' };
+    expect(actionLabel(action, stateWithZones(), registryWithSha())).toBe('Choose Cao Cao');
+  });
+
   it('labels PassAction and EndPhaseAction', () => {
     expect(
       actionLabel({ kind: 'PassAction', seatId: 'seat-0', pendingResponseId: 'r1' }, stateWithZones(), registryWithSha())

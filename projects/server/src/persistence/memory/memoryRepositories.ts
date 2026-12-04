@@ -519,7 +519,7 @@ class MemoryGames implements GameRepository {
     return (
       await Promise.all(
         [...this.store.games.values()]
-          .filter((game) => game.status === 'finished' && !recorded.has(game.id) && !this.store.seatResultFailures.has(game.id))
+          .filter((game) => game.status === 'finished' && (game.modeId === null || game.modeId === 'guozhan') && !recorded.has(game.id) && !this.store.seatResultFailures.has(game.id))
           .map(async (game) => ({ game: deepCopy(game), userIds: await this.findSeatUserIds(game.id) }))
       )
     )

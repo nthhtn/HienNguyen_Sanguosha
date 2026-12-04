@@ -478,6 +478,7 @@ class PostgresGames implements GameRepository {
       ) AS seat_users
       FROM games g
       WHERE g.status = 'finished'
+        AND (g.mode_id IS NULL OR g.mode_id = 'guozhan')
         AND g.seat_results_failed_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM game_seat_results r WHERE r.game_id = g.id)
       ORDER BY g.finished_at, g.id

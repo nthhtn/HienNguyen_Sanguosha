@@ -61,7 +61,7 @@ describe('Setup in Vietnamese', () => {
     const { fixture, el } = render();
     fixture.componentInstance.deck.set('identity');
     fixture.detectChanges();
-    expect(text(el.querySelector('.identity-hint'))).toBe('Vai được chia kín, và Chủ công chọn Tướng trước.');
+    expect(text(el.querySelector('.identity-hint'))).toBe('Chỉ vai của Chủ công được công khai, và Chủ công chọn Tướng trước.');
     expect(text(el.querySelector('.how'))).toContain('Mỗi người chơi chọn một Tướng.');
     expect(text(el.querySelector('.how'))).toContain('Bên nào hoàn thành mục tiêu của mình sẽ thắng.');
   });

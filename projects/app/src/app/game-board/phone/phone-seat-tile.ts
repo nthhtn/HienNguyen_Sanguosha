@@ -151,7 +151,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     }
     .name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .you { flex: none; font-size: 12px; font-weight: 500; }
-    .role { flex: 0 1 auto; min-width: 0; }
+    .role { flex: 0 0 auto; }
     .ambitionist-mark { flex: none; width: 14px; height: 14px; }
     .bot { flex: none; width: 16px; height: 16px; font-size: 16px; }
     .judgment { flex: none; display: inline-flex; gap: 2px; }

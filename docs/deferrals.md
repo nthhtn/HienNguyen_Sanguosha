@@ -167,17 +167,6 @@ When an item is done, delete its entry and say where it went in the commit.
   - Identity is turned on in production: Register the mode and its pack as production modes in `modes/registry.ts` and turn the app flag on.
   - The local Setup screen is next reworked: Move it to the mode picker, so the deck no longer decides the mode.
 
-### Identity games write no seat results
-
-- **What is missing.**
-  - A finished Identity game stores no `game_seat_results` rows, so it is outside the profile stats, and `backfillSeatResults` skips it.
-  - The backfill still lists every finished Identity game again at each server start (it is never replayed), so that list grows without bound.
-- **Why it waits.**
-  - How roles count in the profile (a win as Rebel, as Traitor) is a rule of its own, and production blocks Identity.
-  - The cure for the re-listing is one SQL predicate, `(g.mode_id IS NULL OR g.mode_id = 'guozhan')`, in `listUnrecordedFinishedGames` and its memory twin.
-- **Revisit when.**
-  - Identity is turned on in production, or the profile counts Identity games.
-
 ### Guozhan's seat limits ignore the content pack
 
 - **What is missing.**
@@ -514,31 +503,10 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
     - The large board with a one-General seat details dialog, and the targets dialogs.
   - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
-  - The `deputyId ?? ''` fallback in `projects/app/src/app/labels.ts` (the choose-Generals label) still names an empty Deputy for a one-General action; the selection screen does not show that label, but other places that print an action may.
 - **Why it waits.**
   - Identity reaches only development builds, so no player sees these screens yet.
 - **Revisit when.**
-  - Before Identity is turned on in production builds: Give the one-General action its own label and look at the screens that were not seen in a browser.
-
-### The phone seat badge truncates role names
-
-- **What is missing.**
-  - On the phone board, the seat role badge cuts a role name short with an ellipsis ("Ph…" for Rebel, "Ch…" for Lord) in the Vietnamese UI; the Lord also has the crown.
-  - Seen in the 2026-12-02 browser check (844x390).
-- **Why it waits.**
-  - The badge is still readable by its colour and the crown, and Identity reaches only development builds.
-- **Revisit when.**
-  - The phone seat tile is next touched, or before Identity is turned on in production builds: Give the badge room for the whole name, or show an icon instead.
-
-### The "needs a larger screen" notice names Guozhan for Identity
-
-- **What is missing.**
-  - On phones, the notice for a game that needs a larger screen (`board.small.hint`, in `projects/app/src/app/i18n/en.ts`) says "Guozhan needs a tablet or computer screen", also when the blocked game is Identity, locally and in an online room.
-  - Seen in the 2026-12-02 browser check.
-- **Why it waits.**
-  - The text is one fixed string for the mode that was first blocked, and Identity reaches only development builds.
-- **Revisit when.**
-  - Identity is turned on in production builds: Name the game that is blocked, or use wording that fits every mode (the Vietnamese text in `vi.ts` needs the same change).
+  - Before Identity is turned on in production builds: Look at the screens that were not seen in a browser.
 
 ### The single-pick screen shows a General's printed HP
 
@@ -558,15 +526,6 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - New Vietnamese text starts as a draft; `npm run i18n:status` reports it.
 - **Revisit when.**
   - The Vietnamese review happens.
-
-### The Identity hint says roles are dealt in secret
-
-- **What is missing.**
-  - The Identity hint (`setup.identity.hint`) says roles are dealt in secret, although the Lord's role is public.
-- **Why it waits.**
-  - The wording is a draft and not wrong enough to block.
-- **Revisit when.**
-  - The Vietnamese review happens: Rephrase the English and Vietnamese hint together.
 
 ### The dev scenarios have no Identity case
 
