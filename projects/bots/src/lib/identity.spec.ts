@@ -81,4 +81,24 @@ describe('identity reading', () => {
     expect(isIdentityView(id, seat(id, 'seat-a'))).toBe(true);
     expect(identityAlly(s, seat(s, 'seat-a'), seat(s, 'seat-b'))).toBe(false);
   });
+
+  it('isIdentityView is false for a role that is not an Identity role', () => {
+    const s = game([], { 'seat-a': 'warlord' });
+    expect(isIdentityView(s, seat(s, 'seat-a'))).toBe(false);
+  });
+
+  it('a score read once is not stale when the same log array grows', () => {
+    const log: EngineEvent[] = [peach('seat-b', 'seat-a')];
+    const s = game(log, roles);
+    expect(loyaltyScore(s, seat(s, 'seat-b'))).toBe(1);
+    log.push(peach('seat-b', 'seat-a'));
+    expect(loyaltyScore(s, seat(s, 'seat-b'))).toBe(2);
+  });
+
+  it('a score read once is not reused for a different Lord on the same log', () => {
+    const log: EngineEvent[] = [peach('seat-b', 'seat-a')];
+    expect(loyaltyScore(game(log, { 'seat-a': 'lord' }), seat(game(log, { 'seat-a': 'lord' }), 'seat-b'))).toBe(1);
+    const other = game(log, { 'seat-c': 'lord' });
+    expect(loyaltyScore(other, seat(other, 'seat-b'))).toBe(0);
+  });
 });

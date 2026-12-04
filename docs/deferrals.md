@@ -579,18 +579,6 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - Online play is judged on fairness, or the skip experiment is turned on.
 
-### Identity bots re-read the whole log for every seat pair
-
-- **What is missing.**
-  - `loyaltyScore` and `hostileActs` in `identity.ts` read the whole log for every pair of seats, so the cost grows with the square of the log.
-  - It is fine at about 240 actions in the simulator, and the server's Identity room tests (`identityRoom.spec.ts`) play full games with bots in a few seconds in total.
-  - Not seen in a live server game with people yet.
-  - There is no per-view cache of the scores.
-- **Why it waits.**
-  - No game is long enough yet to notice.
-- **Revisit when.**
-  - A live server Identity game feels slow, or games get much longer: Cache the scores per view, for example in a `WeakMap` keyed on `view.log`.
-
 ### Identity bots read an area attack on the Lord as hostile
 
 - **What is missing.**
@@ -612,12 +600,3 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - A bot ever reads `view.rng`: Use a sentinel that is not a valid seed.
 
-### Bots detect an Identity game by the seat role
-
-- **What is missing.**
-  - The bots treat a game as Identity when `me.role !== undefined`.
-  - `Seat.role` is a plain string and `GameState` carries no mode id, so a future mode that also sets it would switch the Identity logic on.
-- **Why it waits.**
-  - Identity is the only mode with roles.
-- **Revisit when.**
-  - Another mode sets `Seat.role`: Check that the role is in the Identity role set, or let the mode register its own ally and ranker.

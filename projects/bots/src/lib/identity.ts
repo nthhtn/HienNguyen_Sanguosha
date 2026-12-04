@@ -19,7 +19,11 @@ const COUNTER_CARDS = new Set(['wuxie', 'wuxie-guo']);
 
 const seatTarget = (target: { kind: string; seatId?: string } | null | undefined): string | undefined => (target?.kind === 'seat' ? target.seatId : undefined);
 
-export const isIdentityView = (_view: GameState, me: Seat): boolean => me.role !== undefined;
+// `Seat.role` is a plain string and the state carries no mode id, so a seat counts as Identity only when its role is one
+// of the four Identity roles.
+const IDENTITY_ROLES: ReadonlySet<string> = new Set(['lord', 'loyalist', 'rebel', 'traitor']);
+
+export const isIdentityView = (_view: GameState, me: Seat): boolean => me.role !== undefined && IDENTITY_ROLES.has(me.role);
 
 // Self, the Lord (public) and any seat whose role was revealed (a dead seat).
 export function knownRoleOf(_view: GameState, me: Seat, other: Seat): string | undefined {
@@ -29,12 +33,36 @@ export function knownRoleOf(_view: GameState, me: Seat, other: Seat): string | u
 
 const lordOf = (view: GameState): Seat | undefined => view.seats.find((s) => s.role === 'lord');
 
+type Log = NonNullable<GameState['log']>;
+
+// What one pass over a log gave, kept per log so a decision that asks about every pair of seats reads the log once
+// per seat, not once per pair. An entry is used only while the log has the same length and the Lord is the same seat.
+interface LogReading {
+  length: number;
+  lordId: string | undefined;
+  base: Map<string, number>;
+  loyalty: Map<string, number>;
+  hostile: Map<string, number>;
+}
+const EMPTY_LOG: Log = [];
+const readings = new WeakMap<Log, LogReading>();
+
+function readingOf(view: GameState): { log: Log; reading: LogReading } {
+  const log = view.log ?? EMPTY_LOG;
+  const lordId = lordOf(view)?.id;
+  const cached = readings.get(log);
+  if (cached && cached.length === log.length && cached.lordId === lordId) return { log, reading: cached };
+  const reading: LogReading = { length: log.length, lordId, base: baseScores(log, lordId), loyalty: new Map(), hostile: new Map() };
+  readings.set(log, reading);
+  return { log, reading };
+}
+
 // The score from help and hits on the Lord, before the penalty for hitting a suspected Loyalist.
-function baseScores(view: GameState, lordId: string | undefined): Map<string, number> {
+function baseScores(log: Log, lordId: string | undefined): Map<string, number> {
   const scores = new Map<string, number>();
   const add = (seatId: string, by: number): void => void scores.set(seatId, (scores.get(seatId) ?? 0) + by);
   if (!lordId) return scores;
-  for (const event of view.log ?? []) {
+  for (const event of log) {
     if (event.kind === 'DamageDealtEvent') {
       const { damage } = event as DamageDealtEvent;
       const source = seatTarget(damage.source);
@@ -54,10 +82,13 @@ function baseScores(view: GameState, lordId: string | undefined): Map<string, nu
 
 // How many hostile acts `seat` has made against the Lord (a hit, or a hostile card played outside a response).
 export function hostileActsAgainstLord(view: GameState, seat: Seat): number {
-  const lordId = lordOf(view)?.id;
+  const { log, reading } = readingOf(view);
+  const lordId = reading.lordId;
   if (!lordId || seat.id === lordId) return 0;
+  const known = reading.hostile.get(seat.id);
+  if (known !== undefined) return known;
   let acts = 0;
-  for (const event of view.log ?? []) {
+  for (const event of log) {
     if (event.kind === 'DamageDealtEvent') {
       const { damage } = event as DamageDealtEvent;
       if (seatTarget(damage.source) === seat.id && seatTarget(damage.target) === lordId) acts += 1;
@@ -66,15 +97,19 @@ export function hostileActsAgainstLord(view: GameState, seat: Seat): number {
       if (played.seatId === seat.id && !played.inResponseTo && HOSTILE_CARDS.has(played.card.as) && played.targets.some((t) => seatTarget(t) === lordId)) acts += 1;
     }
   }
+  reading.hostile.set(seat.id, acts);
   return acts;
 }
 
 // How loyal `seat` looks to the Lord, from the public log alone.
 export function loyaltyScore(view: GameState, seat: Seat): number {
-  const lord = lordOf(view);
-  const base = baseScores(view, lord?.id);
+  const { log, reading } = readingOf(view);
+  const known = reading.loyalty.get(seat.id);
+  if (known !== undefined) return known;
+  const lordId = reading.lordId;
+  const base = reading.base;
   let score = base.get(seat.id) ?? 0;
-  for (const event of view.log ?? []) {
+  for (const event of log) {
     const hits: string[] = [];
     if (event.kind === 'DamageDealtEvent') {
       const { damage } = event as DamageDealtEvent;
@@ -83,8 +118,9 @@ export function loyaltyScore(view: GameState, seat: Seat): number {
       const played = event as CardPlayedEvent;
       if (played.seatId === seat.id && !played.inResponseTo && HOSTILE_CARDS.has(played.card.as)) hits.push(...played.targets.map((t) => seatTarget(t) ?? ''));
     }
-    for (const victim of hits) if (victim && victim !== lord?.id && victim !== seat.id && (base.get(victim) ?? 0) >= LIKELY_LOYAL) score += HIT_LOYAL;
+    for (const victim of hits) if (victim && victim !== lordId && victim !== seat.id && (base.get(victim) ?? 0) >= LIKELY_LOYAL) score += HIT_LOYAL;
   }
+  reading.loyalty.set(seat.id, score);
   return score;
 }
 
