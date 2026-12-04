@@ -31,6 +31,18 @@
 
 ---
 
+### Task 0: Classify each Lord skill (add-general-skill gate)
+
+**Files:**
+- Modify: `docs/superpowers/specs/2026-12-04-identity-lord-skills-zuo-ci-design.md` (one confirmed table, edge-case answers and storyboard per skill, under "The nine Lord skills")
+
+**Interfaces:**
+- Produces: for each of the nine skills, a mechanics table the developer confirmed with "Correct". Tasks 2 to 9 write their tests from it.
+
+- [ ] **Step 1: For each skill, run `add-general-skill` through step 5:** quote the wording, fill the table from `.claude/skills/add-general-skill/mechanics.md` (grep each pattern name before using it), stop on every `unclear` or `gap` row and ask the developer one question per row, then wait for "Correct". Expected `gap` rows: who uses a card (Escort, Fierce General) and a seat using the Lord's skill (Amber Sky, Takeover), both already decided in the design as approach A and the Play Phase button, so each question restates that choice and asks for confirmation.
+- [ ] **Step 2: Run `add-general-skill-preview`** for the skills that resolve in several steps (Escort, Fierce General, Exaltation, Violent Tyrant, Takeover, Seem Foolish) and wait for each storyboard to be confirmed.
+- [ ] **Step 3: Commit** the confirmed tables and storyboards into the design doc as `docs: confirm Lord skill mechanics`. Zuo Ci needs no table, since his skills are unchanged and only his deal is new.
+
 ### Task 1: `seatForce`
 
 **Files:**
