@@ -138,8 +138,20 @@ describe('LobbyPage', () => {
     expect(lobby.addBot).toHaveBeenCalled();
     expect(lobby.makeHost).toHaveBeenCalledWith('p-bo');
     expect(lobby.removePlayer).toHaveBeenCalledWith('p-gus');
-    expect(lobby.setRules).toHaveBeenCalledWith(6, { firstRevealDraw: true });
+    expect(lobby.setRules).toHaveBeenCalledWith(6, { firstRevealDraw: true }, { modeId: 'guozhan', contentPackIds: ['kingdomWars'] });
     expect(lobby.leave).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a Guozhan room with the Identity pack', 'guozhan', 'identity'],
+    ['an Identity room', 'identity', 'identity'],
+  ])('keeps the mode and pack when the seat count changes in %s', async (_name, modeId, pack) => {
+    lobby.room.set({ ...MIXED, modeId, contentPackIds: [pack] });
+    const { el, harness } = await render();
+    const six = [...el.querySelectorAll('.seats mat-button-toggle')].find((t) => t.textContent?.trim() === '6')!;
+    (six.querySelector('button') as HTMLButtonElement).click();
+    harness.detectChanges();
+    expect(lobby.setRules).toHaveBeenCalledWith(6, { firstRevealDraw: true }, { modeId, contentPackIds: [pack] });
   });
 
   it('puts the seat toggle back when the server refuses the change', async () => {

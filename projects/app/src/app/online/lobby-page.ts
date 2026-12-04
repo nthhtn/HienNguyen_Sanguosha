@@ -236,7 +236,7 @@ export class LobbyPage {
 
   protected setSeats(seatCount: number): void {
     const room = this.lobby.room();
-    if (room) void this.lobby.setRules(seatCount, this.rulesOf(room)).then((ok) => ok || this.restoreControls());
+    if (room) void this.lobby.setRules(seatCount, this.rulesOf(room), { modeId: room.modeId, contentPackIds: room.contentPackIds }).then((ok) => ok || this.restoreControls());
   }
 
   protected setDeck(deck: DeckId): void {
