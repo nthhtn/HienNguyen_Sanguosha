@@ -46,8 +46,10 @@ distribution: Which cards it holds and the suit and rank of each copy.
 - Behaviour, text and range stay on the card, so a card exists once and decks say
   how it is dealt.
 - There are two, chosen per game by `GameRules.deck`
-  (`DECK_IDS = ['identity', 'kingdomWars']`; the protocol repeats the list and a
-  server test checks the two agree).
+  (`DECK_IDS = ['identity', 'kingdomWars']`).
+- A content pack names its engine deck (`PACKS[*].deckId` in
+  `projects/content/src/lib/modes/registry.ts`); the protocol names no deck or
+  pack literal.
 - A game with no deck is dealt from `DEFAULT_DECK_ID`, Kingdom Wars: It is the deck
   that is played, and Identity waits for its own rules (`docs/deferrals.md`).
 
