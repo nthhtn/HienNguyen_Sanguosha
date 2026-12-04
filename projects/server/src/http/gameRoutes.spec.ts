@@ -23,7 +23,7 @@ const minutes = (n: number) => new Date(NOW.getTime() + n * 60_000);
 async function setup() {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const rateLimits = new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   return { app, repos };
@@ -39,7 +39,7 @@ const userId = async (app: FastifyInstance, session: string) => (await get(app, 
 
 // A two-seat game that `userId` played on seat-1 against Bot 1 on seat-0, with
 // moves played by the rule-based bot, stored the way the server stores them.
-async function seedGame(repos: Repositories, user: string, options: { status?: 'finished' | 'aborted' | 'running'; finishedAt?: Date } = {}) {
+async function seedGame(repos: Repositories, user: string, options: { status?: 'finished' | 'aborted' | 'running'; finishedAt?: Date; modeId?: string | null; contentPackIds?: string[] | null; deck?: 'identity' } = {}) {
   const status = options.status ?? 'finished';
   const room = await repos.rooms.create({ visibility: 'open', seatCount: 2, rules: {}, now: NOW });
   const person = await repos.rooms.addPlayer({ roomId: room.id, userId: user, kind: 'human', displayName: 'Ann', now: NOW });
@@ -48,7 +48,7 @@ async function seedGame(repos: Repositories, user: string, options: { status?: '
     { seatId: 'seat-0', roomPlayerId: bot.id, name: 'Bot 1', kind: 'bot' },
     { seatId: 'seat-1', roomPlayerId: person.id, name: 'Ann', kind: 'human' },
   ];
-  const game = await repos.games.create({ roomId: room.id, seed: 1, seats, rules: {}, buildId: 'build-1', now: NOW });
+  const game = await repos.games.create({ roomId: room.id, seed: 1, seats, rules: options.deck ? { deck: options.deck } : {}, buildId: 'build-1', modeId: options.modeId ?? null, contentPackIds: options.contentPackIds ?? null, now: NOW });
   const { moves } = playBots(ctx, openingState(ctx, 1, seats, {}), 30);
   const rows = moves.map((move, i) => ({ seq: i + 1, seatId: move.seatId, source: 'bot' as const, action: move.action, stateHash: stateHash(move.after) }));
   await repos.transaction((tx) => tx.games.appendActions(game.id, 0, rows, NOW));
@@ -120,15 +120,30 @@ describe('game history routes', () => {
     const res = await get(app, `/api/games/${game.id}/replay`, ann);
     expect(res.statusCode).toBe(200);
     const body = res.json() as GameReplay;
-    expect(Object.keys(body).sort()).toEqual(['actions', 'buildId', 'chat', 'rules', 'seats', 'seed']);
+    expect(Object.keys(body).sort()).toEqual(['actions', 'buildId', 'chat', 'contentPackIds', 'modeId', 'rules', 'seats', 'seed']);
+    expect(body.modeId).toBe('guozhan');
+    expect(body.contentPackIds).toEqual(['kingdomWars']);
     expect(body.seed).toBe(1);
     expect(body.buildId).toBe('build-1');
     expect(body.actions).toHaveLength(actionCount);
     expect(body.chat).toEqual([{ id: expect.any(Number), from: { playerId: person.id, name: 'Ann' }, body: 'gg', at: NOW.getTime() }]);
     // Every stored hash must match what the engine computes again from the seed and the actions.
-    const record = { id: game.id, roomId: room.id, seed: body.seed, seats: body.seats, rules: body.rules, buildId: body.buildId, status: 'finished' as const, result: null, actionCount, startedAt: NOW, finishedAt: NOW };
+    const record = { id: game.id, roomId: room.id, seed: body.seed, seats: body.seats, rules: body.rules, buildId: body.buildId, modeId: null, contentPackIds: null, status: 'finished' as const, result: null, actionCount, startedAt: NOW, finishedAt: NOW };
     const rows = body.actions.map((action) => ({ ...action, gameId: game.id, createdAt: NOW }));
     expect(() => replayGame(ctx, record, rows, true)).not.toThrow();
+  });
+
+  it('names the mode and packs of an Identity game, and reads a legacy row as Guozhan with its deck', async () => {
+    let repos: Repositories;
+    ({ app, repos } = await setup());
+    const ann = await signUp(app, 'Ann');
+    const annId = await userId(app, ann);
+    const identity = await seedGame(repos, annId, { modeId: 'identity', contentPackIds: ['identity'] });
+    const legacy = await seedGame(repos, annId, { deck: 'identity' });
+    const a = (await get(app, `/api/games/${identity.game.id}/replay`, ann)).json() as GameReplay;
+    expect([a.modeId, a.contentPackIds]).toEqual(['identity', ['identity']]);
+    const b = (await get(app, `/api/games/${legacy.game.id}/replay`, ann)).json() as GameReplay;
+    expect([b.modeId, b.contentPackIds]).toEqual(['guozhan', ['identity']]);
   });
 
   it("answers 404 for a game that is unknown, someone else's, running or aborted, and 400 for a bad id (Review Focus 4)", async () => {

@@ -85,8 +85,8 @@ describe('LobbyService', () => {
     expect(await removed).toBe(false);
     expect(english(lobby.error())).toBe('Only the host can do that');
 
-    void lobby.setRules(6, { firstRevealDraw: false });
-    expect(socket.lastSent).toEqual({ type: 'lobby.setRules', seatCount: 6, rules: { firstRevealDraw: false }, reqId: 'r3' });
+    void lobby.setRules(6, { firstRevealDraw: false }, { modeId: 'guozhan', contentPackIds: ['kingdomWars'] });
+    expect(socket.lastSent).toEqual({ type: 'lobby.setRules', seatCount: 6, rules: { firstRevealDraw: false }, modeId: 'guozhan', contentPackIds: ['kingdomWars'], reqId: 'r3' });
     void lobby.makeHost('p-bo');
     expect(socket.lastSent).toEqual({ type: 'lobby.makeHost', playerId: 'p-bo', reqId: 'r4' });
   });

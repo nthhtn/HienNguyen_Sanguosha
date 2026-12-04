@@ -1,21 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { botNameDisplay, botNameIds, DECK_IDS as CONTENT_DECK_IDS } from 'content';
-import { DECK_IDS as PROTOCOL_DECK_IDS } from 'protocol';
+import { botNameDisplay, botNameIds, buildContentRegistry, identityMaxSeats } from 'content';
+import type { ContentRegistry } from 'engine';
 import type { RoomSnapshot } from 'protocol';
 import { createMemoryRepositories } from '../persistence/memory/memoryRepositories';
 import { UserRecord } from '../persistence/records';
 import type { Repositories } from '../persistence/repositories';
-import { HOST_AWAY_MS, LOBBY_IDLE_MS, RoomService } from './roomService';
+import { HOST_AWAY_MS, LOBBY_IDLE_MS, RoomService, RoomServiceDeps } from './roomService';
 import { FakeConnection } from './testing';
 
 const T0 = Date.parse('2026-10-13T12:00:00.000Z');
 const LIMITS = { min: 2, max: 6 };
+let content: ContentRegistry | null = null;
+// The content, built once for the tests that start a game or read Identity's limits.
+const registry = (): ContentRegistry => (content ??= buildContentRegistry());
 
-async function setup() {
+async function setup(options: Partial<RoomServiceDeps> = {}) {
   const repos = createMemoryRepositories();
   let now = T0;
   const logError = jest.fn();
-  const rooms = new RoomService({ repos, seatLimits: LIMITS, now: () => now, logError });
+  const rooms = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => now, logError, ...options });
   const advance = (ms: number) => {
     now += ms;
   };
@@ -56,6 +59,8 @@ describe('RoomService', () => {
         status: 'lobby',
         seatCount: 4,
         rules: {},
+        modeId: 'guozhan',
+        contentPackIds: ['kingdomWars'],
         hostPlayerId: snapshot.members[0].playerId,
         members: [{ playerId: expect.any(String), name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: false, botControlled: false }],
         lastGame: null,
@@ -84,16 +89,58 @@ describe('RoomService', () => {
       expect(rooms.snapshot(di, none).rules).toEqual({ firstRevealDraw: true });
     });
 
-    it('keeps the deck at any seat count, and stores nothing for Kingdom Wars', async () => {
-      const { rooms, registered } = await setup();
-      const rulesOf = async (name: string, seatCount: number, deck: 'identity' | 'kingdomWars') => {
+    it('keeps the pack at any seat count, stores its deck in the rules, and no deck for Kingdom Wars', async () => {
+      const { rooms, repos, registered } = await setup();
+      const created = async (name: string, seatCount: number, pack: 'identity' | 'kingdomWars') => {
         const user = await registered(name);
-        const id = await rooms.create(user, { seatCount, rules: { deck }, displayName: name });
-        return rooms.snapshot(user, id).rules;
+        const id = await rooms.create(user, { seatCount, rules: {}, contentPackIds: [pack], displayName: name });
+        const stored = (await repos.rooms.listLive()).find((entry) => entry.room.id === id)!.room;
+        const { rules, modeId, contentPackIds } = rooms.snapshot(user, id);
+        return { rules, modeId, contentPackIds, stored: { rules: stored.rules, modeId: stored.modeId, contentPackIds: stored.contentPackIds } };
       };
-      expect(await rulesOf('Ann', 3, 'identity')).toEqual({ deck: 'identity' });
-      expect(await rulesOf('Bo', 5, 'identity')).toEqual({ firstRevealDraw: true, deck: 'identity' });
-      expect(await rulesOf('Cy', 3, 'kingdomWars')).toEqual({});
+      expect(await created('Ann', 3, 'identity')).toEqual({
+        rules: {}, modeId: 'guozhan', contentPackIds: ['identity'],
+        stored: { rules: { deck: 'identity' }, modeId: 'guozhan', contentPackIds: ['identity'] },
+      });
+      expect(await created('Bo', 5, 'identity')).toMatchObject({ rules: { firstRevealDraw: true }, stored: { rules: { firstRevealDraw: true, deck: 'identity' } } });
+      expect(await created('Cy', 3, 'kingdomWars')).toMatchObject({ rules: {}, contentPackIds: ['kingdomWars'], stored: { rules: {} } });
+    });
+
+    it('creating an Identity room works when not in production', async () => {
+      const { rooms, repos, registered } = await setup({ registry: registry() });
+      const ann = await registered('Ann');
+      const id = await rooms.create(ann, { seatCount: 5, rules: { firstRevealDraw: true }, modeId: 'identity', displayName: 'Ann' });
+      expect(rooms.snapshot(ann, id)).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'], rules: {}, seatCount: 5 });
+      const stored = (await repos.rooms.listLive()).find((entry) => entry.room.id === id)!.room;
+      expect(stored).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'], rules: { deck: 'identity' } });
+    });
+
+    it('creating an Identity room in production fails with mode_not_available and stores nothing', async () => {
+      const { rooms, repos, registered } = await setup({ production: true, registry: registry() });
+      const ann = await registered('Ann');
+      await expect(rooms.create(ann, { seatCount: 5, rules: {}, modeId: 'identity', contentPackIds: ['identity'], displayName: 'Ann' })).rejects.toEqual(code('mode_not_available'));
+      await expect(rooms.create(ann, { seatCount: 5, rules: {}, contentPackIds: ['identity'], displayName: 'Ann' })).rejects.toEqual(code('mode_not_available'));
+      expect(await repos.rooms.listLive()).toEqual([]);
+      expect(rooms.list(ann).rooms).toEqual([]);
+    });
+
+    it('refuses an unknown mode and a pack the mode does not accept', async () => {
+      const { rooms, repos, registered } = await setup();
+      const ann = await registered('Ann');
+      await expect(rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'chess', displayName: 'Ann' })).rejects.toEqual(code('unknown_mode'));
+      await expect(rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['kingdomWars'], displayName: 'Ann' })).rejects.toEqual(code('invalid_content_pack'));
+      await expect(rooms.create(ann, { seatCount: 4, rules: {}, contentPackIds: ['nope'], displayName: 'Ann' })).rejects.toEqual(code('invalid_content_pack'));
+      expect(await repos.rooms.listLive()).toEqual([]);
+    });
+
+    it('checks an Identity seat count against 4..max', async () => {
+      const { rooms, registered } = await setup({ registry: registry() });
+      const ann = await registered('Ann');
+      const max = identityMaxSeats(registry());
+      await expect(rooms.create(ann, { seatCount: 3, rules: {}, modeId: 'identity', displayName: 'Ann' })).rejects.toEqual(code('invalid_seat_count'));
+      await expect(rooms.create(ann, { seatCount: max + 1, rules: {}, modeId: 'identity', displayName: 'Ann' })).rejects.toEqual(code('invalid_seat_count'));
+      const id = await rooms.create(ann, { seatCount: max, rules: {}, modeId: 'identity', displayName: 'Ann' });
+      expect(rooms.snapshot(ann, id)).toMatchObject({ seatCount: max, seatLimits: { min: 4, max } });
     });
 
     it('stores the room with its host', async () => {
@@ -324,14 +371,60 @@ describe('RoomService', () => {
       expect(host.connection.room?.rules).toEqual({});
     });
 
-    it('keeps the deck when the seat count drops below the First Reveal Bonus minimum', async () => {
+    it('keeps the pack when the seat count drops below the First Reveal Bonus minimum', async () => {
       const { run, host } = await lobby();
-      await run({ type: 'lobby.setRules', seatCount: 5, rules: { firstRevealDraw: true, deck: 'identity' } });
-      expect(host.connection.room?.rules).toEqual({ firstRevealDraw: true, deck: 'identity' });
-      await run({ type: 'lobby.setRules', seatCount: 4, rules: { firstRevealDraw: true, deck: 'identity' } });
-      expect(host.connection.room?.rules).toEqual({ deck: 'identity' });
-      await run({ type: 'lobby.setRules', seatCount: 4, rules: { deck: 'kingdomWars' } });
-      expect(host.connection.room?.rules).toEqual({});
+      await run({ type: 'lobby.setRules', seatCount: 5, rules: { firstRevealDraw: true }, contentPackIds: ['identity'] });
+      expect(host.connection.room).toMatchObject({ rules: { firstRevealDraw: true }, modeId: 'guozhan', contentPackIds: ['identity'] });
+      await run({ type: 'lobby.setRules', seatCount: 4, rules: { firstRevealDraw: true }, contentPackIds: ['identity'] });
+      expect(host.connection.room).toMatchObject({ rules: {}, contentPackIds: ['identity'] });
+      await run({ type: 'lobby.setRules', seatCount: 4, rules: {} });
+      expect(host.connection.room).toMatchObject({ rules: {}, contentPackIds: ['kingdomWars'] });
+    });
+
+    it('setRules to Identity in production is refused and the room keeps its setup', async () => {
+      const ctx = await setup({ production: true, registry: registry() });
+      const ann = await ctx.registered('Ann');
+      const id = await ctx.open(ann, 5);
+      const host = await ctx.connect(ann, id);
+      const run = (command: Parameters<RoomService['command']>[3]) => ctx.rooms.command(ann, id, host.playerId, command);
+      await expect(run({ type: 'lobby.setRules', seatCount: 5, rules: {}, modeId: 'identity', contentPackIds: ['identity'] })).rejects.toEqual(code('mode_not_available'));
+      await expect(run({ type: 'lobby.setRules', seatCount: 5, rules: {}, contentPackIds: ['identity'] })).rejects.toEqual(code('mode_not_available'));
+      expect(ctx.rooms.snapshot(ann, id)).toMatchObject({ seatCount: 5, modeId: 'guozhan', contentPackIds: ['kingdomWars'], rules: { firstRevealDraw: true } });
+      const stored = (await ctx.repos.rooms.listLive()).find((entry) => entry.room.id === id)!.room;
+      expect(stored).toMatchObject({ modeId: 'guozhan', contentPackIds: ['kingdomWars'], rules: { firstRevealDraw: true } });
+    });
+
+    it('setRules to Identity checks the seat count against 4..max', async () => {
+      const ctx = await setup({ registry: registry() });
+      const ann = await ctx.registered('Ann');
+      const id = await ctx.open(ann, 3);
+      const host = await ctx.connect(ann, id);
+      const run = (command: Parameters<RoomService['command']>[3]) => ctx.rooms.command(ann, id, host.playerId, command);
+      const max = identityMaxSeats(registry());
+      await expect(run({ type: 'lobby.setRules', seatCount: 3, rules: {}, modeId: 'identity' })).rejects.toEqual(code('invalid_seat_count'));
+      await expect(run({ type: 'lobby.setRules', seatCount: max + 1, rules: {}, modeId: 'identity' })).rejects.toEqual(code('invalid_seat_count'));
+      expect(ctx.rooms.snapshot(ann, id)).toMatchObject({ seatCount: 3, modeId: 'guozhan' });
+      await run({ type: 'lobby.setRules', seatCount: max, rules: { firstRevealDraw: true }, modeId: 'identity' });
+      expect(host.connection.room).toMatchObject({ seatCount: max, modeId: 'identity', contentPackIds: ['identity'], rules: {}, seatLimits: { min: 4, max } });
+      // Back to Guozhan: its own limits again.
+      await expect(run({ type: 'lobby.setRules', seatCount: 7, rules: {} })).rejects.toEqual(code('invalid_seat_count'));
+      await run({ type: 'lobby.setRules', seatCount: 2, rules: {} });
+      expect(host.connection.room).toMatchObject({ seatCount: 2, modeId: 'guozhan', contentPackIds: ['kingdomWars'], seatLimits: LIMITS });
+    });
+
+    it('start refuses a development-only room in production', async () => {
+      const dev = await setup();
+      const ann = await dev.registered('Ann');
+      const id = await dev.rooms.create(ann, { seatCount: 2, rules: {}, contentPackIds: ['identity'], displayName: 'Ann' });
+      await dev.rooms.join(await dev.guest('Bo'), id, 'Bo');
+
+      const production = new RoomService({ repos: dev.repos, seatLimits: LIMITS, now: () => T0, production: true, registry: registry() });
+      await production.restore();
+      const connection = new FakeConnection();
+      const playerId = await production.connect(ann, id, connection);
+      await expect(production.command(ann, id, playerId, { type: 'lobby.start' })).rejects.toEqual(code('mode_not_available'));
+      expect(production.snapshot(ann, id).status).toBe('lobby');
+      expect(await dev.repos.games.listRunning()).toEqual([]);
     });
 
     it('changes the seat count and rules, within the limits and never below the member count', async () => {
@@ -441,7 +534,7 @@ describe('RoomService', () => {
         rooms: failing(repos.rooms),
         transaction: (work) => repos.transaction((tx) => work({ ...tx, rooms: failing(tx.rooms) })),
       };
-      const rooms = new RoomService({ repos: wrapped, seatLimits: LIMITS, now: () => T0 });
+      const rooms = new RoomService({ repos: wrapped, seatLimits: LIMITS, production: false, now: () => T0 });
       const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: new Date(T0) });
       const bo = await repos.users.createRegistered({ email: 'bo@example.com', passwordHash: 'h', displayName: 'Bo', now: new Date(T0) });
       const id = await rooms.create(ann, { seatCount: 4, rules: {}, displayName: 'Ann' });
@@ -538,9 +631,55 @@ describe('RoomService', () => {
       const list = rooms.list(ann);
       expect(list.seatLimits).toEqual(LIMITS);
       expect(list.rooms).toEqual([
-        { id: annRoom, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true },
-        { id: boRoom, visibility: 'open', hostName: 'Bo', memberCount: 1, capacity: 6, status: 'lobby', youAreMember: false },
+        { id: annRoom, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+        { id: boRoom, visibility: 'open', hostName: 'Bo', memberCount: 1, capacity: 6, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
       ]);
+    });
+
+    it('an Identity room is listed with its mode and packs', async () => {
+      const { rooms, registered } = await setup({ registry: registry() });
+      const ann = await registered('Ann');
+      const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', displayName: 'Ann' });
+      expect(rooms.list(await registered('Bo')).rooms).toEqual([
+        { id, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'identity', contentPackIds: ['identity'] },
+      ]);
+    });
+
+    it('lists the modes with their packs, development-only ones marked, when not in production', async () => {
+      const { rooms, registered } = await setup({ registry: registry() });
+      expect(rooms.list(await registered('Ann')).modes).toEqual([
+        { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+      ]);
+    });
+
+    it('a production listing leaves Identity and the Identity pack out of modes', async () => {
+      const { rooms, registered } = await setup({ production: true, registry: registry() });
+      expect(rooms.list(await registered('Ann')).modes).toEqual([
+        { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+      ]);
+    });
+
+    it('a legacy room stored with deck identity still lists and starts as Guozhan', async () => {
+      const { repos, registered, guest } = await setup();
+      const ann = await registered('Ann');
+      const bo = await guest('Bo');
+      const room = await repos.rooms.create({ visibility: 'open', seatCount: 2, rules: { deck: 'identity' }, now: new Date(T0) });
+      const host = await repos.rooms.addPlayer({ roomId: room.id, userId: ann.id, kind: 'human', displayName: 'Ann', now: new Date(T0) });
+      await repos.rooms.addPlayer({ roomId: room.id, userId: bo.id, kind: 'human', displayName: 'Bo', now: new Date(T0 + 1) });
+      await repos.rooms.update(room.id, { hostPlayerId: host.id }, new Date(T0));
+
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0, registry: registry(), startHoldMs: 0, pacePlayback: false });
+      await restarted.restore();
+      expect(restarted.list(ann).rooms).toEqual([expect.objectContaining({ id: room.id, modeId: 'guozhan', contentPackIds: ['identity'] })]);
+      const connection = new FakeConnection();
+      const playerId = await restarted.connect(ann, room.id, connection);
+      expect(connection.room).toMatchObject({ modeId: 'guozhan', contentPackIds: ['identity'], rules: {} });
+      await restarted.command(ann, room.id, playerId, { type: 'lobby.start' });
+      const [game] = await repos.games.listRunning();
+      expect(game.rules).toMatchObject({ deck: 'identity' });
+      expect(connection.game).toBeDefined();
+      await restarted.stop();
     });
 
     it('lists the newest open rooms first', async () => {
@@ -575,7 +714,7 @@ describe('RoomService', () => {
       const host = await connect(ann, id);
       await rooms.command(ann, id, host.playerId, { type: 'lobby.addBot' });
 
-      const restarted = new RoomService({ repos, seatLimits: LIMITS, now: () => T0 + 5000 });
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0 + 5000 });
       await restarted.restore();
 
       const snapshot = restarted.snapshot(ann, id);
@@ -591,16 +730,10 @@ describe('RoomService', () => {
       const room = await repos.rooms.create({ visibility: 'open', seatCount: 4, rules: {}, now: new Date(T0) });
       await repos.rooms.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: 'Bot 1', now: new Date(T0) });
 
-      const restarted = new RoomService({ repos, seatLimits: LIMITS, now: () => T0 });
+      const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0 });
       await restarted.restore();
 
       expect((await repos.rooms.listLive()).find((entry) => entry.room.id === room.id)).toBeUndefined();
     });
-  });
-});
-
-describe('deck ids', () => {
-  it('are the same in the protocol and in the content', () => {
-    expect([...PROTOCOL_DECK_IDS]).toEqual([...CONTENT_DECK_IDS]);
   });
 });

@@ -1,7 +1,7 @@
 import { buildContentRegistry, guozhanMode } from 'content';
 import { createGame, getLegalActions, redactStateForSeat, resolve } from 'engine';
 import type { Action, GameState } from 'engine';
-import type { ChatMessage, GameUpdate, LastGame, RoomSnapshot, ServerMessage } from 'protocol';
+import type { ChatMessage, GameUpdate, LastGame, ModeOffer, RoomSnapshot, ServerMessage } from 'protocol';
 import type { WebSocketLike } from './socket.service';
 
 // Test fixtures for the online screens. `ng build` compiles this file, so it
@@ -13,6 +13,8 @@ export const ROOM: RoomSnapshot = {
   status: 'lobby',
   seatCount: 4,
   rules: { firstRevealDraw: true },
+  modeId: 'guozhan',
+  contentPackIds: ['kingdomWars'],
   hostPlayerId: 'p-ann',
   members: [
     { playerId: 'p-ann', name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: true, botControlled: false },
@@ -21,6 +23,21 @@ export const ROOM: RoomSnapshot = {
   lastGame: null,
   seatLimits: { min: 2, max: 8 },
 };
+
+// What a development server offers: Guozhan (Kingdom Wars, and the development-only Identity pack) and Identity.
+export const MODE_OFFERS: ModeOffer[] = [
+  {
+    id: 'guozhan',
+    packs: [
+      { id: 'kingdomWars', developmentOnly: false },
+      { id: 'identity', developmentOnly: true },
+    ],
+    defaultPackId: 'kingdomWars',
+    developmentOnly: false,
+    seatLimits: { min: 2, max: 8 },
+  },
+  { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
+];
 
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
   const seatId = room.members.find((m) => m.playerId === playerId)?.seatId ?? null;

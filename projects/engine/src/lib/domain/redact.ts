@@ -127,8 +127,10 @@ function hiddenSkillIds(values: readonly unknown[], state: GameState, viewerSeat
   for (const value of values) {
     for (const { owner, ids } of mentionsOf(value)) {
       if (owner.seatId === viewerSeatId) continue;
-      const general = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot];
-      if (!general || general.revealed) continue;
+      const seat = state.seats.find((s) => s.id === owner.seatId);
+      const general = seat?.generals?.[owner.slot];
+      if (!seat || !general) continue;
+      if (general.revealed && !isMaskedPick(seat, viewerSeatId, state)) continue;
       found.add(owner.skillId);
       ids.forEach((id) => found.add(id));
     }
@@ -233,10 +235,15 @@ function hideRole(seat: Seat, viewerSeatId: string, gameOver: boolean): Seat {
   return rest;
 }
 
+// Whether this seat's one-General pick is hidden from the viewer.
+function isMaskedPick(seat: Seat, viewerSeatId: string, state: GameState): boolean {
+  return state.generalSelection?.generalsPerSeat === 1 && seat.id !== viewerSeatId && !seat.roleRevealed && !!seat.generals;
+}
+
 // A one-General table while seats still choose: the Lord's pick is public, every
 // other seat's stays hidden (General, Kingdom, HP) from all but its own seat.
 function maskUnrevealedPick(seat: Seat, viewerSeatId: string, state: GameState): Seat {
-  if (state.generalSelection?.generalsPerSeat !== 1 || seat.id === viewerSeatId || seat.roleRevealed || !seat.generals) return seat;
+  if (!isMaskedPick(seat, viewerSeatId, state)) return seat;
   return {
     ...seat,
     kingdom: 'hidden',
@@ -262,7 +269,7 @@ function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: 
 // One set per state and viewer, for the log and every pending field alike.
 function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly unknown[] = []): ReadonlySet<string> {
   // Nothing to hide when every other seat's Generals are shown (or it has none yet).
-  const anyHidden = state.seats.some((s) => s.id !== viewerSeatId && !!s.generals && !allRevealed(s.generals));
+  const anyHidden = state.seats.some((s) => s.id !== viewerSeatId && !!s.generals && (!allRevealed(s.generals) || isMaskedPick(s, viewerSeatId, state)));
   if (!anyHidden) return new Set();
   return hiddenSkillIds(
     [...state.log, state.pendingResponse, state.pendingChoice, state.pendingSelection, state.pendingArrangement, state.judgmentView, state.resolutionQueue, ...extra],

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { CreateRoomBody, JoinRoomBody, RoomCreated, RoomList, SoloRoomBody } from 'protocol';
+import type { CreateRoomBody, JoinRoomBody, ModeOffer, RoomCreated, RoomList, SoloRoomBody } from 'protocol';
 import { errorMsg, toApiError } from '../auth/auth.service';
 import type { Msg } from '../i18n/msg';
 
@@ -19,6 +19,8 @@ export class RoomsService {
   pollMs = ROOM_LIST_POLL_MS;
   readonly list = this._list.asReadonly();
   readonly error = this._error.asReadonly();
+  // The modes the server hosts, from the last room list: none until one arrives.
+  readonly modes = computed<ModeOffer[]>(() => this._list()?.modes ?? []);
 
   async refresh(): Promise<void> {
     try {

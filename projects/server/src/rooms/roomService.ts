@@ -1,11 +1,11 @@
 import { randomInt } from 'node:crypto';
 import { ruleBasedPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
-import { botNameDisplay, buildContentRegistry, DEFAULT_DECK_ID, drawBotNameIds, FIRST_REVEAL_MIN_SEATS } from 'content';
-import type { Action, ContentRegistry, EngineContext, GameResult, GameRules, GameState } from 'engine';
+import { botNameDisplay, buildContentRegistry, drawBotNameIds, MODE_REGISTRATIONS, PACKS, seatLimitsFor } from 'content';
+import type { Action, ContentRegistry, EngineContext, GameResult, GameState } from 'engine';
 import { botName, finalSeatViews, normalizeDisplayName } from 'protocol';
-import type { CreateRoomBody, FinalSeatView, GameOutcome, RoomCommand, RoomLeftReason, RoomList, RoomSnapshot, SeatLimits, ServerMessage, SoloRoomBody } from 'protocol';
-import { drawSeats, engineContext, openingState, replay } from '../game/engineGame';
+import type { CreateRoomBody, FinalSeatView, GameOutcome, ModeOffer, RoomCommand, RoomLeftReason, RoomList, RoomSnapshot, SeatLimits, ServerMessage, SoloRoomBody } from 'protocol';
+import { drawSeats, engineContext, gameModeId, openingState, replay } from '../game/engineGame';
 import { BOT_DELAY_MS, GameRunner, RunnerHost, TAKEOVER_AWAY_MS } from '../game/gameRunner';
 import { realScheduler, Scheduler } from '../game/scheduler';
 import { GameRecord, RoomPlayerRecord, UserRecord } from '../persistence/records';
@@ -16,6 +16,7 @@ import { RoomError } from './errors';
 import { ChatService } from './chatService';
 import { memberFrom, Room, RoomMember } from './room';
 import { SerialQueue } from './serialQueue';
+import { DEFAULT_MODE_ID, requireAvailable, roomSetupOf, RoomSetup, rulesForSetup, validateSetup } from './setup';
 
 // A host away this long in the lobby hands the role on (spec "Host rules").
 export const HOST_AWAY_MS = 60_000;
@@ -33,7 +34,11 @@ export interface MemberConnection {
 
 export interface RoomServiceDeps {
   repos: Repositories;
+  // The Guozhan seat limits. Other modes take theirs from the mode registry.
   seatLimits: SeatLimits;
+  // A production server (config.production) refuses development-only modes and content packs.
+  // Required, so a server never fails open by leaving it out.
+  production: boolean;
   // Clock in ms.
   now?: () => number;
   // Where failures of background work (tick, game timers) go.
@@ -82,17 +87,6 @@ async function storePendingEnd(tx: Repositories, end: PendingEnd | null, at: Dat
   if (end) await tx.games.update(end.game.id, { status: end.outcome === 'finished' ? 'finished' : 'broken', result: end.result, finishedAt: at });
 }
 
-// The rules the engine reads. Unknown keys never get stored, First Reveal
-// Bonus is not a choice: it is on from the seat count where it applies and
-// absent below it, whatever was asked. The default deck
-// is stored as no deck at all.
-function rulesFrom(rules: GameRules, seatCount: number): GameRules {
-  return {
-    ...(seatCount < FIRST_REVEAL_MIN_SEATS ? {} : { firstRevealDraw: true }),
-    ...(rules.deck === undefined || rules.deck === DEFAULT_DECK_ID ? {} : { deck: rules.deck }),
-  };
-}
-
 function requireName(raw: string): string {
   const name = normalizeDisplayName(raw);
   if (name === null) throw new RoomError('invalid_name');
@@ -110,9 +104,10 @@ function botDisplayName(botNameId: string): string {
 export class RoomService {
   private readonly repos: Repositories;
   private readonly seatLimits: SeatLimits;
+  private readonly production: boolean;
   private readonly now: () => number;
   private readonly logError: (err: unknown, message: string) => void;
-  private readonly registry: ContentRegistry | null;
+  private registry: ContentRegistry | null;
   private readonly buildId: string;
   private readonly randomSeed: () => number;
   private readonly random: () => number;
@@ -123,7 +118,8 @@ export class RoomService {
   private readonly pacePlayback: boolean;
   private readonly botPolicy: BotPolicy;
   private readonly chat: ChatService;
-  private engine: EngineContext | null = null;
+  // The engine of each mode, built on first use.
+  private readonly engines = new Map<string, EngineContext>();
   private readonly live = new Map<string, LiveRoom>();
   // Create and join check memberships across rooms, so they run one at a time.
   private readonly membership = new SerialQueue();
@@ -131,6 +127,7 @@ export class RoomService {
   constructor(deps: RoomServiceDeps) {
     this.repos = deps.repos;
     this.seatLimits = deps.seatLimits;
+    this.production = deps.production;
     this.now = deps.now ?? Date.now;
     this.logError = deps.logError ?? ((err, message) => console.error(message, err));
     this.registry = deps.registry ?? null;
@@ -146,10 +143,20 @@ export class RoomService {
     this.chat = new ChatService(this.repos, this.now);
   }
 
-  // The engine, built on first use: lobby-only tests never need the content.
-  private get ctx(): EngineContext {
-    this.engine ??= engineContext(this.registry ?? buildContentRegistry());
-    return this.engine;
+  // The content, built on first use: lobby-only tests never need it.
+  private get content(): ContentRegistry {
+    this.registry ??= buildContentRegistry();
+    return this.registry;
+  }
+
+  // The engine of a mode, built on first use and kept.
+  ctxFor(modeId: string): EngineContext {
+    let ctx = this.engines.get(modeId);
+    if (!ctx) {
+      ctx = engineContext(this.content, modeId);
+      this.engines.set(modeId, ctx);
+    }
+    return ctx;
   }
 
   // Reloads every live room from the store after a restart. Nobody is
@@ -183,7 +190,24 @@ export class RoomService {
       .sort((a, b) => b.record.createdAt.getTime() - a.record.createdAt.getTime());
     const items = rooms.map((room) => toRoomListItem(room, user.id));
     items.sort((a, b) => Number(b.youAreMember) - Number(a.youAreMember));
-    return { rooms: items, seatLimits: { ...this.seatLimits } };
+    return { rooms: items, seatLimits: { ...this.seatLimits }, modes: this.modeOffers() };
+  }
+
+  // The modes this server hosts, each with the packs it accepts. A production
+  // server leaves development-only modes and packs out; elsewhere they are listed and marked.
+  private modeOffers(): ModeOffer[] {
+    return Object.values(MODE_REGISTRATIONS)
+      .filter((mode) => mode.production || !this.production)
+      .map((mode) => ({
+        id: mode.id,
+        packs: mode.packIds
+          .map((id) => PACKS[id])
+          .filter((pack) => pack.production || !this.production)
+          .map((pack) => ({ id: pack.id, developmentOnly: !pack.production })),
+        defaultPackId: mode.defaultPackId,
+        developmentOnly: !mode.production,
+        seatLimits: this.limitsFor(mode.id),
+      }));
   }
 
   snapshot(user: UserRecord, roomId: string): RoomSnapshot {
@@ -197,13 +221,14 @@ export class RoomService {
     return this.membership.run(async () => {
       if (user.kind !== 'registered') throw new RoomError('host_must_be_registered');
       const name = requireName(body.displayName);
-      this.requireSeatCount(body.seatCount, 1);
+      const setup = validateSetup(body, this.production);
+      this.requireSeatCount(body.seatCount, 1, setup.modeId);
       this.requireNoOtherRoom(user.id, null);
       const now = this.now();
       const at = new Date(now);
-      const rules = rulesFrom(body.rules, body.seatCount);
+      const rules = rulesForSetup(setup, body.rules, body.seatCount);
       const { room, host } = await this.repos.transaction(async (tx) => {
-        const created = await tx.rooms.create({ visibility: 'open', seatCount: body.seatCount, rules, now: at });
+        const created = await tx.rooms.create({ visibility: 'open', seatCount: body.seatCount, rules, ...setup, now: at });
         const player = await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, now: at });
         await tx.rooms.update(created.id, { hostPlayerId: player.id }, at);
         return { room: { ...created, hostPlayerId: player.id }, host: player };
@@ -239,7 +264,8 @@ export class RoomService {
   // `replace`, which ends its game unfinished.
   createSolo(user: UserRecord, body: SoloRoomBody): Promise<string> {
     return this.membership.run(async () => {
-      this.requireSeatCount(body.seatCount, 1);
+      const setup = validateSetup(body, this.production);
+      this.requireSeatCount(body.seatCount, 1, setup.modeId);
       const name = requireName(user.displayName);
       const existing = [...this.live.values()].find((entry) => entry.room.record.visibility === 'solo' && entry.room.memberForUser(user.id));
       if (existing) {
@@ -249,9 +275,9 @@ export class RoomService {
         });
       }
       const now = this.now();
-      const rules = rulesFrom(body.rules, body.seatCount);
+      const rules = rulesForSetup(setup, body.rules, body.seatCount);
       const { room, players } = await this.repos.transaction(async (tx) => {
-        const created = await tx.rooms.create({ visibility: 'solo', seatCount: body.seatCount, rules, now: new Date(now) });
+        const created = await tx.rooms.create({ visibility: 'solo', seatCount: body.seatCount, rules, ...setup, now: new Date(now) });
         const added = [await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, now: new Date(now) })];
         for (const [i, botNameId] of drawBotNameIds(body.seatCount - 1, [], this.random).entries()) {
           added.push(await tx.rooms.addPlayer({ roomId: created.id, userId: null, kind: 'bot', displayName: botDisplayName(botNameId), botNameId, now: new Date(now + i + 1) }));
@@ -327,7 +353,7 @@ export class RoomService {
         case 'lobby.removePlayer':
           return this.removePlayer(entry, actor, command.playerId);
         case 'lobby.setRules':
-          return this.setRules(entry, actor, command.seatCount, command.rules);
+          return this.setRules(entry, actor, command);
         case 'lobby.makeHost':
           return this.makeHost(entry, actor, command.playerId);
         case 'lobby.start':
@@ -398,13 +424,17 @@ export class RoomService {
     this.touched(entry, now);
   }
 
-  private async setRules(entry: LiveRoom, actor: RoomMember, seatCount: number, rules: GameRules): Promise<void> {
+  // The host changes the seat count, the rules and the setup (absent mode
+  // fields mean Guozhan with its default pack). Checked first, so a refusal changes nothing.
+  private async setRules(entry: LiveRoom, actor: RoomMember, command: Extract<RoomCommand, { type: 'lobby.setRules' }>): Promise<void> {
     this.requireHostInLobby(entry, actor);
-    this.requireSeatCount(seatCount, entry.room.members.length);
+    const { seatCount } = command;
+    const setup = validateSetup(command, this.production);
+    this.requireSeatCount(seatCount, entry.room.members.length, setup.modeId);
     const now = this.now();
-    const clean = rulesFrom(rules, seatCount);
-    await this.repos.rooms.update(entry.room.id, { seatCount, rules: clean }, new Date(now));
-    entry.room.record = { ...entry.room.record, seatCount, rules: clean, updatedAt: new Date(now) };
+    const rules = rulesForSetup(setup, command.rules, seatCount);
+    await this.repos.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
+    entry.room.record = { ...entry.room.record, seatCount, rules, ...setup, updatedAt: new Date(now) };
     this.touched(entry, now);
   }
 
@@ -426,14 +456,19 @@ export class RoomService {
     if (solo ? actor.kind !== 'human' : room.record.hostPlayerId !== actor.id) throw new RoomError('not_host');
     if (room.record.status !== 'lobby') throw new RoomError('in_progress');
     if (room.members.length !== room.record.seatCount) throw new RoomError('not_full');
-    this.requireSeatCount(room.record.seatCount, room.members.length);
+    // A room stored before a restart may hold a setup this server no longer hosts.
+    const setup: RoomSetup = roomSetupOf(room.record);
+    requireAvailable(setup, this.production);
+    this.requireSeatCount(room.record.seatCount, room.members.length, setup.modeId);
     await this.startGame(entry);
   }
 
   // Start Game, step by step (spec "Rules"): the seed, the seats drawn from
-  // it, the opening state; then store the game, and run it.
+  // it, the opening state under the room's mode; then store the game with
+  // the room's setup, and run it.
   private async startGame(entry: LiveRoom): Promise<void> {
     const { room } = entry;
+    const setup = roomSetupOf(room.record);
     const now = this.now();
     const at = new Date(now);
     const seed = this.randomSeed();
@@ -444,9 +479,9 @@ export class RoomService {
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
     const rules = { ...room.record.rules, judgmentNotice: true, logPasses: true, partnerReward: true };
-    const state = openingState(this.ctx, seed, seats, rules);
+    const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {
-      const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, now: at });
+      const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, ...setup, now: at });
       await tx.rooms.update(room.id, { status: 'playing' }, at);
       return created;
     });
@@ -468,7 +503,7 @@ export class RoomService {
         connected: new Set(entry.connections.keys()),
         present: new Set(entry.room.members.map((m) => m.id)),
       },
-      this.ctx,
+      this.ctxFor(gameModeId(game)),
       this.runnerHost(entry, game.id),
       { solo: entry.room.record.visibility === 'solo', botDelayMs: this.botDelayMs, takeoverAwayMs: this.takeoverAwayMs, startHoldMs: this.startHoldMs, pacePlayback: this.pacePlayback, policy: this.botPolicy }
     );
@@ -565,7 +600,8 @@ export class RoomService {
     const at = new Date(now);
     await this.repos.transaction(async (tx) => {
       await tx.games.update(game.id, { status: outcome === 'finished' ? 'finished' : 'broken', result, finishedAt: at });
-      if (outcome === 'finished') await tx.games.saveSeatResults(buildSeatResults({ gameId: game.id, finalSeats, result, userIds: await tx.games.findSeatUserIds(game.id) }));
+      // Seat results are a Guozhan record; other modes write none.
+      if (outcome === 'finished' && gameModeId(game) === DEFAULT_MODE_ID) await tx.games.saveSeatResults(buildSeatResults({ gameId: game.id, finalSeats, result, userIds: await tx.games.findSeatUserIds(game.id) }));
       await tx.rooms.update(room.id, { status: 'lobby' }, at);
     });
     room.record = { ...room.record, status: 'lobby', updatedAt: at };
@@ -597,7 +633,7 @@ export class RoomService {
     const actions = await this.repos.games.listActions(game.id);
     let state: GameState;
     try {
-      state = replay(this.ctx, game, actions, game.buildId !== this.buildId);
+      state = replay(this.ctxFor(gameModeId(game)), game, actions, game.buildId !== this.buildId);
     } catch (err) {
       this.logError(err, `Game ${game.id} can't continue after an update`);
       return this.closeGame(entry, game, 'outdated', null, []);
@@ -737,8 +773,8 @@ export class RoomService {
     if (entry.room.record.status !== 'lobby') throw new RoomError('in_progress');
   }
 
-  private requireSeatCount(seatCount: number, members: number): void {
-    const { min, max } = this.seatLimits;
+  private requireSeatCount(seatCount: number, members: number, modeId: string): void {
+    const { min, max } = this.limitsFor(modeId);
     if (!Number.isInteger(seatCount) || seatCount < min || seatCount > max || seatCount < members) throw new RoomError('invalid_seat_count');
   }
 
@@ -777,6 +813,13 @@ export class RoomService {
   }
 
   private snapshotOf(entry: LiveRoom): RoomSnapshot {
-    return toRoomSnapshot(entry.room, this.seatLimits, entry.runner);
+    return toRoomSnapshot(entry.room, this.limitsFor(roomSetupOf(entry.room.record).modeId), entry.runner);
+  }
+
+  // A mode's seat limits. Guozhan's come from the deps, as before; a mode
+  // this server does not know (a stored row only) shows Guozhan's.
+  private limitsFor(modeId: string): SeatLimits {
+    if (modeId === DEFAULT_MODE_ID || !Object.hasOwn(MODE_REGISTRATIONS, modeId)) return { ...this.seatLimits };
+    return seatLimitsFor(modeId, this.content);
   }
 }

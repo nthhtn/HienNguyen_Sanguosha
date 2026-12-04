@@ -45,6 +45,7 @@ entry, which the client writes itself, so anyone could dodge the rate limits.
 - The socket authenticates with the session cookie and `Origin`, like the HTTP
   API. A browser opens one socket per Lobby screen, and its first message is
   `hello { protocolVersion, roomId }`.
+- **Development-only modes:** Identity and the Identity content pack run only when `NODE_ENV` is not `production`. In production the server refuses to create, change or start such a room with `mode_not_available` (403), and the room list leaves them out.
 - In dev, `projects/app/proxy.conf.json` already proxies `/api` with
   `ws: true`, so the socket works through `npm start`.
 

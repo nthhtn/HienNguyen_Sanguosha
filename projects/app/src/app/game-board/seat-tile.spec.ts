@@ -47,6 +47,11 @@ function render(seat: Seat, opts: { name?: string; handCount?: number; isTurnOwn
 }
 
 describe('SeatTile', () => {
+  it('a masked Identity pick (0 of 0 HP) is not shown as dying', () => {
+    expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 0, kingdom: 'hidden' }).querySelector('.status.dying')).toBeNull();
+    expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 4 }).querySelector('.status.dying')).not.toBeNull();
+  });
+
   it('a seat kept alive below 1 HP (Refusing Death) is not shown as dying when its parent says so', () => {
     expect(render({ ...makeSeat(), combinedHp: -1 }, { dying: false }).querySelector('.status.dying')).toBeNull();
     expect(render({ ...makeSeat(), combinedHp: -1 }, { dying: true }).querySelector('.status.dying')).not.toBeNull();

@@ -662,6 +662,46 @@ describe('redactStateForSeat roles', () => {
       expect(view.seats[2].combinedHp).toBe(4);
     });
 
+    describe('skill ids of a masked pick', () => {
+      const ownerOf = (seatId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId: 'secret-skill' });
+      const eventOf = (seatId: string) =>
+        ({ kind: 'ChoiceMadeEvent', seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'secret-skill' }, verb: 'use', shows: 'none' }) as unknown as EngineEvent;
+      const withWindow = (seatId: string): GameState => {
+        const state = pickedState();
+        state.pendingChoice = {
+          id: 'c', seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'secret-skill' }, options: [], min: 1, max: 1,
+        } as unknown as PendingChoice;
+        return state;
+      };
+
+      it("is hidden in a pending window during selection", () => {
+        const view = redactStateForSeat(withWindow('seat-c'), 'seat-b');
+        expect(JSON.stringify(view)).not.toContain('secret-skill');
+      });
+
+      it('is hidden in events passed to redactEventsForSeat', () => {
+        const [masked] = redactEventsForSeat(pickedState(), [eventOf('seat-c')], 'seat-b') as unknown as { reason: { abilityId: string } }[];
+        expect(masked.reason.abilityId).toBe('hidden');
+      });
+
+      it("does not hide the viewer's own pick's skills or the Lord's", () => {
+        expect(JSON.stringify(redactStateForSeat(withWindow('seat-b'), 'seat-b'))).toContain('secret-skill');
+        expect(JSON.stringify(redactStateForSeat(withWindow('seat-a'), 'seat-b'))).toContain('secret-skill');
+      });
+
+      it('is not hidden once selection ends', () => {
+        const state = withWindow('seat-c');
+        state.generalSelection = null;
+        expect(JSON.stringify(redactStateForSeat(state, 'seat-b'))).toContain('secret-skill');
+      });
+
+      it('is not hidden in a Guozhan state (revealed General, no one-General selection)', () => {
+        const state = withWindow('seat-c');
+        state.generalSelection = { candidates: { 'seat-d': ['d1'] } };
+        expect(JSON.stringify(redactStateForSeat(state, 'seat-b'))).toContain('secret-skill');
+      });
+    });
+
     it('a seat that has not chosen yet has nothing to mask (generals null)', () => {
       const view = redactStateForSeat(pickedState(), 'seat-b');
       expect(view.seats[3].generals).toBeNull();

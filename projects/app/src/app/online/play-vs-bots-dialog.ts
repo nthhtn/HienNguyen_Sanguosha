@@ -1,15 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
-import type { DeckId } from 'content';
-import { DeckPicker } from '../deck-picker';
+import { DEFAULT_DECK_ID, deckIdOf, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
 import type { SeatLimits } from 'protocol';
 import { ApiError, errorMsg } from '../auth/auth.service';
 import { TMsgPipe, type Msg } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
+import { ModePicker } from './mode-picker';
 import { RoomsService } from './rooms.service';
 
 export interface PlayVsBotsDialogData {
@@ -23,7 +22,7 @@ export interface PlayVsBotsDialogData {
 // the room to open.
 @Component({
   selector: 'app-play-vs-bots-dialog',
-  imports: [DeckPicker, MatDialogModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, TPipe, TMsgPipe],
+  imports: [ModePicker, MatDialogModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, TPipe, TMsgPipe],
   template: `
     <h2 mat-dialog-title>{{ 'setup.mode.bots' | t }}</h2>
     <mat-dialog-content>
@@ -40,15 +39,17 @@ export interface PlayVsBotsDialogData {
               [value]="seatCount()"
               (change)="seatCount.set($event.value)"
             >
-              @for (n of seatOptions; track n) {
+              @for (n of seatOptions(); track n) {
                 <mat-button-toggle [value]="n">{{ n }}</mat-button-toggle>
               }
             </mat-button-toggle-group>
           </div>
-          <app-deck-picker [(value)]="deck" />
-          <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
-          <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
-          <p class="hint">{{ 'setup.firstReveal.hint' | t }}</p>
+          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" />
+          @if (guozhan()) {
+            <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
+            <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
+            <p class="hint">{{ 'setup.firstReveal.hint' | t }}</p>
+          }
           @if (error()) {
             <p class="error" role="alert">{{ error() | tm }}</p>
           }
@@ -76,13 +77,19 @@ export class PlayVsBotsDialog {
   protected readonly data = inject<PlayVsBotsDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject<MatDialogRef<PlayVsBotsDialog, string>>(MatDialogRef);
   private readonly rooms = inject(RoomsService);
-  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), this.deck()));
-  protected readonly seatOptions = Array.from({ length: this.data.seatLimits.max - this.data.seatLimits.min + 1 }, (_, i) => this.data.seatLimits.min + i);
+  protected readonly offers = this.rooms.modes;
+  readonly modeId = signal<string>('guozhan');
+  readonly packId = signal<string>(DEFAULT_DECK_ID);
+  // The Guozhan-only rows (Generals dealt, First Reveal Bonus) show for Guozhan alone.
+  protected readonly guozhan = computed(() => this.modeId() === 'guozhan');
+  // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
+  protected readonly limits = computed(() => this.offers().find((offer) => offer.id === this.modeId())?.seatLimits ?? this.data.seatLimits);
+  protected readonly seatOptions = computed(() => Array.from({ length: this.limits().max - this.limits().min + 1 }, (_, i) => this.limits().min + i));
+  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), deckIdOf(this.packId())));
 
   readonly seatCount = signal(Math.min(Math.max(4, this.data.seatLimits.min), this.data.seatLimits.max));
-  readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
   // Not a choice: the bonus applies at a big table and nowhere else.
-  protected readonly firstRevealDraw = computed(() => this.seatCount() >= FIRST_REVEAL_MIN_SEATS);
+  protected readonly firstRevealDraw = computed(() => this.guozhan() && this.seatCount() >= FIRST_REVEAL_MIN_SEATS);
   readonly startingNew = signal(false);
   readonly error = signal<Msg | null>(null);
   readonly busy = signal(false);
@@ -90,6 +97,16 @@ export class PlayVsBotsDialog {
   // learns of one the room list didn't show yet.
   readonly existingRoomId = signal(this.data.existingRoomId);
   protected readonly offerResume = () => this.existingRoomId() !== null && !this.startingNew();
+
+  constructor() {
+    // Another mode may seat fewer or more: keep the seat count inside its limits.
+    effect(() => {
+      const { min, max } = this.limits();
+      const seatCount = this.seatCount();
+      const clamped = Math.min(Math.max(seatCount, min), max);
+      if (clamped !== seatCount) this.seatCount.set(clamped);
+    });
+  }
 
   resume(): void {
     const id = this.existingRoomId();
@@ -104,9 +121,10 @@ export class PlayVsBotsDialog {
     try {
       const id = await this.rooms.createSolo({
         seatCount,
+        // Guozhan with Kingdom Wars is what the server assumes: say nothing about the mode then.
+        ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID ? {} : { modeId: this.modeId(), contentPackIds: [this.packId()] }),
         rules: {
-          ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
-          ...(seatCount >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
+          ...(this.firstRevealDraw() ? { firstRevealDraw: true } : {}),
         },
         ...(this.existingRoomId() ? { replace: true } : {}),
       });

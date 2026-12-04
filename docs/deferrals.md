@@ -158,27 +158,47 @@ When an item is done, delete its entry and say where it went in the commit.
 ### The Identity deck (`identity`) in Game Setup
 
 - **What is missing.**
-  - Pass and Play and Play vs Bots offer and play Identity only in development builds, behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`).
-  - Its radio button stays disabled in production builds and in the online dialogs (Create Room and the lobby): `DeckPicker` enables it only when the host sets `includeIdentity`.
-  - Production games are always dealt from Kingdom Wars, the default deck.
-  - Disabled on 2026-10-26; the local screens followed in Stage 3 (2026-12-02).
+  - Identity is playable in development builds only: In the local Pass and Play and Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
+  - Production builds and the production server never offer or host it. Production games are always dealt from Kingdom Wars, the default pack.
+  - The local Setup screen still picks Identity through the deck picker (the deck `identity` plays Identity mode there), while online it is a mode chosen beside a content pack.
 - **Why it waits.**
-  - The engine has the Identity mode (`identityMode` in `projects/content/src/lib/modes/identity.ts`, Stage 1, 2026-12-02) and the local screens play it, but the server does not host it yet (see the next entry).
-  - The deck, its data and its text are kept, and the server still accepts the `identity` deck for Guozhan.
+  - The design keeps Identity off in production until a later stage (the developer's decision of 2026-12-02), and the Lord skills, the screens not seen in a browser and the other entries here are still open.
 - **Revisit when.**
-  - The server stage of Identity (Stage 4) is built.
-  - Then pass `includeIdentity` in the online dialogs and decide when to turn `identity` on in production builds.
+  - Identity is turned on in production: Register the mode and its pack as production modes in `modes/registry.ts` and turn the app flag on.
+  - The local Setup screen is next reworked: Move it to the mode picker, so the deck no longer decides the mode.
 
-### Identity has no room or server support yet
+### Identity games write no seat results
 
 - **What is missing.**
-  - The engine (Stage 1), the bots (Stage 2) and the local screens (Stage 3) play Identity; Stage 3 only reaches development builds.
-  - No room, room contract or protocol message chooses the mode, and the server cannot host an Identity game.
-  - Online rooms and production builds stay off.
+  - A finished Identity game stores no `game_seat_results` rows, so it is outside the profile stats, and `backfillSeatResults` skips it.
+  - The backfill still lists every finished Identity game again at each server start (it is never replayed), so that list grows without bound.
 - **Why it waits.**
-  - The design splits the work into stages, and Stage 4 is a separate branch (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`).
+  - How roles count in the profile (a win as Rebel, as Traitor) is a rule of its own, and production blocks Identity.
+  - The cure for the re-listing is one SQL predicate, `(g.mode_id IS NULL OR g.mode_id = 'guozhan')`, in `listUnrecordedFinishedGames` and its memory twin.
 - **Revisit when.**
-  - Stage 4 starts.
+  - Identity is turned on in production, or the profile counts Identity games.
+
+### Guozhan's seat limits ignore the content pack
+
+- **What is missing.**
+  - A Guozhan room's seat limits are the ones computed for the default deck (`guozhanMaxSeats` depends on the deck), also when the room uses the Identity pack.
+  - It behaved the same way before modes existed.
+- **Why it waits.**
+  - The two packs give the same maximum today.
+- **Revisit when.**
+  - A pack changes how many seats Guozhan can deal.
+
+### The online mode picker has rough edges
+
+- **What is missing.**
+  - A mode with one accepted pack hides the pack choice, so Identity shows no pack row.
+  - In production, a restored lobby whose pack or mode the server no longer offers shows the host the picker's fallback selection (Guozhan, Kingdom Wars), not what the room is. Nothing is saved, and non-hosts see the right summary.
+  - In Vietnamese the room list row for Guozhan with Kingdom Wars reads "Quốc chiến" alone, because both names are that word, where English reads "Guozhan · Kingdom Wars".
+  - The other seats have no countdown of their own while the Lord chooses.
+- **Why it waits.**
+  - Each is cosmetic, and Identity reaches only development builds.
+- **Revisit when.**
+  - Identity is turned on in production, or the picker is next touched.
 
 ## Deployment
 
@@ -480,11 +500,18 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
     - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
     - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
+  - **Seen online** (2026-12-04, development server and in-memory store, English UI, 1366x850):
+    - Create Room with the Mode choice (Guozhan, Identity) and, under Guozhan, the Content Pack choice; choosing Identity moved the seats to 4 to 8, hid the pack choice and the Guozhan-only rows.
+    - An Identity lobby with four bots, the room list row ("Identity", "In Progress", Rejoin), and Start Game.
+    - The single pick as a Rebel (your own role chip, "The Lord chose Zhao Yun."), then the board: your own Rebel badge, the Lord's badge and no other role, one portrait per seat, bot turns, a Compete dialog.
+    - A reload mid-game resumed the same game with the same badges.
+    - The start hold showed "Dying…" and "HP 0/0" on seats with a hidden pick; fixed in `seat-tile.ts` (a seat with no maximum HP is not dying).
   - **Not seen in a browser:**
     - The Identity result screen on the phone layout and in English.
-    - The Identity result screen reached at the end of a real game (the preview uses fixtures).
+    - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; the online game was not played to its end).
     - The Pass and Play board after the gate, and the history panel.
-    - The online screens (Stage 4).
+    - The online lobby on the phone layout, a second person's view while the Lord chooses, and the Play vs Bots dialog with Identity.
+    - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
     - The large board with a one-General seat details dialog, and the targets dialogs.
   - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
   - The `deputyId ?? ''` fallback in `projects/app/src/app/labels.ts` (the choose-Generals label) still names an empty Deputy for a one-General action; the selection screen does not show that label, but other places that print an action may.
@@ -506,7 +533,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 ### The "needs a larger screen" notice names Guozhan for Identity
 
 - **What is missing.**
-  - On phones, the notice for a game that needs a larger screen (`board.small.hint`, in `projects/app/src/app/i18n/en.ts`) says "Guozhan needs a tablet or computer screen", also when the blocked game is Identity.
+  - On phones, the notice for a game that needs a larger screen (`board.small.hint`, in `projects/app/src/app/i18n/en.ts`) says "Guozhan needs a tablet or computer screen", also when the blocked game is Identity, locally and in an online room.
   - Seen in the 2026-12-02 browser check.
 - **Why it waits.**
   - The text is one fixed string for the mode that was first blocked, and Identity reaches only development builds.
@@ -551,26 +578,6 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - The Identity screens were built and tested through component specs.
 - **Revisit when.**
   - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection and the board with roles.
-
-### Identity skill ids are not masked during selection
-
-- **What is missing.**
-  - `hiddenSkillsFor` in `projects/engine/src/lib/domain/redact.ts` decides which skill ids are hidden from the raw seats, where a one-General pick is `revealed: true`.
-  - A masked pick's skill ids are therefore not masked in log events or pending windows during selection.
-- **Why it waits.**
-  - It is safe today: Only `GeneralsChosenEvent` (a seat id) is logged before selection ends, and the mask lifts in the same resolve as the last pick.
-- **Revisit when.**
-  - Any skill event can be logged during selection: Compute the hidden set from the post-mask seats.
-
-### `deck: 'identity'` means two things
-
-- **What is missing.**
-  - Locally, `GameService.modeForDeck` turns the `identity` deck into the Identity mode.
-  - On the server, `identity` still means a Guozhan game dealt from the Identity deck: `projects/server/src/game/engineGame.ts` hardcodes `guozhanMode`, and the protocol (`RoomRulesSchema`, `DECK_IDS`) accepts `identity`.
-- **Why it waits.**
-  - The online dialogs keep Identity disabled, so no client sends it.
-- **Revisit when.**
-  - Stage 4 (the server): Reject `identity` on the server until the production gate exists, or route it through `modeForDeck` behind the gate.
 
 ### SeatPortrait with no Generals shows two card backs
 
@@ -617,12 +624,13 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 - **What is missing.**
   - `loyaltyScore` and `hostileActs` in `identity.ts` read the whole log for every pair of seats, so the cost grows with the square of the log.
-  - It is fine at about 240 actions in the simulator.
+  - It is fine at about 240 actions in the simulator, and the server's Identity room tests (`identityRoom.spec.ts`) play full games with bots in a few seconds in total.
+  - Not seen in a live server game with people yet.
   - There is no per-view cache of the scores.
 - **Why it waits.**
   - No game is long enough yet to notice.
 - **Revisit when.**
-  - The server hosts long Identity games (Stage 4): Cache the scores per view, for example in a `WeakMap` keyed on `view.log`.
+  - A live server Identity game feels slow, or games get much longer: Cache the scores per view, for example in a `WeakMap` keyed on `view.log`.
 
 ### Identity bots read an area attack on the Lord as hostile
 

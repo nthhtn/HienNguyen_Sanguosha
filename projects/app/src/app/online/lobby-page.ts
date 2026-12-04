@@ -12,7 +12,8 @@ import { deckIdOf } from 'content';
 import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
 import type { DeckId } from 'content';
-import { DeckPicker } from '../deck-picker';
+import { ModePicker } from './mode-picker';
+import { roomModeLabel, roomPackLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
 import { TMsgPipe } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
@@ -24,12 +25,13 @@ import { LobbyService } from './lobby.service';
 import { OnlineGame } from './online-game';
 import { OnlineResult } from './online-result';
 import { RemoteDecisionClock, RemoteGameService } from './remote-game.service';
+import { RoomsService } from './rooms.service';
 import { SocketService } from './socket.service';
 
 // A room over its socket: the lobby (members, host controls, Start Game, Leave Room), the board while a game runs, and how the last game ended.
 @Component({
   selector: 'app-lobby-page',
-  imports: [DeckPicker, RouterLink, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatIconModule, OnlineGame, OnlineResult, ChatPanel, BoardChat, SmallScreenNotice, TPipe, TMsgPipe],
+  imports: [ModePicker, RouterLink, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatIconModule, OnlineGame, OnlineResult, ChatPanel, BoardChat, SmallScreenNotice, TPipe, TMsgPipe],
   providers: [SocketService, LobbyService, ChatService, BoardChatState, RemoteGameService, RemoteDecisionClock],
   styleUrl: './online-page.css',
   template: `
@@ -104,14 +106,24 @@ import { SocketService } from './socket.service';
                         }
                       </mat-button-toggle-group>
                     </div>
-                    <app-deck-picker [value]="deckOf(room.rules.deck)" [disabled]="!lobby.canAct()" (valueChange)="setDeck($event)" />
-                    <mat-checkbox class="first-reveal" [disabled]="true" [checked]="room.seatCount >= firstRevealMinSeats">
-                      {{ 'setup.firstReveal' | t }}
-                    </mat-checkbox>
+                    <app-mode-picker
+                      [offers]="rooms.modes()"
+                      [modeId]="room.modeId"
+                      [packId]="room.contentPackIds[0]"
+                      [disabled]="!lobby.canAct()"
+                      (picked)="setSetup($event)"
+                    />
+                    @if (room.modeId === 'guozhan') {
+                      <mat-checkbox class="first-reveal" [disabled]="true" [checked]="room.seatCount >= firstRevealMinSeats">
+                        {{ 'setup.firstReveal' | t }}
+                      </mat-checkbox>
+                    }
                   } @else {
                     <p class="rules-summary">{{ rulesSummary() }}</p>
                   }
-                  <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsPerSeat(room.seatCount, deckOf(room.rules.deck)) } }}</p>
+                  @if (room.modeId === 'guozhan') {
+                    <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsPerSeat(room.seatCount, deckOf(room)) } }}</p>
+                  }
                 </section>
                 <section class="players">
                   <h3>{{ 'lobby.players' | t }}</h3>
@@ -194,7 +206,8 @@ export class LobbyPage {
   protected readonly generalsPerSeat = generalsPerSeat;
   protected readonly firstRevealMinSeats = FIRST_REVEAL_MIN_SEATS;
   private readonly seats = viewChild(MatButtonToggleGroup);
-  private readonly deckPicker = viewChild(DeckPicker);
+  private readonly modePicker = viewChild(ModePicker);
+  protected readonly rooms = inject(RoomsService);
 
   // From the member count (the server refuses fewer seats) up to the limit.
   protected readonly seatOptions = computed(() => {
@@ -221,32 +234,39 @@ export class LobbyPage {
   protected readonly rulesSummary = computed(() => {
     const room = this.lobby.room();
     if (!room) return '';
-    const deck = this.i18n.t(deckIdOf(room.rules.deck) === 'kingdomWars' ? 'setup.deck.kingdomWars' : 'setup.deck.identity');
-    const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${this.i18n.t('lobby.deckSummary', { deck })}`;
-    if (room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
+    const setup = this.i18n.t('lobby.setupSummary', { mode: roomModeLabel(room.modeId, this.i18n.translator), pack: roomPackLabel(room.contentPackIds[0] ?? '', this.i18n.translator) });
+    const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${setup}`;
+    if (room.modeId !== 'guozhan' || room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
     return this.i18n.t('lobby.rulesSummary', { seats, state: this.i18n.t(room.rules.firstRevealDraw ? 'lobby.on' : 'lobby.off') });
   });
 
   constructor() {
     this.lobby.open(inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '');
+    // Opened by its link, the lobby has not seen the room list: the host's mode picker needs the server's offers.
+    if (!this.rooms.list()) void this.rooms.refresh();
   }
 
-  protected readonly deckOf = deckIdOf;
+  // The room's deck, from its first content pack (the hint of how many Generals a Guozhan seat is dealt).
+  protected readonly deckOf = (room: RoomSnapshot): DeckId => deckIdOf(room.contentPackIds[0]);
 
   protected setSeats(seatCount: number): void {
     const room = this.lobby.room();
-    if (room) void this.lobby.setRules(seatCount, this.rulesOf(room)).then((ok) => ok || this.restoreControls());
+    if (room) void this.lobby.setRules(seatCount, this.rulesOf(room), { modeId: room.modeId, contentPackIds: room.contentPackIds }).then((ok) => ok || this.restoreControls());
   }
 
-  protected setDeck(deck: DeckId): void {
+  // The host picked a mode and a pack: one change to the room, with the seat count moved into the new mode's limits.
+  protected setSetup(pick: { modeId: string; packId: string }): void {
     const room = this.lobby.room();
-    if (room) void this.lobby.setRules(room.seatCount, { ...this.rulesOf(room), deck }).then((ok) => ok || this.restoreControls());
+    if (!room) return;
+    const limits = this.rooms.modes().find((offer) => offer.id === pick.modeId)?.seatLimits ?? room.seatLimits;
+    const seatCount = Math.min(Math.max(room.seatCount, limits.min), limits.max);
+    void this.lobby.setRules(seatCount, this.rulesOf(room), { modeId: pick.modeId, contentPackIds: [pick.packId] }).then((ok) => ok || this.restoreControls());
   }
 
   // The rules the host can change, in the shape the server takes them.
   private rulesOf(room: RoomSnapshot): RoomRules {
-    const { firstRevealDraw, deck } = room.rules;
-    return { ...(firstRevealDraw === undefined ? {} : { firstRevealDraw }), ...(deck === undefined ? {} : { deck: deckIdOf(deck) }) };
+    const { firstRevealDraw } = room.rules;
+    return firstRevealDraw === undefined ? {} : { firstRevealDraw };
   }
 
   // A refused change leaves the snapshot as it was, so the bindings never
@@ -256,6 +276,8 @@ export class LobbyPage {
     if (!room) return;
     const seats = this.seats();
     if (seats) seats.value = room.seatCount;
-    this.deckPicker()?.value.set(deckIdOf(room.rules.deck));
+    const picker = this.modePicker();
+    picker?.modeId.set(room.modeId);
+    picker?.packId.set(room.contentPackIds[0] ?? '');
   }
 }

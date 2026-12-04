@@ -298,11 +298,46 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         status: 'lobby',
         seatCount: 4,
         rules: { firstRevealDraw: true },
+        modeId: null,
+        contentPackIds: null,
         hostPlayerId: null,
         createdAt: NOW,
         updatedAt: NOW,
       });
       expect((await live(room.id))?.room).toEqual(room);
+    });
+
+    it('a room stores its mode and packs and reads them back', async () => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['standard', 'wind'], now: NOW });
+      expect(room).toMatchObject({ modeId: 'identity', contentPackIds: ['standard', 'wind'] });
+      expect((await live(room.id))?.room).toMatchObject({ modeId: 'identity', contentPackIds: ['standard', 'wind'] });
+    });
+
+    it('a room created without a mode reads back null and null', async () => {
+      const room = await newRoom();
+      expect(room.modeId).toBeNull();
+      expect(room.contentPackIds).toBeNull();
+      expect((await live(room.id))?.room).toMatchObject({ modeId: null, contentPackIds: null });
+    });
+
+    it('updating a room changes its mode and packs', async () => {
+      const room = await newRoom();
+      await repos().rooms.update(room.id, { modeId: 'guozhan', contentPackIds: ['kingdom-wars'] }, minutes(2));
+      expect((await live(room.id))?.room).toMatchObject({ modeId: 'guozhan', contentPackIds: ['kingdom-wars'] });
+      await repos().rooms.update(room.id, { modeId: null, contentPackIds: null }, minutes(3));
+      expect((await live(room.id))?.room).toMatchObject({ modeId: null, contentPackIds: null });
+    });
+
+    it('a game keeps the mode and packs it started with', async () => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 2, rules: {}, modeId: 'identity', contentPackIds: ['standard'], now: NOW });
+      const game = await repos().games.create({
+        roomId: room.id, seed: 1, seats: [], rules: {}, buildId: 'build-1', modeId: 'identity', contentPackIds: ['standard'], now: NOW,
+      });
+      expect(game).toMatchObject({ modeId: 'identity', contentPackIds: ['standard'] });
+      await repos().rooms.update(room.id, { modeId: 'guozhan', contentPackIds: ['other'] }, minutes(2));
+      expect(await repos().games.findById(game.id)).toMatchObject({ modeId: 'identity', contentPackIds: ['standard'] });
+      const plain = await repos().games.create({ roomId: (await newRoom()).id, seed: 1, seats: [], rules: {}, buildId: 'build-1', now: NOW });
+      expect(plain).toMatchObject({ modeId: null, contentPackIds: null });
     });
 
     it('adds members and lists them in join order, a bot with no user', async () => {
@@ -438,6 +473,8 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         seats: SEATS,
         rules: { firstRevealDraw: true },
         buildId: 'build-1',
+        modeId: null,
+        contentPackIds: null,
         status: 'running',
         result: null,
         actionCount: 0,

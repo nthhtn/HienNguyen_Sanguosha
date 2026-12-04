@@ -54,6 +54,9 @@ export interface RoomsTable {
   seat_count: number;
   // jsonb: read back as an object, written as JSON text.
   rules: ColumnType<GameRules, string, string>;
+  mode_id: string | null;
+  // jsonb array of pack ids, or null.
+  content_pack_ids: ColumnType<string[] | null, string | null | undefined, string | null>;
   host_player_id: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -78,6 +81,8 @@ export interface GamesTable {
   seats: ColumnType<GameSeat[], string, never>;
   rules: ColumnType<GameRules, string, never>;
   build_id: string;
+  mode_id: ColumnType<string | null, string | null | undefined, never>;
+  content_pack_ids: ColumnType<string[] | null, string | null | undefined, never>;
   status: 'running' | 'finished' | 'aborted' | 'broken';
   result: ColumnType<GameResult | null, string | null, string | null>;
   action_count: ColumnType<number, number | undefined, number>;

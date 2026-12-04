@@ -15,3 +15,6 @@ export function modeById(id: string): GameModeDefinition {
 export function modeForDeck(deck: string | undefined): GameModeDefinition {
   return deck === 'identity' ? identityMode : guozhanMode;
 }
+
+export { PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+export type { ContentPackRegistration, ModeRegistration, SetupCheck } from './registry';

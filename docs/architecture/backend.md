@@ -105,8 +105,8 @@ Continue with Google, a server-side authorization code flow with PKCE. The desig
   - A bot's stored name is `[Bot] <English name>` with a `botNameId` (see content's bot names).
   - A person's name may not start with `[Bot]`.
 - The lobby holds the members, the seat count and the rules (`GameRules`).
-  - The host chooses the deck only.
-  - First Reveal Bonus is not a choice: `rulesFrom` turns `firstRevealDraw` on from `FIRST_REVEAL_MIN_SEATS` (5) seats and leaves it off below, whatever the client asked.
+  - A room carries `{ modeId, contentPackIds, rules }`: The host chooses the mode and its content pack, and the engine rules (`GameRules`) come from them. See [Modes, content packs and the production gate](#modes-content-packs-and-the-production-gate).
+  - First Reveal Bonus is not a choice: `rulesForSetup` (`rooms/setup.ts`) turns `firstRevealDraw` on from `FIRST_REVEAL_MIN_SEATS` (5) seats for Guozhan and leaves it off below, whatever the client asked. Identity never gets it.
   - When the game starts the server adds `judgmentNotice`, `logPasses` and `partnerReward`, which a stored game keeps so it replays the same.
 - **Seats are drawn at random from the game seed when the host starts** (`drawSeats`), so join order gives no position.
 
@@ -187,20 +187,19 @@ the only code that changes a running game's state. It owns:
   hold and the judgment lead-in (the larger wins, never the sum). A runner
   restored mid-game starts with nothing to wait for. `pacePlayback: false`
   (runner options, `RoomService` deps) turns it off for tests.
-- **General Selection.** Every seat that still has candidates may choose, in
-  any order, so people choose at the same time. A General choice is judged
-  against the current state, never refused as stale because another seat's
-  choice landed first (one that arrives after the game began is stale). Every
-  human runs on one shared 300 s clock (`selection:all`), sent to each seat as
-  its own, which a bot's instant pick does not pause. A bot-played seat chooses
-  at once, with no move delay. At zero each seat still choosing is defaulted
-  (source `timeout`, not counted towards takeover). After the last choice the
-  first decision is held `GAME_START_LEAD_IN_MS` (3 s): No actions are offered
-  or accepted, no bot moves, the first clock's `startsAt` is the end of the
-  hold, and a wake-up republishes when it ends. `startHoldMs` (runner options,
-  `RoomService` deps) overrides the length; tests pass 0. The hold is not
-  persisted. A move that cannot be stored is retried after at least
-  `max(botDelayMs, 1 s)`.
+- **General Selection.** Every seat that still has candidates may choose, in any order, so people choose at the same time.
+  - **Staleness:** A General choice is judged against the current state, never refused as stale because another seat's choice landed first (one that arrives after the game began is stale).
+  - **Shared clock:** Every human runs on one shared 300 s clock (`selection:all`), sent to each seat as its own, which a bot's instant pick does not pause.
+  - **Identity Lord stage:** The Lord chooses alone first, on its own clock (`selection:first`, while the selection has a `firstSeatId`).
+    - The other seats then get a full `selection:all` clock, and a Lord who timed out does not leave them without time.
+    - A seat that is not the Lord's cannot submit during the Lord's stage (`not_your_turn`).
+  - **Bots:** A bot-played seat chooses at once, with no move delay.
+  - **Defaults at zero:** Each seat still choosing is defaulted (source `timeout`, not counted towards takeover).
+  - **Start hold:** After the last choice the first decision is held `GAME_START_LEAD_IN_MS` (3 s).
+    - No actions are offered or accepted, no bot moves, the first clock's `startsAt` is the end of the hold, and a wake-up republishes when it ends.
+    - `startHoldMs` (runner options, `RoomService` deps) overrides the length; tests pass 0.
+    - The hold is not persisted.
+  - **Retry:** A move that cannot be stored is retried after at least `max(botDelayMs, 1 s)`.
 - **Away seats.** A human who disconnects keeps their clock running. After 60 s
   away, or two timeouts in a row while away, an open room's seat is **taken
   over** by a bot, and the player takes it back on return. A player who leaves
@@ -256,7 +255,8 @@ When a game ends, the room keeps `lastGame` (game id, outcome, `result`, the
 seats' names) for the lobby that follows. `LastGame.finalSeats` is:
 
 - **Shape:** A required list of `FinalSeatView` (seat, both Generals, printed
-  Kingdom, allegiance, eliminated).
+  Kingdom, allegiance, eliminated, `role`). `role` is the seat's Identity role,
+  public once the game is over, and `null` in Guozhan.
 - **Source:** Built by the protocol's `finalSeatViews(state)` from the **full**
   final state on the server, so every member can show who was on which side
   whatever their own seat could see.
@@ -265,6 +265,35 @@ seats' names) for the lobby that follows. `LastGame.finalSeats` is:
   `[]` for a `broken` or `outdated` game, which has no seat results.
 - **Versioning:** Adding it moved `PROTOCOL_VERSION` to 2; an older tab is asked
   to reload.
+- **Identity:** An Identity game writes no seat results, so it stays outside the
+  profile stats (a later stage decides how roles count). `backfillSeatResults`
+  skips Identity games.
+
+## Modes, content packs and the production gate
+
+A room is set up along three separate axes (the Identity design spec, "Modes, content packs and variants"):
+
+- **Mode:** The rules and the win condition (`guozhan`, `identity`).
+- **Content pack:** The cards and Generals dealt (`kingdomWars`, `identity`). A pack names its engine deck.
+- **Variant:** A rule option inside a mode (`rules`). None is built yet.
+
+How they are registered and checked:
+
+- **Registries:** `MODE_REGISTRATIONS` and `PACKS` in `content` (`modes/registry.ts`). A mode lists the packs it accepts, its default pack, its seat limits and whether it may run in production. Guozhan accepts both packs. Identity and the Identity pack are development-only.
+- **Setup check:** `checkRoomSetup` answers `unknown_mode`, `unknown_pack`, `pack_not_accepted` or `development_only`. `validateSetup` (`rooms/setup.ts`) turns those into `RoomError` codes `unknown_mode`, `invalid_content_pack` and `mode_not_available`. Absent fields mean Guozhan with its default pack.
+- **The gate:** With `NODE_ENV=production` (`config.production`, passed to `RoomService` as the required `production` dependency), the server refuses a development-only mode or pack with `mode_not_available` (HTTP 403).
+  - **Where it runs:** `POST /api/rooms`, `POST /api/rooms/solo`, `lobby.setRules` and `lobby.start` (so a room restored from a development database is not started in production).
+  - **Not gated:** A game already running restores and replays as stored.
+  - **The app's half:** The room list answers `modes` (`ModeOffer`), which leaves development-only entries out in production. The production app build also leaves `FEATURE_FLAGS.identity` off.
+- **Stale clients:** The HTTP room routes refuse an unknown key inside `rules` (for example a leftover `deck`) with 400 `invalid_body`; the socket refuses it by schema.
+- **Seat limits:** A room's seat limits are its mode's (`seatLimitsFor`): Guozhan 2 up to what its pool deals, Identity 4 up to `identityMaxSeats`. `lobby.setRules` checks the seat count against the new mode and refuses a change that fits neither.
+
+How a game follows its room:
+
+- **Mode per game:** `engineContext(registry, modeId)` builds the context from `modeById`; `RoomService.ctxFor` caches one per mode. A game stores `modeId` and `contentPackIds` when it starts, and `GameRunner`, restore and the backfill use them.
+- **Nullable columns:** Migration `0009_room_mode` adds `mode_id` and `content_pack_ids` to `rooms` and `games`, both nullable with no backfill. A row without them is a Guozhan row: `roomSetupOf` reads its mode as `guozhan` and its pack from `rules.deck`. Stored games replay with the same hashes.
+- **The engine deck:** `rules.deck` is still what the engine reads. The server derives it from the pack (`deckForPacks`) and omits it for the default Kingdom Wars pack, as before.
+- **Legacy Identity pack:** A room stored before modes with `deck: 'identity'` is Guozhan with the Identity pack. It lists and replays, but its lobby cannot start in production, because the pack is development-only; the host can switch the pack.
 
 ## Profile
 

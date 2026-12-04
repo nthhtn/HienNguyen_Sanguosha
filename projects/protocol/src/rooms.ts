@@ -3,11 +3,6 @@ import type { GameRules } from 'engine';
 import type { LastGame } from './game';
 import type { CreateRoomBodySchema, JoinRoomBodySchema, RoomRulesSchema } from './schemas/rooms';
 
-// The card distributions a room can be dealt from. The content package holds the
-// same list; the server has a test that the two agree.
-export const DECK_IDS = ['identity', 'kingdomWars'] as const;
-export type DeckId = (typeof DECK_IDS)[number];
-
 export type RoomVisibility = 'open' | 'solo';
 export type RoomStatus = 'lobby' | 'playing' | 'closed';
 export type MemberKind = 'human' | 'bot';
@@ -21,6 +16,15 @@ export type JoinRoomBody = Static<typeof JoinRoomBodySchema>;
 export interface SeatLimits {
   min: number;
   max: number;
+}
+
+// A game mode this server hosts, with the content packs a room may pick for it.
+export interface ModeOffer {
+  id: string;
+  packs: { id: string; developmentOnly: boolean }[];
+  defaultPackId: string;
+  developmentOnly: boolean;
+  seatLimits: SeatLimits;
 }
 
 export interface RoomMemberView {
@@ -43,7 +47,10 @@ export interface RoomSnapshot {
   visibility: RoomVisibility;
   status: RoomStatus;
   seatCount: number;
-  rules: GameRules;
+  // The engine rules without the deck: the room's content packs decide the cards.
+  rules: Omit<GameRules, 'deck'>;
+  modeId: string;
+  contentPackIds: string[];
   hostPlayerId: string | null;
   // In join order. Seat order is only drawn when a game starts.
   members: RoomMemberView[];
@@ -60,12 +67,17 @@ export interface RoomListItem {
   capacity: number;
   status: RoomStatus;
   youAreMember: boolean;
+  modeId: string;
+  contentPackIds: string[];
 }
 
 // GET /api/rooms: your rooms first, then the other open rooms, newest first.
 export interface RoomList {
   rooms: RoomListItem[];
+  // The Guozhan limits. Each mode's own limits are in `modes`.
   seatLimits: SeatLimits;
+  // The modes this server will host.
+  modes: ModeOffer[];
 }
 
 export interface RoomCreated {

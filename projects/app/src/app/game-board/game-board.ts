@@ -115,13 +115,8 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
             <div class="selecting">
               <div class="selecting-main">
                 @if (activeSeatId !== viewerSeatId()) {
-                  @if (rosterRows()) {
-                    <mat-card appearance="outlined" class="waiting-others">
-                      <mat-progress-spinner mode="indeterminate" diameter="28" />
-                      <span>{{ 'board.selection.waiting' | t }}</span>
-                    </mat-card>
-                  } @else if (identitySelection()) {
-                    <!-- Identity: seats choose one at a time (the Lord first), so the line names the seat choosing. -->
+                  @if (identitySelection() && (lordChoosing() || !rosterRows())) {
+                    <!-- Identity while the Lord chooses alone: the line names the Lord. Once the others choose together, online shows its roster card. -->
                     <mat-card appearance="outlined" class="waiting-choice">
                       <mat-progress-spinner mode="indeterminate" diameter="28" />
                       <div>
@@ -133,6 +128,11 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                           <app-role-badge class="own-role" [role]="viewerRole()" [you]="true" />
                         }
                       </div>
+                    </mat-card>
+                  } @else if (rosterRows()) {
+                    <mat-card appearance="outlined" class="waiting-others">
+                      <mat-progress-spinner mode="indeterminate" diameter="28" />
+                      <span>{{ 'board.selection.waiting' | t }}</span>
                     </mat-card>
                   } @else {
                     <mat-card appearance="outlined" class="bots-choosing">
@@ -811,6 +811,9 @@ export class GameBoard {
     const visible = this.visibleState();
     return !!visible && visible.phase === 'GeneralSelection' && isIdentityState(visible);
   });
+
+  // The Lord is choosing alone (the other seats wait for the Lord's pick).
+  protected readonly lordChoosing = computed(() => this.visibleState()?.generalSelection?.firstSeatId !== undefined);
 
   // The Lord's General by name once the Lord has chosen (public); empty before that and in Guozhan.
   protected readonly lordPickName = computed(() => {

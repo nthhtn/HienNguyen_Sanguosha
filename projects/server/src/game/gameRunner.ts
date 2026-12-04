@@ -62,6 +62,8 @@ type Timer = { kind: 'clock' } | { kind: 'bot'; seatId: string; decision: Decisi
 
 // One clock for every human while the Generals are chosen: they all start together.
 const SELECTION_KEY = 'selection:all';
+// A first seat that chooses alone (the Identity Lord) runs on a clock of its own first, so every stage gets the full time.
+const FIRST_SELECTION_KEY = 'selection:first';
 // The shortest wait before a move that could not be stored is tried again.
 const RETRY_MIN_MS = 1000;
 
@@ -92,8 +94,9 @@ export class GameRunner {
   // When the animation of the moves so far has finished playing (ms). A person may act before it; only a bot's move and a
   // person's new clock wait for it. A batch that arrives while one is playing queues behind it, as it does on the client.
   private playbackUntil = 0;
-  // The selection clock ran out: the seats still choosing are defaulted one after another, without a new clock.
-  private selectionExpired = false;
+  // The selection clock that ran out (its key): the seats still choosing in that stage are defaulted one after another,
+  // without a new clock. A later stage (a new key) gets a clock again.
+  private expiredSelectionKey: string | null = null;
   // A server move that could not be stored is retried no sooner than this (ms), so a failing store is not hammered.
   private retryNotBefore = 0;
 
@@ -160,6 +163,8 @@ export class GameRunner {
     // if only just, inside the start hold) lost a race: stale, so the client resyncs without an error.
     const choosesGenerals = actions.length > 0 && actions.every((a) => a.kind === 'ChooseGeneralsAction');
     const choosing = choosesGenerals && this.state.phase === 'GeneralSelection';
+    // A seat still to choose while a first seat (the Identity Lord) chooses alone was never offered a choice: out of turn, not a lost race.
+    if (choosing && !this.isBotPlayed(seatId) && this.waitsForFirstSeat(seatId)) throw new RoomError('not_your_turn');
     if (choosesGenerals && !this.isBotPlayed(seatId) && !(choosing && getActingSeatIds(this.state).includes(seatId))) throw new RoomError('stale');
     if (this.holding()) throw new RoomError('not_your_turn');
     // A Close that lost a race (to the timeout, or to another player's Close) is stale, not out of turn.
@@ -316,7 +321,7 @@ export class GameRunner {
     if (this.stopped) return;
     const now = this.host.now();
     if (this.state.phase === 'GeneralSelection') return this.rescheduleSelection(now);
-    this.selectionExpired = false;
+    this.expiredSelectionKey = null;
     const seatId = getActiveSeatId(this.state);
     if (!seatId) {
       this.clock = switchClock(this.clock, null, now);
@@ -351,8 +356,10 @@ export class GameRunner {
     this.cancelTimer = this.host.schedule(Math.max(0, running.endsAt - now), () => this.timeout(generation));
   }
 
-  // General Selection: every human runs on one shared clock, and a bot-played seat chooses at once.
+  // General Selection: every human runs on one shared clock, and a bot-played seat chooses at once. A first seat that
+  // chooses alone has its own clock first; the others' clock starts in full once it has chosen.
   private rescheduleSelection(now: number): void {
+    const key = this.selectionKey();
     const acting = getActingSeatIds(this.state);
     const humans = acting.filter((id) => !this.isBotPlayed(id));
     const generation = this.generation;
@@ -361,7 +368,7 @@ export class GameRunner {
       return;
     }
     // The humans' clock keeps running while bots choose, so it never shows as a bot's move.
-    const spec: DecisionSpec | null = humans.length > 0 && !this.selectionExpired ? { kind: 'selection', seatId: humans[0], key: SELECTION_KEY } : null;
+    const spec: DecisionSpec | null = humans.length > 0 && this.expiredSelectionKey !== key ? { kind: 'selection', seatId: humans[0], key } : null;
     this.clock = switchClock(this.clock, spec, now);
     const running = this.clock.running;
     if (running) this.timer = { kind: 'clock' };
@@ -374,6 +381,17 @@ export class GameRunner {
     // Only people are left: the clock, or once it has run out, the defaults.
     this.cancelTimer = this.host.schedule(running ? Math.max(0, running.endsAt - now) : wait, () => this.timeout(generation));
     if (!running) this.timer = { kind: 'clock' };
+  }
+
+  // The selection stage's clock key: the first seat's while it chooses alone, then everyone's.
+  private selectionKey(): string {
+    return this.state.generalSelection?.firstSeatId !== undefined ? FIRST_SELECTION_KEY : SELECTION_KEY;
+  }
+
+  // Whether this seat still has to choose but waits for the first seat, which chooses alone.
+  private waitsForFirstSeat(seatId: string): boolean {
+    const selection = this.state.generalSelection;
+    return !!selection && selection.firstSeatId !== undefined && selection.firstSeatId !== seatId && Object.prototype.hasOwnProperty.call(selection.candidates, seatId);
   }
 
   // Whether the first decision of the game is still waiting out the start hold.
@@ -428,7 +446,7 @@ export class GameRunner {
     const seatId = this.actingSeat((id) => !this.isBotPlayed(id));
     if (!seatId || (this.isBotPlayed(seatId) && !this.closedByClock())) return this.reschedule();
     this.clock = expireClock(this.clock);
-    if (selecting) this.selectionExpired = true;
+    if (selecting) this.expiredSelectionKey = this.selectionKey();
     let actions: Action[];
     let steps: GameState[];
     try {
