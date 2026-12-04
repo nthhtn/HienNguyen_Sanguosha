@@ -1,8 +1,9 @@
+import { DECK_IDS } from '../decks';
 import { buildContentRegistry } from '../registry';
 import { guozhanMaxSeats } from './guozhan';
 import { identityMaxSeats } from './identity';
 import { MODES } from './index';
-import { MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+import { MODE_REGISTRATIONS, PACKS, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
 
 const prod = { production: true };
 const dev = { production: false };
@@ -51,5 +52,14 @@ describe('mode and content pack registries', () => {
 
   it('modeById and MODE_REGISTRATIONS list the same ids', () => {
     expect(Object.keys(MODE_REGISTRATIONS).sort()).toEqual(Object.keys(MODES).sort());
+  });
+
+  it('every pack names a known deck, and every mode names known packs', () => {
+    for (const pack of Object.values(PACKS)) expect(DECK_IDS as readonly string[]).toContain(pack.deckId);
+    for (const mode of Object.values(MODE_REGISTRATIONS)) {
+      for (const id of mode.packIds) expect(Object.keys(PACKS)).toContain(id);
+      expect(Object.keys(PACKS)).toContain(mode.defaultPackId);
+      expect(mode.packIds).toContain(mode.defaultPackId);
+    }
   });
 });
