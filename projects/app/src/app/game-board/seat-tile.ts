@@ -339,7 +339,8 @@ export class SeatTile {
     const fx = this.damageEffect();
     return fx ? [fx] : [];
   });
-  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? this.seat().combinedHp <= 0));
+  // A hidden pick during an Identity selection has no HP at all (0 of 0): that is not a seat in trouble.
+  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? (this.seat().maxCombinedHp > 0 && this.seat().combinedHp <= 0)));
 
   // Wei, Shu, Wu or Qun once known to the viewer; 'none' while hidden (or for a
   // seat that belongs to no force).

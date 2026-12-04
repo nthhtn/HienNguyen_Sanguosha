@@ -500,11 +500,18 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
     - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
     - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
+  - **Seen online** (2026-12-04, development server and in-memory store, English UI, 1366x850):
+    - Create Room with the Mode choice (Guozhan, Identity) and, under Guozhan, the Content Pack choice; choosing Identity moved the seats to 4 to 8, hid the pack choice and the Guozhan-only rows.
+    - An Identity lobby with four bots, the room list row ("Identity", "In Progress", Rejoin), and Start Game.
+    - The single pick as a Rebel (your own role chip, "The Lord chose Zhao Yun."), then the board: your own Rebel badge, the Lord's badge and no other role, one portrait per seat, bot turns, a Compete dialog.
+    - A reload mid-game resumed the same game with the same badges.
+    - The start hold showed "Dying…" and "HP 0/0" on seats with a hidden pick; fixed in `seat-tile.ts` (a seat with no maximum HP is not dying).
   - **Not seen in a browser:**
     - The Identity result screen on the phone layout and in English.
-    - The Identity result screen reached at the end of a real game (the preview uses fixtures).
+    - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; the online game was not played to its end).
     - The Pass and Play board after the gate, and the history panel.
-    - The online screens (Stage 4).
+    - The online lobby on the phone layout, a second person's view while the Lord chooses, and the Play vs Bots dialog with Identity.
+    - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
     - The large board with a one-General seat details dialog, and the targets dialogs.
   - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
   - The `deputyId ?? ''` fallback in `projects/app/src/app/labels.ts` (the choose-Generals label) still names an empty Deputy for a one-General action; the selection screen does not show that label, but other places that print an action may.
