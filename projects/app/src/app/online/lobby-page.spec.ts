@@ -220,7 +220,7 @@ describe('LobbyPage', () => {
     lobby.you.set('p-bo');
     lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['identity'] });
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content pack: Identity · First Reveal Bonus: Off');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content Pack: Identity · First Reveal Bonus: Off');
     expect(el.querySelector('.picker')).toBeNull();
   });
 
@@ -236,6 +236,28 @@ describe('LobbyPage', () => {
     expect(el.querySelector('.generals-dealt')).toBeNull();
     expect(el.querySelector('.first-reveal')).toBeNull();
     expect([...el.querySelectorAll('.modes mat-radio-button input')].map((i) => (i as HTMLInputElement).checked)).toEqual([false, true]);
+  });
+
+  it('a lobby after an Identity game shows the result and the room\'s mode', async () => {
+    const identityGame: LastGame = {
+      ...LAST_GAME,
+      result: { endedAt: 90, winningSide: 'rebel', winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0'], seatRoles: { 'seat-0': 'lord', 'seat-1': 'rebel' } },
+      finalSeats: [
+        { seatId: 'seat-0', kingdom: 'Wei', allegiance: null, mainGeneralId: 'cao-cao', deputyGeneralId: null, eliminated: true, role: 'lord' },
+        { seatId: 'seat-1', kingdom: 'Shu', allegiance: null, mainGeneralId: 'liu-bei', deputyGeneralId: null, eliminated: false, role: 'rebel' },
+      ],
+    };
+    lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {}, lastGame: identityGame });
+    game.ending.set(identityGame);
+    lobby.you.set('p-bo');
+    const { el, harness } = await render();
+    expect(el.querySelector('app-online-result')).not.toBeNull();
+    expect(el.querySelector('app-online-result .headline')?.textContent?.trim()).toBe('The Rebels Win');
+    // Back to the lobby: the room still says what it is.
+    game.ending.set(null);
+    harness.detectChanges();
+    expect(el.querySelector('app-online-result')).toBeNull();
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Identity · Content Pack: Identity');
   });
 
   it('offers only Guozhan with the flag off', async () => {
@@ -258,7 +280,7 @@ describe('LobbyPage', () => {
   it('shows a non-host the rules, with no host controls', async () => {
     lobby.you.set('p-bo');
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content pack: Kingdom Wars · First Reveal Bonus: On');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content Pack: Kingdom Wars · First Reveal Bonus: On');
     expect(el.querySelector('.picker')).toBeNull();
     expect(el.querySelector('button.add-bot')).toBeNull();
     expect(el.querySelector('button.remove')).toBeNull();
