@@ -13,6 +13,8 @@ export const ROOM: RoomSnapshot = {
   status: 'lobby',
   seatCount: 4,
   rules: { firstRevealDraw: true },
+  modeId: 'guozhan',
+  contentPackIds: ['kingdomWars'],
   hostPlayerId: 'p-ann',
   members: [
     { playerId: 'p-ann', name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: true, botControlled: false },

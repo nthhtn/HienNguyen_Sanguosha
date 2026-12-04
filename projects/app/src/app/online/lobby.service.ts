@@ -74,8 +74,9 @@ export class LobbyService {
     return this.run({ type: 'lobby.makeHost', playerId });
   }
 
-  setRules(seatCount: number, rules: RoomRules): Promise<boolean> {
-    return this.run({ type: 'lobby.setRules', seatCount, rules });
+  // Without `setup` the server returns the room to Guozhan with its default pack.
+  setRules(seatCount: number, rules: RoomRules, setup?: { modeId: string; contentPackIds: string[] }): Promise<boolean> {
+    return this.run({ type: 'lobby.setRules', seatCount, rules, ...setup });
   }
 
   start(): Promise<boolean> {

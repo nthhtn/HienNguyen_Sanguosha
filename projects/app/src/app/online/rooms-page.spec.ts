@@ -18,12 +18,13 @@ const ANN: Me = { id: 'u1', kind: 'registered', displayName: 'Ann', email: 'ann@
 const GUS: Me = { id: 'u2', kind: 'guest', displayName: 'Gus' };
 const LIST: RoomList = {
   rooms: [
-    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true },
-    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false },
+    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
   ],
   seatLimits: { min: 2, max: 8 },
+  modes: [],
 };
 
 describe('RoomsPage', () => {
@@ -179,7 +180,7 @@ describe('RoomsPage', () => {
 
   it('lets a guest play vs bots, and names a running game against bots as such', async () => {
     me.set(GUS);
-    list.set({ ...LIST, rooms: [{ id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 3, capacity: 3, status: 'playing', youAreMember: true }, ...LIST.rooms] });
+    list.set({ ...LIST, rooms: [{ id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 3, capacity: 3, status: 'playing', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, ...LIST.rooms] });
     dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
     const { el } = await create();
     expect(row(el, 'Play vs Bots')).toBeTruthy();
@@ -211,7 +212,7 @@ describe('RoomsPage', () => {
   });
 
   it('says so when there are no rooms', async () => {
-    list.set({ rooms: [], seatLimits: { min: 2, max: 8 } });
+    list.set({ rooms: [], seatLimits: { min: 2, max: 8 }, modes: [] });
     const { el } = await create();
     expect(el.querySelector('.empty')?.textContent?.trim()).toBe('No rooms yet');
   });

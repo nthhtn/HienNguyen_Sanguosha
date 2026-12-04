@@ -94,8 +94,8 @@ export class CreateRoomDialog {
     try {
       const id = await this.rooms.create({
         seatCount,
+        ...(this.deck() !== DEFAULT_DECK_ID ? { contentPackIds: [this.deck()] } : {}),
         rules: {
-          ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
           ...(seatCount >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
         },
         displayName: this.displayName(),

@@ -104,14 +104,14 @@ import { SocketService } from './socket.service';
                         }
                       </mat-button-toggle-group>
                     </div>
-                    <app-deck-picker [value]="deckOf(room.rules.deck)" [disabled]="!lobby.canAct()" (valueChange)="setDeck($event)" />
+                    <app-deck-picker [value]="deckOf(room)" [disabled]="!lobby.canAct()" (valueChange)="setDeck($event)" />
                     <mat-checkbox class="first-reveal" [disabled]="true" [checked]="room.seatCount >= firstRevealMinSeats">
                       {{ 'setup.firstReveal' | t }}
                     </mat-checkbox>
                   } @else {
                     <p class="rules-summary">{{ rulesSummary() }}</p>
                   }
-                  <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsPerSeat(room.seatCount, deckOf(room.rules.deck)) } }}</p>
+                  <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsPerSeat(room.seatCount, deckOf(room)) } }}</p>
                 </section>
                 <section class="players">
                   <h3>{{ 'lobby.players' | t }}</h3>
@@ -221,7 +221,7 @@ export class LobbyPage {
   protected readonly rulesSummary = computed(() => {
     const room = this.lobby.room();
     if (!room) return '';
-    const deck = this.i18n.t(deckIdOf(room.rules.deck) === 'kingdomWars' ? 'setup.deck.kingdomWars' : 'setup.deck.identity');
+    const deck = this.i18n.t(deckIdOf(room.contentPackIds[0]) === 'kingdomWars' ? 'setup.deck.kingdomWars' : 'setup.deck.identity');
     const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${this.i18n.t('lobby.deckSummary', { deck })}`;
     if (room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
     return this.i18n.t('lobby.rulesSummary', { seats, state: this.i18n.t(room.rules.firstRevealDraw ? 'lobby.on' : 'lobby.off') });
@@ -231,7 +231,8 @@ export class LobbyPage {
     this.lobby.open(inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '');
   }
 
-  protected readonly deckOf = deckIdOf;
+  // The room's deck, from its first content pack (Task 11 replaces the deck picker with the mode picker).
+  protected readonly deckOf = (room: RoomSnapshot): DeckId => deckIdOf(room.contentPackIds[0]);
 
   protected setSeats(seatCount: number): void {
     const room = this.lobby.room();
@@ -240,13 +241,13 @@ export class LobbyPage {
 
   protected setDeck(deck: DeckId): void {
     const room = this.lobby.room();
-    if (room) void this.lobby.setRules(room.seatCount, { ...this.rulesOf(room), deck }).then((ok) => ok || this.restoreControls());
+    if (room) void this.lobby.setRules(room.seatCount, this.rulesOf(room), { modeId: room.modeId, contentPackIds: [deck] }).then((ok) => ok || this.restoreControls());
   }
 
   // The rules the host can change, in the shape the server takes them.
   private rulesOf(room: RoomSnapshot): RoomRules {
-    const { firstRevealDraw, deck } = room.rules;
-    return { ...(firstRevealDraw === undefined ? {} : { firstRevealDraw }), ...(deck === undefined ? {} : { deck: deckIdOf(deck) }) };
+    const { firstRevealDraw } = room.rules;
+    return firstRevealDraw === undefined ? {} : { firstRevealDraw };
   }
 
   // A refused change leaves the snapshot as it was, so the bindings never
@@ -256,6 +257,6 @@ export class LobbyPage {
     if (!room) return;
     const seats = this.seats();
     if (seats) seats.value = room.seatCount;
-    this.deckPicker()?.value.set(deckIdOf(room.rules.deck));
+    this.deckPicker()?.value.set(this.deckOf(room));
   }
 }

@@ -9,7 +9,8 @@ describe('PlayVsBotsDialog', () => {
   const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn() };
   const listing = (rooms: Partial<RoomListItem>[]): RoomList => ({
     seatLimits: { min: 2, max: 8 },
-    rooms: rooms.map((room) => ({ id: 'r', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: false, ...room })),
+    modes: [],
+    rooms: rooms.map((room) => ({ id: 'r', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'], ...room })),
   });
   const dialogRef = { close: jest.fn() };
 

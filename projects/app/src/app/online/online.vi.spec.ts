@@ -28,13 +28,14 @@ const buttons = (el: HTMLElement) => [...el.querySelectorAll('mat-dialog-actions
 const ANN: Me = { id: 'u1', kind: 'registered', displayName: 'Ann', email: 'ann@example.com' };
 const LIST: RoomList = {
   rooms: [
-    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true },
-    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false },
-    { id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 1, capacity: 4, status: 'playing', youAreMember: true },
+    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 1, capacity: 4, status: 'playing', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
   ],
   seatLimits: { min: 2, max: 8 },
+  modes: [],
 };
 const GAME: GameSummary = {
   gameId: 'g1',

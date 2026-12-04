@@ -104,8 +104,8 @@ export class PlayVsBotsDialog {
     try {
       const id = await this.rooms.createSolo({
         seatCount,
+        ...(this.deck() !== DEFAULT_DECK_ID ? { contentPackIds: [this.deck()] } : {}),
         rules: {
-          ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
           ...(seatCount >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
         },
         ...(this.existingRoomId() ? { replace: true } : {}),

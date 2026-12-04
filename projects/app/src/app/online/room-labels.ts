@@ -16,3 +16,27 @@ export function canJoin(room: RoomListItem): boolean {
 export function roomTitle(room: RoomListItem, tr: Translator = englishTranslator): string {
   return room.visibility === 'solo' ? tr('setup.mode.bots') : (room.hostName ?? tr('rooms.defaultTitle'));
 }
+
+// "last-stand" and "extra_pack" read as "Last Stand" and "Extra Pack": an id never reaches the screen as it is.
+function titleCaseId(id: string): string {
+  return id
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+// The game mode of a room: Guozhan, Identity.
+export function roomModeLabel(modeId: string, tr: Translator = englishTranslator): string {
+  if (modeId === 'guozhan') return tr('roomMode.guozhan');
+  if (modeId === 'identity') return tr('roomMode.identity');
+  return titleCaseId(modeId);
+}
+
+// A content pack of a room: Kingdom Wars, Identity.
+export function roomPackLabel(packId: string, tr: Translator = englishTranslator): string {
+  if (packId === 'kingdomWars') return tr('roomPack.kingdomWars');
+  if (packId === 'identity') return tr('roomPack.identity');
+  return titleCaseId(packId);
+}

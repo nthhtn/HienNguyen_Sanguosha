@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { guozhanMode, identityMode } from 'content';
 import { finalSeatViews } from 'protocol';
 import type { GameUpdate, RoomSnapshot } from 'protocol';
 import { RemoteDecisionClock, RemoteGameService } from './remote-game.service';
@@ -23,6 +24,16 @@ describe('RemoteGameService', () => {
 
   it('is never a Tutorial: the board reads tutorialActive from it for every response window', () => {
     expect(game.tutorialActive()).toBe(false);
+  });
+
+  it('before a room arrives the context is Guozhan', () => {
+    expect(game.context().mode).toBe(guozhanMode);
+  });
+
+  it("plays under the room's mode: an Identity room's context is the Identity mode", () => {
+    socket.serverSends(welcome({ ...ROOM, modeId: 'identity', contentPackIds: ['identity'] }));
+    expect(game.context().mode).toBe(identityMode);
+    expect(game.context().registry).toBe(game.registry);
   });
 
   it('has no game until one arrives', () => {
