@@ -134,7 +134,7 @@ function conversionAsName(action: UseConversion, state: GameState, registry: Con
   const conversions =
     owner.kind === 'equipment'
       ? registry.cards.get(state.zones.flatMap((z) => z.cards).find((c) => c.instanceId === owner.cardInstanceId)?.definitionId ?? '')?.abilities?.conversions
-      : (registry.generals.get(state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot].generalDefinitionId ?? '')?.skills.find((s) => s.id === owner.skillId) ?? findSkill(registry, owner.skillId))?.conversions;
+      : (registry.generals.get(state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId ?? '')?.skills.find((s) => s.id === owner.skillId) ?? findSkill(registry, owner.skillId))?.conversions;
   const as = conversions?.find((c) => c.id === action.via.conversionId)?.as;
   return (as && registry.cards.has(as) ? registryCardName(registry, as, tr) : undefined) ?? tr('actions.theCard');
 }

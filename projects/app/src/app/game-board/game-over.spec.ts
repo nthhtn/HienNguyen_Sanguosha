@@ -4,7 +4,7 @@ import { FinalSeatView } from 'protocol';
 import { GameOver } from './game-over';
 
 const seat = (n: number, kingdom: Kingdom, eliminated = false): FinalSeatView => ({
-  seatId: `seat-${n}`, kingdom, allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated,
+  seatId: `seat-${n}`, kingdom, allegiance: 'kingdom', mainGeneralId: null, deputyGeneralId: null, eliminated, role: null,
 });
 const FOUR_SEATS = [seat(0, 'Wei'), seat(1, 'Shu', true), seat(2, 'Wei'), seat(3, 'Wu', true)];
 

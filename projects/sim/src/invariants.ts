@@ -1,4 +1,4 @@
-import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, getLegalActions, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
+import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
 
 // Whether a skill kept `seatId` alive below 1 HP since its HP last dropped
@@ -123,8 +123,8 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
   const holderByGeneralId = new Map<string, string>();
   for (const seat of state.seats) {
     if (!seat.generals) continue;
-    for (const slot of ['main', 'deputy'] as const) {
-      const generalId = seat.generals[slot].generalDefinitionId;
+    for (const slot of generalSlots(seat.generals)) {
+      const generalId = seat.generals[slot]!.generalDefinitionId;
       const other = holderByGeneralId.get(generalId);
       if (other) violations.push(`General ${generalId} is held by both ${other} and ${seat.id}`);
       holderByGeneralId.set(generalId, seat.id);
@@ -190,7 +190,7 @@ export function checkCompulsoryWhileHidden(state: GameState, registry: ContentRe
   const revealedByEvent = new Set(state.log.flatMap((e) => (e.kind === 'GeneralRevealedEvent' ? [slotKey(e.seatId, e.slot)] : [])));
   const revealed = new Set(
     state.seats.flatMap((s) =>
-      (['main', 'deputy'] as const).filter((slot) => s.generals?.[slot].revealed && !revealedByEvent.has(slotKey(s.id, slot))).map((slot) => slotKey(s.id, slot))
+      (['main', 'deputy'] as const).filter((slot) => s.generals?.[slot]?.revealed && !revealedByEvent.has(slotKey(s.id, slot))).map((slot) => slotKey(s.id, slot))
     )
   );
   const violations: string[] = [];
@@ -199,7 +199,7 @@ export function checkCompulsoryWhileHidden(state: GameState, registry: ContentRe
     if (event.kind === 'GeneralHiddenEvent') revealed.delete(slotKey(event.seatId, event.slot));
     if (event.kind !== 'AbilityUsedEvent' || event.owner.kind !== 'general') continue;
     const { seatId, slot, skillId } = event.owner;
-    const generalId = state.seats.find((s) => s.id === seatId)?.generals?.[slot].generalDefinitionId;
+    const generalId = state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
     const skill = generalId ? registry.generals.get(generalId)?.skills.find((s) => s.id === skillId) : undefined;
     if (skill?.compulsory && !revealed.has(slotKey(seatId, slot))) violations.push(`${seatId}'s hidden ${generalId} fired its compulsory ${skillId}`);
   }

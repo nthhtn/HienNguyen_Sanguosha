@@ -1,6 +1,6 @@
 import { Layout } from '../layout.service';
 import { SmallScreenNotice } from '../small-screen-notice';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -9,9 +9,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, modeForDeck } from 'content';
 import type { DeckId } from 'content';
 import { DeckPicker } from '../deck-picker';
+import { FEATURE_FLAGS } from '../feature-flags';
 import { GameMode, GameService } from '../game.service';
 import { TPipe } from '../i18n/t.pipe';
 
@@ -30,13 +31,13 @@ import { TPipe } from '../i18n/t.pipe';
         </mat-card-header>
         <mat-card-content>
           <ul class="how">
-            <li><mat-icon>groups</mat-icon>{{ 'setup.how.groups' | t }}</li>
+            <li><mat-icon>groups</mat-icon>{{ (identity() ? 'setup.how.identity.groups' : 'setup.how.groups') | t }}</li>
             @if (mode() === 'vs-bots') {
               <li><mat-icon>smart_toy</mat-icon>{{ 'setup.how.bots' | t }}</li>
             } @else {
               <li><mat-icon>swap_horiz</mat-icon>{{ 'setup.how.pass' | t }}</li>
             }
-            <li><mat-icon>emoji_events</mat-icon>{{ 'setup.how.win' | t }}</li>
+            <li><mat-icon>emoji_events</mat-icon>{{ (identity() ? 'setup.how.identity.win' : 'setup.how.win') | t }}</li>
           </ul>
 
           <div class="field">
@@ -64,19 +65,23 @@ import { TPipe } from '../i18n/t.pipe';
               [value]="seatCount()"
               (change)="seatCount.set($event.value)"
             >
-              @for (n of seatOptions; track n) {
+              @for (n of seatOptions(); track n) {
                 <mat-button-toggle [value]="n">{{ n }}</mat-button-toggle>
               }
             </mat-button-toggle-group>
           </div>
 
-          <app-deck-picker [(value)]="deck" />
-          <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
+          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
+          @if (identity()) {
+            <p class="identity-hint">{{ 'setup.identity.hint' | t }}</p>
+          } @else {
+            <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
 
-          <div class="field">
-            <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
-          </div>
-          <p class="rule-hint">{{ 'setup.firstReveal.hint' | t }}</p>
+            <div class="field">
+              <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
+            </div>
+            <p class="rule-hint">{{ 'setup.firstReveal.hint' | t }}</p>
+          }
 
           <div class="names">
             @for (i of nameSlots(); track i) {
@@ -142,6 +147,7 @@ import { TPipe } from '../i18n/t.pipe';
     .label { font: var(--mat-sys-title-small); min-width: 48px; }
     .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 12px; }
     .generals-dealt { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    .identity-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .rule-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .mode-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .mode mat-icon { margin-right: 4px; font-size: 18px; width: 18px; height: 18px; vertical-align: middle; }
@@ -153,11 +159,18 @@ export class Setup {
   private readonly gameService = inject(GameService);
   private readonly router = inject(Router);
   protected readonly maxSeats = this.gameService.maxSeats;
-  protected readonly seatOptions = Array.from({ length: this.maxSeats - 1 }, (_, i) => i + 2);
+  protected readonly flags = inject(FEATURE_FLAGS);
 
   readonly mode = signal<GameMode>('vs-bots');
   readonly seatCount = signal(4);
   readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
+  protected readonly identity = computed(() => modeForDeck(this.deck()) === identityMode);
+  // The seat range of the chosen deck: Guozhan 2 to its cap, Identity 4 to what its pool can deal.
+  private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck()) }));
+  protected readonly seatOptions = computed(() => {
+    const { min, max } = this.seatRange();
+    return Array.from({ length: max - min + 1 }, (_, i) => i + min);
+  });
   protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), this.deck()));
   // Not a choice: the bonus applies at a big table and nowhere else.
   protected readonly firstRevealDraw = computed(() => this.seatCount() >= FIRST_REVEAL_MIN_SEATS);
@@ -168,6 +181,16 @@ export class Setup {
     this.mode() === 'vs-bots' ? [0] : Array.from({ length: this.seatCount() }, (_, i) => i)
   );
 
+  constructor() {
+    // A deck change never leaves a seat count outside the new range; one that is still in range is kept.
+    effect(() => {
+      const { min, max } = this.seatRange();
+      const current = untracked(() => this.seatCount());
+      const clamped = Math.min(max, Math.max(min, current));
+      if (clamped !== current) this.seatCount.set(clamped);
+    });
+  }
+
   setName(index: number, value: string): void {
     const names = [...this.names()];
     names[index] = value;
@@ -175,10 +198,11 @@ export class Setup {
   }
 
   startGame(): void {
-    const clamped = Math.min(this.maxSeats, Math.max(2, this.seatCount() || 2));
+    const { min, max } = this.seatRange();
+    const clamped = Math.min(max, Math.max(min, this.seatCount() || min));
     const rules = {
       ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
-      ...(clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
+      ...(!this.identity() && clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
     };
     this.gameService.startGame(clamped, undefined, this.mode(), this.nameSlots().map((i) => this.names()[i] ?? ''), Object.keys(rules).length > 0 ? rules : undefined);
     this.router.navigateByUrl('/game');

@@ -385,7 +385,82 @@ in `projects/sim`. Only `rule-based` plays people.
 The random bot (`random.ts`) is not a registered policy; the simulator uses it
 to explore odd lines of play.
 
-## 10. Known limits and open items
+## 10. Identity
+
+An Identity game (a Lord, Loyalists, Rebels and a Traitor) runs the same ladder,
+with role knowledge replacing Kingdom reading. The code is `identity.ts`
+(what a bot knows and its evidence) and `identity-rank.ts` (whom it attacks) in
+`projects/bots/src/lib`.
+
+**What a bot knows about roles.**
+- **Known:** Its own role, the Lord's role (public from the start) and the role of
+  any seat whose role is revealed (a dead seat).
+- **Unknown:** Every other living seat.
+- **Honesty:** The bot reads only those. Every caller hands it `botViewOf`
+  (`bot-view.ts`), which is the redacted view with the seed replaced by a fixed
+  placeholder, so it cannot re-derive the deal. The simulator's `findRoleLeaks`
+  checks that no view shows a hidden role.
+
+**Evidence.** A seat's **loyalty score** toward the Lord is built from the public log
+alone (`loyaltyScore`):
+- **+1** for each Peach it played on the Lord (or to save the dying Lord), and for
+  each Wuxie it played that was aimed at the Lord. The Wuxie evidence ignores
+  whether the cancelled Tool was hostile.
+- **-2** for each hostile act at the Lord: Damage it dealt to the Lord, or a hostile
+  card it played at the Lord outside a response.
+- **-1** for each hostile act at a likely-loyal seat (one whose score from help and
+  hits on the Lord alone is 2 or more).
+- **Stance:** A score of 2 or more reads as likely loyal, -2 or less as likely rebel,
+  anything else as unknown. A known role decides instead: Lord and Loyalist read as
+  loyal, Rebel as rebel, Traitor as unknown.
+- **Known approximation:** A landed hostile card counts twice, once for the card
+  played and once for the damage it dealt, so one landed hit on the Lord scores -4.
+  This is kept as it is.
+
+**Who is an ally** (`identityAlly`, which `isAlly` consults in an Identity game):
+- **Lord:** A likely-loyal seat.
+- **Loyalist:** The Lord, and likely-loyal seats.
+- **Rebel:** Likely-rebel seats. The Lord is never an ally.
+- **Traitor:** The Lord, while at least one seat other than the Lord and the Traitor
+  still lives; nobody else. The Rebels win if the Lord dies while anyone but the
+  Traitor lives, so he guards the Lord until the final duel, when the Lord is a foe.
+
+**Whom each role attacks** (`identityRankFor`; `HOLD_FIRE` means never):
+
+| Role | Ranks high | Never attacked (`HOLD_FIRE`) |
+|---|---|---|
+| Lord | Likely-rebel seats (+300) | Unknown and likely-loyal seats, unless they made a hostile act at the Lord or at the bot (all but the last other seat) |
+| Loyalist | Likely-rebel seats (+300) | The Lord; unknown and likely-loyal seats, unless as above (all but the last other seat) |
+| Rebel | The Lord (+1000), then likely-loyal seats (+300) | Unknown seats |
+| Traitor | Likely-rebel seats (+300), then unknown seats | The Lord, until he is the last other seat (+1000) |
+
+- **Last other seat:** When only one other seat lives, no role holds fire on it, so the
+  final duel always plays out. The one literal exception is a Loyalist's Lord check,
+  which comes first; it is unreachable in practice, because a Loyalist alone with the
+  Lord has already won.
+- **Traitor stances:** The Traitor gives likely-loyal seats the same 0 as unknown seats;
+  only likely-rebel seats rank higher (+300).
+- **Usual terms:** The shared terms of section 5 still apply on top (a kill +500,
+  20 per danger, 30 per hostile act up to 3, less 10 per HP, less 0.01 per seat index
+  as a seat-order tiebreak). `HOLD_FIRE` overrides
+  them all.
+- **Constants:** The role terms are `IDENTITY_WEIGHTS` in `identity-rank.ts`.
+- **Passive start:** Every seat starts unknown, so early play is passive until
+  evidence appears. A turn still ends.
+
+**Rescue.** A dying seat is saved by its allies under the usual Peach rules, which
+read `isAlly`: A Loyalist saves the Lord, a Rebel never does, and a Traitor does
+while the Lord is its ally.
+
+**General selection.** A one-General choice scores the General's value from
+`GENERAL_VALUES` plus the max HP tiebreak, with no Deputy.
+
+**Balance.** The sweep of 2026-12-02 is in
+[Bots and simulation](bots-and-simulation.md#identity-balance); Rebels win far more
+often than the Lord's side at even seat counts, which is an open item in
+`docs/deferrals.md`.
+
+## 11. Known limits and open items
 
 - **Rule C is off.** The bot answers every hit and starts every Duel it can,
   even hopeless ones; it never takes a cheap hit to keep a Shan. Rule C lost

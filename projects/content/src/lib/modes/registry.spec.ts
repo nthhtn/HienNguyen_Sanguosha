@@ -1,0 +1,65 @@
+import { DECK_IDS } from '../decks';
+import { buildContentRegistry } from '../registry';
+import { guozhanMaxSeats } from './guozhan';
+import { identityMaxSeats } from './identity';
+import { MODES } from './index';
+import { MODE_REGISTRATIONS, PACKS, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+
+const prod = { production: true };
+const dev = { production: false };
+
+describe('mode and content pack registries', () => {
+  it('Guozhan with Kingdom Wars is allowed in production', () => {
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, prod)).toEqual({ ok: true });
+  });
+
+  it('Guozhan with the Identity pack is refused in production with development_only and allowed in development', () => {
+    const setup = { modeId: 'guozhan', contentPackIds: ['identity'] };
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
+  });
+
+  it('Identity is refused in production and allowed in development', () => {
+    const setup = { modeId: 'identity', contentPackIds: ['identity'] };
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
+  });
+
+  it('an unknown mode, an unknown pack and an empty pack list are refused with their reasons', () => {
+    expect(checkRoomSetup({ modeId: 'nope', contentPackIds: ['kingdomWars'] }, dev)).toEqual({ ok: false, reason: 'unknown_mode' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['nope'] }, dev)).toEqual({ ok: false, reason: 'unknown_pack' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: [] }, dev)).toEqual({ ok: false, reason: 'unknown_pack' });
+  });
+
+  it('Identity with the Kingdom Wars pack is pack_not_accepted', () => {
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['kingdomWars'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
+  it('a pack id listed twice is refused', () => {
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'kingdomWars'] }, dev)).toEqual({ ok: false, reason: 'unknown_pack' });
+  });
+
+  it('deckForPacks maps identity to the identity deck', () => {
+    expect(deckForPacks(['identity'])).toBe('identity');
+    expect(deckForPacks(['kingdomWars'])).toBe('kingdomWars');
+  });
+
+  it('seatLimitsFor gives 2 to guozhanMaxSeats for Guozhan and 4 to identityMaxSeats for Identity', () => {
+    const registry = buildContentRegistry();
+    expect(seatLimitsFor('guozhan', registry)).toEqual({ min: 2, max: guozhanMaxSeats(registry) });
+    expect(seatLimitsFor('identity', registry)).toEqual({ min: 4, max: identityMaxSeats(registry) });
+  });
+
+  it('modeById and MODE_REGISTRATIONS list the same ids', () => {
+    expect(Object.keys(MODE_REGISTRATIONS).sort()).toEqual(Object.keys(MODES).sort());
+  });
+
+  it('every pack names a known deck, and every mode names known packs', () => {
+    for (const pack of Object.values(PACKS)) expect(DECK_IDS as readonly string[]).toContain(pack.deckId);
+    for (const mode of Object.values(MODE_REGISTRATIONS)) {
+      for (const id of mode.packIds) expect(Object.keys(PACKS)).toContain(id);
+      expect(Object.keys(PACKS)).toContain(mode.defaultPackId);
+      expect(mode.packIds).toContain(mode.defaultPackId);
+    }
+  });
+});

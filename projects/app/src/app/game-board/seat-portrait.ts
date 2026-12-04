@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { SeatGenerals } from 'engine';
+import { SeatGenerals, generalInstances } from 'engine';
 import { HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
 import { ArtSets } from '../art-sets.service';
 
@@ -50,7 +50,7 @@ export class SeatPortrait {
 
   protected readonly urls = computed(() => {
     const generals = this.generals();
-    const ids = generals ? [generals.main.generalDefinitionId, generals.deputy.generalDefinitionId] : [HIDDEN_ID, HIDDEN_ID];
+    const ids = generals ? generalInstances(generals).map((g) => g.generalDefinitionId) : [HIDDEN_ID, HIDDEN_ID];
     const choice = this.artSets.choice();
     return ids.map((id) => {
       const url = id === HIDDEN_ID ? null : generalSkinUrl(id, choice);

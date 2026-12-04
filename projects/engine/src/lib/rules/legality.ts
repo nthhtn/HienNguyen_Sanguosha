@@ -344,7 +344,7 @@ export function conversionActions(state: GameState, seatId: string, registry: Co
 export function hiddenSlots(state: GameState, seatId: string): Array<'main' | 'deputy'> {
   const generals = state.seats.find((s) => s.id === seatId)?.generals;
   if (!generals) return [];
-  return (['main', 'deputy'] as const).filter((slot) => generals[slot].revealed === false);
+  return (['main', 'deputy'] as const).filter((slot) => generals[slot]?.revealed === false);
 }
 
 // Whether a card of `definitionId` (or what it plays as) may answer `pending`

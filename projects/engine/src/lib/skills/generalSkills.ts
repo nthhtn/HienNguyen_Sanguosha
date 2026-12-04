@@ -1,6 +1,7 @@
 import { GameState, GeneralOwner, Seat } from '../domain/types';
 import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
+import { lordSkillInert } from '../domain/seatGenerals';
 
 // One skill of a seat's Generals that is in play, and whether using it
 // reveals its General first (the General is hidden).
@@ -36,13 +37,14 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
   // `unique`: a gained or borrowed skill the seat already holds on its other General adds nothing.
   const add = (slot: 'main' | 'deputy', skill: SkillDefinition | undefined, unique = false) => {
     const general = seat.generals![slot];
-    if (!skill || skill.lord || slotSilenced(seat, slot) || (!general.revealed && skill.compulsory && !withHiddenCompulsory)) return;
+    if (!general) return;
+    if (!skill || lordSkillInert(skill, seat) || slotSilenced(seat, slot) || (!general.revealed && skill.compulsory && !withHiddenCompulsory)) return;
     if (!general.revealed && blocked()) return;
     if (found.some((f) => f.skill.id === skill.id && (unique || f.owner.slot === slot))) return;
     found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: !general.revealed });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot].generalDefinitionId)?.skills ?? []) add(slot, skill);
+    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
   }
   // Skills gained for good, then the chosen spare General's skill.
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId), true);
@@ -63,7 +65,7 @@ export function revealBlockedFor(state: GameState, seatId: string, registry: Con
   const owner = state.seats.find((s) => s.id === ownerId);
   if (!owner?.generals || owner.eliminated || owner.silenced) return false;
   return heldSkills(state, ownerId, registry).some(
-    ({ owner: held, skill }) => !!skill.blocksOtherReveals && !skill.lord && owner.generals![held.slot].revealed && !slotSilenced(owner, held.slot)
+    ({ owner: held, skill }) => !!skill.blocksOtherReveals && !lordSkillInert(skill, owner) && owner.generals![held.slot]?.revealed && !slotSilenced(owner, held.slot)
   );
 }
 
@@ -79,7 +81,7 @@ export function heldSkills(state: GameState, seatId: string, registry: ContentRe
     held.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot].generalDefinitionId)?.skills ?? []) add(slot, skill);
+    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
   }
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId));
   if (seat.forms?.chosen) {

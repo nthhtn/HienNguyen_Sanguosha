@@ -12,6 +12,8 @@ export interface FinalSeatView {
   mainGeneralId: string | null;
   deputyGeneralId: string | null;
   eliminated: boolean;
+  // The seat's mode role (Identity: lord, loyalist, rebel, traitor); null in a mode without roles.
+  role: string | null;
 }
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -27,7 +29,8 @@ export function finalSeatViews(state: Pick<GameState, 'seats'>): FinalSeatView[]
     kingdom: seat.kingdom,
     allegiance: seat.allegiance ?? null,
     mainGeneralId: shownGeneralId(seat.generals?.main.generalDefinitionId),
-    deputyGeneralId: shownGeneralId(seat.generals?.deputy.generalDefinitionId),
+    deputyGeneralId: shownGeneralId(seat.generals?.deputy?.generalDefinitionId),
     eliminated: seat.eliminated,
+    role: seat.role ?? null,
   }));
 }

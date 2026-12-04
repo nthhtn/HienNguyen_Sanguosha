@@ -75,7 +75,7 @@ describe('dev recipe helper setGenerals', () => {
     const state = setGenerals(game(), registry, 'seat-0', 'kingdomWars:ji-ling', 'kingdomWars:guan-yu');
     const generals = state.seats[0].generals!;
     expect(generals.main).toEqual({ generalDefinitionId: 'kingdomWars:ji-ling', revealed: false });
-    expect(generals.deputy.generalDefinitionId).toBe('kingdomWars:guan-yu');
+    expect(generals.deputy!.generalDefinitionId).toBe('kingdomWars:guan-yu');
     expect(state.seats[0].combinedHp).toBe(state.seats[0].maxCombinedHp);
   });
 });

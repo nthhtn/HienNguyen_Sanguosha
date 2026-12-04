@@ -21,20 +21,21 @@ import { PlayVsBotsDialog } from './play-vs-bots-dialog';
 import { canJoin, roomStatusLabel, roomTitle } from './room-labels';
 import { RoomsPage } from './rooms-page';
 import { RoomsService } from './rooms.service';
-import { LAST_GAME, chatMessage } from './testing';
+import { LAST_GAME, MODE_OFFERS, chatMessage } from './testing';
 
 const text = (el: Element | null) => el!.textContent!.replace(/\s+/g, ' ').trim();
 const buttons = (el: HTMLElement) => [...el.querySelectorAll('mat-dialog-actions button')].map(text);
 const ANN: Me = { id: 'u1', kind: 'registered', displayName: 'Ann', email: 'ann@example.com' };
 const LIST: RoomList = {
   rooms: [
-    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true },
-    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false },
-    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false },
-    { id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 1, capacity: 4, status: 'playing', youAreMember: true },
+    { id: 'r-mine', visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-open', visibility: 'open', hostName: 'Bo', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-full', visibility: 'open', hostName: 'Cy', memberCount: 4, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-playing', visibility: 'open', hostName: 'Di', memberCount: 3, capacity: 3, status: 'playing', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
+    { id: 'r-solo', visibility: 'solo', hostName: null, memberCount: 1, capacity: 4, status: 'playing', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] },
   ],
   seatLimits: { min: 2, max: 8 },
+  modes: [],
 };
 const GAME: GameSummary = {
   gameId: 'g1',
@@ -190,7 +191,7 @@ describe('Rooms, My Games and the dialogs in Vietnamese', () => {
       TestBed.configureTestingModule({
         imports: [component as never],
         providers: [
-          { provide: RoomsService, useValue: { create: jest.fn(), join: jest.fn(), createSolo: jest.fn() } },
+          { provide: RoomsService, useValue: { create: jest.fn(), join: jest.fn(), createSolo: jest.fn(), modes: () => MODE_OFFERS } },
           { provide: MatDialogRef, useValue: { close: jest.fn() } },
           { provide: MAT_DIALOG_DATA, useValue: data },
         ],
@@ -209,6 +210,8 @@ describe('Rooms, My Games and the dialogs in Vietnamese', () => {
       expect(text(el.querySelector('mat-label'))).toBe('Tên của bạn');
       expect(text(el.querySelector('.field .label'))).toBe('Số người chơi');
       expect(text(el.querySelector('.first-reveal'))).toBe('Thưởng lật đầu tiên');
+      expect(text(el.querySelector('.picker .label'))).toBe('Chế độ');
+      expect([...el.querySelectorAll('.modes mat-radio-button')].map(text)).toEqual(['Quốc chiến', 'Vương triều chiến']);
       expect(buttons(el)).toEqual(['Hủy', 'Tạo phòng']);
     });
 

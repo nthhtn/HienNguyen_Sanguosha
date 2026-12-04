@@ -11,6 +11,7 @@ describe('client message schema', () => {
     expect(valid({ type: 'lobby.addBot', reqId: 'r1' })).toBe(true);
     expect(valid({ type: 'lobby.removePlayer', reqId: 'r2', playerId: 'p1' })).toBe(true);
     expect(valid({ type: 'lobby.setRules', seatCount: 5, rules: { firstRevealDraw: false } })).toBe(true);
+    expect(valid({ type: 'lobby.setRules', seatCount: 5, rules: {}, modeId: 'identity', contentPackIds: ['standard'] })).toBe(true);
     expect(valid({ type: 'lobby.makeHost', playerId: 'p1' })).toBe(true);
     expect(valid({ type: 'room.leave', reqId: 'r3' })).toBe(true);
     expect(valid({ type: 'lobby.start', reqId: 'r4' })).toBe(true);

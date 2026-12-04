@@ -21,8 +21,8 @@ describe('finalSeatViews', () => {
       ],
     });
     expect(views).toEqual([
-      { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: 'xu-chu', eliminated: false },
-      { seatId: 'seat-1', kingdom: 'Wu', allegiance: 'ambitionist', mainGeneralId: 'sun-quan', deputyGeneralId: 'lu-meng', eliminated: true },
+      { seatId: 'seat-0', kingdom: 'Wei', allegiance: 'kingdom', mainGeneralId: 'cao-cao', deputyGeneralId: 'xu-chu', eliminated: false, role: null },
+      { seatId: 'seat-1', kingdom: 'Wu', allegiance: 'ambitionist', mainGeneralId: 'sun-quan', deputyGeneralId: 'lu-meng', eliminated: true, role: null },
     ]);
   });
 
@@ -34,5 +34,16 @@ describe('finalSeatViews', () => {
     const [hidden, missing] = finalSeatViews({ seats: [seat({ id: 'a', main: 'hidden', deputy: 'hidden' }), seat({ id: 'b' })] });
     expect([hidden.mainGeneralId, hidden.deputyGeneralId]).toEqual([null, null]);
     expect([missing.mainGeneralId, missing.deputyGeneralId]).toEqual([null, null]);
+  });
+
+  it("finalSeatViews carries each seat's role and null for a Guozhan seat", () => {
+    const identity = finalSeatViews({
+      seats: [
+        { ...seat({ id: 'seat-0', main: 'cao-cao' }), generals: { main: { generalDefinitionId: 'cao-cao', revealed: true } }, role: 'lord' } as Seat,
+        { ...seat({ id: 'seat-1', main: 'liu-bei' }), generals: { main: { generalDefinitionId: 'liu-bei', revealed: true } }, role: 'traitor' } as Seat,
+      ],
+    });
+    expect(identity.map((v) => [v.seatId, v.role, v.deputyGeneralId])).toEqual([['seat-0', 'lord', null], ['seat-1', 'traitor', null]]);
+    expect(finalSeatViews({ seats: [seat({ main: 'cao-cao', deputy: 'xu-chu' })] })[0].role).toBeNull();
   });
 });

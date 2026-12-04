@@ -7,6 +7,7 @@ import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { SeatAvatar } from './seat-avatar';
+import { RoleBadge } from './role-badge';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
@@ -28,7 +29,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -64,6 +65,10 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
           }
           @if (isViewer()) {
             <span class="you">{{ 'seat.you' | t }}</span>
+          }
+          <!-- Only a role the view carries: your own, the Lord's, a dead seat's (Identity). -->
+          @if (seat().role; as role) {
+            <app-role-badge class="role" [role]="role" />
           }
         </div>
         <div class="generals" [appTutorialAnchor]="anchor.generalInfo(seat().id)" [class.face-down]="seat().faceDown" [class.flip]="cue()?.reveal">
@@ -255,6 +260,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .tile.has-banner .sections { margin-left: 22px; }
     .bot-icon { font-size: 18px; width: 18px; height: 18px; vertical-align: middle; margin-left: 3px; color: #666; }
     .you { margin-left: 4px; color: var(--mat-sys-primary); }
+    .role { margin-left: 4px; }
     .generals { display: flex; gap: 6px; justify-content: center; margin: 4px 0; align-items: center; }
     .choosing { font-style: italic; color: #666; }
     .stats { display: flex; flex-wrap: wrap; gap: 2px 8px; justify-content: center; align-items: center; white-space: nowrap; }
@@ -333,7 +339,8 @@ export class SeatTile {
     const fx = this.damageEffect();
     return fx ? [fx] : [];
   });
-  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? this.seat().combinedHp <= 0));
+  // A hidden pick during an Identity selection has no HP at all (0 of 0): that is not a seat in trouble.
+  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? (this.seat().maxCombinedHp > 0 && this.seat().combinedHp <= 0)));
 
   // Wei, Shu, Wu or Qun once known to the viewer; 'none' while hidden (or for a
   // seat that belongs to no force).
@@ -346,7 +353,7 @@ export class SeatTile {
   protected readonly bannerUrl = computed(() => {
     const seat = this.seat();
     if (seat.allegiance === 'ambitionist') return null;
-    if (this.isViewer() && !(seat.generals?.main.revealed || seat.generals?.deputy.revealed)) return null;
+    if (this.isViewer() && !(seat.generals?.main.revealed || seat.generals?.deputy?.revealed)) return null;
     return kingdomBannerUrl(seat.kingdom);
   });
   protected readonly hpIcons = computed(() => hpIconUrls(this.seat().combinedHp));

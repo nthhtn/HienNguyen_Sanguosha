@@ -1,5 +1,6 @@
 import type { RoomListItem, RoomSnapshot, SeatLimits } from 'protocol';
 import { Room } from '../rooms/room';
+import { roomSetupOf } from '../rooms/setup';
 
 // What the running game says about each member (a GameRunner is one).
 export interface SeatingView {
@@ -8,14 +9,18 @@ export interface SeatingView {
 }
 
 // The room every member sees. Never user ids: members are known by player id.
+// The rules go without the deck: the content packs say what the room deals.
+// `seatLimits` are the limits of the room's mode.
 export function toRoomSnapshot(room: Room, seatLimits: SeatLimits, seating: SeatingView | null = null): RoomSnapshot {
   const { record } = room;
+  const { deck: _deck, ...rules } = record.rules;
   return {
     id: record.id,
     visibility: record.visibility,
     status: record.status,
     seatCount: record.seatCount,
-    rules: { ...record.rules },
+    rules,
+    ...roomSetupOf(record),
     hostPlayerId: record.hostPlayerId,
     members: room.members.map((m) => ({
       playerId: m.id,
@@ -42,5 +47,6 @@ export function toRoomListItem(room: Room, userId: string): RoomListItem {
     capacity: record.seatCount,
     status: record.status,
     youAreMember: room.memberForUser(userId) !== null,
+    ...roomSetupOf(record),
   };
 }

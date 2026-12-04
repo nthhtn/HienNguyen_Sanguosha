@@ -229,7 +229,7 @@ class PostgresResetTokens implements ResetTokenRepository {
 class PostgresRooms implements RoomRepository {
   constructor(private readonly db: Kysely<Database>) {}
 
-  async create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; now: Date }): Promise<RoomRecord> {
+  async create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<RoomRecord> {
     const row = await this.db
       .insertInto('rooms')
       .values({
@@ -237,6 +237,8 @@ class PostgresRooms implements RoomRepository {
         status: 'lobby',
         seat_count: input.seatCount,
         rules: JSON.stringify(input.rules),
+        mode_id: input.modeId ?? null,
+        content_pack_ids: input.contentPackIds ? JSON.stringify(input.contentPackIds) : null,
         created_at: input.now,
         updated_at: input.now,
       })
@@ -253,6 +255,8 @@ class PostgresRooms implements RoomRepository {
         ...(changes.status !== undefined ? { status: changes.status } : {}),
         ...(changes.seatCount !== undefined ? { seat_count: changes.seatCount } : {}),
         ...(changes.rules !== undefined ? { rules: JSON.stringify(changes.rules) } : {}),
+        ...(changes.modeId !== undefined ? { mode_id: changes.modeId } : {}),
+        ...(changes.contentPackIds !== undefined ? { content_pack_ids: changes.contentPackIds ? JSON.stringify(changes.contentPackIds) : null } : {}),
         ...(changes.hostPlayerId !== undefined ? { host_player_id: changes.hostPlayerId } : {}),
       })
       .where('id', '=', roomId)
@@ -299,7 +303,7 @@ class PostgresRooms implements RoomRepository {
 class PostgresGames implements GameRepository {
   constructor(private readonly db: Kysely<Database>) {}
 
-  async create(input: { roomId: string; seed: number; seats: GameRecord['seats']; rules: GameRecord['rules']; buildId: string; now: Date }): Promise<GameRecord> {
+  async create(input: { roomId: string; seed: number; seats: GameRecord['seats']; rules: GameRecord['rules']; buildId: string; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<GameRecord> {
     const row = await this.db
       .insertInto('games')
       .values({
@@ -308,6 +312,8 @@ class PostgresGames implements GameRepository {
         seats: JSON.stringify(input.seats),
         rules: JSON.stringify(input.rules),
         build_id: input.buildId,
+        mode_id: input.modeId ?? null,
+        content_pack_ids: input.contentPackIds ? JSON.stringify(input.contentPackIds) : null,
         status: 'running',
         result: null,
         started_at: input.now,
@@ -472,6 +478,7 @@ class PostgresGames implements GameRepository {
       ) AS seat_users
       FROM games g
       WHERE g.status = 'finished'
+        AND (g.mode_id IS NULL OR g.mode_id = 'guozhan')
         AND g.seat_results_failed_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM game_seat_results r WHERE r.game_id = g.id)
       ORDER BY g.finished_at, g.id

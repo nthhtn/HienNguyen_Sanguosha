@@ -1,4 +1,5 @@
 import { abilityUseKey, pickAllows } from 'engine';
+import { identityAlly, isIdentityView } from './identity';
 import type { CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
@@ -15,7 +16,10 @@ export function definitionIdOf(view: GameState, cardInstanceId: string): string 
 // it is not an ally. An Ambitionist is a group of one: nobody's ally. A bot not yet decided whose own
 // Kingdom already holds half the table (the cap, rounded down) will be an Ambitionist on revealing, so it
 // has no allies yet either (the bot's own copy of the rule, as it does not depend on content).
+// In an Identity game (the bot knows its role) allies come from roles instead, and a dead seat is never one
+// (its role is public, so `identityAlly` alone could still say yes).
 export function isAlly(self: Seat, other: Seat, view: GameState): boolean {
+  if (isIdentityView(view, self)) return !other.eliminated && identityAlly(view, self, other);
   if (self.allegiance === 'ambitionist' || other.allegiance === 'ambitionist') return false;
   if (self.kingdom === 'hidden' || other.kingdom !== self.kingdom) return false;
   if (self.allegiance) return true;

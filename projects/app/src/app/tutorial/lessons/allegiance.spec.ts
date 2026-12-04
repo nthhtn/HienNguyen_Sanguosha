@@ -15,7 +15,7 @@ describe('the Allegiance lesson start', () => {
     expect(getActiveSeatId(state)).toBe('seat-0');
     expect(getLegalActions(state, 'seat-0', registry).map((a) => a.kind)).toEqual(['ConfirmRevealsAction']);
     expect(beginner.generals?.main.revealed).toBe(false);
-    expect(beginner.generals?.deputy.revealed).toBe(false);
+    expect(beginner.generals?.deputy!.revealed).toBe(false);
   });
 
   it('gives the beginner Cao Cao (Wei) as Main General, so revealing shows the Wei Force', () => {

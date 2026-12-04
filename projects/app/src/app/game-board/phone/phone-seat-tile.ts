@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { BOT_NAME_PREFIX } from 'protocol';
-import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat } from 'engine';
+import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat, generalSlots } from 'engine';
 import { AMBITIONIST_ICON_URL, equipSlotOf, generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, seatForce } from '../../labels';
@@ -13,6 +13,7 @@ import type { MessageKey } from '../../i18n/messages';
 import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
+import { RoleBadge } from '../role-badge';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
 
@@ -29,8 +30,9 @@ export const FACE_CROP_MAX_PX = 126;
 // Name row, stats, equipment and gaps below the General pictures (phone-seat-tile layout).
 export const PHONE_TILE_CHROME_PX = 66;
 
-export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, devicePixelRatio: number): boolean {
-  const halfW = Math.max((tileWidth - 12) / 2, 0);
+// `generals`: how many General pictures share the width (one on an Identity seat).
+export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, devicePixelRatio: number, generals = 2): boolean {
+  const halfW = Math.max((tileWidth - 12) / generals, 0);
   const generalsH = Math.max(tileHeight - PHONE_TILE_CHROME_PX, 0);
   return Math.max(halfW, generalsH) * devicePixelRatio <= FACE_CROP_MAX_PX;
 }
@@ -40,7 +42,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 // scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
-  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <ng-template #body>
       <div class="name-row">
@@ -53,6 +55,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         }
         @if (isViewer()) {
           <span class="you">{{ 'seat.you' | t }}</span>
+        }
+        @if (seat().role; as role) {
+          <app-role-badge class="role" [role]="role" />
         }
         <span class="judgment" [appTutorialAnchor]="anchor.judgmentArea(seat().id)" [attr.aria-label]="'seat.judgment' | t">
           @for (box of judgment(); track box.instanceId) {
@@ -146,6 +151,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     }
     .name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .you { flex: none; font-size: 12px; font-weight: 500; }
+    .role { flex: 0 0 auto; }
     .ambitionist-mark { flex: none; width: 14px; height: 14px; }
     .bot { flex: none; width: 16px; height: 16px; font-size: 16px; }
     .judgment { flex: none; display: inline-flex; gap: 2px; }
@@ -264,8 +270,9 @@ export class PhoneSeatTile {
   protected readonly generals = computed(() => {
     const generals = this.seat().generals;
     if (!generals) return [];
-    const useFace = this.isViewer() || this.slim() || generalArtFitsFaceCrop(this.tileWidth(), this.tileHeight(), this.pixelRatio());
-    return [this.general('main', generals.main, useFace), this.general('deputy', generals.deputy, useFace)];
+    const slots = generalSlots(generals);
+    const useFace = this.isViewer() || this.slim() || generalArtFitsFaceCrop(this.tileWidth(), this.tileHeight(), this.pixelRatio(), slots.length);
+    return slots.map((slot) => this.general(slot, generals[slot]!, useFace));
   });
 
   // A badge about the whole seat lies across both Generals (spec): Face Down, No Skills for the seat, Dying.

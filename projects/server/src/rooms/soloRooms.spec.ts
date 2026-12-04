@@ -21,7 +21,7 @@ const failing: BotPolicy = {
 async function setup(options: Partial<RoomServiceDeps> = {}) {
   const repos = createMemoryRepositories();
   const scheduler = new ManualScheduler(T0);
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, now: scheduler.clock, logError: jest.fn(), registry, buildId: 'test-build', randomSeed: () => 1234, scheduler, startHoldMs: 0, ...options });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false, now: scheduler.clock, logError: jest.fn(), registry, buildId: 'test-build', randomSeed: () => 1234, scheduler, startHoldMs: 0, ...options });
   const registered = (name: string) =>
     repos.users.createRegistered({ email: `${name.toLowerCase()}-${randomUUID()}@example.com`, passwordHash: 'h', displayName: name, now: new Date(scheduler.now) });
   const guest = (name: string) => repos.users.createGuest({ displayName: name, now: new Date(scheduler.now) });
@@ -166,5 +166,19 @@ describe('solo rooms', () => {
   it('refuses a seat count outside the limits', async () => {
     const { rooms, registered } = await setup();
     await expect(rooms.createSolo(await registered('Ann'), { seatCount: 9, rules: {} })).rejects.toEqual(code('invalid_seat_count'));
+  });
+
+  it('a solo Identity room in production is refused', async () => {
+    const { rooms, repos, registered } = await setup({ production: true });
+    const ann = await registered('Ann');
+    await expect(rooms.createSolo(ann, { seatCount: 5, rules: {}, modeId: 'identity' })).rejects.toEqual(code('mode_not_available'));
+    await expect(rooms.createSolo(ann, { seatCount: 4, rules: {}, contentPackIds: ['identity'] })).rejects.toEqual(code('mode_not_available'));
+    expect(await repos.rooms.listLive()).toEqual([]);
+  });
+
+  it('refuses an unknown mode for a solo room', async () => {
+    const { rooms, repos, registered } = await setup();
+    await expect(rooms.createSolo(await registered('Ann'), { seatCount: 4, rules: {}, modeId: 'chess' })).rejects.toEqual(code('unknown_mode'));
+    expect(await repos.rooms.listLive()).toEqual([]);
   });
 });

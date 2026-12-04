@@ -39,7 +39,7 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const target = targetSeatId && targetSeatId !== viewerSeatId ? seatName(state.players, targetSeatId, tr) : null;
   const shows = choice.options.find((o) => o.id === 'use')?.shows;
   const reveals = shows?.kind === 'use' && !!shows.reveals;
-  const generalId = owner.kind === 'general' ? (state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot].generalDefinitionId ?? null) : null;
+  const generalId = owner.kind === 'general' ? (state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId ?? null) : null;
   const generalName = generalId ? (generalDisplayData(generalId, localeOf(tr))?.name ?? generalDisplayName(generalId, tr)) : null;
   const hint = abilityHint(abilityId, localeOf(tr));
   return {

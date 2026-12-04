@@ -9,7 +9,7 @@ const MAX_MOVES = 50;
 // The Start window offers one Confirm template with no slots; the board fills it with the Generals the player ticks. Every
 // choice of the hidden Generals is a legal Confirm, so a step may allow some of them.
 function withRevealChoices(legal: Action[], state: GameState, seatId: string): Action[] {
-  const hidden = (['main', 'deputy'] as const).filter((slot) => state.seats.find((s) => s.id === seatId)?.generals?.[slot].revealed === false);
+  const hidden = (['main', 'deputy'] as const).filter((slot) => state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.revealed === false);
   const subsets = [[], ...hidden.map((slot) => [slot]), ...(hidden.length === 2 ? [[...hidden]] : [])];
   return legal.flatMap((a): Action[] => (a.kind === 'ConfirmRevealsAction' ? subsets.map((slots) => ({ ...a, slots })) : [a]));
 }

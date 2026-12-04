@@ -105,7 +105,7 @@ describe('active skills', () => {
   it('a hidden General’s skill is offered, and using it reveals the General', () => {
     expect(skillActions(table(false))).toEqual([useSkill(studyOwner), useSkill(rallyOwner)]);
     const next = act(table(false), useSkill(rallyOwner));
-    expect(next.seats[0].generals!.deputy.revealed).toBe(true);
+    expect(next.seats[0].generals!.deputy!.revealed).toBe(true);
     expect(next.log[0]).toEqual({ kind: 'GeneralRevealedEvent', seatId: 'a', slot: 'deputy', forAbilityId: 'rally' });
   });
 

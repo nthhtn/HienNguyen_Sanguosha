@@ -2,7 +2,8 @@ import { GameResult, Kingdom } from 'engine';
 import { FinalSeatView } from 'protocol';
 import { Force } from '../labels';
 
-export type VictoryGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'WinningAmbitionist' | 'LosingAmbitionist';
+export type SideGroup = 'LordSide' | 'Rebels' | 'Traitor';
+export type VictoryGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'WinningAmbitionist' | 'LosingAmbitionist' | SideGroup;
 
 export interface VictoryMember {
   seatId: string;
@@ -10,6 +11,8 @@ export interface VictoryMember {
   deputyGeneralId: string | null;
   survived: boolean;
   you: boolean;
+  // The seat's mode role (Identity), else null.
+  role: string | null;
 }
 
 export interface VictoryColumn {
@@ -19,7 +22,7 @@ export interface VictoryColumn {
   members: VictoryMember[];
 }
 
-export type HeadlineKind = 'kingdom' | 'ambitionist' | 'lone-survivor' | 'draw';
+export type HeadlineKind = 'kingdom' | 'ambitionist' | 'lone-survivor' | 'draw' | 'side';
 
 export interface VictoryView {
   // In the fixed order; a group nobody belongs to is left out.
@@ -30,9 +33,14 @@ export interface VictoryView {
   winnerSeatId: string | null;
   // For the headline, when headlineKind is 'kingdom'.
   winningKingdom: Kingdom | null;
+  // For the headline, when headlineKind is 'side' (Identity): The winning side as the result names it.
+  winningSide: string | null;
 }
 
-const ORDER: readonly VictoryGroup[] = ['Wei', 'Shu', 'Wu', 'Qun', 'WinningAmbitionist', 'LosingAmbitionist'];
+// The groups of a Kingdom-based result (Guozhan).
+type KingdomResultGroup = Exclude<VictoryGroup, SideGroup>;
+
+const ORDER: readonly KingdomResultGroup[] = ['Wei', 'Shu', 'Wu', 'Qun', 'WinningAmbitionist', 'LosingAmbitionist'];
 
 type KingdomGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun';
 
@@ -41,14 +49,56 @@ const kingdomGroup = (kingdom: Kingdom): KingdomGroup | null => (kingdom === 'hi
 // The group a seat belongs to once Ambitionists are split: an Ambitionist by
 // allegiance, else its Kingdom (a seat with no decided allegiance keeps its
 // printed one). null when it has neither.
-function groupOf(seat: FinalSeatView, winners: ReadonlySet<string>, ambitionistWins: boolean): VictoryGroup | null {
+function groupOf(seat: FinalSeatView, winners: ReadonlySet<string>, ambitionistWins: boolean): KingdomResultGroup | null {
   if (seat.allegiance === 'ambitionist') return ambitionistWins && winners.has(seat.seatId) ? 'WinningAmbitionist' : 'LosingAmbitionist';
   return kingdomGroup(seat.kingdom);
 }
 
+const SIDE_ORDER: readonly SideGroup[] = ['LordSide', 'Rebels', 'Traitor'];
+
+// The side column of an Identity role: The Lord and Loyalists share one. null for an unknown role.
+const SIDE_OF_ROLE: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', loyalist: 'LordSide', rebel: 'Rebels', traitor: 'Traitor' };
+// The column of each winningSide the Identity result names.
+const SIDE_OF_WINNER: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', rebel: 'Rebels', traitor: 'Traitor' };
+
+const sideOf = (role: string | null): SideGroup | null => (role !== null && Object.hasOwn(SIDE_OF_ROLE, role) ? SIDE_OF_ROLE[role] : null);
+
+const member = (seat: FinalSeatView, role: string | null, youSeatId: string | null): VictoryMember => ({
+  seatId: seat.seatId,
+  mainGeneralId: seat.mainGeneralId,
+  deputyGeneralId: seat.deputyGeneralId,
+  survived: !seat.eliminated,
+  you: seat.seatId === youSeatId,
+  role,
+});
+
+// An Identity result (one with a winningSide): one column per side, Lord side, Rebels, Traitor, membership by
+// each seat's role. The whole winning side wins, its fallen members included.
+function sideColumns(seats: readonly FinalSeatView[], result: GameResult, winningSide: string, youSeatId: string | null): VictoryView {
+  const winningGroup = Object.hasOwn(SIDE_OF_WINNER, winningSide) ? SIDE_OF_WINNER[winningSide] : null;
+  const bySide = new Map<SideGroup, VictoryMember[]>();
+  for (const seat of seats) {
+    const role = seat.role ?? result.seatRoles?.[seat.seatId] ?? null;
+    const side = sideOf(role);
+    if (!side) continue;
+    bySide.set(side, [...(bySide.get(side) ?? []), member(seat, role, youSeatId)]);
+  }
+  const winners = new Set(result.winningSeatIds);
+  return {
+    columns: SIDE_ORDER.filter((side) => bySide.has(side)).map((side) => ({ group: side, force: 'none', winning: side === winningGroup, members: bySide.get(side) ?? [] })),
+    winningGroup,
+    headlineKind: 'side',
+    winnerSeatId: winners.size === 1 ? [...winners][0] : null,
+    winningKingdom: null,
+    winningSide,
+  };
+}
+
 // Turns the final seats and the result into the Victory window's columns.
-// Membership follows each seat's allegiance and Kingdom, not winningSeatIds.
+// Membership follows each seat's allegiance and Kingdom, not winningSeatIds;
+// an Identity result groups by side instead (sideColumns).
 export function victoryColumns(seats: readonly FinalSeatView[], result: GameResult, youSeatId: string | null): VictoryView {
+  if (result.winningSide !== undefined) return sideColumns(seats, result, result.winningSide, youSeatId);
   const winners = new Set(result.winningSeatIds);
   const winningKingdom = result.winningKingdom && result.winningKingdom !== 'hidden' ? result.winningKingdom : null;
   const sole = winningKingdom ? undefined : seats.find((s) => winners.has(s.seatId));
@@ -71,18 +121,12 @@ export function victoryColumns(seats: readonly FinalSeatView[], result: GameResu
     if (headlineKind === 'kingdom' && sole) headlineKingdom = sole.kingdom;
   }
 
-  const byGroup = new Map<VictoryGroup, VictoryMember[]>();
+  const byGroup = new Map<KingdomResultGroup, VictoryMember[]>();
   for (const seat of seats) {
     const group = groupOf(seat, winners, winningGroup === 'WinningAmbitionist');
     if (!group) continue;
     const members = byGroup.get(group) ?? [];
-    members.push({
-      seatId: seat.seatId,
-      mainGeneralId: seat.mainGeneralId,
-      deputyGeneralId: seat.deputyGeneralId,
-      survived: !seat.eliminated,
-      you: seat.seatId === youSeatId,
-    });
+    members.push(member(seat, seat.role ?? null, youSeatId));
     byGroup.set(group, members);
   }
 
@@ -99,6 +143,7 @@ export function victoryColumns(seats: readonly FinalSeatView[], result: GameResu
     headlineKind,
     winnerSeatId: winners.size === 1 ? [...winners][0] : null,
     winningKingdom: headlineKingdom,
+    winningSide: null,
   };
 }
 

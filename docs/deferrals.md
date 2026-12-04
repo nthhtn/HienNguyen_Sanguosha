@@ -49,6 +49,51 @@ When an item is done, delete its entry and say where it went in the commit.
   - The rule is decided.
   - Then either hold the win check until no rescue round is open (engine) or keep the invariant as it is.
 
+### Identity Lord skills are inert
+
+- **What is missing.**
+  - The 9 skills marked `lord: true` do nothing in Identity yet, even for the Lord.
+  - `IMPLEMENTED_LORD_SKILL_IDS` in `projects/content/src/lib/modes/identity.ts` is empty, so no General with a Lord skill is dealt to the Lord.
+  - Recorded on 2026-12-02.
+- **Why it waits.**
+  - Each Lord skill needs its rule text before it is built (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`, "Lord skills").
+- **Revisit when.**
+  - A Lord skill's rule text is written.
+  - Then build it with the add-general skill flow and add its id to `IMPLEMENTED_LORD_SKILL_IDS`.
+
+### Identity HP lives in the combined HP fields
+
+- **What is missing.**
+  - The spec says Identity uses plain HP: The General's printed HP.
+  - A one-General seat keeps it in `combinedHp` and `maxCombinedHp`, the fields Guozhan uses for its shared pool.
+- **Why it waits.**
+  - The values are right, and renaming the fields touches the engine, content, bots, app and server for no change in play.
+- **Revisit when.**
+  - The seat HP fields are next reworked, or a mode needs both kinds of HP.
+
+### Role reveals and the Lord's HP bonus log no event
+
+- **What is missing.**
+  - A role turning public (`roleRevealed`, at setup for the Lord and on death for the rest) is not logged as an event.
+  - `GrantMaxHpEffect` (Identity's Lord bonus) is not logged either.
+  - The Action History and playback cannot show either.
+- **Why it waits.**
+  - The seat's `roleRevealed` and its HP carry the facts, and Stage 1 has no UI that would show them.
+- **Revisit when.**
+  - The Identity UI (a later stage) wants a log line or an animation for a role reveal or the HP bonus.
+
+### Zuo Ci is left out of Identity
+
+- **What is missing.**
+  - Zuo Ci (`zuo-ci`) is in `IDENTITY_EXCLUDED_GENERAL_IDS` (`projects/content/src/lib/modes/identity.ts`), so Identity never deals him; the pool is 56 Generals and tables still seat up to 8.
+  - Incarnation's Forms come from Guozhan's spare-General pool and are first chosen on a reveal; Identity deals no spare pool and seats Generals face up.
+  - Found by the Stage 1 audit on 2026-12-02.
+- **Why it waits.**
+  - Giving Identity its own Form deal (the classic rule picks Forms at the start of the game) is a rule of its own that needs its text first.
+- **Revisit when.**
+  - Identity's Zuo Ci rules are written.
+  - Then deal his Forms in Identity setup and remove him from the exclusion list.
+
 ## Bots
 
 ### Part 4's all-bot balance gate failed on one run and shipped anyway
@@ -65,20 +110,84 @@ When an item is done, delete its entry and say where it went in the commit.
   - Force balance or General picks are tuned again.
   - Then use a minimum group size or the four Kingdoms only, and look at why Qun dominates all-bot games.
 
+### Identity bots infer roles only from the public log
+
+- **What is missing.**
+  - A bot reads roles from the log's damage and card events, one pass each decision, with no memory beyond the log.
+  - It does not use seating or turn order. Of what was played in a response, it uses only the Peach on a dying Lord and the Wuxie aimed at the Lord.
+  - Recorded on 2026-12-02.
+- **Why it waits.**
+  - The simple evidence rule finishes every game and keeps both sides above 15% at 5 to 8 seats.
+  - Memory and seating would need a measured design.
+- **Revisit when.**
+  - Identity bot play is judged too passive or too easy to fool.
+
+### Identity bot balance: Rebels dominate at even seat counts
+
+- **What is missing.**
+  - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 58.0, 25.0 and 17.0% at 5 seats; 25.0, 66.5 and 8.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.0, 76.0 and 5.0% at 8.
+  - Rebels dominate at 6 and 8 seats, and the Traitor wins under 10% there.
+  - Games average 231 to 280 actions.
+- **Why it waits.**
+  - The acceptance criterion (no unfinished game, Lord side and Rebel each at least 15% at every seat count) is met with the untuned weights, so nothing was tuned.
+  - Human play has no data yet.
+- **Revisit when.**
+  - The developer decides the even-seat balance matters: Tune `IDENTITY_WEIGHTS` in `identity-rank.ts` and re-run the sweep.
+
+### Identity bots are not tuned for Lord skills
+
+- **What is missing.**
+  - No Lord skill is implemented (see "Identity Lord skills are inert"), so the bots have no rules for them.
+- **Why it waits.**
+  - There is nothing to play yet.
+- **Revisit when.**
+  - Lord skills are implemented: Add bot rules and re-run the sweep.
+
+### The role leak check misses some shapes
+
+- **What is missing.**
+  - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object or under a seat id key only.
+  - A copy shaped like a record with a seat id value and a role field would pass unseen.
+- **Why it waits.**
+  - No view has such a shape today, and a general scan would flag public roles.
+- **Revisit when.**
+  - A new view or log event carries seats in another shape.
+
 ## Game setup
 
 ### The Identity deck (`identity`) in Game Setup
 
 - **What is missing.**
-  - Its radio button in the deck picker is disabled on every setup screen: Pass and Play, Play vs Bots, Create Room and the lobby.
-  - New games are always dealt from Kingdom Wars, the default deck.
-  - Disabled on 2026-10-26.
+  - Identity is playable in development builds only: In the local Pass and Play and Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
+  - Production builds and the production server never offer or host it. Production games are always dealt from Kingdom Wars, the default pack.
+  - The local Setup screen still picks Identity through the deck picker (the deck `identity` plays Identity mode there), while online it is a mode chosen beside a content pack.
 - **Why it waits.**
-  - The engine has no explicit rules for Identity yet; they get specified first.
-  - The deck, its data and its text are kept, and the server still accepts the `identity` deck.
+  - The design keeps Identity off in production until a later stage (the developer's decision of 2026-12-02), and the Lord skills, the screens not seen in a browser and the other entries here are still open.
 - **Revisit when.**
-  - The Identity rules are written and implemented.
-  - Then remove `disabled: true` from the `identity` entry in `projects/app/src/app/deck-picker.ts` and restore the click test in `deck-picker.spec.ts`.
+  - Identity is turned on in production: Register the mode and its pack as production modes in `modes/registry.ts` and turn the app flag on.
+  - The local Setup screen is next reworked: Move it to the mode picker, so the deck no longer decides the mode.
+
+### Guozhan's seat limits ignore the content pack
+
+- **What is missing.**
+  - A Guozhan room's seat limits are the ones computed for the default deck (`guozhanMaxSeats` depends on the deck), also when the room uses the Identity pack.
+  - It behaved the same way before modes existed.
+- **Why it waits.**
+  - The two packs give the same maximum today.
+- **Revisit when.**
+  - A pack changes how many seats Guozhan can deal.
+
+### The online mode picker has rough edges
+
+- **What is missing.**
+  - A mode with one accepted pack hides the pack choice, so Identity shows no pack row.
+  - In production, a restored lobby whose pack or mode the server no longer offers shows the host the picker's fallback selection (Guozhan, Kingdom Wars), not what the room is. Nothing is saved, and non-hosts see the right summary.
+  - In Vietnamese the room list row for Guozhan with Kingdom Wars reads "Quốc chiến" alone, because both names are that word, where English reads "Guozhan · Kingdom Wars".
+  - The other seats have no countdown of their own while the Lord chooses.
+- **Why it waits.**
+  - Each is cosmetic, and Identity reaches only development builds.
+- **Revisit when.**
+  - Identity is turned on in production, or the picker is next touched.
 
 ## Deployment
 
@@ -371,13 +480,91 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 - **Revisit when.**
   - Before the experiment flags are turned on, or the next time those windows are opened in a visible browser.
 
+### One-General seats are only partly checked in a browser
+
+- **What is missing.**
+  - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
+    - Setup in Play vs Bots and Pass and Play: The Identity radio, the seat range of 4 to 8, the Guozhan-only rows hidden, and the Identity how-to bullets and hint.
+    - A 5-seat Play vs Bots game on the large board: The single-pick bar, the Lord's public pick line, the waiting card, your own role chip while choosing, and the board with your own role badge and the Lord's badge (no other role shown), the Lord at 5 of 5 HP, one portrait per seat and the Lord taking turn 1.
+    - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
+    - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
+    - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
+  - **Seen online** (2026-12-04, development server and in-memory store, English UI, 1366x850):
+    - Create Room with the Mode choice (Guozhan, Identity) and, under Guozhan, the Content Pack choice; choosing Identity moved the seats to 4 to 8, hid the pack choice and the Guozhan-only rows.
+    - An Identity lobby with four bots, the room list row ("Identity", "In Progress", Rejoin), and Start Game.
+    - The single pick as a Rebel (your own role chip, "The Lord chose Zhao Yun."), then the board: your own Rebel badge, the Lord's badge and no other role, one portrait per seat, bot turns, a Compete dialog.
+    - A reload mid-game resumed the same game with the same badges.
+    - The start hold showed "Dying…" and "HP 0/0" on seats with a hidden pick; fixed in `seat-tile.ts` (a seat with no maximum HP is not dying).
+  - **Not seen in a browser:**
+    - The Identity result screen on the phone layout and in English.
+    - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; the online game was not played to its end).
+    - The Pass and Play board after the gate, and the history panel.
+    - The online lobby on the phone layout, a second person's view while the Lord chooses, and the Play vs Bots dialog with Identity.
+    - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
+    - The large board with a one-General seat details dialog, and the targets dialogs.
+  - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
+- **Why it waits.**
+  - Identity reaches only development builds, so no player sees these screens yet.
+- **Revisit when.**
+  - Before Identity is turned on in production builds: Look at the screens that were not seen in a browser.
+
+### The single-pick screen shows a General's printed HP
+
+- **What is missing.**
+  - The one-General selection shows the General's printed HP, while the Lord gets +1 HP at 5 or more seats once seated.
+  - A Lord who picks at such a table sees one HP less than the seat will have.
+- **Why it waits.**
+  - The screen has no rule for the bonus, and the bonus is the engine's (`GrantMaxHpEffect`).
+- **Revisit when.**
+  - Players are confused by it: Show the seated HP for the Lord, from the engine, not from a rule in the UI.
+
+### The Vietnamese role names and Identity strings are drafts
+
+- **What is missing.**
+  - The role names (Chủ công, Trung thần, Phản tặc, Nội gián) and every other new Identity string in `projects/app/src/app/i18n/vi.ts` await a native speaker.
+- **Why it waits.**
+  - New Vietnamese text starts as a draft; `npm run i18n:status` reports it.
+- **Revisit when.**
+  - The Vietnamese review happens.
+
+### The dev scenarios have no Identity case
+
+- **What is missing.**
+  - The dev scenarios (`/preview`) have no in-game Identity scenario.
+  - Nothing there shows the role badge on the board or the one-General selection.
+  - The Game Over previews now cover the Identity results (`identity-lord`, `identity-rebels`, `identity-traitor` in `projects/app/src/app/dev/game-over-fixtures.ts`).
+- **Why it waits.**
+  - The Identity screens were built and tested through component specs.
+- **Revisit when.**
+  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection and the board with roles.
+
+### SeatPortrait with no Generals shows two card backs
+
+- **What is missing.**
+  - `SeatPortrait` (`projects/app/src/app/game-board/seat-portrait.ts`) draws two card backs when its `generals` is null (a seat with no General known), which is right for Guozhan.
+  - An Identity seat with no General known would show two backs instead of one.
+- **Why it waits.**
+  - No Identity picker reaches it with `generals` null today.
+- **Revisit when.**
+  - A view passes an Identity seat with `generals` null: Draw one back for a one-General table.
+
+### A seat with an unknown role is dropped from the Identity result columns
+
+- **What is missing.**
+  - `victoryColumns` leaves out a seat whose role is null or not one of lord, loyalist, rebel and traitor.
+  - Stale data falls back to `GameResult.seatRoles` first, so only a seat with no role in either is dropped, without a message.
+- **Why it waits.**
+  - Every Identity seat has a role, and the result always carries `seatRoles`.
+- **Revisit when.**
+  - A result without roles reaches the screen (an old saved game, a new mode): Show such a seat in a column of its own.
+
 ### Identity River Goddess keeps a 20 s "judge again" ask
 
 - **What is missing.**
   - Kingdom Wars Goddess Luo's "judge again" asks run on the 8 s `judgeAgain` clock.
   - Identity River Goddess (`river-goddess` in `projects/content/src/lib/generals/wei.ts`) does not chain its judgments (no `chainsJudgment`), so each ask is an ordinary 20 s `ask`.
 - **Why it waits.**
-  - The Identity deck is disabled in setup, so no game reaches it.
+  - Identity reaches only development builds (local screens), so no player sees it yet.
   - Fixing it means either chaining its judgments like Goddess Luo or keying the clock on the ability id, which is a rules-presentation change of its own.
 - **Revisit when.**
   - The Identity deck is turned on.
@@ -391,3 +578,25 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Hiding it needs a uniform clock for every seat, a design change on the server and the protocol.
 - **Revisit when.**
   - Online play is judged on fairness, or the skip experiment is turned on.
+
+### Identity bots read an area attack on the Lord as hostile
+
+- **What is missing.**
+  - An area attack (Barbarians, Hail of Arrows) that damages the Lord counts as a hostile act against the Lord.
+  - A Loyalist or Traitor who plays one therefore reads as a likely rebel after one landed hit.
+  - `massAttackWorthIt` also ignores a 1-HP Lord ally.
+- **Why it waits.**
+  - The measured effect is none beyond noise in 100 games.
+- **Revisit when.**
+  - Identity bot play is judged to mistake area attacks for rebellion, or the sweep shows the effect.
+
+### The bot view uses seed 0 as its placeholder
+
+- **What is missing.**
+  - `botViewOf` seeds the view with `createRng(0)`, which equals the real starting RNG of a game created with seed 0.
+  - No bot reads it, so the risk is only theoretical.
+- **Why it waits.**
+  - Nothing depends on it today.
+- **Revisit when.**
+  - A bot ever reads `view.rng`: Use a sentinel that is not a valid seed.
+

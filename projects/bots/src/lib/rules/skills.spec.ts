@@ -68,6 +68,12 @@ describe('rules/skills: Zou Shi', () => {
     expect(impetusChoice((s) => decideWith(ruleBasedPolicy, s))).not.toBe(impetusChoice((s) => decideWith(ruleBasedV6Policy, s)));
   });
 
+  it('impetus: a one-General seat whose General is revealed counts as fully exposed', () => {
+    const s = impetus();
+    const seats = s.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: x.generals!.main } } : x));
+    expect(decide({ ...s, seats })).toMatchObject({ kind: 'UseSkillAction', owner: { skillId: 'kingdomWars:impetus-for-conflicts' } });
+  });
+
   it('impetus: never discards a worn card', () => {
     expect(decide(impetus({ hand: false })).kind).toBe('EndPhaseAction');
   });

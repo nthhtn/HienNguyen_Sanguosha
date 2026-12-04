@@ -1,6 +1,6 @@
-import { resolve, createRng, getActiveSeatId, getLegalActions, redactStateForSeat } from 'engine';
+import { resolve, createRng, getActiveSeatId, getLegalActions } from 'engine';
 import type { Action, GameState, EngineContext } from 'engine';
-import { pickRandomAction, policyById, policyIds } from 'bots';
+import { botViewOf, pickRandomAction, policyById, policyIds } from 'bots';
 import type { BotTurnMemory } from 'bots';
 
 // 'random', or the id of any registered policy.
@@ -48,7 +48,7 @@ export function runGame(
     } else {
       if (seatId === null) throw new Error('No seat is able to act');
       const legal = getLegalActions(state, seatId, ctx.registry);
-      const decision = policyById(kind).decide(redactStateForSeat(state, seatId), seatId, legal, ctx.registry, memories.get(seatId) ?? null);
+      const decision = policyById(kind).decide(botViewOf(state, seatId), seatId, legal, ctx.registry, memories.get(seatId) ?? null);
       memories.set(seatId, decision.memory);
       action = decision.action;
       onDecision?.({ seatId, state, legal, action });

@@ -298,11 +298,46 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         status: 'lobby',
         seatCount: 4,
         rules: { firstRevealDraw: true },
+        modeId: null,
+        contentPackIds: null,
         hostPlayerId: null,
         createdAt: NOW,
         updatedAt: NOW,
       });
       expect((await live(room.id))?.room).toEqual(room);
+    });
+
+    it('a room stores its mode and packs and reads them back', async () => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['standard', 'wind'], now: NOW });
+      expect(room).toMatchObject({ modeId: 'identity', contentPackIds: ['standard', 'wind'] });
+      expect((await live(room.id))?.room).toMatchObject({ modeId: 'identity', contentPackIds: ['standard', 'wind'] });
+    });
+
+    it('a room created without a mode reads back null and null', async () => {
+      const room = await newRoom();
+      expect(room.modeId).toBeNull();
+      expect(room.contentPackIds).toBeNull();
+      expect((await live(room.id))?.room).toMatchObject({ modeId: null, contentPackIds: null });
+    });
+
+    it('updating a room changes its mode and packs', async () => {
+      const room = await newRoom();
+      await repos().rooms.update(room.id, { modeId: 'guozhan', contentPackIds: ['kingdom-wars'] }, minutes(2));
+      expect((await live(room.id))?.room).toMatchObject({ modeId: 'guozhan', contentPackIds: ['kingdom-wars'] });
+      await repos().rooms.update(room.id, { modeId: null, contentPackIds: null }, minutes(3));
+      expect((await live(room.id))?.room).toMatchObject({ modeId: null, contentPackIds: null });
+    });
+
+    it('a game keeps the mode and packs it started with', async () => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 2, rules: {}, modeId: 'identity', contentPackIds: ['standard'], now: NOW });
+      const game = await repos().games.create({
+        roomId: room.id, seed: 1, seats: [], rules: {}, buildId: 'build-1', modeId: 'identity', contentPackIds: ['standard'], now: NOW,
+      });
+      expect(game).toMatchObject({ modeId: 'identity', contentPackIds: ['standard'] });
+      await repos().rooms.update(room.id, { modeId: 'guozhan', contentPackIds: ['other'] }, minutes(2));
+      expect(await repos().games.findById(game.id)).toMatchObject({ modeId: 'identity', contentPackIds: ['standard'] });
+      const plain = await repos().games.create({ roomId: (await newRoom()).id, seed: 1, seats: [], rules: {}, buildId: 'build-1', now: NOW });
+      expect(plain).toMatchObject({ modeId: null, contentPackIds: null });
     });
 
     it('adds members and lists them in join order, a bot with no user', async () => {
@@ -438,6 +473,8 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         seats: SEATS,
         rules: { firstRevealDraw: true },
         buildId: 'build-1',
+        modeId: null,
+        contentPackIds: null,
         status: 'running',
         result: null,
         actionCount: 0,
@@ -614,7 +651,7 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
   describe('seat results', () => {
     const RESULT = { endedAt: 9, winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0'] };
     // A two-seat game: a bot on seat-0 and the user (or nobody) on seat-1.
-    const play = async (userId: string | null, status: 'running' | 'finished' | 'broken', finishedAt: Date | null, visibility: 'open' | 'solo' = 'open') => {
+    const play = async (userId: string | null, status: 'running' | 'finished' | 'broken', finishedAt: Date | null, visibility: 'open' | 'solo' = 'open', modeId: string | null = null) => {
       const room = await repos().rooms.create({ visibility, seatCount: 2, rules: {}, now: NOW });
       const person = await repos().rooms.addPlayer({ roomId: room.id, userId, kind: 'human', displayName: 'Ann', now: NOW });
       const bot = await repos().rooms.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: 'Bot 1', now: NOW });
@@ -622,7 +659,7 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         { seatId: 'seat-0', roomPlayerId: bot.id, name: 'Bot 1', kind: 'bot' },
         { seatId: 'seat-1', roomPlayerId: person.id, name: 'Ann', kind: 'human' },
       ];
-      const game = await repos().games.create({ roomId: room.id, seed: 1, seats, rules: {}, buildId: 'build-1', now: NOW });
+      const game = await repos().games.create({ roomId: room.id, seed: 1, seats, rules: {}, buildId: 'build-1', modeId, now: NOW });
       if (status !== 'running') await repos().games.update(game.id, { status, result: status === 'finished' ? RESULT : null, finishedAt });
       return game;
     };
@@ -670,6 +707,15 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
       await repos().games.saveSeatResults([row(game.id, guest.id)]);
       await repos().users.deleteIdleGuests(minutes(60));
       expect(await repos().games.listSeatResultsForUser(guest.id)).toEqual([]);
+    });
+
+    it('leaves Identity games out of the unrecorded list, so it does not grow', async () => {
+      const user = await registered();
+      const identity = await play(user.id, 'finished', minutes(1), 'open', 'identity');
+      const guozhan = await play(user.id, 'finished', minutes(2), 'open', 'guozhan');
+      const unrecorded = await repos().games.listUnrecordedFinishedGames();
+      expect(unrecorded.some((entry) => entry.game.id === identity.id)).toBe(false);
+      expect(unrecorded.some((entry) => entry.game.id === guozhan.id)).toBe(true);
     });
 
     it('lists finished games that have no rows yet with their human seats\' users, until rows are saved', async () => {

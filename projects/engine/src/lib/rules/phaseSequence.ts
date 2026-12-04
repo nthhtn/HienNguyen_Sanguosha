@@ -1,4 +1,5 @@
 import { GameState, Phase, Seat, Turn } from '../domain/types';
+import { allRevealed } from '../domain/seatGenerals';
 import { cardsOverHandLimit } from './handLimit';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
@@ -21,7 +22,7 @@ export function phaseWaitsForPlayer(state: GameState): boolean {
 export function startWindowOpens(state: GameState, seatId: string): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || seat.eliminated || seat.faceDown || !seat.generals) return false;
-  if (seat.generals.main.revealed && seat.generals.deputy.revealed) return false;
+  if (allRevealed(seat.generals)) return false;
   return state.players.find((p) => p.seatId === seatId)?.kind === 'human';
 }
 

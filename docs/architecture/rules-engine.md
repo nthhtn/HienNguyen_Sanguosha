@@ -24,7 +24,7 @@ offers:
 |---|---|
 | `getLegalActions(state, seatId, registry)` | What may this seat do right now? (the UI and bots only ever submit one of these) |
 | `getActiveSeatId(state)` | Whose decision is pending? |
-| `getActingSeatIds(state)` | Every seat that may act now: During General Selection all seats that still have candidates (they choose at the same time, in any order), otherwise the active seat alone |
+| `getActingSeatIds(state)` | Every seat that may act now: During General Selection all seats that still have candidates (they choose at the same time, in any order; with a `firstSeatId`, that seat alone first), otherwise the active seat alone |
 | `previewEffect(state, effect, ctx)` | What would this pending effect really do once before-triggers rewrite it? |
 | `redactStateForSeat(state, seatId)` | The state as that seat is allowed to see it |
 | `createGame(mode, registry, seatIds, seed, rules?)` | A new game, in the General Selection phase |
@@ -44,7 +44,7 @@ These are the concepts CLAUDE.md asks for, with where they live in
 | Concept | Type | Notes |
 |---|---|---|
 | Game | `GameState` | The whole game, plain serializable data |
-| Seat | `Seat` | Position, Kingdom, two Generals, combined HP, zone references, flags (face down, silenced…) |
+| Seat | `Seat` | Position, Kingdom, a Main General and an optional Deputy General, combined HP, zone references, flags (face down, silenced…), and the mode's `role` |
 | Player | `Player` | Name and human or bot; a seat's stable key is its seat id |
 | General | `GeneralInstance`, `GeneralDefinition` | An instance records which General a seat holds and whether it is revealed; the definition is content |
 | Skill | `SkillDefinition` | Content; owned at run time through an `AbilityOwner` |
@@ -66,6 +66,20 @@ A seat has one HP pool: Half the printed HP of its two Generals, rounded
 down (`combinedMaxHp`). Damage and healing apply to that pool; the rounding
 bonus and the Main and Deputy reveal thresholds are rules in the Guozhan
 mode, not in the engine core.
+
+- **One-General seats.** A seat with no Deputy keeps the same fields: `combinedHp` and `maxCombinedHp` hold its one General's printed HP.
+- **`GrantMaxHpEffect`.** Raises a seat's max HP and its HP by an amount (Identity's Lord bonus). It logs no event.
+
+### The optional Deputy and roles
+
+The engine supports a seat with one General as well as two:
+
+- **Optional Deputy.** `SeatGenerals.deputy` may be absent. Code that walks a seat's Generals uses `generalSlots(generals)`, and every `generals.deputy` read allows for `undefined`.
+- **One-General selection.** A `generalSelection` with `generalsPerSeat: 1` takes a `ChooseGeneralsAction` with a `mainId` and no `deputyId`. The General is seated revealed, with its printed HP and Kingdom.
+- **Lord first.** A `generalSelection.firstSeatId` lets that seat choose alone. Once it has chosen, every other seat chooses at the same time (`getActiveSeatId`, `getActingSeatIds`).
+- **`Seat.role`.** An opaque string a mode may set (Identity's `lord`, `loyalist`, `rebel`, `traitor`); the engine core never reads its meaning, with one exception:
+  - **Lord skills.** `lordSkillInert(skill, seat)` (`seatGenerals.ts`) is the single place the engine knows the Lord role. A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
+- **`Seat.roleRevealed`.** Set when a role is public: By the mode at setup (the Identity Lord), and by the engine when the seat is eliminated. No event is logged for it.
 
 ### Hidden information
 
@@ -90,6 +104,9 @@ Generals are secret. The state stored by the application is the **full** state;
   skill is masked;
 - `judgmentView` is public (the judged card is already face up), so redaction
   keeps it as it is;
+- Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);
+  the viewer's own role is always shown;
+- While a one-General selection runs (Identity), another seat's pick is masked until its role is revealed: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's pick is public;
 - The log is otherwise public: Events are written that way (a face-down card
   move carries no face, a revealed card is shown on purpose), and the only
   per-viewer change is the hidden-skill masking above.
@@ -102,8 +119,8 @@ away what a masked card is. `state.rng` holds the seed and is **not** removed
 by `redactStateForSeat`; the server strips it from every view it sends.
 
 **Once the game has a result** (`state.result` is set) nothing is left to
-play for, so `redactStateForSeat` shows every seat's Generals, Kingdom and
-allegiance, for the Game Over screen's victory columns. Only those are lifted:
+play for, so `redactStateForSeat` shows every seat's Generals, Kingdom,
+allegiance and role, for the Game Over screen's victory columns. Only those are lifted:
 the held forms (`forms.held`), the spare Generals, hands, the draw pile and
 the skill masking in the log stay as they were.
 
@@ -284,8 +301,12 @@ interface GameModeDefinition {
 }
 ```
 
+There are two implementations, looked up by id with `modeById` (see
+[content and extensibility](content-and-extensibility.md#writing-a-game-mode)):
 `guozhanMode` ([guozhan.ts](../../projects/content/src/lib/modes/guozhan.ts))
-is the one implementation.
+and `identityMode` ([identity.ts](../../projects/content/src/lib/modes/identity.ts)).
+
+`guozhanMode`:
 
 - It deals Generals to each seat from the pool of the chosen deck (the Identity
   Generals, or the Kingdom Wars ones, never mixed): Seven to each seat at a table of
@@ -295,7 +316,14 @@ is the one implementation.
 - A table seats at most twelve (ten for Identity), and fewer when the deck's pool is
   small (`guozhanMaxSeats`).
 
-Its `triggers` carry the mode's rules:
+`identityMode`:
+
+- It deals roles from the seed (`dealRoles`) and reveals only the Lord's.
+- It deals one-General candidates, the Lord first (`firstSeatId`), from the Identity pool (`identityPool`), and the Lord takes the first turn.
+- Its win check is `identityResult`, and its triggers add the Lord's +1 max HP at 5 or more seats (`GrantMaxHpEffect`) and the Identity kill reward and penalty.
+- The Draw Phase, Judgment Phase, dying round and elimination triggers are shared with Guozhan through `commonTriggers.ts`.
+
+The Guozhan `triggers` carry the mode's rules:
 
 - The Draw Phase draw and the Judgment Phase;
 - HP at 0 or below starts the dying round (an HP drop reveals nothing; a death

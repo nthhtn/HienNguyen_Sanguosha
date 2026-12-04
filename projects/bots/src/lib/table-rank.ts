@@ -2,18 +2,12 @@ import type { ContentRegistry, GameState, Seat } from 'engine';
 import { dangerOf } from './danger';
 import { HOLD_FIRE, RankerFactory, TargetRanker } from './helpers';
 import { isDangerous, leadingForceOf, relationOf, seatDanger } from './table';
+import { identityRankFor } from './identity-rank';
+import { isIdentityView } from './identity';
+import { TABLE_WEIGHTS } from './table-weights';
 import { hostileActs } from './targeting';
 
-// Rule 6: whom to attack, reading the table. Higher is better; HOLD_FIRE = never attack.
-export const TABLE_WEIGHTS = {
-  leader: 1000, // a seat of the leading force
-  kill: 500, // the hit would take the target to 0 HP
-  perDanger: 20, // per point of the seat's danger (rule 4)
-  threat: 30, // per hostile act aimed at the bot or an ally...
-  threatCap: 3, // ...counting up to this many
-  perHp: -10,
-  seatOrder: -0.01, // the tiebreak
-} as const;
+export { TABLE_WEIGHTS };
 
 // Damage is taken as 1: a Sha or Duel.
 const DAMAGE = 1;
@@ -36,7 +30,9 @@ export function tableRankFor(registry: ContentRegistry): TargetRanker {
     return score;
   };
   const dangerAt = (view: GameState, seat: Seat) => seatDanger(view, seat, registry, danger);
+  const identity = identityRankFor(registry);
   return (view, me, target) => {
+    if (isIdentityView(view, me)) return identity(view, me, target);
     const targetDanger = dangerAt(view, target);
     const leader = leadingForceOf(view);
     if (relationOf(view, me, target) !== 'truce') return scoreOf(view, me, target, targetDanger, !!leader?.seatIds.includes(target.id));

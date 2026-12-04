@@ -22,7 +22,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
       const initial = createGame(guozhanMode, registry, seatIds, seed * 31 + 7, { deck: 'kingdomWars' });
       const seated = (state: GameState) => [
         ...Object.values(state.generalSelection?.candidates ?? {}).flat(),
-        ...state.seats.flatMap((seat) => (seat.generals ? [seat.generals.main.generalDefinitionId, seat.generals.deputy.generalDefinitionId] : [])),
+        ...state.seats.flatMap((seat) => (seat.generals ? [seat.generals.main.generalDefinitionId, seat.generals.deputy!.generalDefinitionId] : [])),
       ];
       const seatedIds = seated(initial);
       for (const id of seatedIds) if (!id.startsWith('kingdomWars:')) failures.push(`seed ${seed}: seated ${id} is not a kingdomWars: General`);
@@ -184,9 +184,9 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
       ...(state.spareGenerals ? { spareGenerals: state.spareGenerals.filter((id) => !Object.values(targetGenerals).includes(id)) } : {}),
       seats: state.seats.map((x) => {
         if (!x.generals) return x;
-        if (x.id === 'seat-0') return { ...x, generals: { main: { ...x.generals.main, revealed: false }, deputy: { ...x.generals.deputy, revealed: false } } };
+        if (x.id === 'seat-0') return { ...x, generals: { main: { ...x.generals.main, revealed: false }, deputy: { ...x.generals.deputy!, revealed: false } } };
         if (x.id === target) return { ...x, kingdom: 'Shu' as const, generals: { main: { generalDefinitionId: targetGenerals.main, revealed: true }, deputy: { generalDefinitionId: targetGenerals.deputy, revealed: true } } };
-        return { ...x, generals: { main: { ...x.generals.main, revealed: true }, deputy: { ...x.generals.deputy, revealed: true } } };
+        return { ...x, generals: { main: { ...x.generals.main, revealed: true }, deputy: { ...x.generals.deputy!, revealed: true } } };
       }),
       zones: state.zones.map((z) => (z.id === 'seat-0:hand' ? { ...z, cards: [...z.cards, equipment] } : z)),
     };
@@ -208,7 +208,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     // The random selection chose which slot Zou Shi sits in: she is exposed by her skill, whichever it is.
     const zouSlot = state.seats[0].generals!.main.generalDefinitionId === 'kingdomWars:zou-shi' ? 'main' : 'deputy';
     step(skillAction('kingdomWars:femme-fatale'));
-    expect(state.seats[0].generals![zouSlot].revealed).toBe(true);
+    expect(state.seats[0].generals![zouSlot]!.revealed).toBe(true);
     step(skillAction('kingdomWars:impetus-for-conflicts'));
     step({ kind: 'SelectAction', seatId: 'seat-0', selectionId: state.pendingSelection!.id, ids: ['impetus-c1'] });
     step({ kind: 'SelectAction', seatId: 'seat-0', selectionId: state.pendingSelection!.id, ids: [target] });

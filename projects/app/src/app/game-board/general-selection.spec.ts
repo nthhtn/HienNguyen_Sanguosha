@@ -134,6 +134,11 @@ describe('GeneralSelection', () => {
     expect(slot('deputy')).toContain('W2');
   });
 
+  it('the Guozhan pair screen shows no role badge', () => {
+    expect(el.querySelector('app-role-badge')).toBeNull();
+    expect(el.querySelector('.role-badge')).toBeNull();
+  });
+
   it('draws one HP icon per point of max HP', () => {
     expect(card('q1').querySelectorAll('app-hp-icons img')).toHaveLength(5);
   });
@@ -203,3 +208,96 @@ describe('GeneralSelection layout and info', () => {
 
 });
 
+
+describe('GeneralSelection with one-General actions', () => {
+  const one = (mainId: string): ChooseGeneralsAction => ({ kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId });
+  // What the engine offers a one-General table: one action per candidate, no Deputy.
+  const singles = candidates.map(one);
+  let fixture: ComponentFixture<GeneralSelection>;
+  let el: HTMLElement;
+  let emitted: ChooseGeneralsAction[];
+
+  const card = (id: string) => el.querySelector(`[data-general-id="${id}"]`) as HTMLElement;
+  const click = (id: string) => { card(id).click(); fixture.detectChanges(); };
+  const confirm = () => el.querySelector('button.confirm') as HTMLButtonElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [GeneralSelection] }).compileComponents();
+    fixture = TestBed.createComponent(GeneralSelection);
+    fixture.componentRef.setInput('candidates', candidates);
+    fixture.componentRef.setInput('actions', singles);
+    fixture.componentRef.setInput('registry', registry);
+    emitted = [];
+    fixture.componentInstance.chosen.subscribe((a) => emitted.push(a));
+    fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
+  });
+
+  it('with one-General actions the screen offers a single pick and no deputy slot', () => {
+    expect(el.querySelector('h2')!.textContent).toBe('Choose Your General');
+    expect(el.querySelector('.hint')!.textContent).toBe('Pick one General to lead you into battle.');
+    for (const id of candidates) expect(card(id).classList).not.toContain('disabled');
+    expect(el.querySelectorAll('.slot')).toHaveLength(1);
+    expect(el.querySelector('.slot.deputy')).toBeNull();
+    expect(el.querySelector('button.swap')).toBeNull();
+    expect(el.querySelector('.slot-label')!.textContent).toBe('Your General');
+    expect(el.querySelector('.slot-name')!.textContent).toContain('Pick a General');
+    click('q1');
+    expect(card('q1').classList).toContain('selected');
+    expect(card('q1').querySelector('.role-chip')).toBeNull();
+    expect(el.querySelector('.slot-name')!.textContent).toContain('Q1');
+    expect(el.querySelector('.summary')!.textContent!.trim()).toBe('HP 5');
+    expect(el.querySelector('.summary')!.textContent).not.toContain('Kingdom');
+  });
+
+  it('selecting another card replaces the selection', () => {
+    click('w1');
+    click('s1');
+    expect(card('w1').classList).not.toContain('selected');
+    expect(card('s1').classList).toContain('selected');
+    expect(el.querySelectorAll('.candidate.selected')).toHaveLength(1);
+    click('s1');
+    expect(el.querySelectorAll('.candidate.selected')).toHaveLength(0);
+  });
+
+  it('Confirm is disabled until a General is selected', () => {
+    expect(confirm().disabled).toBe(true);
+    click('w2');
+    expect(confirm().disabled).toBe(false);
+  });
+
+  it('confirming dispatches a ChooseGeneralsAction without deputyId', () => {
+    click('w1');
+    click('s1');
+    confirm().click();
+    expect(emitted).toEqual([singles[3]]);
+    expect(emitted[0]).toBe(singles[3]);
+    expect('deputyId' in emitted[0]).toBe(false);
+  });
+
+  it('names the choosing seat and shows the Lord’s pick when given one', () => {
+    fixture.componentRef.setInput('seatName', 'Hing');
+    fixture.componentRef.setInput('lordPick', 'Cao Cao');
+    fixture.detectChanges();
+    expect(el.querySelector('h2')!.textContent).toBe('Choose a General for Hing');
+    expect(el.querySelector('.lord-pick')!.textContent!.trim()).toBe('The Lord chose Cao Cao.');
+  });
+
+  it('shows no Lord’s pick line when there is none', () => {
+    expect(el.querySelector('.lord-pick')).toBeNull();
+  });
+
+  it("the one-General selection header shows the viewer's own role", () => {
+    expect(el.querySelector('.intro app-role-badge .role-badge')).toBeNull();
+    fixture.componentRef.setInput('role', 'rebel');
+    fixture.detectChanges();
+    const badge = el.querySelector('.intro app-role-badge .role-badge')!;
+    expect(badge.getAttribute('data-role')).toBe('rebel');
+    expect(badge.querySelector('.role-name.role-you')!.textContent!.trim()).toBe('Your Role: Rebel');
+    // The title stays the title alone.
+    expect(el.querySelector('h2')!.textContent).toBe('Choose Your General');
+    fixture.componentRef.setInput('role', undefined);
+    fixture.detectChanges();
+    expect(el.querySelector('app-role-badge .role-badge')).toBeNull();
+  });
+});

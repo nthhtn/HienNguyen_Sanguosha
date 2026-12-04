@@ -3,7 +3,7 @@ import { buildContentRegistry } from 'content';
 import { makeTranslator } from './i18n/translator';
 import { vi } from './i18n/vi';
 import {
-  actionLabel, cardIdDisplayName, conversionLabel, generalDisplayName, kingdomDisplayName, registryCardName, seatForce, seatKingdomLabel, seatName, suitLabel, targetLabel, targetingParts,
+  actionLabel, cardIdDisplayName, conversionLabel, generalDisplayName, kingdomDisplayName, registryCardName, roleDisplayName, seatForce, seatKingdomLabel, seatName, suitLabel, targetLabel, targetingParts,
 } from './labels';
 
 const tr = makeTranslator(vi);
@@ -215,5 +215,17 @@ describe('Vietnamese names from ids', () => {
   it('keeps English names for the English locale', () => {
     expect(cardIdDisplayName('sha')).toBe('Slash');
     expect(generalDisplayName('gan-ning')).toBe('Gan Ning');
+  });
+});
+
+describe('roleDisplayName', () => {
+  it('roleDisplayName gives the four names in English and Vietnamese', () => {
+    const roles = ['lord', 'loyalist', 'rebel', 'traitor'];
+    expect(roles.map((r) => roleDisplayName(r))).toEqual(['Lord', 'Loyalist', 'Rebel', 'Traitor']);
+    expect(roles.map((r) => roleDisplayName(r, tr))).toEqual(['Chủ công', 'Trung thần', 'Phản tặc', 'Nội gián']);
+  });
+
+  it('an unknown role id is never shown as raw text, in either language', () => {
+    expect(roleDisplayName('boss', tr)).toBe('Boss');
   });
 });

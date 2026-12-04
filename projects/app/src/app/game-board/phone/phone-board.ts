@@ -196,7 +196,7 @@ export class PhoneBoard {
   private details: MatDialogRef<SeatDetailsDialog> | null = null;
 
   protected openDetails(seatId: string): void {
-    this.details = this.dialog.open<SeatDetailsDialog, SeatDetailsData>(SeatDetailsDialog, { data: { state: this.state, seatId }, width: 'min(92vw, 560px)' });
+    this.details = this.dialog.open<SeatDetailsDialog, SeatDetailsData>(SeatDetailsDialog, { data: { state: this.state, seatId, viewerSeatId: this.viewerSeatId() }, width: 'min(92vw, 560px)' });
   }
 
   protected readonly seats = computed(() => phoneSeats(this.state().seats, this.viewerSeatId()));

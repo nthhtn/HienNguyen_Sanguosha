@@ -23,6 +23,11 @@ describe('SeatPortrait', () => {
     expect(srcs(render(null))).toEqual([HIDDEN_GENERAL_ART_URL, HIDDEN_GENERAL_ART_URL]);
   });
 
+  it('a one-General seat shows one portrait, and a masked one the card back', () => {
+    expect(srcs(render({ main: { generalDefinitionId: 'cao-cao', revealed: true } }))).toEqual([generalSkinUrl('cao-cao')]);
+    expect(srcs(render({ main: { generalDefinitionId: 'hidden', revealed: false } }))).toEqual([HIDDEN_GENERAL_ART_URL]);
+  });
+
   it('is not interactive', () => {
     expect(render({ main: { generalDefinitionId: 'guan-yu', revealed: true }, deputy: { generalDefinitionId: 'zhang-fei', revealed: true } }).querySelector('button')).toBeNull();
   });

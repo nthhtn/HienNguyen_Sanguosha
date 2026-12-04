@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { ruleBasedPolicy } from 'bots';
+import { botViewOf, ruleBasedPolicy } from 'bots';
 import { buildContentRegistry } from 'content';
-import { getActiveSeatId, getLegalActions, redactStateForSeat } from 'engine';
-import type { GameState } from 'engine';
-import { applyActions, drawSeats, engineContext, openingState, stateHash } from '../game/engineGame';
+import { getActiveSeatId, getLegalActions } from 'engine';
+import type { GameRules, GameState } from 'engine';
+import { applyActions, drawSeats, engineContext, openingState, replay, stateHash } from '../game/engineGame';
 import { TAKEOVER_AWAY_MS } from '../game/gameRunner';
 import { ManualScheduler } from '../game/testing';
 import { createMemoryRepositories } from '../persistence/memory/memoryRepositories';
@@ -20,7 +20,7 @@ const ctx = engineContext(registry);
 const SEED = 1;
 
 function service(repos: Repositories, scheduler: ManualScheduler, buildId: string, logError = jest.fn()) {
-  return new RoomService({ repos, seatLimits: { min: 2, max: 6 }, now: scheduler.clock, logError, registry, buildId, randomSeed: () => 1234, scheduler, startHoldMs: 0 });
+  return new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false, now: scheduler.clock, logError, registry, buildId, randomSeed: () => 1234, scheduler, startHoldMs: 0 });
 }
 
 const registered = (repos: Repositories, name: string) =>
@@ -35,10 +35,12 @@ async function connect(rooms: RoomService, user: UserRecord, roomId: string) {
 // Stores a playing open room (Ann and Bot 1) whose game has three bot-chosen
 // actions, as a crash would leave it. `tamper` changes the second hash, and
 // `badAction` replaces the third action with one the engine refuses.
-async function storedGame(repos: Repositories, options: { buildId?: string; tamper?: boolean; badAction?: boolean; annLeft?: boolean } = {}) {
+// `rules` are the room's and the game's, stored as a game from before modes was (no mode, no packs).
+async function storedGame(repos: Repositories, options: { buildId?: string; tamper?: boolean; badAction?: boolean; annLeft?: boolean; rules?: GameRules } = {}) {
   const at = new Date(T0);
+  const rules = options.rules ?? {};
   const ann = await registered(repos, 'Ann');
-  const room = await repos.rooms.create({ visibility: 'open', seatCount: 2, rules: {}, now: at });
+  const room = await repos.rooms.create({ visibility: 'open', seatCount: 2, rules, now: at });
   const host = await repos.rooms.addPlayer({ roomId: room.id, userId: ann.id, kind: 'human', displayName: 'Ann', now: at });
   const bot = await repos.rooms.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: 'Bot 1', now: new Date(T0 + 1) });
   await repos.rooms.update(room.id, { hostPlayerId: host.id, status: 'playing' }, at);
@@ -49,12 +51,12 @@ async function storedGame(repos: Repositories, options: { buildId?: string; tamp
     ],
     SEED
   );
-  const game = await repos.games.create({ roomId: room.id, seed: SEED, seats, rules: {}, buildId: options.buildId ?? 'old-build', now: at });
-  let state: GameState = openingState(ctx, SEED, seats, {});
+  const game = await repos.games.create({ roomId: room.id, seed: SEED, seats, rules, buildId: options.buildId ?? 'old-build', now: at });
+  let state: GameState = openingState(ctx, SEED, seats, rules);
   const rows: NewGameAction[] = [];
   for (let seq = 1; seq <= 3; seq += 1) {
     const seatId = getActiveSeatId(state)!;
-    const action = ruleBasedPolicy.decide(redactStateForSeat(state, seatId), seatId, getLegalActions(state, seatId, registry), registry, null).action;
+    const action = ruleBasedPolicy.decide(botViewOf(state, seatId), seatId, getLegalActions(state, seatId, registry), registry, null).action;
     state = applyActions(ctx, state, [action]).at(-1)!;
     rows.push({ seq, seatId, source: 'bot', action, stateHash: stateHash(state) });
   }
@@ -161,6 +163,56 @@ describe('RoomService.restore', () => {
     const { connection } = await connect(rooms, ann, id);
     expect(connection.last('welcome')!.game).toMatchObject({ paused: false });
   });
+
+  it('a game stored with no mode and deck identity replays as Guozhan with matching hashes', async () => {
+    const repos = createMemoryRepositories();
+    const scheduler = new ManualScheduler(T0);
+    const logError = jest.fn();
+    const { ann, roomId, game, hash } = await storedGame(repos, { buildId: 'old-build', rules: { deck: 'identity' } });
+    expect(game).toMatchObject({ modeId: null, contentPackIds: null, rules: { deck: 'identity' } });
+    const actions = await repos.games.listActions(game.id);
+    expect(stateHash(replay(ctx, game, actions, true))).toBe(hash);
+    const rooms = service(repos, scheduler, 'new-build', logError);
+    await rooms.restore();
+    expect(rooms.snapshot(ann, roomId).status).toBe('playing');
+    expect(logError).not.toHaveBeenCalled();
+  });
+
+  it('an Identity room starts, deals roles and replays to the same hashes after a restart', async () => {
+    const repos = createMemoryRepositories();
+    const scheduler = new ManualScheduler(T0);
+    const first = service(repos, scheduler, 'old-build');
+    const ann = await registered(repos, 'Ann');
+    const roomId = await first.create(ann, { seatCount: 5, rules: {}, displayName: 'Ann', modeId: 'identity' });
+    const { connection, playerId } = await connect(first, ann, roomId);
+    for (let i = 0; i < 4; i += 1) await first.command(ann, roomId, playerId, { type: 'lobby.addBot' });
+    await first.command(ann, roomId, playerId, { type: 'lobby.start' });
+    const gameId = connection.game!.gameId;
+    expect(await repos.games.findById(gameId)).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'], rules: { deck: 'identity' } });
+    // Ann goes away, so the bots (and her seat's bot) play on.
+    await first.disconnect(roomId, playerId, connection);
+    for (let i = 0; i < 500 && scheduler.nextAt !== null; i += 1) {
+      if ((await repos.games.listActions(gameId)).length >= 8) break;
+      await scheduler.advance(scheduler.nextAt - scheduler.now);
+    }
+    await first.stop();
+    const game = (await repos.games.findById(gameId))!;
+    const actions = await repos.games.listActions(gameId);
+    expect(actions.length).toBeGreaterThanOrEqual(8);
+    // Roles are dealt, and the Lord chooses first.
+    const opening = replay(engineContext(registry, 'identity'), game, [], false);
+    const lord = opening.seats.find((s) => s.role === 'lord')!;
+    expect(opening.seats.every((s) => s.role !== undefined)).toBe(true);
+    expect(actions[0].seatId).toBe(lord.id);
+    expect(() => replay(engineContext(registry, 'identity'), game, actions, true)).not.toThrow();
+    // Another build checks every hash: the game goes on.
+    const logError = jest.fn();
+    const restarted = service(repos, new ManualScheduler(scheduler.now), 'new-build', logError);
+    await restarted.restore();
+    expect(restarted.snapshot(ann, roomId).status).toBe('playing');
+    expect(logError).not.toHaveBeenCalled();
+    await restarted.stop();
+  }, 60_000);
 
   it('stop() leaves no game timer behind', async () => {
     const repos = createMemoryRepositories();

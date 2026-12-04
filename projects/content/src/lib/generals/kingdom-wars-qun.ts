@@ -1,5 +1,5 @@
 import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, UsedCard } from 'engine';
-import { discardOwed, endFlagOf, requireZoneOfKind, slotSilenced } from 'engine';
+import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced } from 'engine';
 import { seatCardOptions } from '../shared/choices';
 import { exposedGroup, exposedKingdom, exposedKingdomCounts, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
 import { abilityKey } from '../shared/steps';
@@ -59,7 +59,7 @@ const axeVictimValid = (state: GameState, victim: string): boolean => isLiving(s
 type AskStep = Extract<Effect, { kind: 'AskUseEffect' }>;
 type SkillStep = Extract<Effect, { kind: 'SkillStepEffect' }>;
 const generalHidden = (state: GameState, owner: GeneralOwner): boolean =>
-  !state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot].revealed;
+  !state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.revealed;
 
 const insanityAxe: SkillDefinition = {
   id: 'kingdomWars:insanity-axe',
@@ -214,7 +214,7 @@ const celebrity: SkillDefinition = {
         if (damage.target.kind !== 'seat' || damage.target.seatId !== owner.seatId || damage.source?.kind !== 'seat') return false;
         const { seatId } = damage.source;
         const source = state.seats.find((s) => s.id === seatId);
-        return !!source?.generals && !(source.generals.main.revealed && source.generals.deputy.revealed);
+        return !!source?.generals && !allRevealed(source.generals);
       },
       // Reduced to 0 there is no damage at all: the step is dropped (no DamageDealtEvent, no after-damage
       // trigger, no chain), only the log line stays.
@@ -385,7 +385,7 @@ const femmeFatale: SkillDefinition = {
   id: 'kingdomWars:femme-fatale',
   blocksOtherReveals: true,
   active: {
-    canUse: (state, { seatId, owner }) => state.seats.find((s) => s.id === seatId)?.generals?.[owner.slot].revealed === false,
+    canUse: (state, { seatId, owner }) => state.seats.find((s) => s.id === seatId)?.generals?.[owner.slot]?.revealed === false,
     start: () => [],
   },
 };
@@ -401,7 +401,7 @@ const equipmentOf = (state: GameState, seatId: string, registry: ContentRegistry
 const fullyExposedOthers = (state: GameState, seatId: string) =>
   otherLivingSeatIds(state, seatId).filter((id) => {
     const generals = state.seats.find((s) => s.id === id)?.generals;
-    return !!generals && generals.main.revealed && generals.deputy.revealed;
+    return !!generals && allRevealed(generals);
   });
 
 const impetusForConflicts: SkillDefinition = {
@@ -437,7 +437,7 @@ const impetusForConflicts: SkillDefinition = {
           targetSeatId: target,
           options: (['main', 'deputy'] as const).map((slot) => ({
             id: slot,
-            shows: { kind: 'general' as const, generalId: generals[slot].generalDefinitionId },
+            shows: { kind: 'general' as const, generalId: generals[slot]?.generalDefinitionId ?? '' },
             effects: [skillStep(owner, 'hide', { cardId, target, slot })],
           })),
         }),

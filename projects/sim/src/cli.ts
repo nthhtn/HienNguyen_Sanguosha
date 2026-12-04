@@ -8,6 +8,7 @@ import { collectSamples, fitPairs, fitValues, forceLifts, formatDeckTable, forma
 import type { FitDeck, PickSample } from './fitGenerals';
 import { checkInvariants } from './invariants';
 import { compareBalance, formatBalanceReport, formatComparison, runBalance } from './balance';
+import { formatIdentityBalance, runIdentityBalance } from './identity';
 
 const registry = buildContentRegistry();
 
@@ -77,6 +78,16 @@ function runFitGenerals(games: number, range: string, first: number, deck: strin
   process.stdout.write(fitDeck === 'kingdomWars' ? formatDeckTable(fit, fitPairs(samples, fit.values, candidatePairs()), forceLifts(samples), command) : formatTable(fit, command));
 }
 
+// Each seat count in the range plays `games` Identity games on seeds firstSeed onward.
+function runIdentityBalanceCommand(games: number, range: string, policy: string, first: number): void {
+  // A bare seat count N means the range N-N.
+  const match = /^(\d+)(?:-(\d+))?$/.exec(range);
+  if (!match) throw new Error(`Seat range must look like 5-8 or 5, got "${range}"`);
+  const [minSeats, maxSeats] = [Number(match[1]), Number(match[2] ?? match[1])];
+  if (minSeats > maxSeats) throw new Error(`Seat range ${range} is empty`);
+  console.log(formatIdentityBalance(runIdentityBalance({ games, seats: [minSeats, maxSeats], policy: parseBotKind(policy), firstSeed: first })));
+}
+
 const [, , mode, arg1, arg2, arg3, arg4, arg5, arg6] = process.argv;
 if (mode === 'single') {
   runSingle(Number(arg1 ?? 1), Number(arg2 ?? 4));
@@ -106,9 +117,16 @@ if (mode === 'single') {
     console.error(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;
   }
+} else if (mode === 'identity-balance') {
+  try {
+    runIdentityBalanceCommand(Number(arg1 ?? 100), arg2 ?? '5-8', arg3 ?? 'rule-based', Number(arg4 ?? 0));
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exitCode = 1;
+  }
 } else {
   console.error(
-    'Usage: sim single <seed> <numSeats> | sim batch <numGames> <numSeats> | sim balance <games> <numSeats> <policyA> <policyB> <firstSeed> | sim tournament <games> <numSeats> <challenger> <baseline> [firstSeed] [mirrored|unmirrored] | sim fit-generals <games-per-seat-count> <seats>|<minSeats>-<maxSeats> <firstSeed> [identity|kingdomWars]'
+    'Usage: sim single <seed> <numSeats> | sim batch <numGames> <numSeats> | sim balance <games> <numSeats> <policyA> <policyB> <firstSeed> | sim tournament <games> <numSeats> <challenger> <baseline> [firstSeed] [mirrored|unmirrored] | sim fit-generals <games-per-seat-count> <seats>|<minSeats>-<maxSeats> <firstSeed> [identity|kingdomWars] | sim identity-balance <games> <seats>|<minSeats>-<maxSeats> [policy] [firstSeed]'
   );
   process.exitCode = 1;
 }

@@ -7,6 +7,7 @@ import * as botNames from './migrations/0005_bot_names';
 import * as seatResults from './migrations/0006_game_seat_results';
 import * as seatResultsFailed from './migrations/0007_seat_results_failed';
 import * as identities from './migrations/0008_identities';
+import * as roomMode from './migrations/0009_room_mode';
 import { Database } from './postgres/schema';
 
 // Listed explicitly rather than read from disk, so migrations run the same
@@ -20,6 +21,7 @@ const MIGRATIONS: Record<string, Migration> = {
   '0006_game_seat_results': seatResults,
   '0007_seat_results_failed': seatResultsFailed,
   '0008_identities': identities,
+  '0009_room_mode': roomMode,
 };
 
 export async function migrateToLatest(db: Kysely<Database>): Promise<void> {

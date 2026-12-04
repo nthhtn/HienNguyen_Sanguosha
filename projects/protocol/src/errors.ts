@@ -33,7 +33,10 @@ export type ErrorCode =
   | 'chat_too_long'
   | 'chat_rate_limited'
   | 'chat_unavailable'
-  | 'registered_only';
+  | 'registered_only'
+  | 'unknown_mode'
+  | 'invalid_content_pack'
+  | 'mode_not_available';
 
 // Every error the server sends: a stable code for code, a message for people.
 export interface ErrorBody {
@@ -75,4 +78,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   chat_rate_limited: 'You are sending messages too fast. Wait a moment',
   chat_unavailable: 'There is no chat in this room',
   registered_only: 'Sign in with an account to see your games',
+  unknown_mode: "That game mode isn't available",
+  invalid_content_pack: "That content pack doesn't fit this mode",
+  mode_not_available: "This game mode isn't available on this server",
 };

@@ -206,4 +206,10 @@ describe('collectSamples', () => {
     const samples = collectSamples(1, 4, 0, 'kingdomWars');
     for (const x of samples) for (const id of x.generalIds) expect(id.startsWith('kingdomWars:')).toBe(true);
   });
+  it('picks differ from game to game at the same seat, whatever the bots see', () => {
+    const samples = collectSamples(6, 4, 0, 'kingdomWars');
+    const firstSeatPairs = samples.filter((_, i) => i % 4 === 0).map((x) => x.generalIds.join('+'));
+    expect(firstSeatPairs.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(firstSeatPairs).size).toBeGreaterThan(1);
+  });
 });

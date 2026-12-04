@@ -3,8 +3,9 @@ import { GameService, TutorialHooks } from './game.service';
 import { PlaybackGate } from './playback-gate.service';
 import { PlaybackSpeed } from './playback-speed.service';
 import { pickRandomAction, ruleBasedPolicy } from 'bots';
-import { botNameIds } from 'content';
-import { Action, createRng, getLegalActions, redactStateForSeat } from 'engine';
+import { botNameIds, guozhanMaxSeats, guozhanMode, identityMaxSeats } from 'content';
+import { Action, createGame, createRng, getLegalActions, redactStateForSeat } from 'engine';
+import { isIdentityState, roleOf } from './identity-state';
 import { JUDGMENT_LEAD_IN_MS } from 'engine';
 import { askToChange, settleJudgment } from './settled-judgment.testing';
 
@@ -145,8 +146,8 @@ describe('GameService', () => {
   });
 
   it('completes general selection for every seat, rests in turn 1\'s Start window, then settles in its Play phase', () => {
-    // Seed 4 deals a mixed-kingdom Identity table, so the game is still running after selection.
-    service.startGame(3, 4, 'pass-and-play', [], { deck: 'identity' });
+    // Seed 1 deals a Guozhan (Kingdom Wars) table that is still running after selection. The Identity deck now plays Identity mode.
+    service.startGame(3, 1, 'pass-and-play');
     finishSelection(service);
     expect(service.state()!.phase).toBe('Start');
     expect(service.state()!.turn.startWindow).toBe(true);
@@ -314,7 +315,7 @@ describe('GameService in vs-bots mode', () => {
   });
 
   it('plays on to a result even if the human only ends phases and passes, then stops (Review Focus 1)', () => {
-    service.startGame(3, 2, 'vs-bots', [], { deck: 'identity' });
+    service.startGame(3, 2, 'vs-bots');
     for (let step = 0; step < 200000 && !service.state()!.result; step++) {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       const legal = service.legalActions();
@@ -518,6 +519,160 @@ describe('GameService: a settled judgment', () => {
   });
 });
 
+
+describe('GameService seat ranges and Guozhan', () => {
+  let service: GameService;
+
+  beforeEach(() => {
+    service = TestBed.inject(GameService);
+  });
+
+  it('maxSeatsFor and minSeatsFor give 2..max for Guozhan and 4..identityMaxSeats for Identity', () => {
+    expect(service.minSeatsFor(undefined)).toBe(2);
+    expect(service.maxSeatsFor(undefined)).toBe(guozhanMaxSeats(service.registry));
+    expect(service.minSeatsFor('kingdomWars')).toBe(2);
+    expect(service.maxSeatsFor('kingdomWars')).toBe(guozhanMaxSeats(service.registry, 'kingdomWars'));
+    expect(service.minSeatsFor('identity')).toBe(4);
+    expect(service.maxSeatsFor('identity')).toBe(identityMaxSeats(service.registry));
+    // The existing field stays the default deck's cap.
+    expect(service.maxSeats).toBe(service.maxSeatsFor(undefined));
+  });
+
+  it('a seat count outside the range reports an error instead of throwing', () => {
+    expect(() => service.startGame(3, 1, 'vs-bots', [], { deck: 'identity' })).not.toThrow();
+    expect(service.state()).toBeNull();
+    expect(service.lastError()?.detail).toContain('Identity needs between 4 and');
+    const over = identityMaxSeats(service.registry) + 1;
+    expect(() => service.startGame(over, 1, 'pass-and-play', [], { deck: 'identity' })).not.toThrow();
+    expect(service.state()).toBeNull();
+    expect(service.lastError()).not.toBeNull();
+    expect(() => service.startGame(1, 1)).not.toThrow();
+    expect(service.state()).toBeNull();
+    expect(service.lastError()).not.toBeNull();
+  });
+
+  it('a Guozhan game is created exactly as before', () => {
+    const rules = { judgmentNotice: true, logPasses: true, partnerReward: true };
+    service.startGame(4, 42, 'pass-and-play', [], { firstRevealDraw: true });
+    const expected = createGame(guozhanMode, service.registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], 42, { firstRevealDraw: true, ...rules });
+    const state = service.state()!;
+    expect(state).toEqual({ ...expected, players: expected.players.map((p) => ({ ...p, kind: 'human' })) });
+    expect(state.rules).toEqual({ firstRevealDraw: true, ...rules });
+    expect(isIdentityState(state)).toBe(false);
+  });
+});
+
+describe('GameService in Identity mode', () => {
+  let service: GameService;
+  const identity = { deck: 'identity' as const };
+  const lordOf = () => service.state()!.seats.find((s) => s.role === 'lord')!.id;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    service = TestBed.inject(GameService);
+    service.botDelayMs = 0;
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  function flushBots(): void {
+    for (let guard = 0; service.botThinkingSeatId() && guard < 50000; guard++) jest.runOnlyPendingTimers();
+  }
+
+  // Starts a 5-seat vs-bots Identity game on the first seed whose Lord matches.
+  function startWhere(lordIsHuman: boolean): void {
+    for (let seed = 1; seed < 200; seed++) {
+      service.startGame(5, seed, 'vs-bots', [], identity);
+      if ((lordOf() === 'seat-0') === lordIsHuman) return;
+    }
+    throw new Error('no seed found');
+  }
+
+  it("an Identity vs-bots game starts with roles dealt and the human's own role visible in its view", () => {
+    service.startGame(5, 3, 'vs-bots', [], identity);
+    const state = service.state()!;
+    expect(service.lastError()).toBeNull();
+    expect(isIdentityState(state)).toBe(true);
+    expect(state.generalSelection!.generalsPerSeat).toBe(1);
+    expect(state.rules).toEqual({ deck: 'identity', judgmentNotice: true, logPasses: true });
+    const view = service.visibleState()!;
+    const lord = lordOf();
+    for (const seat of view.seats) {
+      if (seat.id === 'seat-0' || seat.id === lord) expect(seat.role).toBe(roleOf(state, seat.id));
+      else expect(seat.role).toBeUndefined();
+    }
+    expect(roleOf(view, 'seat-0')).toBeDefined();
+  });
+
+  it('drops the Guozhan-only rules from an Identity game', () => {
+    service.startGame(5, 3, 'pass-and-play', [], { ...identity, firstRevealDraw: true, partnerReward: true });
+    expect(service.state()!.rules).toEqual({ deck: 'identity', judgmentNotice: true, logPasses: true });
+  });
+
+  it('the Lord chooses first (activeSeatId is the Lord seat) and bots then choose: the human is the Lord', () => {
+    startWhere(true);
+    expect(service.activeSeatId()).toBe('seat-0');
+    expect(service.botThinkingSeatId()).toBeNull();
+    expect(service.legalActions().length).toBeGreaterThan(0);
+    service.submit(service.legalActions()[0]);
+    expect(service.lastError()).toBeNull();
+    expect(service.state()!.seats[0].generals).not.toBeNull();
+    expect(service.botThinkingSeatId()).toBe('seat-1');
+    flushBots();
+    expect(service.state()!.phase).not.toBe('GeneralSelection');
+    expect(service.state()!.seats.every((s) => s.generals !== null)).toBe(true);
+  });
+
+  it('the Lord chooses first (activeSeatId is the Lord seat) and bots then choose: a bot is the Lord', () => {
+    startWhere(false);
+    const lord = lordOf();
+    expect(service.activeSeatId()).toBe(lord);
+    expect(service.botThinkingSeatId()).toBe(lord);
+    expect(service.legalActions()).toEqual([]);
+    jest.runOnlyPendingTimers();
+    expect(service.lastError()).toBeNull();
+    const lordSeat = service.state()!.seats.find((s) => s.id === lord)!;
+    expect(lordSeat.generals).not.toBeNull();
+    // The human chooses next, seeing the Lord's pick, with no bot moving meanwhile.
+    expect(service.activeSeatId()).toBe('seat-0');
+    expect(service.botThinkingSeatId()).toBeNull();
+    expect(service.visibleState()!.seats.find((s) => s.id === lord)!.generals).toEqual(lordSeat.generals);
+    service.submit(service.legalActions()[0]);
+    flushBots();
+    expect(service.state()!.phase).not.toBe('GeneralSelection');
+    expect(service.state()!.seats.every((s) => s.generals !== null)).toBe(true);
+  });
+
+  it('a vs-bots Identity game plays to a result with the human passing every optional decision', () => {
+    service.startGame(5, 2, 'vs-bots', [], identity);
+    for (let step = 0; step < 200000 && !service.state()!.result; step++) {
+      if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
+      expect(service.lastError()).toBeNull();
+      const legal = service.legalActions();
+      service.submit(legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction') ?? legal[0]);
+    }
+    const result = service.state()!.result!;
+    expect(result).not.toBeNull();
+    expect(result.winningSide).toBeDefined();
+    expect(Object.keys(result.seatRoles!).sort()).toEqual(['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4']);
+    expect(service.botThinkingSeatId()).toBeNull();
+  });
+
+  it('startFromState plays an Identity state with the Identity rules', () => {
+    service.startGame(5, 2, 'vs-bots', [], identity);
+    const dealt = service.state()!;
+    const allBots = { ...dealt, players: dealt.players.map((p) => ({ ...p, kind: 'bot' as const })) };
+    service.startGame(4, 1, 'vs-bots');
+    service.startFromState(allBots, 'vs-bots');
+    flushBots();
+    expect(service.lastError()).toBeNull();
+    expect(service.state()!.result?.seatRoles).toBeDefined();
+  });
+});
 
 describe('GameService.startFromState', () => {
   let service: GameService;

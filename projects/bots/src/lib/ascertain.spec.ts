@@ -7,7 +7,7 @@ import { act, actor, card, decide, registry, table } from './testing';
 describe('a bot that used Ascertain', () => {
   const hidden = (s: GameState): GameState => ({
     ...s,
-    seats: s.seats.map((x) => (x.id === 'seat-b' && x.generals ? { ...x, generals: { ...x.generals, deputy: { ...x.generals.deputy, revealed: false } } } : x)),
+    seats: s.seats.map((x) => (x.id === 'seat-b' && x.generals ? { ...x, generals: { ...x.generals, deputy: { ...x.generals.deputy!, revealed: false } } } : x)),
   });
 
   it('is offered the Recast and each other seat', () => {

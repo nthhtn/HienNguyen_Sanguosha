@@ -34,6 +34,25 @@ function table(mainRevealed: boolean, deputyRevealed: boolean, eliminated = fals
 const owner = (slot: 'main' | 'deputy', skillId: string) => ({ kind: 'general' as const, seatId: 'a', slot, skillId });
 
 describe('skills in play', () => {
+  describe('a Lord skill', () => {
+    const withRole = (role?: string) => {
+      const t = table(true, true);
+      if (role) t.seats[0].role = role;
+      return t;
+    };
+    const ids = (t: GameState) => skillsInPlay(t, 'a', registry).map((s) => s.owner.skillId);
+
+    it('is held by a Lord seat', () => {
+      expect(ids(withRole('lord'))).toContain('crown');
+    });
+    it('is not held by a Loyalist seat', () => {
+      expect(ids(withRole('loyalist'))).not.toContain('crown');
+    });
+    it('is not held by a seat with no role', () => {
+      expect(ids(withRole())).not.toContain('crown');
+    });
+  });
+
   it('a revealed General: every skill but a Lord skill, with no reveal needed', () => {
     expect(skillsInPlay(table(true, true), 'a', registry).map((s) => [s.owner, s.needsReveal])).toEqual([
       [owner('main', 'iron'), false],

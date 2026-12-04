@@ -5,6 +5,7 @@ import { ContentRegistry, GameModeDefinition, GeneralDefinition } from '../regis
 import { GameResult, GameState, Kingdom, Seat } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { createRng } from '../rng/rng';
+import { getActingSeatIds, getActiveSeatId } from './activeSeat';
 
 function general(id: string, kingdom: Kingdom, maxHp: number): [string, GeneralDefinition] {
   return [id, { id, kingdom, maxHp, skills: [] }];
@@ -181,5 +182,56 @@ describe('redactStateForSeat during GeneralSelection', () => {
   it('leaves a null generalSelection as null', () => {
     const done = { ...selectingState(), phase: 'Judgment' as const, generalSelection: null };
     expect(redactStateForSeat(done, 'seat-a').generalSelection).toBeNull();
+  });
+});
+
+describe('one-General selection (generalsPerSeat 1)', () => {
+  function oneState(firstSeatId?: string): GameState {
+    const base = selectingState();
+    return {
+      ...base,
+      seats: [unchosenSeat('seat-0', 0), unchosenSeat('seat-1', 1), unchosenSeat('seat-2', 2)],
+      turn: { turnNumber: 1, ownerSeatId: 'seat-0', extraTurnStack: [] },
+      generalSelection: {
+        candidates: { 'seat-0': ['w1', 's1', 'q1'], 'seat-1': ['w2', 'u1', 'u2'], 'seat-2': ['s2', 'w3', 'q2'] },
+        generalsPerSeat: 1,
+        ...(firstSeatId ? { firstSeatId } : {}),
+      },
+    };
+  }
+  const chooseOne = (seatId: string, mainId: string): Action => ({ kind: 'ChooseGeneralsAction', seatId, mainId });
+
+  it('one-General table offers one choice per candidate', () => {
+    const legal = getLegalActions(oneState(), 'seat-0', registry);
+    expect(legal).toEqual([chooseOne('seat-0', 'w1'), chooseOne('seat-0', 's1'), chooseOne('seat-0', 'q1')]);
+    expect(legal.every((a) => a.kind === 'ChooseGeneralsAction' && a.deputyId === undefined)).toBe(true);
+  });
+
+  it('choosing seats a revealed General with its printed HP', () => {
+    const next = resolve(oneState(), chooseOne('seat-0', 'q1'), ctx).state;
+    const seat = next.seats[0];
+    expect(seat.generals).toEqual({ main: { generalDefinitionId: 'q1', revealed: true } });
+    expect(seat.kingdom).toBe('Qun');
+    expect(seat.combinedHp).toBe(5);
+    expect(seat.maxCombinedHp).toBe(5);
+  });
+
+  it('rejects a General that is not a candidate', () => {
+    expect(() => resolve(oneState(), chooseOne('seat-0', 'u1'), ctx)).toThrow(/not a candidate/);
+  });
+
+  it('firstSeatId limits who may act', () => {
+    const state = oneState('seat-1');
+    expect(getActingSeatIds(state)).toEqual(['seat-1']);
+    expect(getActiveSeatId(state)).toBe('seat-1');
+    expect(getLegalActions(state, 'seat-0', registry)).toEqual([]);
+    const next = resolve(state, chooseOne('seat-1', 'w2'), ctx).state;
+    expect(next.generalSelection?.firstSeatId).toBeUndefined();
+    expect(getActingSeatIds(next)).toEqual(['seat-0', 'seat-2']);
+    expect(getLegalActions(next, 'seat-0', registry).length).toBe(3);
+  });
+
+  it('a seat other than firstSeatId cannot choose first', () => {
+    expect(() => resolve(oneState('seat-1'), chooseOne('seat-0', 'w1'), ctx)).toThrow();
   });
 });

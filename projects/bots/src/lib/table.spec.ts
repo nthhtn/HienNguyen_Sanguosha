@@ -125,7 +125,7 @@ describe('seatDanger and isDangerous (rule 4)', () => {
 
   it('sums the danger of revealed Generals only', () => {
     const s = game(['Wei', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu']);
-    const mainOnly = s.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { ...x.generals!, deputy: { ...x.generals!.deputy, revealed: false } } } : x));
+    const mainOnly = s.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { ...x.generals!, deputy: { ...x.generals!.deputy!, revealed: false } } } : x));
     const both = { ...s, seats: mainOnly };
     expect(seatDanger(both, seat(both, 'seat-a'), registry, danger)).toBe(3.5);
     expect(seatDanger(both, seat(both, 'seat-b'), registry, danger)).toBe(2);

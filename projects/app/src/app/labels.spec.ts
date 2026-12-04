@@ -2,7 +2,7 @@ import { generalDisplayData } from 'content';
 import { makeTranslator } from './i18n/translator';
 import { vi } from './i18n/vi';
 import { buildContentRegistry } from 'content';
-import { actionLabel, cardDefinitionId, judgmentReaderName, cardIdDisplayName, generalDisplayName, kingdomDisplayName, seatName, suitLabel, targetLabel } from './labels';
+import { actionLabel, cardDefinitionId, judgmentReaderName, cardIdDisplayName, generalDisplayName, kingdomDisplayName, roleDisplayName, seatName, suitLabel, targetLabel } from './labels';
 import { Action, ContentRegistry, GameState, Target } from 'engine';
 
 function stateWithZones(): GameState {
@@ -156,6 +156,11 @@ describe('actionLabel', () => {
     expect(actionLabel(action, stateWithZones(), registryWithSha())).toBe('Choose Cao Cao (Main) and Xu Chu (Deputy)');
   });
 
+  it('labels a one-General ChooseGeneralsAction without a Deputy', () => {
+    const action: Action = { kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId: 'cao-cao' };
+    expect(actionLabel(action, stateWithZones(), registryWithSha())).toBe('Choose Cao Cao');
+  });
+
   it('labels PassAction and EndPhaseAction', () => {
     expect(
       actionLabel({ kind: 'PassAction', seatId: 'seat-0', pendingResponseId: 'r1' }, stateWithZones(), registryWithSha())
@@ -233,5 +238,12 @@ describe('seatName for a bot', () => {
   it('never reads a person as a bot, whatever they are called', () => {
     expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'zhou-cang' }], 'seat-0')).toBe('zhou-cang');
     expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'Hing', botNameId: 'zhou-cang' }], 'seat-0')).toBe('Hing');
+  });
+});
+
+describe('roleDisplayName', () => {
+  it('an unknown role id is never shown as raw text', () => {
+    expect(roleDisplayName('boss')).toBe('Boss');
+    expect(roleDisplayName('double-agent')).toBe('Double Agent');
   });
 });

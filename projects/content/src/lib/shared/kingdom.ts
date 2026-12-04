@@ -1,11 +1,12 @@
 import { livingSeatOrderFrom } from 'engine';
+import { anyRevealed } from 'engine';
 import type { ContentRegistry, GameState, GeneralOwner, Kingdom, Seat } from 'engine';
 
 /** The seat's exposed Kingdom, or null while it has none: hidden, or no General revealed yet. Read live from the Seat. */
 export function exposedKingdom(state: GameState, seatId: string): Exclude<Kingdom, 'hidden'> | null {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || seat.kingdom === 'hidden' || !seat.generals || seat.allegiance === 'ambitionist') return null; // generals is null until the seat has chosen
-  if (!seat.generals.main.revealed && !seat.generals.deputy.revealed) return null;
+  if (!anyRevealed(seat.generals)) return null;
   return seat.kingdom;
 }
 
@@ -19,7 +20,7 @@ export function sameKingdomSeatIds(state: GameState, seatId: string): string[] {
 /** The group a seat belongs to for "same Kingdom" comparisons: its exposed Kingdom, a group of one for an Ambitionist, null while it has none. */
 export function exposedGroup(state: GameState, seatId: string): string | null {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (seat?.allegiance === 'ambitionist' && seat.generals && (seat.generals.main.revealed || seat.generals.deputy.revealed)) return `ambitionist:${seatId}`;
+  if (seat?.allegiance === 'ambitionist' && seat.generals && anyRevealed(seat.generals)) return `ambitionist:${seatId}`;
   return exposedKingdom(state, seatId);
 }
 
@@ -55,7 +56,7 @@ export function ownKingdom(state: GameState, owner: GeneralOwner, registry: Cont
   const seat = state.seats.find((x) => x.id === owner.seatId);
   if (!seat?.generals) return null;
   if (seat.allegiance === 'ambitionist') return null; // plays for no Kingdom
-  const own = seat.kingdom !== 'hidden' ? seat.kingdom : registry.generals.get(seat.generals[owner.slot].generalDefinitionId)?.kingdom;
+  const own = seat.kingdom !== 'hidden' ? seat.kingdom : registry.generals.get(seat.generals[owner.slot]?.generalDefinitionId ?? '')?.kingdom;
   return !own || own === 'hidden' ? null : own;
 }
 

@@ -23,6 +23,9 @@ export type RoomErrorCode = Extract<
   | 'chat_too_long'
   | 'chat_rate_limited'
   | 'chat_unavailable'
+  | 'unknown_mode'
+  | 'invalid_content_pack'
+  | 'mode_not_available'
 >;
 
 // A room input that the rules refuse. Nothing changed; the sender gets the code.

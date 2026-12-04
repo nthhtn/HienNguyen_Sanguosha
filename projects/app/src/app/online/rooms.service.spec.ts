@@ -7,8 +7,9 @@ import { RoomsService } from './rooms.service';
 import { english } from '../i18n/msg.testing';
 
 const LIST: RoomList = {
-  rooms: [{ id: 'r1', visibility: 'open', hostName: 'Ann', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false }],
+  rooms: [{ id: 'r1', visibility: 'open', hostName: 'Ann', memberCount: 2, capacity: 4, status: 'lobby', youAreMember: false, modeId: 'guozhan', contentPackIds: ['kingdomWars'] }],
   seatLimits: { min: 2, max: 8 },
+  modes: [],
 };
 
 describe('RoomsService', () => {
@@ -81,5 +82,27 @@ describe('RoomsService', () => {
     expect(req.request.body).toEqual({ seatCount: 3, rules: {} });
     req.flush({ id: 'r-solo' });
     await expect(created).resolves.toBe('r-solo');
+  });
+
+  it("keeps the server's mode offers, and none before the first list", async () => {
+    expect(rooms.modes()).toEqual([]);
+    const modes = [{ id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: { min: 2, max: 8 } }];
+    const done = rooms.refresh();
+    http.expectOne('/api/rooms').flush({ ...LIST, modes });
+    await done;
+    expect(rooms.modes()).toEqual(modes);
+  });
+
+  it('create() and createSolo() send the mode and the packs', async () => {
+    const created = rooms.create({ seatCount: 5, modeId: 'identity', contentPackIds: ['identity'], rules: {}, displayName: 'Ann' });
+    const req = http.expectOne({ method: 'POST', url: '/api/rooms' });
+    expect(req.request.body).toEqual({ seatCount: 5, modeId: 'identity', contentPackIds: ['identity'], rules: {}, displayName: 'Ann' });
+    req.flush({ id: 'r1' });
+    await created;
+    const solo = rooms.createSolo({ seatCount: 5, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+    const soloReq = http.expectOne('/api/rooms/solo');
+    expect(soloReq.request.body).toEqual({ seatCount: 5, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+    soloReq.flush({ id: 'r2' });
+    await solo;
   });
 });

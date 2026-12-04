@@ -8,10 +8,9 @@ import {
   getActiveSeatId,
   getLegalActions,
   moveCard,
-  redactStateForSeat,
   resolve,
 } from 'engine';
-import { BotTurnMemory, ruleBasedPolicy } from 'bots';
+import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
 import { botNameDisplay, drawBotNameIds, guozhanMode } from 'content';
 import { botName } from 'protocol';
 
@@ -45,7 +44,7 @@ function takeMove(state: GameState, registry: ContentRegistry, memories: Memorie
   const seatId = getActiveSeatId(state);
   if (!seatId) throw new Error('No seat is due to act');
   const legal = getLegalActions(state, seatId, registry);
-  const decision = ruleBasedPolicy.decide(redactStateForSeat(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
+  const decision = ruleBasedPolicy.decide(botViewOf(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
   memories.set(seatId, decision.memory);
   return act(state, registry, decision.action);
 }
@@ -167,7 +166,7 @@ export function revealGenerals(state: GameState, seatId: string, slots: Array<'m
     ...state,
     seats: state.seats.map((s) =>
       s.id === seatId && s.generals
-        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } }
+        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, ...(s.generals.deputy ? { deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } : {}) } }
         : s
     ),
   };

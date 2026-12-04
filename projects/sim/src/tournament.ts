@@ -51,7 +51,7 @@ export function scoreGame(finalState: GameState, sideOfSeat: (seatId: string) =>
     const eliminatedAt = turnsBefore.get(seat.id);
     if (eliminatedAt !== undefined) score.deaths[side] += 1;
     score.turnsSurvived[side] += eliminatedAt ?? turns;
-    if (seat.generals && isCandidatePair(seat.generals.main.generalDefinitionId, seat.generals.deputy.generalDefinitionId)) score.synergySeats[side] += 1;
+    if (seat.generals?.deputy && isCandidatePair(seat.generals.main.generalDefinitionId, seat.generals.deputy.generalDefinitionId)) score.synergySeats[side] += 1;
     if (won) score.wins[side] += 1;
     // An Ambitionist is its own group, not its printed Kingdom.
     const group = seat.allegiance === 'ambitionist' ? 'Ambitionist' : seat.kingdom;
