@@ -48,5 +48,15 @@
       "en": "Alternate General artwork from the Sanguosha (Legends of the Three Kingdoms) skin collection, used for the Generals it covers. Not owned by this project; removed or replaced on request.",
       "vi": "Tranh Tướng thay thế từ bộ skin Tam Quốc Sát, dùng cho các Tướng mà bộ tranh có. Không thuộc sở hữu của dự án; sẽ gỡ hoặc thay thế khi có yêu cầu."
     }
+  },
+  "dynasty-warriors": {
+    "names": {
+      "en": "Dynasty Warriors",
+      "vi": "Tam Quốc Vô Song"
+    },
+    "provenance": {
+      "en": "Dynasty Warriors artwork from the Sanguosha (Legends of the Three Kingdoms) skin collection, used for the Generals it covers. Not owned by this project; removed or replaced on request.",
+      "vi": "Tranh Tam Quốc Vô Song từ bộ skin Tam Quốc Sát, dùng cho các Tướng mà bộ tranh có. Không thuộc sở hữu của dự án; sẽ gỡ hoặc thay thế khi có yêu cầu."
+    }
   }
 }
