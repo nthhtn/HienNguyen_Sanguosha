@@ -39,9 +39,9 @@
 **Interfaces:**
 - Produces: for each of the nine skills, a mechanics table the developer confirmed with "Correct". Tasks 2 to 9 write their tests from it.
 
-- [ ] **Step 1: For each skill, run `add-general-skill` through step 5:** quote the wording, fill the table from `.claude/skills/add-general-skill/mechanics.md` (grep each pattern name before using it), stop on every `unclear` or `gap` row and ask the developer one question per row, then wait for "Correct". Expected `gap` rows: who uses a card (Escort, Fierce General) and a seat using the Lord's skill (Amber Sky, Takeover), both already decided in the design as approach A and the Play Phase button, so each question restates that choice and asks for confirmation.
-- [ ] **Step 2: Run `add-general-skill-preview`** for the skills that resolve in several steps (Escort, Fierce General, Exaltation, Violent Tyrant, Takeover, Seem Foolish) and wait for each storyboard to be confirmed.
-- [ ] **Step 3: Commit** the confirmed tables and storyboards into the design doc as `docs: confirm Lord skill mechanics`. Zuo Ci needs no table, since his skills are unchanged and only his deal is new.
+- [x] **Step 1: For each skill, run `add-general-skill` through step 5:** quote the wording, fill the table from `.claude/skills/add-general-skill/mechanics.md` (grep each pattern name before using it), stop on every `unclear` or `gap` row and ask the developer one question per row, then wait for "Correct". Expected `gap` rows: who uses a card (Escort, Fierce General) and a seat using the Lord's skill (Amber Sky, Takeover), both already decided in the design as approach A and the Play Phase button, so each question restates that choice and asks for confirmation.
+- [x] **Step 2: Run `add-general-skill-preview`** for the skills that resolve in several steps (Escort, Fierce General, Exaltation, Violent Tyrant, Takeover, Seem Foolish) and wait for each storyboard to be confirmed.
+- [x] **Step 3: Commit** the confirmed tables and storyboards into the design doc as `docs: confirm Lord skill mechanics`. Zuo Ci needs no table, since his skills are unchanged and only his deal is new. **Done 2026-12-07:** all nine tables and storyboards are confirmed in the design doc, with films for all nine skills. Rulings to carry into the tests: Fierce General's helper Sha answers the demand only; Amber Sky and Takeover are once per turn per seat.
 
 ### Task 1: `seatForce`
 
