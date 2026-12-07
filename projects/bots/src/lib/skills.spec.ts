@@ -197,6 +197,10 @@ describe('Devil', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [tyrant('club')])))).toBe('decline');
   });
 
+  it('a Sun Ce asked whether to refuse a Takeover never refuses', () => {
+    expect(picked(decide(asking(table(), 'takeover', 'seat-b')))).toBe('use');
+  });
+
   it('lets a judgment that hurts a non-ally stand', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [shown('seat-b')])))).toBe('decline');
   });

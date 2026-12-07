@@ -230,8 +230,13 @@ function decide(
     const dying = reason?.kind === 'dying' ? view.seats.find((s) => s.id === reason.seatId) : undefined;
     // The answers it can give here: answer cards, and conversions made at response time (Dragon Courage...).
     const answersAvailable = legal.filter((a) => a.kind === 'RespondAction' || (a.kind === 'UseConversionAction' && !!a.pendingResponseId)).length;
+    // A window that asks the bot to answer for another seat's hit (Escort, Fierce General): only for an ally of that seat.
+    const hitOn = view.pendingResponse.outcome?.kind === 'DamageEffect' && view.pendingResponse.outcome.damage.target.kind === 'seat' ? view.pendingResponse.outcome.damage.target.seatId : undefined;
+    const hitSeat = hitOn !== undefined && hitOn !== seatId ? view.seats.find((s) => s.id === hitOn) : undefined;
     const worthAnswering =
-      !reason || reason.kind === 'card-effect'
+      hitSeat && (!reason || reason.kind === 'card-effect')
+        ? !!self && (isAlly(self, hitSeat, view) || (features.tableReading && relationOf(view, self, hitSeat) === 'truce'))
+        : !reason || reason.kind === 'card-effect'
         ? !(features.noWaste && features.answerRule) || !self || shouldAnswer(view, self, registry, dangerOf(registry), answersAvailable) // rules C3, C3a
         : reason.kind === 'dying'
           ? !!self && !!dying && (dying.id === seatId || isAlly(self, dying, view) || (features.tableReading && relationOf(view, self, dying) === 'truce'))

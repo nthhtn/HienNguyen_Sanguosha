@@ -1,74 +1,94 @@
-import type { Effect, GameState, GeneralOwner, Kingdom, PendingResponse, SkillTrigger } from 'engine';
+import type { ContentRegistry, Effect, GameState, GeneralOwner, Kingdom, PendingResponse, SkillDefinition, SkillTrigger } from 'engine';
 import { answerConditionMet, answeringConversions, answersAs, livingSeatOrderFrom } from 'engine';
 import { seatForce } from './force';
-import { isLiving, on } from './skills';
+import { isLiving, on, skillStep } from './skills';
 
 type OpenResponse = Extract<Effect, { kind: 'OpenResponseEffect' }>;
 
 // What the Lord's skills Escort and Fierce General add to a window that asks the Lord for a card: the other
-// seats of his Force may answer for him. The window is copied, in turn order from the Lord, once for each
-// seat of the Force that holds a matching card (as Wuxie's windows are, WuxieCheckEffect.order). A pass
-// opens the next copy, and the last one's pass runs the original effect. Every copy keeps what the window
-// carries, so an answer settles it as the Lord's own would.
+// seats of his Force may answer for him. The Lord's window is asked first. Passing it runs a step of the
+// skill that opens the next copy of the window for the first seat of the Force, in turn order, that holds a
+// matching card at that moment; a pass there runs the next step, and the end of the Force runs the original
+// effect. Who holds a card is looked at only when a seat's turn comes, so no state shows it earlier (as
+// WuxieCheckEffect.order is filtered one turn at a time). Every copy keeps what the window carries, so an
+// answer settles it as the Lord's own would.
 const CHAIN_KEY = 'lordChain';
+const STEP = 'lord-answer';
 
 // The effect that runs when nobody answers: the window's own, or, down a chain, the one the Lord's window had.
 export function originalEffectOf(pending: PendingResponse): Effect {
   return (pending.data?.[CHAIN_KEY] as { original: Effect } | undefined)?.original ?? pending.context.effect;
 }
 
-// Windows a seat other than the Lord may not answer for him (Coerce's Sha is then the Lord's own at the victim).
+// Windows a seat other than the Lord may not answer for him: Coerce's Sha is then used at a victim by the
+// answerer, and a window a skill opened for its own Sha (Instigate, Upheaval) plays the answer at a seat too.
 const NOT_FOR_HELPERS = new Set(['coerce']);
 
-export function lordAnswerTrigger(options: { cardId: 'shan' | 'sha'; force: Kingdom }): SkillTrigger {
+interface ChainOptions { cardId: 'shan' | 'sha'; force: Kingdom }
+
+const copyFor = (template: PendingResponse, seatId: string, original: Effect, next: Effect): PendingResponse => ({
+  ...template,
+  id: `${template.id}~${seatId}`,
+  respondingSeatId: seatId,
+  context: { effect: next },
+  data: { ...template.data, [CHAIN_KEY]: { original } },
+});
+
+// Whether `seatId` holds a card (or a conversion) that may answer `window` now.
+function holdsAnswer(state: GameState, window: PendingResponse, seatId: string, cardId: string, registry: ContentRegistry): boolean {
+  const seat = state.seats.find((s) => s.id === seatId);
+  const hand = (seat && state.zones.find((z) => z.id === seat.hand.zoneId)?.cards) ?? [];
+  return (
+    hand.some((c) => answersAs(c.definitionId, [cardId], registry) && answerConditionMet(state, window, seatId, c.definitionId, registry)) ||
+    answeringConversions(state, seatId, [cardId], registry, { revealedOnly: true }).some((o) => answerConditionMet(state, window, seatId, o.conversion.as, registry))
+  );
+}
+
+// The seats of the Force, living, in turn order from the Lord. Public: it says nothing about what they hold.
+const forceSeatsOf = (state: GameState, owner: GeneralOwner, force: Kingdom, registry: ContentRegistry): string[] =>
+  livingSeatOrderFrom(state, owner.seatId).slice(1).filter((seatId) => seatForce(state, seatId, registry) === force);
+
+export function lordAnswerTrigger(options: ChainOptions): SkillTrigger {
   const { cardId, force } = options;
-
-  const copy = (pending: PendingResponse, seatId: string, original: Effect, next: Effect | null): PendingResponse => ({
-    ...pending,
-    id: `${pending.id}~${seatId}`,
-    respondingSeatId: seatId,
-    context: { effect: next ?? original },
-    data: { ...pending.data, [CHAIN_KEY]: { original } },
-  });
-
-  // The seats of the Force, in turn order from the Lord, holding a card (or a conversion) that may answer.
-  const helpersOf = (state: GameState, pending: PendingResponse, owner: GeneralOwner, registry: Parameters<typeof answersAs>[2]): string[] =>
-    livingSeatOrderFrom(state, owner.seatId)
-      .slice(1)
-      .filter((seatId) => {
-        if (seatForce(state, seatId, registry!) !== force) return false;
-        const window = copy(pending, seatId, pending.context.effect, null);
-        const seat = state.seats.find((s) => s.id === seatId)!;
-        const hand = state.zones.find((z) => z.id === seat.hand.zoneId)?.cards ?? [];
-        return (
-          hand.some((c) => answersAs(c.definitionId, [cardId], registry) && answerConditionMet(state, window, seatId, c.definitionId, registry)) ||
-          answeringConversions(state, seatId, [cardId], registry!, { revealedOnly: true }).some((o) => answerConditionMet(state, window, seatId, o.conversion.as, registry))
-        );
-      });
-
-  const applies = (state: GameState, effect: OpenResponse, owner: GeneralOwner) => {
-    const pending = effect.pendingResponse;
-    return (
-      pending.respondingSeatId === owner.seatId &&
-      !pending.data?.[CHAIN_KEY] &&
-      !!pending.allowedCardIds?.includes(cardId) &&
-      !NOT_FOR_HELPERS.has(pending.sourceCard?.definitionId ?? '') &&
-      isLiving(state, owner.seatId)
-    );
-  };
-
   return on<OpenResponse>('before:OpenResponseEffect', {
-    condition: (state, effect, owner, registry) => applies(state, effect, owner) && helpersOf(state, effect.pendingResponse, owner, registry).length > 0,
+    condition: (state, effect, owner, registry) => {
+      const pending = effect.pendingResponse;
+      return (
+        pending.respondingSeatId === owner.seatId &&
+        !pending.data?.[CHAIN_KEY] &&
+        !!pending.allowedCardIds?.includes(cardId) &&
+        !pending.sourceSkill &&
+        !NOT_FOR_HELPERS.has(pending.sourceCard?.definitionId ?? '') &&
+        isLiving(state, owner.seatId) &&
+        // Only when some seat could answer now: otherwise the window is the Lord's alone, unchanged.
+        forceSeatsOf(state, owner, force, registry!).some((seatId) => holdsAnswer(state, copyFor(pending, seatId, pending.context.effect, pending.context.effect), seatId, cardId, registry!))
+      );
+    },
     effect: (state, effect, owner, registry) => {
       const pending = effect.pendingResponse;
       const original = pending.context.effect;
-      const helpers = helpersOf(state, pending, owner, registry);
-      const open = (i: number): Effect => ({
-        kind: 'OpenResponseEffect',
-        pendingResponse: copy(pending, helpers[i], original, i + 1 < helpers.length ? open(i + 1) : null),
-      });
-      // The Lord's own window first; passing it asks the first helper.
-      return [{ kind: 'OpenResponseEffect', pendingResponse: { ...pending, context: { effect: open(0) }, data: { ...pending.data, [CHAIN_KEY]: { original } } } }];
+      // The hit the window stands for, kept on every copy so a client can still show what a pass leads to.
+      const outcome = pending.outcome ?? (original.kind === 'DamageEffect' ? original : undefined);
+      const template: PendingResponse = { ...pending, ...(outcome ? { outcome } : {}) };
+      const rest = forceSeatsOf(state, owner, force, registry!);
+      return [{ kind: 'OpenResponseEffect', pendingResponse: { ...template, context: { effect: skillStep(owner, STEP, { template, original, rest }) }, data: { ...template.data, [CHAIN_KEY]: { original } } } }];
     },
   });
+}
+
+// The skill's onStep: opens the window for the first seat left in the Force that holds a matching card now,
+// or runs the original effect when none is left.
+export function lordAnswerStep(options: ChainOptions): NonNullable<SkillDefinition['onStep']> {
+  const { cardId } = options;
+  return (state, step, registry) => {
+    if (step.step !== STEP) return [];
+    const template = step.data?.['template'] as PendingResponse;
+    const original = step.data?.['original'] as Effect;
+    const rest = step.data?.['rest'] as string[];
+    const at = rest.findIndex((seatId) => isLiving(state, seatId) && holdsAnswer(state, copyFor(template, seatId, original, original), seatId, cardId, registry));
+    if (at === -1) return [original];
+    const seatId = rest[at];
+    const next = skillStep(step.owner, STEP, { template, original, rest: rest.slice(at + 1) });
+    return [{ kind: 'OpenResponseEffect', pendingResponse: copyFor(template, seatId, original, next) }];
+  };
 }

@@ -346,3 +346,40 @@ describe('Fierce General — Barbarians', () => {
     expect(r.pendingResponse!.respondingSeatId).toBe('seat-b');
   });
 });
+
+describe('the helper chain (Escort, Fierce General) hides who holds a card', () => {
+  const lordGame = (hands: Record<string, ReturnType<typeof card>[]>, attackCard = 'duel') =>
+    withRole(
+      table({ ...hands, 'seat-d:hand': [card('atk', attackCard, 'spade', 7)] }, {
+        owner: 'seat-d',
+        generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-c': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
+      }),
+      'seat-a', 'lord'
+    );
+  const sha = (id: string) => card(id, 'sha', 'spade', 5);
+
+  it('the Lord\u2019s window is the same whichever Force seat holds a Sha', () => {
+    const onlyB = h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    const onlyC = h.play(lordGame({ 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    expect(JSON.stringify(onlyB.context)).toEqual(JSON.stringify(onlyC.context));
+  });
+
+  it('a helper without a Sha is skipped when its turn comes, not before', () => {
+    const r = h.pass(h.play(lordGame({ 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a'));
+    expect(r.pendingResponse!.respondingSeatId).toBe('seat-c');
+  });
+
+  it('the windows carry the hit they stand for, so a client can show its outcome', () => {
+    const lordWindow = h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    expect(lordWindow.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
+    expect(h.pass(h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a')).pendingResponse!.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
+  });
+
+  it('a window a skill opened for its own Sha (Instigate, Upheaval) is not chained', () => {
+    const s = lordGame({ 'seat-b:hand': [sha('x1')] });
+    const owner = { kind: 'general' as const, seatId: 'seat-d', slot: 'main' as const, skillId: 'instigate' };
+    const opened = h.run(s, [{ kind: 'OpenResponseEffect', pendingResponse: { id: 'skill-window', respondingSeatId: 'seat-a', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['sha'], sourceSkill: { owner, step: 'sha' }, context: { effect: { kind: 'SetTurnFlagEffect', flag: 'x' } } } }]);
+    expect(opened.pendingResponse!.id).toBe('skill-window');
+    expect(h.pass(opened).pendingResponse).toBeNull();
+  });
+});

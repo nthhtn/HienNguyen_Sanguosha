@@ -7,7 +7,7 @@ import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { handOf, isShaCard } from '../shared/queries';
 import { isRecast } from '../cards/chains';
 import { cancelsCardsOnOwner } from '../shared/cancel';
-import { lordAnswerTrigger } from '../shared/lordAnswer';
+import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
 import { ask, draw, heal, on, otherLivingSeatIds, reasonOf, selectionOf, skillStep, used } from '../shared/skills';
 
 // The Shu base Generals' skills (General Skills spec, "Shu"). Every skill acts
@@ -156,7 +156,12 @@ export const makeKindness = (threshold: number): SkillDefinition => ({
 export const kindness: SkillDefinition = makeKindness(2);
 
 // Fierce General (Lord skill): when Liu Bei needs a Sha, the other Shu seats that hold one may provide it, in turn order.
-export const fierceGeneral: SkillDefinition = { id: 'fierce-general', lord: true, triggers: [lordAnswerTrigger({ cardId: 'sha', force: 'Shu' })] };
+export const fierceGeneral: SkillDefinition = {
+  id: 'fierce-general',
+  lord: true,
+  triggers: [lordAnswerTrigger({ cardId: 'sha', force: 'Shu' })],
+  onStep: lordAnswerStep({ cardId: 'sha', force: 'Shu' }),
+};
 
 export const SHU_GENERALS: GeneralSkillSet[] = [
   { id: 'guan-yu', skills: [fightingSaint] },

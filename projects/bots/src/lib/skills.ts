@@ -98,6 +98,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'gathering-wisdom':
     case 'brave-gesture':
     case 'self-restraint':
+    case 'takeover': // a Sun Ce asked whether to refuse a Takeover accepts: the spec has the bot never refuse
     case 'river-goddess':
     case 'iron-cavalry':
     case 'astrology':
