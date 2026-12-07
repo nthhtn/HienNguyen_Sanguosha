@@ -91,6 +91,13 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` in English and Vietnamese. No bot table is needed.
   - **Storyboard (confirmed):** Four beats: a Duel is used on Liu Bei; he must use a Sha and has none; Fierce General lights and a Shu seat may provide one; that seat provides a Sha. Films are in `projects/content/preview-films/shu/liu-bei_fierce-general/`.
 
+- **Amber Sky (confirmed).**
+  - **Pattern:** A Play Phase button for another seat, started with `UseSkillAction` whose `owner` names the Lord's skill (`owner.seatId !== seatId`). Needs a `forOthers` flag on the skill, a per-user use counter, resolution from `owner.seatId`, no reveal, and UI in `avatar-skills.ts`.
+  - **Frequency (developer confirmed):** Once per turn per seat, so a seat holding two Shans gives one.
+  - **Scope (my call, confirmed):** Living seats other than Zhang Jiao, of any Force. The button is hidden when the seat holds neither a Shan nor a Lightning, and for Zhang Jiao himself. A card that only counts as a Shan does not count. Inert unless Zhang Jiao is the Lord. The card goes into his hand and nothing is revealed.
+  - **Tables:** `ABILITY_HINTS` in English and Vietnamese, and `SELECTION_TEXT` if the giver picks the card. A bot never gives.
+  - **Storyboard (confirmed):** Three beats, with no Force tag on Seat 2: it is Seat 2's Play Phase; Seat 2 uses Amber Sky; Seat 2 gives Zhang Jiao a Shan. Films are in `projects/content/preview-films/qun/zhang-jiao_amber-sky/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "619a285e30252bf51d18ea9321eb800a1b50b1f85ba9f96abc9375ebf6ddaecd",
+    "output": "71ef9520b518d814ea797ec7df45dd62a0ae3274f81ffa65add8f85d7214c724",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "619a285e30252bf51d18ea9321eb800a1b50b1f85ba9f96abc9375ebf6ddaecd"
+      "preview/index.json": "71ef9520b518d814ea797ec7df45dd62a0ae3274f81ffa65add8f85d7214c724"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -4789,6 +4789,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/yuan-shao_barrage_vi.mp4": "18ac3b1f948a0ebfc2f4e0487c945076927ab57dfdee52e21ccd46d14435527b"
+    }
+  },
+  "preview/qun/zhang-jiao_amber-sky_en.mp4": {
+    "output": "f07e6d589c34d27398c4135ffbf5fc327d0ebd20437b6f083769f144bdf2522f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/zhang-jiao_amber-sky_en.mp4": "97e2b97831ced10db5aed4cf13ca398c6886649f34222867284bc8fce01c485a"
+    }
+  },
+  "preview/qun/zhang-jiao_amber-sky_vi.mp4": {
+    "output": "e6ec7c3b47a0ff60f5ffd77ef6d6e39d8fdcbb3c8554becf92e83506105b63aa",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/zhang-jiao_amber-sky_vi.mp4": "bc244a21ad0d32d39ffbd50725db7f33c3a311799e972ce464f330ebfb84cb3c"
     }
   },
   "preview/qun/zhang-jiao_dark-sorcery_en.mp4": {
