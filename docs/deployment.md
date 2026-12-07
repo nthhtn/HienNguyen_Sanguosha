@@ -60,6 +60,7 @@ server does.
    | `PUBLIC_ORIGIN` | the service's `https://<name>.onrender.com` URL |
    | `TRUST_PROXY` | `1` (Render is one proxy; never `true`) |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Both or neither. They turn on Continue with Google (see [Google sign-in](#google-sign-in)) |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | Optional. Both or neither. They turn on the admin dashboard (see [Admin dashboard](#admin-dashboard)) |
 
    `BUILD_ID` is taken from Render's `RENDER_GIT_COMMIT`, so it needs no setting.
    The path used to be `/healthz`. A service created earlier must have its
@@ -89,6 +90,18 @@ Continue with Google needs an OAuth client of your own. Without one the button i
 - **Phone testing through a tunnel:** The redirect URI is built from `PUBLIC_ORIGIN`, so Google sends the phone back to localhost and the flow fails. Test Google sign-in on the local site or the hosted one.
 - **Scopes:** The app asks for `openid email profile` only. Those need no Google review.
 - **Existing accounts:** An email that already has a password account is never linked. Its owner keeps signing in with the password.
+
+## Admin dashboard
+
+The admin dashboard at `/admin` lists every user, registered and guest, with their game stats. It has its own login, apart from player accounts. Without the two variables it is off: The `/api/admin/*` routes answer 404.
+
+1. **Hash:** Run `npm run admin:hash` and type the password when asked. It prints a line starting with `scrypt$`.
+2. **Variables:** Set `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` to that line, in `.env` locally or in Render's environment. Both or neither: One alone stops the server from starting.
+3. **Check:** Open `/admin` and sign in. The page lists the users.
+
+- **Session:** Eight hours, kept in memory. A restart or redeploy signs the admin out.
+- **Rate limit:** Sign-in attempts are limited per IP and per username, which needs `TRUST_PROXY` set as above.
+- **Rotating:** Make a new hash, change the variable and redeploy.
 
 Logs are under the service's Logs tab. Migrations run on start, so the tables
 appear in Supabase after the first successful boot.

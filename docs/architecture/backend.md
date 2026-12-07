@@ -61,6 +61,7 @@ projects/server/src/
   auth/          AccountService, scrypt password hashing, tokens, rate limits
   rooms/         Room (lobby rules), RoomService (live rooms, host rules, restore), ChatService, serial queue
   game/          GameRunner, engine calls and replay hashing (engineGame), history
+  admin/         AdminService (the admin login and its in-memory sessions) and the user rows for the dashboard
   profile/       ProfileService, `computeProfile` (the stats rules), seat results and their backfill
   views/         records and engine state to wire shapes
   persistence/   repository interfaces, in-memory and Postgres stores, migrations
@@ -81,6 +82,19 @@ The HTTP API and the socket both require the request's `Origin` to equal
 `127.0.0.1`, in development). Sign-up, guest, forgot-password and
 reset-password are rate limited per IP, which needs `TRUST_PROXY` set correctly
 behind a reverse proxy (the README explains the accepted values).
+
+### Admin dashboard
+
+A read-only page at `/admin` for the owner: Every user, registered and guest, with their game stats. The design is in `docs/superpowers/specs/2026-12-07-admin-dashboard-design.md`.
+
+- **Switch:** `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` (a scrypt hash from `npm run admin:hash`), both or neither. Without them the routes are not registered and answer 404.
+- **Login:** `POST /api/admin/sign-in` checks the pair with `AdminService`. It is not a player account, and a player session never opens the admin routes.
+- **Session:** A random token held in memory as its sha256, in an HttpOnly `sgs_admin` cookie (`SameSite=Strict`, path `/api/admin`). It lasts eight hours and is lost on a restart.
+- **Routes:** `POST /api/admin/sign-in`, `POST /api/admin/sign-out`, `GET /api/admin/users`.
+- **Rate limits:** `adminSignInPerIp` and `adminSignInPerUsername` in `auth/rateLimits.ts`.
+- **Users query:** `UserRepository.listWithStats` reads every user with their win, loss and elimination counts in one grouped query. `toAdminUserRow` maps it to the wire's `AdminUserRow` and never carries the password hash.
+- **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
+- **Page:** A lazy `/admin` route in the app, linked from no menu, with a sortable table and a kind filter. Its text is in English and Vietnamese.
 
 ### Google sign-in
 

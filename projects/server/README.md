@@ -22,6 +22,12 @@ Password reset emails are printed to the server log (`[mail] Password reset for 
 The console Mailer is the only Mailer, in every environment; a provider-backed
 one is deferred (see [docs/deferrals.md](../../docs/deferrals.md)).
 
+## Admin dashboard
+
+- **Off by default:** Without `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` the `/api/admin/*` routes answer 404.
+- **Turn it on:** Run `npm run admin:hash`, type a password, and put the printed hash and a username in `.env`. Restart the server and open http://localhost:4200/admin.
+- **More:** See [Admin dashboard](../../docs/deployment.md#admin-dashboard) and [Backend](../../docs/architecture/backend.md).
+
 ## Behind a reverse proxy
 
 The per-IP rate limits (sign-up, guest, forgot password, reset password) need the real client
@@ -69,6 +75,7 @@ tests move off CommonJS Jest.
 
 - `src/http/`: Fastify app, request guard, session cookie, routes.
 - `src/auth/`: AccountService, password hashing, tokens, rate limits.
+- `src/admin/`: `AdminService` (the admin login, in-memory sessions) and the dashboard's user rows.
 - `src/persistence/`: domain records and repository interfaces, the in-memory and Postgres stores, migrations.
 - `src/views/`: domain records to wire shapes.
 - `src/mail/`: the Mailer interface and the console implementation.
