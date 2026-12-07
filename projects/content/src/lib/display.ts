@@ -228,6 +228,7 @@ const ABILITY_HINTS: Record<string, string> = {
   incarnation: 'Choose a skill of one of your Forms',
   instigate: 'Choose a seat to play a Slash at you, or you discard one of its cards',
   'direct-instruction': "Place an Equipment card from your hand in another seat's empty slot, then draw 1 card",
+  'seem-foolish': 'Gain 1 max HP and 1 HP, and keep Fierce General for good',
 };
 
 export function abilityHint(abilityId: string, locale = 'en'): string | null {

@@ -298,7 +298,32 @@ export const decentralization: SkillDefinition = {
 };
 
 // Seem Foolish: a Lord skill, inactive in Guozhan.
-export const seemFoolish: SkillDefinition = { id: 'seem-foolish', lord: true, limited: true };
+// Seem Foolish (Lord skill, compulsory, once per game): at the start of his turn, if his HP is the lowest or
+// tied for the lowest, +1 max HP (which also raises his HP by 1) and Fierce General for good. A seat mark
+// makes it once per game, so the check runs every turn but takes effect once.
+const SEEM_FOOLISH_DONE = 'seem-foolish:done';
+export const seemFoolish: SkillDefinition = {
+  id: 'seem-foolish',
+  lord: true,
+  limited: true,
+  compulsory: true,
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => {
+        if (event.phase !== 'Start' || event.seatId !== owner.seatId || state.turn.ownerSeatId !== owner.seatId) return false;
+        const me = state.seats.find((x) => x.id === owner.seatId);
+        if (!me || me.eliminated || me.marks?.[SEEM_FOOLISH_DONE]) return false;
+        return state.seats.every((x) => x.eliminated || x.combinedHp >= me.combinedHp);
+      },
+      effect: (_state, _event, owner) => [
+        { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: SEEM_FOOLISH_DONE, by: 1 },
+        used(owner, 'used'),
+        { kind: 'GrantMaxHpEffect', seatId: owner.seatId, amount: 1 },
+        { kind: 'GainSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId: 'fierce-general' },
+      ],
+    }),
+  ],
+};
 
 // ── Jiang Wei ──────────────────────────────────────────────────────────────
 

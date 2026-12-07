@@ -67,7 +67,8 @@
     "lament": "Bỏ một lá bài: {target} phán xét, và lá cơ, rô, chuồn hoặc bích có hiệu lực tương ứng",
     "incarnation": "Chọn một kỹ năng của một Hóa thân của bạn",
     "instigate": "Chọn một người chơi đánh Sát vào bạn, hoặc bạn bỏ một lá bài của họ",
-    "direct-instruction": "Đặt một lá bài Trang bị từ tay bạn vào ô trống của người chơi khác, rồi rút 1 lá bài"
+    "direct-instruction": "Đặt một lá bài Trang bị từ tay bạn vào ô trống của người chơi khác, rồi rút 1 lá bài",
+    "seem-foolish": "Tăng 1 Sinh lực tối đa, hồi 1 Sinh lực và giữ Kích tướng mãi mãi"
   },
   "selection": {
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
