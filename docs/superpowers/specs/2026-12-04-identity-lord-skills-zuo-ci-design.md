@@ -98,6 +98,14 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` in English and Vietnamese, and `SELECTION_TEXT` if the giver picks the card. A bot never gives.
   - **Storyboard (confirmed):** Three beats, with no Force tag on Seat 2: it is Seat 2's Play Phase; Seat 2 uses Amber Sky; Seat 2 gives Zhang Jiao a Shan. Films are in `projects/content/preview-films/qun/zhang-jiao_amber-sky/`.
 
+- **Takeover (confirmed).**
+  - **Pattern:** The same foreign-owner Play Phase button as Amber Sky (`UseSkillAction` with the Lord's skill as `owner`). It starts one `competeStart` between Sun Ce and the volunteer, and `competeStep` resolves it. If Sun Ce wins, both Compete cards go to his hand.
+  - **Frequency (developer confirmed):** Once per turn per seat.
+  - **Scope (my call, confirmed):** Living Wu seats other than Sun Ce, by printed Force (`seatForce`); a Zuo Ci holding a Wu Form counts. The button is hidden when either side has no hand card. If the volunteer wins or ties, nothing moves beyond the Compete. Inert unless Sun Ce is the Lord.
+  - **Refusal:** Once Soul Position has awakened, Sun Ce is asked and may refuse when the Compete is offered. A refusal costs the volunteer nothing and does not use their button.
+  - **Tables:** `ABILITY_HINTS`, `COMPETE_OUTCOMES` and `SELECTION_TEXT`. A bot never uses it, and a bot Sun Ce never refuses.
+  - **Storyboard (confirmed):** Four beats: it is Seat 2's Play Phase; a Wu seat uses Takeover to Compete; Sun Ce's K beats the 6; Sun Ce keeps both cards. The refusal is not shown. Films are in `projects/content/preview-films/wu/sun-ce_takeover/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

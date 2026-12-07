@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "71ef9520b518d814ea797ec7df45dd62a0ae3274f81ffa65add8f85d7214c724",
+    "output": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "71ef9520b518d814ea797ec7df45dd62a0ae3274f81ffa65add8f85d7214c724"
+      "preview/index.json": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -5699,6 +5699,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/lu-xun_scrutinize_vi.mp4": "17b805b217c700f628aab7c9ce34fdaf35d64053a25521ba9fb35bc58f5e7c3e"
+    }
+  },
+  "preview/wu/sun-ce_takeover_en.mp4": {
+    "output": "b379f836cd4cf60ceb2fddc8e5c272abf78399b5d412c9f07d48a7eed4ec877c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-ce_takeover_en.mp4": "bf707404e137cbac3beaa3d3ca81b6b7d7ae6385a420bfbf402df8df5f0f95a2"
+    }
+  },
+  "preview/wu/sun-ce_takeover_vi.mp4": {
+    "output": "9e6d4656a3f4fe68c90d17988349d8c260b7aeabfddb802a0d453ed4793c38d2",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-ce_takeover_vi.mp4": "911979837a336cd2858a0e8e05221b603fdad3dde0717dfa230c5a1a96bbfa8e"
     }
   },
   "preview/wu/sun-jian_heroic-spirit_en.mp4": {
