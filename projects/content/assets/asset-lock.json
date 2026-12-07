@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "bf3ddb3b0d5ef0c585ca695dec1981b4f1fe1bea40abb0a05be500196e1d2182",
+    "output": "75f61e477c31c10c1300923d98f1a732abb661016e361e5445753f904b7c3fd5",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "bf3ddb3b0d5ef0c585ca695dec1981b4f1fe1bea40abb0a05be500196e1d2182"
+      "preview/index.json": "75f61e477c31c10c1300923d98f1a732abb661016e361e5445753f904b7c3fd5"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -5685,6 +5685,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/sun-quan_balance-of-power_vi.mp4": "0449a7f5a9ef2c3d7566db2c2498458ee0fe8c602c04fa68ef0bac5b3afc05b3"
+    }
+  },
+  "preview/wu/sun-quan_rescued_en.mp4": {
+    "output": "9b12b53eefb78615d84d9bad0af1901bb3dc9b357284fbc2046c059421b0c781",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-quan_rescued_en.mp4": "df93582f27e7682e6f60f3a34f26b1342c14538abf22a9df6df4b7b03316df4a"
+    }
+  },
+  "preview/wu/sun-quan_rescued_vi.mp4": {
+    "output": "43a5c3f114a2780ac6d254d0f9f42265ce9523ffc68a847809304cd945ec9109",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-quan_rescued_vi.mp4": "c8b98d61e4bc24b5b60c5fadc605da17b7200ea2a23f48de4ba43e42326a776d"
     }
   },
   "preview/wu/sun-shangxiang_marriage_en.mp4": {

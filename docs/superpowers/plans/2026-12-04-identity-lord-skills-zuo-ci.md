@@ -132,6 +132,7 @@
 - [ ] **Step 2: Run** `npx jest projects/content/src/lib/generals/lord-skills.spec.ts -t Rescued`. Expected: FAIL.
 - [ ] **Step 3: Implement** `rescued` as a `before:HealEffect` trigger on the owner that rewrites the effect to `amount: 2` when the latest `CardPlayedEvent` in the log is a Peach with `inResponseTo.dyingSeatId === owner.seatId` from a seat other than the owner with `seatForce(...) === 'Wu'`.
 - [ ] **Step 4: Run the tests.** Expected: PASS.
+- [ ] **Step 4b: Tables.** Add an `ABILITY_HINTS` line in English and Vietnamese for `rescued`. A card played as a Peach (`card.as`) counts. Confirmed in Task 0 (films exist).
 - [ ] **Step 5: Commit** `feat: Rescued`.
 
 ### Task 7: A seat uses a skill owned by the Lord

@@ -72,6 +72,12 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `READERS` in `judgmentOutcome.ts`, bot `goodForJudged` (a spade is good for Dong Zhuo) and `ABILITY_HINTS` in English and Vietnamese. A bot dealer declines.
   - **Storyboard (confirmed):** Four beats: a seat deals damage; the dealer may let Dong Zhuo flip; Dong Zhuo flips a Judgment; a spade heals 1 HP. Films are in `projects/content/preview-films/qun/dong-zhuo_violent-tyrant/`.
 
+- **Rescued (confirmed).**
+  - **Pattern (developer chose option A):** A `before:HealEffect` trigger on Sun Quan rewrites the heal from 1 to 2 when the latest `CardPlayedEvent` is a Peach played in his dying round (`inResponseTo.dyingSeatId`). The dying window's `onAnswer` hard-codes `amount: 1`, so `previewEffect` still shows 1 (cosmetic).
+  - **Edge cases (my call, confirmed):** Only a dying-round rescue counts. A Peach from Sun Quan himself or from a non-Wu seat heals 1. A card played as a Peach counts (`card.as`). A Zuo Ci holding a Wu Form counts as Wu (`seatForce`). The heal is capped at max HP.
+  - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed.
+  - **Storyboard (confirmed):** Three beats: Sun Quan at the brink of death; another Wu seat plays a Peach; Rescued lights and the Peach heals 2 HP, not 1. Films are in `projects/content/preview-films/wu/sun-quan_rescued/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.
