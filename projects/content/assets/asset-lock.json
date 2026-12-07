@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "ae5787e098f01bb0a01dede52cddf4daa74545982afc621d56d61f445faf66ff",
+    "output": "e8e32b2c992919498bde598eb13191c27d98d3277fd1b3d287302ecf4ccfddbb",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "ae5787e098f01bb0a01dede52cddf4daa74545982afc621d56d61f445faf66ff"
+      "preview/index.json": "e8e32b2c992919498bde598eb13191c27d98d3277fd1b3d287302ecf4ccfddbb"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -4999,6 +4999,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/liu-shan_relish_vi.mp4": "d08a354390f78c0294d20886a8f22635b60ec9273daef4c89ededa1d55ce6ed6"
+    }
+  },
+  "preview/shu/liu-shan_seem-foolish_en.mp4": {
+    "output": "bfe538a8248673117577747dac0ec7a06f13f7aad54622eab65b7d8bcbd6d3be",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-shan_seem-foolish_en.mp4": "e0bc922d349d6bbb8fac21676c35e1b6a6ca99ea5e346f063706f0764420fb9e"
+    }
+  },
+  "preview/shu/liu-shan_seem-foolish_vi.mp4": {
+    "output": "a4cba0cc635318da51b0df7b96ea3ea34b6349578c6d3da715ee32d299864d99",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-shan_seem-foolish_vi.mp4": "30845f293240e1a9a18996e317432c12a6aff20edcf7844f23de134f9c2054b6"
     }
   },
   "preview/shu/ma-chao_horsemanship_en.mp4": {

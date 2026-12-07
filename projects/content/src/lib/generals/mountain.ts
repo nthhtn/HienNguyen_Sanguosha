@@ -298,7 +298,7 @@ export const decentralization: SkillDefinition = {
 };
 
 // Seem Foolish: a Lord skill, inactive in Guozhan.
-export const seemFoolish: SkillDefinition = { id: 'seem-foolish', lord: true };
+export const seemFoolish: SkillDefinition = { id: 'seem-foolish', lord: true, limited: true };
 
 // ── Jiang Wei ──────────────────────────────────────────────────────────────
 

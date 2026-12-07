@@ -45,6 +45,19 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
 - **Bloodline (Yuan Shao).** His maximum hand limit rises by 2 for every other living seat.
 - **Seem Foolish (Liu Shan).** At the start of his turn, if his HP is the lowest or tied for the lowest, he gains 1 max HP, heals 1 HP and keeps Fierce General for good.
 
+### Confirmed mechanics (add-general-skill)
+
+- **Bloodline (confirmed).**
+  - **Pattern:** A passive, compulsory rule that adds `modifiers.handLimitBonus?(state, seatId): number`, modelled on `distanceToOthersFrom`. It returns 2 for every other living seat.
+  - **Build:** `handLimit` sums it over the seat's skills in play, so it takes a registry and every caller passes one.
+  - **Tables:** No bot, hint or selection table is needed. Only the `handLimit` call at `rule-based.ts:116` changes.
+- **Seem Foolish (confirmed).**
+  - **Pattern:** A compulsory trigger on `after:PhaseChangedEvent` at his own Start Phase, checked every turn.
+  - **Frequency (developer's correction):** It takes effect once per game, so a seat mark (`IncrementEffect { scope: 'seat', key }`) is checked in `condition`. The skill is also marked `limited: true`, which shows the "Hạn định kỹ" badge in the Wiki.
+  - **Effect:** `GrantMaxHpEffect` +1 (it raises max HP and HP together, so there is no separate heal) and `GainSkillEffect` for `fierce-general`. A skill that reacts to healing does not fire.
+  - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed.
+  - **Storyboard (confirmed):** Five beats: Start Phase with the least HP; Seem Foolish lights; max HP and HP +1; Fierce General is gained; the next turn shows nothing happens. Films are in `projects/content/preview-films/shu/liu-shan_seem-foolish/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

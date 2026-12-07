@@ -61,16 +61,16 @@
 ### Task 2: Bloodline (hand limit)
 
 **Files:**
-- Modify: `projects/engine/src/lib/rules/handLimit.ts`, `projects/engine/src/lib/registry/types.ts` (`SkillDefinition`), `projects/content/src/lib/generals/fire.ts:311`
+- Modify: `projects/engine/src/lib/rules/handLimit.ts`, `projects/engine/src/lib/registry/types.ts` (`AbilityModifiers`), `projects/content/src/lib/generals/fire.ts:311`
 - Modify (callers, add the `registry` argument): `projects/engine/src/lib/rules/phaseSequence.ts:32`, `projects/engine/src/lib/pipeline/resolve.ts:220` and `:642`, `projects/engine/src/lib/rules/legality.ts:96`, `projects/engine/src/lib/rules/defaultActions.ts:30`, `projects/content/src/lib/generals/wu.ts:115`, `.../kingdom-wars-qun.ts:270`, `.../mountain.ts:96`, `projects/bots/src/lib/rule-based.ts:116`, `projects/app/src/app/game-board/game-board.ts:485`, `projects/app/src/app/game-board/phase-indicator.ts:71`
 - Test: `projects/content/src/lib/generals/lord-skills.spec.ts` (create), `projects/engine/src/lib/rules/handLimit.spec.ts`
 
 **Interfaces:**
-- Produces: `SkillDefinition.handLimitBonus?(state: GameState, seatId: string): number` and `handLimit(state: GameState, seatId: string, registry: ContentRegistry): number` (registry now required, so the compiler finds every caller).
+- Produces: `AbilityModifiers.handLimitBonus?(state: GameState, seatId: string): number` (in `modifiers`, like `distanceToOthersFrom`) and `handLimit(state: GameState, seatId: string, registry: ContentRegistry): number` (registry now required, so the compiler finds every caller; `handLimit` sums it over the seat's skills in play).
 
 - [ ] **Step 1: Write failing tests.** In `handLimit.spec.ts`: a seat holding a skill with `handLimitBonus` returning 2 has `combinedHp + 2`. In `lord-skills.spec.ts`: a Lord Yuan Shao at 4 HP with 3 other living seats has limit 10; after one seat is eliminated, 8; a non-Lord Yuan Shao has limit 4 (inert).
 - [ ] **Step 2: Run** `npx jest projects/engine/src/lib/rules/handLimit.spec.ts projects/content/src/lib/generals/lord-skills.spec.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** the optional `handLimitBonus` on `SkillDefinition`; make `handLimit` sum it over `skillsInPlay(state, seatId, registry)`; update every caller listed above; give `bloodline` `handLimitBonus: (state, seatId) => 2 * (living seats other than seatId)`.
+- [ ] **Step 3: Implement** the `handLimitBonus` on `AbilityModifiers`; make `handLimit` sum it over `skillsInPlay(state, seatId, registry)`; update every caller listed above; give `bloodline` `modifiers: { handLimitBonus: (state, seatId) => 2 * (living seats other than seatId) }` and `compulsory: true`.
 - [ ] **Step 4: Run** the two specs, then `npm run typecheck`. Expected: PASS, no type errors.
 - [ ] **Step 5: Commit** `feat: Bloodline raises the hand limit`.
 
@@ -83,9 +83,9 @@
 **Interfaces:**
 - Consumes: `GainSkillEffect`, `GrantMaxHpEffect`, `heal(seatId, n)` (`shared/skills.ts:48`), `hpOf`, `isLiving`.
 
-- [ ] **Step 1: Write failing tests:** a Lord Liu Shan at the lowest HP (or tied) at the start of his turn gains 1 max HP, heals 1, and then holds `fierce-general` (`gainedSkills`); at higher-than-lowest HP nothing happens; the gain is permanent (still held next turn); a non-Lord Liu Shan does nothing.
+- [ ] **Step 1: Write failing tests:** a Lord Liu Shan at the lowest HP (or tied) at the start of his turn gains 1 max HP and 1 HP and then holds `fierce-general` (`gainedSkills`); at higher-than-lowest HP nothing happens; a second qualifying turn does nothing (once per game); a non-Lord Liu Shan does nothing.
 - [ ] **Step 2: Run** `npx jest projects/content/src/lib/generals/lord-skills.spec.ts -t "Seem Foolish"`. Expected: FAIL.
-- [ ] **Step 3: Implement** `seemFoolish` with one `after:PhaseChangedEvent` trigger (`phase === 'Start'`, own turn, `hpOf(owner) <= min over living seats`) whose effects are `GrantMaxHpEffect` (+1, which also raises current HP), `heal(owner.seatId, 1)` and `GainSkillEffect { skillId: 'fierce-general', slot: owner.slot }`. Model: `goddessLuo` (`kingdom-wars-wei.ts:77`) and `soulPosition` (`mountain.ts:415`).
+- [ ] **Step 3: Implement** `seemFoolish` with one `after:PhaseChangedEvent` trigger (`phase === 'Start'`, own turn, `hpOf(owner) <= min over living seats`) whose effects are `GrantMaxHpEffect` (+1, which also raises current HP, so no separate heal), a seat-mark `IncrementEffect` that makes it once per game, and `GainSkillEffect { skillId: 'fierce-general', slot: owner.slot }`; the skill is `compulsory: true` and `limited: true`, with an `ABILITY_HINTS` line in English and Vietnamese. Model: `goddessLuo` (`kingdom-wars-wei.ts:77`) and `soulPosition` (`mountain.ts:415`).
 - [ ] **Step 4: Run the test.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat: Seem Foolish`.
 
