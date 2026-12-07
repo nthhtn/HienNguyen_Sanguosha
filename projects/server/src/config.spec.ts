@@ -14,6 +14,7 @@ describe('loadConfig', () => {
       staticDir: null,
       databaseSsl: false,
       google: null,
+      admin: null,
     });
   });
 
@@ -41,7 +42,17 @@ describe('loadConfig', () => {
       staticDir: '/app/dist/app/browser',
       databaseSsl: true,
       google: null,
+      admin: null,
     });
+  });
+
+  it('has no admin unless both the username and the password hash are set', () => {
+    const hash = 'scrypt$16384$8$1$c2FsdA$a2V5';
+    expect(loadConfig({}).admin).toBeNull();
+    expect(loadConfig({ ADMIN_USERNAME: 'owner', ADMIN_PASSWORD_HASH: hash }).admin).toEqual({ username: 'owner', passwordHash: hash });
+    expect(() => loadConfig({ ADMIN_USERNAME: 'owner' })).toThrow(ConfigError);
+    expect(() => loadConfig({ ADMIN_PASSWORD_HASH: hash })).toThrow(ConfigError);
+    expect(() => loadConfig({ ADMIN_USERNAME: 'owner', ADMIN_PASSWORD_HASH: 'plain-password' })).toThrow(/scrypt/);
   });
 
   it('has no Google sign-in unless both credentials are set', () => {
