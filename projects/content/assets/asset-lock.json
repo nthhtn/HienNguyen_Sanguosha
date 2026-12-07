@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "ae5787e098f01bb0a01dede52cddf4daa74545982afc621d56d61f445faf66ff",
+    "output": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "ae5787e098f01bb0a01dede52cddf4daa74545982afc621d56d61f445faf66ff"
+      "preview/index.json": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -4523,6 +4523,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/diao-chan_seed-of-animosity_vi.mp4": "84305f98cd3080145427187df2201b6281eb89091939786b578a4450f05272ad"
+    }
+  },
+  "preview/qun/dong-zhuo_violent-tyrant_en.mp4": {
+    "output": "671cf1846a43e3a705b0d3b6373c29272ae142c250d771bf10767077b8e4cfaf",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/dong-zhuo_violent-tyrant_en.mp4": "3debd4c5006eee969059504a947d4268d40b706d870770d97fd245e2f6cc14da"
+    }
+  },
+  "preview/qun/dong-zhuo_violent-tyrant_vi.mp4": {
+    "output": "d774f530528dac50ac355ae077fd35e94ff766df772a8f5b66215d9820f1f591",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/dong-zhuo_violent-tyrant_vi.mp4": "ae7c01a939970516ba7854564a3521b2c5a4e95458ff47a2ac90864a60ae39e1"
     }
   },
   "preview/qun/hua-tuo_first-aid_en.mp4": {
@@ -4777,6 +4791,20 @@
       "preview/qun/yuan-shao_barrage_vi.mp4": "18ac3b1f948a0ebfc2f4e0487c945076927ab57dfdee52e21ccd46d14435527b"
     }
   },
+  "preview/qun/zhang-jiao_amber-sky_en.mp4": {
+    "output": "f07e6d589c34d27398c4135ffbf5fc327d0ebd20437b6f083769f144bdf2522f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/zhang-jiao_amber-sky_en.mp4": "97e2b97831ced10db5aed4cf13ca398c6886649f34222867284bc8fce01c485a"
+    }
+  },
+  "preview/qun/zhang-jiao_amber-sky_vi.mp4": {
+    "output": "e6ec7c3b47a0ff60f5ffd77ef6d6e39d8fdcbb3c8554becf92e83506105b63aa",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/zhang-jiao_amber-sky_vi.mp4": "bc244a21ad0d32d39ffbd50725db7f33c3a311799e972ce464f330ebfb84cb3c"
+    }
+  },
   "preview/qun/zhang-jiao_dark-sorcery_en.mp4": {
     "output": "957b77133f7660432ac126590f7d300d767e6b46d4f4e2f70057caa4ba81c69d",
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
@@ -4973,6 +5001,20 @@
       "preview/shu/liu-bei_benevolence_vi.mp4": "64c96e3c35d861e19a437fc231da0c0c193055672d1ae5b6511d393cefcdd497"
     }
   },
+  "preview/shu/liu-bei_fierce-general_en.mp4": {
+    "output": "9ab4adf4584eef928b2edda40743ece7754fd205ca8a51a26c48d1879f2c427b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-bei_fierce-general_en.mp4": "322bf7565e9727025abc8c7a6bf957f0918e3320831111b84ff4ae8a51458358"
+    }
+  },
+  "preview/shu/liu-bei_fierce-general_vi.mp4": {
+    "output": "8d70992e270e460222254b762d3e4e2f63a9faf6682f579ba8a27a5acfd3dc67",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-bei_fierce-general_vi.mp4": "b8203cf92c74b2de90a7afaf494f75d786e4ca3f72b6df3976ebc5eda50ca1fa"
+    }
+  },
   "preview/shu/liu-shan_devolution_en.mp4": {
     "output": "2698081aed675c32d4979462013e1b24b85136c5f86500da6e70ac1e0f53ad92",
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
@@ -4999,6 +5041,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/liu-shan_relish_vi.mp4": "d08a354390f78c0294d20886a8f22635b60ec9273daef4c89ededa1d55ce6ed6"
+    }
+  },
+  "preview/shu/liu-shan_seem-foolish_en.mp4": {
+    "output": "bfe538a8248673117577747dac0ec7a06f13f7aad54622eab65b7d8bcbd6d3be",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-shan_seem-foolish_en.mp4": "e0bc922d349d6bbb8fac21676c35e1b6a6ca99ea5e346f063706f0764420fb9e"
+    }
+  },
+  "preview/shu/liu-shan_seem-foolish_vi.mp4": {
+    "output": "a4cba0cc635318da51b0df7b96ea3ea34b6349578c6d3da715ee32d299864d99",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-shan_seem-foolish_vi.mp4": "30845f293240e1a9a18996e317432c12a6aff20edcf7844f23de134f9c2054b6"
     }
   },
   "preview/shu/ma-chao_horsemanship_en.mp4": {
@@ -5183,6 +5239,20 @@
       "preview/shu/zhuge-liang_star-gazing_vi.mp4": "7d207dcfd5b3dc0d4bcb56773515d1c5cd881bedcf620cab496e373d127de952"
     }
   },
+  "preview/wei/cao-cao_escort_en.mp4": {
+    "output": "3e1166941560834e01468cfaf9e97ac239f0b499de54c9fabb997368e25e0b22",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-cao_escort_en.mp4": "9951a2dd241d022a78fb24067a647715fbc5a82d945abc2f3c97bd30ecbc21bd"
+    }
+  },
+  "preview/wei/cao-cao_escort_vi.mp4": {
+    "output": "8a8ab02e0fb8b2851676a18b6da842fd4ec8e7959bc1bf93c7913530445e272d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-cao_escort_vi.mp4": "f661cfc2b4010942c55b1fc9827ee3074b80a5a52f4d242c6b01c0244df7638d"
+    }
+  },
   "preview/wei/cao-cao_villainous-hero_en.mp4": {
     "output": "29f81b02c29658389eb4c08f5944821221d00e8fb15c75ebe5968d9b980a00d6",
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
@@ -5209,6 +5279,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/cao-pi_banish_vi.mp4": "90415c51537b2a936d48d990296406f2ffa4f91f89ddafaca84d180f62e1fcaa"
+    }
+  },
+  "preview/wei/cao-pi_exaltation_en.mp4": {
+    "output": "8ff299f3e4766f61847f38fba8ecb29941da2e6a76e8ae345d17c729f4749adf",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-pi_exaltation_en.mp4": "862a8670d5f1076e5e81590c041b36c1f96449a756fb1bef569d607927483e9d"
+    }
+  },
+  "preview/wei/cao-pi_exaltation_vi.mp4": {
+    "output": "5c59d3428ca87a1595a51d0ac33ed9d0abdcf4ea6124535330a26d3c5bd3f198",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-pi_exaltation_vi.mp4": "679b355f7ee27ed52eceae4197bfe446be6c898f5f1b3cbe3315afb65814db13"
     }
   },
   "preview/wei/cao-pi_scavenge_en.mp4": {
@@ -5617,6 +5701,20 @@
       "preview/wu/lu-xun_scrutinize_vi.mp4": "17b805b217c700f628aab7c9ce34fdaf35d64053a25521ba9fb35bc58f5e7c3e"
     }
   },
+  "preview/wu/sun-ce_takeover_en.mp4": {
+    "output": "b379f836cd4cf60ceb2fddc8e5c272abf78399b5d412c9f07d48a7eed4ec877c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-ce_takeover_en.mp4": "bf707404e137cbac3beaa3d3ca81b6b7d7ae6385a420bfbf402df8df5f0f95a2"
+    }
+  },
+  "preview/wu/sun-ce_takeover_vi.mp4": {
+    "output": "9e6d4656a3f4fe68c90d17988349d8c260b7aeabfddb802a0d453ed4793c38d2",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-ce_takeover_vi.mp4": "911979837a336cd2858a0e8e05221b603fdad3dde0717dfa230c5a1a96bbfa8e"
+    }
+  },
   "preview/wu/sun-jian_heroic-spirit_en.mp4": {
     "output": "584e7f754fa76445dde650a8638c7a405235b7d0f0e5c9c14b6986d97873fd1a",
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
@@ -5643,6 +5741,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/sun-quan_balance-of-power_vi.mp4": "0449a7f5a9ef2c3d7566db2c2498458ee0fe8c602c04fa68ef0bac5b3afc05b3"
+    }
+  },
+  "preview/wu/sun-quan_rescued_en.mp4": {
+    "output": "9b12b53eefb78615d84d9bad0af1901bb3dc9b357284fbc2046c059421b0c781",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-quan_rescued_en.mp4": "df93582f27e7682e6f60f3a34f26b1342c14538abf22a9df6df4b7b03316df4a"
+    }
+  },
+  "preview/wu/sun-quan_rescued_vi.mp4": {
+    "output": "43a5c3f114a2780ac6d254d0f9f42265ce9523ffc68a847809304cd945ec9109",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/sun-quan_rescued_vi.mp4": "c8b98d61e4bc24b5b60c5fadc605da17b7200ea2a23f48de4ba43e42326a776d"
     }
   },
   "preview/wu/sun-shangxiang_marriage_en.mp4": {

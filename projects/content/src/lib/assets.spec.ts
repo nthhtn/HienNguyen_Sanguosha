@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import previewIndex from '../../assets/preview/index.json';
 import { wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
+import { wikiGenerals } from './wiki';
 import { generalsData } from '../../data/generals';
 import { kingdomWarsGeneralIds } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
@@ -126,13 +127,20 @@ describe('the preview videos', () => {
   const previewRoot = join(__dirname, '../../assets/preview');
   const index = previewIndex as Record<string, string[]>;
   const entries = Object.entries(index);
-  const generals = wikiKingdomWarsGenerals();
-  const skills = new Set(generals.flatMap((g) => g.skills.map((s) => `${g.id}_${skillFileId(s.name)}`)));
-  // A video lives in the folder of its General's force (the General's id is the start of the key).
+  // A video belongs to a skill of a Kingdom Wars General or, for a Lord skill (Identity only), of a base General.
+  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(), ...wikiGenerals()];
+  const skillOf = (key: string) => {
+    for (const g of generals) {
+      const skill = g.skills.find((s) => key === `${g.id}_${skillFileId(s.name)}`);
+      if (skill) return { general: g, skill };
+    }
+    return undefined;
+  };
+  // A video lives in the folder of its General's force.
   const folderOf = (key: string): string => {
-    const general = generals.find((g) => key.startsWith(`${g.id}_`));
-    if (!general) throw new Error(`No Kingdom Wars General for the preview ${key}`);
-    return general.kingdom.toLowerCase();
+    const found = skillOf(key);
+    if (!found) throw new Error(`No General has the skill of the preview ${key}`);
+    return found.general.kingdom.toLowerCase();
   };
 
   it.each(entries)('%s lists only videos that are on disk, in its General\'s force folder', (key, languages) => {
@@ -140,8 +148,8 @@ describe('the preview videos', () => {
     for (const language of languages) expect(existsSync(join(previewRoot, folderOf(key), `${key}_${language}.mp4`))).toBe(true);
   });
 
-  it.each(entries)('%s is a skill of a Kingdom Wars General', (key) => {
-    expect(skills.has(key)).toBe(true);
+  it.each(entries)('%s is a skill of a General', (key) => {
+    expect(skillOf(key)).toBeDefined();
   });
 
   it('has no video file the index leaves out, and none outside a force folder', () => {
@@ -155,10 +163,8 @@ describe('the preview videos', () => {
 
   it('gives each listed skill a URL that points at a file', () => {
     for (const key of Object.keys(index)) {
-      const general = generals.find((g) => key.startsWith(`${g.id}_`))!;
-      const skill = general.skills.find((s) => skillFileId(s.name) === key.slice(general.id.length + 1));
-      expect(skill).toBeDefined();
-      expect(existsSync(join(previewRoot, '..', skillPreviewUrl(general.id, skill!.name, 'en', general.kingdom)!))).toBe(true);
+      const { general, skill } = skillOf(key)!;
+      expect(existsSync(join(previewRoot, '..', skillPreviewUrl(general.id, skill.name, 'en', general.kingdom)!))).toBe(true);
     }
   });
 });

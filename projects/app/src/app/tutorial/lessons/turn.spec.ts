@@ -28,7 +28,7 @@ describe('the Turn Structure lesson start', () => {
 
   it('leaves the beginner more cards than HP once the Draw Phase has given 2, so the Discard Phase has work', () => {
     const ended = act(state, registry, { kind: 'EndPhaseAction', seatId: 'seat-3' });
-    expect(cardsOverHandLimit(ended, 'seat-0')).toBeGreaterThan(0);
+    expect(cardsOverHandLimit(ended, 'seat-0', registry)).toBeGreaterThan(0);
   });
 
   it('asks for the discard in the Discard window, which the step spotlights whole', () => {

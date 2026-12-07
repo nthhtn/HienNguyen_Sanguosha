@@ -450,7 +450,7 @@ export class GameRunner {
     let actions: Action[];
     let steps: GameState[];
     try {
-      actions = defaultActionsFor(this.state, getLegalActions(this.state, seatId, this.ctx.registry));
+      actions = defaultActionsFor(this.state, getLegalActions(this.state, seatId, this.ctx.registry), this.ctx.registry);
       steps = applyActions(this.ctx, this.state, actions);
     } catch (err) {
       return this.breakDown(err);

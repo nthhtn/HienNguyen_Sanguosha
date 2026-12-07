@@ -109,3 +109,9 @@ export function skillOf(state: GameState, owner: GeneralOwner, registry: Content
 export function abilityUseKey(owner: GeneralOwner): string {
   return `${owner.seatId}/${owner.slot}/${owner.skillId}`;
 }
+
+// The key `userSeatId`'s uses are counted under: the owner's own, or apart for each other seat using a
+// skill the owner holds for others (`forOthers`).
+export function abilityUseKeyFor(owner: GeneralOwner, userSeatId: string): string {
+  return owner.seatId === userSeatId ? abilityUseKey(owner) : `${abilityUseKey(owner)}@${userSeatId}`;
+}

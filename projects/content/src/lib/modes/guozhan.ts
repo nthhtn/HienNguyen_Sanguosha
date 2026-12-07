@@ -3,9 +3,7 @@ import type {
   GameState,
   ContentRegistry,
   SeatEliminatedEvent,
-  GeneralsChosenEvent,
   GeneralRevealedEvent,
-  Effect,
   SkillTrigger,
   CardZone,
   Seat,
@@ -16,7 +14,7 @@ import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
-import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS } from './commonTriggers';
+import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS, spareDealTrigger } from './commonTriggers';
 import { isAmbitionist } from '../shared/kingdom';
 import { draw, heal, isHurt } from '../shared/skills';
 import { areSynergisticPartners } from '../synergisticPartners';
@@ -97,17 +95,6 @@ export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
     if (!entry || entry.printings.length === 0) throw new Error(`Card "${cardId}" has no printings in the data, so it cannot be put in the deck`);
     return entry.printings.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
   });
-}
-
-// One DealSpareGeneralsEffect per chosen General that deals spare Generals.
-function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry): Effect[] {
-  const generals = state.seats.find((s) => s.id === seatId)?.generals;
-  if (!generals || !registry) return [];
-  return (['main', 'deputy'] as const).flatMap((slot) =>
-    (registry.generals.get(generals[slot]?.generalDefinitionId ?? '')?.skills ?? []).flatMap((s) =>
-      s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
-    )
-  );
 }
 
 // The first-reveal rule needs a table of at least this many seats.
@@ -324,12 +311,7 @@ export const guozhanMode: GameModeDefinition = {
       },
     },
     drawPhaseTrigger,
-    // A seat that chose a General with spare Generals to deal gets them (Incarnation).
-    {
-      point: 'after:GeneralsChosenEvent',
-      condition: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry).length > 0,
-      effect: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry),
-    },
+    spareDealTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
   ],

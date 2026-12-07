@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "Wei",
+  "palettes": {
+    "Wei": "#3f6fd8",
+    "Shu": "#d84a3f",
+    "Wu": "#2f9e58",
+    "Qun": "#8a7f8c"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#0F2233",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Cao Pi: Exaltation",
+      "dur": 7.9,
+      "desc": "Exaltation (Cao Pi, Wei): when another Wei seat\\u2019s Judgment ends up black, that seat may let Cao Pi draw a card."
+    }
+  ]
+}

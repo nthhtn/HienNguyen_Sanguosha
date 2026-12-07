@@ -1,5 +1,6 @@
 import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
+import { buildContentRegistry } from 'content';
 
 // Whether a skill kept `seatId` alive below 1 HP since its HP last dropped
 // (Refusing Death logs outcome 'stays-alive').
@@ -207,13 +208,15 @@ export function checkCompulsoryWhileHidden(state: GameState, registry: ContentRe
 }
 
 // Between actions the engine must only ever rest where someone has to decide.
-export function checkRestingState(state: GameState): string[] {
+// `registry` reads skills that change the hand limit; the full content registry unless a run gives its own.
+let fullRegistry: ContentRegistry | undefined;
+export function checkRestingState(state: GameState, registry: ContentRegistry = (fullRegistry ??= buildContentRegistry())): string[] {
   const decisionPending = isDecisionPending(state);
   const queued = state.resolutionQueue?.length ?? 0;
   if (!state.result && !decisionPending && queued > 0) {
     return [`Game is resting with ${queued} item(s) still queued and no decision pending`];
   }
-  if (state.result || decisionPending || state.phase === 'GeneralSelection' || phaseWaitsForPlayer(state)) {
+  if (state.result || decisionPending || state.phase === 'GeneralSelection' || phaseWaitsForPlayer(state, registry)) {
     return [];
   }
   return [

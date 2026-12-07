@@ -1,5 +1,6 @@
 import { GameState, Phase, Seat, Turn } from '../domain/types';
 import { allRevealed } from '../domain/seatGenerals';
+import type { ContentRegistry } from '../registry/types';
 import { cardsOverHandLimit } from './handLimit';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
@@ -8,11 +9,11 @@ export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play
 // Play, in Discard while they are over their hand limit, and in Start while its
 // reveal window is open (startWindowOpens). Every other phase passes on its own
 // once its entry triggers have resolved.
-export function phaseWaitsForPlayer(state: GameState): boolean {
+export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry): boolean {
   if (state.phase === 'Start') return !!state.turn.startWindow;
   // A Play Phase flagged to end (Godspeed, endFlagOf) stops waiting at once.
   if (state.phase === 'Play') return !state.turn.flags?.[endFlagOf('Play')];
-  if (state.phase === 'Discard') return discardOwed(state, state.turn.ownerSeatId) > 0;
+  if (state.phase === 'Discard') return discardOwed(state, state.turn.ownerSeatId, registry) > 0;
   return false;
 }
 
@@ -29,9 +30,9 @@ export function startWindowOpens(state: GameState, seatId: string): boolean {
 // How many cards `seatId` must still discard in its Discard Phase: what it is
 // over its hand limit, or none once the phase is flagged to skip (a skill used
 // as the phase began, Self-Restraint), which then ends at once.
-export function discardOwed(state: GameState, seatId: string): number {
+export function discardOwed(state: GameState, seatId: string, registry: ContentRegistry): number {
   if (seatId === state.turn.ownerSeatId && state.turn.flags?.[skipFlagOf('Discard')]) return 0;
-  const over = cardsOverHandLimit(state, seatId);
+  const over = cardsOverHandLimit(state, seatId, registry);
   const left = seatId === state.turn.ownerSeatId ? state.turn.discardsLeft : undefined;
   return left === undefined ? over : Math.min(over, left);
 }

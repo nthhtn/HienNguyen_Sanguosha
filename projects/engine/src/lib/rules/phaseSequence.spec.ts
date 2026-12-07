@@ -1,4 +1,7 @@
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, PHASE_ORDER, skipFlagOf } from './phaseSequence';
+import type { ContentRegistry } from '../registry/types';
+
+const registry = { cards: new Map(), generals: new Map() } as unknown as ContentRegistry;
 import { GameState, Seat } from '../domain/types';
 import { createRng } from '../rng/rng';
 
@@ -124,18 +127,18 @@ function discardTable(handSize: number): GameState {
 describe('phaseWaitsForPlayer in Start', () => {
   it('waits only while the Start window is open', () => {
     const start: GameState = { ...discardTable(0), phase: 'Start' };
-    expect(phaseWaitsForPlayer(start)).toBe(false);
-    expect(phaseWaitsForPlayer({ ...start, turn: { ...start.turn, startWindow: true } })).toBe(true);
+    expect(phaseWaitsForPlayer(start, registry)).toBe(false);
+    expect(phaseWaitsForPlayer({ ...start, turn: { ...start.turn, startWindow: true } }, registry)).toBe(true);
   });
 });
 
 describe('discardOwed', () => {
   it('is what the turn owner is over its hand limit, or none once its Discard Phase is flagged to skip', () => {
     const base = discardTable(5); // the owner 'a' holds 5 cards at 3 HP: 2 over
-    expect(discardOwed(base, 'a')).toBe(2);
-    expect(phaseWaitsForPlayer(base)).toBe(true);
+    expect(discardOwed(base, 'a', registry)).toBe(2);
+    expect(phaseWaitsForPlayer(base, registry)).toBe(true);
     const skipping = { ...base, turn: { ...base.turn, flags: { [skipFlagOf('Discard')]: true } } };
-    expect(discardOwed(skipping, 'a')).toBe(0);
-    expect(phaseWaitsForPlayer(skipping)).toBe(false);
+    expect(discardOwed(skipping, 'a', registry)).toBe(0);
+    expect(phaseWaitsForPlayer(skipping, registry)).toBe(false);
   });
 });

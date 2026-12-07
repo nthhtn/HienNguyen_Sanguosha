@@ -7,6 +7,7 @@ import { cancelsCardsOnOwner } from '../shared/cancel';
 import { competeStart, competeStep } from '../shared/compete';
 import { colourFor, suitOf } from '../shared/suits';
 import { abilityKey } from '../shared/steps';
+import { seatForce } from '../shared/force';
 import { seatCardOptions } from '../shared/choices';
 import { shaAt } from '../cards/sha';
 import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
@@ -28,9 +29,76 @@ const missingHp = (state: GameState, seatId: string) => {
   return seat ? Math.max(0, seat.maxCombinedHp - seat.combinedHp) : 0;
 };
 
-// Exaltation and Violent Tyrant: Lord skills, inactive in Guozhan.
-export const exaltation: SkillDefinition = { id: 'exaltation', lord: true };
-export const violentTyrant: SkillDefinition = { id: 'violent-tyrant', lord: true };
+// Exaltation (Lord skill, may): when another Wei seat's judgment ends up black (the final card, as it takes
+// effect), that seat may let Cao Pi draw 1 card. `acted` makes it ask once per judgment, as Heaven's Envy does.
+type JudgmentDone = Extract<Effect, { kind: 'JudgmentDoneEffect' }>;
+export const exaltation: SkillDefinition = {
+  id: 'exaltation',
+  lord: true,
+  triggers: [
+    on<JudgmentDone>('before:JudgmentDoneEffect', {
+      condition: (state, done, owner, registry) => {
+        const judged = done.judgment.seatId;
+        return (
+          judged !== owner.seatId &&
+          isLiving(state, judged) &&
+          !(done.acted ?? []).includes(abilityKey(owner)) &&
+          seatForce(state, judged, registry!) === 'Wei' &&
+          colourFor(state, judged, done.judgment.card, registry!) === 'black'
+        );
+      },
+      effect: (state, done, owner) => {
+        const judged = done.judgment.seatId;
+        const passed: JudgmentDone = { ...done, acted: [...(done.acted ?? []), abilityKey(owner)] };
+        return [
+          choiceOf(state, owner, {
+            seatId: judged,
+            verb: 'use',
+            options: [
+              { id: 'use', shows: { kind: 'use' }, effects: [used(owner, 'used', judged), draw(owner.seatId, 1), passed] },
+              { id: 'decline', shows: { kind: 'decline' }, effects: [passed] },
+            ],
+          }),
+        ];
+      },
+    }),
+  ],
+};
+
+// 'heal' for a spade (as the judged seat's suits count), else 'nothing'.
+export const violentTyrantOutcome = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'heal' | 'nothing' =>
+  suitOf(state, seatId, judged, registry) === 'spade' ? 'heal' : 'nothing';
+
+// Violent Tyrant (Lord skill, may): when another living seat deals damage to a player, that seat may let Dong
+// Zhuo flip a Judgment card; a spade heals him 1 HP. Chain damage counts; his own damage and damage with no source do not.
+export const violentTyrant: SkillDefinition = {
+  id: 'violent-tyrant',
+  lord: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const source = event.damage.source;
+        return !!source && source.kind === 'seat' && source.seatId !== owner.seatId && isLiving(state, source.seatId) && isLiving(state, owner.seatId) && event.damage.amount > 0;
+      },
+      effect: (state, event, owner) => {
+        const dealer = (event.damage.source as { seatId: string }).seatId;
+        return [
+          choiceOf(state, owner, {
+            seatId: dealer,
+            verb: 'use',
+            options: [
+              { id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }] },
+              { id: 'decline', shows: { kind: 'decline' }, effects: [] },
+            ],
+          }),
+        ];
+      },
+    }),
+  ],
+  // The judgment closes as usual; a spade heals Dong Zhuo.
+  onJudged: (state, { owner, judged, done }, registry) =>
+    violentTyrantOutcome(state, owner.seatId, judged, registry) === 'heal' ? [used(owner, 'healed'), heal(owner.seatId, 1), done] : [done],
+};
 
 // Accepts black Basic and Equipment hand cards (as the holder's suits count).
 const blackBasicOrEquipment = (card: CardInstance, state: GameState, seatId: string, registry: ContentRegistry) =>

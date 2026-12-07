@@ -356,7 +356,7 @@ describe('GameBoard', () => {
     gameService.reveal(seatId);
     gameService.submit(gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
     gameService.reveal(seatId);
-    const over = cardsOverHandLimit(gameService.state()!, seatId);
+    const over = cardsOverHandLimit(gameService.state()!, seatId, gameService.registry);
     expect(over).toBeGreaterThan(0);
 
     const fixture = TestBed.createComponent(GameBoard);
@@ -376,7 +376,7 @@ describe('GameBoard', () => {
     await fixture.whenStable();
 
     expect(gameService.lastError()).toBeNull();
-    expect(cardsOverHandLimit(gameService.state()!, seatId)).toBe(0);
+    expect(cardsOverHandLimit(gameService.state()!, seatId, gameService.registry)).toBe(0);
     expect(gameService.state()!.turn.ownerSeatId).not.toBe(seatId);
     overlay.replaceChildren();
   });

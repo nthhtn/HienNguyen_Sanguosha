@@ -67,7 +67,12 @@
     "lament": "Bỏ một lá bài: {target} phán xét, và lá cơ, rô, chuồn hoặc bích có hiệu lực tương ứng",
     "incarnation": "Chọn một kỹ năng của một Hóa thân của bạn",
     "instigate": "Chọn một người chơi đánh Sát vào bạn, hoặc bạn bỏ một lá bài của họ",
-    "direct-instruction": "Đặt một lá bài Trang bị từ tay bạn vào ô trống của người chơi khác, rồi rút 1 lá bài"
+    "direct-instruction": "Đặt một lá bài Trang bị từ tay bạn vào ô trống của người chơi khác, rồi rút 1 lá bài",
+    "seem-foolish": "Tăng 1 Sinh lực tối đa, hồi 1 Sinh lực và giữ Kích tướng mãi mãi",
+    "exaltation": "Cho Tào Phi rút 1 lá bài",
+    "rescued": "Đào của người thuộc Ngô khác hồi 2 Sinh lực thay vì 1",
+    "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
+    "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực"
   },
   "selection": {
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
@@ -88,6 +93,7 @@
     "rouse-the-tiger": { "prompt": "Chọn một người chơi có nhiều Sinh lực hơn để đấu điểm", "confirm": "Chọn" },
     "heavens-justice": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
     "kingdomWars:double-edged": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
+    "amber-sky": { "prompt": "Chọn một Thiểm hoặc Thiểm Điện để đưa", "confirm": "Đưa" },
     "alliance": { "prompt": "Chọn một người chơi để đổi bài trên tay", "confirm": "Chọn" },
     "brave-spirit": { "prompt": "Chọn các lá bài để bỏ", "confirm": "Bỏ bài" },
     "charity": { "prompt": "Chọn một nửa số bài trên tay để đưa đi", "confirm": "Đưa" },
@@ -153,6 +159,10 @@
       "won": "{user} sẽ lấy một lá bài của {target}",
       "lost": "Không lấy được lá bài nào"
     },
+    "takeover": {
+      "won": "{user} giữ cả hai lá bài",
+      "lost": "{user} không lấy hai lá bài"
+    },
     "kingdomWars:double-edged": {
       "won": "{user} sẽ dùng Sát lên {target} hoặc một người chơi cùng thế lực với họ",
       "lost": "Giai đoạn ra bài của {user} kết thúc"
@@ -213,6 +223,10 @@
       "farm": "{owner} cất lá bài làm Điền",
       "discard": "Lá bài bị bỏ"
     },
+    "violent-tyrant": {
+      "heal": "{owner} hồi 1 Sinh lực",
+      "nothing": "Đổng Trác không được hồi Sinh lực"
+    },
     "lament": {
       "heal": "{seat} hồi 1 Sinh lực",
       "draw": "{seat} rút 2 lá bài",
@@ -237,6 +251,7 @@
     "kingdomWars:lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
+    "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
     "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
   }
 }

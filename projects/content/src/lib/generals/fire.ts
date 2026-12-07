@@ -307,8 +307,13 @@ export const duelingHeroes: SkillDefinition = {
 // Random Strike: 2 hand cards of one suit may be played as Hail of Arrows.
 export const randomStrike: SkillDefinition = { id: 'random-strike', conversions: [{ id: 'random-strike', as: 'hail-of-arrows', cards: 2, sameSuit: true, when: 'play' }] };
 
-// Bloodline: a Lord skill, inactive in Guozhan.
-export const bloodline: SkillDefinition = { id: 'bloodline', lord: true };
+// Bloodline (Lord skill, inert unless he is the Lord): the hand limit rises by 2 for every other living seat.
+export const bloodline: SkillDefinition = {
+  id: 'bloodline',
+  lord: true,
+  compulsory: true,
+  modifiers: { handLimitBonus: (state, seatId) => 2 * otherLivingSeatIds(state, seatId).length },
+};
 
 export const FIRE_GENERALS: GeneralSkillSet[] = [
   { id: 'dian-wei', skills: [assault] },

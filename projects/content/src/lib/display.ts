@@ -228,6 +228,11 @@ const ABILITY_HINTS: Record<string, string> = {
   incarnation: 'Choose a skill of one of your Forms',
   instigate: 'Choose a seat to play a Slash at you, or you discard one of its cards',
   'direct-instruction': "Place an Equipment card from your hand in another seat's empty slot, then draw 1 card",
+  'seem-foolish': 'Gain 1 max HP and 1 HP, and keep Fierce General for good',
+  exaltation: 'Let Cao Pi draw 1 card',
+  rescued: 'A Peach from another Wu seat heals 2 HP instead of 1',
+  takeover: 'Let {target} Compete with you; if you win, you keep both cards',
+  'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
 };
 
 export function abilityHint(abilityId: string, locale = 'en'): string | null {
@@ -253,6 +258,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   shackle: { prompt: 'Choose a club to discard, then draw 1', confirm: 'Recast' },
   assault: { prompt: 'Choose a Weapon to discard, or none to lose 1 HP', confirm: 'Confirm' },
   'rouse-the-tiger': { prompt: 'Choose a seat with more HP to compete with', confirm: 'Choose' },
+  'amber-sky': { prompt: 'Choose a Shan or a Lightning to give', confirm: 'Give' },
   'heavens-justice': { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
   'kingdomWars:double-edged': { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
   alliance: { prompt: 'Choose a seat to swap hands', confirm: 'Choose' },
@@ -397,6 +403,10 @@ const COMPETE_OUTCOMES: Record<string, { won: string; lost: string }> = {
     won: "{user} will choose a seat within {target}'s attack range; {target} deals it 1 damage",
     lost: '{target} deals 1 damage to {user}',
   },
+  takeover: {
+    won: '{user} keeps both cards',
+    lost: '{user} does not take the cards',
+  },
   'intense-edge': {
     won: "{user} will take one of {target}'s cards",
     lost: 'No card is taken',
@@ -443,6 +453,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
     black: '{owner} takes the card and may play red hand cards as Duel this turn',
   },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
+  'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
   lament: {
     heal: '{seat} heals 1 HP',
     draw: '{seat} draws 2 cards',
@@ -470,6 +481,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
   'military-farm': 'Anything but a heart is stashed as a Farm.',
+  'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 

@@ -190,6 +190,17 @@ describe('Devil', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': [card('k', 'sha', 'spade', 3)] }), 'devil', 'seat-a', [riverGoddess])))).toBe('decline');
   });
 
+  it("flips a non-ally's Violent Tyrant judgment that came up a spade, since a spade heals him", () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'violent-tyrant' };
+    const tyrant = (suit: 'spade' | 'club'): Effect => ({ kind: 'JudgmentShownEffect', judgment: { seatId: 'seat-b', reader: { kind: 'skill', owner }, card: card('j', 'sha', suit, 9) }, acted: ['seat-a'] });
+    expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [tyrant('spade')])))).toBe('use');
+    expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [tyrant('club')])))).toBe('decline');
+  });
+
+  it('a Sun Ce asked whether to refuse a Takeover never refuses', () => {
+    expect(picked(decide(asking(table(), 'takeover', 'seat-b')))).toBe('use');
+  });
+
   it('lets a judgment that hurts a non-ally stand', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [shown('seat-b')])))).toBe('decline');
   });

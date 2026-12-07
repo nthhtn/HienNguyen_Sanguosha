@@ -1,10 +1,11 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { cardsOverHandLimit, skipFlagOf } from 'engine';
 import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
+import { seatForce } from '../shared/force';
 import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { shaStep } from '../cards/sha';
 import { cancelsCardsOnOwner, SHA_AIMED_STEP } from '../shared/cancel';
@@ -107,12 +108,12 @@ export const selfRestraint: SkillDefinition = {
   id: 'self-restraint',
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) =>
+      condition: (state, event, owner, registry) =>
         event.phase === 'Discard' &&
         event.seatId === owner.seatId &&
         state.turn.ownerSeatId === owner.seatId &&
         (state.turn.ownerUses?.['sha'] ?? 0) === 0 &&
-        cardsOverHandLimit(state, owner.seatId) > 0,
+        cardsOverHandLimit(state, owner.seatId, registry!) > 0,
       effect: (_state, _event, owner) => [ask(owner, [{ kind: 'SetTurnFlagEffect', flag: skipFlagOf('Discard') }])],
     }),
   ],
@@ -208,8 +209,36 @@ export const makeReconsider = (limit?: (state: GameState, seatId: string) => num
 
 export const reconsider: SkillDefinition = makeReconsider();
 
-// Rescued: a Lord skill, inactive in Guozhan.
-export const rescued: SkillDefinition = { id: 'rescued', lord: true };
+// The Peach just played to save `ownerSeatId` from the brink of death, by another seat: the latest card played
+// when no heal has landed since (the rescue heals first thing, so a later heal is not this Peach's).
+function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId: string } | null {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'HealEvent') return null;
+    if (entry.kind !== 'CardPlayedEvent') continue;
+    const peach = entry.card.as === 'peach' && entry.inResponseTo?.dyingSeatId === ownerSeatId && entry.seatId !== ownerSeatId;
+    return peach ? { seatId: entry.seatId } : null;
+  }
+  return null;
+}
+
+// Rescued (Lord skill, compulsory): a Peach from another Wu seat that saves Sun Quan from the brink of death
+// heals him 2 HP instead of 1. Any other heal, and a Peach from himself or from a seat of another Force, is as usual.
+export const rescued: SkillDefinition = {
+  id: 'rescued',
+  lord: true,
+  compulsory: true,
+  triggers: [
+    on<Extract<Effect, { kind: 'HealEffect' }>>('before:HealEffect', {
+      condition: (state, effect, owner, registry) => {
+        if (effect.amount !== 1 || effect.target.kind !== 'seat' || effect.target.seatId !== owner.seatId) return false;
+        const rescuer = rescuePlayedFor(state, owner.seatId);
+        return !!rescuer && seatForce(state, rescuer.seatId, registry!) === 'Wu';
+      },
+      effect: (state, effect, owner) => [used(owner, 'rescued', rescuePlayedFor(state, owner.seatId)!.seatId), { ...effect, amount: 2 }],
+    }),
+  ],
+};
 
 // Other living male seats below their max HP.
 const hurtMales = (state: GameState, seatId: string, registry: ContentRegistry) =>

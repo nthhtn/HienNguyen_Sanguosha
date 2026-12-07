@@ -178,7 +178,7 @@ conversions) and adds:
 | Field | Meaning |
 |---|---|
 | `compulsory` | Applies without asking; off while its General is hidden |
-| `lord` | A Lord skill: Kept as data but never in play (Guozhan has no Lord yet) |
+| `lord` | A Lord skill: In play only while its holder is the Lord (Identity); never in Guozhan |
 | `awakening`, `limited` | once-per-game rules |
 | `active` | A skill used on purpose in the Play Phase: `canUse`, `start`, `usesPerTurn` |
 | `onStep` | The skill's own multi-move resolution |
@@ -229,8 +229,8 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
   - **Rules.** Roles, role sets and the win check are in
     [identityRules.ts](../../projects/content/src/lib/modes/identityRules.ts) (`roleSet`, `dealRoles`, `identityResult`).
   - **Setup and triggers.** `identity.ts` deals roles and one-General candidates (the Lord first) and holds the Lord's HP bonus and the kill reward and penalty.
-  - **Pool.** `identityPool` is the Identity deck's Generals less `IDENTITY_EXCLUDED_GENERAL_IDS`, the Generals a one-General seat cannot play, each with its reason in a comment (today Zuo Ci, whose Forms need Guozhan's spare-General pool and a reveal).
-  - **Lord skills.** `IMPLEMENTED_LORD_SKILL_IDS` lists the Lord skills with written rules; it is empty, so no Lord General is dealt to the Lord yet.
+  - **Pool.** `identityPool` is the Identity deck's Generals less `IDENTITY_EXCLUDED_GENERAL_IDS`, the Generals a one-General seat cannot play, each with its reason in a comment (none today: Identity deals the spare pool Zuo Ci's Forms come from).
+  - **Lord skills.** `IMPLEMENTED_LORD_SKILL_IDS` lists the nine Lord skills, all built; the Lord is dealt every Lord General plus two others. Escort and Fierce General share `lordAnswerTrigger` (`shared/lordAnswer.ts`), and Amber Sky and Takeover are `active` skills with `forOthers`, which another seat uses in its own Play Phase with the Lord as `owner`.
   - **Seats.** `identityMaxSeats` is the largest table from 4 to 8 the pool can deal.
 - **Shared triggers.** The Draw Phase, Judgment Phase, dying round and elimination triggers both modes use live in
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
