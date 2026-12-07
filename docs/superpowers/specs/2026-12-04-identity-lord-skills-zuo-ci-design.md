@@ -78,6 +78,12 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed.
   - **Storyboard (confirmed):** Three beats: Sun Quan at the brink of death; another Wu seat plays a Peach; Rescued lights and the Peach heals 2 HP, not 1. Films are in `projects/content/preview-films/wu/sun-quan_rescued/`.
 
+- **Escort (confirmed).**
+  - **Pattern (approach A):** A `before:OpenResponseEffect` trigger chains Cao Cao's Shan window to the next eligible Wei seat, as `WuxieCheckEffect.order` chains Wuxie Kingdom windows. Cao Cao is asked first, and the other Wei seats are asked in turn order from him only if he passes. No protocol change.
+  - **Scope (my call, confirmed):** Living Wei seats other than Cao Cao, by printed Force (`seatForce`). A seat with no Shan is skipped without being asked. A card played as a Shan counts. The helper's own Shan leaves the helper's hand and counts as Cao Cao's dodge. The Eight Trigrams judgment is Cao Cao's and runs first.
+  - **Tables:** `ABILITY_HINTS` in English and Vietnamese. No bot table is needed.
+  - **Storyboard (confirmed):** Four beats: a Sha is used on Cao Cao; he needs a Shan and has none; Escort lights and a Wei seat may help; that seat uses a Shan and the Sha is dodged. Films are in `projects/content/preview-films/wei/cao-cao_escort/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

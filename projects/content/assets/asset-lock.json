@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "75f61e477c31c10c1300923d98f1a732abb661016e361e5445753f904b7c3fd5",
+    "output": "a852f2094ba0ff80a84305e55c67d40d74f49971edfc8f100d735515391c62b6",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "75f61e477c31c10c1300923d98f1a732abb661016e361e5445753f904b7c3fd5"
+      "preview/index.json": "a852f2094ba0ff80a84305e55c67d40d74f49971edfc8f100d735515391c62b6"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -5209,6 +5209,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/zhuge-liang_star-gazing_vi.mp4": "7d207dcfd5b3dc0d4bcb56773515d1c5cd881bedcf620cab496e373d127de952"
+    }
+  },
+  "preview/wei/cao-cao_escort_en.mp4": {
+    "output": "3e1166941560834e01468cfaf9e97ac239f0b499de54c9fabb997368e25e0b22",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-cao_escort_en.mp4": "9951a2dd241d022a78fb24067a647715fbc5a82d945abc2f3c97bd30ecbc21bd"
+    }
+  },
+  "preview/wei/cao-cao_escort_vi.mp4": {
+    "output": "8a8ab02e0fb8b2851676a18b6da842fd4ec8e7959bc1bf93c7913530445e272d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-cao_escort_vi.mp4": "f661cfc2b4010942c55b1fc9827ee3074b80a5a52f4d242c6b01c0244df7638d"
     }
   },
   "preview/wei/cao-cao_villainous-hero_en.mp4": {
