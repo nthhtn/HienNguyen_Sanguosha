@@ -4,6 +4,7 @@ import { eightTrigramsOutcome } from './cards/equipment/eight-trigrams';
 import { lightningOutcome } from './cards/lightning';
 import { starvationOutcome } from './cards/starvation';
 import { duelingHeroesOutcome } from './generals/fire';
+import { violentTyrantOutcome } from './generals/forest';
 import { lamentOutcome, militaryFarmOutcome } from './generals/mountain';
 import { ironCavalryOutcome } from './generals/shu';
 import { lightningStrikeOutcome } from './generals/wind';
@@ -68,6 +69,7 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'kingdomWars:lightning-strike': LIGHTNING_STRIKE,
   'dueling-heroes': { red: neutral, black: neutral },
   'military-farm': { farm: good(), discard: bad() },
+  'violent-tyrant': { heal: good(), nothing: bad() },
   lament: { heal: good(), draw: good(), discard2: good(), discard1: good(), 'face-down': good(), 'face-up': good(), none: bad() },
 };
 
@@ -110,6 +112,7 @@ const READERS: Record<string, Decide> = {
   'kingdomWars:lightning-strike': (state, view, registry) => ({ key: lightningStrikeOutcome(state, view.seatId, view.card, registry) }),
   'dueling-heroes': (state, view, registry) => ({ key: duelingHeroesOutcome(state, view.seatId, view.card, registry) }),
   'military-farm': (state, view, registry) => ({ key: militaryFarmOutcome(state, view.seatId, view.card, registry) }),
+  'violent-tyrant': (state, view, registry) => ({ key: violentTyrantOutcome(state, view.seatId, view.card, registry) }),
   // The judged seat is the victim; the damage source rides in the judgment's data.
   lament: (state, view, registry) => {
     const source = view.data?.['source'] as string | undefined;

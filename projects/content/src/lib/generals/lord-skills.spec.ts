@@ -1,8 +1,10 @@
 import type { GameState } from 'engine';
 import { handLimit } from 'engine';
-import { harness, registry, table, TableOptions } from './skills.testing';
+import { askedAbout, card, handIds, harness, hp, kwMode, registry, table, TableOptions } from './skills.testing';
 
 const h = harness();
+const kw = harness(kwMode);
+const filler = (n: number) => Array.from({ length: n }, (_, i) => card(`f${i}`, 'shan', 'diamond', 1));
 
 // The Lord skills work only while their holder is the Lord (lordSkillInert).
 const at = (seatId: string, main: string, deputy = 'filler-dong-zhuo'): TableOptions['generals'] => ({ [seatId]: [main, deputy] });
@@ -59,5 +61,69 @@ describe('Liu Shan — Seem Foolish', () => {
     const s = startOfTurn({ 'seat-a': 3 }, 'rebel');
     expect(s.seats[0]).toMatchObject({ maxCombinedHp: 4, combinedHp: 3 });
     expect(fierce(s)).toBe(false);
+  });
+});
+
+describe('Cao Pi — Exaltation', () => {
+  // seat-b's turn from its Start Phase, judged for a Capture; the top card of the draw pile is the judgment.
+  const judged = (flip: ReturnType<typeof card>, o: { judgedGeneral?: string; judgedSeat?: string; role?: string } = {}) => {
+    const seatId = o.judgedSeat ?? 'seat-b';
+    const s = table({ [`${seatId}:judgment`]: [card('cp', 'capture', 'spade', 6)], drawPile: [flip, ...filler(5)] }, { phase: 'Start', owner: seatId, generals: { 'seat-a': ['cao-pi', 'filler-dong-zhuo'], [seatId]: [o.judgedGeneral ?? 'filler-xu-huang', 'filler-dong-zhuo'] } });
+    return kw.settle(withRole(s, 'seat-a', o.role ?? 'lord'));
+  };
+
+  it('another Wei seat flips a black card: it is asked, and accepting draws Cao Pi 1 card', () => {
+    const s = judged(card('j', 'sha', 'spade', 4));
+    expect(askedAbout(s)).toBe('exaltation');
+    expect(s.pendingChoice?.seatId).toBe('seat-b');
+    expect(handIds(kw.use(s), 'seat-a')).toHaveLength(1);
+    expect(handIds(kw.decline(s), 'seat-a')).toHaveLength(0);
+  });
+
+  it('a red card asks nobody', () => {
+    expect(askedAbout(judged(card('j', 'sha', 'heart', 4)))).not.toBe('exaltation');
+  });
+
+  it('a Shu seat is not asked', () => {
+    expect(askedAbout(judged(card('j', 'sha', 'spade', 4), { judgedGeneral: 'filler-liu-shan' }))).not.toBe('exaltation');
+  });
+
+  it('Cao Pi\u2019s own judgment asks nobody', () => {
+    expect(askedAbout(judged(card('j', 'sha', 'spade', 4), { judgedSeat: 'seat-a' }))).not.toBe('exaltation');
+  });
+
+  it('is inert unless he is the Lord', () => {
+    expect(askedAbout(judged(card('j', 'sha', 'spade', 4), { role: 'rebel' }))).not.toBe('exaltation');
+  });
+});
+
+describe('Dong Zhuo — Violent Tyrant', () => {
+  const damage = (source: string | null, target: string) => ({ kind: 'DamageEffect' as const, damage: { source: source ? seatTarget(source) : null, target: seatTarget(target), amount: 1, nature: 'normal' as const } });
+  const seatTarget = (seatId: string) => ({ kind: 'seat' as const, seatId });
+  // seat-a is Dong Zhuo at 2 of 4 HP; the first draw-pile card is his judgment.
+  const struck = (flip: ReturnType<typeof card>, source: string | null, o: { role?: string; target?: string } = {}) =>
+    h.run(withRole(table({ drawPile: [flip, ...filler(5)] }, { hp: { 'seat-a': 2 }, generals: at('seat-a', 'dong-zhuo') }), 'seat-a', o.role ?? 'lord'), [damage(source, o.target ?? 'seat-c')]);
+
+  it('another seat deals damage: it is asked, and accepting flips a Judgment for Dong Zhuo; a spade heals him 1', () => {
+    const s = struck(card('j', 'sha', 'spade', 4), 'seat-b');
+    expect(askedAbout(s)).toBe('violent-tyrant');
+    expect(s.pendingChoice?.seatId).toBe('seat-b');
+    expect(hp(h.settle(h.use(s)), 'seat-a')).toBe(3);
+    expect(hp(h.settle(h.decline(s)), 'seat-a')).toBe(2);
+  });
+
+  it('a card that is not a spade heals nothing', () => {
+    const s = struck(card('j', 'sha', 'club', 4), 'seat-b');
+    expect(hp(h.settle(h.use(s)), 'seat-a')).toBe(2);
+  });
+
+  it('damage to any player counts, Dong Zhuo\u2019s own and damage with no source do not', () => {
+    expect(askedAbout(struck(card('j', 'sha', 'spade', 4), 'seat-b', { target: 'seat-a' }))).toBe('violent-tyrant');
+    expect(askedAbout(struck(card('j', 'sha', 'spade', 4), 'seat-a'))).not.toBe('violent-tyrant');
+    expect(askedAbout(struck(card('j', 'sha', 'spade', 4), null))).not.toBe('violent-tyrant');
+  });
+
+  it('is inert unless he is the Lord', () => {
+    expect(askedAbout(struck(card('j', 'sha', 'spade', 4), 'seat-b', { role: 'rebel' }))).not.toBe('violent-tyrant');
   });
 });

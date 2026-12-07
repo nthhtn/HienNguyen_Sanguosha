@@ -229,6 +229,8 @@ const ABILITY_HINTS: Record<string, string> = {
   instigate: 'Choose a seat to play a Slash at you, or you discard one of its cards',
   'direct-instruction': "Place an Equipment card from your hand in another seat's empty slot, then draw 1 card",
   'seem-foolish': 'Gain 1 max HP and 1 HP, and keep Fierce General for good',
+  exaltation: 'Let Cao Pi draw 1 card',
+  'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
 };
 
 export function abilityHint(abilityId: string, locale = 'en'): string | null {
@@ -444,6 +446,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
     black: '{owner} takes the card and may play red hand cards as Duel this turn',
   },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
+  'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
   lament: {
     heal: '{seat} heals 1 HP',
     draw: '{seat} draws 2 cards',
@@ -471,6 +474,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
   'military-farm': 'Anything but a heart is stashed as a Farm.',
+  'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 

@@ -337,6 +337,7 @@ describe('every judging reader has outcome text', () => {
     'kingdomWars:lightning-strike': ['damage', 'none'],
     'dueling-heroes': ['red', 'black'],
     'military-farm': ['farm', 'discard'],
+    'violent-tyrant': ['heal', 'nothing'],
     lament: ['heal', 'draw', 'discard2', 'discard1', 'face-down', 'face-up', 'none'],
   };
   const names = { seat: 'A', owner: 'B', source: 'C' };
@@ -408,6 +409,8 @@ describe('how a judgment outcome is presented', () => {
     ['lament', 'face-down', 'good', none],
     ['lament', 'face-up', 'good', none],
     ['lament', 'none', 'bad', none],
+    ['violent-tyrant', 'heal', 'good', none],
+    ['violent-tyrant', 'nothing', 'bad', none],
   ];
 
   it.each(rows)('%s / %s is %s for the affected seat', (readerId, key, verdict, effect) => {
