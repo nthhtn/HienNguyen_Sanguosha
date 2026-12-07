@@ -58,6 +58,13 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed.
   - **Storyboard (confirmed):** Five beats: Start Phase with the least HP; Seem Foolish lights; max HP and HP +1; Fierce General is gained; the next turn shows nothing happens. Films are in `projects/content/preview-films/shu/liu-shan_seem-foolish/`.
 
+- **Exaltation (confirmed).**
+  - **Moment (developer's decision):** It fires on the final card, once the Judgment takes effect (`before:JudgmentDoneEffect`, with an `acted` mark so it asks once per Judgment, as Heaven's Envy does), not on the raw flip.
+  - **Pattern:** Optional and decided by the flipping seat, so the skill opens `choiceOf(state, owner, { seatId: flipper, … })` with an `ability` reason. Cao Pi then draws 1.
+  - **Scope:** Another Wei seat's Judgment of any kind, read by `colourFor`. Cao Pi's own Judgments do not count.
+  - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed, so bots decline.
+  - **Storyboard (confirmed):** Four beats: a Wei seat's black Judgment; Exaltation lights; Cao Pi draws; a Shu seat's black Judgment does nothing. Films are in `projects/content/preview-films/wei/cao-pi_exaltation/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

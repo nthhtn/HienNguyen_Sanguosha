@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "e8e32b2c992919498bde598eb13191c27d98d3277fd1b3d287302ecf4ccfddbb",
+    "output": "246950be372f2c5b0589f9443e1082b5130f759d1d9126f3ed48ecbde8d8865d",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "e8e32b2c992919498bde598eb13191c27d98d3277fd1b3d287302ecf4ccfddbb"
+      "preview/index.json": "246950be372f2c5b0589f9443e1082b5130f759d1d9126f3ed48ecbde8d8865d"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -5223,6 +5223,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/cao-pi_banish_vi.mp4": "90415c51537b2a936d48d990296406f2ffa4f91f89ddafaca84d180f62e1fcaa"
+    }
+  },
+  "preview/wei/cao-pi_exaltation_en.mp4": {
+    "output": "8ff299f3e4766f61847f38fba8ecb29941da2e6a76e8ae345d17c729f4749adf",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-pi_exaltation_en.mp4": "862a8670d5f1076e5e81590c041b36c1f96449a756fb1bef569d607927483e9d"
+    }
+  },
+  "preview/wei/cao-pi_exaltation_vi.mp4": {
+    "output": "5c59d3428ca87a1595a51d0ac33ed9d0abdcf4ea6124535330a26d3c5bd3f198",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-pi_exaltation_vi.mp4": "679b355f7ee27ed52eceae4197bfe446be6c898f5f1b3cbe3315afb65814db13"
     }
   },
   "preview/wei/cao-pi_scavenge_en.mp4": {

@@ -115,7 +115,7 @@
 
 - [ ] **Step 1: Write failing tests.** Exaltation: another Wei seat flips a black Judgment card (any Judgment, e.g. Lightning) and is asked; accepting draws Cao Pi a card; declining or a red card draws none; a Shu seat's flip or Cao Pi's own flip asks nobody. Violent Tyrant: another living seat deals damage (chain damage too) and is asked; accepting flips a Judgment for Dong Zhuo, and a spade heals him 1; Dong Zhuo's own damage and `source: null` damage ask nobody; a non-Lord Dong Zhuo is inert.
 - [ ] **Step 2: Run** `npx jest projects/content/src/lib/generals/lord-skills.spec.ts -t "Exaltation|Violent Tyrant"`. Expected: FAIL.
-- [ ] **Step 3: Implement** both as `after:` triggers that open a choice for the other seat (the flipper, or the damage source) with `use` and `decline`, using an `ability` reason so bots decline through the existing branch. Exaltation uses `after:JudgmentEvent` and `seatForce(...) === 'Wei'`; Violent Tyrant uses `after:DamageDealtEvent` and a judgment read through `onJudged` for the spade check.
+- [ ] **Step 3: Implement** both as `after:` triggers that open a choice for the other seat (the flipper, or the damage source) with `use` and `decline`, using an `ability` reason so bots decline through the existing branch. Exaltation uses `before:JudgmentDoneEffect` (the final card, with an `acted` mark so it asks once per Judgment, model Heaven's Envy at `wei.ts:169`) and `seatForce(...) === 'Wei'`, and `ABILITY_HINTS` gets an English and Vietnamese line; Violent Tyrant uses `after:DamageDealtEvent` and a judgment read through `onJudged` for the spade check.
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat: Exaltation and Violent Tyrant`.
 
