@@ -231,6 +231,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'seem-foolish': 'Gain 1 max HP and 1 HP, and keep Fierce General for good',
   exaltation: 'Let Cao Pi draw 1 card',
   rescued: 'A Peach from another Wu seat heals 2 HP instead of 1',
+  takeover: 'Let {target} Compete with you; if you win, you keep both cards',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
 };
 
@@ -257,6 +258,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   shackle: { prompt: 'Choose a club to discard, then draw 1', confirm: 'Recast' },
   assault: { prompt: 'Choose a Weapon to discard, or none to lose 1 HP', confirm: 'Confirm' },
   'rouse-the-tiger': { prompt: 'Choose a seat with more HP to compete with', confirm: 'Choose' },
+  'amber-sky': { prompt: 'Choose a Shan or a Lightning to give', confirm: 'Give' },
   'heavens-justice': { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
   'kingdomWars:double-edged': { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
   alliance: { prompt: 'Choose a seat to swap hands', confirm: 'Choose' },
@@ -400,6 +402,10 @@ const COMPETE_OUTCOMES: Record<string, { won: string; lost: string }> = {
   'rouse-the-tiger': {
     won: "{user} will choose a seat within {target}'s attack range; {target} deals it 1 damage",
     lost: '{target} deals 1 damage to {user}',
+  },
+  takeover: {
+    won: '{user} keeps both cards',
+    lost: '{user} does not take the cards',
   },
   'intense-edge': {
     won: "{user} will take one of {target}'s cards",

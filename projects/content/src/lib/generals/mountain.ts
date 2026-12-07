@@ -1,5 +1,5 @@
 import type { CardInstance, CardUse, CardMovedEvent, CardZone, ContentRegistry, Effect, GameEvent, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard, DamageDealtEvent, GeneralRevealedEvent, SeatEliminatedEvent } from 'engine';
-import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
+import { abilityUseKeyFor, cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
@@ -9,6 +9,8 @@ import { seatCardOptions } from '../shared/choices';
 import { equipSlotOf } from '../cards/equipment';
 import { suitOf } from '../shared/suits';
 import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
+import { competeStart, competeStep } from '../shared/compete';
+import { seatForce } from '../shared/force';
 import { farmCount, stashMove } from '../shared/farm';
 import { formSkillOptions } from '../shared/forms';
 import { abilityName, generalTextData } from '../display';
@@ -456,8 +458,32 @@ export const soulPosition: SkillDefinition = {
   ],
 };
 
-// Takeover: a Lord skill, inactive in Guozhan.
-export const takeover: SkillDefinition = { id: 'takeover', lord: true };
+// Takeover (Lord skill, other seats use it): another Wu seat, in its own Play Phase and once per turn, may
+// Compete with Sun Ce (he is the user, so he wins only with a strictly higher card). If he wins, both
+// cards go to his hand. Once Soul Position has awakened he is asked first and may refuse, which costs the
+// volunteer nothing.
+export const takeover: SkillDefinition = {
+  id: 'takeover',
+  lord: true,
+  active: {
+    forOthers: true,
+    usesPerTurn: 1,
+    canUse: (state, { seatId, owner }, registry) =>
+      seatId !== owner.seatId && isLiving(state, owner.seatId) && seatForce(state, seatId, registry) === 'Wu' && handOf(state, seatId).length > 0 && handOf(state, owner.seatId).length > 0,
+    start: (state, { seatId, owner }) => {
+      const compete = competeStart(state, owner, seatId, 'result');
+      if (!isAwakened(state, owner.seatId, 'soul-position')) return compete;
+      return [ask(owner, compete, [{ kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, seatId), by: -1 }], seatId)];
+    },
+  },
+  onStep: (state, step) => {
+    const competing = competeStep(state, step);
+    if (competing) return competing;
+    // 'result': if Sun Ce won, both Compete cards go to his hand.
+    if (!step.data?.['won'] || !isLiving(state, step.owner.seatId)) return [];
+    return [step.data['userCard'], step.data['targetCard']].map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id as string, toZoneId: handZoneId(state, step.owner.seatId), onlyFrom: requireZoneOfKind(state.zones, 'discardPile').id }));
+  },
+};
 
 // ── Zhang Zhao and Zhang Hong ──────────────────────────────────────────────
 

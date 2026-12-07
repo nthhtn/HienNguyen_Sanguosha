@@ -71,6 +71,7 @@
     "seem-foolish": "Tăng 1 Sinh lực tối đa, hồi 1 Sinh lực và giữ Kích tướng mãi mãi",
     "exaltation": "Cho Tào Phi rút 1 lá bài",
     "rescued": "Đào của người thuộc Ngô khác hồi 2 Sinh lực thay vì 1",
+    "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
     "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực"
   },
   "selection": {
@@ -92,6 +93,7 @@
     "rouse-the-tiger": { "prompt": "Chọn một người chơi có nhiều Sinh lực hơn để đấu điểm", "confirm": "Chọn" },
     "heavens-justice": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
     "kingdomWars:double-edged": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
+    "amber-sky": { "prompt": "Chọn một Thiểm hoặc Thiểm Điện để đưa", "confirm": "Đưa" },
     "alliance": { "prompt": "Chọn một người chơi để đổi bài trên tay", "confirm": "Chọn" },
     "brave-spirit": { "prompt": "Chọn các lá bài để bỏ", "confirm": "Bỏ bài" },
     "charity": { "prompt": "Chọn một nửa số bài trên tay để đưa đi", "confirm": "Đưa" },
@@ -156,6 +158,10 @@
     "intense-edge": {
       "won": "{user} sẽ lấy một lá bài của {target}",
       "lost": "Không lấy được lá bài nào"
+    },
+    "takeover": {
+      "won": "{user} giữ cả hai lá bài",
+      "lost": "{user} không lấy hai lá bài"
     },
     "kingdomWars:double-edged": {
       "won": "{user} sẽ dùng Sát lên {target} hoặc một người chơi cùng thế lực với họ",

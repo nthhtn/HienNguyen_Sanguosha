@@ -157,3 +157,81 @@ describe('Sun Quan — Rescued', () => {
     expect(hp(h.respond(dying({ role: 'rebel' }), 'p1'), 'seat-a')).toBe(1);
   });
 });
+
+// seat-b takes its own Play Phase; seat-a is the Lord. The skills the volunteer uses for him are offered to seat-b.
+const offeredTo = (s: GameState, seatId: string, skillId: string) =>
+  h.legal(s, seatId).some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === skillId);
+
+describe('Zhang Jiao — Amber Sky', () => {
+  const amber = (cards: Record<string, ReturnType<typeof card>[]>, o: { role?: string; owner?: string } = {}) =>
+    withRole(table(cards, { owner: o.owner ?? 'seat-b', generals: { 'seat-a': ['zhang-jiao', 'filler-dong-zhuo'] } }), 'seat-a', o.role ?? 'lord');
+
+  it('another seat holding a Shan or a Lightning may use it in its own Play Phase', () => {
+    expect(offeredTo(amber({ 'seat-b:hand': [card('s1', 'shan')] }), 'seat-b', 'amber-sky')).toBe(true);
+    expect(offeredTo(amber({ 'seat-b:hand': [card('l1', 'lightning', 'spade', 1)] }), 'seat-b', 'amber-sky')).toBe(true);
+  });
+
+  it('is hidden when the seat holds neither, from Zhang Jiao himself, and while he is not the Lord', () => {
+    expect(offeredTo(amber({ 'seat-b:hand': [card('x', 'sha')] }), 'seat-b', 'amber-sky')).toBe(false);
+    expect(offeredTo(amber({ 'seat-a:hand': [card('s1', 'shan')] }, { owner: 'seat-a' }), 'seat-a', 'amber-sky')).toBe(false);
+    expect(offeredTo(amber({ 'seat-b:hand': [card('s1', 'shan')] }, { role: 'rebel' }), 'seat-b', 'amber-sky')).toBe(false);
+  });
+
+  it('gives the picked Shan to Zhang Jiao\u2019s hand, once per turn, and reveals nothing', () => {
+    let s = amber({ 'seat-b:hand': [card('s1', 'shan'), card('s2', 'shan'), card('x', 'sha')] });
+    s = h.useSkill(s, 'seat-b', 'amber-sky');
+    expect(s.pendingSelection).toMatchObject({ seatId: 'seat-b', eligibleIds: ['s1', 's2'] });
+    s = h.select(s, 's1');
+    expect(handIds(s, 'seat-a')).toEqual(['s1']);
+    expect(handIds(s, 'seat-b')).toEqual(['s2', 'x']);
+    expect(offeredTo(s, 'seat-b', 'amber-sky')).toBe(false);
+  });
+});
+
+describe('Sun Ce — Takeover', () => {
+  const takeover = (hands: Record<string, ReturnType<typeof card>[]>, o: { role?: string; marks?: Record<string, number>; volunteer?: string } = {}) => {
+    const s = table(hands, { owner: o.volunteer ?? 'seat-b', generals: { 'seat-a': ['sun-ce', 'filler-dong-zhuo'], 'seat-b': ['filler-sun-jian', 'filler-dong-zhuo'], 'seat-c': ['filler-liu-shan', 'filler-dong-zhuo'] } });
+    const withMarks = o.marks ? { ...s, seats: s.seats.map((x) => (x.id === 'seat-a' ? { ...x, marks: o.marks } : x)) } : s;
+    return withRole(withMarks, 'seat-a', o.role ?? 'lord');
+  };
+  const hands = (sunCe: number, theirs: number) => ({ 'seat-a:hand': [card('a1', 'sha', 'spade', sunCe), card('a2', 'shan', 'spade', 2)], 'seat-b:hand': [card('b1', 'sha', 'club', theirs), card('b2', 'shan', 'club', 3)] });
+  // Both pick, Sun Ce first.
+  const compete = (s: GameState) => h.select(h.select(h.useSkill(s, 'seat-b', 'takeover'), 'a1'), 'b1');
+
+  it('is offered to another Wu seat with a hand card when Sun Ce has one too', () => {
+    expect(offeredTo(takeover(hands(9, 5)), 'seat-b', 'takeover')).toBe(true);
+  });
+
+  it('is hidden from a non-Wu seat, from Sun Ce, when either hand is empty, and while he is not the Lord', () => {
+    expect(offeredTo(takeover({ ...hands(9, 5), 'seat-c:hand': [card('c1', 'sha')] }, { volunteer: 'seat-c' }), 'seat-c', 'takeover')).toBe(false);
+    expect(offeredTo(takeover(hands(9, 5), { volunteer: 'seat-a' }), 'seat-a', 'takeover')).toBe(false);
+    expect(offeredTo(takeover({ 'seat-b:hand': [card('b1', 'sha')] }), 'seat-b', 'takeover')).toBe(false);
+    expect(offeredTo(takeover({ 'seat-a:hand': [card('a1', 'sha')] }), 'seat-b', 'takeover')).toBe(false);
+    expect(offeredTo(takeover(hands(9, 5), { role: 'rebel' }), 'seat-b', 'takeover')).toBe(false);
+  });
+
+  it('when Sun Ce wins, both Compete cards go to his hand', () => {
+    const s = compete(takeover(hands(9, 5)));
+    expect(handIds(s, 'seat-a').sort()).toEqual(['a1', 'a2', 'b1']);
+    expect(handIds(s, 'seat-b')).toEqual(['b2']);
+  });
+
+  it('when he loses or ties, nothing moves beyond the Compete', () => {
+    for (const theirs of [9, 12]) {
+      const s = compete(takeover(hands(9, theirs)));
+      expect(handIds(s, 'seat-a')).toEqual(['a2']);
+      expect(handIds(s, 'seat-b')).toEqual(['b2']);
+    }
+  });
+
+  it('after Soul Position he is asked first: declining ends it, costs the volunteer nothing and no cards move', () => {
+    let s = h.useSkill(takeover(hands(9, 5), { marks: { 'awakened:soul-position': 1 } }), 'seat-b', 'takeover');
+    expect(askedAbout(s)).toBe('takeover');
+    expect(s.pendingChoice?.seatId).toBe('seat-a');
+    const refused = h.decline(s);
+    expect(handIds(refused, 'seat-a')).toEqual(['a1', 'a2']);
+    expect(offeredTo(refused, 'seat-b', 'takeover')).toBe(true);
+    s = h.select(h.select(h.use(s), 'a1'), 'b1');
+    expect(handIds(s, 'seat-a').sort()).toEqual(['a1', 'a2', 'b1']);
+  });
+});
