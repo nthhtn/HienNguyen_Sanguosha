@@ -108,10 +108,36 @@ When an item is done, delete its entry and say where it went in the commit.
 - **Revisit when.**
   - The developer decides the even-seat balance matters: Tune `IDENTITY_WEIGHTS` in `identity-rank.ts` and re-run the sweep.
 
+### The Identity Lord-skill films have no player in the Wiki
+
+- **What is missing.**
+  - The nine Lord-skill films (English and Vietnamese) are in `assets/preview/` and listed in `index.json`, but the Identity General entry (`wiki-general-entry.ts`) has no video player; only the Kingdom Wars entry plays previews.
+  - `assets.spec.ts` now accepts a base General's Lord skill so the films can be listed.
+  - Recorded on 2026-12-07.
+- **Why it waits.**
+  - The player is a small piece of UI copied from the Kingdom Wars entry and needs the developer's go-ahead.
+- **Revisit when.**
+  - The developer wants the films shown: Add the same preview button and player to the Identity entry.
+
+### Small rough edges in the Lord skills
+
+- **What is missing.**
+  - Helper passes in the Escort and Fierce General chain are logged publicly, because the copied windows keep `announcePass`.
+  - Action History and playback show a generic line for a helper's Duel answer (`inResponseToOf` reads `context.effect`).
+  - A refused Takeover and a cancelled Amber Sky pick still log "used", and the cancelled pick spends the once-per-turn use.
+  - The Duel or Sha attacker can be asked to help Liu Bei or Cao Cao against its own attack.
+  - Violent Tyrant asks before Dong Zhuo's dying round when the damage drops him to 0 HP; the spec is silent on the order.
+  - The bot Peach rule reads HP, not the hand limit, so a Yuan Shao bot plays Peaches early.
+  - Recorded on 2026-12-07.
+- **Why it waits.**
+  - None of them breaks a rule, and each needs a small decision or an engine read.
+- **Revisit when.**
+  - The Lord skills are played by people and one of them gets in the way.
+
 ### Identity bots are not tuned for Lord skills
 
 - **What is missing.**
-  - The nine Lord skills now exist, but the bots only answer their windows legally: They decline an ask, pass a helper window and never use Amber Sky or Takeover.
+  - The nine Lord skills now exist, but the bots only answer their windows legally: They decline an ask, answer a helper window only for an ally Lord, never use Amber Sky or Takeover, and a bot Sun Ce never refuses a Takeover.
   - A bot Dong Zhuo, Cao Pi or Sun Ce plays no differently for holding the skill, and no bot rates a Lord skill when it picks a General (`GENERAL_VALUES`).
 - **Why it waits.**
   - Tuning needs the skills played by people first, then a sweep.
@@ -137,7 +163,7 @@ When an item is done, delete its entry and say where it went in the commit.
   - Production builds and the production server never offer or host it. Production games are always dealt from Kingdom Wars, the default pack.
   - The local Setup screen still picks Identity through the deck picker (the deck `identity` plays Identity mode there), while online it is a mode chosen beside a content pack.
 - **Why it waits.**
-  - The design keeps Identity off in production until a later stage (the developer's decision of 2026-12-02), and the Lord skills, the screens not seen in a browser and the other entries here are still open.
+  - The design keeps Identity off in production until a later stage (the developer's decision of 2026-12-02), and the screens not seen in a browser and the other entries here are still open.
 - **Revisit when.**
   - Identity is turned on in production: Register the mode and its pack as production modes in `modes/registry.ts` and turn the app flag on.
   - The local Setup screen is next reworked: Move it to the mode picker, so the deck no longer decides the mode.
