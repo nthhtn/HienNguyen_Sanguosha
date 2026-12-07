@@ -435,7 +435,7 @@ describe('GameRunner', () => {
     const { runner, host, scheduler } = setup({ state: pastSelection });
     const opening = runner.state;
     await scheduler.advance(180_000);
-    expect(host.stored[0]).toMatchObject({ seq: 1, seatId: 'seat-0', source: 'timeout', action: defaultActionsFor(opening, getLegalActions(opening, 'seat-0', registry))[0] });
+    expect(host.stored[0]).toMatchObject({ seq: 1, seatId: 'seat-0', source: 'timeout', action: defaultActionsFor(opening, getLegalActions(opening, 'seat-0', registry), registry)[0] });
   });
 
   it('hands a seat to a bot after two timeouts in a row while its player is away', async () => {
@@ -962,7 +962,7 @@ describe('GameRunner: pacing by playback', () => {
     const t = setup({ kinds, connected, state: pastSelection, pacePlayback: true });
     for (let i = 0; i < 20 && getActiveSeatId(t.runner.state) === 'seat-0'; i++) {
       const state = t.runner.state;
-      await t.runner.submit('p0', GAME_ID, t.runner.seq, defaultActionsFor(state, getLegalActions(state, 'seat-0', registry)));
+      await t.runner.submit('p0', GAME_ID, t.runner.seq, defaultActionsFor(state, getLegalActions(state, 'seat-0', registry), registry));
     }
     expect(getActiveSeatId(t.runner.state)).toBe('seat-1');
     return { ...t, animation: animationOf(t.runner, t.host) };

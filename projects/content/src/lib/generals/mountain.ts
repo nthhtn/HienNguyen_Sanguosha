@@ -92,8 +92,8 @@ export const cleverChange: SkillDefinition = {
       effect: (state, _event, owner) => [ask(owner, [payFor(state, owner, 'Play')])],
     }),
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) =>
-        event.phase === 'Discard' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && handOf(state, owner.seatId).length > 0 && discardOwed(state, owner.seatId) > 0,
+      condition: (state, event, owner, registry) =>
+        event.phase === 'Discard' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && handOf(state, owner.seatId).length > 0 && discardOwed(state, owner.seatId, registry!) > 0,
       effect: (state, _event, owner) => [ask(owner, [payFor(state, owner, 'Discard')])],
     }),
   ],

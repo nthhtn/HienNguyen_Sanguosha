@@ -103,7 +103,7 @@ describe('the Start window as a turn begins', () => {
     expect(s.turn.startWindow).toBe(true);
     expect(startsOf(s, 'b')).toEqual([]);
     expect(kindsOf(s)[kindsOf(s).length - 1]).toBe('TurnAdvancedEvent');
-    expect(phaseWaitsForPlayer(s)).toBe(true);
+    expect(phaseWaitsForPlayer(s, registry)).toBe(true);
     const expected: Action[] = [{ kind: 'ConfirmRevealsAction', seatId: 'b', slots: [] }];
     expect(getLegalActions(s, 'b', registry)).toEqual(expected);
     expect(getLegalActions(s, 'a', registry)).toEqual([]);

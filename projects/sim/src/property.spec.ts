@@ -22,7 +22,7 @@ describe('property: simulated Guozhan games across many seeds and every legal se
           point: 'after:PhaseChangedEvent',
           condition: (state, subject) => {
             const event = subject as PhaseChangedEvent;
-            if (event.phase === 'End' && discardOwed(state, event.seatId) > 0) {
+            if (event.phase === 'End' && discardOwed(state, event.seatId, registry) > 0) {
               handLimitBreaches.push(`${event.seatId} entered End over its hand limit on turn ${state.turn.turnNumber}`);
             }
             return false;

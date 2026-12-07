@@ -107,12 +107,12 @@ export const selfRestraint: SkillDefinition = {
   id: 'self-restraint',
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) =>
+      condition: (state, event, owner, registry) =>
         event.phase === 'Discard' &&
         event.seatId === owner.seatId &&
         state.turn.ownerSeatId === owner.seatId &&
         (state.turn.ownerUses?.['sha'] ?? 0) === 0 &&
-        cardsOverHandLimit(state, owner.seatId) > 0,
+        cardsOverHandLimit(state, owner.seatId, registry!) > 0,
       effect: (_state, _event, owner) => [ask(owner, [{ kind: 'SetTurnFlagEffect', flag: skipFlagOf('Discard') }])],
     }),
   ],

@@ -482,7 +482,7 @@ export class GameBoard {
     const seatId = this.viewerSeatId();
     if (!visible || !seatId || visible.phase !== 'Discard' || visible.turn.ownerSeatId !== seatId) return 0;
     if (!this.legalActions().some((a) => a.kind === 'DiscardCardAction')) return 0;
-    return discardOwed(visible, seatId);
+    return discardOwed(visible, seatId, this.gameService.registry);
   });
 
   constructor() {

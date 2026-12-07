@@ -73,7 +73,7 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
     events = [...events, ...drained.events];
     if (current.result || current.phase === 'GeneralSelection' || decisionPending(current)) break;
     const ownerEliminated = !!current.seats.find((s) => s.id === current.turn.ownerSeatId)?.eliminated;
-    if (!ownerEliminated && phaseWaitsForPlayer(current)) break;
+    if (!ownerEliminated && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
       throw new Error(`Phases advanced ${steps} times without reaching a player decision`);
     }
@@ -217,7 +217,7 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   events.push(phaseEvent);
   // The Discard Phase owes what the owner is over its limit now (discardOwed).
   const entered: GameState = { ...current, phase, turn };
-  const counted = phase === 'Discard' ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId) } } : entered;
+  const counted = phase === 'Discard' ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId, ctx.registry) } } : entered;
   return logWithTriggers(counted, events, ctx);
 }
 
@@ -639,7 +639,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (state.phase !== 'Discard' || state.turn.ownerSeatId !== action.seatId) {
         throw new Error('Cards can only be discarded during your Discard phase');
       }
-      if (discardOwed(state, action.seatId) === 0) {
+      if (discardOwed(state, action.seatId, ctx.registry) === 0) {
         throw new Error(`Seat ${action.seatId} is within its hand limit and has nothing to discard`);
       }
       const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);

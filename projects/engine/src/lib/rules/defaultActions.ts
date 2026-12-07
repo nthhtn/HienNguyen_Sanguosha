@@ -1,4 +1,5 @@
 import { GameState } from '../domain/types';
+import type { ContentRegistry } from '../registry/types';
 import { Action } from '../pipeline/actions';
 import { discardOwed } from './phaseSequence';
 
@@ -6,7 +7,7 @@ import { discardOwed } from './phaseSequence';
 // a selection, every card on top for an arrangement, Don't for an ask, the
 // first option of a choice, No Response, the first General pair, the first
 // discards, else End Phase. Several actions for a discard: submit them as one.
-export function defaultActionsFor(state: GameState, legal: readonly Action[]): Action[] {
+export function defaultActionsFor(state: GameState, legal: readonly Action[], registry: ContentRegistry): Action[] {
   // A settled judgment: the clock closes it.
   const acknowledge = legal.find((a) => a.kind === 'AcknowledgeJudgmentAction');
   if (acknowledge) return [{ ...acknowledge, timeout: true }];
@@ -27,7 +28,7 @@ export function defaultActionsFor(state: GameState, legal: readonly Action[]): A
   const generals = legal.find((a) => a.kind === 'ChooseGeneralsAction');
   if (generals) return [generals];
   const discards = legal.filter((a) => a.kind === 'DiscardCardAction');
-  if (discards.length > 0) return discards.slice(0, discardOwed(state, state.turn.ownerSeatId));
+  if (discards.length > 0) return discards.slice(0, discardOwed(state, state.turn.ownerSeatId, registry));
   const endPhase = legal.find((a) => a.kind === 'EndPhaseAction');
   return [endPhase ?? legal[0]];
 }

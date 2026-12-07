@@ -113,7 +113,7 @@ function decide(
   // fire, forest, mountain and wind helpers) skips it, and a hook returning undefined leaves the generic fallback.
   const ruled = (id: string) => ruleFor(features, id) !== undefined;
   // Rule D1: the cards the Discard Phase would throw away, spent first by the Tool rules.
-  const surplusOf = (self: Seat) => (features.noWaste ? Math.max(0, handCards(view, self).length - handLimit(view, self.id)) : 0);
+  const surplusOf = (self: Seat) => (features.noWaste ? Math.max(0, handCards(view, self).length - handLimit(view, self.id, registry)) : 0);
   // Rule R5: rules read General values from the policy's tables; with none, today's Identity table.
   const tables = pickTablesOf(generalValues ?? GENERAL_VALUES);
   const generalValue = (generalId: string) => generalValueIn(tables, generalId);

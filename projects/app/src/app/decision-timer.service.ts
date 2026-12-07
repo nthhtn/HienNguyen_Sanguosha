@@ -132,7 +132,7 @@ export class DecisionTimer {
     const state = this.clockState;
     if (!state || this.game.state() !== state) return;
     const chosen = this.choice?.state === state ? this.choice.actions : null;
-    this.game.submitAll(chosen ?? defaultActionsFor(state, this.game.legalActions()));
+    this.game.submitAll(chosen ?? defaultActionsFor(state, this.game.legalActions(), this.game.registry));
   }
 
   private stopTicking(): void {

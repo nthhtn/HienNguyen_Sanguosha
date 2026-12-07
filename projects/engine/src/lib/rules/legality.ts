@@ -19,6 +19,12 @@ function chooseOptions(choice: PendingChoice, seatId: string): Action[] {
   return choice.options.filter((o) => !o.disabled).map((o) => ({ kind: 'ChooseOptionAction' as const, seatId, choiceId: choice.id, optionId: o.id }));
 }
 
+// The hand limit reads skills, so the Discard Phase needs the content registry.
+function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry {
+  if (!registry) throw new Error('getLegalActions needs the content registry during the Discard Phase');
+  return registry;
+}
+
 export function getLegalActions(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
   if (state.result) return [];
 
@@ -93,7 +99,7 @@ export function getLegalActions(state: GameState, seatId: string, registry?: Con
   if (state.turn.ownerSeatId !== seatId) return [];
 
   // Over the hand limit in the Discard phase: discarding is the only move.
-  if (state.phase === 'Discard' && discardOwed(state, seatId) > 0) {
+  if (state.phase === 'Discard' && discardOwed(state, seatId, requireRegistry(registry)) > 0) {
     const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
     return (handZone?.cards ?? []).map((card) => ({ kind: 'DiscardCardAction' as const, seatId, cardInstanceId: card.instanceId }));
   }

@@ -258,7 +258,7 @@ const comity: SkillDefinition = {
   id: 'kingdomWars:comity',
   triggers: [
     on<CardMovedEvent>('after:CardMovedEvent', {
-      condition: (state, event, owner) => {
+      condition: (state, event, owner, registry) => {
         const pileId = requireZoneOfKind(state.zones, 'discardPile').id;
         if (!isOwnDiscard(event, state, owner.seatId, pileId) || !isLiving(state, owner.seatId) || otherLivingSeatIds(state, owner.seatId).length === 0) return false;
         // One effect can move several cards in one step (DiscardZoneEffect): only its last event asks.
@@ -267,7 +267,7 @@ const comity: SkillDefinition = {
         const next = state.resolutionQueue?.[0] as MoveStep | undefined;
         if (next?.kind === 'MoveCardEffect' && next.toZoneId === pileId && ownCardZones(state, owner.seatId).some((z) => state.zones.find((x) => x.id === z)?.cards.some((c) => c.instanceId === next.cardInstanceId))) return false;
         // The Discard Phase discards one card per action: ask after the last one owed.
-        if (state.phase === 'Discard' && state.turn.ownerSeatId === owner.seatId && discardOwed(state, owner.seatId) > 0) return false;
+        if (state.phase === 'Discard' && state.turn.ownerSeatId === owner.seatId && discardOwed(state, owner.seatId, registry!) > 0) return false;
         return discardedRun(state, owner.seatId).length > 0;
       },
       effect: (state, _event, owner) => [ask(owner, [skillStep(owner, 'pick', { cardIds: discardedRun(state, owner.seatId) })])],

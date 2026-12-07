@@ -3,6 +3,7 @@ import { GameState, discardOwed } from 'engine';
 import { seatForce, seatName } from '../labels';
 import { DecisionCountdown } from './decision-countdown';
 import { I18n } from '../i18n/i18n.service';
+import { GameService } from '../game.service';
 import { TPipe } from '../i18n/t.pipe';
 
 // Whose turn it is and which phase, e.g. "Seat 0 (You) – Play Phase", between
@@ -55,6 +56,7 @@ export class PhaseIndicator {
   readonly showDrawPile = input(true);
 
   private readonly i18n = inject(I18n);
+  private readonly game = inject(GameService);
 
   protected readonly ownerName = computed(() => seatName(this.state().players, this.state().turn.ownerSeatId, this.i18n.translator));
   protected readonly phaseName = computed(() => this.i18n.t(`history.phase.${this.state().phase}` as const));
@@ -68,6 +70,6 @@ export class PhaseIndicator {
   protected readonly isViewersTurn = computed(() => this.state().turn.ownerSeatId === this.viewerSeatId());
   protected readonly discardsLeft = computed(() => {
     const state = this.state();
-    return state.phase === 'Discard' ? discardOwed(state, state.turn.ownerSeatId) : 0;
+    return state.phase === 'Discard' ? discardOwed(state, state.turn.ownerSeatId, this.game.registry) : 0;
   });
 }

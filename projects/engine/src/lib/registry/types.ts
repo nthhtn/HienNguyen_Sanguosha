@@ -203,6 +203,8 @@ export interface AbilityModifiers {
   // Added to the owner's distance to every other seat, from the state (Farms:
   // -1 each). Added with `distanceToOthers`; the distance never goes below 1.
   distanceToOthersFrom?(state: GameState, seatId: string): number;
+  // Added to the owner's hand limit, from the state (Bloodline: +2 for each other living seat).
+  handLimitBonus?(state: GameState, seatId: string): number;
   // How the owner's own cards' suits count (Beauty: { spade: 'heart' }): its
   // hand, worn and judgment cards wherever a rule reads a suit.
   suitAs?: Partial<Record<CardInstance['suit'], CardInstance['suit']>>;
