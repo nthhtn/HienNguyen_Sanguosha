@@ -42,7 +42,7 @@ export interface JoinRoomDialogData {
     </mat-dialog-actions>
   `,
   styles: `
-    .name-field { width: 100%; }
+    .name-field { width: 100%; margin-top: 8px; }
     .hosted-by { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); }
     .error { margin: 0 0 12px; color: var(--mat-sys-error); font: var(--mat-sys-body-medium); }
   `,
