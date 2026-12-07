@@ -43,6 +43,8 @@ interface LogReading {
   base: Map<string, number>;
   loyalty: Map<string, number>;
   hostile: Map<string, number>;
+  // Victim to the seats that dealt it damage (an area card's damage aside), for the grudge rule.
+  grudges: Map<string, Set<string>>;
 }
 const EMPTY_LOG: Log = [];
 const readings = new WeakMap<Log, LogReading>();
@@ -52,9 +54,33 @@ function readingOf(view: GameState): { log: Log; reading: LogReading } {
   const lordId = lordOf(view)?.id;
   const cached = readings.get(log);
   if (cached && cached.length === log.length && cached.lordId === lordId) return { log, reading: cached };
-  const reading: LogReading = { length: log.length, lordId, base: baseScores(log, lordId), loyalty: new Map(), hostile: new Map() };
+  const reading: LogReading = { length: log.length, lordId, base: baseScores(log, lordId), loyalty: new Map(), hostile: new Map(), grudges: grudgesIn(log) };
   readings.set(log, reading);
   return { log, reading };
+}
+
+// Cards whose damage hits everyone alike, so it says nothing about who dealt it.
+const AREA_CARDS = new Set(['barbarians', 'hail-of-arrows']);
+
+// Who dealt whom damage, per victim: a seat source other than the victim, an area card's damage left out.
+function grudgesIn(log: Log): Map<string, Set<string>> {
+  const grudges = new Map<string, Set<string>>();
+  for (const event of log) {
+    if (event.kind !== 'DamageDealtEvent') continue;
+    const { damage } = event as DamageDealtEvent;
+    const source = seatTarget(damage.source);
+    const victim = seatTarget(damage.target);
+    if (!source || !victim || source === victim || damage.amount <= 0 || AREA_CARDS.has(damage.cause?.card?.as ?? '')) continue;
+    grudges.set(victim, (grudges.get(victim) ?? new Set<string>()).add(source));
+  }
+  return grudges;
+}
+
+// Whether `other` has dealt `me` damage, per the public log: then `other` is no ally of `me`, whatever its
+// loyalty score says. The Lord is exempt (a Loyalist still sides with the Lord who hit them).
+export function hasGrudge(view: GameState, me: Seat, other: Seat): boolean {
+  if (other.id === me.id || knownRoleOf(view, me, other) === 'lord') return false;
+  return readingOf(view).reading.grudges.get(me.id)?.has(other.id) ?? false;
 }
 
 // The score from help and hits on the Lord, before the penalty for hitting a suspected Loyalist.
@@ -136,6 +162,8 @@ export function stanceOf(view: GameState, me: Seat, other: Seat): Stance {
 export function identityAlly(view: GameState, me: Seat, other: Seat): boolean {
   if (other.id === me.id) return true;
   const otherIsLord = knownRoleOf(view, me, other) === 'lord';
+  // A seat that has hit me is a foe, even one that looks loyal.
+  if (hasGrudge(view, me, other)) return false;
   switch (me.role) {
     case 'lord':
       return stanceOf(view, me, other) === 'loyal';

@@ -1,5 +1,5 @@
 import type { CardPlayedEvent, DamageDealtEvent, EngineEvent, GameState, Seat } from 'engine';
-import { identityAlly, isIdentityView, knownRoleOf, loyaltyScore, stanceOf } from './identity';
+import { hasGrudge, identityAlly, isIdentityView, knownRoleOf, loyaltyScore, stanceOf } from './identity';
 import { table } from './testing';
 
 // Seats a (Lord), b, c, d, e with the given roles; `roles` of undefined hides it as a bot's view would.
@@ -12,6 +12,7 @@ const seat = (s: GameState, id: string): Seat => s.seats.find((x) => x.id === id
 const seatT = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const hit = (from: string, to: string): EngineEvent => ({ kind: 'DamageDealtEvent', damage: { source: seatT(from), target: seatT(to), amount: 1, nature: 'normal' } } as DamageDealtEvent);
 const peach = (from: string, to: string): EngineEvent => ({ kind: 'CardPlayedEvent', seatId: from, card: { as: 'peach', colour: 'red', physical: [] }, targets: [seatT(to)] } as CardPlayedEvent);
+const areaHit = (from: string, to: string): EngineEvent => ({ kind: 'DamageDealtEvent', damage: { source: seatT(from), target: seatT(to), amount: 1, nature: 'normal', cause: { card: { as: 'hail-of-arrows', colour: 'red', physical: [] } } } } as DamageDealtEvent);
 const roles = { 'seat-a': 'lord', 'seat-b': 'loyalist' };
 
 describe('identity reading', () => {
@@ -102,3 +103,42 @@ describe('identity reading', () => {
     expect(loyaltyScore(other, seat(other, 'seat-b'))).toBe(0);
   });
 });
+
+describe('a grudge against a seat that hit me', () => {
+  // seat-c healed the Lord twice, so it looks loyal to every Loyalist.
+  const helped = [peach('seat-c', 'seat-a'), peach('seat-c', 'seat-a')];
+
+  it('a seat that looks loyal but has hit me is not my ally', () => {
+    const before = game(helped, roles);
+    expect(identityAlly(before, seat(before, 'seat-b'), seat(before, 'seat-c'))).toBe(true);
+    const s = game([...helped, hit('seat-c', 'seat-b')], roles);
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-c'))).toBe(true);
+    expect(identityAlly(s, seat(s, 'seat-b'), seat(s, 'seat-c'))).toBe(false);
+  });
+
+  it('the Lord hitting me creates no grudge', () => {
+    const s = game([hit('seat-a', 'seat-b')], roles);
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-a'))).toBe(false);
+    expect(identityAlly(s, seat(s, 'seat-b'), seat(s, 'seat-a'))).toBe(true);
+  });
+
+  it('area damage and damage I dealt myself create no grudge', () => {
+    const s = game([areaHit('seat-c', 'seat-b'), hit('seat-b', 'seat-b')], roles);
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-c'))).toBe(false);
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-b'))).toBe(false);
+  });
+
+  it('a grudge against me is not a grudge against a third seat', () => {
+    const s = game([hit('seat-c', 'seat-b')], roles);
+    expect(hasGrudge(s, seat(s, 'seat-d'), seat(s, 'seat-c'))).toBe(false);
+  });
+
+  it('is read afresh when the same log array grows', () => {
+    const log: EngineEvent[] = [];
+    const s = game(log, roles);
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-c'))).toBe(false);
+    log.push(hit('seat-c', 'seat-b'));
+    expect(hasGrudge(s, seat(s, 'seat-b'), seat(s, 'seat-c'))).toBe(true);
+  });
+});
+
