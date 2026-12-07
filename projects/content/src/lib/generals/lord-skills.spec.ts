@@ -1,5 +1,6 @@
 import type { GameState } from 'engine';
 import { handLimit } from 'engine';
+import { RESCUE_CARD_IDS } from '../modes/commonTriggers';
 import { askedAbout, card, handIds, harness, hp, kwMode, registry, table, TableOptions } from './skills.testing';
 
 const h = harness();
@@ -125,5 +126,34 @@ describe('Dong Zhuo — Violent Tyrant', () => {
 
   it('is inert unless he is the Lord', () => {
     expect(askedAbout(struck(card('j', 'sha', 'spade', 4), 'seat-b', { role: 'rebel' }))).not.toBe('violent-tyrant');
+  });
+});
+
+describe('Sun Quan — Rescued', () => {
+  // Sun Quan (seat-a) is at 0 HP and in his dying round, asked from `order`; seat-b is Wu, seat-c Shu.
+  const dying = (o: { hand?: Record<string, ReturnType<typeof card>[]>; role?: string; order?: string[]; maxHp?: number } = {}) =>
+    h.run(
+      withRole(table(o.hand ?? { 'seat-b:hand': [card('p1', 'peach', 'heart', 3)] }, { generals: { 'seat-a': ['sun-quan', 'filler-dong-zhuo'], 'seat-b': ['filler-sun-jian', 'filler-dong-zhuo'], 'seat-c': ['filler-liu-shan', 'filler-dong-zhuo'] }, hp: { 'seat-a': 0 }, ...(o.maxHp ? { maxHp: { 'seat-a': o.maxHp } } : {}) }), 'seat-a', o.role ?? 'lord'),
+      [{ kind: 'DyingEffect', seatId: 'seat-a', order: o.order ?? ['seat-b', 'seat-c', 'seat-d', 'seat-a'], rescueCardIds: RESCUE_CARD_IDS, entering: true }]
+    );
+
+  it('a Peach from another Wu seat heals him 2', () => {
+    expect(hp(h.respond(dying(), 'p1'), 'seat-a')).toBe(2);
+  });
+
+  it('a Peach from a Shu seat heals him 1', () => {
+    expect(hp(h.respond(dying({ hand: { 'seat-c:hand': [card('p1', 'peach', 'heart', 3)] }, order: ['seat-c', 'seat-b', 'seat-d', 'seat-a'] }), 'p1'), 'seat-a')).toBe(1);
+  });
+
+  it('his own Peach heals him 1', () => {
+    expect(hp(h.respond(dying({ hand: { 'seat-a:hand': [card('p1', 'peach', 'heart', 3)] }, order: ['seat-a'] }), 'p1'), 'seat-a')).toBe(1);
+  });
+
+  it('never heals above his maximum HP', () => {
+    expect(hp(h.respond(dying({ maxHp: 1 }), 'p1'), 'seat-a')).toBe(1);
+  });
+
+  it('is inert unless he is the Lord', () => {
+    expect(hp(h.respond(dying({ role: 'rebel' }), 'p1'), 'seat-a')).toBe(1);
   });
 });

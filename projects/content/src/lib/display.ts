@@ -230,6 +230,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'direct-instruction': "Place an Equipment card from your hand in another seat's empty slot, then draw 1 card",
   'seem-foolish': 'Gain 1 max HP and 1 HP, and keep Fierce General for good',
   exaltation: 'Let Cao Pi draw 1 card',
+  rescued: 'A Peach from another Wu seat heals 2 HP instead of 1',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
 };
 
