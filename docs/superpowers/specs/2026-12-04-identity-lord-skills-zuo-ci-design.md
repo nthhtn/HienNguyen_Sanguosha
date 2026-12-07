@@ -84,6 +84,13 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` in English and Vietnamese. No bot table is needed.
   - **Storyboard (confirmed):** Four beats: a Sha is used on Cao Cao; he needs a Shan and has none; Escort lights and a Wei seat may help; that seat uses a Shan and the Sha is dodged. Films are in `projects/content/preview-films/wei/cao-cao_escort/`.
 
+- **Fierce General (confirmed).**
+  - **Pattern (approach A):** The same `before:OpenResponseEffect` chain as Escort, for a Sha window. Liu Bei is asked first, and the other Shu seats are asked in turn order from him only if he passes.
+  - **Scope (my call, confirmed):** Living Shu seats other than Liu Bei, by printed Force (`seatForce`). A seat with no Sha is skipped without being asked. It applies whenever a Sha is required of him (a Duel, for example), not when he chooses to play one. A card played as a Sha counts.
+  - **Ruling (developer):** The helper's Sha answers the demand only. It is the helper's own card and does not count as Liu Bei's use for his Sha limits or Sha-use effects.
+  - **Tables:** `ABILITY_HINTS` in English and Vietnamese. No bot table is needed.
+  - **Storyboard (confirmed):** Four beats: a Duel is used on Liu Bei; he must use a Sha and has none; Fierce General lights and a Shu seat may provide one; that seat provides a Sha. Films are in `projects/content/preview-films/shu/liu-bei_fierce-general/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "a852f2094ba0ff80a84305e55c67d40d74f49971edfc8f100d735515391c62b6",
+    "output": "619a285e30252bf51d18ea9321eb800a1b50b1f85ba9f96abc9375ebf6ddaecd",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "a852f2094ba0ff80a84305e55c67d40d74f49971edfc8f100d735515391c62b6"
+      "preview/index.json": "619a285e30252bf51d18ea9321eb800a1b50b1f85ba9f96abc9375ebf6ddaecd"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -4985,6 +4985,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/liu-bei_benevolence_vi.mp4": "64c96e3c35d861e19a437fc231da0c0c193055672d1ae5b6511d393cefcdd497"
+    }
+  },
+  "preview/shu/liu-bei_fierce-general_en.mp4": {
+    "output": "9ab4adf4584eef928b2edda40743ece7754fd205ca8a51a26c48d1879f2c427b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-bei_fierce-general_en.mp4": "322bf7565e9727025abc8c7a6bf957f0918e3320831111b84ff4ae8a51458358"
+    }
+  },
+  "preview/shu/liu-bei_fierce-general_vi.mp4": {
+    "output": "8d70992e270e460222254b762d3e4e2f63a9faf6682f579ba8a27a5acfd3dc67",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/liu-bei_fierce-general_vi.mp4": "b8203cf92c74b2de90a7afaf494f75d786e4ca3f72b6df3976ebc5eda50ca1fa"
     }
   },
   "preview/shu/liu-shan_devolution_en.mp4": {
