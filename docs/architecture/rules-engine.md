@@ -164,6 +164,8 @@ How long a person has is a rule, so the engine owns it, in
 | `dying` (the dying round's Peach) | 20 | One per decision |
 | `response` (any other response window) | 20 | One per decision |
 | `ask` (a skill's use-it-or-not) | 20 | One per decision |
+| `quick` (a decision a skill marks quick: Exaltation, Violent Tyrant, the Lord's Escort and Fierce General windows) | 10 | One per decision |
+| `giveCard` (picking a card to hand over: Amber Sky) | 20 | One per decision |
 | `pick` (a card, seat, suit or recipient: Steal, Break, Harvest, Compete) | 30 | One per decision |
 | `arrange` (Astrology) | 90 | One per decision |
 | `start` (the Start window's reveal) | 20 | One per window |
@@ -174,6 +176,8 @@ How long a person has is a rule, so the engine owns it, in
 | `notice` | 5 | A settled judgment popup, after its animation |
 | `judgeAgain` | 8 | Each "Judge again?" ask of a Goddess Luo chain; The first use of the skill is an ordinary `ask` |
 | `chainEnd` | 5 | The end of a judgment chain (Goddess Luo): Her cards stay in view a moment longer |
+
+A skill asks for `quick` or `giveCard` with a `clock` hint on the decision it opens (`PendingChoice`, `PendingSelection`, `PendingResponse`); a response window with nothing to answer it with still gets `noAnswer`.
 
 `GAME_START_LEAD_IN_MS` (3000) is the wait after the last seat has chosen its Generals, before the first decision of the game: The server holds its clocks, bot moves and legal actions for that long and the app shows "Game starts in 3".
 

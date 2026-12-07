@@ -1,5 +1,5 @@
 import type {
-  CardInstance, CardMovedEvent, CardsDrawnEvent, ChoiceOption, ContentRegistry, DecisionReason, Effect, GameState,
+  CardInstance, CardMovedEvent, CardsDrawnEvent, ChoiceOption, ClockHint, ContentRegistry, DecisionReason, Effect, GameState,
   GeneralOwner, PendingChoice, SelectionContinuation, SkillTrigger, TriggerPoint,
 } from 'engine';
 import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
@@ -72,6 +72,8 @@ interface SelectionSpec {
   // Who selects; default the owner's seat.
   seatId?: string;
   targetSeatId?: string;
+  // A shorter clock for this pick (Amber Sky's card).
+  clock?: ClockHint;
   // The pick that follows a judgment-change ask (PendingSelection.judgmentChange).
   judgmentChange?: true;
 }
@@ -90,6 +92,7 @@ export function selectionOf(state: GameState, owner: GeneralOwner, spec: Selecti
       min: spec.min,
       max: spec.max,
       then: spec.then,
+      ...(spec.clock ? { clock: spec.clock } : {}),
       ...(spec.onCancel ? { onCancel: spec.onCancel } : {}),
       ...(spec.judgmentChange ? { judgmentChange: true as const } : {}),
     },
@@ -106,6 +109,8 @@ interface ChoiceSpec {
   cardId?: string;
   // Only the choosing seat sees the options.
   secret?: true;
+  // A shorter clock for this choice (Exaltation, Violent Tyrant).
+  clock?: ClockHint;
 }
 
 // A choice for `owner`'s skill.
@@ -113,7 +118,7 @@ export function choiceOf(state: GameState, owner: GeneralOwner, spec: ChoiceSpec
   const seatId = spec.seatId ?? owner.seatId;
   return {
     kind: 'OpenChoiceEffect',
-    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.secret ? { secret: true as const } : {}) },
+    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.clock ? { clock: spec.clock } : {}), ...(spec.secret ? { secret: true as const } : {}) },
   };
 }
 

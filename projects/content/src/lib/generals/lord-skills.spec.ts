@@ -245,7 +245,7 @@ describe.each([
   const hand = (...ids: string[]) => ids.map((id) => card(id, answer, 'spade', 5));
   const game = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: { role?: string; generals?: Record<string, string> } = {}) =>
     withRole(
-      table({ ...cards, 'seat-d:hand': [card('atk', attack, 'spade', 7)] }, {
+      table({ 'seat-a:hand': hand('l0'), ...cards, 'seat-d:hand': [card('atk', attack, 'spade', 7)] }, {
         owner: 'seat-d',
         generals: { 'seat-a': [lordGeneral, 'filler-dong-zhuo'], 'seat-b': [helperGeneral, 'filler-dong-zhuo'], 'seat-c': [helperGeneral, 'filler-dong-zhuo'], 'seat-d': [otherGeneral, 'filler-dong-zhuo'], ...Object.fromEntries(Object.entries(o.generals ?? {}).map(([id, g]) => [id, [g, 'filler-dong-zhuo']])) },
       }),
@@ -317,7 +317,7 @@ describe.each([
 describe('Fierce General — a Duel answered by a helper', () => {
   it('turns back as the Lord: the attacker must now provide a Sha, and takes the damage from the Lord if it cannot', () => {
     const s = withRole(
-      table({ 'seat-d:hand': [card('atk', 'duel', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
+      table({ 'seat-a:hand': [card('l0', 'sha', 'spade', 5)], 'seat-d:hand': [card('atk', 'duel', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
         owner: 'seat-d',
         generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
       }),
@@ -333,7 +333,7 @@ describe('Fierce General — a Duel answered by a helper', () => {
 describe('Fierce General — Barbarians', () => {
   it('a Shu seat\u2019s Sha answers for Liu Bei, who is not hit; the next seat is asked as usual', () => {
     const s = withRole(
-      table({ 'seat-d:hand': [card('bb', 'barbarians', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
+      table({ 'seat-a:hand': [card('l0', 'sha', 'spade', 5)], 'seat-d:hand': [card('bb', 'barbarians', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
         owner: 'seat-d',
         generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
       }),
@@ -359,27 +359,73 @@ describe('the helper chain (Escort, Fierce General) hides who holds a card', () 
   const sha = (id: string) => card(id, 'sha', 'spade', 5);
 
   it('the Lord\u2019s window is the same whichever Force seat holds a Sha', () => {
-    const onlyB = h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
-    const onlyC = h.play(lordGame({ 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    const onlyB = h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    const onlyC = h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
     expect(JSON.stringify(onlyB.context)).toEqual(JSON.stringify(onlyC.context));
   });
 
   it('a helper without a Sha is skipped when its turn comes, not before', () => {
-    const r = h.pass(h.play(lordGame({ 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a'));
+    const r = h.pass(h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a'));
     expect(r.pendingResponse!.respondingSeatId).toBe('seat-c');
   });
 
   it('the windows carry the hit they stand for, so a client can show its outcome', () => {
-    const lordWindow = h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    const lordWindow = h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
     expect(lordWindow.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
-    expect(h.pass(h.play(lordGame({ 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a')).pendingResponse!.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
+    expect(h.pass(h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a')).pendingResponse!.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
   });
 
   it('a window a skill opened for its own Sha (Instigate, Upheaval) is not chained', () => {
-    const s = lordGame({ 'seat-b:hand': [sha('x1')] });
+    const s = lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] });
     const owner = { kind: 'general' as const, seatId: 'seat-d', slot: 'main' as const, skillId: 'instigate' };
     const opened = h.run(s, [{ kind: 'OpenResponseEffect', pendingResponse: { id: 'skill-window', respondingSeatId: 'seat-a', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['sha'], sourceSkill: { owner, step: 'sha' }, context: { effect: { kind: 'SetTurnFlagEffect', flag: 'x' } } } }]);
     expect(opened.pendingResponse!.id).toBe('skill-window');
     expect(h.pass(opened).pendingResponse).toBeNull();
+  });
+});
+
+describe('clocks of the new decisions', () => {
+  const sha = (id: string) => card(id, 'sha', 'spade', 5);
+  const lordGame = (hands: Record<string, ReturnType<typeof card>[]>) =>
+    withRole(
+      table({ ...hands, 'seat-d:hand': [card('atk', 'duel', 'spade', 7)] }, {
+        owner: 'seat-d',
+        generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-c': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
+      }),
+      'seat-a', 'lord'
+    );
+
+  it('the Lord who holds the card is asked on the quick clock, and so is each helper', () => {
+    const lordWindow = h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
+    expect(lordWindow).toMatchObject({ respondingSeatId: 'seat-a', clock: 'quick' });
+    expect(h.pass(h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a')).pendingResponse).toMatchObject({ respondingSeatId: 'seat-b', clock: 'quick' });
+  });
+
+  it('a Lord who holds nothing is not asked: the first helper that holds a card is', () => {
+    const s = h.play(lordGame({ 'seat-c:hand': [sha('x1')] }), 'atk', 'seat-a');
+    expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c', clock: 'quick' });
+    expect(hp(h.pass(s), 'seat-a')).toBe(3);
+  });
+
+  it('a Lord who holds nothing, with no helper holding a card, is asked as before', () => {
+    const s = h.play(lordGame({}), 'atk', 'seat-a');
+    expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-a' });
+    expect(s.pendingResponse!.clock).toBeUndefined();
+  });
+
+  it('Exaltation and Violent Tyrant ask on the quick clock, Amber Sky\u2019s card pick on the giveCard clock', () => {
+    const exaltation = kw.settle(withRole(table({ 'seat-b:judgment': [card('cp', 'capture', 'spade', 6)], drawPile: [card('j', 'sha', 'spade', 4), ...filler(5)] }, { phase: 'Start', owner: 'seat-b', generals: { 'seat-a': ['cao-pi', 'filler-dong-zhuo'] } }), 'seat-a', 'lord'));
+    expect(exaltation.pendingChoice).toMatchObject({ clock: 'quick' });
+    const tyrant = h.run(withRole(table({ drawPile: [card('j', 'sha', 'spade', 4), ...filler(5)] }, { hp: { 'seat-a': 2 }, generals: at('seat-a', 'dong-zhuo') }), 'seat-a', 'lord'), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-c' }, amount: 1, nature: 'normal' } }]);
+    expect(tyrant.pendingChoice).toMatchObject({ clock: 'quick' });
+    const amber = h.useSkill(withRole(table({ 'seat-b:hand': [card('s1', 'shan')] }, { owner: 'seat-b', generals: { 'seat-a': ['zhang-jiao', 'filler-dong-zhuo'] } }), 'seat-a', 'lord'), 'seat-b', 'amber-sky');
+    expect(amber.pendingSelection).toMatchObject({ clock: 'giveCard' });
+  });
+
+  it('Takeover\u2019s Compete picks keep the standard Compete clock', () => {
+    const s = withRole(table({ 'seat-a:hand': [card('a1', 'sha', 'spade', 9)], 'seat-b:hand': [card('b1', 'sha', 'club', 5)] }, { owner: 'seat-b', generals: { 'seat-a': ['sun-ce', 'filler-dong-zhuo'], 'seat-b': ['filler-sun-jian', 'filler-dong-zhuo'] } }), 'seat-a', 'lord');
+    const picking = h.useSkill(s, 'seat-b', 'takeover');
+    expect(picking.pendingSelection!.clock).toBeUndefined();
+    expect(h.select(picking, 'a1').pendingSelection!.clock).toBeUndefined();
   });
 });

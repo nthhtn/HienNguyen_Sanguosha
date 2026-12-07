@@ -106,6 +106,14 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS`, `COMPETE_OUTCOMES` and `SELECTION_TEXT`. A bot never uses it, and a bot Sun Ce never refuses.
   - **Storyboard (confirmed):** Four beats: it is Seat 2's Play Phase; a Wu seat uses Takeover to Compete; Sun Ce's K beats the 6; Sun Ce keeps both cards. The refusal is not shown. Films are in `projects/content/preview-films/wu/sun-ce_takeover/`.
 
+### Clocks (2026-12-07)
+
+- **Escort and Fierce General:** The Lord's window and each helper's window run 10 s (`quick`). A Lord who holds no matching card is not asked: The chain starts with the first helper who holds one, and a pass by the last helper lets the hit land.
+- **Exaltation and Violent Tyrant:** The other seat's ask runs 10 s (`quick`).
+- **Amber Sky:** The card pick runs 20 s (`giveCard`).
+- **Takeover:** The Compete picks keep the standard `pick` clock (30 s), and the Soul Position refusal ask keeps `ask` (20 s).
+- **Leak:** A Lord who holds nothing is skipped without a window, so seats can tell. This matches Wuxie windows and the helpers, which are asked only when they hold a card.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

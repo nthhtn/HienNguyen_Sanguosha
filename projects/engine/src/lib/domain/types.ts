@@ -146,6 +146,7 @@ export interface Player {
 export interface PendingResponse {
   id: string;
   respondingSeatId: string;
+  clock?: ClockHint;
   allowedActionKinds: string[];
   allowedCardIds?: string[];
   // Set by content when the seat is asked whatever it holds, so passing leaks nothing
@@ -194,6 +195,10 @@ export type DecisionReason =
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
   | { kind: 'partner-reward' };
 
+// A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
+// answer given for another seat, `giveCard` for picking a card to hand over.
+export type ClockHint = 'quick' | 'giveCard';
+
 // A pick a seat owes (Steal, Break, Harvest). Pauses the queue like a
 // response window.
 export interface PendingChoice {
@@ -205,6 +210,7 @@ export interface PendingChoice {
   // gets the cards.
   verb: 'take' | 'discard' | 'use' | 'pick' | 'give';
   options: ChoiceOption[];
+  clock?: ClockHint;
   // Only the choosing seat sees the options (Incarnation's Forms, Ascertain's
   // look): every other seat sees none, and the log never says which was picked.
   // The chooser sees the cards they show, though their zone is hidden.
@@ -250,6 +256,7 @@ export interface PendingSelection {
   id: string;
   seatId: string;
   reason: DecisionReason;
+  clock?: ClockHint;
   of: 'cards' | 'seats';
   // The card instance ids, or seat ids, that may be picked.
   eligibleIds: string[];
