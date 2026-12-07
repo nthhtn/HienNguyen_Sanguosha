@@ -181,7 +181,8 @@ When an item is done, delete its entry and say where it went in the commit.
 ### The online mode picker has rough edges
 
 - **What is missing.**
-  - A mode with one accepted pack hides the pack choice, so Identity shows no pack row.
+  - The picker offers modes only, and a mode deals its default pack. The registry and the server still accept a Guozhan room with the Identity pack (2026-12-08: no screen offers it), and the lobby summary for non-hosts still names the pack.
+  - Optional expansions will be checkboxes beside the mode; the room contract already carries `contentPackIds` for them.
   - In production, a restored lobby whose pack or mode the server no longer offers shows the host the picker's fallback selection (Guozhan, Kingdom Wars), not what the room is. Nothing is saved, and non-hosts see the right summary.
   - In Vietnamese the room list row for Guozhan with Kingdom Wars reads "Quốc chiến" alone, because both names are that word, where English reads "Guozhan · Kingdom Wars".
   - The other seats have no countdown of their own while the Lord chooses.

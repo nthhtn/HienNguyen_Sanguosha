@@ -824,7 +824,6 @@ export const vi: Messages = {
   'roomMode.label': 'Chế độ',
   'roomMode.guozhan': 'Quốc chiến',
   'roomMode.identity': 'Vương triều chiến',
-  'roomPack.label': 'Bộ nội dung',
   'roomPack.kingdomWars': 'Quốc chiến',
   'roomPack.identity': 'Vương triều chiến',
   'error.unknown_mode': 'Chế độ chơi này không tồn tại',
