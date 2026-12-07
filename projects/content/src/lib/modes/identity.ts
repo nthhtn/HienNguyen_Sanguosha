@@ -7,7 +7,9 @@ import { dealRoles, identityResult, IDENTITY_MAX_SEATS, IDENTITY_MIN_SEATS } fro
 
 // Lord skills whose rules are written and built. A General with one of these goes to the Lord's candidates;
 // a General with any other Lord skill is never dealt to the Lord, so a Lord never holds an inert Lord skill.
-export const IMPLEMENTED_LORD_SKILL_IDS: ReadonlySet<string> = new Set<string>();
+export const IMPLEMENTED_LORD_SKILL_IDS: ReadonlySet<string> = new Set<string>([
+  'escort', 'exaltation', 'violent-tyrant', 'seem-foolish', 'takeover', 'amber-sky', 'rescued', 'bloodline', 'fierce-general',
+]);
 
 // Generals of the Identity deck that a one-General Identity seat cannot play, each with its reason. They are never dealt.
 // None now: Zuo Ci's Forms come from the spare pool Identity deals, as Guozhan's do.

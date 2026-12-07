@@ -442,7 +442,7 @@ triggers, conversions, active skills and content's modifiers alike:
   skills count, marked `needsReveal`. Triggers also gather a hidden
   compulsory skill's triggers (`skillsInPlay(…, true)`, `GatheredTrigger.compulsory`),
   so they can ask for the reveal;
-- Lord skills never count (Guozhan has no Lord).
+- Lord skills count only for a seat whose role is `lord` (Identity), never in Guozhan.
 
 A General's ability owner is `{ kind: 'general', seatId, slot, skillId }`.
 

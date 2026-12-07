@@ -89,6 +89,7 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 ### Lord skills
 
 - **Active for the Lord seat only (call).** A Lord skill works only while its holder is the Lord. The skill data (`lord: true`, 9 skills today) already exists. Lord skills of a Loyalist's, Rebel's or Traitor's General are not used.
+- **Status (2026-12-07).** All nine Lord skills are built and listed in `IMPLEMENTED_LORD_SKILL_IDS`; their rules are in `docs/superpowers/specs/2026-12-04-identity-lord-skills-zuo-ci-design.md`.
 - **Each Lord skill needs its rule text** before it is implemented, one at a time, using the existing add-general skill flow. Stage 1 ships the mode with Lord skills as the content marks them today, and each one is switched on as its rules are written.
 
 ### Winning

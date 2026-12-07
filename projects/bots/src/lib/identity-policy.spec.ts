@@ -1,7 +1,7 @@
 import { createGame, getActingSeatIds, getLegalActions, resolve } from 'engine';
 import type { Action, GameState } from 'engine';
 import { identityMode } from 'content';
-import { pairScore } from './general-values';
+import { GENERAL_VALUES, KINGDOM_WARS_TABLE, pairScore } from './general-values';
 import { MAX_BOT_ACTIONS_PER_TURN } from './policy';
 import type { BotTurnMemory } from './policy';
 import { ruleBasedPolicy } from './rule-based';
@@ -48,7 +48,8 @@ describe('the rule-based bot in Identity', () => {
     expect(action.kind).toBe('ChooseGeneralsAction');
     if (action.kind !== 'ChooseGeneralsAction') return;
     expect(action.deputyId).toBeUndefined();
-    const score = (c: Choose) => pairScore({}, registry, c);
+    // The Lord has 11 candidates, so the policy's own General values (not Max HP alone) decide the best.
+    const score = (c: Choose) => pairScore({ identity: GENERAL_VALUES, kingdomWars: KINGDOM_WARS_TABLE }, registry, c);
     expect(score(action)).toBe(Math.max(...choices.map(score)));
   });
 

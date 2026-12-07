@@ -35,9 +35,9 @@ function chooseAll(state: GameState, registry: ContentRegistry): { state: GameSt
 describe('Identity mode setup', () => {
   const registry = buildContentRegistry();
 
-  it('has the id identity and ships no implemented Lord skill yet', () => {
+  it('has the id identity and implements the nine Lord skills', () => {
     expect(identityMode.id).toBe('identity');
-    expect(IMPLEMENTED_LORD_SKILL_IDS.size).toBe(0);
+    expect([...IMPLEMENTED_LORD_SKILL_IDS].sort()).toEqual(['amber-sky', 'bloodline', 'escort', 'exaltation', 'fierce-general', 'rescued', 'seem-foolish', 'takeover', 'violent-tyrant']);
   });
 
   it('setup deals one Lord, the table\'s role set, and reveals only the Lord\'s role', () => {
@@ -58,12 +58,23 @@ describe('Identity mode setup', () => {
     }
   });
 
-  it('the Lord has 3 candidates when no Lord skill is implemented, none with a Lord skill', () => {
-    const state = createGame(identityMode, registry, seatsOf(5), 11);
-    const lord = lordOf(state);
-    const candidates = state.generalSelection!.candidates[lord.id];
-    expect(candidates).toHaveLength(3);
-    expect(candidates.some((id) => registry.generals.get(id)!.skills.some((s) => s.lord))).toBe(false);
+  it('the Lord is dealt every Lord General (each has a Lord skill that works) and 2 others, 11 in all', () => {
+    for (const seats of [4, 8]) {
+      const state = createGame(identityMode, registry, seatsOf(seats), 11);
+      const candidates = state.generalSelection!.candidates[lordOf(state).id];
+      expect(candidates).toHaveLength(11);
+      const lordSkills = candidates.flatMap((id) => registry.generals.get(id)!.skills.filter((s) => s.lord));
+      expect(lordSkills).toHaveLength(9);
+      expect(lordSkills.every((s) => IMPLEMENTED_LORD_SKILL_IDS.has(s.id))).toBe(true);
+    }
+  });
+
+  it('no other seat is dealt a Lord General, and at 8 seats 10 or 11 Generals are left for Forms', () => {
+    const state = createGame(identityMode, registry, seatsOf(8), 11);
+    const lordId = lordOf(state).id;
+    const others = Object.entries(state.generalSelection!.candidates).filter(([id]) => id !== lordId).flatMap(([, list]) => list);
+    expect(others.some((id) => registry.generals.get(id)!.skills.some((s) => s.lord))).toBe(false);
+    expect([10, 11]).toContain(state.spareGenerals!.length);
   });
 
   it('others have 5 candidates, all unique', () => {

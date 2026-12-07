@@ -49,18 +49,6 @@ When an item is done, delete its entry and say where it went in the commit.
   - The rule is decided.
   - Then either hold the win check until no rescue round is open (engine) or keep the invariant as it is.
 
-### Identity Lord skills are inert
-
-- **What is missing.**
-  - The 9 skills marked `lord: true` do nothing in Identity yet, even for the Lord.
-  - `IMPLEMENTED_LORD_SKILL_IDS` in `projects/content/src/lib/modes/identity.ts` is empty, so no General with a Lord skill is dealt to the Lord.
-  - Recorded on 2026-12-02.
-- **Why it waits.**
-  - Each Lord skill needs its rule text before it is built (`docs/superpowers/specs/2026-12-02-identity-mode-design.md`, "Lord skills").
-- **Revisit when.**
-  - A Lord skill's rule text is written.
-  - Then build it with the add-general skill flow and add its id to `IMPLEMENTED_LORD_SKILL_IDS`.
-
 ### Identity HP lives in the combined HP fields
 
 - **What is missing.**
@@ -81,20 +69,6 @@ When an item is done, delete its entry and say where it went in the commit.
   - The seat's `roleRevealed` and its HP carry the facts, and Stage 1 has no UI that would show them.
 - **Revisit when.**
   - The Identity UI (a later stage) wants a log line or an animation for a role reveal or the HP bonus.
-
-### Zuo Ci is left out of Identity
-
-- **What is missing.**
-  - Zuo Ci (`zuo-ci`) is in `IDENTITY_EXCLUDED_GENERAL_IDS` (`projects/content/src/lib/modes/identity.ts`), so Identity never deals him; the pool is 56 Generals and tables still seat up to 8.
-  - Incarnation's Forms come from Guozhan's spare-General pool and are first chosen on a reveal; Identity deals no spare pool and seats Generals face up.
-  - Found by the Stage 1 audit on 2026-12-02.
-- **Why it waits.**
-  - Giving Identity its own Form deal (the classic rule picks Forms at the start of the game) is a rule of its own that needs its text first.
-- **Revisit when.**
-  - Identity's Zuo Ci rules are written.
-  - Then deal his Forms in Identity setup and remove him from the exclusion list.
-
-## Bots
 
 ### Part 4's all-bot balance gate failed on one run and shipped anyway
 
@@ -137,11 +111,12 @@ When an item is done, delete its entry and say where it went in the commit.
 ### Identity bots are not tuned for Lord skills
 
 - **What is missing.**
-  - No Lord skill is implemented (see "Identity Lord skills are inert"), so the bots have no rules for them.
+  - The nine Lord skills now exist, but the bots only answer their windows legally: They decline an ask, pass a helper window and never use Amber Sky or Takeover.
+  - A bot Dong Zhuo, Cao Pi or Sun Ce plays no differently for holding the skill, and no bot rates a Lord skill when it picks a General (`GENERAL_VALUES`).
 - **Why it waits.**
-  - There is nothing to play yet.
+  - Tuning needs the skills played by people first, then a sweep.
 - **Revisit when.**
-  - Lord skills are implemented: Add bot rules and re-run the sweep.
+  - The developer decides the Lord skills matter for the balance: Add bot rules and re-run the sweep.
 
 ### The role leak check misses some shapes
 
