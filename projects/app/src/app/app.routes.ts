@@ -21,6 +21,8 @@ export const routes: Routes = [
   { path: 'profile', canActivate: [requireSignIn], loadComponent: () => import('./profile/profile-page').then((m) => m.ProfilePage) },
   // My Games is the Profile's History tab now; old links still land on it.
   { path: 'my-games', redirectTo: () => inject(Router).parseUrl('/profile?tab=history') },
+  // Its own login (a server-side admin account), linked from nowhere.
+  { path: 'admin', loadComponent: () => import('./admin/admin-page').then((m) => m.AdminPage) },
   { path: 'sign-in', loadComponent: () => import('./auth/sign-in').then((m) => m.SignIn) },
   { path: 'sign-up', loadComponent: () => import('./auth/sign-up').then((m) => m.SignUp) },
   { path: 'guest', loadComponent: () => import('./auth/guest').then((m) => m.PlayAsGuest) },

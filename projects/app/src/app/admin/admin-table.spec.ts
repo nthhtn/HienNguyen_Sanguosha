@@ -1,0 +1,47 @@
+import type { AdminUserRow } from 'protocol';
+import { filterUsers, sortUsers } from './admin-table';
+
+const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, winRate: null, ...over });
+const ann = row({ id: '1', displayName: 'ann', email: 'ann@example.com', games: 5, winRate: 0.6, lastSeenAt: 30 });
+const bo = row({ id: '2', displayName: 'Bo', kind: 'guest', games: 9, winRate: null, lastSeenAt: 20 });
+const cy = row({ id: '3', displayName: 'Cy', email: 'cy@example.com', games: 1, winRate: 0.2, lastSeenAt: 10 });
+const ids = (rows: AdminUserRow[]) => rows.map((r) => r.id);
+
+describe('filterUsers', () => {
+  it('keeps every user for All, and one kind otherwise', () => {
+    expect(ids(filterUsers([ann, bo, cy], 'all'))).toEqual(['1', '2', '3']);
+    expect(ids(filterUsers([ann, bo, cy], 'registered'))).toEqual(['1', '3']);
+    expect(ids(filterUsers([ann, bo, cy], 'guest'))).toEqual(['2']);
+  });
+});
+
+describe('sortUsers', () => {
+  it('sorts a number column both ways', () => {
+    expect(ids(sortUsers([ann, bo, cy], 'games', 'asc'))).toEqual(['3', '1', '2']);
+    expect(ids(sortUsers([ann, bo, cy], 'games', 'desc'))).toEqual(['2', '1', '3']);
+  });
+
+  it('sorts names without regard to case', () => {
+    expect(ids(sortUsers([cy, bo, ann], 'displayName', 'asc'))).toEqual(['1', '2', '3']);
+    expect(ids(sortUsers([ann, bo, cy], 'displayName', 'desc'))).toEqual(['3', '2', '1']);
+  });
+
+  it('puts missing values last in both directions', () => {
+    expect(ids(sortUsers([ann, bo, cy], 'winRate', 'asc'))).toEqual(['3', '1', '2']);
+    expect(ids(sortUsers([ann, bo, cy], 'winRate', 'desc'))).toEqual(['1', '3', '2']);
+    expect(ids(sortUsers([ann, bo, cy], 'email', 'asc'))).toEqual(['1', '3', '2']);
+    expect(ids(sortUsers([ann, bo, cy], 'email', 'desc'))).toEqual(['3', '1', '2']);
+  });
+
+  it('keeps the order of equal rows, and leaves its input alone', () => {
+    const twin = row({ id: '4', games: 5 });
+    const input = [twin, ann];
+    expect(ids(sortUsers(input, 'games', 'asc'))).toEqual(['4', '1']);
+    expect(ids(sortUsers(input, 'games', 'desc'))).toEqual(['4', '1']);
+    expect(ids(input)).toEqual(['4', '1']);
+  });
+
+  it('sorts by kind', () => {
+    expect(ids(sortUsers([bo, ann], 'kind', 'asc'))).toEqual(['2', '1']);
+  });
+});
