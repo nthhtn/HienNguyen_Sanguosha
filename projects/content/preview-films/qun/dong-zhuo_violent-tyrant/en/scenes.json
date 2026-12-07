@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "Qun",
+  "palettes": {
+    "Wei": "#3f6fd8",
+    "Shu": "#d84a3f",
+    "Wu": "#2f9e58",
+    "Qun": "#8a7f8c"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#1E1B24",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Dong Zhuo: Violent Tyrant",
+      "dur": 7.9,
+      "desc": "Violent Tyrant (Dong Zhuo, Qun): when another seat deals damage to a player, that seat may let Dong Zhuo flip a Judgment card; on a spade he heals 1 HP."
+    }
+  ]
+}

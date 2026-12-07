@@ -65,6 +65,13 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
   - **Tables:** `ABILITY_HINTS` needs a line in English and Vietnamese. No bot table is needed, so bots decline.
   - **Storyboard (confirmed):** Four beats: a Wei seat's black Judgment; Exaltation lights; Cao Pi draws; a Shu seat's black Judgment does nothing. Films are in `projects/content/preview-films/wei/cao-pi_exaltation/`.
 
+- **Violent Tyrant (confirmed).**
+  - **Pattern:** A trigger on `after:DamageDealtEvent` for damage dealt by a living seat other than Dong Zhuo, to any player. The dealing seat is asked through `choiceOf(state, owner, { seatId: dealer, … })` with an `ability` reason, and a yes opens a `JudgeEffect` on Dong Zhuo whose result is read in `onJudged` (the final card).
+  - **Effect:** A spade heals Dong Zhuo 1 HP.
+  - **Edge cases (my call, confirmed):** Chain damage and self-inflicted damage count. A dealer who has died is not asked. Damage with no source never triggers it.
+  - **Tables:** `READERS` in `judgmentOutcome.ts`, bot `goodForJudged` (a spade is good for Dong Zhuo) and `ABILITY_HINTS` in English and Vietnamese. A bot dealer declines.
+  - **Storyboard (confirmed):** Four beats: a seat deals damage; the dealer may let Dong Zhuo flip; Dong Zhuo flips a Judgment; a spade heals 1 HP. Films are in `projects/content/preview-films/qun/dong-zhuo_violent-tyrant/`.
+
 ### Zuo Ci in Identity
 
 - **Dealing.** The spare pool is every General nobody was dealt (and not a spare-dealing General), as in Guozhan. Zuo Ci's two Forms are drawn from it when his General is chosen, which is the start of the game.

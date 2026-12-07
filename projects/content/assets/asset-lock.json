@@ -4463,10 +4463,10 @@
     }
   },
   "preview/index.json": {
-    "output": "246950be372f2c5b0589f9443e1082b5130f759d1d9126f3ed48ecbde8d8865d",
+    "output": "bf3ddb3b0d5ef0c585ca695dec1981b4f1fe1bea40abb0a05be500196e1d2182",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "246950be372f2c5b0589f9443e1082b5130f759d1d9126f3ed48ecbde8d8865d"
+      "preview/index.json": "bf3ddb3b0d5ef0c585ca695dec1981b4f1fe1bea40abb0a05be500196e1d2182"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -4523,6 +4523,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/diao-chan_seed-of-animosity_vi.mp4": "84305f98cd3080145427187df2201b6281eb89091939786b578a4450f05272ad"
+    }
+  },
+  "preview/qun/dong-zhuo_violent-tyrant_en.mp4": {
+    "output": "671cf1846a43e3a705b0d3b6373c29272ae142c250d771bf10767077b8e4cfaf",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/dong-zhuo_violent-tyrant_en.mp4": "3debd4c5006eee969059504a947d4268d40b706d870770d97fd245e2f6cc14da"
+    }
+  },
+  "preview/qun/dong-zhuo_violent-tyrant_vi.mp4": {
+    "output": "d774f530528dac50ac355ae077fd35e94ff766df772a8f5b66215d9820f1f591",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/dong-zhuo_violent-tyrant_vi.mp4": "ae7c01a939970516ba7854564a3521b2c5a4e95458ff47a2ac90864a60ae39e1"
     }
   },
   "preview/qun/hua-tuo_first-aid_en.mp4": {
