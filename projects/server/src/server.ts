@@ -1,3 +1,4 @@
+import { AdminService } from './admin/adminService';
 import { GameHistory } from './game/history';
 import { FastifyInstance } from 'fastify';
 import { AccountService } from './auth/accounts';
@@ -51,6 +52,7 @@ export async function createServer(config: ServerConfig, options: { logger?: boo
     rooms,
     history: new GameHistory(store.repos),
     profile: new ProfileService({ repos: store.repos }),
+    admin: config.admin ? new AdminService({ ...config.admin, repos: store.repos }) : null,
     google: config.google ? createGoogleClient({ ...config.google, redirectUri: `${config.publicOrigin}/api/auth/google/callback` }) : null,
     publicOrigin: config.publicOrigin,
     production: config.production,

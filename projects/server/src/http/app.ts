@@ -1,6 +1,8 @@
 import { GameHistory } from '../game/history';
 import { ProfileService } from '../profile/profileService';
 import { GoogleClient } from '../auth/google';
+import { AdminService } from '../admin/adminService';
+import { registerAdminRoutes } from './adminRoutes';
 import { registerGameRoutes } from './gameRoutes';
 import { registerGoogleRoutes } from './googleRoutes';
 import { registerProfileRoutes } from './profileRoutes';
@@ -33,6 +35,8 @@ export interface AppDeps {
   profile: ProfileService;
   // Null or unset turns Google sign-in off.
   google?: GoogleClient | null;
+  // Null or unset turns the admin dashboard's routes off (they answer 404).
+  admin?: AdminService | null;
   publicOrigin: string;
   // Heartbeat and hello timeouts; tests shorten them.
   socket?: SocketOptions;
@@ -107,6 +111,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerRoomRoutes(app, { rooms: deps.rooms });
   registerGameRoutes(app, { history: deps.history });
   registerProfileRoutes(app, { profile: deps.profile, limits, now: clock });
+  if (deps.admin) registerAdminRoutes(app, { admin: deps.admin, limits, cookieSecure: deps.cookieSecure, production, now: clock });
 
   attachSocketServer(app, { accounts: deps.accounts, rooms: deps.rooms, publicOrigin: deps.publicOrigin, production, ...deps.socket });
   await app.ready();
