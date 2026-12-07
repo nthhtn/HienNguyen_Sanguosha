@@ -60,7 +60,7 @@ server does.
    | `PUBLIC_ORIGIN` | the service's `https://<name>.onrender.com` URL |
    | `TRUST_PROXY` | `1` (Render is one proxy; never `true`) |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Both or neither. They turn on Continue with Google (see [Google sign-in](#google-sign-in)) |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | Optional. Both or neither. They turn on the admin dashboard (see [Admin dashboard](#admin-dashboard)) |
+   | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | Optional. Both or neither. They turn on the admin dashboard (see [Admin dashboard](#admin-dashboard)) |
 
    `BUILD_ID` is taken from Render's `RENDER_GIT_COMMIT`, so it needs no setting.
    The path used to be `/healthz`. A service created earlier must have its
@@ -100,7 +100,7 @@ The admin dashboard at `/admin` lists every user, registered and guest, with the
 3. **Check:** Open `/admin` and sign in. The page lists the users.
 
 - **Session:** Eight hours, kept in memory. A restart or redeploy signs the admin out.
-- **Rate limit:** Sign-in attempts are limited per IP and per username, which needs `TRUST_PROXY` set as above.
+- **Rate limit:** Sign-in attempts are limited per IP and per username, which needs `TRUST_PROXY` set as above. Ten attempts on the username within 15 minutes lock the admin out for the rest of that window, so pick a username that is not easy to guess.
 - **Rotating:** Make a new hash, change the variable and redeploy.
 
 Logs are under the service's Logs tab. Migrations run on start, so the tables
