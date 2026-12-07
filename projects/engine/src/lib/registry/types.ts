@@ -265,6 +265,9 @@ export interface ActiveContext {
 
 // A skill used on purpose in its owner's Play Phase (Kindness, Reconsider).
 export interface ActiveSkill {
+  // A Lord skill that other seats use, in their own Play Phase (Amber Sky, Takeover): the Lord's seat is
+  // the owner, the user is `ctx.seatId`. The Lord himself is never offered it, and each user counts its uses apart.
+  forOthers?: true;
   // Uses allowed per turn; absent = any number.
   usesPerTurn?: number;
   canUse(state: GameState, ctx: ActiveContext, registry: ContentRegistry): boolean;

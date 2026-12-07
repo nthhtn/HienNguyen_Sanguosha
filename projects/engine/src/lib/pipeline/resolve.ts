@@ -15,7 +15,7 @@ import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
-import { abilityUseKey, revealBlockedFor, skillsInPlay } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillsInPlay } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
@@ -797,11 +797,12 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const offered = activeSkillActions(state, action.seatId, ctx.registry).some((a) => sameAbilityOwner(a.owner, action.owner));
       if (!offered || action.owner.kind !== 'general') throw new Error(`Seat ${action.seatId} can’t use that skill now`);
       const owner = action.owner;
-      const { skill, needsReveal } = skillsInPlay(state, action.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
-      // The use itself: reveal a hidden General, count it, log it.
+      // A skill the Lord holds for others is the Lord's, not the user's: it is found on the owner's seat.
+      const { skill, needsReveal } = skillsInPlay(state, owner.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
+      // The use itself: reveal a hidden General (the user's own, never the Lord's), count it per user, log it.
       const spend: Effect[] = [
-        ...(needsReveal ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
-        { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKey(owner), by: 1 },
+        ...(needsReveal && owner.seatId === action.seatId ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
+        { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, action.seatId), by: 1 },
         { kind: 'AbilityUsedEffect', owner, abilityId: owner.skillId, outcome: 'used' },
       ];
       const [first, ...rest] = skill.active!.start(state, { seatId: action.seatId, owner }, ctx.registry) as Effect[];

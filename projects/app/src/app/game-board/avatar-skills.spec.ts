@@ -33,7 +33,16 @@ describe('extra skills (gained, or borrowed through a chosen Form)', () => {
   });
 });
 
+const amberSky: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'general', seatId: 'seat-3', slot: 'main', skillId: 'amber-sky' } };
+
 describe('avatarSkills', () => {
+  it('a Lord skill the viewer may use for the Lord gets a button on the viewer\u2019s avatar, enabled by the engine\u2019s action', () => {
+    const skills = avatarSkills(generals(true), registry, [amberSky], [], undefined, 'seat-0');
+    expect(skills).toContainEqual({ slot: 'main', skillId: 'amber-sky', label: 'Amber Sky', action: amberSky });
+    // Without the viewer's seat, the action is not the viewer's to show.
+    expect(avatarSkills(generals(true), registry, [amberSky]).map((s) => s.skillId)).not.toContain('amber-sky');
+  });
+
   it('one button per active skill, Lord skills left out, enabled exactly when the engine offers it', () => {
     expect(avatarSkills(generals(true), registry, [kindness])).toEqual([
       { slot: 'main', skillId: 'reconsider', label: 'Reconsider', action: null },

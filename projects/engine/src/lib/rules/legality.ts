@@ -1,8 +1,8 @@
-import { AbilityOwner, CardInstance, GameState, PendingChoice, PendingResponse, Target } from '../domain/types';
+import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
-import { ContentRegistry, Conversion, PlayOptionsContext, TargetPick } from '../registry/types';
-import { abilityUseKey, skillsInPlay } from '../skills/generalSkills';
+import { ContentRegistry, Conversion, PlayOptionsContext, SkillDefinition, TargetPick } from '../registry/types';
+import { abilityUseKeyFor, skillsInPlay } from '../skills/generalSkills';
 import { sameValue } from './offered';
 import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } from './activeSeat';
 import { awaitsAcknowledgement } from './judgmentWait';
@@ -136,14 +136,18 @@ type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 export function activeSkillActions(state: GameState, seatId: string, registry: ContentRegistry): UseSkill[] {
   if (state.phase !== 'Play' || state.turn.ownerSeatId !== seatId) return [];
   if (decisionPending(state)) return [];
-  return skillsInPlay(state, seatId, registry)
-    .filter(({ owner, skill }) => {
-      const active = skill.active;
-      if (!active) return false;
-      const uses = state.turn.abilityUses?.[abilityUseKey(owner)] ?? 0;
-      return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && active.canUse(state, { seatId, owner }, registry);
-    })
-    .map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
+  const usable = ({ owner, skill }: { owner: GeneralOwner; skill: SkillDefinition }) => {
+    const active = skill.active;
+    if (!active) return false;
+    const uses = state.turn.abilityUses?.[abilityUseKeyFor(owner, seatId)] ?? 0;
+    return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && active.canUse(state, { seatId, owner }, registry);
+  };
+  const own = skillsInPlay(state, seatId, registry).filter((s) => !s.skill.active?.forOthers && usable(s));
+  // Other seats' skills they hold for others (a Lord skill is in play only while its holder is the Lord).
+  const foreign = state.seats
+    .filter((s) => s.id !== seatId && !s.eliminated)
+    .flatMap((s) => skillsInPlay(state, s.id, registry).filter((p) => p.skill.active?.forOthers && usable(p)));
+  return [...own, ...foreign].map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
 }
 
 // The card's own rule when it has one; legacy offers otherwise. `via` is set
