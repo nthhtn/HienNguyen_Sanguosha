@@ -235,3 +235,114 @@ describe('Sun Ce — Takeover', () => {
     expect(handIds(s, 'seat-a').sort()).toEqual(['a1', 'a2', 'b1']);
   });
 });
+
+// The Lord is attacked and asked first; other seats of his Force are asked in turn order from him, if they hold the card.
+describe.each([
+  { name: 'Cao Cao — Escort', lord: 'cao-cao', force: 'Wei', helperGeneral: 'filler-xu-huang', otherGeneral: 'filler-liu-shan', answer: 'shan', attack: 'sha' },
+  { name: 'Liu Bei — Fierce General', lord: 'liu-bei', force: 'Shu', helperGeneral: 'filler-liu-shan', otherGeneral: 'filler-xu-huang', answer: 'sha', attack: 'duel' },
+])('$name', ({ lord: lordGeneral, helperGeneral, otherGeneral, answer, attack }) => {
+  // seat-d plays the attack at the Lord (seat-a); seat-b and seat-c may help, seat-d is the attacker.
+  const hand = (...ids: string[]) => ids.map((id) => card(id, answer, 'spade', 5));
+  const game = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: { role?: string; generals?: Record<string, string> } = {}) =>
+    withRole(
+      table({ ...cards, 'seat-d:hand': [card('atk', attack, 'spade', 7)] }, {
+        owner: 'seat-d',
+        generals: { 'seat-a': [lordGeneral, 'filler-dong-zhuo'], 'seat-b': [helperGeneral, 'filler-dong-zhuo'], 'seat-c': [helperGeneral, 'filler-dong-zhuo'], 'seat-d': [otherGeneral, 'filler-dong-zhuo'], ...Object.fromEntries(Object.entries(o.generals ?? {}).map(([id, g]) => [id, [g, 'filler-dong-zhuo']])) },
+      }),
+      'seat-a', o.role ?? 'lord'
+    );
+  const attacked = (s: GameState) => h.play(s, 'atk', 'seat-a');
+  const asker = (s: GameState) => s.pendingResponse?.respondingSeatId;
+  const lordHp = (s: GameState) => hp(s, 'seat-a');
+
+  it('asks the Lord first, then the Force\u2019s seats in turn order that hold the card; a seat without it is skipped', () => {
+    let s = attacked(game({ 'seat-c:hand': hand('x1') }));
+    expect(asker(s)).toBe('seat-a');
+    s = h.pass(s);
+    expect(asker(s)).toBe('seat-c');
+  });
+
+  it('the first helper to answer settles the window, from its own hand, and the Lord is not hit', () => {
+    let s = attacked(game({ 'seat-b:hand': hand('x1'), 'seat-c:hand': hand('x2') }));
+    s = h.pass(s);
+    expect(asker(s)).toBe('seat-b');
+    s = h.respond(s, 'x1');
+    expect(handIds(s, 'seat-b')).toEqual([]);
+    expect(handIds(s, 'seat-c')).toEqual(['x2']);
+    expect(lordHp(s)).toBe(4);
+    if (attack === 'duel') expect(asker(s)).toBe('seat-d');
+  });
+
+  it('passing everyone lets the original effect run: the Lord is hit', () => {
+    let s = attacked(game({ 'seat-b:hand': hand('x1'), 'seat-c:hand': hand('x2') }));
+    s = h.pass(h.pass(h.pass(s)));
+    expect(asker(s)).toBeUndefined();
+    expect(lordHp(s)).toBe(3);
+  });
+
+  it('a seat outside the Force is never asked', () => {
+    let s = attacked(game({ 'seat-d:hand': [card('atk', attack, 'spade', 7), ...hand('x1')] }));
+    s = h.pass(s);
+    expect(asker(s)).toBeUndefined();
+    expect(lordHp(s)).toBe(3);
+  });
+
+  it('with no eligible helper no extra window opens', () => {
+    const s = attacked(game());
+    expect(asker(s)).toBe('seat-a');
+    expect(s.pendingResponse!.id).not.toContain('~');
+    expect(lordHp(h.pass(s))).toBe(3);
+  });
+
+  it('a Rebel of the Force may answer', () => {
+    const withRebel = withRole(game({ 'seat-b:hand': hand('x1') }), 'seat-b', 'rebel');
+    expect(asker(h.pass(attacked(withRebel)))).toBe('seat-b');
+  });
+
+  it('a Zuo Ci holding a Form of the Force is asked, and one with no Form is not', () => {
+    const base = game({ 'seat-b:hand': hand('x1') }, { generals: { 'seat-b': 'zuo-ci' } });
+    const noForm = h.pass(attacked(base));
+    expect(asker(noForm)).toBeUndefined();
+    const formed = { ...base, seats: base.seats.map((x) => (x.id === 'seat-b' ? { ...x, forms: { slot: 'main' as const, held: [helperGeneral], chosen: { generalId: helperGeneral, skillId: 'any' } } } : x)) };
+    expect(asker(h.pass(attacked(formed)))).toBe('seat-b');
+  });
+
+  it('is inert unless he is the Lord', () => {
+    const s = attacked(game({ 'seat-b:hand': hand('x1') }, { role: 'rebel' }));
+    expect(asker(s)).toBe('seat-a');
+    expect(asker(h.pass(s))).toBeUndefined();
+  });
+});
+
+describe('Fierce General — a Duel answered by a helper', () => {
+  it('turns back as the Lord: the attacker must now provide a Sha, and takes the damage from the Lord if it cannot', () => {
+    const s = withRole(
+      table({ 'seat-d:hand': [card('atk', 'duel', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
+        owner: 'seat-d',
+        generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
+      }),
+      'seat-a', 'lord'
+    );
+    let r = h.pass(h.play(s, 'atk', 'seat-a'));
+    r = h.respond(r, 'x1');
+    expect(r.pendingResponse).toMatchObject({ respondingSeatId: 'seat-d', context: { effect: { damage: { source: { seatId: 'seat-a' }, target: { seatId: 'seat-d' } } } } });
+    expect(hp(h.pass(r), 'seat-d')).toBe(3);
+  });
+});
+
+describe('Fierce General — Barbarians', () => {
+  it('a Shu seat\u2019s Sha answers for Liu Bei, who is not hit; the next seat is asked as usual', () => {
+    const s = withRole(
+      table({ 'seat-d:hand': [card('bb', 'barbarians', 'spade', 7)], 'seat-b:hand': [card('x1', 'sha', 'spade', 5)] }, {
+        owner: 'seat-d',
+        generals: { 'seat-a': ['liu-bei', 'filler-dong-zhuo'], 'seat-b': ['filler-liu-shan', 'filler-dong-zhuo'], 'seat-d': ['filler-xu-huang', 'filler-dong-zhuo'] },
+      }),
+      'seat-a', 'lord'
+    );
+    let r = h.play(s, 'bb');
+    expect(r.pendingResponse!.respondingSeatId).toBe('seat-a');
+    r = h.respond(h.pass(r), 'x1');
+    expect(hp(r, 'seat-a')).toBe(4);
+    expect(r.pendingResponse!.respondingSeatId).toBe('seat-b');
+  });
+});

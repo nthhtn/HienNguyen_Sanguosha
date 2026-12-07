@@ -1,6 +1,7 @@
 import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import { abilityKey } from '../shared/steps';
+import { lordAnswerTrigger } from '../shared/lordAnswer';
 import { judgmentChangeAsk, nextToChange } from '../shared/judgments';
 import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
@@ -47,8 +48,8 @@ export const evilHero: SkillDefinition = {
   ],
 };
 
-// Escort: a Lord skill, inactive in Guozhan.
-export const escort: SkillDefinition = { id: 'escort', lord: true };
+// Escort (Lord skill): when Cao Cao needs a Shan, the other Wei seats that hold one may use it for him, in turn order.
+export const escort: SkillDefinition = { id: 'escort', lord: true, triggers: [lordAnswerTrigger({ cardId: 'shan', force: 'Wei' })] };
 
 // Feedback (may): after a seat damages you, you may take 1 of its cards: its
 // hand as one face-down option, or a worn card. Nothing if it holds none.
