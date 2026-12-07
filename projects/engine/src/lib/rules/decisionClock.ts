@@ -14,6 +14,10 @@ export const DECISION_SECONDS = {
   response: 20,
   // A skill's use-it-or-not ask.
   ask: 20,
+  // A decision a skill marks quick: a yes, no or answer for another seat (Exaltation, Violent Tyrant, the Lord's helpers).
+  quick: 10,
+  // A pick of a card to hand over (Amber Sky).
+  giveCard: 20,
   // A pick that takes thought: a card (Steal, Break, Harvest, Compete), a seat, a suit, who gets cards.
   pick: 30,
   // Putting cards back in order (Astrology).
@@ -89,12 +93,12 @@ export function describeDecision(state: GameState, seatId: string, legal: readon
   if (state.pendingArrangement) return step('arrange');
   if (state.pendingChoice?.look) return step('look');
   if (chainAsk) return { ...step('judgeAgain'), leadInMs: leadIn(JUDGMENT_LEAD_IN_MS.tail + (rounds === 0 ? JUDGMENT_LEAD_IN_MS.head : 0)) };
-  if (state.pendingChoice) return step(state.pendingChoice.verb === 'use' ? 'ask' : 'pick');
-  if (state.pendingSelection) return step('pick');
+  if (state.pendingChoice) return step(state.pendingChoice.clock ?? (state.pendingChoice.verb === 'use' ? 'ask' : 'pick'));
+  if (state.pendingSelection) return step(state.pendingSelection.clock ?? 'pick');
   if (state.pendingResponse) {
     const reason = state.pendingResponse.reason?.kind;
     if (legal.every((a) => a.kind === 'PassAction')) return step('noAnswer');
-    return step(reason === 'wuxie' || reason === 'counter-wuxie' ? 'wuxie' : reason === 'dying' ? 'dying' : 'response');
+    return step(reason === 'wuxie' || reason === 'counter-wuxie' ? 'wuxie' : reason === 'dying' ? 'dying' : (state.pendingResponse.clock ?? 'response'));
   }
   if (state.phase === 'GeneralSelection') return { kind: 'selection', seatId, key: `selection:${seatId}` };
   // The Start window has one clock; at zero it confirms with nothing revealed.

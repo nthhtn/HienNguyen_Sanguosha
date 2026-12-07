@@ -21,6 +21,20 @@ describe('describeDecision', () => {
     expect(kindOf({ pendingSelection: {} })).toBe('pick');
   });
 
+  it('a decision a skill marks quick or giveCard gets that clock: 10 s and 20 s', () => {
+    const kindOf = (pending: object) => describeDecision(state(pending), 'seat-1', [endPhase], 'k7')?.kind;
+    expect(kindOf({ pendingChoice: { verb: 'use', clock: 'quick' } })).toBe('quick');
+    expect(kindOf({ pendingSelection: { clock: 'giveCard' } })).toBe('giveCard');
+    expect(kindOf({ pendingResponse: { reason: { kind: 'card-effect' }, clock: 'quick' } })).toBe('quick');
+    expect(DECISION_SECONDS.quick).toBe(10);
+    expect(DECISION_SECONDS.giveCard).toBe(20);
+  });
+
+  it('a marked response with nothing to answer with is still the short no-answer clock', () => {
+    const pass: Action = { kind: 'PassAction', seatId: 'seat-1', pendingResponseId: 'r' };
+    expect(describeDecision(state({ pendingResponse: { clock: 'quick' } }), 'seat-1', [pass], 'k7')?.kind).toBe('noAnswer');
+  });
+
   it('times a look that only shows something (Ascertain) on its own clock', () => {
     expect(describeDecision(state({ pendingChoice: { verb: 'pick', look: true } }), 'seat-1', [endPhase], 'k7')).toEqual({ kind: 'look', seatId: 'seat-1', key: 'step:k7' });
     expect(DECISION_SECONDS.look).toBe(30);

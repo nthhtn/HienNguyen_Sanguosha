@@ -54,6 +54,7 @@ export const exaltation: SkillDefinition = {
           choiceOf(state, owner, {
             seatId: judged,
             verb: 'use',
+            clock: 'quick',
             options: [
               { id: 'use', shows: { kind: 'use' }, effects: [used(owner, 'used', judged), draw(owner.seatId, 1), passed] },
               { id: 'decline', shows: { kind: 'decline' }, effects: [passed] },
@@ -86,6 +87,7 @@ export const violentTyrant: SkillDefinition = {
           choiceOf(state, owner, {
             seatId: dealer,
             verb: 'use',
+            clock: 'quick',
             options: [
               { id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }] },
               { id: 'decline', shows: { kind: 'decline' }, effects: [] },

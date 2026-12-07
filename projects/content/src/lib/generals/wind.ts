@@ -285,6 +285,7 @@ export const amberSky: SkillDefinition = {
     start: (state, { seatId, owner }) => [
       selectionOf(state, owner, {
         seatId,
+        clock: 'giveCard',
         of: 'cards',
         eligibleIds: amberCards(state, seatId).map((c) => c.instanceId),
         min: 1,

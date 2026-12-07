@@ -69,9 +69,13 @@ export function lordAnswerTrigger(options: ChainOptions): SkillTrigger {
       const original = pending.context.effect;
       // The hit the window stands for, kept on every copy so a client can still show what a pass leads to.
       const outcome = pending.outcome ?? (original.kind === 'DamageEffect' ? original : undefined);
-      const template: PendingResponse = { ...pending, ...(outcome ? { outcome } : {}) };
+      // Every window of the chain runs on the quick clock.
+      const template: PendingResponse = { ...pending, clock: 'quick', ...(outcome ? { outcome } : {}) };
       const rest = forceSeatsOf(state, owner, force, registry!);
-      return [{ kind: 'OpenResponseEffect', pendingResponse: { ...template, context: { effect: skillStep(owner, STEP, { template, original, rest }) }, data: { ...template.data, [CHAIN_KEY]: { original } } } }];
+      const chain = skillStep(owner, STEP, { template, original, rest });
+      // A Lord who holds no card is not asked: the chain starts with the first helper that does.
+      if (!holdsAnswer(state, template, owner.seatId, cardId, registry!)) return [chain];
+      return [{ kind: 'OpenResponseEffect', pendingResponse: { ...template, context: { effect: chain }, data: { ...template.data, [CHAIN_KEY]: { original } } } }];
     },
   });
 }
