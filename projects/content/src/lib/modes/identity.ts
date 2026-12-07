@@ -2,7 +2,7 @@ import type { CardZone, ContentRegistry, GameModeDefinition, GameState, Generals
 import { buildDeck, drawTop, shuffle } from 'engine';
 import { deckFor } from '../decks';
 import { buildDeckSpec, generalPool } from './guozhan';
-import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger } from './commonTriggers';
+import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
 import { dealRoles, identityResult, IDENTITY_MAX_SEATS, IDENTITY_MIN_SEATS } from './identityRules';
 
 // Lord skills whose rules are written and built. A General with one of these goes to the Lord's candidates;
@@ -10,9 +10,8 @@ import { dealRoles, identityResult, IDENTITY_MAX_SEATS, IDENTITY_MIN_SEATS } fro
 export const IMPLEMENTED_LORD_SKILL_IDS: ReadonlySet<string> = new Set<string>();
 
 // Generals of the Identity deck that a one-General Identity seat cannot play, each with its reason. They are never dealt.
-// - Zuo Ci (`zuo-ci`): Incarnation's Forms are dealt from Guozhan's spare-General pool and first chosen when he is revealed;
-//   Identity deals no spare pool and seats its Generals face up, so neither Incarnation nor New Life would ever work.
-export const IDENTITY_EXCLUDED_GENERAL_IDS: ReadonlySet<string> = new Set<string>(['zuo-ci']);
+// None now: Zuo Ci's Forms come from the spare pool Identity deals, as Guozhan's do.
+export const IDENTITY_EXCLUDED_GENERAL_IDS: ReadonlySet<string> = new Set<string>();
 
 // The Generals Identity deals: the Identity deck's, less the excluded ones.
 export function identityPool(registry: ContentRegistry): string[] {
@@ -71,7 +70,9 @@ function dealCandidates(seatIds: string[], lordSeatId: string, registry: Content
     .forEach((seatId, index) => {
       candidates[seatId] = rest.slice(index * counts.others, (index + 1) * counts.others);
     });
-  return { candidates, rng: afterDeal };
+  // The Generals nobody was dealt are the spare pool for Forms (a General that deals Forms stays out of it).
+  const spare = rest.slice((seatIds.length - 1) * counts.others).filter((id) => !(registry.generals.get(id)?.skills ?? []).some((s) => s.spareGenerals));
+  return { candidates, spare, rng: afterDeal };
 }
 
 // The Lord gets +1 max HP (and HP) at 5 or more seats, once, when the Lord's General is chosen.
@@ -134,7 +135,7 @@ export const identityMode: GameModeDefinition = {
     }
     const { roles, rng: afterRoles } = dealRoles(seatIds, rng);
     const lordSeatId = seatIds.find((id) => roles[id] === 'lord')!;
-    const { candidates, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles);
+    const { candidates, spare, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles);
 
     // Seats keep their positions. The General, kingdom and HP are set when each seat chooses.
     const seats: Seat[] = seatIds.map((id, index) => ({
@@ -185,6 +186,7 @@ export const identityMode: GameModeDefinition = {
       result: null,
       // The Lord chooses alone first, then every other seat at once.
       generalSelection: { candidates, generalsPerSeat: 1, firstSeatId: lordSeatId },
+      spareGenerals: spare,
       ...(rules ? { rules } : {}),
     };
     return { state, rng: currentRng };
@@ -197,6 +199,7 @@ export const identityMode: GameModeDefinition = {
     discardEliminatedSeatTrigger,
     drawPhaseTrigger,
     lordHpBonusTrigger,
+    spareDealTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
     rebelKillRewardTrigger,

@@ -653,7 +653,7 @@ describe('GameService in Identity mode', () => {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       expect(service.lastError()).toBeNull();
       const legal = service.legalActions();
-      service.submit(legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction') ?? legal[0]);
+      service.submit(legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction') ?? legal[0]);
     }
     const result = service.state()!.result!;
     expect(result).not.toBeNull();

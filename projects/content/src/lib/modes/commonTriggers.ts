@@ -1,6 +1,9 @@
 import type {
+  ContentRegistry,
   DamageDealtEvent,
+  Effect,
   GameState,
+  GeneralsChosenEvent,
   HpLostEvent,
   PhaseChangedEvent,
   SeatEliminatedEvent,
@@ -12,6 +15,24 @@ import { peachLockedTo } from '../shared/abilities';
 
 // Triggers every game mode shares.
 export { judgmentPhaseTrigger };
+
+// One DealSpareGeneralsEffect per chosen General that deals spare Generals.
+export function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry): Effect[] {
+  const generals = state.seats.find((s) => s.id === seatId)?.generals;
+  if (!generals || !registry) return [];
+  return (['main', 'deputy'] as const).flatMap((slot) =>
+    (registry.generals.get(generals[slot]?.generalDefinitionId ?? '')?.skills ?? []).flatMap((s) =>
+      s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
+    )
+  );
+}
+
+// A seat that chose a General with spare Generals to deal gets them (Incarnation).
+export const spareDealTrigger: SkillTrigger = {
+  point: 'after:GeneralsChosenEvent',
+  condition: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry).length > 0,
+  effect: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry),
+};
 
 // Cards that can save a dying seat: anyone's Peach, and the dying seat's own Wine.
 export const RESCUE_CARD_IDS = { any: ['peach'], self: ['wine'] };

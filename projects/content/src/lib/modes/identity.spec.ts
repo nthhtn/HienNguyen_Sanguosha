@@ -1,4 +1,4 @@
-import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActions } from 'engine';
+import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActions, redactStateForSeat } from 'engine';
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
@@ -54,7 +54,7 @@ describe('Identity mode setup', () => {
         expect(state.zones.find((z) => z.id === seat.hand.zoneId)!.cards).toHaveLength(4);
       }
       expect(state.phase).toBe('GeneralSelection');
-      expect(state.spareGenerals).toBeUndefined();
+      expect(state.spareGenerals!.length).toBeGreaterThan(0);
     }
   });
 
@@ -95,14 +95,50 @@ describe('Identity mode setup', () => {
     expect(identityCandidateCounts(4, 57, 3)).toEqual({ lord: 5, others: 5 });
   });
 
-  it('keeps Zuo Ci out of the Identity pool: his Forms need a spare pool and a reveal', () => {
-    expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual(['zuo-ci']);
-    expect(identityPool(registry)).toHaveLength(56);
-    expect(identityPool(registry)).not.toContain('zuo-ci');
-    for (let seed = 1; seed <= 30; seed++) {
-      const state = createGame(identityMode, registry, seatsOf(8), seed);
-      expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain('zuo-ci');
+  it('deals Zuo Ci like any other General: nothing is excluded', () => {
+    expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual([]);
+    expect(identityPool(registry)).toHaveLength(57);
+    expect(identityPool(registry)).toContain('zuo-ci');
+  });
+
+  it('the spare pool is what nobody was dealt, without a General that deals Forms', () => {
+    for (const n of [4, 8]) {
+      for (let seed = 1; seed <= 10; seed++) {
+        const state = createGame(identityMode, registry, seatsOf(n), seed);
+        const dealt = new Set(Object.values(state.generalSelection!.candidates).flat());
+        const spare = state.spareGenerals!;
+        expect(spare.some((id) => dealt.has(id))).toBe(false);
+        expect(new Set(spare).size).toBe(spare.length);
+        expect(spare.some((id) => registry.generals.get(id)!.skills.some((sk) => sk.spareGenerals))).toBe(false);
+        expect(spare.length + dealt.size).toBeGreaterThanOrEqual(57 - 1);
+      }
     }
+  });
+
+  it('a seat that chooses Zuo Ci holds 2 Forms, which other viewers see only as a count', () => {
+    const start = createGame(identityMode, registry, seatsOf(5), 4);
+    const lordId = lordOf(start).id;
+    const other = start.seats.find((s) => s.id !== lordId)!.id;
+    const candidates = Object.fromEntries(Object.entries(start.generalSelection!.candidates).map(([id, list]) => [id, list.filter((g) => g !== 'zuo-ci')]));
+    candidates[other] = ['zuo-ci', ...candidates[other]];
+    const { state } = chooseAll({ ...start, generalSelection: { ...start.generalSelection!, candidates } }, registry);
+    const zuoCi = state.seats.find((s) => s.id === other)!;
+    expect(zuoCi.forms?.held).toHaveLength(2);
+    expect(state.spareGenerals).toHaveLength(start.spareGenerals!.length - 2);
+    const forLord = redactStateForSeat(state, lordId).seats.find((s) => s.id === other)!;
+    expect(forLord.forms?.held).toHaveLength(2);
+    expect(forLord.forms?.held.some((id) => zuoCi.forms!.held.includes(id))).toBe(false);
+    expect(redactStateForSeat(state, lordId).spareGenerals).toEqual([]);
+  });
+
+  it('with a short spare pool he holds fewer Forms', () => {
+    const start = createGame(identityMode, registry, seatsOf(5), 4);
+    const lordId = lordOf(start).id;
+    const other = start.seats.find((s) => s.id !== lordId)!.id;
+    const candidates = Object.fromEntries(Object.entries(start.generalSelection!.candidates).map(([id, list]) => [id, list.filter((g) => g !== 'zuo-ci')]));
+    candidates[other] = ['zuo-ci', ...candidates[other]];
+    const { state } = chooseAll({ ...start, spareGenerals: start.spareGenerals!.slice(0, 1), generalSelection: { ...start.generalSelection!, candidates } }, registry);
+    expect(state.seats.find((s) => s.id === other)!.forms?.held).toHaveLength(1);
   });
 
   it('identityMaxSeats is 8 for the real pool and lower for a short one', () => {
