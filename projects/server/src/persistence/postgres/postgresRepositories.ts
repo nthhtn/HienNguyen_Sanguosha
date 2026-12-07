@@ -1,5 +1,5 @@
 import { Kysely, Selectable, sql } from 'kysely';
-import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord } from '../records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord, UserStatsRecord } from '../records';
 import {
   EmailTakenError,
   GameChanges,
@@ -117,6 +117,26 @@ class PostgresUsers implements UserRepository {
     // Sessions and reset tokens go with them (ON DELETE CASCADE).
     const result = await this.db.deleteFrom('users').where('kind', '=', 'guest').where('last_seen_at', '<', cutoff).executeTakeFirst();
     return Number(result.numDeletedRows);
+  }
+
+  async listWithStats(): Promise<UserStatsRecord[]> {
+    // One grouped query, not one per user. Seat results exist only for finished games, but the join keeps the rule explicit.
+    const rows = await this.db
+      .selectFrom('users as u')
+      .leftJoin('game_seat_results as r', 'r.user_id', 'u.id')
+      .leftJoin('games as g', (join) => join.onRef('g.id', '=', 'r.game_id').on('g.status', '=', 'finished'))
+      .selectAll('u')
+      .select([
+        sql<string>`count(g.id)`.as('games'),
+        sql<string>`count(g.id) filter (where r.won = true)`.as('wins'),
+        sql<string>`count(g.id) filter (where r.won = false)`.as('losses'),
+        sql<string>`count(g.id) filter (where r.eliminated)`.as('eliminated'),
+      ])
+      .groupBy('u.id')
+      .orderBy('u.last_seen_at', 'desc')
+      .orderBy('u.id')
+      .execute();
+    return rows.map(({ games, wins, losses, eliminated, ...user }) => ({ user: toUserRecord(user), games: Number(games), wins: Number(wins), losses: Number(losses), eliminated: Number(eliminated) }));
   }
 }
 

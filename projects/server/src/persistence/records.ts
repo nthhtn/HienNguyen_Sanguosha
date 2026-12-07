@@ -141,6 +141,15 @@ export interface ProfileGameRow extends SeatResultRecord {
   visibility: RoomRecord['visibility'];
 }
 
+// A user with the counts of their seat results in finished games (the admin dashboard).
+export interface UserStatsRecord {
+  user: UserRecord;
+  games: number;
+  wins: number;
+  losses: number;
+  eliminated: number;
+}
+
 // A finished game with no seat results yet, and the user at each human seat that has one.
 export interface UnrecordedGame {
   game: GameRecord;

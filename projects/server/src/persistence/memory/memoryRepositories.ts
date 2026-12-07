@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ChatMessageRecord, GameActionRecord, GameRecord, IdentityRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord } from '../records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, IdentityRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord, UserStatsRecord } from '../records';
 import {
   EmailTakenError,
   GameChanges,
@@ -212,6 +212,22 @@ class MemoryUsers implements UserRepository {
       deleted += 1;
     }
     return deleted;
+  }
+
+  async listWithStats(): Promise<UserStatsRecord[]> {
+    const counts = new Map<string, { games: number; wins: number; losses: number; eliminated: number }>();
+    for (const result of this.store.seatResults.values()) {
+      if (this.store.games.get(result.gameId)?.status !== 'finished') continue;
+      const count = counts.get(result.userId) ?? { games: 0, wins: 0, losses: 0, eliminated: 0 };
+      count.games += 1;
+      if (result.won === true) count.wins += 1;
+      if (result.won === false) count.losses += 1;
+      if (result.eliminated) count.eliminated += 1;
+      counts.set(result.userId, count);
+    }
+    return [...this.store.users.values()]
+      .map((user) => ({ user: copy(user)!, ...(counts.get(user.id) ?? { games: 0, wins: 0, losses: 0, eliminated: 0 }) }))
+      .sort((a, b) => b.user.lastSeenAt.getTime() - a.user.lastSeenAt.getTime() || a.user.id.localeCompare(b.user.id));
   }
 }
 

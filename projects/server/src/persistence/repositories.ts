@@ -1,5 +1,5 @@
 import type { GameRules } from 'engine';
-import { ChatMessageRecord, GameActionRecord, GameRecord, GameSeat, ProfileGameRow, ResetTokenRecord, RoomPlayerRecord, IdentityRecord, RoomRecord, SeatResultRecord, SessionRecord, UnrecordedGame, UserGameRecord, UserRecord } from './records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, GameSeat, ProfileGameRow, ResetTokenRecord, RoomPlayerRecord, UserStatsRecord, IdentityRecord, RoomRecord, SeatResultRecord, SessionRecord, UnrecordedGame, UserGameRecord, UserRecord } from './records';
 
 export class EmailTakenError extends Error {
   constructor() {
@@ -43,6 +43,8 @@ export interface UserRepository {
   touch(userId: string, now: Date): Promise<void>;
   // Deletes guests last seen before `cutoff`, with their sessions; returns how many.
   deleteIdleGuests(cutoff: Date): Promise<number>;
+  // Every user with the counts of their seat results in finished games, newest last seen first (ties by id).
+  listWithStats(): Promise<UserStatsRecord[]>;
 }
 
 export interface IdentityRepository {

@@ -685,6 +685,47 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
     });
   });
 
+  describe('users with stats', () => {
+    // A finished two-seat game with a result row for `userId` on seat-1.
+    const finishedGame = async (userId: string, won: boolean | null, eliminated: boolean, status: 'finished' | 'running' = 'finished') => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 2, rules: {}, now: NOW });
+      const person = await repos().rooms.addPlayer({ roomId: room.id, userId, kind: 'human', displayName: 'P', now: NOW });
+      const game = await repos().games.create({ roomId: room.id, seed: 1, seats: [{ seatId: 'seat-1', roomPlayerId: person.id, name: 'P', kind: 'human' }], rules: {}, buildId: 'b', now: NOW });
+      if (status === 'finished') await repos().games.update(game.id, { status: 'finished', result: { endedAt: 1, winningSeatIds: [], losingSeatIds: [] }, finishedAt: minutes(1) });
+      await repos().games.saveSeatResults([{ gameId: game.id, seatId: 'seat-1', userId, mainGeneralId: null, deputyGeneralId: null, kingdom: 'Wei', allegiance: 'kingdom', eliminated, won }]);
+    };
+
+    it('lists every user with their seat-result counts, newest last seen first', async () => {
+      const ann = await registered();
+      const guest = await repos().users.createGuest({ displayName: 'Gus', now: NOW });
+      const idle = await registered();
+      await finishedGame(ann.id, true, false);
+      await finishedGame(ann.id, false, true);
+      await finishedGame(ann.id, null, false);
+      await finishedGame(guest.id, true, false);
+      await repos().users.touch(ann.id, minutes(30));
+      await repos().users.touch(guest.id, minutes(20));
+      await repos().users.touch(idle.id, minutes(10));
+
+      const mine = (await repos().users.listWithStats()).filter((entry) => [ann.id, guest.id, idle.id].includes(entry.user.id));
+      expect(mine.map((entry) => entry.user.id)).toEqual([ann.id, guest.id, idle.id]);
+      expect(mine.map(({ games, wins, losses, eliminated }) => ({ games, wins, losses, eliminated }))).toEqual([
+        { games: 3, wins: 1, losses: 1, eliminated: 1 },
+        { games: 1, wins: 1, losses: 0, eliminated: 0 },
+        { games: 0, wins: 0, losses: 0, eliminated: 0 },
+      ]);
+      expect(mine[1].user).toMatchObject({ kind: 'guest', email: null });
+    });
+
+    it('counts only finished games', async () => {
+      const ann = await registered();
+      await finishedGame(ann.id, true, false);
+      await finishedGame(ann.id, true, false, 'running');
+      const entry = (await repos().users.listWithStats()).find((e) => e.user.id === ann.id);
+      expect(entry).toMatchObject({ games: 1, wins: 1 });
+    });
+  });
+
   describe('account changes', () => {
     it('revokeOthersForUser revokes every other session of the user and keeps the named one', async () => {
       const ann = await registered();
