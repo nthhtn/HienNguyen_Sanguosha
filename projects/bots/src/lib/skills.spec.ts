@@ -201,6 +201,20 @@ describe('Devil', () => {
     expect(picked(decide(asking(table(), 'takeover', 'seat-b')))).toBe('use');
   });
 
+  it('a Loyalist Xiahou Dun uses Unyielding against a loyal-looking seat that hit him', () => {
+    // seat-a is the Loyalist bot, seat-b the Lord, seat-c a Traitor that healed the Lord twice, so it looks loyal.
+    const seatT = (seatId: string) => ({ kind: 'seat' as const, seatId });
+    const peach = { kind: 'CardPlayedEvent', seatId: 'seat-c', card: { as: 'peach', colour: 'red', physical: [] }, targets: [seatT('seat-b')] };
+    const hit = { kind: 'DamageDealtEvent', damage: { source: seatT('seat-c'), target: seatT('seat-a'), amount: 1, nature: 'normal' } };
+    const identity = (log: unknown[]) => {
+      const s = table();
+      const roles: Record<string, string> = { 'seat-a': 'loyalist', 'seat-b': 'lord', 'seat-c': 'traitor', 'seat-d': 'rebel' };
+      return { ...s, seats: s.seats.map((x) => ({ ...x, role: roles[x.id], ...(x.id === 'seat-b' ? { roleRevealed: true } : {}) })), log } as unknown as GameState;
+    };
+    expect(picked(decide(asking(identity([peach, peach]), 'unyielding', 'seat-c')))).toBe('decline');
+    expect(picked(decide(asking(identity([peach, peach, hit]), 'unyielding', 'seat-c')))).toBe('use');
+  });
+
   it('lets a judgment that hurts a non-ally stand', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [shown('seat-b')])))).toBe('decline');
   });
