@@ -11,6 +11,7 @@ import { msg, TMsgPipe, type Msg } from '../i18n/msg';
 import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
 import { AdminApi } from './admin-api';
+import { AdminUserDetail } from './admin-user-detail';
 import { filterUsers, sortUsers, type KindFilter, type SortDirection, type SortKey } from './admin-table';
 
 interface Column {
@@ -40,7 +41,7 @@ const COLUMNS: Column[] = [
 // Every user, registered or guest, with their game stats (Admin dashboard design). Presentation only: the server counts.
 @Component({
   selector: 'app-admin-page',
-  imports: [MatButtonModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatInputModule, TPipe, TMsgPipe],
+  imports: [MatButtonModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatInputModule, TPipe, TMsgPipe, AdminUserDetail],
   styleUrl: './admin-page.css',
   template: `
     @switch (state()) {
@@ -85,39 +86,44 @@ const COLUMNS: Column[] = [
           @if (users().length === 0) {
             <p class="empty">{{ 'admin.empty' | t }}</p>
           } @else {
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    @for (column of columns; track column.key) {
-                      <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
-                        <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
-                      </th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (user of rows(); track user.id) {
-                    <tr class="user-row" tabindex="0" [class.selected]="selected()?.id === user.id" [attr.aria-selected]="selected()?.id === user.id" (click)="select(user)" (keydown.enter)="select(user)" (keydown.space)="$event.preventDefault(); select(user)">
-                      <td>{{ user.displayName }}</td>
-                      <td>{{ kindLabel(user) | t }}</td>
-                      <td>{{ user.email ?? '' }}</td>
-                      <td>{{ date(user.createdAt) }}</td>
-                      <td>{{ dateTime(user.lastSeenAt) }}</td>
-                      <td class="num">{{ user.games }}</td>
-                      <td class="num">{{ user.wins }}</td>
-                      <td class="num">{{ user.losses }}</td>
-                      <td class="num">{{ user.noResult }}</td>
-                      <td class="num">{{ percent(user.winRate) }}</td>
-                      <td class="num">{{ user.eliminated }}</td>
-                      <td class="num">{{ user.soloGames }}</td>
-                      <td class="num">{{ user.onlineGames }}</td>
-                      <td class="num">{{ user.currentStreak }}</td>
-                      <td class="num">{{ user.bestStreak }}</td>
+            <div class="layout" [class.with-detail]="selected()">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      @for (column of columns; track column.key) {
+                        <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
+                          <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
+                        </th>
+                      }
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @for (user of rows(); track user.id) {
+                      <tr class="user-row" tabindex="0" [class.selected]="selected()?.id === user.id" [attr.aria-selected]="selected()?.id === user.id" (click)="select(user)" (keydown.enter)="select(user)" (keydown.space)="$event.preventDefault(); select(user)">
+                        <td>{{ user.displayName }}</td>
+                        <td>{{ kindLabel(user) | t }}</td>
+                        <td>{{ user.email ?? '' }}</td>
+                        <td>{{ date(user.createdAt) }}</td>
+                        <td>{{ dateTime(user.lastSeenAt) }}</td>
+                        <td class="num">{{ user.games }}</td>
+                        <td class="num">{{ user.wins }}</td>
+                        <td class="num">{{ user.losses }}</td>
+                        <td class="num">{{ user.noResult }}</td>
+                        <td class="num">{{ percent(user.winRate) }}</td>
+                        <td class="num">{{ user.eliminated }}</td>
+                        <td class="num">{{ user.soloGames }}</td>
+                        <td class="num">{{ user.onlineGames }}</td>
+                        <td class="num">{{ user.currentStreak }}</td>
+                        <td class="num">{{ user.bestStreak }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (selected(); as user) {
+                <app-admin-user-detail [user]="user" (closed)="selected.set(null)" />
+              }
             </div>
           }
         </section>

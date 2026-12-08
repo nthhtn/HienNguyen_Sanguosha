@@ -14,7 +14,7 @@ const text = (el: Element | null) => el!.textContent!.replace(/\s+/g, ' ').trim(
 const unauthorized = () => new ApiError('not_signed_in', 'Sign in first', 401);
 
 describe('AdminPage', () => {
-  const api = { users: jest.fn(), signIn: jest.fn(), signOut: jest.fn() };
+  const api = { users: jest.fn(), signIn: jest.fn(), signOut: jest.fn(), profile: jest.fn(), games: jest.fn() };
 
   async function create(locale: 'en' | 'vi' = 'en') {
     TestBed.configureTestingModule({ providers: [{ provide: AdminApi, useValue: api }] });
@@ -37,6 +37,8 @@ describe('AdminPage', () => {
     api.users.mockResolvedValue([ANN, GUS, BO]);
     api.signIn.mockResolvedValue(undefined);
     api.signOut.mockResolvedValue(undefined);
+    api.profile.mockResolvedValue({ displayName: 'Ann', memberSince: 0, mode: 'all', totals: { games: 0, wins: 0, losses: 0, winRate: null, noOutcome: 0 }, byForce: [], topGenerals: [], form: [], streak: { current: 0, best: 0 }, byMode: [], allGenerals: [] });
+    api.games.mockResolvedValue([]);
   });
   afterEach(() => localStorage.clear());
 
@@ -153,6 +155,19 @@ describe('AdminPage', () => {
     other.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     await settle();
     expect(component.selected()?.id).toBe('2');
+  });
+
+  it('opens the detail panel for the selected user, and Close removes it', async () => {
+    const { component, el, settle } = await create();
+    expect(el.querySelector('app-admin-user-detail')).toBeNull();
+    [...el.querySelectorAll('tbody tr')].find((tr) => text(tr.querySelector('td')) === 'Ann')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle();
+    expect(text(el.querySelector('app-admin-user-detail h2'))).toBe('Ann');
+    expect(api.profile).toHaveBeenCalledWith('1', 'all');
+    (el.querySelector('app-admin-user-detail button.close') as HTMLButtonElement).click();
+    await settle();
+    expect(component.selected()).toBeNull();
+    expect(el.querySelector('app-admin-user-detail')).toBeNull();
   });
 
   it('shows a message for an empty list', async () => {

@@ -1,5 +1,5 @@
 import type { AdminUserRow } from 'protocol';
-import { filterUsers, sortUsers } from './admin-table';
+import { filterUsers, sortRecords, sortUsers } from './admin-table';
 
 const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null, ...over });
 const ann = row({ id: '1', displayName: 'ann', email: 'ann@example.com', games: 5, winRate: 0.6, lastSeenAt: 30 });
@@ -50,5 +50,28 @@ describe('sortUsers', () => {
     const high = row({ id: 'high', [key]: 7 });
     expect(ids(sortUsers([high, low], key, 'asc'))).toEqual(['low', 'high']);
     expect(ids(sortUsers([low, high], key, 'desc'))).toEqual(['high', 'low']);
+  });
+});
+
+describe('sortRecords', () => {
+  const a = { id: 'a', games: 5, wins: 1, losses: 4, winRate: 0.2 };
+  const b = { id: 'b', games: 2, wins: 2, losses: 0, winRate: 1 };
+  const c = { id: 'c', games: 9, wins: 0, losses: 9, winRate: null };
+  const order = (rows: { id: string }[]) => rows.map((r) => r.id);
+
+  it.each([
+    ['games', ['b', 'a', 'c'], ['c', 'a', 'b']],
+    ['wins', ['c', 'a', 'b'], ['b', 'a', 'c']],
+    ['losses', ['b', 'a', 'c'], ['c', 'a', 'b']],
+  ] as const)('sorts by %s both ways', (key, asc, desc) => {
+    expect(order(sortRecords([a, b, c], key, 'asc'))).toEqual(asc);
+    expect(order(sortRecords([a, b, c], key, 'desc'))).toEqual(desc);
+  });
+
+  it('puts a missing win rate last both ways, and leaves its input alone', () => {
+    const input = [c, a, b];
+    expect(order(sortRecords(input, 'winRate', 'asc'))).toEqual(['a', 'b', 'c']);
+    expect(order(sortRecords(input, 'winRate', 'desc'))).toEqual(['b', 'a', 'c']);
+    expect(order(input)).toEqual(['c', 'a', 'b']);
   });
 });

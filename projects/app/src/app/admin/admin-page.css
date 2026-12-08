@@ -95,3 +95,26 @@ th[aria-sort] button::after {
 th[aria-sort='descending'] button::after {
   content: ' ▼';
 }
+
+.layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .layout.with-detail {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+}
+@media (max-width: 959px) {
+  app-admin-user-detail {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    background: var(--mat-sys-surface);
+  }
+  app-admin-user-detail .detail {
+    flex: 1;
+  }
+}
