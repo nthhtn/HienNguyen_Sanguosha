@@ -29,10 +29,11 @@ A read-only page for the owner to see every user, registered and guest, with the
 ## Constraints
 
 - **Layering:** Stats come from the server, and the page only renders them. Rows never cross the wire: A mapper turns query rows into a protocol type.
+- **Separate app (added 2026-12-08):** The dashboard is its own Angular app, not a route of the game app. See "Separate app" below. This replaces the earlier "lazy `/admin` route in the game app" and the web-version guard.
 - **Same rules as Profile:** Win, game and eliminated counts follow the rules in `projects/server/src/profile/stats.ts`, so the dashboard never disagrees with a player's own Profile.
 - **Existing guards:** The `Origin` check, the cookie plugin and the rate limiter in `auth/rateLimits.ts` apply.
 - **Local screens:** Setup and Game are untouched.
-- **Languages:** The page is in English and Vietnamese, and Vietnamese is the default language. Text goes through the app's i18n (`en.ts`, `vi.ts`).
+- **Languages:** The dashboard is in English and Vietnamese, and Vietnamese is the default language. Text goes through the admin app's own i18n catalogs.
 - **Text style:** English follows Title Case labels and Vietnamese follows sentence case, per `CLAUDE.md`. New Vietnamese text starts as a draft for a native speaker to review.
 
 ## Approaches
@@ -78,3 +79,19 @@ The table has one row per user, and a click opens that user's detail panel. The 
   - **Deck on a result row:** `ProfileGameRow` gains the game's deck. The builder confirms how a game with no deck stored (an older one) is read, and shows it as its real mode.
 - **Layering:** New wire types in `projects/protocol`. The page only renders what the server sends, and the panel reuses the Profile's presentation pieces where they fit.
 - **Languages:** Every new string is in English and Vietnamese, in the same casing rules. New Vietnamese is a draft.
+
+## Separate app (added 2026-12-08)
+
+The owner wants the dashboard completely apart from the game: Its own navigation, look and code, sharing nothing with the game app.
+
+- **Shape:** A second Angular project, `projects/admin`, with its own entry page, bundle, shell, styles and i18n. The game app no longer has an `/admin` route, its `webOnly` guard or any `admin.*` text.
+- **Where it runs:** The same Node server serves it at `/admin`, from its own build folder. One deploy and one origin, so the `sgs_admin` cookie, the Origin check and the rate limits work as before. The API stays at `/api/admin/*`.
+- **Off by default:** The server serves the admin app only when the admin is configured (`ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH`) and `ADMIN_STATIC_DIR` points at the build. Otherwise `/admin` answers 404, like the API.
+- **What it shares:** The server API and the `protocol` types, nothing else.
+  - **Not imported:** `content`, `engine`, `bots`, Angular Material, or any file of the game app. A lint rule enforces it.
+  - **General names:** The server supplies them: `GET /api/admin/general-names` answers every General's English and Vietnamese name. A General with no entry shows its id in Title Case.
+  - **Words and styles:** The admin app has its own catalogs and its own plain CSS tokens (light and dark). Where it shows a word the game uses (a Force, a deck, a result), it carries its own copy.
+- **Shell:** A plain title bar with the name, a language switch (Tiếng Việt, English) and Sign Out when signed in. Nothing from the game's toolbar, menu or sound and art controls. It has `noindex` and no install manifest.
+- **Look and feel:** The sign-in, table and panel behave as designed above. The panel's Stats view is the admin app's own, with the same content as the Profile minus the General pictures.
+- **Dev:** `npm run admin:web` serves it on port 4202 with the API proxied to 4201. Development already accepts any localhost origin.
+- **Docker and CI:** The image also builds the admin app and sets `ADMIN_STATIC_DIR`. `npm run verify` builds it too.
