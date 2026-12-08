@@ -197,7 +197,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "projects/admin/proxy.conf.json"
+            "proxyConfig": "projects/admin/proxy.conf.json",
+            "servePath": "/admin/"
           },
           "configurations": {
             "production": {
