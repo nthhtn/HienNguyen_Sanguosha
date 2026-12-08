@@ -27,8 +27,14 @@ const COLUMNS: Column[] = [
   { key: 'lastSeenAt', label: 'admin.col.lastSeen', numeric: false },
   { key: 'games', label: 'admin.col.games', numeric: true },
   { key: 'wins', label: 'admin.col.wins', numeric: true },
+  { key: 'losses', label: 'admin.col.losses', numeric: true },
+  { key: 'noResult', label: 'admin.col.noResult', numeric: true },
   { key: 'winRate', label: 'admin.col.winRate', numeric: true },
   { key: 'eliminated', label: 'admin.col.eliminated', numeric: true },
+  { key: 'soloGames', label: 'admin.col.soloGames', numeric: true },
+  { key: 'onlineGames', label: 'admin.col.onlineGames', numeric: true },
+  { key: 'currentStreak', label: 'admin.col.currentStreak', numeric: true },
+  { key: 'bestStreak', label: 'admin.col.bestStreak', numeric: true },
 ];
 
 // Every user, registered or guest, with their game stats (Admin dashboard design). Presentation only: the server counts.
@@ -92,7 +98,7 @@ const COLUMNS: Column[] = [
                 </thead>
                 <tbody>
                   @for (user of rows(); track user.id) {
-                    <tr>
+                    <tr class="user-row" tabindex="0" [class.selected]="selected()?.id === user.id" [attr.aria-selected]="selected()?.id === user.id" (click)="select(user)" (keydown.enter)="select(user)" (keydown.space)="$event.preventDefault(); select(user)">
                       <td>{{ user.displayName }}</td>
                       <td>{{ kindLabel(user) | t }}</td>
                       <td>{{ user.email ?? '' }}</td>
@@ -100,8 +106,14 @@ const COLUMNS: Column[] = [
                       <td>{{ dateTime(user.lastSeenAt) }}</td>
                       <td class="num">{{ user.games }}</td>
                       <td class="num">{{ user.wins }}</td>
+                      <td class="num">{{ user.losses }}</td>
+                      <td class="num">{{ user.noResult }}</td>
                       <td class="num">{{ percent(user.winRate) }}</td>
                       <td class="num">{{ user.eliminated }}</td>
+                      <td class="num">{{ user.soloGames }}</td>
+                      <td class="num">{{ user.onlineGames }}</td>
+                      <td class="num">{{ user.currentStreak }}</td>
+                      <td class="num">{{ user.bestStreak }}</td>
                     </tr>
                   }
                 </tbody>
@@ -124,6 +136,8 @@ export class AdminPage {
   readonly error = signal<Msg | null>(null);
   readonly busy = signal(false);
   readonly users = signal<AdminUserRow[]>([]);
+  // The user whose detail panel is open.
+  readonly selected = signal<AdminUserRow | null>(null);
   readonly kind = signal<KindFilter>('all');
   readonly sortKey = signal<SortKey>('lastSeenAt');
   readonly direction = signal<SortDirection>('desc');
@@ -166,8 +180,13 @@ export class AdminPage {
       // The cookie is the server's to end; the page goes back to the form either way, and the next load tells the truth.
     }
     this.users.set([]);
+    this.selected.set(null);
     this.error.set(null);
     this.state.set('signIn');
+  }
+
+  protected select(user: AdminUserRow): void {
+    this.selected.set(user);
   }
 
   protected sortBy(column: Column): void {

@@ -1,7 +1,7 @@
 import type { AdminUserRow } from 'protocol';
 
 export type KindFilter = 'all' | 'registered' | 'guest';
-export type SortKey = 'displayName' | 'kind' | 'email' | 'createdAt' | 'lastSeenAt' | 'games' | 'wins' | 'winRate' | 'eliminated';
+export type SortKey = 'displayName' | 'kind' | 'email' | 'createdAt' | 'lastSeenAt' | 'games' | 'wins' | 'losses' | 'noResult' | 'winRate' | 'eliminated' | 'soloGames' | 'onlineGames' | 'currentStreak' | 'bestStreak';
 export type SortDirection = 'asc' | 'desc';
 
 export function filterUsers(rows: readonly AdminUserRow[], kind: KindFilter): AdminUserRow[] {

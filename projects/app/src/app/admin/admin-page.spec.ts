@@ -5,8 +5,8 @@ import { I18n } from '../i18n/i18n.service';
 import { AdminApi } from './admin-api';
 import { AdminPage } from './admin-page';
 
-const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: Date.UTC(2026, 10, 1), lastSeenAt: Date.UTC(2026, 11, 1), games: 0, wins: 0, losses: 0, eliminated: 0, winRate: null, ...over });
-const ANN = row({ id: '1', displayName: 'Ann', email: 'ann@example.com', games: 5, wins: 3, losses: 2, eliminated: 1, winRate: 0.6, lastSeenAt: Date.UTC(2026, 11, 3) });
+const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: Date.UTC(2026, 10, 1), lastSeenAt: Date.UTC(2026, 11, 1), games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null, ...over });
+const ANN = row({ id: '1', displayName: 'Ann', email: 'ann@example.com', games: 5, wins: 3, losses: 2, eliminated: 1, soloGames: 2, onlineGames: 3, currentStreak: 2, bestStreak: 3, winRate: 0.6, lastSeenAt: Date.UTC(2026, 11, 3) });
 const GUS = row({ id: '2', displayName: 'Gus', kind: 'guest', lastSeenAt: Date.UTC(2026, 11, 5) });
 const BO = row({ id: '3', displayName: 'Bo', email: 'bo@example.com', games: 9, wins: 0, losses: 9, winRate: 0, lastSeenAt: Date.UTC(2026, 11, 1) });
 
@@ -58,7 +58,7 @@ describe('AdminPage', () => {
 
   it('shows the table straight away when the admin is already signed in, newest last seen first', async () => {
     const { el } = await create();
-    expect([...el.querySelectorAll('thead th')].map(text)).toEqual(['Name', 'Kind', 'Email', 'Joined', 'Last Seen', 'Games', 'Wins', 'Win Rate', 'Eliminated']);
+    expect([...el.querySelectorAll('thead th')].map(text)).toEqual(['Name', 'Kind', 'Email', 'Joined', 'Last Seen', 'Games', 'Wins', 'Losses', 'No Result', 'Win Rate', 'Eliminated', 'Solo Games', 'Online Games', 'Current Streak', 'Best Streak']);
     expect(names(el)).toEqual(['Gus', 'Ann', 'Bo']);
   });
 
@@ -72,8 +72,8 @@ describe('AdminPage', () => {
     expect(api.signIn).toHaveBeenCalledWith({ username: 'owner', password: 'correct horse' });
     const cells = (name: string) => [...[...el.querySelectorAll('tbody tr')].find((tr) => text(tr.querySelector('td')) === name)!.querySelectorAll('td')].map(text);
     expect(cells('Gus').slice(0, 3)).toEqual(['Gus', 'Guest', '']);
-    expect(cells('Gus').slice(5)).toEqual(['0', '0', '—', '0']);
-    expect(cells('Ann')).toEqual(expect.arrayContaining(['Ann', 'Registered', 'ann@example.com', '5', '3', '60%', '1']));
+    expect(cells('Gus').slice(5)).toEqual(['0', '0', '0', '0', '—', '0', '0', '0', '0', '0']);
+    expect(cells('Ann').slice(5)).toEqual(['5', '3', '2', '0', '60%', '1', '2', '3', '2', '3']);
     expect(cells('Bo')).toContain('0%');
     expect(fixture.componentInstance.password()).toBe('');
   });
@@ -128,6 +128,33 @@ describe('AdminPage', () => {
     expect(el.querySelector('thead th[aria-sort="ascending"]')).not.toBeNull();
   });
 
+  it('selects the user of a clicked row, and keeps it selected when the row is clicked again', async () => {
+    const { component, el, settle } = await create();
+    expect(component.selected()).toBeNull();
+    const rowOf = (name: string) => [...el.querySelectorAll('tbody tr')].find((tr) => text(tr.querySelector('td')) === name) as HTMLElement;
+    rowOf('Ann').click();
+    await settle();
+    expect(component.selected()?.id).toBe('1');
+    expect(rowOf('Ann').getAttribute('aria-selected')).toBe('true');
+    expect(rowOf('Bo').getAttribute('aria-selected')).toBe('false');
+    rowOf('Ann').click();
+    await settle();
+    expect(component.selected()?.id).toBe('1');
+  });
+
+  it('selects with Enter or Space on a focused row', async () => {
+    const { component, el, settle } = await create();
+    const tr = [...el.querySelectorAll('tbody tr')].find((r) => text(r.querySelector('td')) === 'Bo') as HTMLElement;
+    expect(tr.getAttribute('tabindex')).toBe('0');
+    tr.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    expect(component.selected()?.id).toBe('3');
+    const other = [...el.querySelectorAll('tbody tr')].find((r) => text(r.querySelector('td')) === 'Gus') as HTMLElement;
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    await settle();
+    expect(component.selected()?.id).toBe('2');
+  });
+
   it('shows a message for an empty list', async () => {
     api.users.mockResolvedValue([]);
     const { el } = await create();
@@ -146,7 +173,7 @@ describe('AdminPage', () => {
 
   it('is in Vietnamese, in sentence case', async () => {
     const { el, component, settle } = await create('vi');
-    expect([...el.querySelectorAll('thead th')].map(text)).toEqual(['Tên', 'Loại', 'Email', 'Ngày tham gia', 'Hoạt động gần nhất', 'Số ván', 'Thắng', 'Tỷ lệ thắng', 'Trận vong']);
+    expect([...el.querySelectorAll('thead th')].map(text)).toEqual(['Tên', 'Loại', 'Email', 'Ngày tham gia', 'Hoạt động gần nhất', 'Số ván', 'Thắng', 'Thua', 'Không kết quả', 'Tỷ lệ thắng', 'Trận vong', 'Ván solo', 'Ván trực tuyến', 'Chuỗi hiện tại', 'Chuỗi tốt nhất']);
     expect(text(el.querySelector('.count'))).toBe('Hiển thị 3 trên 3 người dùng');
     component.kind.set('guest');
     await settle();

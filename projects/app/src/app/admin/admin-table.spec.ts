@@ -1,7 +1,7 @@
 import type { AdminUserRow } from 'protocol';
 import { filterUsers, sortUsers } from './admin-table';
 
-const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, winRate: null, ...over });
+const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null, ...over });
 const ann = row({ id: '1', displayName: 'ann', email: 'ann@example.com', games: 5, winRate: 0.6, lastSeenAt: 30 });
 const bo = row({ id: '2', displayName: 'Bo', kind: 'guest', games: 9, winRate: null, lastSeenAt: 20 });
 const cy = row({ id: '3', displayName: 'Cy', email: 'cy@example.com', games: 1, winRate: 0.2, lastSeenAt: 10 });
@@ -43,5 +43,12 @@ describe('sortUsers', () => {
 
   it('sorts by kind', () => {
     expect(ids(sortUsers([bo, ann], 'kind', 'asc'))).toEqual(['2', '1']);
+  });
+
+  it.each(['losses', 'noResult', 'soloGames', 'onlineGames', 'currentStreak', 'bestStreak'] as const)('sorts by %s both ways', (key) => {
+    const low = row({ id: 'low', [key]: 1 });
+    const high = row({ id: 'high', [key]: 7 });
+    expect(ids(sortUsers([high, low], key, 'asc'))).toEqual(['low', 'high']);
+    expect(ids(sortUsers([low, high], key, 'desc'))).toEqual(['high', 'low']);
   });
 });

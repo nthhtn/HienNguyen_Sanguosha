@@ -68,6 +68,17 @@ th.num,
 td.num {
   text-align: right;
 }
+tr.user-row {
+  cursor: pointer;
+}
+tr.user-row:hover,
+tr.user-row.selected {
+  background: var(--mat-sys-surface-container-high);
+}
+tr.user-row:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
 th button {
   all: unset;
   cursor: pointer;
