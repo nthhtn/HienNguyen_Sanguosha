@@ -16,6 +16,28 @@ module.exports = tseslint.config(
     },
   },
   {
+    // The separate admin app shares nothing with the game but the API and the protocol types.
+    files: ['projects/admin/**/*.ts'],
+    rules: {
+      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'adm', style: 'camelCase' }],
+      '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'adm', style: 'kebab-case' }],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'content', message: 'The admin app does not import game content: the server supplies what it needs.' },
+            { name: 'engine', message: 'The admin app does not import the game engine.' },
+            { name: 'bots', message: 'The admin app does not import the bots.' },
+          ],
+          patterns: [
+            { group: ['@angular/material', '@angular/material/*', '@angular/cdk', '@angular/cdk/*'], message: 'The admin app has its own plain styles: no Angular Material or CDK.' },
+            { group: ['**/projects/app/**', '**/app/src/app/**'], message: 'The admin app shares no code with the game app.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {},
