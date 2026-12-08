@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { AdminSignInBodySchema } from 'protocol/schemas';
+import { AdminSignInBodySchema, AdminUserParamsSchema, ProfileQuerySchema } from 'protocol/schemas';
 import { AdminService, ADMIN_SESSION_MS } from '../admin/adminService';
 import { AuthRateLimits } from '../auth/rateLimits';
 import { errorBody } from './errors';
@@ -53,4 +53,27 @@ export function registerAdminRoutes(app: TypedApp, deps: AdminRouteDeps): void {
   });
 
   app.get('/api/admin/users', { onRequest: adminOnly }, async () => ({ users: await admin.listUsers() }));
+
+  // A malformed id is an id that matches no user (404), not a bad request; a bad mode is still a bad request.
+  // `attachValidation` lets the handler tell the two apart.
+  const detail = { onRequest: adminOnly, attachValidation: true } as const;
+  const invalid = (request: FastifyRequest, reply: FastifyReply) => {
+    const error = request.validationError;
+    if (!error) return null;
+    return reply.code(error.validationContext === 'params' ? 404 : 400).send(errorBody(error.validationContext === 'params' ? 'not_found' : 'invalid_body'));
+  };
+
+  app.get('/api/admin/users/:id/profile', { ...detail, schema: { params: AdminUserParamsSchema, querystring: ProfileQuerySchema } }, async (request, reply) => {
+    const refused = invalid(request, reply);
+    if (refused) return refused;
+    const profile = await admin.userProfile(request.params.id, request.query.mode ?? 'all');
+    return profile ?? reply.code(404).send(errorBody('not_found'));
+  });
+
+  app.get('/api/admin/users/:id/games', { ...detail, schema: { params: AdminUserParamsSchema } }, async (request, reply) => {
+    const refused = invalid(request, reply);
+    if (refused) return refused;
+    const games = await admin.userGames(request.params.id);
+    return games ?? reply.code(404).send(errorBody('not_found'));
+  });
 }

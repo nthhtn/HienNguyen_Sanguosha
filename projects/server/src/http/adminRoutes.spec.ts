@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import type { AdminUsersResponse } from 'protocol';
+import type { AdminProfile, AdminUserGames, AdminUsersResponse } from 'protocol';
 import { AdminService } from '../admin/adminService';
 import { AccountService } from '../auth/accounts';
 import { hashPassword } from '../auth/password';
@@ -127,6 +127,87 @@ describe('admin routes', () => {
       const res = await get(app, '/api/admin/users', { sgs_admin: 'stale' });
       expect(res.statusCode).toBe(401);
       expect(res.cookies.find((c) => c.name === 'sgs_admin')?.value).toBe('');
+    });
+  });
+
+  describe('per-user detail', () => {
+    const UNKNOWN = '00000000-0000-4000-8000-000000000000';
+
+    // A finished game in which `userId` won on seat-1, with a deck, in a room of the given visibility.
+    async function seedGame(repos: Awaited<ReturnType<typeof setup>>['repos'], userId: string, visibility: 'open' | 'solo', deck?: string) {
+      const room = await repos.rooms.create({ visibility, seatCount: 2, rules: {}, now: NOW });
+      const person = await repos.rooms.addPlayer({ roomId: room.id, userId, kind: 'human', displayName: 'Ann', now: NOW });
+      const game = await repos.games.create({ roomId: room.id, seed: 1, seats: [{ seatId: 'seat-1', roomPlayerId: person.id, name: 'Ann', kind: 'human' }], rules: deck ? { deck } : {}, buildId: 'b', now: NOW });
+      await repos.games.update(game.id, { status: 'finished', result: { endedAt: 1, winningSeatIds: ['seat-1'], losingSeatIds: [] }, finishedAt: NOW });
+      await repos.games.saveSeatResults([{ gameId: game.id, seatId: 'seat-1', userId, mainGeneralId: 'cao-cao', deputyGeneralId: null, kingdom: 'Wei', allegiance: 'kingdom', eliminated: false, won: true }]);
+      return game;
+    }
+
+    it("answers a registered user's stats, a guest's too, and follows ?mode", async () => {
+      const { app, repos } = await setup();
+      const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: NOW });
+      const gus = await repos.users.createGuest({ displayName: 'Gus', now: NOW });
+      await seedGame(repos, ann.id, 'solo', 'identity');
+      await seedGame(repos, ann.id, 'open');
+      await seedGame(repos, gus.id, 'open');
+      const cookies = { sgs_admin: await signIn(app) };
+      const all = (await get(app, `/api/admin/users/${ann.id}/profile`, cookies)).json() as AdminProfile;
+      expect(all).toMatchObject({ displayName: 'Ann', mode: 'all', totals: { games: 2, wins: 2 } });
+      expect(all.byMode.map((m) => m.deck)).toEqual(['identity', 'kingdomWars']);
+      expect(all.allGenerals).toEqual([{ generalId: 'cao-cao', games: 2, wins: 2, losses: 0, winRate: 1 }]);
+      const solo = (await get(app, `/api/admin/users/${ann.id}/profile?mode=solo`, cookies)).json() as AdminProfile;
+      expect(solo).toMatchObject({ mode: 'solo', totals: { games: 1 } });
+      const guest = await get(app, `/api/admin/users/${gus.id}/profile`, cookies);
+      expect(guest.statusCode).toBe(200);
+      expect((guest.json() as AdminProfile).totals.games).toBe(1);
+    });
+
+    it('answers 404 for an unknown id and for a malformed one, and 400 for an unknown mode (Review Focus 1)', async () => {
+      const { app, repos } = await setup();
+      const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: NOW });
+      const cookies = { sgs_admin: await signIn(app) };
+      for (const url of [`/api/admin/users/${UNKNOWN}/profile`, '/api/admin/users/not-a-uuid/profile', `/api/admin/users/${UNKNOWN}/games`, '/api/admin/users/not-a-uuid/games']) {
+        const res = await get(app, url, cookies);
+        expect(res.statusCode).toBe(404);
+        expect(res.json().code).toBe('not_found');
+      }
+      const bad = await get(app, `/api/admin/users/${ann.id}/profile?mode=nope`, cookies);
+      expect(bad.statusCode).toBe(400);
+      expect(bad.json().code).toBe('invalid_body');
+    });
+
+    it("answers a user's finished games, and an empty list for a user with none (Review Focus 2)", async () => {
+      const { app, repos } = await setup();
+      const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: NOW });
+      const gus = await repos.users.createGuest({ displayName: 'Gus', now: NOW });
+      const game = await seedGame(repos, ann.id, 'open', 'identity');
+      const cookies = { sgs_admin: await signIn(app) };
+      const { games } = (await get(app, `/api/admin/users/${ann.id}/games`, cookies)).json() as AdminUserGames;
+      expect(games).toEqual([expect.objectContaining({ gameId: game.id, deck: 'identity', outcome: 'win', yourSeat: 'seat-1', mainGeneralId: 'cao-cao' })]);
+      expect((await get(app, `/api/admin/users/${gus.id}/games`, cookies)).json()).toEqual({ games: [] });
+      const body = (await get(app, `/api/admin/users/${ann.id}/games`, cookies)).body;
+      expect(body).not.toContain('ann@example.com');
+      expect(body).not.toContain('passwordHash');
+    });
+
+    it('answers 401 without the admin cookie, with a player session only, and with an unknown admin cookie (Review Focus 5)', async () => {
+      const { app, repos } = await setup();
+      const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: NOW });
+      const signUp = await post(app, '/api/auth/signup', { email: 'bo@example.com', password: 'secret-pass', displayName: 'Bo' });
+      const player = signUp.cookies.find((c) => c.name === 'sgs_session')!.value;
+      for (const url of [`/api/admin/users/${ann.id}/profile`, `/api/admin/users/${ann.id}/games`]) {
+        for (const cookies of [{}, { sgs_admin: 'unknown' }, { sgs_session: player }] as Record<string, string>[]) {
+          const res = await get(app, url, cookies);
+          expect(res.statusCode).toBe(401);
+          expect(res.json().code).toBe('not_signed_in');
+        }
+      }
+    });
+
+    it('is not there when no admin is configured', async () => {
+      const { app } = await setup({ admin: false });
+      expect((await get(app, `/api/admin/users/${UNKNOWN}/profile`)).statusCode).toBe(404);
+      expect((await get(app, `/api/admin/users/${UNKNOWN}/games`)).statusCode).toBe(404);
     });
   });
 });
