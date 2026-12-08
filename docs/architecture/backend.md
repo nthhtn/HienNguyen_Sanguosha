@@ -103,14 +103,18 @@ A read-only dashboard for the owner: Every user, registered and guest, with thei
   - **Counts:** `UserRepository.listWithStats` gives every user's games, wins, losses and eliminations in one grouped query.
   - **Extras:** `GameRepository.listAllSeatResults` gives the rows for Solo Games, Online Games and the streaks, which use the Profile's `computeStreak`.
   - **Mapper:** `toAdminUserRow` builds the wire's `AdminUserRow` and never carries the password hash.
-- **Detail stats:** `computeAdminProfile` is `computeProfile` plus `computeBreakdowns` (`profile/stats.ts`), so the panel never disagrees with a player's own Profile.
+- **Detail stats:** `computeAdminProfile` is `computeProfile` plus `computeBreakdowns` (`profile/stats.ts`), so the user page never disagrees with a player's own Profile.
   - **By Game Mode:** A record per deck. `ProfileGameRow.deck` is the stored `rules.deck`, or null, and a null reads as the default deck through `deckIdOf`.
   - **By General:** Every General played, main or deputy, not capped at 10.
   - **History:** `toAdminGames` joins a user's finished games with their seat results. It carries no email and no other player's id, and no replay link.
 - **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
 - **Admin app:** `projects/admin`, a separate Angular project with its own entry page, shell, plain CSS and English and Vietnamese catalogs (Vietnamese by default).
   - **Shares only:** The API and the browser-safe `protocol` types. A lint rule (`eslint.config.js`) blocks imports of `content`, `engine`, `bots`, Angular Material and any file of the game app.
-  - **Screens:** A sortable table (15 columns) with a kind filter. Clicking a row opens a detail panel with the Stats and History tabs.
+  - **Screens:** The user list at `/admin/` and a page per user at `/admin/users/<id>`, routed by a small Angular router under the `/admin/` base.
+  - **List:** A sortable table (15 columns) with a kind filter. A click on a row, or Enter or Space on it, opens the user's page, and the name is a real link that opens in a new browser tab.
+  - **User page:** A Back link, the user's name, kind and email, then a Stats section (with the All, Solo and Online filter) and a History section on the same page. The filter applies to the stats only.
+  - **Shared state:** A root `Directory` service holds the users and the General names, so Back shows the list at once. A user not in the list shows "User not found" and makes no requests.
+  - **Direct links:** The server already serves the admin `index.html` for any path under `/admin`, so a user's URL can be opened or reloaded. Signed out, it shows the sign-in form first, then the page.
   - **Build:** `npm run build:admin` writes `dist/admin/browser`. `npm run admin:web` serves it on port 4202 in development, with `/api` proxied to the API server.
 - **Served at `/admin`:** `ADMIN_STATIC_DIR` is the build folder.
   - **On:** The server serves it, with `index.html` for a deep link, only when the admin is configured and the folder is set (`http/app.ts`, `createStaticHandler` with a `/admin` prefix).
