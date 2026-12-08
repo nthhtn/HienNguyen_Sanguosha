@@ -1,0 +1,73 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom, type Observable } from 'rxjs';
+import type { AdminGameRow, AdminGeneralNames, AdminProfile, AdminSignInBody, AdminUserGames, AdminUserRow, AdminUsersResponse, ProfileMode } from 'protocol';
+import { I18n } from './i18n/i18n.service';
+import type { Msg } from './i18n/t.pipe';
+
+// A failed call: the server's code and message, and the HTTP status (0 when the server could not be reached).
+export class ApiError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+function toApiError(err: unknown): ApiError {
+  if (err instanceof HttpErrorResponse) {
+    const body = err.error as { code?: unknown; message?: unknown } | null;
+    if (body && typeof body.code === 'string' && typeof body.message === 'string') return new ApiError(body.code, body.message, err.status);
+    if (err.status === 0) return new ApiError('network', "Can't reach the server", 0);
+    return new ApiError('internal', 'Something went wrong', err.status);
+  }
+  return new ApiError('internal', 'Something went wrong', 0);
+}
+
+// What to show for a failed call, in the app's language: the catalog's text for a code it knows, else the server's own message.
+export function errorMsg(err: unknown, i18n: I18n): Msg {
+  if (!(err instanceof ApiError)) return { key: 'error.internal' };
+  const key = `error.${err.code}`;
+  return i18n.has(key) ? { key } : { text: err.message };
+}
+
+// The admin API. The session is an HttpOnly cookie the app never sees.
+@Injectable({ providedIn: 'root' })
+export class AdminApi {
+  private readonly http = inject(HttpClient);
+
+  async users(): Promise<AdminUserRow[]> {
+    return (await this.call(this.http.get<AdminUsersResponse>('/api/admin/users'))).users;
+  }
+
+  profile(userId: string, mode: ProfileMode): Promise<AdminProfile> {
+    return this.call(this.http.get<AdminProfile>(`/api/admin/users/${encodeURIComponent(userId)}/profile`, { params: { mode } }));
+  }
+
+  async games(userId: string): Promise<AdminGameRow[]> {
+    return (await this.call(this.http.get<AdminUserGames>(`/api/admin/users/${encodeURIComponent(userId)}/games`))).games;
+  }
+
+  async generalNames(): Promise<AdminGeneralNames['names']> {
+    return (await this.call(this.http.get<AdminGeneralNames>('/api/admin/general-names'))).names;
+  }
+
+  async signIn(body: AdminSignInBody): Promise<void> {
+    await this.call(this.http.post('/api/admin/sign-in', body));
+  }
+
+  async signOut(): Promise<void> {
+    await this.call(this.http.post('/api/admin/sign-out', {}));
+  }
+
+  private async call<T>(request: Observable<T>): Promise<T> {
+    try {
+      return await firstValueFrom(request);
+    } catch (err) {
+      throw toApiError(err);
+    }
+  }
+}

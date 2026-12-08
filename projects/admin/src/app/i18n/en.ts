@@ -1,0 +1,15 @@
+export const en = {
+  'admin.title': 'Admin',
+  'admin.signIn': 'Sign In',
+  'admin.signOut': 'Sign Out',
+  'admin.username': 'Username',
+  'admin.password': 'Password',
+  'admin.invalidCredentials': 'Username or password is incorrect',
+  'admin.unavailable': 'Admin is not available',
+  'language.aria': 'Language',
+  'error.not_signed_in': 'Please sign in first',
+  'error.rate_limited': 'Too many attempts. Wait a few minutes and try again',
+  'error.not_found': 'Not found',
+  'error.internal': 'Something went wrong. Please try again',
+  'error.network': "Can't reach the server. Check your connection and try again",
+} as const;
