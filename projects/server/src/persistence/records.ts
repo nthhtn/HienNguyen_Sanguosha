@@ -139,6 +139,8 @@ export interface SeatResultRecord {
 export interface ProfileGameRow extends SeatResultRecord {
   finishedAt: Date;
   visibility: RoomRecord['visibility'];
+  // The game's stored `rules.deck`; null when the game stored none (it was played with the default deck).
+  deck: string | null;
 }
 
 // A user with the counts of their seat results in finished games (the admin dashboard).

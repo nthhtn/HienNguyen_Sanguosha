@@ -16,6 +16,7 @@ const row = (n: number, overrides: Partial<ProfileGameRow> = {}): ProfileGameRow
   won: true,
   finishedAt: new Date(T0 + n * 60_000),
   visibility: 'open',
+  deck: null,
   ...overrides,
 });
 const profile = (rows: ProfileGameRow[], mode: 'all' | 'solo' | 'online' = 'all') => computeProfile({ displayName: 'Ann', memberSince: new Date(T0), rows, mode });

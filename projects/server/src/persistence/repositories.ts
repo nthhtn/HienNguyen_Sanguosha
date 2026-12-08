@@ -122,6 +122,8 @@ export interface GameRepository {
   saveSeatResults(rows: SeatResultRecord[]): Promise<void>;
   // The user's seat results in finished games, newest finish first (ties by game id).
   listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]>;
+  // Every user's seat results in finished games (a user that no longer exists has none), newest finish first (ties by game id).
+  listAllSeatResults(): Promise<ProfileGameRow[]>;
   // The user at each human seat of a game, by seat id, from the stored players
   // (a player who left the room still counts); {} for an unknown game.
   findSeatUserIds(gameId: string): Promise<Record<string, string>>;

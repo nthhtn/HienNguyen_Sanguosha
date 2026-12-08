@@ -501,12 +501,20 @@ class MemoryGames implements GameRepository {
   }
 
   async listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]> {
+    return this.profileRows((row) => row.userId === userId);
+  }
+
+  async listAllSeatResults(): Promise<ProfileGameRow[]> {
+    return this.profileRows(() => true);
+  }
+
+  private profileRows(keep: (row: SeatResultRecord) => boolean): ProfileGameRow[] {
     return [...this.store.seatResults.values()]
-      .filter((row) => row.userId === userId)
+      .filter(keep)
       .flatMap((row) => {
         const game = this.store.games.get(row.gameId);
         const room = game && this.store.rooms.get(game.roomId);
-        return game && room && game.status === 'finished' ? [{ ...row, finishedAt: game.finishedAt ?? game.startedAt, visibility: room.visibility }] : [];
+        return game && room && game.status === 'finished' ? [{ ...row, finishedAt: game.finishedAt ?? game.startedAt, visibility: room.visibility, deck: game.rules.deck ?? null }] : [];
       })
       .sort((a, b) => b.finishedAt.getTime() - a.finishedAt.getTime() || a.gameId.localeCompare(b.gameId));
   }

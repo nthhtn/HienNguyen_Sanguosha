@@ -439,13 +439,23 @@ class PostgresGames implements GameRepository {
   }
 
   async listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]> {
-    const rows = await this.db
+    return this.profileRows(userId);
+  }
+
+  async listAllSeatResults(): Promise<ProfileGameRow[]> {
+    return this.profileRows(null);
+  }
+
+  // One user's rows, or every user's when `userId` is null.
+  private async profileRows(userId: string | null): Promise<ProfileGameRow[]> {
+    let query = this.db
       .selectFrom('game_seat_results as r')
       .innerJoin('games as g', 'g.id', 'r.game_id')
       .innerJoin('rooms as room', 'room.id', 'g.room_id')
-      .where('r.user_id', '=', userId)
-      .where('g.status', '=', 'finished')
-      .select(['r.game_id', 'r.seat_id', 'r.user_id', 'r.main_general_id', 'r.deputy_general_id', 'r.kingdom', 'r.allegiance', 'r.eliminated', 'r.won', 'g.finished_at', 'g.started_at', 'room.visibility'])
+      .where('g.status', '=', 'finished');
+    if (userId !== null) query = query.where('r.user_id', '=', userId);
+    const rows = await query
+      .select(['r.game_id', 'r.seat_id', 'r.user_id', 'r.main_general_id', 'r.deputy_general_id', 'r.kingdom', 'r.allegiance', 'r.eliminated', 'r.won', 'g.finished_at', 'g.started_at', 'g.rules', 'room.visibility'])
       .orderBy('g.finished_at', 'desc')
       .orderBy('g.id')
       .execute();
@@ -461,6 +471,7 @@ class PostgresGames implements GameRepository {
       won: r.won,
       finishedAt: r.finished_at ?? r.started_at,
       visibility: r.visibility,
+      deck: r.rules.deck ?? null,
     }));
   }
 
