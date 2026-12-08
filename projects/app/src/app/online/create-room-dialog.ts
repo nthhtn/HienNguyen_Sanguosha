@@ -63,7 +63,7 @@ export interface CreateRoomDialogData {
     </mat-dialog-actions>
   `,
   styles: `
-    .name-field { width: 100%; }
+    .name-field { width: 100%; margin-top: 8px; }
     .field { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .label { font: var(--mat-sys-title-small); }
     .hint { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }

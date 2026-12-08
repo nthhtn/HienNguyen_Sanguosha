@@ -182,16 +182,13 @@ describe('LobbyPage', () => {
     expect(lobby.setRules).not.toHaveBeenCalled();
   });
 
-  const packRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.packs mat-radio-button')].find((r) => r.textContent?.trim() === label)!;
   const modeRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.modes mat-radio-button')].find((r) => r.textContent?.trim() === label)!;
 
-  it('gives the host a pack choice that sends the new pack with the room\'s mode, beside the other rules', async () => {
-    lobby.room.set({ ...MIXED, rules: { firstRevealDraw: true }, contentPackIds: ['identity'] });
-    const { el, harness } = await render();
-    expect([...el.querySelectorAll('.packs mat-radio-button')].map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true]);
-    (packRadio(el, 'Kingdom Wars').querySelector('input') as HTMLInputElement).click();
-    harness.detectChanges();
-    expect(lobby.setRules).toHaveBeenCalledWith(5, { firstRevealDraw: true }, { modeId: 'guozhan', contentPackIds: ['kingdomWars'] });
+  it('gives the host a mode choice and no pack choice', async () => {
+    lobby.room.set({ ...MIXED, rules: { firstRevealDraw: true } });
+    const { el } = await render();
+    expect(el.querySelector('.modes')).not.toBeNull();
+    expect(el.querySelector('.packs')).toBeNull();
   });
 
   it('the host switches the mode and the lobby sends setRules with the new mode and a seat count inside its limits', async () => {
@@ -224,10 +221,10 @@ describe('LobbyPage', () => {
     expect(el.querySelector('.picker')).toBeNull();
   });
 
-  it('disables the mode and pack choice while the socket is down', async () => {
+  it('disables the mode choice while the socket is down', async () => {
     lobby.status.set('reconnecting');
     const { el } = await render();
-    expect([...el.querySelectorAll('.picker mat-radio-button input')].map((i) => (i as HTMLInputElement).disabled)).toEqual([true, true, true, true]);
+    expect([...el.querySelectorAll('.picker mat-radio-button input')].map((i) => (i as HTMLInputElement).disabled)).toEqual([true, true]);
   });
 
   it('shows an Identity room without the Guozhan-only rows', async () => {

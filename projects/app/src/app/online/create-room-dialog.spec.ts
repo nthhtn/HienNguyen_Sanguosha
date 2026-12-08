@@ -86,12 +86,6 @@ describe('CreateRoomDialog', () => {
     expect(radios(el, 'packs')).toEqual([]);
   });
 
-  it('with the flag on offers Guozhan and Identity, and Guozhan\'s packs, Kingdom Wars chosen', async () => {
-    const { el } = await create(true);
-    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
-    expect(radios(el, 'packs').map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
-  });
-
   it('sends no mode fields for Guozhan with Kingdom Wars, beside First Reveal Bonus from 5 seats', async () => {
     rooms.create.mockResolvedValue('r-new');
     const { component } = await create(true);
@@ -102,12 +96,11 @@ describe('CreateRoomDialog', () => {
     expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 6, rules: { firstRevealDraw: true }, displayName: 'Ann' });
   });
 
-  it('sends the Identity pack of Guozhan as a content pack', async () => {
-    rooms.create.mockResolvedValue('r-new');
-    const { fixture, component, el } = await create(true);
-    click(fixture, el, 'packs', 'Identity');
-    await component.submit();
-    expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, modeId: 'guozhan', contentPackIds: ['identity'], rules: {}, displayName: 'Ann' });
+  it('asks for the mode alone: the pack follows it and no content pack row shows', async () => {
+    const { el } = await create(true);
+    expect(el.querySelector('.packs')).toBeNull();
+    expect(el.textContent).not.toContain('Content Pack');
+    expect([...el.querySelectorAll('.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
   });
 
   it('with the flag on, Identity sends modeId identity and contentPackIds ["identity"] and no firstRevealDraw', async () => {

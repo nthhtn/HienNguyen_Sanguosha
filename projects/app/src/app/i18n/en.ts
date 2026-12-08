@@ -825,7 +825,6 @@ export const en = {
   'roomMode.label': 'Mode',
   'roomMode.guozhan': 'Guozhan',
   'roomMode.identity': 'Identity',
-  'roomPack.label': 'Content Pack',
   'roomPack.kingdomWars': 'Kingdom Wars',
   'roomPack.identity': 'Identity',
   'error.unknown_mode': "That game mode isn't available",

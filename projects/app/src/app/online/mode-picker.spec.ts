@@ -67,7 +67,7 @@ describe('ModePicker', () => {
     expect(el.querySelector('.packs')).toBeNull();
   });
 
-  it('choosing Guozhan shows Kingdom Wars (and the Identity pack with the flag) and resets the pack to Kingdom Wars', async () => {
+  it('choosing Guozhan resets the pack to Kingdom Wars, and no pack is ever a choice', async () => {
     const { fixture, el } = await create(true);
     input(group(el, 'modes')[1]).click();
     fixture.detectChanges();
@@ -75,18 +75,17 @@ describe('ModePicker', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.modeId()).toBe('guozhan');
     expect(fixture.componentInstance.packId()).toBe('kingdomWars');
-    expect(texts(group(el, 'packs'))).toEqual(['Kingdom Wars', 'Identity']);
-    expect(el.textContent).toContain('Content Pack');
-    expect(group(el, 'packs').map((r) => input(r).checked)).toEqual([true, false]);
+    expect(el.querySelector('.packs')).toBeNull();
+    expect(el.textContent).not.toContain('Content Pack');
   });
 
   it('a disabled picker disables every radio', async () => {
     const { fixture, el } = await create(true);
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
-    const all = [...group(el, 'modes'), ...group(el, 'packs')];
-    expect(all.length).toBe(4);
-    expect(all.map((r) => input(r).disabled)).toEqual([true, true, true, true]);
+    const all = group(el, 'modes');
+    expect(all.length).toBe(2);
+    expect(all.map((r) => input(r).disabled)).toEqual([true, true]);
   });
 
   it('falls back to the first offered mode and its default pack when the selected mode is not offered', async () => {
@@ -100,7 +99,7 @@ describe('ModePicker', () => {
     expect(fixture.componentInstance.seatLimitsOf('identity')).toBeNull();
   });
 
-  it('reports a pick as one change, a mode with its pack or a pack in its mode, and never reports the fallback', async () => {
+  it('reports a pick as one change, a mode with its pack, and never reports the fallback', async () => {
     const { fixture, el } = await create(true);
     const picks: { modeId: string; packId: string }[] = [];
     fixture.componentInstance.picked.subscribe((pick) => picks.push(pick));
@@ -109,18 +108,13 @@ describe('ModePicker', () => {
     expect(picks).toEqual([{ modeId: 'identity', packId: 'identity' }]);
     input(group(el, 'modes')[0]).click();
     fixture.detectChanges();
-    input(group(el, 'packs')[1]).click();
-    fixture.detectChanges();
-    expect(picks.slice(1)).toEqual([
-      { modeId: 'guozhan', packId: 'kingdomWars' },
-      { modeId: 'guozhan', packId: 'identity' },
-    ]);
+    expect(picks.slice(1)).toEqual([{ modeId: 'guozhan', packId: 'kingdomWars' }]);
     // A choice the server stopped offering falls back without a report.
     fixture.componentRef.setInput('offers', [GUOZHAN]);
     fixture.componentInstance.modeId.set('identity');
     fixture.detectChanges();
     expect(fixture.componentInstance.modeId()).toBe('guozhan');
-    expect(picks).toHaveLength(3);
+    expect(picks).toHaveLength(2);
   });
 
   it('keeps the parent\'s valid choice when the offers arrive late, and renders nothing until they do', async () => {
