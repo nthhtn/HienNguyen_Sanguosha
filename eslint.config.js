@@ -32,6 +32,7 @@ module.exports = tseslint.config(
           patterns: [
             { group: ['@angular/material', '@angular/material/*', '@angular/cdk', '@angular/cdk/*'], message: 'The admin app has its own plain styles: no Angular Material or CDK.' },
             { group: ['**/projects/app/**', '**/app/src/app/**'], message: 'The admin app shares no code with the game app.' },
+            { group: ['content/*', 'engine/*', 'bots/*', '**/projects/content/**', '**/projects/engine/**', '**/projects/bots/**', '**/projects/server/**', '**/projects/sim/**', '**/content/src/**', '**/engine/src/**', '**/bots/src/**', '**/server/src/**', '**/sim/src/**'], message: 'The admin app imports no game, engine, bot or server code: only the protocol types.' },
           ],
         },
       ],
