@@ -3,13 +3,14 @@ import type { AdminUserRow } from 'protocol';
 import { AdminApi, ApiError, errorMsg } from './api';
 import { I18n } from './i18n/i18n.service';
 import { TMsgPipe, TPipe, type Msg } from './i18n/t.pipe';
+import { Dashboard } from './dashboard';
 import { Shell } from './shell';
 import { SignIn } from './sign-in';
 
 // The admin dashboard: its own app, apart from the game.
 @Component({
   selector: 'adm-root',
-  imports: [Shell, SignIn, TPipe, TMsgPipe],
+  imports: [Shell, SignIn, Dashboard, TPipe, TMsgPipe],
   template: `
     <adm-shell [signedIn]="state() === 'ready'" (signOut)="signOut()" />
     @switch (state()) {
@@ -23,7 +24,7 @@ import { SignIn } from './sign-in';
         <p class="unavailable">{{ 'admin.unavailable' | t }}</p>
       }
       @case ('ready') {
-        <main class="ready"></main>
+        <main class="ready"><adm-dashboard [users]="users()" /></main>
       }
     }
   `,

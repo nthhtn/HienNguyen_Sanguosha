@@ -58,7 +58,7 @@ describe('App', () => {
 
   it('shows the dashboard slot, and Sign Out, when the users call answers', async () => {
     const { el } = await create();
-    expect(el.querySelector('.ready')).not.toBeNull();
+    expect(el.querySelector('.ready adm-dashboard')).not.toBeNull();
     expect(button(el, 'Sign Out')).toBeDefined();
   });
 
@@ -67,7 +67,7 @@ describe('App', () => {
     const { el, component, settle } = await create();
     await component.onSignedIn();
     await settle();
-    expect(el.querySelector('.ready')).not.toBeNull();
+    expect(el.querySelector('.ready adm-dashboard')).not.toBeNull();
     api.users.mockRejectedValue(new ApiError('not_signed_in', 'x', 401));
     button(el, 'Sign Out')!.click();
     await settle();
