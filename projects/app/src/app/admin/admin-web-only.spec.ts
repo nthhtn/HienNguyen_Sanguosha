@@ -18,19 +18,27 @@ describe('webOnly', () => {
   });
   afterEach(() => clearDisplayMode());
 
-  async function open(mode: StubbedDisplayMode): Promise<string> {
-    stubDisplayMode(mode);
+  async function open(mode: StubbedDisplayMode, coarse: boolean): Promise<string> {
+    stubDisplayMode(mode, { coarse });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/private');
     return TestBed.inject(Router).url;
   }
 
-  it('lets a browser tab through', async () => {
-    expect(await open('browser')).toBe('/private');
+  it.each([true, false])('lets a browser tab through (touch screen: %s)', async (coarse) => {
+    expect(await open('browser', coarse)).toBe('/private');
   });
 
-  it.each(['standalone', 'fullscreen'] as const)('sends the installed app (%s) to Play', async (mode) => {
-    expect(await open(mode)).toBe('/play');
+  it.each([true, false])('sends an installed standalone window to Play (touch screen: %s)', async (coarse) => {
+    expect(await open('standalone', coarse)).toBe('/play');
+  });
+
+  it('sends the installed app on a touch screen, which is fullscreen, to Play', async () => {
+    expect(await open('fullscreen', true)).toBe('/play');
+  });
+
+  it('lets a desktop browser through when its window is in fullscreen (F11): that is not the installed app', async () => {
+    expect(await open('fullscreen', false)).toBe('/private');
   });
 });
 

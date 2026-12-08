@@ -107,7 +107,7 @@ A read-only page at `/admin` for the owner: Every user, registered and guest, wi
   - **History:** `toAdminGames` joins a user's finished games with their seat results. It carries no email and no other player's id, and no replay link.
 - **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
 - **Page:** A lazy `/admin` route in the app, linked from no menu, with a sortable table (15 columns) and a kind filter. Clicking a row opens a detail panel with the Stats and History tabs (`admin-user-detail.ts`), which reuses the Profile's stats view. Its text is in English and Vietnamese.
-- **Web version only:** The `/admin` route has the `webOnly` guard (`admin/admin-web-only.ts`), so the installed app (`Layout.installed`) is sent to Play. It is a client rule: The API stays behind the admin login either way.
+- **Web version only:** The `/admin` route has the `webOnly` guard (`admin/admin-web-only.ts`), so the installed app is sent to Play. A standalone window is the installed app. A `fullscreen` window counts only on a touch screen, because a desktop browser in fullscreen (F11) reports `fullscreen` too. It is a client rule: The API stays behind the admin login either way.
 
 ### Google sign-in
 
