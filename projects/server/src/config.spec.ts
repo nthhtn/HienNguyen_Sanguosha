@@ -12,6 +12,7 @@ describe('loadConfig', () => {
       cookieSecure: false,
       production: false,
       staticDir: null,
+      adminStaticDir: null,
       databaseSsl: false,
       google: null,
       admin: null,
@@ -28,6 +29,7 @@ describe('loadConfig', () => {
       BUILD_ID: 'abc123',
       TRUST_PROXY: '1',
       STATIC_DIR: '/app/dist/app/browser',
+      ADMIN_STATIC_DIR: '/app/dist/admin/browser',
       DATABASE_SSL: 'require',
     });
     expect(config).toEqual({
@@ -40,6 +42,7 @@ describe('loadConfig', () => {
       cookieSecure: true,
       production: true,
       staticDir: '/app/dist/app/browser',
+      adminStaticDir: '/app/dist/admin/browser',
       databaseSsl: true,
       google: null,
       admin: null,
@@ -72,6 +75,11 @@ describe('loadConfig', () => {
 
   it('treats an empty STATIC_DIR as unset', () => {
     expect(loadConfig({ STATIC_DIR: '' }).staticDir).toBeNull();
+  });
+
+  it('treats an empty or missing ADMIN_STATIC_DIR as unset', () => {
+    expect(loadConfig({ ADMIN_STATIC_DIR: '' }).adminStaticDir).toBeNull();
+    expect(loadConfig({}).adminStaticDir).toBeNull();
   });
 
   it('reads DATABASE_SSL=require and off', () => {

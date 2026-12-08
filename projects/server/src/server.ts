@@ -58,6 +58,7 @@ export async function createServer(config: ServerConfig, options: { logger?: boo
     production: config.production,
     cookieSecure: config.cookieSecure,
     staticDir: config.staticDir,
+    adminStaticDir: config.adminStaticDir,
     trustProxy: config.trustProxy,
     rateLimits,
     logger: options.logger ?? true,

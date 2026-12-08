@@ -15,6 +15,8 @@ export interface ServerConfig {
   production: boolean;
   // The built Angular app, served by the server when set (the Docker image sets it).
   staticDir: string | null;
+  // The built admin app, served at /admin when the admin is configured; null leaves /admin a 404.
+  adminStaticDir: string | null;
   // Encrypt the Postgres connection (Supabase requires it). The certificate chain is not verified.
   databaseSsl: boolean;
   // Set when both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are; null turns Google sign-in off.
@@ -54,6 +56,7 @@ export function loadConfig(env: Record<string, string | undefined>): ServerConfi
     cookieSecure: publicOrigin.startsWith('https:'),
     production,
     staticDir: env['STATIC_DIR'] || null,
+    adminStaticDir: env['ADMIN_STATIC_DIR'] || null,
     databaseSsl,
     google: parseGoogle(env['GOOGLE_CLIENT_ID'], env['GOOGLE_CLIENT_SECRET']),
     admin: parseAdmin(env['ADMIN_USERNAME'], env['ADMIN_PASSWORD_HASH']),

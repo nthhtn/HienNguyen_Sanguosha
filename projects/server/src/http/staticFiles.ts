@@ -36,6 +36,13 @@ const ASSET_CACHE = 'public, max-age=86400';
 
 export type StaticHandler = (request: FastifyRequest, reply: FastifyReply) => Promise<FastifyReply>;
 
+// The URL with a leading path prefix taken off (`/admin/main.js` is `/main.js`, `/admin` is `/`); the query stays.
+function withoutPrefix(url: string, prefix: string): string {
+  if (!prefix) return url;
+  const parsed = new URL(url, 'http://localhost');
+  return `${parsed.pathname.slice(prefix.length) || '/'}${parsed.search}`;
+}
+
 function pathnameOf(url: string): string {
   return new URL(url, 'http://localhost').pathname;
 }
@@ -43,15 +50,18 @@ function pathnameOf(url: string): string {
 // Serves the built Angular app from `staticDir`. A path that is not a file there
 // (a deep link such as /rooms/abc, or one that steps outside the directory) gets
 // index.html, so the Angular router can take over. Throws when index.html is missing.
-export async function createStaticHandler(staticDir: string): Promise<StaticHandler> {
+export async function createStaticHandler(staticDir: string, options: { prefix?: string } = {}): Promise<StaticHandler> {
   const root = resolve(staticDir);
+  const prefix = options.prefix ?? '';
   const indexPath = join(root, 'index.html');
-  if (!(await isFile(indexPath))) throw new Error(`STATIC_DIR ${root} has no index.html`);
+  if (!(await isFile(indexPath))) throw new Error(`static directory ${root} has no index.html`);
 
   return async (request, reply) => {
-    const file = await resolveFile(root, request.url);
+    // With a prefix (`/admin`), the build's files live under it: strip it before looking them up.
+    const url = withoutPrefix(request.url, prefix);
+    const file = await resolveFile(root, url);
     // A path that names a file but is not there (a build file from before a deploy) is a 404, not the app.
-    if (!file && extname(pathnameOf(request.url)) !== '') return reply.code(404).send(errorBody('not_found'));
+    if (!file && extname(pathnameOf(url)) !== '') return reply.code(404).send(errorBody('not_found'));
     const path = file ?? indexPath;
     const info = await stat(path);
     const etag = weakEtag(info.size, info.mtimeMs);
