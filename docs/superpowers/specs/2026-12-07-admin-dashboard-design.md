@@ -10,13 +10,15 @@ A read-only page for the owner to see every user, registered and guest, with the
 ## Goals
 
 - **One list:** Registered users and guests together, filterable by kind and sortable by column.
-- **Columns:** Name, Kind, Email (blank for guests), Joined, Last Seen, Games, Wins, Win Rate, Eliminated.
+- **Columns:** Name, Kind, Email (blank for guests), Joined, Last Seen, Games, Wins, Losses, No Result, Win Rate, Eliminated, Solo Games, Online Games, Current Streak, Best Streak.
+- **Per-user detail:** Clicking a row opens a panel with that user's full Profile, plus a record per game mode and per General, and their game History.
 - **Separate login:** The admin signs in with an admin username and password that are not a player account.
 
 ## Non-goals
 
 - Editing, banning or deleting users.
-- Per-game drill-down, charts, or exports.
+- Charts, exports, and replaying a game from the dashboard.
+- Stats across all users (for example, which General wins most overall): a later "Overview" view, if wanted.
 - Multiple admins or roles.
 
 ## Anti-goals
@@ -58,3 +60,21 @@ A read-only page for the owner to see every user, registered and guest, with the
 - Default sort (suggested: Last Seen, newest first).
 - Table layout on narrow screens.
 - Tests for each piece, following the existing spec files.
+
+## Per-user detail (added 2026-12-08)
+
+The table has one row per user, and a click opens that user's detail panel. The panel is for guests too, who have no Profile page of their own.
+
+- **Panel tabs:** Stats and History.
+- **Stats tab, as on the Profile:** The All, Solo and Online filter; Games, Wins, Losses, Win Rate and No Result; By Force; Most Played Generals; Recent Form; and the current and best streak.
+- **Stats tab, added:**
+  - **By Game Mode:** A record for each game mode, meaning the deck the game was played with (Kingdom Wars, Identity). It follows the filter.
+  - **By General:** Every General the user has played, not only the top 10, with Games, Wins, Losses and Win Rate, sortable. A General counts for a game when it was the main or the deputy, as in Most Played Generals.
+- **History tab:** The user's finished games, newest first, with the date, the result for them, their Generals and the players. It is a list only: No replay link, because a replay is for the people who played.
+- **Same rules as the Profile:** The server builds the stats with `computeProfile` and the same win, loss and no-result rules, so the panel never disagrees with a player's own Profile. The new breakdowns use the same `WinLoss` shape.
+- **Data:**
+  - **Detail route:** `GET /api/admin/users/:id/profile?mode=all|solo|online` answers the stats, and `GET /api/admin/users/:id/games` answers the History. Both sit behind the admin cookie, answer 404 for an unknown user, and read the user's seat results and finished games.
+  - **List columns:** The extra numbers (Losses, No Result, Solo Games, Online Games, streaks) come from the same one grouped query, or the list is computed in one pass over all seat results, never one query per user.
+  - **Deck on a result row:** `ProfileGameRow` gains the game's deck. The builder confirms how a game with no deck stored (an older one) is read, and shows it as its real mode.
+- **Layering:** New wire types in `projects/protocol`. The page only renders what the server sends, and the panel reuses the Profile's presentation pieces where they fit.
+- **Languages:** Every new string is in English and Vietnamese, in the same casing rules. New Vietnamese is a draft.
