@@ -95,3 +95,19 @@ The owner wants the dashboard completely apart from the game: Its own navigation
 - **Look and feel:** The sign-in, table and panel behave as designed above. The panel's Stats view is the admin app's own, with the same content as the Profile minus the General pictures.
 - **Dev:** `npm run admin:web` serves it on port 4202 with the API proxied to 4201. Development already accepts any localhost origin.
 - **Docker and CI:** The image also builds the admin app and sets `ADMIN_STATIC_DIR`. `npm run verify` builds it too.
+
+## A page per user (added 2026-12-09)
+
+A user's stats open on a page of their own in the admin app, not in a panel beside the table. This replaces the panel and its Stats and History tabs from "Per-user detail".
+
+- **Routes:** The admin app gets a small router, under the `/admin/` base. The user list is `/admin/`, and a user is `/admin/users/<id>`. An unknown path goes back to the list. The server needs no change: It already serves the admin `index.html` for any path under `/admin`.
+- **Opening a user:** A click on a row, or Enter or Space on a focused row, opens the page. The name in the row is also a real link, so it can be opened in a new browser tab.
+- **The page:**
+  - **Top:** A "Back to users" link, then the user's name, kind and email.
+  - **Stats section:** The All, Solo and Online filter, then the Profile numbers, By Force, Most Played Generals, By Game Mode and By General.
+  - **History section:** Below the stats, with no tab. It always lists every game, so the filter applies to the stats only.
+  - **Errors:** The Stats and History sections each show their own error and their own loading text.
+- **Back:** The Back link and the browser's Back button both return to the list. The users stay in memory, so the list shows at once. The table's sort and filter reset.
+- **Direct links:** Opening a user's URL while signed out shows the sign-in form, then the page. A user not in the list (an id that is unknown, malformed, or a guest the server purged) shows "User not found" and a Back link, and makes no stats requests.
+- **Landmark:** Every screen of the admin app sits inside one `<main>`.
+- **Removed:** The side panel, its Close button and Escape key, the Stats and History tabs, and the narrow-screen overlay.
