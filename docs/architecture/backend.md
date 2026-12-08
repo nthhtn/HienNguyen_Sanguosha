@@ -90,11 +90,23 @@ A read-only page at `/admin` for the owner: Every user, registered and guest, wi
 - **Switch:** `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` (a scrypt hash from `npm run admin:hash`), both or neither. Without them the routes are not registered and answer 404.
 - **Login:** `POST /api/admin/sign-in` checks the pair with `AdminService`. It is not a player account, and a player session never opens the admin routes.
 - **Session:** A random token held in memory as its sha256, in an HttpOnly `sgs_admin` cookie (`SameSite=Strict`, path `/api/admin`). It lasts eight hours and is lost on a restart.
-- **Routes:** `POST /api/admin/sign-in`, `POST /api/admin/sign-out`, `GET /api/admin/users`.
+- **Routes:**
+  - `POST /api/admin/sign-in` and `POST /api/admin/sign-out`.
+  - `GET /api/admin/users`: Every user with their numbers.
+  - `GET /api/admin/users/:id/profile?mode=all|solo|online`: One user's Profile stats, plus `byMode` and `allGenerals`.
+  - `GET /api/admin/users/:id/games`: One user's finished games (History).
+  - **Ids:** An unknown or malformed `:id` answers 404 `not_found`. A bad `mode` answers 400.
 - **Rate limits:** `adminSignInPerIp` and `adminSignInPerUsername` in `auth/rateLimits.ts`.
-- **Users query:** `UserRepository.listWithStats` reads every user with their win, loss and elimination counts in one grouped query. `toAdminUserRow` maps it to the wire's `AdminUserRow` and never carries the password hash.
+- **Users list:** Two reads, grouped in code, never a query per user.
+  - **Counts:** `UserRepository.listWithStats` gives every user's games, wins, losses and eliminations in one grouped query.
+  - **Extras:** `GameRepository.listAllSeatResults` gives the rows for Solo Games, Online Games and the streaks, which use the Profile's `computeStreak`.
+  - **Mapper:** `toAdminUserRow` builds the wire's `AdminUserRow` and never carries the password hash.
+- **Detail stats:** `computeAdminProfile` is `computeProfile` plus `computeBreakdowns` (`profile/stats.ts`), so the panel never disagrees with a player's own Profile.
+  - **By Game Mode:** A record per deck. `ProfileGameRow.deck` is the stored `rules.deck`, or null, and a null reads as the default deck through `deckIdOf`.
+  - **By General:** Every General played, main or deputy, not capped at 10.
+  - **History:** `toAdminGames` joins a user's finished games with their seat results. It carries no email and no other player's id, and no replay link.
 - **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
-- **Page:** A lazy `/admin` route in the app, linked from no menu, with a sortable table and a kind filter. Its text is in English and Vietnamese.
+- **Page:** A lazy `/admin` route in the app, linked from no menu, with a sortable table (15 columns) and a kind filter. Clicking a row opens a detail panel with the Stats and History tabs (`admin-user-detail.ts`), which reuses the Profile's stats view. Its text is in English and Vietnamese.
 
 ### Google sign-in
 
