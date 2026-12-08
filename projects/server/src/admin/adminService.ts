@@ -1,8 +1,11 @@
 import { timingSafeEqual } from 'node:crypto';
-import type { AdminUserRow } from 'protocol';
+import type { AdminProfile, AdminUserGames, AdminUserRow, ProfileMode } from 'protocol';
 import { verifyPassword } from '../auth/password';
 import { hashToken, newToken } from '../auth/tokens';
 import type { Repositories } from '../persistence/repositories';
+import type { ProfileGameRow } from '../persistence/records';
+import { computeAdminProfile, computeStreak } from '../profile/stats';
+import { toAdminGames } from './adminGames';
 import { toAdminUserRow } from './adminRow';
 
 export const ADMIN_SESSION_MS = 8 * 60 * 60_000;
@@ -50,8 +53,33 @@ export class AdminService {
     this.sessions.delete(hashToken(token));
   }
 
+  // Two reads, grouped in code: never a query per user. The streaks use the Profile's rule.
   async listUsers(): Promise<AdminUserRow[]> {
-    return (await this.deps.repos.users.listWithStats()).map(toAdminUserRow);
+    const { users, games } = this.deps.repos;
+    const [records, results] = await Promise.all([users.listWithStats(), games.listAllSeatResults()]);
+    const byUser = new Map<string, ProfileGameRow[]>();
+    for (const row of results) byUser.set(row.userId, [...(byUser.get(row.userId) ?? []), row]);
+    return records.map((record) => {
+      const rows = byUser.get(record.user.id) ?? [];
+      const { current, best } = computeStreak(rows);
+      return toAdminUserRow(record, { soloGames: rows.filter((r) => r.visibility === 'solo').length, onlineGames: rows.filter((r) => r.visibility === 'open').length, currentStreak: current, bestStreak: best });
+    });
+  }
+
+  // The Profile numbers of any user, a guest too; null for an unknown id.
+  async userProfile(userId: string, mode: ProfileMode): Promise<AdminProfile | null> {
+    const user = await this.deps.repos.users.findById(userId);
+    if (!user) return null;
+    const rows = await this.deps.repos.games.listSeatResultsForUser(userId);
+    return computeAdminProfile({ displayName: user.displayName, memberSince: user.createdAt, rows, mode });
+  }
+
+  // The user's finished games, newest first; null for an unknown id.
+  async userGames(userId: string): Promise<AdminUserGames | null> {
+    const { users, games } = this.deps.repos;
+    if (!(await users.findById(userId))) return null;
+    const [entries, rows] = await Promise.all([games.listFinishedForUser(userId), games.listSeatResultsForUser(userId)]);
+    return { games: toAdminGames(entries, rows) };
   }
 }
 

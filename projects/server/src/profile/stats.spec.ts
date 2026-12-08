@@ -1,5 +1,5 @@
 import { ProfileGameRow } from '../persistence/records';
-import { computeProfile, seatOutcome } from './stats';
+import { computeAdminProfile, computeBreakdowns, computeProfile, seatOutcome } from './stats';
 
 const T0 = Date.UTC(2026, 10, 1);
 let counter = 0;
@@ -112,5 +112,62 @@ describe('seatOutcome', () => {
     expect(seatOutcome(result, 'b')).toBe(false);
     expect(seatOutcome(result, 'c')).toBeNull();
     expect(seatOutcome(null, 'a')).toBeNull();
+  });
+});
+
+describe('computeBreakdowns', () => {
+  it('counts each deck, most games first then deck order, and a row with no deck is the default deck', () => {
+    const rows = [
+      row(1, { deck: null, won: true }),
+      row(2, { deck: 'kingdomWars', won: false }),
+      row(3, { deck: 'identity', won: true }),
+      row(4, { deck: 'identity', won: null }),
+      row(5, { deck: 'identity', won: true }),
+    ];
+    const { byMode } = computeBreakdowns(rows, 'all');
+    expect(byMode).toEqual([
+      { deck: 'identity', games: 3, wins: 2, losses: 0, winRate: 1 },
+      { deck: 'kingdomWars', games: 2, wins: 1, losses: 1, winRate: 0.5 },
+    ]);
+    expect(JSON.stringify(byMode)).not.toContain('undefined');
+  });
+
+  it('lists decks with equal games in deck order', () => {
+    const { byMode } = computeBreakdowns([row(1, { deck: 'kingdomWars' }), row(2, { deck: 'identity' })], 'all');
+    expect(byMode.map((m) => m.deck)).toEqual(['identity', 'kingdomWars']);
+  });
+
+  it('follows the mode filter', () => {
+    const rows = [row(1, { visibility: 'solo', deck: 'identity', mainGeneralId: 'cao-cao', deputyGeneralId: null }), row(2, { visibility: 'open', deck: 'kingdomWars', mainGeneralId: 'liu-bei', deputyGeneralId: null })];
+    const solo = computeBreakdowns(rows, 'solo');
+    expect(solo.byMode.map((m) => m.deck)).toEqual(['identity']);
+    expect(solo.allGenerals.map((g) => g.generalId)).toEqual(['cao-cao']);
+    const online = computeBreakdowns(rows, 'online');
+    expect(online.byMode.map((m) => m.deck)).toEqual(['kingdomWars']);
+    expect(online.allGenerals.map((g) => g.generalId)).toEqual(['liu-bei']);
+  });
+
+  it('lists every General, main and deputy, with no cap, by games then wins then id', () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `general-${String(i).padStart(2, '0')}`);
+    const rows = ids.map((id, i) => row(i + 1, { mainGeneralId: id, deputyGeneralId: null, won: true }));
+    rows.push(row(20, { mainGeneralId: 'general-05', deputyGeneralId: 'general-11', won: false }));
+    const { allGenerals } = computeBreakdowns(rows, 'all');
+    expect(allGenerals).toHaveLength(12);
+    expect(allGenerals.slice(0, 2).map((g) => [g.generalId, g.games, g.wins, g.losses])).toEqual([
+      ['general-05', 2, 1, 1],
+      ['general-11', 2, 1, 1],
+    ]);
+    expect(allGenerals[2].generalId).toBe('general-00');
+  });
+
+  it('skips a General that was never shown', () => {
+    const { allGenerals } = computeBreakdowns([row(1, { mainGeneralId: null, deputyGeneralId: null })], 'all');
+    expect(allGenerals).toEqual([]);
+  });
+
+  it('computeAdminProfile is computeProfile plus byMode and allGenerals', () => {
+    const rows = [row(1), row(2, { deck: 'identity', won: false })];
+    const input = { displayName: 'Ann', memberSince: new Date(T0), rows, mode: 'all' as const };
+    expect(computeAdminProfile(input)).toEqual({ ...computeProfile(input), ...computeBreakdowns(rows, 'all') });
   });
 });

@@ -10,19 +10,25 @@ const record = (over: Partial<UserStatsRecord> & { kind?: 'registered' | 'guest'
   eliminated: over.eliminated ?? 0,
 });
 
+const EXTRAS = { soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0 };
+
 describe('toAdminUserRow', () => {
   it('maps a registered user, with times as epoch milliseconds and no password hash', () => {
-    const row = toAdminUserRow(record({ games: 4, wins: 3, losses: 1, eliminated: 2 }));
-    expect(row).toEqual({ id: 'u1', displayName: 'Ann', kind: 'registered', email: 'ann@example.com', createdAt: T.getTime(), lastSeenAt: T.getTime() + 1000, games: 4, wins: 3, losses: 1, eliminated: 2, winRate: 0.75 });
+    const row = toAdminUserRow(record({ games: 4, wins: 3, losses: 1, eliminated: 2 }), { soloGames: 1, onlineGames: 3, currentStreak: 2, bestStreak: 3 });
+    expect(row).toEqual({ id: 'u1', displayName: 'Ann', kind: 'registered', email: 'ann@example.com', createdAt: T.getTime(), lastSeenAt: T.getTime() + 1000, games: 4, wins: 3, losses: 1, eliminated: 2, noResult: 0, soloGames: 1, onlineGames: 3, currentStreak: 2, bestStreak: 3, winRate: 0.75 });
     expect(JSON.stringify(row)).not.toContain('secret-hash');
   });
 
   it('gives a guest a null email', () => {
-    expect(toAdminUserRow(record({ kind: 'guest', email: null })).email).toBeNull();
+    expect(toAdminUserRow(record({ kind: 'guest', email: null }), EXTRAS).email).toBeNull();
   });
 
   it('has no win rate when no game was decided, including a user with only undecided games', () => {
-    expect(toAdminUserRow(record()).winRate).toBeNull();
-    expect(toAdminUserRow(record({ games: 2 })).winRate).toBeNull();
+    expect(toAdminUserRow(record(), EXTRAS).winRate).toBeNull();
+    expect(toAdminUserRow(record({ games: 2 }), EXTRAS).winRate).toBeNull();
+  });
+
+  it('derives No Result from the games that were neither won nor lost', () => {
+    expect(toAdminUserRow(record({ games: 6, wins: 3, losses: 1 }), EXTRAS).noResult).toBe(2);
   });
 });
