@@ -3632,6 +3632,384 @@
       "generals/skins/classic/wu/zhouyu.png": "ebde845fefc6ef82591e58c74ca6c2ef3ebaca4323fcca032c17d72ba39524aa"
     }
   },
+  "generals/faces/dynasty-warriors/qun/caiwenji.webp": {
+    "output": "fae2f3b4f28d141cc5443fb50f0acfe4082547f69da73d1f29abcf3f08ebd9cf",
+    "settings": "7c7e98fbf1dc1dd88d82d54cee19d09f760bbd723f29284f311602bce294c646",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/caiwenji.png": "43c6e238dbf956dd3f901017ebf562e8ef049a2c22e2cab8967a737838d13c63"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/diaochan.webp": {
+    "output": "8d120b9934e1c0550155d4a56c6427995482d45affc76ce9179b975ee63a5ed6",
+    "settings": "a771121c54cbcb8f77125513d242a2dc2098331ce15210d5b90b960ef9d01f5e",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/diaochan.png": "3f6d27433c925690a25a3aaec237ea799e38d3b461265c64de4d5e1e5452fa37"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/dongzhuo.webp": {
+    "output": "5f432f19e2f3ddb8771ccdbc55def58d3420598d6833a889c1f7aecf6d171c3f",
+    "settings": "c635d88dc0d31b6d471d48ff4fc312d20d096047c910284b5512c2c1de84e748",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/dongzhuo.png": "461fefee5929171d4bbb4caf2e50ac0d69cd5bdfb0ba11c9e0d8c40e2bc66c7f"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/jiaxu.webp": {
+    "output": "57206093bb2abcf8a6578ca284dfaf1efe5aafe27c22bbe745bf25133119cef3",
+    "settings": "9f7b0520bb6ea9b8700dbf003230b81367fe79dc8685ce73e9e0e76dc6beb058",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/jiaxu.png": "a479c3d3c339c197f5dcf39742eb0585813485a09416b4ed4402942bd564a9dd"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/lubu.webp": {
+    "output": "3cbe14a34ac95b7b6ff7fc1e3ee4e6ce8039e3a9374019e2e4bc98cc836b9d01",
+    "settings": "f1d76aa691392016f215405ebb91f04f37c2c87685469339715fa2ddf0eaaff8",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/lubu.png": "e53a3360867fb256a644738d093af495f60783cf09facf0063f03ef656ee807f"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/pangde.webp": {
+    "output": "8e0b19bcb4e81f75c4a39a81a9a76e9959c118cb2faee4ebcb2fdc993dd9f562",
+    "settings": "01d3e81a3577a6445bb271f46a4278dc6c04cacb70698fd3a0b818eddac27582",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/pangde.png": "5d0cbb891bb3dbe7ff54b04cef87643f3ed87b0eaaa3d8b791c2d6b6ddc6761d"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/yuanshao.webp": {
+    "output": "f72779142f7c6c8031d3d88ef3b52ae804e11b4b0344179bf84f9cb14531af0b",
+    "settings": "9be452dff8740d3263e0e104429301b92bb356886dd4fc3781fc3541dfc20ae6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/yuanshao.png": "9a4ebbe8b1ff0a68fcf6c4debde5e542e5b2b70bf37685a35583e21d82278b30"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/zhangjiao.webp": {
+    "output": "7f30a30bdc0094914c2ec3c7df09a26de136d2cae71d54c66ede2b7ebe6a4aed",
+    "settings": "17f03fdf6341ebddcf4c5097e361f5f23a28e5894d44e54532385e5d9e26f5df",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/zhangjiao.png": "d8e483054764bf97e2fca9663c8a0eea4fba0b31db9a6faa87b45332f198faa1"
+    }
+  },
+  "generals/faces/dynasty-warriors/qun/zuoci.webp": {
+    "output": "5feb6863c66fe3dd5ac19aec31b95110c4d9684b2485e3ad39405332317cb99f",
+    "settings": "41361b18018648a267ded5e4530c7ff1410b506a4619cc4326ca4a70ecc6b2fe",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/zuoci.png": "38ecf955a3ed03389d790a0b83e34802480768f37401a6dcbe2fe99f801c4425"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/guanyu.webp": {
+    "output": "7845e22adc7faebf30a5342e62d146903af4d70e9669927e81c2eb7a3a285deb",
+    "settings": "abbb293c694cd50dd51ecdf78d3bce773dfd4d2ea9d6921f40d22875f131bf27",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/guanyu.png": "fea57fd101ac4828ed2dffbd516495ca68873e4453e441314ad3bb4d53a932ad"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/huangyueying.webp": {
+    "output": "40ba5a9ba61e648ec87a02b3c6ad28e8b9995517ad39a30fc5030a7b1e76ce94",
+    "settings": "9ef7de9b857e90d788c5eee346de01981ac883ec46b7fd672e2aa87173a37cf3",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/huangyueying.png": "4b882e668ac048ddd163fdf6cd35e09f495050c5837de2ae4e25afd52e0b4953"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/huangzhong.webp": {
+    "output": "e7a246bbf562837a6d85ec1e69bc531fefa3305099827990b6df05a851d5378b",
+    "settings": "00f3bcf03e87d18bd89d88c1a4fce1e22cae2a5418979a8b115189ba2d5f8431",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/huangzhong.png": "8f67b5590fdece56943c2fc135e5db035f89c0b19ee54c453baed927c1da2bb9"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/jiangwei.webp": {
+    "output": "05376884e36a6907a18b3d0f3fdf8ea6e81fcadf0d788f4113d3c58ce88d0b66",
+    "settings": "715cd385e6a72a5f4640bbf586187b1cfeca7eb1ee14c9f861635ee3db3cd651",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/jiangwei.png": "29f0cf082824e1eccf4d494e76eb1a5cc350d1c839a437999c65422abb76b46e"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/liubei.webp": {
+    "output": "0797c8e40cbb978c39bdef1b73645bdcfc3b8f8685228ceb1c9d9db76c72a8c0",
+    "settings": "1602c9ee921c867aa0f2a686717119f5a564739ea47fcc82c8ac96e75fdd88ef",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/liubei.png": "b42090a8a09f8979d8d1ffaf378420b947199855e327346aeb286c2850cb8ec3"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/liushan.webp": {
+    "output": "bc1ff53fafca8a997f6349ee81f3c4487e6c7ac7ad475c67508f0b09f5fd6a7a",
+    "settings": "86c2fc65bfdc05dd74e16f929270c458bff3e9d029ba144c2fbcd35a078e8a37",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/liushan.png": "c0da2f2c330f699ff9c34c24b22940008d672cbe06afba89b18e29e929dc24af"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/machao.webp": {
+    "output": "5131b719d5f50ea1c37cc9f839d7d8e33b66c6d74007958ea11b39042af6133b",
+    "settings": "a8545f6f6745f444e564f336b6ff132a8fec1a46a7a87dd236956a4198900267",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/machao.png": "65b3c97783fe3450fd4db517270beb8c704789ac3750a447e68cd5ccac2f6032"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/menghuo.webp": {
+    "output": "168d70b3ba2be2c019cf2eb2b8c1c185a5e60062a5cf51a7805c8dfb91a2a5a2",
+    "settings": "9283fb295e69df754ad0a10cf191b29d46325c2f7471fc0f55ef3ef27f25c770",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/menghuo.png": "7a72c171f49588996c16e53f875143c24392e449a59d46cb0b240739698cd5ea"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/pangtong.webp": {
+    "output": "9048dce7bb1c24715cfbcc7034fe5f5b19cb4d02b89b810142a9deece3babbc3",
+    "settings": "6a61818c8cee70948501cc23e91fa5741e0c5fab7fce58f4971b56fa4891af5d",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/pangtong.png": "766c49a8620fb8c95c513ff4284c6890d760a741697079dac17b743535c5ce98"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/weiyan.webp": {
+    "output": "7f456551baa2a2084cc755357840a3e88f6eb253e2d7c0d9a960220068f48ad7",
+    "settings": "9f7b0520bb6ea9b8700dbf003230b81367fe79dc8685ce73e9e0e76dc6beb058",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/weiyan.png": "ab2825e0cfa673520bec9deb4ecb4c637eb4a1b7e87042c02b8eca5c8e818b00"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/zhangfei.webp": {
+    "output": "6da426ee650ada0c2ef1d2c12825e5b719c3936260ac3a3212ec634908a8ef90",
+    "settings": "6a61818c8cee70948501cc23e91fa5741e0c5fab7fce58f4971b56fa4891af5d",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhangfei.png": "7e8cf36bbb0207ac4cc63e0ff407d1c820eb7a8706aa785ac1f8d5cec34f731e"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/zhaoyun.webp": {
+    "output": "9e0d0c382b37bda8ed621cf483da09944205f1329a9f435aa4d864358d5606ed",
+    "settings": "990749a241c21ca2a67e6af131f95978ccd345f0d285b75286b5a90eb3091b69",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhaoyun.png": "6022345acbd633809f05f3b1f8853f5ab15c04e194d4283f67e9718a3397b2f7"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/zhugeliang.webp": {
+    "output": "e1d864e5aafc2f055890a298dd4059f127e9d305174d520d0370f79e5ecbdc18",
+    "settings": "49452ce794b621bd43c0a9c4d8d292700ed76dc7bd4d058ca211042eda2fcf46",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhugeliang.png": "8e93eb0a7878ddebf5639ef6890be253a1ab1d2e52940bd311bd239f05d069b4"
+    }
+  },
+  "generals/faces/dynasty-warriors/shu/zhurong.webp": {
+    "output": "7f3d6aa1e81d3039808566e83b94358c82452cbceece10878061cbcc3fefdc4f",
+    "settings": "34ca2c420b5145504bc810757ad3e1a5af4e96a7ec8f4df6e51a1a0d509ac9a1",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhurong.png": "3425376f3a41d0382517876e60347ce364a8dcf969c56a4156ae45d1e558b69c"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/caocao.webp": {
+    "output": "84c4c78d42a5bae456e3350be7ad857cc072a3ec298c00e1d531f4f0d3ee062c",
+    "settings": "1dbea510ac39040c8bb205c1b1726120e44c0946f0aaafa75678963d564164e1",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caocao.png": "effd9c30482b61e49475efbbc150c1c3315fe6b30718abb126f9460be950fdd8"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/caopi.webp": {
+    "output": "607f2a116fb4ca0d84a8aac6258c4092f5987587ba1100b5fc17ea4a8611888b",
+    "settings": "513cc705b93c1c340475407458e1f245915f2ea254938297a449a5d5e00dec05",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caopi.png": "07fc329c0e7ae5124c7d66f771f9933f4509c1998a05590c2659dd23fda47ca3"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/caoren.webp": {
+    "output": "1d747b200bba8d25718258c5e4ddca66c6edca1280c4a757f38f5dc7e1572299",
+    "settings": "b4eb49af69dba759e9a6dd13011454fc6094a67a3fee0d0fed132d645bbd4efe",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caoren.png": "6ad539286889a62760d431e1b4bc69f6b427ed507bcb235e2922abdfa74b5ac5"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/dengai.webp": {
+    "output": "ffa649aa32e74ca9fa626f98505449592a351a5059abb4274289932b0d1e1b7f",
+    "settings": "4970f93db9151cb56635eb569e5e5ccfab4f9b113febbecc59832c8c899debd8",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/dengai.png": "a12b31ce5c25620b2762d0b308ee6875925b145ead66af248690594d6a5b1265"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/dianwei.webp": {
+    "output": "f39283ccceccd16aafcc76d4b3db100118d99146d1105001f6f557d0ca0be6be",
+    "settings": "9ce1ea183821e1a2ef559e7694eaa019e7d38ea1686df69cb6366413e824c8e3",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/dianwei.png": "da574acec835f2e64ea7420da68d116ba80a33827d02efc4bea4b39d0c996b91"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/guojia.webp": {
+    "output": "40a0a487ae38fca95ef8f92370072011ea7a7be691233c1dea8084d6bab6ac6d",
+    "settings": "aef05a83f5d448ec813b5e670873adf61205c5e26193a0545a3da518cef4e840",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/guojia.png": "60b088ab106c3c568be9a9e6340aaa40c96bb05f72b75add380e04ac5aa27d7e"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/simayi.webp": {
+    "output": "3adf9fe5199e4d0ad3d71bfa55ceedc030a8bad329b4503327d29ed0eed585ae",
+    "settings": "ae5ac18937f646d7835f15d854a2e0e2a96065dac3dfa811eb032781a96c2b38",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/simayi.png": "75dd88b104486a01116b4ccde45403cac1bb3c9524d03ee5b8a72375dd4431b8"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/xiahoudun.webp": {
+    "output": "eee84016fd806b6b4de6719d210df87611a6bba0d415960ebdba1211b5a41b8c",
+    "settings": "66ae2cab5701abf8253e7a540e91ccba5688ced70d0977fd248a97e6704f0a34",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xiahoudun.png": "fc10709d93364bf2b3c45779577b96063a52ea860b840e82d9f9180188981b9b"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/xiahouyuan.webp": {
+    "output": "865569fa5e9bdfcd75072d833069998e316923b07e8084c81558ba95b13c8929",
+    "settings": "ef85380a3613fbf20cf8818679cade32abfb05a3bcfcef4bc2c8851f12ed0d3b",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xiahouyuan.png": "c02154ff0c7827157ae494594d3485c9f8cd2887fdcce2fd0c057329452563f3"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/xuchu.webp": {
+    "output": "957863c89572bfa18cd141fff0452c3144aa31f13c901f19db8fe0b499c0dacd",
+    "settings": "cd7dddaf7fa12a6283963cf03a7146630e84e24ced961e62550fb88e4537f556",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xuchu.png": "3aafa5b25313bc2f5fcb1e723652032b8e1d9499d2028ce7c7036316894d7a31"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/xuhuang.webp": {
+    "output": "1db9ef6b2bb559d4ca2f060a05bb44b59d55062fd359d31230a6681c5519feb8",
+    "settings": "a771121c54cbcb8f77125513d242a2dc2098331ce15210d5b90b960ef9d01f5e",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xuhuang.png": "9d439ef66608f5672df5b23cb373a40c6c8b304022e8bf8deeb7e35d53bb1798"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/xunyu.webp": {
+    "output": "6bdd290d65529c0aec2223107532922c5bdb84f91ab46bcbf559aeed9346f07a",
+    "settings": "15a3e1beab63a55f1c30c633590ae7537ebbec72bfc9627445f645f1657cb90a",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xunyu.png": "480748ad77a70da36872eef99d7c7c09029cb95e3ffea089939bee9c4f4cd84a"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/yuejin.webp": {
+    "output": "a3e10d56b25b070ea50db9ff64159af0461c20dc2d32b02cb141db1b2b43216c",
+    "settings": "2028d3e76483f731d21aeac85ce7fe9c8f3ff5daf544951d4cb4fccdb8aa76e6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/yuejin.png": "7f06830fbc5d5eaaa5b54a7c9a0b75c135b3a41e23d7e0ee5292faec92aac6ca"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/zhanghe.webp": {
+    "output": "5b8447effbefbc3e3c791b462a07861bd5ccd29d9b421f66ceb8af227c4bfd96",
+    "settings": "9ae122972a4dc6603628913ddf41f8689180e163f6e113f0ec7cc99bfff18bad",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhanghe.png": "4c83c275681c134c4a44bb72b27bdc69ca496ce88003f707c66bc30c4479f4b6"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/zhangliao.webp": {
+    "output": "306a5fda370f14fc2e0ae553f21cdec98fd1cd855b0f51f27fc2d3562fd038fe",
+    "settings": "d5b1e728bcb7883ed0a9138cf9d14ea3dabfa0d260ac8d7124404f37e5e4e7fd",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhangliao.png": "e9a4f392357aa610e41f9067b66eebfc3a3e1c9f6586799b59e3ffbb8a6c0fc3"
+    }
+  },
+  "generals/faces/dynasty-warriors/wei/zhenji.webp": {
+    "output": "4fe82fd38dfcc8e6479da9dd5b11e4b85b10e842fc67eda458e9fc1305593b8d",
+    "settings": "caa4652d99b682635b12a8f15caaf8ed912d9a4510af704b69e1083c2c5a98ad",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhenji.png": "a563a2c166c8387b10216dcedf8e7452007de922ebd68eb231e50cb9390f87c7"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/daqiao.webp": {
+    "output": "0e2ef41353e40fb8f4d9b95b8932857db4b9a77c87452dff39d7e96f783a6a83",
+    "settings": "1358a4803e942c92ebc65aa77d8ad029320a1e44210a36d8cb2a19d9d90d2200",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/daqiao.png": "6639522ebff67d21645dbe4d3b601a7fb203a02bb882f9b2f8533103362a29f6"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/dingfeng.webp": {
+    "output": "03dc0d9c7f0481030dba66e0d172d8330d77ceaed277dfebcb14f26dc0d3606d",
+    "settings": "1da3ec99829dccc08ad3f3c4bbda2d354f714e5449935a56b5415d579d471b92",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/dingfeng.png": "9b44df422b22a2863257695a97a441d71da87fe38a314ab51158eaba305fcbed"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/ganning.webp": {
+    "output": "fe78688888363074680a42e6b2a3838136cbc98b397f1ffb07bbf3ae81c532a4",
+    "settings": "4a23385a57b5cfa67ef42d6e7b07cf346f723a0bb0b35a76f48000c720c31ac0",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/ganning.png": "762026e6279c105566dda4eaf9748a9d801d37ee58fdf81d5145ec85dabbff02"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/huanggai.webp": {
+    "output": "3c2375d3b2196ad389e5e0291d6f7edf9c5dd0844d3386997901e1026f14b5d5",
+    "settings": "a1ecc9adddb0a36f04f2832dfe5a5f158fa3d4708176c142719726ff0ea8d24f",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/huanggai.png": "10bef55e26cef73ccfc412371cf4db633f80f0f6de5a2d85a4f7fa5e6636da4a"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/lumeng.webp": {
+    "output": "581e13b547f06666cea2da5a0f34b2abf8341761a28b1dafe8d588853aa2f8b6",
+    "settings": "4a23385a57b5cfa67ef42d6e7b07cf346f723a0bb0b35a76f48000c720c31ac0",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/lumeng.png": "633bc664004bea0ff4e2aef4bdbb4025517572e7281d46f72d4d5d557bba00e8"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/lusu.webp": {
+    "output": "fb4382803871e3148e1e8ed526587b73ccfb68a7b3b83e756c96bf755ef69329",
+    "settings": "f0f3f24887da2add90c3f03304304ede6bea26b00d9d193cd3cb017f01ed63b9",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/lusu.png": "d61eb273955099879f10286459ec2ad64a0e0b8860778256de4636c183310e4c"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/luxun.webp": {
+    "output": "d101127e250f101cdca5a6fd41a2f09d74128fc537b94c98e5a62e8e8647a8b1",
+    "settings": "a6217e9efc63ce716a20c552f5b046a3a7c2fdfeb4aec51f30d4ad304e875507",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/luxun.png": "a72078ca0357af9ec91aa3fe28788c4ff35795c0d4543f6d51c5c90fdc93a531"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/sunce.webp": {
+    "output": "acb8516a41f0482d9c9d3ac7155382ac3c57e08f8c9713c1884629599075db8b",
+    "settings": "d45d408640c37643a5c98111716ee4f872f3ca1666ce21ccd183db8e765b28fa",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunce.png": "ae4ce68f52bd4b7613e5c882bfb27aabfa95b519da47d18d6ef08ab9a42fd5e5"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/sunjian.webp": {
+    "output": "ab1133c0aca85b095bbc618495d8f8d811ff3e7b83fe9e4d063deb9f2058a32d",
+    "settings": "9c46f351aa0ab03abcb2d1e94c080e01966c0c9a7956dc7314dbaa0fe86a5eb9",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunjian.png": "d53a3811f9de0f5ce87f8e43d44c8a58ec8430a09f94562c7b40515135706c38"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/sunquan.webp": {
+    "output": "2efa495235a05371a7da49fc687cc993491709a6e8ef87da580c0dd32d2a6e2a",
+    "settings": "462717dc08665ba25e681a2d9861ba181c0092d028d2e68ecbc9b18c582005af",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunquan.png": "f17b2e344796ae7f9d04b93323a76e88fb45d30dba588ac523b6780f267cbfbe"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/sunshangxiang.webp": {
+    "output": "0db7bbee4b349814f7a475c3e91fc4a78d30f824deb428d79217f43ecfa1c59b",
+    "settings": "1602c9ee921c867aa0f2a686717119f5a564739ea47fcc82c8ac96e75fdd88ef",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunshangxiang.png": "bcc05f1a16f2152bf666f79d85edc73ff49b3554bc955931f8eb9b0371894a6f"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/taishici.webp": {
+    "output": "7fee665cc34491c838c35e27931cb8c07d938c34e462ef72ab9921082a9338c5",
+    "settings": "d5fb12b2a17f0ffc0190c1e492cc94644f0130313f14d03bced4c0c1ab4c6b16",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/taishici.png": "e3a965de0e606355a2f1c3d03b22f5e7d1ec07fa64025d95532aaea322f6211b"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/xiaoqiao.webp": {
+    "output": "2c40afcfcdb80fcdf00c52b44de63527ee4326d4b9e8b24939d7a04df0adf6cf",
+    "settings": "75f02f6e1c483c7cc333fe977dc91dcfe2f57f8f3b4315dc4ba558f6c51df3d4",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/xiaoqiao.png": "75dfed4a369d67c7407023be9476e743cbbea48065a157cae4e2e5a5300fee2b"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/zhoutai.webp": {
+    "output": "43f47b38304076dd3e618a401d1a6b59dfaf280f23bd60deb778b84edab319ef",
+    "settings": "3bde189385f0ba06ea59fff53d32b8d9e296a5c10dce2a724a19488c3cef525a",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/zhoutai.png": "010427084559dc192d132031d7a8012507e623b2408fe6c5420f4fe3262f5dd0"
+    }
+  },
+  "generals/faces/dynasty-warriors/wu/zhouyu.webp": {
+    "output": "c7a950a506caca5a619aacfec6e47cc224035c061ba3ee5b7ad9a85f7f8ea18e",
+    "settings": "183b6810f615955fb3cd6f3a8591c4e69c27299ff492c4da6bd780b158bd4d9d",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/zhouyu.png": "eb4d5d6e5f9a09d1447a126944b0195d8fde81195b0cc8e2ef75ee933231fa02"
+    }
+  },
   "generals/faces/ravages-of-time/qun/caiwenji.webp": {
     "output": "ba0ca38f89b7adb8ced1cbc7c07e221e169bdd86d1acaeb35f5e7a021c30309a",
     "settings": "5d21b2c18ddc8a5644d183b9e930534c01811cfb7e6f7d63c6ccdc199c36ddb0",
@@ -5460,8 +5838,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "3c6b61fe64f1bbd5838fcde5366ecbc1d9c2000d8431b23d6662aeb750935343",
-    "settings": "997e2198bf28b7fa7f5ee7df3857eea949e8de65fab7d88daefedbf5f85e11bc",
+    "output": "9044be4e38524a9a820d2c104695cd8724d9a89fffdfb2440079a6d3617b70f2",
+    "settings": "61cb7cc10f136c92f36aaf9eeb88fa198619a2f301d6a26576c7e65db1d1986d",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -5727,6 +6105,60 @@
       "generals/skins/classic/wu/xiaoqiao.png": "082931fbc552425496b92b04139ec7a08bdef427e1d3b0f606380162fd149f95",
       "generals/skins/classic/wu/zhoutai.png": "67e1695a5d185eb7f7be83c55072360993349c3b42a3978013482a6e7771a8a6",
       "generals/skins/classic/wu/zhouyu.png": "ebde845fefc6ef82591e58c74ca6c2ef3ebaca4323fcca032c17d72ba39524aa",
+      "generals/skins/dynasty-warriors/qun/caiwenji.png": "43c6e238dbf956dd3f901017ebf562e8ef049a2c22e2cab8967a737838d13c63",
+      "generals/skins/dynasty-warriors/qun/diaochan.png": "3f6d27433c925690a25a3aaec237ea799e38d3b461265c64de4d5e1e5452fa37",
+      "generals/skins/dynasty-warriors/qun/dongzhuo.png": "461fefee5929171d4bbb4caf2e50ac0d69cd5bdfb0ba11c9e0d8c40e2bc66c7f",
+      "generals/skins/dynasty-warriors/qun/jiaxu.png": "a479c3d3c339c197f5dcf39742eb0585813485a09416b4ed4402942bd564a9dd",
+      "generals/skins/dynasty-warriors/qun/lubu.png": "e53a3360867fb256a644738d093af495f60783cf09facf0063f03ef656ee807f",
+      "generals/skins/dynasty-warriors/qun/pangde.png": "5d0cbb891bb3dbe7ff54b04cef87643f3ed87b0eaaa3d8b791c2d6b6ddc6761d",
+      "generals/skins/dynasty-warriors/qun/yuanshao.png": "9a4ebbe8b1ff0a68fcf6c4debde5e542e5b2b70bf37685a35583e21d82278b30",
+      "generals/skins/dynasty-warriors/qun/zhangjiao.png": "d8e483054764bf97e2fca9663c8a0eea4fba0b31db9a6faa87b45332f198faa1",
+      "generals/skins/dynasty-warriors/qun/zuoci.png": "38ecf955a3ed03389d790a0b83e34802480768f37401a6dcbe2fe99f801c4425",
+      "generals/skins/dynasty-warriors/shu/guanyu.png": "fea57fd101ac4828ed2dffbd516495ca68873e4453e441314ad3bb4d53a932ad",
+      "generals/skins/dynasty-warriors/shu/huangyueying.png": "4b882e668ac048ddd163fdf6cd35e09f495050c5837de2ae4e25afd52e0b4953",
+      "generals/skins/dynasty-warriors/shu/huangzhong.png": "8f67b5590fdece56943c2fc135e5db035f89c0b19ee54c453baed927c1da2bb9",
+      "generals/skins/dynasty-warriors/shu/jiangwei.png": "29f0cf082824e1eccf4d494e76eb1a5cc350d1c839a437999c65422abb76b46e",
+      "generals/skins/dynasty-warriors/shu/liubei.png": "b42090a8a09f8979d8d1ffaf378420b947199855e327346aeb286c2850cb8ec3",
+      "generals/skins/dynasty-warriors/shu/liushan.png": "c0da2f2c330f699ff9c34c24b22940008d672cbe06afba89b18e29e929dc24af",
+      "generals/skins/dynasty-warriors/shu/machao.png": "65b3c97783fe3450fd4db517270beb8c704789ac3750a447e68cd5ccac2f6032",
+      "generals/skins/dynasty-warriors/shu/menghuo.png": "7a72c171f49588996c16e53f875143c24392e449a59d46cb0b240739698cd5ea",
+      "generals/skins/dynasty-warriors/shu/pangtong.png": "766c49a8620fb8c95c513ff4284c6890d760a741697079dac17b743535c5ce98",
+      "generals/skins/dynasty-warriors/shu/weiyan.png": "ab2825e0cfa673520bec9deb4ecb4c637eb4a1b7e87042c02b8eca5c8e818b00",
+      "generals/skins/dynasty-warriors/shu/zhangfei.png": "7e8cf36bbb0207ac4cc63e0ff407d1c820eb7a8706aa785ac1f8d5cec34f731e",
+      "generals/skins/dynasty-warriors/shu/zhaoyun.png": "6022345acbd633809f05f3b1f8853f5ab15c04e194d4283f67e9718a3397b2f7",
+      "generals/skins/dynasty-warriors/shu/zhugeliang.png": "8e93eb0a7878ddebf5639ef6890be253a1ab1d2e52940bd311bd239f05d069b4",
+      "generals/skins/dynasty-warriors/shu/zhurong.png": "3425376f3a41d0382517876e60347ce364a8dcf969c56a4156ae45d1e558b69c",
+      "generals/skins/dynasty-warriors/wei/caocao.png": "effd9c30482b61e49475efbbc150c1c3315fe6b30718abb126f9460be950fdd8",
+      "generals/skins/dynasty-warriors/wei/caopi.png": "07fc329c0e7ae5124c7d66f771f9933f4509c1998a05590c2659dd23fda47ca3",
+      "generals/skins/dynasty-warriors/wei/caoren.png": "6ad539286889a62760d431e1b4bc69f6b427ed507bcb235e2922abdfa74b5ac5",
+      "generals/skins/dynasty-warriors/wei/dengai.png": "a12b31ce5c25620b2762d0b308ee6875925b145ead66af248690594d6a5b1265",
+      "generals/skins/dynasty-warriors/wei/dianwei.png": "da574acec835f2e64ea7420da68d116ba80a33827d02efc4bea4b39d0c996b91",
+      "generals/skins/dynasty-warriors/wei/guojia.png": "60b088ab106c3c568be9a9e6340aaa40c96bb05f72b75add380e04ac5aa27d7e",
+      "generals/skins/dynasty-warriors/wei/simayi.png": "75dd88b104486a01116b4ccde45403cac1bb3c9524d03ee5b8a72375dd4431b8",
+      "generals/skins/dynasty-warriors/wei/xiahoudun.png": "fc10709d93364bf2b3c45779577b96063a52ea860b840e82d9f9180188981b9b",
+      "generals/skins/dynasty-warriors/wei/xiahouyuan.png": "c02154ff0c7827157ae494594d3485c9f8cd2887fdcce2fd0c057329452563f3",
+      "generals/skins/dynasty-warriors/wei/xuchu.png": "3aafa5b25313bc2f5fcb1e723652032b8e1d9499d2028ce7c7036316894d7a31",
+      "generals/skins/dynasty-warriors/wei/xuhuang.png": "9d439ef66608f5672df5b23cb373a40c6c8b304022e8bf8deeb7e35d53bb1798",
+      "generals/skins/dynasty-warriors/wei/xunyu.png": "480748ad77a70da36872eef99d7c7c09029cb95e3ffea089939bee9c4f4cd84a",
+      "generals/skins/dynasty-warriors/wei/yuejin.png": "7f06830fbc5d5eaaa5b54a7c9a0b75c135b3a41e23d7e0ee5292faec92aac6ca",
+      "generals/skins/dynasty-warriors/wei/zhanghe.png": "4c83c275681c134c4a44bb72b27bdc69ca496ce88003f707c66bc30c4479f4b6",
+      "generals/skins/dynasty-warriors/wei/zhangliao.png": "e9a4f392357aa610e41f9067b66eebfc3a3e1c9f6586799b59e3ffbb8a6c0fc3",
+      "generals/skins/dynasty-warriors/wei/zhenji.png": "a563a2c166c8387b10216dcedf8e7452007de922ebd68eb231e50cb9390f87c7",
+      "generals/skins/dynasty-warriors/wu/daqiao.png": "6639522ebff67d21645dbe4d3b601a7fb203a02bb882f9b2f8533103362a29f6",
+      "generals/skins/dynasty-warriors/wu/dingfeng.png": "9b44df422b22a2863257695a97a441d71da87fe38a314ab51158eaba305fcbed",
+      "generals/skins/dynasty-warriors/wu/ganning.png": "762026e6279c105566dda4eaf9748a9d801d37ee58fdf81d5145ec85dabbff02",
+      "generals/skins/dynasty-warriors/wu/huanggai.png": "10bef55e26cef73ccfc412371cf4db633f80f0f6de5a2d85a4f7fa5e6636da4a",
+      "generals/skins/dynasty-warriors/wu/lumeng.png": "633bc664004bea0ff4e2aef4bdbb4025517572e7281d46f72d4d5d557bba00e8",
+      "generals/skins/dynasty-warriors/wu/lusu.png": "d61eb273955099879f10286459ec2ad64a0e0b8860778256de4636c183310e4c",
+      "generals/skins/dynasty-warriors/wu/luxun.png": "a72078ca0357af9ec91aa3fe28788c4ff35795c0d4543f6d51c5c90fdc93a531",
+      "generals/skins/dynasty-warriors/wu/sunce.png": "ae4ce68f52bd4b7613e5c882bfb27aabfa95b519da47d18d6ef08ab9a42fd5e5",
+      "generals/skins/dynasty-warriors/wu/sunjian.png": "d53a3811f9de0f5ce87f8e43d44c8a58ec8430a09f94562c7b40515135706c38",
+      "generals/skins/dynasty-warriors/wu/sunquan.png": "f17b2e344796ae7f9d04b93323a76e88fb45d30dba588ac523b6780f267cbfbe",
+      "generals/skins/dynasty-warriors/wu/sunshangxiang.png": "bcc05f1a16f2152bf666f79d85edc73ff49b3554bc955931f8eb9b0371894a6f",
+      "generals/skins/dynasty-warriors/wu/taishici.png": "e3a965de0e606355a2f1c3d03b22f5e7d1ec07fa64025d95532aaea322f6211b",
+      "generals/skins/dynasty-warriors/wu/xiaoqiao.png": "75dfed4a369d67c7407023be9476e743cbbea48065a157cae4e2e5a5300fee2b",
+      "generals/skins/dynasty-warriors/wu/zhoutai.png": "010427084559dc192d132031d7a8012507e623b2408fe6c5420f4fe3262f5dd0",
+      "generals/skins/dynasty-warriors/wu/zhouyu.png": "eb4d5d6e5f9a09d1447a126944b0195d8fde81195b0cc8e2ef75ee933231fa02",
       "generals/skins/ravages-of-time/qun/caiwenji.png": "6d0229643be36262159ba1ecbb54007c8d7bcc9536a3af5c26bcc8edd978f9a7",
       "generals/skins/ravages-of-time/qun/diaochan.png": "5f5fe2d121cc49762eeb1420b26563517a35f64726a951797fa1ab5063c46806",
       "generals/skins/ravages-of-time/qun/dongzhuo.png": "d3348c03ef17d1bc08f141ca00799085b9e71df2b051c7e4373479b70c917252",
@@ -5790,7 +6222,7 @@
       "generals/skins/ravages-of-time/wu/xiaoqiao.png": "c52180218bc9b1d555b89fef44c945eabd9ac0784e872c0096bf7adfc09ce841",
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
-      "generals/skins/sets.json": "1781cb4b926743ee1370d3705ec215b9d2fce29b93424380f557924f2d58c319",
+      "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
       "generals/skins/skins.json": "77c6cbcabc811ec7dae20d63efeae9607b4d7ad5528cdfdcc01a5019e70c7562"
     }
   },
@@ -6254,6 +6686,384 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/wu/zhouyu.png": "ebde845fefc6ef82591e58c74ca6c2ef3ebaca4323fcca032c17d72ba39524aa"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/caiwenji.webp": {
+    "output": "35c6d7ec9987c80b2e3dbc72797cb0707bfb7bbd1b625721227691df9b455680",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/caiwenji.png": "43c6e238dbf956dd3f901017ebf562e8ef049a2c22e2cab8967a737838d13c63"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/diaochan.webp": {
+    "output": "6c52b324da625b13924f87aaea5310dbb0d80e72e3b48b25b6713ff32c60aa25",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/diaochan.png": "3f6d27433c925690a25a3aaec237ea799e38d3b461265c64de4d5e1e5452fa37"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/dongzhuo.webp": {
+    "output": "2b422ca3dbe617f092004d22dbb639a44580b648a3ee7eac7a7276d4650e204f",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/dongzhuo.png": "461fefee5929171d4bbb4caf2e50ac0d69cd5bdfb0ba11c9e0d8c40e2bc66c7f"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/jiaxu.webp": {
+    "output": "cd014b45da57cc9c8532ea273a0cf7f85524895913fc8a52dbc46889ef5166ce",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/jiaxu.png": "a479c3d3c339c197f5dcf39742eb0585813485a09416b4ed4402942bd564a9dd"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/lubu.webp": {
+    "output": "f3e043666038c8dac9bebcc59ad970954f44f58bab2405575aa1b673a50ea0bd",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/lubu.png": "e53a3360867fb256a644738d093af495f60783cf09facf0063f03ef656ee807f"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/pangde.webp": {
+    "output": "a27946bbdf5f37b0fe0c39d19f9a10ae054b0210ff55cd290bdacd9a848c44a3",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/pangde.png": "5d0cbb891bb3dbe7ff54b04cef87643f3ed87b0eaaa3d8b791c2d6b6ddc6761d"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/yuanshao.webp": {
+    "output": "11d23b3b1a2d53c5e9a120feaae144381fdb94860d98575886c4c8fc14fb1d4b",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/yuanshao.png": "9a4ebbe8b1ff0a68fcf6c4debde5e542e5b2b70bf37685a35583e21d82278b30"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/zhangjiao.webp": {
+    "output": "b7091d408cc4d8c3184310eed3be94debb8607492abc1a43c83d39e6d43e97a9",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/zhangjiao.png": "d8e483054764bf97e2fca9663c8a0eea4fba0b31db9a6faa87b45332f198faa1"
+    }
+  },
+  "generals/skins/dynasty-warriors/qun/zuoci.webp": {
+    "output": "46a4f1a3dda97896dc7605663b01cca6aa50950b0542868c3dd18a9d087ecfa7",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/qun/zuoci.png": "38ecf955a3ed03389d790a0b83e34802480768f37401a6dcbe2fe99f801c4425"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/guanyu.webp": {
+    "output": "58496eaaa9bfab7cd70ae0a20bf6e6496847571765eff419924fb817f924b6d1",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/guanyu.png": "fea57fd101ac4828ed2dffbd516495ca68873e4453e441314ad3bb4d53a932ad"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/huangyueying.webp": {
+    "output": "e7abc510c1d33d3a9993ef0b374a9237d0ec8162f48c0ecae042a09e332a2e55",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/huangyueying.png": "4b882e668ac048ddd163fdf6cd35e09f495050c5837de2ae4e25afd52e0b4953"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/huangzhong.webp": {
+    "output": "a9807803d50978c96ac7f6b75c743a891889f7c1f3ba68400d65c40e4655a10a",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/huangzhong.png": "8f67b5590fdece56943c2fc135e5db035f89c0b19ee54c453baed927c1da2bb9"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/jiangwei.webp": {
+    "output": "a01923470e90d91cb93b1119908fe192d68f81cee15517129f48791c8e13dbc9",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/jiangwei.png": "29f0cf082824e1eccf4d494e76eb1a5cc350d1c839a437999c65422abb76b46e"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/liubei.webp": {
+    "output": "b614167091eda2d1b367a235601a18c01b544777a43925005ea50b782e580695",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/liubei.png": "b42090a8a09f8979d8d1ffaf378420b947199855e327346aeb286c2850cb8ec3"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/liushan.webp": {
+    "output": "ffba0441cae9e9a08268d3c60fe578e0b3c7d50aff6601915149bd83eb44daca",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/liushan.png": "c0da2f2c330f699ff9c34c24b22940008d672cbe06afba89b18e29e929dc24af"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/machao.webp": {
+    "output": "7e1742098a62e9d867b6eb5463929cab41504dc63e627b1397e86a44c0621b82",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/machao.png": "65b3c97783fe3450fd4db517270beb8c704789ac3750a447e68cd5ccac2f6032"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/menghuo.webp": {
+    "output": "2e0d956411c55b5a53270eb931f1aa499ae21229ff21d3a71d621e34758c17cf",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/menghuo.png": "7a72c171f49588996c16e53f875143c24392e449a59d46cb0b240739698cd5ea"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/pangtong.webp": {
+    "output": "65ada3587a1f6ec375a827d6481aee34b6f741b24ed370622cc322fb0373e574",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/pangtong.png": "766c49a8620fb8c95c513ff4284c6890d760a741697079dac17b743535c5ce98"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/weiyan.webp": {
+    "output": "911ec503fbe420b879a8cacff16594e72639de9c6dd65308aea8487bd0b60c1b",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/weiyan.png": "ab2825e0cfa673520bec9deb4ecb4c637eb4a1b7e87042c02b8eca5c8e818b00"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/zhangfei.webp": {
+    "output": "8c361ae5cf0a6eebfe0a091cb58ef78cb46c0aa3fe96b8d07672b0166df31142",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhangfei.png": "7e8cf36bbb0207ac4cc63e0ff407d1c820eb7a8706aa785ac1f8d5cec34f731e"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/zhaoyun.webp": {
+    "output": "590aef0fa456f4e7bf597e9059aaa2786b5394d26807bb6e736840cf08cb255d",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhaoyun.png": "6022345acbd633809f05f3b1f8853f5ab15c04e194d4283f67e9718a3397b2f7"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/zhugeliang.webp": {
+    "output": "5549c86b6248f295b86750c8c56031a0b87da10113f3dd408d15bbabab22d914",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhugeliang.png": "8e93eb0a7878ddebf5639ef6890be253a1ab1d2e52940bd311bd239f05d069b4"
+    }
+  },
+  "generals/skins/dynasty-warriors/shu/zhurong.webp": {
+    "output": "f4ac79e52d51dc711be08ccb57b69e2c710d61d81ef089f7188c9dfb171ad0b4",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/shu/zhurong.png": "3425376f3a41d0382517876e60347ce364a8dcf969c56a4156ae45d1e558b69c"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/caocao.webp": {
+    "output": "d719bc9edd7f5703b2b2216ba35f0e3b3331ffa785123ae44227030c4379500c",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caocao.png": "effd9c30482b61e49475efbbc150c1c3315fe6b30718abb126f9460be950fdd8"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/caopi.webp": {
+    "output": "5744cd514c092ac4d06fd58f2e389a32170e1f543e7d875258315a29eedde041",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caopi.png": "07fc329c0e7ae5124c7d66f771f9933f4509c1998a05590c2659dd23fda47ca3"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/caoren.webp": {
+    "output": "f257d7b480dd6cc06dcc2854551f2d1e24c7e6df0228ac136470bd829c95fdf3",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/caoren.png": "6ad539286889a62760d431e1b4bc69f6b427ed507bcb235e2922abdfa74b5ac5"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/dengai.webp": {
+    "output": "c86dd66565c3cf91f65b6914652114736a664411292c81acd6ba39c22d318a36",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/dengai.png": "a12b31ce5c25620b2762d0b308ee6875925b145ead66af248690594d6a5b1265"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/dianwei.webp": {
+    "output": "5a857d9cf8a109bcf49831c75c8640495f341c764af4833fc1108e90caa3a790",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/dianwei.png": "da574acec835f2e64ea7420da68d116ba80a33827d02efc4bea4b39d0c996b91"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/guojia.webp": {
+    "output": "ae1e399e71fe6648c4a4b9f4957c45d5a50ed25fcd4d8c301546860605f3861c",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/guojia.png": "60b088ab106c3c568be9a9e6340aaa40c96bb05f72b75add380e04ac5aa27d7e"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/simayi.webp": {
+    "output": "8a28b1f91970541f5f67a7076ddfb1e2c97d7ac07a971a9a295f3369d26c7ea5",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/simayi.png": "75dd88b104486a01116b4ccde45403cac1bb3c9524d03ee5b8a72375dd4431b8"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/xiahoudun.webp": {
+    "output": "38f2c4ce4a6bd1bb378d18231fbc440710d5df5408efab1eb17291260fe4ec75",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xiahoudun.png": "fc10709d93364bf2b3c45779577b96063a52ea860b840e82d9f9180188981b9b"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/xiahouyuan.webp": {
+    "output": "cf87390c241da1e3e5818a5484ccd46d1f2a8fcffdb6f902022f45586abedf62",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xiahouyuan.png": "c02154ff0c7827157ae494594d3485c9f8cd2887fdcce2fd0c057329452563f3"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/xuchu.webp": {
+    "output": "14df3a38cb2e29fe1ebfbdcb7ad1c966ee456b8d4691527dd67ce46ee733cac8",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xuchu.png": "3aafa5b25313bc2f5fcb1e723652032b8e1d9499d2028ce7c7036316894d7a31"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/xuhuang.webp": {
+    "output": "e24689b079be669371a56add54b8ae2777582aaadec898890cd41560eca2a233",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xuhuang.png": "9d439ef66608f5672df5b23cb373a40c6c8b304022e8bf8deeb7e35d53bb1798"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/xunyu.webp": {
+    "output": "de829691aa2daaea235da6325403bb4aa5169ccce4582686623edcf440c1f2b9",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/xunyu.png": "480748ad77a70da36872eef99d7c7c09029cb95e3ffea089939bee9c4f4cd84a"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/yuejin.webp": {
+    "output": "29379142e8e55ddfc1e0fa8b7d5709621696cc2e5e758697281d8a2a63811a19",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/yuejin.png": "7f06830fbc5d5eaaa5b54a7c9a0b75c135b3a41e23d7e0ee5292faec92aac6ca"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/zhanghe.webp": {
+    "output": "8550b93ca14a2c9fa9d89a1874c9d9971425db8f079aebbe84fcfc5a23636755",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhanghe.png": "4c83c275681c134c4a44bb72b27bdc69ca496ce88003f707c66bc30c4479f4b6"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/zhangliao.webp": {
+    "output": "7a33cdb56192234752d2182f17da62f0d16be2d02504c7af569fb7f6cfc6e32d",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhangliao.png": "e9a4f392357aa610e41f9067b66eebfc3a3e1c9f6586799b59e3ffbb8a6c0fc3"
+    }
+  },
+  "generals/skins/dynasty-warriors/wei/zhenji.webp": {
+    "output": "4d640ead6429eaa3678bdb4574a5755ceb1af550ca0853e4b78e1f37c78c1a16",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wei/zhenji.png": "a563a2c166c8387b10216dcedf8e7452007de922ebd68eb231e50cb9390f87c7"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/daqiao.webp": {
+    "output": "a54eff3b6cfbc3d7dcb66aeeda0b381f22ed476f52a625e319aa66f68b369c60",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/daqiao.png": "6639522ebff67d21645dbe4d3b601a7fb203a02bb882f9b2f8533103362a29f6"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/dingfeng.webp": {
+    "output": "e35f3e1da8708439f71901a270fee310e3b999498bd690effb546e13cbc08b82",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/dingfeng.png": "9b44df422b22a2863257695a97a441d71da87fe38a314ab51158eaba305fcbed"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/ganning.webp": {
+    "output": "9a7c97e396d52abfecb26981aeb20c5f34b2f88c4cb951c1f299d3b22effd651",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/ganning.png": "762026e6279c105566dda4eaf9748a9d801d37ee58fdf81d5145ec85dabbff02"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/huanggai.webp": {
+    "output": "1afe324d71a0ea644fd9b39382043ae1ef812db86a8ef4367f20fa90194b074d",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/huanggai.png": "10bef55e26cef73ccfc412371cf4db633f80f0f6de5a2d85a4f7fa5e6636da4a"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/lumeng.webp": {
+    "output": "5081280dd5a10d6ec2fd1795597ab8fc0e708cdb96168a7ff5b7ac07ff644139",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/lumeng.png": "633bc664004bea0ff4e2aef4bdbb4025517572e7281d46f72d4d5d557bba00e8"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/lusu.webp": {
+    "output": "72bd0831dd3c5639c555bae7aa78bf67a214c77d11b7ae564b3e91193467f4ad",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/lusu.png": "d61eb273955099879f10286459ec2ad64a0e0b8860778256de4636c183310e4c"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/luxun.webp": {
+    "output": "ab80c84a31068cf5c1b947b61ffff35400feefb6a34ecda82f9fc39728721291",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/luxun.png": "a72078ca0357af9ec91aa3fe28788c4ff35795c0d4543f6d51c5c90fdc93a531"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/sunce.webp": {
+    "output": "06a416121eae8590147320f3c3e4daedd775649c59f2391dc00ec4697dc14d66",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunce.png": "ae4ce68f52bd4b7613e5c882bfb27aabfa95b519da47d18d6ef08ab9a42fd5e5"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/sunjian.webp": {
+    "output": "51185882231dfe6b0ca21ed9573222e22e8ee09e7dc8670beb8b7948744a7c6b",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunjian.png": "d53a3811f9de0f5ce87f8e43d44c8a58ec8430a09f94562c7b40515135706c38"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/sunquan.webp": {
+    "output": "3d9d63d0ae34713ed5069c05928ec332a8bb96cea5051194df526c9f9b9fa0d1",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunquan.png": "f17b2e344796ae7f9d04b93323a76e88fb45d30dba588ac523b6780f267cbfbe"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/sunshangxiang.webp": {
+    "output": "6b9816d4b571c5b5a3e1d924f52b7dddf20a3cf084525558d13db2ae25286326",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/sunshangxiang.png": "bcc05f1a16f2152bf666f79d85edc73ff49b3554bc955931f8eb9b0371894a6f"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/taishici.webp": {
+    "output": "4944ee2f7d925d9a3fb9308ca001186c432216ea15c4ac46e94e108cf07a5ac0",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/taishici.png": "e3a965de0e606355a2f1c3d03b22f5e7d1ec07fa64025d95532aaea322f6211b"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/xiaoqiao.webp": {
+    "output": "b632eae80e97bf16feba774070a7a3fa7e82c5ed54dcfdcc552baf3e6ef46312",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/xiaoqiao.png": "75dfed4a369d67c7407023be9476e743cbbea48065a157cae4e2e5a5300fee2b"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/zhoutai.webp": {
+    "output": "02a2254a65436e62139ec3112574311daea6bc4f87aecf2841d34b04b3a91a74",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/zhoutai.png": "010427084559dc192d132031d7a8012507e623b2408fe6c5420f4fe3262f5dd0"
+    }
+  },
+  "generals/skins/dynasty-warriors/wu/zhouyu.webp": {
+    "output": "35b7d0c5d1585b18a885c6554732eb8779a134b7550958813f487ff4e666fe16",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/dynasty-warriors/wu/zhouyu.png": "eb4d5d6e5f9a09d1447a126944b0195d8fde81195b0cc8e2ef75ee933231fa02"
     }
   },
   "generals/skins/ravages-of-time/qun/caiwenji.webp": {

@@ -1960,5 +1960,329 @@
     4,
     136,
     136
+  ],
+  "dynasty-warriors/qun/caiwenji": [
+    208,
+    36,
+    188,
+    188
+  ],
+  "dynasty-warriors/qun/diaochan": [
+    144,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/dongzhuo": [
+    120,
+    64,
+    224,
+    224
+  ],
+  "dynasty-warriors/qun/jiaxu": [
+    104,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/lubu": [
+    96,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/pangde": [
+    112,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/yuanshao": [
+    104,
+    12,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/zhangjiao": [
+    144,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/zuoci": [
+    144,
+    172,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/guanyu": [
+    236,
+    36,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/huangyueying": [
+    104,
+    172,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/huangzhong": [
+    64,
+    64,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/jiangwei": [
+    176,
+    36,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/liubei": [
+    124,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/liushan": [
+    44,
+    16,
+    168,
+    168
+  ],
+  "dynasty-warriors/shu/machao": [
+    268,
+    20,
+    224,
+    224
+  ],
+  "dynasty-warriors/shu/menghuo": [
+    132,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/pangtong": [
+    124,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/weiyan": [
+    104,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhangfei": [
+    124,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhaoyun": [
+    116,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhugeliang": [
+    248,
+    52,
+    224,
+    224
+  ],
+  "dynasty-warriors/shu/zhurong": [
+    160,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caocao": [
+    120,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caopi": [
+    184,
+    12,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caoren": [
+    172,
+    16,
+    168,
+    168
+  ],
+  "dynasty-warriors/wei/dengai": [
+    152,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/dianwei": [
+    144,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/guojia": [
+    52,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/simayi": [
+    84,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xiahoudun": [
+    112,
+    80,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xiahouyuan": [
+    156,
+    12,
+    168,
+    168
+  ],
+  "dynasty-warriors/wei/xuchu": [
+    184,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xuhuang": [
+    144,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xunyu": [
+    156,
+    72,
+    224,
+    224
+  ],
+  "dynasty-warriors/wei/yuejin": [
+    308,
+    180,
+    188,
+    188
+  ],
+  "dynasty-warriors/wei/zhanghe": [
+    220,
+    44,
+    224,
+    224
+  ],
+  "dynasty-warriors/wei/zhangliao": [
+    184,
+    64,
+    188,
+    188
+  ],
+  "dynasty-warriors/wei/zhenji": [
+    140,
+    84,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/daqiao": [
+    124,
+    116,
+    188,
+    188
+  ],
+  "dynasty-warriors/wu/dingfeng": [
+    144,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/ganning": [
+    116,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/huanggai": [
+    96,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/lumeng": [
+    116,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/lusu": [
+    184,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/luxun": [
+    164,
+    16,
+    188,
+    188
+  ],
+  "dynasty-warriors/wu/sunce": [
+    132,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunjian": [
+    124,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunquan": [
+    84,
+    4,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunshangxiang": [
+    124,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/taishici": [
+    116,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/xiaoqiao": [
+    80,
+    80,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/zhoutai": [
+    92,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/zhouyu": [
+    192,
+    72,
+    208,
+    208
   ]
 }
