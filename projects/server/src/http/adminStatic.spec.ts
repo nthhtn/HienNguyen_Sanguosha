@@ -35,7 +35,6 @@ describe('the admin app at /admin', () => {
     server = await createServer(loadConfig({ STATIC_DIR: gameDir, ADMIN_USERNAME: 'owner', ADMIN_PASSWORD_HASH: HASH, ADMIN_STATIC_DIR: adminDir, ...env }), { logger: false });
     return server.app;
   }
-  const get = async (env: Record<string, string>, url: string) => (await start(env)).inject({ method: 'GET', url });
 
   it('serves the admin index at /admin, /admin/ and a deep link', async () => {
     const app = await start();
