@@ -49,12 +49,11 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
         }
       </div>
 
-      @if (error()) {
-        <p class="error" role="alert">{{ error() | tm }}</p>
-      }
-
       @switch (tab()) {
         @case ('stats') {
+          @if (profileError()) {
+            <p class="error" role="alert">{{ profileError() | tm }}</p>
+          }
           <div class="modes" role="group" [attr.aria-label]="'profile.mode.aria' | t">
             @for (item of modes; track item.id) {
               <button type="button" [class.active]="mode() === item.id" [attr.aria-pressed]="mode() === item.id" (click)="mode.set(item.id)">{{ item.label | t }}</button>
@@ -112,11 +111,14 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
                 </tbody>
               </table>
             }
-          } @else if (!error()) {
+          } @else if (!profileError()) {
             <p class="loading">{{ 'admin.detail.loading' | t }}</p>
           }
         }
         @case ('history') {
+          @if (gamesError()) {
+            <p class="error" role="alert">{{ gamesError() | tm }}</p>
+          }
           @if (games(); as list) {
             @if (list.length === 0) {
               <p class="empty">{{ 'myGames.empty' | t }}</p>
@@ -144,7 +146,7 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
                 </tbody>
               </table>
             }
-          } @else if (!error()) {
+          } @else if (!gamesError()) {
             <p class="loading">{{ 'admin.detail.loading' | t }}</p>
           }
         }
@@ -166,7 +168,9 @@ export class AdminUserDetail {
   readonly mode = signal<ProfileMode>('all');
   readonly profile = signal<AdminProfile | null>(null);
   readonly games = signal<AdminGameRow[] | null>(null);
-  readonly error = signal<Msg | null>(null);
+  // Each request owns its error, shown only on its own tab.
+  readonly profileError = signal<Msg | null>(null);
+  readonly gamesError = signal<Msg | null>(null);
   private readonly generalSort = signal<{ key: RecordSortKey; direction: SortDirection } | null>(null);
   protected readonly generals = computed(() => {
     const all = this.profile()?.allGenerals ?? [];
@@ -194,23 +198,24 @@ export class AdminUserDetail {
   private async loadProfile(id: string, mode: ProfileMode): Promise<void> {
     const seq = ++this.profileSeq;
     this.profile.set(null);
-    this.error.set(null);
+    this.profileError.set(null);
     try {
       const result = await this.api.profile(id, mode);
       if (seq === this.profileSeq) this.profile.set(result);
     } catch (err) {
-      if (seq === this.profileSeq) this.error.set(errorMsg(err));
+      if (seq === this.profileSeq) this.profileError.set(errorMsg(err));
     }
   }
 
   private async loadGames(id: string): Promise<void> {
     const seq = ++this.gamesSeq;
     this.games.set(null);
+    this.gamesError.set(null);
     try {
       const result = await this.api.games(id);
       if (seq === this.gamesSeq) this.games.set(result);
     } catch (err) {
-      if (seq === this.gamesSeq) this.error.set(errorMsg(err));
+      if (seq === this.gamesSeq) this.gamesError.set(errorMsg(err));
     }
   }
 

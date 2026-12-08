@@ -143,6 +143,30 @@ describe('AdminUserDetail', () => {
     expect(el.querySelector('app-profile-stats')).toBeNull();
   });
 
+  it('keeps a failed History request on the History tab, even after the filter changes', async () => {
+    api.games.mockRejectedValue(new ApiError('internal', 'Boom', 500));
+    const { el, settle } = await create();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(el.querySelector('app-profile-stats')).not.toBeNull();
+    click([...el.querySelectorAll('.modes button')].find((b) => text(b) === 'Solo'));
+    await settle();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    click(tab(el, 'History'));
+    await settle();
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    expect(el.querySelector('.loading')).toBeNull();
+  });
+
+  it('keeps a failed Stats request on the Stats tab', async () => {
+    api.profile.mockRejectedValue(new ApiError('internal', 'Boom', 500));
+    const { el, settle } = await create();
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    click(tab(el, 'History'));
+    await settle();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(el.querySelectorAll('table.history tbody tr')).toHaveLength(2);
+  });
+
   it("never lets a slow answer for the previous user replace the selected user's data (Review Focus 4)", async () => {
     let releaseA!: (value: AdminProfile) => void;
     api.profile.mockImplementation((id: string) => (id === 'a' ? new Promise<AdminProfile>((resolve) => (releaseA = resolve)) : Promise.resolve(stats({ displayName: 'Bo', totals: { games: 9, wins: 9, losses: 0, winRate: 1, noOutcome: 0 } }))));
