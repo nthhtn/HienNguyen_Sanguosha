@@ -28,6 +28,7 @@ own how-to-run notes are in [projects/server/README.md](../../projects/server/RE
 | Project | Role | Framework |
 |---|---|---|
 | `projects/protocol` | • Every HTTP body and socket message as a TypeBox schema plus a TypeScript type, `PROTOCOL_VERSION`, and the shared limits and error codes.<br>• May import engine *types* (`Action`, `GameState`, `EngineEvent`, `GameRules`, `GameResult`); never server or database types.<br>• Its `public-api` is browser-safe, with the schemas behind `protocol/schemas`. | None |
+| `projects/admin` | • The admin dashboard: A separate app that talks to `/api/admin/*`.<br>• Imports only the browser-safe `protocol` types; a lint rule enforces it. | Angular (plain CSS, no Material) |
 | `projects/server` | The application layer, authoritative side: Accounts, rooms, the game runner, persistence, the socket. Imports `engine`, `content`, `bots` and `protocol`; nothing imports it. | Fastify, `ws`, Kysely on Postgres |
 
 Database rows never cross the wire. `server/persistence` maps rows to domain
@@ -85,9 +86,9 @@ behind a reverse proxy (the README explains the accepted values).
 
 ### Admin dashboard
 
-A read-only page at `/admin` for the owner: Every user, registered and guest, with their game stats. The design is in `docs/superpowers/specs/2026-12-07-admin-dashboard-design.md`.
+A read-only dashboard for the owner: Every user, registered and guest, with their game stats. It is its own Angular app, `projects/admin`, completely apart from the game app, and the Node server serves it at `/admin`. The design is in `docs/superpowers/specs/2026-12-07-admin-dashboard-design.md`.
 
-- **Switch:** `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` (a scrypt hash from `npm run admin:hash`), both or neither. Without them the routes are not registered and answer 404.
+- **Switch:** `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` (a scrypt hash from `npm run admin:hash`), both or neither. Without them the API routes are not registered and `/admin` answers 404.
 - **Login:** `POST /api/admin/sign-in` checks the pair with `AdminService`. It is not a player account, and a player session never opens the admin routes.
 - **Session:** A random token held in memory as its sha256, in an HttpOnly `sgs_admin` cookie (`SameSite=Strict`, path `/api/admin`). It lasts eight hours and is lost on a restart.
 - **Routes:**
@@ -95,6 +96,7 @@ A read-only page at `/admin` for the owner: Every user, registered and guest, wi
   - `GET /api/admin/users`: Every user with their numbers.
   - `GET /api/admin/users/:id/profile?mode=all|solo|online`: One user's Profile stats, plus `byMode` and `allGenerals`.
   - `GET /api/admin/users/:id/games`: One user's finished games (History).
+  - `GET /api/admin/general-names`: Every General's English and Vietnamese name, by the id a seat result stores (`admin/generalNames.ts`). The admin app has no game content, so the server supplies the names.
   - **Ids:** An unknown or malformed `:id` answers 404 `not_found`. A bad `mode` answers 400.
 - **Rate limits:** `adminSignInPerIp` and `adminSignInPerUsername` in `auth/rateLimits.ts`.
 - **Users list:** Two reads, grouped in code, never a query per user.
@@ -106,8 +108,14 @@ A read-only page at `/admin` for the owner: Every user, registered and guest, wi
   - **By General:** Every General played, main or deputy, not capped at 10.
   - **History:** `toAdminGames` joins a user's finished games with their seat results. It carries no email and no other player's id, and no replay link.
 - **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
-- **Page:** A lazy `/admin` route in the app, linked from no menu, with a sortable table (15 columns) and a kind filter. Clicking a row opens a detail panel with the Stats and History tabs (`admin-user-detail.ts`), which reuses the Profile's stats view. Its text is in English and Vietnamese.
-- **Web version only:** The `/admin` route has the `webOnly` guard (`admin/admin-web-only.ts`), so the installed app is sent to Play. A standalone window is the installed app. A `fullscreen` window counts only on a touch screen, because a desktop browser in fullscreen (F11) reports `fullscreen` too. It is a client rule: The API stays behind the admin login either way.
+- **Admin app:** `projects/admin`, a separate Angular project with its own entry page, shell, plain CSS and English and Vietnamese catalogs (Vietnamese by default).
+  - **Shares only:** The API and the browser-safe `protocol` types. A lint rule (`eslint.config.js`) blocks imports of `content`, `engine`, `bots`, Angular Material and any file of the game app.
+  - **Screens:** A sortable table (15 columns) with a kind filter. Clicking a row opens a detail panel with the Stats and History tabs.
+  - **Build:** `npm run build:admin` writes `dist/admin/browser`. `npm run admin:web` serves it on port 4202 in development, with `/api` proxied to the API server.
+- **Served at `/admin`:** `ADMIN_STATIC_DIR` is the build folder.
+  - **On:** The server serves it, with `index.html` for a deep link, only when the admin is configured and the folder is set (`http/app.ts`, `createStaticHandler` with a `/admin` prefix).
+  - **Off:** Otherwise `/admin` and everything under it answers 404 `not_found`, never the game app. `/administrator` and `/admin.html` are not under `/admin`.
+  - **Same origin:** The cookie, the Origin check and the rate limits work as for the game.
 
 ### Google sign-in
 

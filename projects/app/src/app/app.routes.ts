@@ -2,7 +2,6 @@ import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { requireSignIn } from './auth/require-sign-in';
 import { offlineOnly, tutorialEnabled } from './feature-flags';
-import { webOnly } from './admin/admin-web-only';
 import { DEV_ROUTES } from './dev/dev-routes';
 import { homeRedirect } from './home-redirect';
 import { playRedirect } from './play-redirect';
@@ -22,8 +21,6 @@ export const routes: Routes = [
   { path: 'profile', canActivate: [requireSignIn], loadComponent: () => import('./profile/profile-page').then((m) => m.ProfilePage) },
   // My Games is the Profile's History tab now; old links still land on it.
   { path: 'my-games', redirectTo: () => inject(Router).parseUrl('/profile?tab=history') },
-  // Its own login (a server-side admin account), linked from nowhere, and only for the web version: the installed app is sent to Play.
-  { path: 'admin', canActivate: [webOnly], loadComponent: () => import('./admin/admin-page').then((m) => m.AdminPage) },
   { path: 'sign-in', loadComponent: () => import('./auth/sign-in').then((m) => m.SignIn) },
   { path: 'sign-up', loadComponent: () => import('./auth/sign-up').then((m) => m.SignUp) },
   { path: 'guest', loadComponent: () => import('./auth/guest').then((m) => m.PlayAsGuest) },
