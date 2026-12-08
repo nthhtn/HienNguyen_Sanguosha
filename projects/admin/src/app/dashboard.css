@@ -71,8 +71,7 @@ th[aria-sort='descending'] button::after {
 tr.user-row {
   cursor: pointer;
 }
-tr.user-row:hover,
-tr.user-row.selected {
+tr.user-row:hover {
   background: var(--surface-2);
 }
 button:focus-visible,
@@ -81,22 +80,15 @@ tr.user-row:focus-visible {
   outline-offset: -2px;
 }
 
-.layout {
-  display: grid;
-  gap: 16px;
-  align-items: start;
+.name-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
 }
-@media (min-width: 960px) {
-  .layout.with-detail {
-    grid-template-columns: minmax(0, 1fr) 440px;
-  }
+.name-link:hover {
+  text-decoration: underline;
 }
-@media (max-width: 959px) {
-  adm-detail {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    padding: var(--gutter);
-    background: var(--bg);
-  }
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

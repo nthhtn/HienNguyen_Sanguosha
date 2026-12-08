@@ -1,32 +1,34 @@
 import { Component, inject, signal } from '@angular/core';
-import type { AdminUserRow } from 'protocol';
+import { RouterOutlet } from '@angular/router';
 import { AdminApi, ApiError, errorMsg } from './api';
 import { I18n } from './i18n/i18n.service';
 import { TMsgPipe, TPipe, type Msg } from './i18n/t.pipe';
-import { Dashboard } from './dashboard';
+import { Directory } from './directory';
 import { Shell } from './shell';
 import { SignIn } from './sign-in';
 
-// The admin dashboard: its own app, apart from the game.
+// The admin dashboard: its own app, apart from the game. One main landmark around every screen; the router shows the list or a user's page once signed in.
 @Component({
   selector: 'adm-root',
-  imports: [Shell, SignIn, Dashboard, TPipe, TMsgPipe],
+  imports: [RouterOutlet, Shell, SignIn, TPipe, TMsgPipe],
   template: `
     <adm-shell [signedIn]="state() === 'ready'" (signOut)="signOut()" />
-    @switch (state()) {
-      @case ('signIn') {
-        @if (loadError()) {
-          <p class="load-error" role="alert">{{ loadError() | tm }}</p>
+    <main>
+      @switch (state()) {
+        @case ('signIn') {
+          @if (loadError()) {
+            <p class="load-error" role="alert">{{ loadError() | tm }}</p>
+          }
+          <adm-sign-in (signedIn)="onSignedIn()" />
         }
-        <adm-sign-in (signedIn)="onSignedIn()" />
+        @case ('unavailable') {
+          <p class="unavailable">{{ 'admin.unavailable' | t }}</p>
+        }
+        @case ('ready') {
+          <router-outlet />
+        }
       }
-      @case ('unavailable') {
-        <p class="unavailable">{{ 'admin.unavailable' | t }}</p>
-      }
-      @case ('ready') {
-        <main class="ready"><adm-dashboard [users]="users()" /></main>
-      }
-    }
+    </main>
   `,
   styles: [
     `
@@ -44,9 +46,9 @@ import { SignIn } from './sign-in';
 export class App {
   private readonly api = inject(AdminApi);
   private readonly i18n = inject(I18n);
+  private readonly directory = inject(Directory);
 
   readonly state = signal<'loading' | 'signIn' | 'unavailable' | 'ready'>('loading');
-  readonly users = signal<AdminUserRow[]>([]);
   readonly loadError = signal<Msg | null>(null);
 
   constructor() {
@@ -57,7 +59,9 @@ export class App {
   private async check(): Promise<void> {
     this.loadError.set(null);
     try {
-      this.users.set(await this.api.users());
+      this.directory.users.set(await this.api.users());
+      // The names are not waited for: until they arrive, Generals show by their ids.
+      void this.directory.loadNames();
       this.state.set('ready');
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
@@ -76,7 +80,7 @@ export class App {
     } catch {
       // The cookie is the server's to end; the app goes back to the form either way.
     }
-    this.users.set([]);
+    this.directory.clear();
     this.loadError.set(null);
     this.state.set('signIn');
   }

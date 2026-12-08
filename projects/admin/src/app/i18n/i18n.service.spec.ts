@@ -52,4 +52,11 @@ describe('I18n', () => {
   it('has exactly the same keys in English and Vietnamese', () => {
     expect(Object.keys(vi).sort()).toEqual(Object.keys(en).sort());
   });
+
+  it('has none of the keys of the side panel and its tabs, which the user page replaced', () => {
+    for (const key of ['admin.detail.close', 'admin.detail.tabs', 'admin.detail.tab.stats', 'admin.detail.tab.history']) {
+      expect(Object.keys(en)).not.toContain(key);
+      expect(Object.keys(vi)).not.toContain(key);
+    }
+  });
 });
