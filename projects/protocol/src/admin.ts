@@ -63,3 +63,8 @@ export interface AdminGameRow {
 export interface AdminUserGames {
   games: AdminGameRow[];
 }
+
+// Every General's name in each language, by the id a seat result stores. The admin app has no game content of its own.
+export interface AdminGeneralNames {
+  names: Record<string, { en: string; vi: string }>;
+}

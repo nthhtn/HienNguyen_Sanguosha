@@ -1,5 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AdminSignInBodySchema, AdminUserParamsSchema, ProfileQuerySchema } from 'protocol/schemas';
+import { generalNames } from '../admin/generalNames';
 import { AdminService, ADMIN_SESSION_MS } from '../admin/adminService';
 import { AuthRateLimits } from '../auth/rateLimits';
 import { errorBody } from './errors';
@@ -53,6 +54,8 @@ export function registerAdminRoutes(app: TypedApp, deps: AdminRouteDeps): void {
   });
 
   app.get('/api/admin/users', { onRequest: adminOnly }, async () => ({ users: await admin.listUsers() }));
+
+  app.get('/api/admin/general-names', { onRequest: adminOnly }, async () => ({ names: generalNames() }));
 
   // A malformed id is an id that matches no user (404), not a bad request; a bad mode is still a bad request.
   // `attachValidation` lets the handler tell the two apart.

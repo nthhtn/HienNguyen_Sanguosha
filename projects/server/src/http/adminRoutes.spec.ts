@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import type { AdminProfile, AdminUserGames, AdminUsersResponse } from 'protocol';
+import type { AdminGeneralNames, AdminProfile, AdminUserGames, AdminUsersResponse } from 'protocol';
 import { AdminService } from '../admin/adminService';
 import { AccountService } from '../auth/accounts';
 import { hashPassword } from '../auth/password';
@@ -208,6 +208,31 @@ describe('admin routes', () => {
       const { app } = await setup({ admin: false });
       expect((await get(app, `/api/admin/users/${UNKNOWN}/profile`)).statusCode).toBe(404);
       expect((await get(app, `/api/admin/users/${UNKNOWN}/games`)).statusCode).toBe(404);
+    });
+  });
+
+  describe('general names', () => {
+    it('answers the names with the admin cookie', async () => {
+      const { app } = await setup();
+      const res = await get(app, '/api/admin/general-names', { sgs_admin: await signIn(app) });
+      expect(res.statusCode).toBe(200);
+      expect((res.json() as AdminGeneralNames).names['cao-cao']).toEqual({ en: 'Cao Cao', vi: 'Tào Tháo' });
+    });
+
+    it('answers 401 without the cookie, with an unknown one and with a player session only', async () => {
+      const { app } = await setup();
+      const signUp = await post(app, '/api/auth/signup', { email: 'bo@example.com', password: 'secret-pass', displayName: 'Bo' });
+      const player = signUp.cookies.find((c) => c.name === 'sgs_session')!.value;
+      for (const cookies of [{}, { sgs_admin: 'unknown' }, { sgs_session: player }] as Record<string, string>[]) {
+        const res = await get(app, '/api/admin/general-names', cookies);
+        expect(res.statusCode).toBe(401);
+        expect(res.json().code).toBe('not_signed_in');
+      }
+    });
+
+    it('is not there when no admin is configured', async () => {
+      const { app } = await setup({ admin: false });
+      expect((await get(app, '/api/admin/general-names')).statusCode).toBe(404);
     });
   });
 });
