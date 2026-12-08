@@ -1,8 +1,11 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { AdminUserRow } from 'protocol';
+import { AdminApi } from './api';
+import { Detail } from './detail';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
+import type { GeneralNames } from './names';
 import { filterUsers, sortUsers, type KindFilter, type SortDirection, type SortKey } from './table';
 
 interface Column {
@@ -38,7 +41,7 @@ const KINDS: readonly { id: KindFilter; label: MessageKey }[] = [
 // Every user, registered or guest, with their game stats. Presentation only: the server counts every number.
 @Component({
   selector: 'adm-dashboard',
-  imports: [TPipe],
+  imports: [TPipe, Detail],
   styleUrl: './dashboard.css',
   template: `
     <section class="dashboard">
@@ -53,39 +56,44 @@ const KINDS: readonly { id: KindFilter; label: MessageKey }[] = [
       @if (users().length === 0) {
         <p class="empty">{{ 'admin.empty' | t }}</p>
       } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                @for (column of columns; track column.key) {
-                  <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
-                    <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (user of rows(); track user.id) {
-                <tr class="user-row" tabindex="0" [class.selected]="selected()?.id === user.id" [attr.aria-current]="selected()?.id === user.id ? 'true' : null" (click)="select(user)" (keydown.enter)="select(user)" (keydown.space)="$event.preventDefault(); select(user)">
-                  <td>{{ user.displayName }}</td>
-                  <td>{{ kindLabel(user) | t }}</td>
-                  <td>{{ user.email ?? '' }}</td>
-                  <td>{{ date(user.createdAt) }}</td>
-                  <td>{{ dateTime(user.lastSeenAt) }}</td>
-                  <td class="num">{{ user.games }}</td>
-                  <td class="num">{{ user.wins }}</td>
-                  <td class="num">{{ user.losses }}</td>
-                  <td class="num">{{ user.noResult }}</td>
-                  <td class="num">{{ percent(user.winRate) }}</td>
-                  <td class="num">{{ user.eliminated }}</td>
-                  <td class="num">{{ user.soloGames }}</td>
-                  <td class="num">{{ user.onlineGames }}</td>
-                  <td class="num">{{ user.currentStreak }}</td>
-                  <td class="num">{{ user.bestStreak }}</td>
+        <div class="layout" [class.with-detail]="selected()">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  @for (column of columns; track column.key) {
+                    <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
+                      <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
+                    </th>
+                  }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (user of rows(); track user.id) {
+                  <tr class="user-row" tabindex="0" [class.selected]="selected()?.id === user.id" [attr.aria-current]="selected()?.id === user.id ? 'true' : null" (click)="select(user)" (keydown.enter)="select(user)" (keydown.space)="$event.preventDefault(); select(user)">
+                    <td>{{ user.displayName }}</td>
+                    <td>{{ kindLabel(user) | t }}</td>
+                    <td>{{ user.email ?? '' }}</td>
+                    <td>{{ date(user.createdAt) }}</td>
+                    <td>{{ dateTime(user.lastSeenAt) }}</td>
+                    <td class="num">{{ user.games }}</td>
+                    <td class="num">{{ user.wins }}</td>
+                    <td class="num">{{ user.losses }}</td>
+                    <td class="num">{{ user.noResult }}</td>
+                    <td class="num">{{ percent(user.winRate) }}</td>
+                    <td class="num">{{ user.eliminated }}</td>
+                    <td class="num">{{ user.soloGames }}</td>
+                    <td class="num">{{ user.onlineGames }}</td>
+                    <td class="num">{{ user.currentStreak }}</td>
+                    <td class="num">{{ user.bestStreak }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (selected(); as user) {
+            <adm-detail [user]="user" [names]="names()" (closed)="selected.set(null)" />
+          }
         </div>
       }
     </section>
@@ -93,6 +101,7 @@ const KINDS: readonly { id: KindFilter; label: MessageKey }[] = [
 })
 export class Dashboard {
   private readonly i18n = inject(I18n);
+  private readonly api = inject(AdminApi);
   protected readonly columns = COLUMNS;
   protected readonly kinds = KINDS;
 
@@ -102,7 +111,21 @@ export class Dashboard {
   readonly direction = signal<SortDirection>('desc');
   // The user whose detail is open.
   readonly selected = signal<AdminUserRow | null>(null);
+  // Every General's name in both languages, from the server; empty when that request fails (the panel then shows ids).
+  protected readonly names = signal<GeneralNames>({});
   protected readonly rows = computed(() => sortUsers(filterUsers(this.users(), this.kind()), this.sortKey(), this.direction()));
+
+  constructor() {
+    void this.loadNames();
+  }
+
+  private async loadNames(): Promise<void> {
+    try {
+      this.names.set(await this.api.generalNames());
+    } catch {
+      // Generals then show by their ids in Title Case.
+    }
+  }
 
   protected select(user: AdminUserRow): void {
     this.selected.set(user);
