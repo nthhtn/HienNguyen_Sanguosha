@@ -6,9 +6,13 @@
 .admin-card {
   width: min(100%, 420px);
 }
+mat-card-header {
+  padding-top: 20px;
+}
 form {
   display: flex;
   flex-direction: column;
+  padding-top: 20px;
 }
 .error {
   color: var(--mat-sys-error);
