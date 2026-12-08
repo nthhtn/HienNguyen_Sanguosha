@@ -15,7 +15,7 @@
 - **Same rules as the Profile:** Win, loss and no-result counting and `winRate = wins / (wins + losses)` (null when 0) come from `projects/server/src/profile/stats.ts`. Nothing is recounted in the app.
 - **Columns:** Name, Kind, Email, Joined, Last Seen, Games, Wins, Losses, No Result, Win Rate, Eliminated, Solo Games, Online Games, Current Streak, Best Streak.
 - **Routes:** `GET /api/admin/users/:id/profile?mode=all|solo|online` and `GET /api/admin/users/:id/games`, behind the `sgs_admin` cookie. An unknown or malformed id answers `404 not_found`.
-- **Game mode:** The deck the game was played with (`rules.deck`). A game with no stored deck is the default deck, resolved with `deckFor` from `content` (`projects/content/src/lib/decks.ts`), as the rest of the server does.
+- **Game mode:** The deck the game was played with (`rules.deck`). A game with no stored deck is the default deck, resolved with `deckIdOf` from `content` (`projects/content/src/lib/decks.ts`), as the rest of the server does.
 - **By General:** Every General the user played, main or deputy, not capped at 10. A General never shown (null) is not counted.
 - **History:** A list only, newest first. No replay link. No other player's email or id leaves the server.
 - **Layering:** Persistence rows stay raw (`deck` is the stored `rules.deck`, or null). The server maps rows to wire types. The page renders what it is sent.
@@ -82,7 +82,7 @@
 - Test: `profile/stats.spec.ts`, `admin/adminService.spec.ts`, `admin/adminRow.spec.ts`, `admin/adminGames.spec.ts`
 
 **Interfaces:**
-- Consumes: Task 1 types, Task 2 `ProfileGameRow.deck` and `listAllSeatResults`, `deckFor` and `DECK_IDS` from `content`.
+- Consumes: Task 1 types, Task 2 `ProfileGameRow.deck` and `listAllSeatResults`, `deckIdOf` and `DECK_IDS` from `content`.
 - Produces:
   - `stats.ts`: `filterByMode(rows: ProfileGameRow[], mode: ProfileMode): ProfileGameRow[]` (the filter `computeProfile` already applies, extracted), `computeBreakdowns(rows: ProfileGameRow[], mode: ProfileMode): { byMode: ModeRecord[]; allGenerals: GeneralRecord[] }`, `computeAdminProfile(input: { displayName: string; memberSince: Date; rows: ProfileGameRow[]; mode: ProfileMode }): AdminProfile`.
   - `adminGames.ts`: `toAdminGames(entries: UserGameRecord[], rows: ProfileGameRow[]): AdminGameRow[]`.
