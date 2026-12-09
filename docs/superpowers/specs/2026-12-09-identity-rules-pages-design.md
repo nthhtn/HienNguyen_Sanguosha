@@ -63,7 +63,7 @@ Addresses: Guozhan keeps `/wiki/rules/<page>`. Identity uses `/wiki/rules/identi
 | 8 | 1 | 2 | 4 | 1 |
 
 - **Dealing and reveal.** Roles are dealt at random. The Lord's role is public from the start. Every other role stays hidden until that seat dies.
-- **General selection.** The Lord chooses first, from every Lord-skill General available plus two random others. The other seats are then dealt 5 candidates (3 with too few Generals) and keep 1, all at the same time.
+- **General selection.** The Lord chooses first, from every General whose Lord skill is available, plus two random Generals without one. The other seats are then dealt 5 candidates (3 with too few Generals) and keep 1, all at the same time.
 - **HP and hands.** A seat's max HP is its General's printed HP, and the Lord gets +1 at 5 or more seats. Each seat starts with 4 cards.
 - **First turn.** The Lord goes first, then play goes counter-clockwise.
 
@@ -71,7 +71,7 @@ Addresses: Guozhan keeps `/wiki/rules/<page>`. Identity uses `/wiki/rules/identi
 
 - **Lord and Loyalists.** Win when every Rebel and Traitor is dead.
 - **Rebels.** Win when the Lord is dead and the Traitor is not the last seat alive.
-- **Traitor.** Wins only as the last living seat, after every Rebel and Loyalist is dead and the Traitor kills the Lord one-on-one.
+- **Traitor.** Wins only when the Lord is dead and the Traitor is the last living seat, however the Lord died. Usually every Rebel and Loyalist falls first and the Traitor then kills the Lord one-on-one.
 - **Several at once.** The Lord's death is checked first. If the Lord dies while any seat other than the Traitor lives, the Rebels win. If the Lord and the Traitor die together and nobody else lives, the Rebels win.
 - **Killing a Rebel.** The killer draws 3 cards, whatever the killer's own role.
 - **The Lord kills a Loyalist.** The Lord discards every hand and equipped card.

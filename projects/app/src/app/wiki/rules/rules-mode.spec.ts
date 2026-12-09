@@ -29,6 +29,8 @@ describe('RulesMode', () => {
   it('keeps a key that has no Identity sibling, in either mode', async () => {
     const rules = await mode('/wiki/rules/identity/turn');
     expect(rules.keyFor('rules.turn.draw')).toBe('rules.turn.draw');
+    TestBed.resetTestingModule();
+    expect((await mode('/wiki/rules/turn')).keyFor('rules.turn.draw')).toBe('rules.turn.draw');
   });
 
   it('moves a Guozhan Rules address to its Identity twin only for pages that have one', async () => {

@@ -22,6 +22,8 @@ describe('the Identity rules pages in English', () => {
     expect(whole).toContain('4 cards');
     expect(whole).toContain('+1 HP');
     expect(whole).toContain('3 when there are too few Generals');
+    // The Lord's candidates: Lord-skill Generals whose skill is available, plus two without one.
+    expect(whole).toContain('whose Lord skill is available, plus two random Generals without one');
   });
 
   it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {
@@ -47,6 +49,8 @@ describe('the Identity rules pages in English', () => {
     expect(at('The Rebels win')).toBeGreaterThan(at('Loyalists win'));
     expect(at('The Traitor wins')).toBeGreaterThan(at('The Rebels win'));
     expect(whole).toContain('last living seat');
+    // The engine's rule: the Lord is dead and the Traitor is the one seat left, however the Lord died.
+    expect(whole).toContain('when the Lord is dead and the Traitor is the last living seat');
     expect(whole).toContain('draws 3 cards');
     expect(whole).toContain('discards every hand and equipped card');
     expect(whole).toContain('Lightning');

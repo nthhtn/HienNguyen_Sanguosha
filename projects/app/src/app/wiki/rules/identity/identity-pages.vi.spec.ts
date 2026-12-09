@@ -53,6 +53,14 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect((await open('overview')).links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/identity/setup', '/wiki/rules/identity/winning']));
   });
 
+  it('names dying one way, "trận vong", on the three Identity pages', async () => {
+    for (const page of ['overview', 'setup', 'winning']) {
+      TestBed.resetTestingModule();
+      const { lines } = await open(page);
+      expect(lines.filter((line) => /gục/.test(line))).toEqual([]);
+    }
+  });
+
   it('no sentence starts with a lowercase letter', async () => {
     for (const page of ['overview', 'setup', 'winning', 'glossary']) {
       TestBed.resetTestingModule();

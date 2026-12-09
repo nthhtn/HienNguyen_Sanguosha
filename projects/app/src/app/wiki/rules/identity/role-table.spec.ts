@@ -12,6 +12,14 @@ describe('the Identity role table', () => {
     const rows = [...el.querySelectorAll('table.roles tbody tr')].map((tr) => [...tr.querySelectorAll('th, td')].map((cell) => Number(cell.textContent!.trim())));
     const seatCounts = Array.from({ length: IDENTITY_MAX_SEATS - IDENTITY_MIN_SEATS + 1 }, (_, i) => IDENTITY_MIN_SEATS + i);
     expect(rows.map((row) => row[0])).toEqual(seatCounts);
+    // The rule as the design states it, not read back from roleSet.
+    expect(rows).toEqual([
+      [4, 1, 0, 2, 1],
+      [5, 1, 1, 2, 1],
+      [6, 1, 1, 3, 1],
+      [7, 1, 2, 3, 1],
+      [8, 1, 2, 4, 1],
+    ]);
     for (const row of rows) {
       const set = roleSet(row[0]);
       expect(row.slice(1)).toEqual(ROLES.map((role) => set.filter((r) => r === role).length));
