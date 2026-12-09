@@ -19,7 +19,7 @@ const ROLES = ['lord', 'loyalist', 'rebel', 'traitor'] as const satisfies readon
     <ul>
       @for (role of roles; track role.id) {
         <li>
-          <b>{{ role.name | t }}.</b> <app-rich [key]="role.text" />
+          <b>{{ role.name | t }}.</b>&ngsp;<app-rich [key]="role.text" />
         </li>
       }
     </ul>
@@ -29,7 +29,7 @@ const ROLES = ['lord', 'loyalist', 'rebel', 'traitor'] as const satisfies readon
         <li>
           <div class="body">
             <p>
-              <b>{{ beatTitleKey(beat) | t }}.</b> <app-rich [key]="beatKey(beat)" />
+              <b>{{ beatTitleKey(beat) | t }}.</b>&ngsp;<app-rich [key]="beatKey(beat)" />
             </p>
           </div>
         </li>

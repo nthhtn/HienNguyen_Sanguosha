@@ -122,7 +122,7 @@ When an item is done, delete its entry and say where it went in the commit.
 ### The Identity Rules pages are not seen in a browser
 
 - **What is missing.**
-  - The mode switch, the three Identity pages and the shared pages in Identity mode were checked by specs only, not on the phone layout, in the dark theme or in a browser.
+  - The mode switch, the three Identity pages and the shared pages in Identity mode are covered by specs. On 2026-12-09 the Setup and Roles and Winning and Kills pages were looked at in a browser, in Vietnamese, on a desktop and a phone layout. The Overview, the shared pages, English and the dark theme were not.
   - The scenes on the shared pages (Damage, Response) still show a Force tag on a seat, although Identity has no Forces.
   - Recorded on 2026-12-09.
 - **Why it waits.**

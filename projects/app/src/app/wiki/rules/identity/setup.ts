@@ -26,7 +26,7 @@ const TABLE = Array.from({ length: IDENTITY_MAX_SEATS - IDENTITY_MIN_SEATS + 1 }
     <ul>
       @for (role of roles; track role.id) {
         <li>
-          <b>{{ role.name | t }}.</b> <app-rich [key]="role.text" />
+          <b>{{ role.name | t }}.</b>&ngsp;<app-rich [key]="role.text" />
         </li>
       }
     </ul>
