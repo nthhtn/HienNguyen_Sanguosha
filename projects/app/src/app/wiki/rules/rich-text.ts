@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { cardDisplayData } from 'content';
 import { I18n } from '../../i18n/i18n.service';
 import type { MessageKey } from '../../i18n/messages';
+import { RulesMode } from './rules-mode';
 
 // A sentence from the catalog that may hold a link or a name:
 //   [[/wiki/rules/setup|Setup]]  a link to a Wiki page, labelled in the sentence's language
@@ -40,12 +41,14 @@ export function parseRich(source: string): RichPart[] {
 })
 export class RichText {
   private readonly i18n = inject(I18n);
+  private readonly mode = inject(RulesMode);
   readonly key = input<MessageKey>();
   readonly text = input<string>();
 
   protected readonly parts = computed(() => {
     const key = this.key();
-    const source = key ? this.i18n.t(key) : (this.text() ?? '');
+    // On an Identity page a sentence with an Identity version shows that one.
+    const source = key ? this.i18n.t(this.mode.keyFor(key)) : (this.text() ?? '');
     const locale = this.i18n.locale();
     return parseRich(source).map((part): { text: string; path?: string; fragment?: string } => {
       switch (part.kind) {
@@ -53,7 +56,7 @@ export class RichText {
           return { text: part.text };
         case 'link':
           // A link may end in #section, a heading on the page it opens.
-          return { text: part.text, path: part.path.split('#')[0], fragment: part.path.split('#')[1] };
+          return { text: part.text, path: this.mode.pathFor(part.path.split('#')[0]), fragment: part.path.split('#')[1] };
         case 'card':
           return { text: cardDisplayData(part.id, locale)?.name ?? part.id };
         case 'force':

@@ -9,3 +9,14 @@ export const RULES_PAGES: { path: string; label: MessageKey }[] = [
   { path: '/wiki/rules/judgment', label: 'rules.group.judgment' },
   { path: '/wiki/rules/glossary', label: 'nav.rules.glossary' },
 ];
+
+// The same for Identity: its own Overview, Setup and Winning pages, and the shared Turn, Attack, Judgment and Glossary.
+export const IDENTITY_RULES_PAGES: { path: string; label: MessageKey }[] = [
+  { path: '/wiki/rules/identity/overview', label: 'nav.rules.overview' },
+  { path: '/wiki/rules/identity/setup', label: 'rules.identity.group.setup' },
+  { path: '/wiki/rules/identity/winning', label: 'rules.identity.group.winning' },
+  { path: '/wiki/rules/identity/turn', label: 'rules.group.turn' },
+  { path: '/wiki/rules/identity/attack', label: 'rules.group.attack' },
+  { path: '/wiki/rules/identity/judgment', label: 'rules.group.judgment' },
+  { path: '/wiki/rules/identity/glossary', label: 'nav.rules.glossary' },
+];
