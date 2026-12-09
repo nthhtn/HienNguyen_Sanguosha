@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { GameRules } from 'engine';
 import type { ActionSource } from 'protocol';
 import { GameSeat, SeatResultRecord } from './records';
 import { EmailTakenError, IdentityTakenError, NameTakenError, NewGameAction, RepositoryHarness, StaleGameError } from './repositories';
@@ -614,7 +615,7 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
   describe('seat results', () => {
     const RESULT = { endedAt: 9, winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0'] };
     // A two-seat game: a bot on seat-0 and the user (or nobody) on seat-1.
-    const play = async (userId: string | null, status: 'running' | 'finished' | 'broken', finishedAt: Date | null, visibility: 'open' | 'solo' = 'open') => {
+    const play = async (userId: string | null, status: 'running' | 'finished' | 'broken', finishedAt: Date | null, visibility: 'open' | 'solo' = 'open', rules: GameRules = {}) => {
       const room = await repos().rooms.create({ visibility, seatCount: 2, rules: {}, now: NOW });
       const person = await repos().rooms.addPlayer({ roomId: room.id, userId, kind: 'human', displayName: 'Ann', now: NOW });
       const bot = await repos().rooms.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: 'Bot 1', now: NOW });
@@ -622,7 +623,7 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
         { seatId: 'seat-0', roomPlayerId: bot.id, name: 'Bot 1', kind: 'bot' },
         { seatId: 'seat-1', roomPlayerId: person.id, name: 'Ann', kind: 'human' },
       ];
-      const game = await repos().games.create({ roomId: room.id, seed: 1, seats, rules: {}, buildId: 'build-1', now: NOW });
+      const game = await repos().games.create({ roomId: room.id, seed: 1, seats, rules, buildId: 'build-1', now: NOW });
       if (status !== 'running') await repos().games.update(game.id, { status, result: status === 'finished' ? RESULT : null, finishedAt });
       return game;
     };
@@ -664,6 +665,33 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
       expect(await repos().games.listSeatResultsForUser(randomUUID())).toEqual([]);
     });
 
+    it("carries the game's stored deck on a row, and null when the game has none", async () => {
+      const user = await registered();
+      const withDeck = await play(user.id, 'finished', minutes(1), 'open', { deck: 'kingdomWars' });
+      const without = await play(user.id, 'finished', minutes(2));
+      await repos().games.saveSeatResults([row(withDeck.id, user.id), row(without.id, user.id)]);
+      const rows = await repos().games.listSeatResultsForUser(user.id);
+      expect(rows.map((r) => [r.gameId, r.deck])).toEqual([[without.id, null], [withDeck.id, 'kingdomWars']]);
+    });
+
+    it("lists every user's rows of finished games, newest first, and leaves out running games and deleted users", async () => {
+      const ann = await registered();
+      const bo = await registered();
+      const guest = await repos().users.createGuest({ displayName: 'Gone', now: NOW });
+      const older = await play(ann.id, 'finished', minutes(1), 'solo');
+      const newer = await play(bo.id, 'finished', minutes(5), 'open', { deck: 'identity' });
+      const running = await play(ann.id, 'running', null);
+      const gone = await play(guest.id, 'finished', minutes(3));
+      await repos().games.saveSeatResults([row(older.id, ann.id), row(newer.id, bo.id), row(running.id, ann.id), row(gone.id, guest.id)]);
+      await repos().users.deleteIdleGuests(minutes(60));
+      const all = await repos().games.listAllSeatResults();
+      const mine = all.filter((r) => [older.id, newer.id, running.id, gone.id].includes(r.gameId));
+      expect(mine.map((r) => [r.gameId, r.userId, r.visibility, r.deck])).toEqual([
+        [newer.id, bo.id, 'open', 'identity'],
+        [older.id, ann.id, 'solo', null],
+      ]);
+    });
+
     it('removes the rows of a guest when the idle guest is deleted', async () => {
       const guest = await repos().users.createGuest({ displayName: 'Guest', now: NOW });
       const game = await play(guest.id, 'finished', minutes(1));
@@ -682,6 +710,47 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
       expect(unrecorded.some((entry) => entry.game.id === nobody.id || entry.game.id === running.id)).toBe(false);
       await repos().games.saveSeatResults([row(game.id, user.id)]);
       expect((await repos().games.listUnrecordedFinishedGames()).some((entry) => entry.game.id === game.id)).toBe(false);
+    });
+  });
+
+  describe('users with stats', () => {
+    // A finished two-seat game with a result row for `userId` on seat-1.
+    const finishedGame = async (userId: string, won: boolean | null, eliminated: boolean, status: 'finished' | 'running' = 'finished') => {
+      const room = await repos().rooms.create({ visibility: 'open', seatCount: 2, rules: {}, now: NOW });
+      const person = await repos().rooms.addPlayer({ roomId: room.id, userId, kind: 'human', displayName: 'P', now: NOW });
+      const game = await repos().games.create({ roomId: room.id, seed: 1, seats: [{ seatId: 'seat-1', roomPlayerId: person.id, name: 'P', kind: 'human' }], rules: {}, buildId: 'b', now: NOW });
+      if (status === 'finished') await repos().games.update(game.id, { status: 'finished', result: { endedAt: 1, winningSeatIds: [], losingSeatIds: [] }, finishedAt: minutes(1) });
+      await repos().games.saveSeatResults([{ gameId: game.id, seatId: 'seat-1', userId, mainGeneralId: null, deputyGeneralId: null, kingdom: 'Wei', allegiance: 'kingdom', eliminated, won }]);
+    };
+
+    it('lists every user with their seat-result counts, newest last seen first', async () => {
+      const ann = await registered();
+      const guest = await repos().users.createGuest({ displayName: 'Gus', now: NOW });
+      const idle = await registered();
+      await finishedGame(ann.id, true, false);
+      await finishedGame(ann.id, false, true);
+      await finishedGame(ann.id, null, false);
+      await finishedGame(guest.id, true, false);
+      await repos().users.touch(ann.id, minutes(30));
+      await repos().users.touch(guest.id, minutes(20));
+      await repos().users.touch(idle.id, minutes(10));
+
+      const mine = (await repos().users.listWithStats()).filter((entry) => [ann.id, guest.id, idle.id].includes(entry.user.id));
+      expect(mine.map((entry) => entry.user.id)).toEqual([ann.id, guest.id, idle.id]);
+      expect(mine.map(({ games, wins, losses, eliminated }) => ({ games, wins, losses, eliminated }))).toEqual([
+        { games: 3, wins: 1, losses: 1, eliminated: 1 },
+        { games: 1, wins: 1, losses: 0, eliminated: 0 },
+        { games: 0, wins: 0, losses: 0, eliminated: 0 },
+      ]);
+      expect(mine[1].user).toMatchObject({ kind: 'guest', email: null });
+    });
+
+    it('counts only finished games', async () => {
+      const ann = await registered();
+      await finishedGame(ann.id, true, false);
+      await finishedGame(ann.id, true, false, 'running');
+      const entry = (await repos().users.listWithStats()).find((e) => e.user.id === ann.id);
+      expect(entry).toMatchObject({ games: 1, wins: 1 });
     });
   });
 

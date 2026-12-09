@@ -12,8 +12,10 @@ describe('loadConfig', () => {
       cookieSecure: false,
       production: false,
       staticDir: null,
+      adminStaticDir: null,
       databaseSsl: false,
       google: null,
+      admin: null,
     });
   });
 
@@ -27,6 +29,7 @@ describe('loadConfig', () => {
       BUILD_ID: 'abc123',
       TRUST_PROXY: '1',
       STATIC_DIR: '/app/dist/app/browser',
+      ADMIN_STATIC_DIR: '/app/dist/admin/browser',
       DATABASE_SSL: 'require',
     });
     expect(config).toEqual({
@@ -39,9 +42,20 @@ describe('loadConfig', () => {
       cookieSecure: true,
       production: true,
       staticDir: '/app/dist/app/browser',
+      adminStaticDir: '/app/dist/admin/browser',
       databaseSsl: true,
       google: null,
+      admin: null,
     });
+  });
+
+  it('has no admin unless both the username and the password hash are set', () => {
+    const hash = 'scrypt$16384$8$1$c2FsdA$a2V5';
+    expect(loadConfig({}).admin).toBeNull();
+    expect(loadConfig({ ADMIN_USERNAME: 'owner', ADMIN_PASSWORD_HASH: hash }).admin).toEqual({ username: 'owner', passwordHash: hash });
+    expect(() => loadConfig({ ADMIN_USERNAME: 'owner' })).toThrow(ConfigError);
+    expect(() => loadConfig({ ADMIN_PASSWORD_HASH: hash })).toThrow(ConfigError);
+    expect(() => loadConfig({ ADMIN_USERNAME: 'owner', ADMIN_PASSWORD_HASH: 'plain-password' })).toThrow(/scrypt/);
   });
 
   it('has no Google sign-in unless both credentials are set', () => {
@@ -61,6 +75,11 @@ describe('loadConfig', () => {
 
   it('treats an empty STATIC_DIR as unset', () => {
     expect(loadConfig({ STATIC_DIR: '' }).staticDir).toBeNull();
+  });
+
+  it('treats an empty or missing ADMIN_STATIC_DIR as unset', () => {
+    expect(loadConfig({ ADMIN_STATIC_DIR: '' }).adminStaticDir).toBeNull();
+    expect(loadConfig({}).adminStaticDir).toBeNull();
   });
 
   it('reads DATABASE_SSL=require and off', () => {

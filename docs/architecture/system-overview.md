@@ -19,6 +19,7 @@ Three more projects are not layers but support them:
 | Project | Purpose |
 |---|---|
 | `projects/protocol` | The wire contract between app and server: Schemas, message types, limits, error codes, `PROTOCOL_VERSION`. Framework-free. |
+| `projects/admin` | The admin dashboard: A separate Angular app, served at `/admin`, sharing only the API and the `protocol` types. |
 | `projects/bots` | Computer opponents. Framework-free; they only see a redacted state and the engine's legal actions. |
 | `projects/sim` | A headless simulator and invariant checker that plays whole games under Node, plus a leak checker and a bot tournament runner. |
 

@@ -28,6 +28,7 @@ own how-to-run notes are in [projects/server/README.md](../../projects/server/RE
 | Project | Role | Framework |
 |---|---|---|
 | `projects/protocol` | • Every HTTP body and socket message as a TypeBox schema plus a TypeScript type, `PROTOCOL_VERSION`, and the shared limits and error codes.<br>• May import engine *types* (`Action`, `GameState`, `EngineEvent`, `GameRules`, `GameResult`); never server or database types.<br>• Its `public-api` is browser-safe, with the schemas behind `protocol/schemas`. | None |
+| `projects/admin` | • The admin dashboard: A separate app that talks to `/api/admin/*`.<br>• Imports only the browser-safe `protocol` types; a lint rule enforces it. | Angular (plain CSS, no Material) |
 | `projects/server` | The application layer, authoritative side: Accounts, rooms, the game runner, persistence, the socket. Imports `engine`, `content`, `bots` and `protocol`; nothing imports it. | Fastify, `ws`, Kysely on Postgres |
 
 Database rows never cross the wire. `server/persistence` maps rows to domain
@@ -61,6 +62,7 @@ projects/server/src/
   auth/          AccountService, scrypt password hashing, tokens, rate limits
   rooms/         Room (lobby rules), RoomService (live rooms, host rules, restore), ChatService, serial queue
   game/          GameRunner, engine calls and replay hashing (engineGame), history
+  admin/         AdminService (the admin login and its in-memory sessions) and the user rows for the dashboard
   profile/       ProfileService, `computeProfile` (the stats rules), seat results and their backfill
   views/         records and engine state to wire shapes
   persistence/   repository interfaces, in-memory and Postgres stores, migrations
@@ -81,6 +83,51 @@ The HTTP API and the socket both require the request's `Origin` to equal
 `127.0.0.1`, in development). Sign-up, guest, forgot-password and
 reset-password are rate limited per IP, which needs `TRUST_PROXY` set correctly
 behind a reverse proxy (the README explains the accepted values).
+
+### Admin dashboard
+
+A read-only dashboard for the owner: Every user, registered and guest, with their game stats. It is its own Angular app, `projects/admin`, completely apart from the game app, and the Node server serves it at `/admin`. The design is in `docs/superpowers/specs/2026-12-07-admin-dashboard-design.md`.
+
+- **Switch:** `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` (a scrypt hash from `npm run admin:hash`), both or neither. Without them the API routes are not registered and `/admin` answers 404.
+- **Login:** `POST /api/admin/sign-in` checks the pair with `AdminService`. It is not a player account, and a player session never opens the admin routes.
+- **Session:** A random token held in memory as its sha256, in an HttpOnly `sgs_admin` cookie (`SameSite=Strict`, path `/api/admin`). It lasts eight hours and is lost on a restart.
+- **Routes:**
+  - `POST /api/admin/sign-in` and `POST /api/admin/sign-out`.
+  - `GET /api/admin/users`: Every user with their numbers.
+  - `GET /api/admin/users/:id/profile?mode=all|solo|online`: One user's Profile stats, plus `byMode` and `allGenerals`.
+  - `GET /api/admin/users/:id/games`: One user's finished games (History).
+  - `GET /api/admin/general-names`: Every General's English and Vietnamese name and its classic portrait URL (`image`), by the id a seat result stores (`admin/generalNames.ts`). The admin app has no game content, so the server supplies them.
+  - `GET /api/admin/generals?mode=all|solo|online`: Every General a human played, across all users: Players (distinct users), Games, Wins, Losses and Win Rate.
+  - `GET /api/admin/modes?mode=all|solo|online`: Every game mode (the deck), across all users: Games (distinct finished games), Players, Wins, Losses and Win Rate.
+  - **Ids:** An unknown or malformed `:id` answers 404 `not_found`. A bad `mode` answers 400.
+- **Rate limits:** `adminSignInPerIp` and `adminSignInPerUsername` in `auth/rateLimits.ts`.
+- **Users list:** Two reads, grouped in code, never a query per user.
+  - **Counts:** `UserRepository.listWithStats` gives every user's games, wins, losses and eliminations in one grouped query.
+  - **Extras:** `GameRepository.listAllSeatResults` gives the rows for Solo Games, Online Games and the streaks, which use the Profile's `computeStreak`.
+  - **Mapper:** `toAdminUserRow` builds the wire's `AdminUserRow` and never carries the password hash.
+- **Totals:** `computeGeneralTotals` and `computeModeTotals` (`profile/stats.ts`) aggregate every human seat result with the Profile's win and loss rules and the same Solo and Online filter. `AdminService.generalTotals` and `modeTotals` read the rows with `listAllSeatResults`.
+- **Detail stats:** `computeAdminProfile` is `computeProfile` plus `computeBreakdowns` (`profile/stats.ts`), so the user page never disagrees with a player's own Profile.
+  - **By Game Mode:** A record per deck. `ProfileGameRow.deck` is the stored `rules.deck`, or null, and a null reads as the default deck through `deckIdOf`.
+  - **By General:** Every General played, main or deputy, not capped at 10.
+  - **History:** `toAdminGames` joins a user's finished games with their seat results. It carries no email and no other player's id, and no replay link.
+- **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
+- **Admin app:** `projects/admin`, a separate Angular project with its own entry page, shell, plain CSS and English and Vietnamese catalogs (Vietnamese by default).
+  - **Shares only:** The API and the browser-safe `protocol` types. A lint rule (`eslint.config.js`) blocks imports of `content`, `engine`, `bots`, Angular Material and any file of the game app.
+  - **Screens:** The user list at `/admin/`, a page per user at `/admin/users/<id>`, and the Generals and Modes pages at `/admin/generals` and `/admin/modes`, routed by a small Angular router under the `/admin/` base. A nav in the title bar (Users, Generals, Modes) shows when signed in.
+  - **Title bar:** A dark brand bar that stays at the top while scrolling: The name with a small mark, the nav as pills, and the language switch and Sign Out in the same style (the `--bar-*` tokens in `styles.css`).
+  - **Generals page:** A picture and name, Mode (from the id's `kingdomWars:` prefix), Players, Games, Wins, Losses and Win Rate, sortable, with the All, Solo and Online filter. Only Generals a human played are listed, and `kingdomWars:x` and `x` are separate rows.
+  - **Modes page:** One row per mode, sortable, with the same filter. Wins and losses count human seat results, so a game with several humans adds several; a note on the page says so.
+  - **Pictures:** The admin dashboard shows a General only with its classic art, whichever art set a player chose in the game. The server makes the URL with the game's own `generalSkinUrl` and sends it in the names. The files are the game's, served from the same origin as `/admin`, and the admin dev server forwards `/images` to the game's dev server. A General with no picture, or one that fails to load, shows its name alone.
+  - **List:** A sortable table (15 columns) with a kind filter, 20 users per page with a pager (Previous, Next, page numbers and a range). The card is as tall as 20 rows, so the pager stays at its bottom edge. A new sort or filter returns to page 1. A click on a row, or Enter or Space on it, opens the user's page, and the name is a real link that opens in a new browser tab.
+  - **User page:** A Back link, the user's name, kind and email, then a Stats section (with the All, Solo and Online filter) and a History section on the same page. The filter applies to the stats only.
+  - **Shared state:** A root `Directory` service holds the users and the General names, so Back shows the list at once. A user not in the list shows "User not found" and makes no requests.
+  - **Expired session:** An API call that answers `not_signed_in` (the session ended after eight hours, or the server restarted and forgot it) sends the app back to the sign-in form, empties the `Directory` and keeps the URL, so signing in again shows the same page.
+  - **Direct links:** The server already serves the admin `index.html` for any path under `/admin`, so a user's URL can be opened or reloaded. Signed out, it shows the sign-in form first, then the page.
+  - **Build:** `npm run build:admin` writes `dist/admin/browser`. `npm run admin:web` serves it on port 4202 in development, with `/api` proxied to the API server.
+- **Served at `/admin`:** `ADMIN_STATIC_DIR` is the build folder.
+  - **On:** The server serves it, with `index.html` for a deep link, only when the admin is configured and the folder is set (`http/app.ts`, `createStaticHandler` with a `/admin` prefix).
+  - **Off:** Otherwise `/admin` and everything under it answers 404 `not_found`, never the game app. `/administrator` and `/admin.html` are not under `/admin`.
+  - **Same origin:** The cookie, the Origin check and the rate limits work as for the game.
 
 ### Google sign-in
 

@@ -1,6 +1,8 @@
 import { GameHistory } from '../game/history';
 import { ProfileService } from '../profile/profileService';
 import { GoogleClient } from '../auth/google';
+import { AdminService } from '../admin/adminService';
+import { registerAdminRoutes } from './adminRoutes';
 import { registerGameRoutes } from './gameRoutes';
 import { registerGoogleRoutes } from './googleRoutes';
 import { registerProfileRoutes } from './profileRoutes';
@@ -33,12 +35,16 @@ export interface AppDeps {
   profile: ProfileService;
   // Null or unset turns Google sign-in off.
   google?: GoogleClient | null;
+  // Null or unset turns the admin dashboard's routes off (they answer 404).
+  admin?: AdminService | null;
   publicOrigin: string;
   // Heartbeat and hello timeouts; tests shorten them.
   socket?: SocketOptions;
   cookieSecure: boolean;
   // The built Angular app to serve; null or unset serves none.
   staticDir?: string | null;
+  // The built admin app to serve at /admin; used only when `admin` is set. Null or unset: /admin is a 404.
+  adminStaticDir?: string | null;
   // Passed to Fastify; see ServerConfig.trustProxy.
   trustProxy?: false | number | string[];
   production?: boolean;
@@ -46,6 +52,13 @@ export interface AppDeps {
   // Clock for the rate limits.
   now?: () => number;
   logger?: boolean;
+}
+
+const ADMIN_PREFIX = '/admin';
+
+function isAdminPath(url: string): boolean {
+  const pathname = new URL(url, 'http://localhost').pathname;
+  return pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -84,8 +97,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   // With a static directory, a GET or HEAD outside /api/ that matches no route is the Angular app's.
   const serveStatic = deps.staticDir ? await createStaticHandler(deps.staticDir) : null;
+  // /admin and /admin/... belong to the admin app, which is a separate build: served only when the admin is configured and its
+  // folder is set, and a 404 otherwise (never the game app). /administrator and /admin.html are not under /admin.
+  const serveAdminStatic = deps.admin && deps.adminStaticDir ? await createStaticHandler(deps.adminStaticDir, { prefix: ADMIN_PREFIX }) : null;
   app.setNotFoundHandler((request, reply) => {
     const isPage = (request.method === 'GET' || request.method === 'HEAD') && !request.url.startsWith('/api/');
+    if (isPage && isAdminPath(request.url)) return serveAdminStatic ? serveAdminStatic(request, reply) : reply.code(404).send(errorBody('not_found'));
     if (serveStatic && isPage) return serveStatic(request, reply);
     return reply.code(404).send(errorBody('not_found'));
   });
@@ -107,6 +124,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerRoomRoutes(app, { rooms: deps.rooms });
   registerGameRoutes(app, { history: deps.history });
   registerProfileRoutes(app, { profile: deps.profile, limits, now: clock });
+  if (deps.admin) registerAdminRoutes(app, { admin: deps.admin, limits, cookieSecure: deps.cookieSecure, production, now: clock });
 
   attachSocketServer(app, { accounts: deps.accounts, rooms: deps.rooms, publicOrigin: deps.publicOrigin, production, ...deps.socket });
   await app.ready();

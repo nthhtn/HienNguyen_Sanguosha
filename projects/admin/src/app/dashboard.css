@@ -1,0 +1,167 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--gutter);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.filter {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.filter button {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.filter button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.count {
+  color: var(--muted);
+}
+.empty {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+/* The card is as tall as 20 rows, a two-line header and the pager, so the pager stays at the bottom edge on every page. */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--row-h) * 20 + 52px + 56px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.table-wrap {
+  flex: 1;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th,
+td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  height: var(--row-h);
+  white-space: nowrap;
+}
+/* Headers may wrap onto two lines, which keeps the numeric columns narrow. */
+th {
+  white-space: normal;
+  vertical-align: bottom;
+  line-height: 1.2;
+  height: 52px;
+}
+th.num,
+td.num {
+  text-align: right;
+}
+th button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: inherit;
+}
+th[aria-sort] button::after {
+  content: ' ▲';
+  font-size: 0.7em;
+}
+th[aria-sort='descending'] button::after {
+  content: ' ▼';
+}
+tr.user-row {
+  cursor: pointer;
+}
+tr.user-row:hover {
+  background: var(--surface-2);
+}
+.name-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+.name-link:hover {
+  text-decoration: underline;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+.range {
+  color: var(--muted);
+}
+.pager .buttons,
+.pager .pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pager button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+.pager button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.pager button[aria-current='page'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gap {
+  padding: 0 4px;
+  color: var(--muted);
+}
+button:focus-visible,
+tr.user-row:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A narrower window: smaller type and tighter cells keep the 15 columns inside the card. */
+@media (max-width: 1150px) {
+  table {
+    font-size: 0.8rem;
+  }
+  th,
+  td {
+    padding: 6px 5px;
+  }
+}

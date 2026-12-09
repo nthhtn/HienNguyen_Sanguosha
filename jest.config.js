@@ -81,5 +81,17 @@ module.exports = {
         '^protocol$': '<rootDir>/../protocol/src/public-api.ts',
       },
     },
+    {
+      // The separate admin app: it knows the protocol types and nothing else of the game.
+      displayName: 'admin',
+      preset: 'jest-preset-angular',
+      testEnvironment: 'jsdom',
+      rootDir: 'projects/admin',
+      testMatch: ['<rootDir>/src/**/*.spec.ts'],
+      setupFilesAfterEnv: ['<rootDir>/../../jest.setup.admin.ts'],
+      moduleNameMapper: {
+        '^protocol$': '<rootDir>/../protocol/src/public-api.ts',
+      },
+    },
   ],
 };

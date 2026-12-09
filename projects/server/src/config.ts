@@ -15,10 +15,14 @@ export interface ServerConfig {
   production: boolean;
   // The built Angular app, served by the server when set (the Docker image sets it).
   staticDir: string | null;
+  // The built admin app, served at /admin when the admin is configured; null leaves /admin a 404.
+  adminStaticDir: string | null;
   // Encrypt the Postgres connection (Supabase requires it). The certificate chain is not verified.
   databaseSsl: boolean;
   // Set when both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are; null turns Google sign-in off.
   google: { clientId: string; clientSecret: string } | null;
+  // Set when both ADMIN_USERNAME and ADMIN_PASSWORD_HASH are; null turns the admin dashboard off.
+  admin: { username: string; passwordHash: string } | null;
 }
 
 export class ConfigError extends Error {
@@ -52,8 +56,10 @@ export function loadConfig(env: Record<string, string | undefined>): ServerConfi
     cookieSecure: publicOrigin.startsWith('https:'),
     production,
     staticDir: env['STATIC_DIR'] || null,
+    adminStaticDir: env['ADMIN_STATIC_DIR'] || null,
     databaseSsl,
     google: parseGoogle(env['GOOGLE_CLIENT_ID'], env['GOOGLE_CLIENT_SECRET']),
+    admin: parseAdmin(env['ADMIN_USERNAME'], env['ADMIN_PASSWORD_HASH']),
   };
 }
 
@@ -63,6 +69,15 @@ function parseGoogle(clientId: string | undefined, clientSecret: string | undefi
   if (!id && !secret) return null;
   if (!id || !secret) throw new ConfigError('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together');
   return { clientId: id, clientSecret: secret };
+}
+
+function parseAdmin(usernameRaw: string | undefined, hashRaw: string | undefined): ServerConfig['admin'] {
+  const username = usernameRaw?.trim() ?? '';
+  const passwordHash = hashRaw?.trim() ?? '';
+  if (!username && !passwordHash) return null;
+  if (!username || !passwordHash) throw new ConfigError('ADMIN_USERNAME and ADMIN_PASSWORD_HASH must be set together');
+  if (!passwordHash.startsWith('scrypt$')) throw new ConfigError('ADMIN_PASSWORD_HASH must be a scrypt hash; make one with `npm run admin:hash`');
+  return { username, passwordHash };
 }
 
 function parseOrigin(raw: string): string {

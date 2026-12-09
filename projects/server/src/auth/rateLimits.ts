@@ -15,6 +15,9 @@ export interface RateLimitRules {
   passwordPerUser: RateLimit;
   // Both Google routes share one budget per IP.
   googlePerIp: RateLimit;
+  // Admin sign-in: each attempt costs a hash and guesses the one admin password.
+  adminSignInPerIp: RateLimit;
+  adminSignInPerUsername: RateLimit;
 }
 
 export const RATE_LIMITS: RateLimitRules = {
@@ -26,6 +29,8 @@ export const RATE_LIMITS: RateLimitRules = {
   resetPerIp: { limit: 10, windowMs: 60 * MINUTE },
   passwordPerUser: { limit: 10, windowMs: 15 * MINUTE },
   googlePerIp: { limit: 30, windowMs: 15 * MINUTE },
+  adminSignInPerIp: { limit: 30, windowMs: 15 * MINUTE },
+  adminSignInPerUsername: { limit: 10, windowMs: 15 * MINUTE },
 };
 
 export class AuthRateLimits {
@@ -37,6 +42,8 @@ export class AuthRateLimits {
   readonly resetIp: RateLimiter;
   readonly passwordUser: RateLimiter;
   readonly googleIp: RateLimiter;
+  readonly adminIp: RateLimiter;
+  readonly adminUsername: RateLimiter;
 
   constructor(rules: RateLimitRules = RATE_LIMITS) {
     this.signInIp = new RateLimiter(rules.signInPerIp);
@@ -47,9 +54,11 @@ export class AuthRateLimits {
     this.resetIp = new RateLimiter(rules.resetPerIp);
     this.passwordUser = new RateLimiter(rules.passwordPerUser);
     this.googleIp = new RateLimiter(rules.googlePerIp);
+    this.adminIp = new RateLimiter(rules.adminSignInPerIp);
+    this.adminUsername = new RateLimiter(rules.adminSignInPerUsername);
   }
 
   prune(now: number): void {
-    for (const limiter of [this.signInIp, this.signInEmail, this.signUpIp, this.forgotIp, this.forgotEmail, this.resetIp, this.passwordUser, this.googleIp]) limiter.prune(now);
+    for (const limiter of [this.signInIp, this.signInEmail, this.signUpIp, this.forgotIp, this.forgotEmail, this.resetIp, this.passwordUser, this.googleIp, this.adminIp, this.adminUsername]) limiter.prune(now);
   }
 }
