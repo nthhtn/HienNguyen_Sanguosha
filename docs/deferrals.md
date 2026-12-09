@@ -31,7 +31,7 @@ Each could hurt players or the game if Identity went to production as it is.
 
 1. **[One-General seats are only partly checked in a browser](#one-general-seats-are-only-partly-checked-in-a-browser).** Verification: Identity has never been played to the end online or on every layout, so unknown problems are likely.
 2. **[The role leak check misses some shapes](#the-role-leak-check-misses-some-shapes).** Integrity: A hidden role leaking ruins the game. Nothing leaks today, but a new view or event could slip past the check.
-3. **[Small rough edges in the Lord skills](#small-rough-edges-in-the-lord-skills).** Rules: Public helper passes tell others a seat holds no matching card, and a refused Takeover is logged as used.
+3. **[Small rough edges in the Lord skills](#small-rough-edges-in-the-lord-skills).** Rules: Mostly resolved on 2026-12-09. What is left is a Lord pass that still tells he holds a card, and the Yuan Shao bot's early Peaches.
 4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 73% at 8 seats and the Lord side wins 10% at 4 seats, so Play vs Bots would feel skewed.
 5. **[Identity bots are not tuned for Lord skills](#identity-bots-are-not-tuned-for-lord-skills).** Bots: The bots answer the windows legally but do not aim for them, and other under-used skills are not measured.
 6. **[The Vietnamese role names and Identity strings are drafts](#the-vietnamese-role-names-and-identity-strings-are-drafts).** Text: A native speaker needs to review them, the new Rules pages included, and "Vương triều chiến" still names Identity.
@@ -209,13 +209,10 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 1, rank 3 of 20 (Rules). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - Helper passes in the Escort and Fierce General chain are logged publicly, because the copied windows keep `announcePass`.
-  - Action History and playback show a generic line for a helper's Duel answer (`inResponseToOf` reads `context.effect`).
-  - A refused Takeover and a cancelled Amber Sky pick still log "used", and the cancelled pick spends the once-per-turn use.
-  - The Duel or Sha attacker can be asked to help Liu Bei or Cao Cao against its own attack.
-  - Violent Tyrant asks before Dong Zhuo's dying round when the damage drops him to 0 HP; the spec is silent on the order.
   - The bot Peach rule reads HP, not the hand limit, so a Yuan Shao bot plays Peaches early.
+  - A Lord who holds a matching card is still asked while one who holds nothing is skipped silently, so a public pass by him tells others he holds a card (the helpers' passes are no longer logged).
   - Recorded on 2026-12-07.
+- **Resolved.** On 2026-12-09, as "Rulings of 2026-12-09" in `docs/superpowers/specs/2026-12-04-identity-lord-skills-zuo-ci-design.md`: Helper passes, a refused Takeover and a cancelled Amber Sky pick, the attacker as a helper, Violent Tyrant's order, and the generic history line for a helper's Duel answer.
 - **Why it waits.**
   - None of them breaks a rule, and each needs a small decision or an engine read.
 - **Revisit when.**

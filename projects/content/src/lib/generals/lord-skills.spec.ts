@@ -124,6 +124,14 @@ describe('Dong Zhuo — Violent Tyrant', () => {
     expect(askedAbout(struck(card('j', 'sha', 'spade', 4), null))).not.toBe('violent-tyrant');
   });
 
+  it('damage that takes Dong Zhuo to 0 HP asks at the same point as any other after-damage skill: before the dying round', () => {
+    const near = h.run(withRole(table({ drawPile: [card('j', 'sha', 'spade', 4), ...filler(5)], 'seat-b:hand': [card('p', 'peach')] }, { hp: { 'seat-a': 1 }, generals: at('seat-a', 'dong-zhuo') }), 'seat-a', 'lord'), [damage('seat-b', 'seat-a')]);
+    expect(askedAbout(near)).toBe('violent-tyrant');
+    expect(near.pendingResponse).toBeNull();
+    // A spade heals him, so there is nothing left to rescue.
+    expect(hp(h.settle(h.use(near)), 'seat-a')).toBe(1);
+  });
+
   it('is inert unless he is the Lord', () => {
     expect(askedAbout(struck(card('j', 'sha', 'spade', 4), 'seat-b', { role: 'rebel' }))).not.toBe('violent-tyrant');
   });
@@ -162,6 +170,9 @@ describe('Sun Quan — Rescued', () => {
 const offeredTo = (s: GameState, seatId: string, skillId: string) =>
   h.legal(s, seatId).some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === skillId);
 
+// The AbilityUsedEvents of a skill in the log.
+const usedLog = (s: GameState, skillId: string) => s.log.filter((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === skillId);
+
 describe('Zhang Jiao — Amber Sky', () => {
   const amber = (cards: Record<string, ReturnType<typeof card>[]>, o: { role?: string; owner?: string } = {}) =>
     withRole(table(cards, { owner: o.owner ?? 'seat-b', generals: { 'seat-a': ['zhang-jiao', 'filler-dong-zhuo'] } }), 'seat-a', o.role ?? 'lord');
@@ -185,6 +196,14 @@ describe('Zhang Jiao — Amber Sky', () => {
     expect(handIds(s, 'seat-a')).toEqual(['s1']);
     expect(handIds(s, 'seat-b')).toEqual(['s2', 'x']);
     expect(offeredTo(s, 'seat-b', 'amber-sky')).toBe(false);
+  });
+
+  it('a cancelled pick logs no use and leaves the turn\u2019s use unspent', () => {
+    let s = amber({ 'seat-b:hand': [card('s1', 'shan')] });
+    s = h.cancel(h.useSkill(s, 'seat-b', 'amber-sky'));
+    expect(usedLog(s, 'amber-sky')).toEqual([]);
+    expect(offeredTo(s, 'seat-b', 'amber-sky')).toBe(true);
+    expect(handIds(s, 'seat-b')).toEqual(['s1']);
   });
 });
 
@@ -231,6 +250,8 @@ describe('Sun Ce — Takeover', () => {
     const refused = h.decline(s);
     expect(handIds(refused, 'seat-a')).toEqual(['a1', 'a2']);
     expect(offeredTo(refused, 'seat-b', 'takeover')).toBe(true);
+    // A refused Takeover was never used: nothing is logged as used.
+    expect(usedLog(refused, 'takeover')).toEqual([]);
     s = h.select(h.select(h.use(s), 'a1'), 'b1');
     expect(handIds(s, 'seat-a').sort()).toEqual(['a1', 'a2', 'b1']);
   });
@@ -245,7 +266,7 @@ describe.each([
   const hand = (...ids: string[]) => ids.map((id) => card(id, answer, 'spade', 5));
   const game = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: { role?: string; generals?: Record<string, string> } = {}) =>
     withRole(
-      table({ 'seat-a:hand': hand('l0'), ...cards, 'seat-d:hand': [card('atk', attack, 'spade', 7)] }, {
+      table({ 'seat-a:hand': hand('l0'), ...cards, 'seat-d:hand': [card('atk', attack, 'spade', 7), ...(cards['seat-d:hand'] ?? [])] }, {
         owner: 'seat-d',
         generals: { 'seat-a': [lordGeneral, 'filler-dong-zhuo'], 'seat-b': [helperGeneral, 'filler-dong-zhuo'], 'seat-c': [helperGeneral, 'filler-dong-zhuo'], 'seat-d': [otherGeneral, 'filler-dong-zhuo'], ...Object.fromEntries(Object.entries(o.generals ?? {}).map(([id, g]) => [id, [g, 'filler-dong-zhuo']])) },
       }),
@@ -273,6 +294,12 @@ describe.each([
     if (attack === 'duel') expect(asker(s)).toBe('seat-d');
   });
 
+  it('a helper\u2019s answer is logged as an answer to the attacker, as the Lord\u2019s own would be', () => {
+    const s = h.respond(h.pass(attacked(game({ 'seat-b:hand': hand('x1') }))), 'x1');
+    const played = s.log.filter((e) => e.kind === 'CardPlayedEvent' && e.seatId === 'seat-b');
+    expect((played[played.length - 1] as { inResponseTo?: { seatId?: string } }).inResponseTo?.seatId).toBe('seat-d');
+  });
+
   it('passing everyone lets the original effect run: the Lord is hit', () => {
     let s = attacked(game({ 'seat-b:hand': hand('x1'), 'seat-c:hand': hand('x2') }));
     s = h.pass(h.pass(h.pass(s)));
@@ -282,6 +309,14 @@ describe.each([
 
   it('a seat outside the Force is never asked', () => {
     let s = attacked(game({ 'seat-d:hand': [card('atk', attack, 'spade', 7), ...hand('x1')] }));
+    s = h.pass(s);
+    expect(asker(s)).toBeUndefined();
+    expect(lordHp(s)).toBe(3);
+  });
+
+  it('the attacker is never asked to answer for the Lord against its own attack, though it is of his Force', () => {
+    let s = attacked(game({ 'seat-d:hand': hand('x1') }, { generals: { 'seat-d': helperGeneral } }));
+    expect(asker(s)).toBe('seat-a');
     s = h.pass(s);
     expect(asker(s)).toBeUndefined();
     expect(lordHp(s)).toBe(3);
@@ -373,6 +408,12 @@ describe('the helper chain (Escort, Fierce General) hides who holds a card', () 
     const lordWindow = h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a').pendingResponse!;
     expect(lordWindow.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
     expect(h.pass(h.play(lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')] }), 'atk', 'seat-a')).pendingResponse!.outcome).toMatchObject({ kind: 'DamageEffect', damage: { target: { seatId: 'seat-a' } } });
+  });
+
+  it('a helper’s pass is not logged, since only a seat holding a card is asked; the Lord’s own pass is', () => {
+    const start = { ...lordGame({ 'seat-a:hand': [sha('l1')], 'seat-b:hand': [sha('x1')], 'seat-c:hand': [sha('x2')] }), rules: { logPasses: true } } as GameState;
+    const s = h.pass(h.pass(h.pass(h.play(start, 'atk', 'seat-a'))));
+    expect(s.log.filter((e) => e.kind === 'ResponsePassedEvent').map((e) => (e as { seatId: string }).seatId)).toEqual(['seat-a']);
   });
 
   it('a window a skill opened for its own Sha (Instigate, Upheaval) is not chained', () => {

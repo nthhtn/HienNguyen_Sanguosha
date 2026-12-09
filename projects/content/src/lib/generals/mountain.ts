@@ -1,5 +1,5 @@
 import type { CardInstance, CardUse, CardMovedEvent, CardZone, ContentRegistry, Effect, GameEvent, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard, DamageDealtEvent, GeneralRevealedEvent, SeatEliminatedEvent } from 'engine';
-import { abilityUseKeyFor, cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
+import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
@@ -473,7 +473,8 @@ export const takeover: SkillDefinition = {
     start: (state, { seatId, owner }) => {
       const compete = competeStart(state, owner, seatId, 'result');
       if (!isAwakened(state, owner.seatId, 'soul-position')) return compete;
-      return [ask(owner, compete, [{ kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, seatId), by: -1 }], seatId)];
+      // Declining costs the volunteer nothing: the engine counts and logs the use only once the ask is accepted.
+      return [ask(owner, compete, [], seatId)];
     },
   },
   onStep: (state, step) => {

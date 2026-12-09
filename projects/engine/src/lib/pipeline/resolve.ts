@@ -409,7 +409,9 @@ function inResponseToOf(pending: PendingResponse): NonNullable<CardPlayedEvent['
   if (reason?.kind === 'card-effect') {
     return { seatId: reason.userSeatId, ...(reason.card.physical[0] ? { cardInstanceId: reason.card.physical[0].instanceId } : {}) };
   }
-  const answered = pending.context.effect.kind === 'DamageEffect' ? pending.context.effect.damage : null;
+  // The hit a pass leads to: the effect itself, or the window's `outcome` when the effect is a step on the way (a Lord's helper copy).
+  const hit = pending.context.effect.kind === 'DamageEffect' ? pending.context.effect : pending.outcome?.kind === 'DamageEffect' ? pending.outcome : null;
+  const answered = hit ? hit.damage : null;
   return {
     ...(answered?.source?.kind === 'seat' ? { seatId: answered.source.seatId } : {}),
     ...(answered?.cause?.cardInstanceId ? { cardInstanceId: answered.cause.cardInstanceId } : {}),
@@ -813,6 +815,10 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         if (rest.length > 0) throw new Error(`A cancellable first selection must be the only effect of ${owner.skillId}'s start`);
         const selection = { ...first.selection, onSelect: [...spend, ...(first.selection.onSelect ?? [])] };
         return { state: queueFront(state, [{ ...first, selection }, ...rest]), events: [] };
+      }
+      // A first ask the skill's holder may decline (Takeover after Soul Position): the use happens only if it is accepted.
+      if (first?.kind === 'AskUseEffect' && rest.length === 0) {
+        return { state: queueFront(state, [{ ...first, effects: [...spend, ...first.effects] }]), events: [] };
       }
       return { state: queueFront(state, [...spend, ...(first ? [first] : []), ...rest]), events: [] };
     }

@@ -166,6 +166,20 @@ All work only while their holder is the Lord. "Other" means a seat that is not t
 4. **Switch on.** Add the nine ids to `IMPLEMENTED_LORD_SKILL_IDS`, remove `zuo-ci` from the exclusion list, and update the pool counts and tests.
 5. **Docs.** Remove the two deferrals, and update the Identity design and architecture docs.
 
+## Rulings of 2026-12-09
+
+The developer's calls on four of the rough edges recorded in `docs/deferrals.md`.
+
+- **Helper passes are not logged (Escort, Fierce General).**
+  - A helper's window is asked only of a seat that holds a matching card, so announcing its pass would tell everyone the seat holds one. The copies of the window leave `announcePass` out.
+  - The Lord's own window keeps it. A Lord who holds nothing is still skipped silently, so a public Lord pass still tells that he holds a card; that stays a known tell.
+- **A refused or cancelled use is not a use (Takeover, Amber Sky).**
+  - A refused Takeover or a cancelled Amber Sky pick logs no use and leaves the turn's one use available.
+  - The engine counts and logs a use only once the first selection is confirmed or the first ask is accepted.
+- **The attacker is never a helper.** The seat whose Sha, Duel or area attack the window answers is not asked to answer for the Lord against its own attack, even when it is of his Force.
+- **Violent Tyrant follows the other after-damage skills.** When the damage takes Dong Zhuo to 0 HP it asks before the dying round, as Unyielding and the rest do, and a spade heals him before anyone has to rescue him.
+- **Also fixed:** A helper's answer to a Duel is logged as an answer to the attacker, as the Lord's own is.
+
 ## Left to the builder
 
 - Exact event, effect and helper names, and the test structure.

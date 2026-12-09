@@ -26,8 +26,15 @@ const NOT_FOR_HELPERS = new Set(['coerce']);
 
 interface ChainOptions { cardId: 'shan' | 'sha'; force: Kingdom }
 
+function withoutPassNotice(window: PendingResponse): PendingResponse {
+  const { announcePass: _announced, ...rest } = window;
+  return rest;
+}
+
+// A helper's window is asked only of a seat that holds a matching card, so announcing its pass would tell everyone the
+// seat holds one (announcePass is for windows asked whatever the seat holds): the copy leaves it out.
 const copyFor = (template: PendingResponse, seatId: string, original: Effect, next: Effect): PendingResponse => ({
-  ...template,
+  ...withoutPassNotice(template),
   id: `${template.id}~${seatId}`,
   respondingSeatId: seatId,
   context: { effect: next },
@@ -48,6 +55,17 @@ function holdsAnswer(state: GameState, window: PendingResponse, seatId: string, 
 const forceSeatsOf = (state: GameState, owner: GeneralOwner, force: Kingdom, registry: ContentRegistry): string[] =>
   livingSeatOrderFrom(state, owner.seatId).slice(1).filter((seatId) => seatForce(state, seatId, registry) === force);
 
+// The seat whose attack the window answers, when what a pass leads to is its damage (the window's `outcome`, or the
+// effect that runs on a pass): it is not asked to answer for the Lord against its own attack.
+const attackerOf = (pending: PendingResponse, original: Effect): string | undefined => {
+  const hit = pending.outcome ?? original;
+  return hit.kind === 'DamageEffect' ? hit.damage.source?.seatId : undefined;
+};
+
+// The seats of the Force that may be asked to help: all but the attacker.
+const helpersOf = (state: GameState, owner: GeneralOwner, force: Kingdom, registry: ContentRegistry, pending: PendingResponse, original: Effect): string[] =>
+  forceSeatsOf(state, owner, force, registry).filter((seatId) => seatId !== attackerOf(pending, original));
+
 export function lordAnswerTrigger(options: ChainOptions): SkillTrigger {
   const { cardId, force } = options;
   return on<OpenResponse>('before:OpenResponseEffect', {
@@ -61,7 +79,7 @@ export function lordAnswerTrigger(options: ChainOptions): SkillTrigger {
         !NOT_FOR_HELPERS.has(pending.sourceCard?.definitionId ?? '') &&
         isLiving(state, owner.seatId) &&
         // Only when some seat could answer now: otherwise the window is the Lord's alone, unchanged.
-        forceSeatsOf(state, owner, force, registry!).some((seatId) => holdsAnswer(state, copyFor(pending, seatId, pending.context.effect, pending.context.effect), seatId, cardId, registry!))
+        helpersOf(state, owner, force, registry!, pending, pending.context.effect).some((seatId) => holdsAnswer(state, copyFor(pending, seatId, pending.context.effect, pending.context.effect), seatId, cardId, registry!))
       );
     },
     effect: (state, effect, owner, registry) => {
@@ -71,7 +89,7 @@ export function lordAnswerTrigger(options: ChainOptions): SkillTrigger {
       const outcome = pending.outcome ?? (original.kind === 'DamageEffect' ? original : undefined);
       // Every window of the chain runs on the quick clock.
       const template: PendingResponse = { ...pending, clock: 'quick', ...(outcome ? { outcome } : {}) };
-      const rest = forceSeatsOf(state, owner, force, registry!);
+      const rest = helpersOf(state, owner, force, registry!, pending, original);
       const chain = skillStep(owner, STEP, { template, original, rest });
       // A Lord who holds no card is not asked: the chain starts with the first helper that does.
       if (!holdsAnswer(state, template, owner.seatId, cardId, registry!)) return [chain];
