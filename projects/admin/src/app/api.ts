@@ -4,6 +4,7 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import type { AdminGameRow, AdminGeneralNames, AdminGeneralsResponse, AdminGeneralTotal, AdminModesResponse, AdminModeTotal, AdminProfile, AdminSignInBody, AdminUserGames, AdminUserRow, AdminUsersResponse, ProfileMode } from 'protocol';
 import { I18n } from './i18n/i18n.service';
 import type { Msg } from './i18n/t.pipe';
+import { Session } from './session';
 
 // A failed call: the server's code and message, and the HTTP status (0 when the server could not be reached).
 export class ApiError extends Error {
@@ -38,6 +39,7 @@ export function errorMsg(err: unknown, i18n: I18n): Msg {
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
+  private readonly session = inject(Session);
 
   async users(): Promise<AdminUserRow[]> {
     return (await this.call(this.http.get<AdminUsersResponse>('/api/admin/users'))).users;
@@ -77,7 +79,10 @@ export class AdminApi {
     try {
       return await firstValueFrom(request);
     } catch (err) {
-      throw toApiError(err);
+      const error = toApiError(err);
+      // The session ended: the app goes back to the sign-in form. A refused sign-in is a different 401 (invalid_credentials).
+      if (error.code === 'not_signed_in') this.session.expire();
+      throw error;
     }
   }
 }

@@ -5,6 +5,7 @@ import { AdminApi, ApiError } from './api';
 import { App } from './app';
 import { Directory } from './directory';
 import { routes } from './routes';
+import { Session } from './session';
 
 const text = (el: Element | null) => el!.textContent!.replace(/\s+/g, ' ').trim();
 const user = (id: string, displayName: string): AdminUserRow => ({ id, displayName, kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null });
@@ -240,6 +241,33 @@ describe('App', () => {
       await component.onSignedIn();
       await settle();
       expect(el.querySelector(url === '/generals' ? 'adm-generals-page' : 'adm-modes-page')).not.toBeNull();
+    });
+  });
+
+  describe('an expired session', () => {
+    it('goes back to the sign-in form, empties the directory and keeps the URL, then shows the same page after signing in again', async () => {
+      api.users.mockResolvedValue([user('u1', 'Ann')]);
+      const { el, component, settle } = await create('en', '/users/u1');
+      expect(text(el.querySelector('adm-user-page h2'))).toBe('Ann');
+      TestBed.inject(Session).expire();
+      await settle();
+      expect(el.querySelector('adm-sign-in')).not.toBeNull();
+      expect(el.querySelector('adm-user-page')).toBeNull();
+      expect(TestBed.inject(Directory).users()).toEqual([]);
+      expect(button(el, 'Sign Out')).toBeUndefined();
+      expect(TestBed.inject(Router).url).toBe('/users/u1');
+      await component.onSignedIn();
+      await settle();
+      expect(text(el.querySelector('adm-user-page h2'))).toBe('Ann');
+    });
+
+    it('does nothing when the session expires while the form is already showing', async () => {
+      api.users.mockRejectedValue(new ApiError('not_signed_in', 'x', 401));
+      const { el, settle } = await create();
+      TestBed.inject(Session).expire();
+      await settle();
+      expect(el.querySelector('adm-sign-in')).not.toBeNull();
+      expect(el.querySelector('.load-error')).toBeNull();
     });
   });
 });

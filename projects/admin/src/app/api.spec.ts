@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AdminApi, ApiError } from './api';
+import { Session } from './session';
 
 describe('AdminApi', () => {
   let api: AdminApi;
@@ -85,5 +86,31 @@ describe('AdminApi', () => {
     expect(modesReq.request.params.get('mode')).toBe('online');
     modesReq.flush({ mode: 'online', modes: [{ deck: 'identity' }] });
     expect(await modes).toEqual([{ deck: 'identity' }]);
+  });
+
+  describe('an expired session', () => {
+    it('tells the session when a call answers not_signed_in', async () => {
+      const session = TestBed.inject(Session);
+      const before = session.expired();
+      const promise = api.profile('u1', 'all');
+      http.expectOne((r) => r.url === '/api/admin/users/u1/profile').flush({ code: 'not_signed_in', message: 'Sign in first' }, { status: 401, statusText: 'Unauthorized' });
+      await expect(promise).rejects.toMatchObject({ code: 'not_signed_in' });
+      expect(session.expired()).toBe(before + 1);
+    });
+
+    it('does not tell the session for a refused sign-in, a network error or any other error', async () => {
+      const session = TestBed.inject(Session);
+      const before = session.expired();
+      const signIn = api.signIn({ username: 'owner', password: 'nope' });
+      http.expectOne('/api/admin/sign-in').flush({ code: 'invalid_credentials', message: 'x' }, { status: 401, statusText: 'Unauthorized' });
+      await expect(signIn).rejects.toMatchObject({ code: 'invalid_credentials' });
+      const down = api.users();
+      http.expectOne('/api/admin/users').error(new ProgressEvent('error'));
+      await expect(down).rejects.toMatchObject({ code: 'network' });
+      const broken = api.games('u1');
+      http.expectOne('/api/admin/users/u1/games').flush({ code: 'internal', message: 'x' }, { status: 500, statusText: 'Server Error' });
+      await expect(broken).rejects.toMatchObject({ code: 'internal' });
+      expect(session.expired()).toBe(before);
+    });
   });
 });

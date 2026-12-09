@@ -96,13 +96,16 @@ A read-only dashboard for the owner: Every user, registered and guest, with thei
   - `GET /api/admin/users`: Every user with their numbers.
   - `GET /api/admin/users/:id/profile?mode=all|solo|online`: One user's Profile stats, plus `byMode` and `allGenerals`.
   - `GET /api/admin/users/:id/games`: One user's finished games (History).
-  - `GET /api/admin/general-names`: Every General's English and Vietnamese name, by the id a seat result stores (`admin/generalNames.ts`). The admin app has no game content, so the server supplies the names.
+  - `GET /api/admin/general-names`: Every General's English and Vietnamese name and its classic portrait URL (`image`), by the id a seat result stores (`admin/generalNames.ts`). The admin app has no game content, so the server supplies them.
+  - `GET /api/admin/generals?mode=all|solo|online`: Every General a human played, across all users: Players (distinct users), Games, Wins, Losses and Win Rate.
+  - `GET /api/admin/modes?mode=all|solo|online`: Every game mode (the deck), across all users: Games (distinct finished games), Players, Wins, Losses and Win Rate.
   - **Ids:** An unknown or malformed `:id` answers 404 `not_found`. A bad `mode` answers 400.
 - **Rate limits:** `adminSignInPerIp` and `adminSignInPerUsername` in `auth/rateLimits.ts`.
 - **Users list:** Two reads, grouped in code, never a query per user.
   - **Counts:** `UserRepository.listWithStats` gives every user's games, wins, losses and eliminations in one grouped query.
   - **Extras:** `GameRepository.listAllSeatResults` gives the rows for Solo Games, Online Games and the streaks, which use the Profile's `computeStreak`.
   - **Mapper:** `toAdminUserRow` builds the wire's `AdminUserRow` and never carries the password hash.
+- **Totals:** `computeGeneralTotals` and `computeModeTotals` (`profile/stats.ts`) aggregate every human seat result with the Profile's win and loss rules and the same Solo and Online filter. `AdminService.generalTotals` and `modeTotals` read the rows with `listAllSeatResults`.
 - **Detail stats:** `computeAdminProfile` is `computeProfile` plus `computeBreakdowns` (`profile/stats.ts`), so the user page never disagrees with a player's own Profile.
   - **By Game Mode:** A record per deck. `ProfileGameRow.deck` is the stored `rules.deck`, or null, and a null reads as the default deck through `deckIdOf`.
   - **By General:** Every General played, main or deputy, not capped at 10.
@@ -110,10 +113,14 @@ A read-only dashboard for the owner: Every user, registered and guest, with thei
 - **Stats:** Win rate is `wins / (wins + losses)`, as on the Profile. Guests the server has purged for being idle are not listed.
 - **Admin app:** `projects/admin`, a separate Angular project with its own entry page, shell, plain CSS and English and Vietnamese catalogs (Vietnamese by default).
   - **Shares only:** The API and the browser-safe `protocol` types. A lint rule (`eslint.config.js`) blocks imports of `content`, `engine`, `bots`, Angular Material and any file of the game app.
-  - **Screens:** The user list at `/admin/` and a page per user at `/admin/users/<id>`, routed by a small Angular router under the `/admin/` base.
+  - **Screens:** The user list at `/admin/`, a page per user at `/admin/users/<id>`, and the Generals and Modes pages at `/admin/generals` and `/admin/modes`, routed by a small Angular router under the `/admin/` base. A nav in the title bar (Users, Generals, Modes) shows when signed in.
+  - **Generals page:** A picture and name, Mode (from the id's `kingdomWars:` prefix), Players, Games, Wins, Losses and Win Rate, sortable, with the All, Solo and Online filter. Only Generals a human played are listed, and `kingdomWars:x` and `x` are separate rows.
+  - **Modes page:** One row per mode, sortable, with the same filter. Wins and losses count human seat results, so a game with several humans adds several; a note on the page says so.
+  - **Pictures:** The admin dashboard shows a General only with its classic art, whichever art set a player chose in the game. The server makes the URL with the game's own `generalSkinUrl` and sends it in the names. The files are the game's, served from the same origin as `/admin`, and the admin dev server forwards `/images` to the game's dev server. A General with no picture, or one that fails to load, shows its name alone.
   - **List:** A sortable table (15 columns) with a kind filter. A click on a row, or Enter or Space on it, opens the user's page, and the name is a real link that opens in a new browser tab.
   - **User page:** A Back link, the user's name, kind and email, then a Stats section (with the All, Solo and Online filter) and a History section on the same page. The filter applies to the stats only.
   - **Shared state:** A root `Directory` service holds the users and the General names, so Back shows the list at once. A user not in the list shows "User not found" and makes no requests.
+  - **Expired session:** An API call that answers `not_signed_in` (the session ended after eight hours, or the server restarted and forgot it) sends the app back to the sign-in form, empties the `Directory` and keeps the URL, so signing in again shows the same page.
   - **Direct links:** The server already serves the admin `index.html` for any path under `/admin`, so a user's URL can be opened or reloaded. Signed out, it shows the sign-in form first, then the page.
   - **Build:** `npm run build:admin` writes `dist/admin/browser`. `npm run admin:web` serves it on port 4202 in development, with `/api` proxied to the API server.
 - **Served at `/admin`:** `ADMIN_STATIC_DIR` is the build folder.

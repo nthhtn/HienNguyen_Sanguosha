@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AdminApi, ApiError, errorMsg } from './api';
 import { I18n } from './i18n/i18n.service';
 import { TMsgPipe, TPipe, type Msg } from './i18n/t.pipe';
 import { Directory } from './directory';
+import { Session } from './session';
 import { Shell } from './shell';
 import { SignIn } from './sign-in';
 
@@ -47,12 +48,22 @@ export class App {
   private readonly api = inject(AdminApi);
   private readonly i18n = inject(I18n);
   private readonly directory = inject(Directory);
+  private readonly session = inject(Session);
 
   readonly state = signal<'loading' | 'signIn' | 'unavailable' | 'ready'>('loading');
   readonly loadError = signal<Msg | null>(null);
 
   constructor() {
     void this.check();
+    // A call that answered "not signed in" while a page is open: back to the form. The URL stays, so signing in shows the same page.
+    effect(() => {
+      this.session.expired();
+      untracked(() => {
+        if (this.state() !== 'ready') return;
+        this.directory.clear();
+        this.state.set('signIn');
+      });
+    });
   }
 
   // Asks for the users: that answers whether the admin is on, and whether this browser is signed in.
