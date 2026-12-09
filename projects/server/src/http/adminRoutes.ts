@@ -57,6 +57,10 @@ export function registerAdminRoutes(app: TypedApp, deps: AdminRouteDeps): void {
 
   app.get('/api/admin/general-names', { onRequest: adminOnly }, async () => ({ names: generalNames() }));
 
+  app.get('/api/admin/generals', { onRequest: adminOnly, schema: { querystring: ProfileQuerySchema } }, async (request) => admin.generalTotals(request.query.mode ?? 'all'));
+
+  app.get('/api/admin/modes', { onRequest: adminOnly, schema: { querystring: ProfileQuerySchema } }, async (request) => admin.modeTotals(request.query.mode ?? 'all'));
+
   // A malformed id is an id that matches no user (404), not a bad request; a bad mode is still a bad request.
   // `attachValidation` lets the handler tell the two apart.
   const detail = { onRequest: adminOnly, attachValidation: true } as const;

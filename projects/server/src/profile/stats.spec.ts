@@ -1,5 +1,5 @@
 import { ProfileGameRow } from '../persistence/records';
-import { computeAdminProfile, computeBreakdowns, computeProfile, seatOutcome } from './stats';
+import { computeAdminProfile, computeBreakdowns, computeGeneralTotals, computeModeTotals, computeProfile, seatOutcome } from './stats';
 
 const T0 = Date.UTC(2026, 10, 1);
 let counter = 0;
@@ -169,5 +169,67 @@ describe('computeBreakdowns', () => {
     const rows = [row(1), row(2, { deck: 'identity', won: false })];
     const input = { displayName: 'Ann', memberSince: new Date(T0), rows, mode: 'all' as const };
     expect(computeAdminProfile(input)).toEqual({ ...computeProfile(input), ...computeBreakdowns(rows, 'all') });
+  });
+});
+
+describe('computeGeneralTotals', () => {
+  it('counts players as distinct users and games as seat results, main and deputy alike', () => {
+    const rows = [
+      row(1, { userId: 'a', mainGeneralId: 'cao-cao', deputyGeneralId: 'zhang-liao', won: true }),
+      row(2, { userId: 'b', mainGeneralId: 'cao-cao', deputyGeneralId: null, won: false }),
+      row(3, { userId: 'a', mainGeneralId: 'cao-cao', deputyGeneralId: null, won: null }),
+    ];
+    expect(computeGeneralTotals(rows, 'all')).toEqual([
+      { generalId: 'cao-cao', players: 2, games: 3, wins: 1, losses: 1, winRate: 0.5 },
+      { generalId: 'zhang-liao', players: 1, games: 1, wins: 1, losses: 0, winRate: 1 },
+    ]);
+  });
+
+  it('skips a General that was never shown', () => {
+    expect(computeGeneralTotals([row(1, { mainGeneralId: null, deputyGeneralId: null })], 'all')).toEqual([]);
+  });
+
+  it('follows the mode filter, and a General played only online is gone from solo (Review Focus 2)', () => {
+    const rows = [row(1, { visibility: 'solo', mainGeneralId: 'cao-cao', deputyGeneralId: null }), row(2, { visibility: 'open', mainGeneralId: 'liu-bei', deputyGeneralId: null })];
+    expect(computeGeneralTotals(rows, 'solo').map((g) => g.generalId)).toEqual(['cao-cao']);
+    expect(computeGeneralTotals(rows, 'online').map((g) => g.generalId)).toEqual(['liu-bei']);
+    expect(computeGeneralTotals(rows, 'all').map((g) => g.generalId).sort()).toEqual(['cao-cao', 'liu-bei']);
+  });
+
+  it('keeps kingdomWars:x and x as separate rows (Review Focus 4)', () => {
+    const rows = [row(1, { mainGeneralId: 'kingdomWars:liu-bei', deputyGeneralId: null }), row(2, { mainGeneralId: 'liu-bei', deputyGeneralId: null })];
+    expect(computeGeneralTotals(rows, 'all').map((g) => g.generalId)).toEqual(['kingdomWars:liu-bei', 'liu-bei']);
+  });
+
+  it('sorts by games, then wins, then id', () => {
+    const rows = [
+      row(1, { mainGeneralId: 'b', deputyGeneralId: null, won: true }),
+      row(2, { mainGeneralId: 'a', deputyGeneralId: null, won: false }),
+      row(3, { mainGeneralId: 'c', deputyGeneralId: null, won: true }),
+      row(4, { mainGeneralId: 'c', deputyGeneralId: null, won: false }),
+    ];
+    expect(computeGeneralTotals(rows, 'all').map((g) => g.generalId)).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('computeModeTotals', () => {
+  it('counts one game with two human seats as 1 game and 2 players, with both results in wins and losses (Review Focus 3)', () => {
+    const rows = [
+      row(1, { gameId: 'g1', userId: 'a', seatId: 'seat-0', deck: 'identity', won: true }),
+      row(1, { gameId: 'g1', userId: 'b', seatId: 'seat-1', deck: 'identity', won: false }),
+      row(2, { gameId: 'g2', userId: 'a', seatId: 'seat-1', deck: 'identity', won: true }),
+    ];
+    expect(computeModeTotals(rows, 'all')).toEqual([{ deck: 'identity', games: 2, players: 2, wins: 2, losses: 1, winRate: 2 / 3 }]);
+  });
+
+  it('reads a row with no deck as the default deck, and orders equal games by deck order', () => {
+    const rows = [row(1, { gameId: 'g1', deck: null }), row(2, { gameId: 'g2', deck: 'identity' })];
+    expect(computeModeTotals(rows, 'all').map((m) => m.deck)).toEqual(['identity', 'kingdomWars']);
+  });
+
+  it('has no win rate when no result was decided, and follows the mode filter', () => {
+    const rows = [row(1, { gameId: 'g1', visibility: 'solo', deck: 'identity', won: null }), row(2, { gameId: 'g2', visibility: 'open', deck: 'kingdomWars', won: true })];
+    expect(computeModeTotals(rows, 'solo')).toEqual([{ deck: 'identity', games: 1, players: 1, wins: 0, losses: 0, winRate: null }]);
+    expect(computeModeTotals(rows, 'online').map((m) => m.deck)).toEqual(['kingdomWars']);
   });
 });

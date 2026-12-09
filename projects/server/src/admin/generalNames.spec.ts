@@ -3,7 +3,7 @@ import { generalNames } from './generalNames';
 
 describe('generalNames', () => {
   it("has the English and Vietnamese name of 'cao-cao'", () => {
-    expect(generalNames()['cao-cao']).toEqual({ en: 'Cao Cao', vi: 'Tào Tháo' });
+    expect(generalNames()['cao-cao']).toMatchObject({ en: 'Cao Cao', vi: 'Tào Tháo' });
   });
 
   it('has a non-empty name in both languages for every General the game can deal, in both id forms', () => {
@@ -25,5 +25,19 @@ describe('generalNames', () => {
 
   it('is computed once', () => {
     expect(generalNames()).toBe(generalNames());
+  });
+
+  it("gives 'cao-cao' the classic portrait URL (Review Focus 5)", () => {
+    expect(generalNames()['cao-cao'].image).toMatch(/^\/images\/generals\/skins\/classic\//);
+  });
+
+  it('gives a Kingdom Wars General the portrait of its base General', () => {
+    const names = generalNames();
+    expect(names['kingdomWars:huang-zhong'].image).toBe(names['huang-zhong'].image);
+    expect(names['kingdomWars:huang-zhong'].image).not.toBeNull();
+  });
+
+  it('gives every name an image that is a string or null', () => {
+    for (const [id, name] of Object.entries(generalNames())) expect([id, typeof name.image === 'string' || name.image === null]).toEqual([id, true]);
   });
 });

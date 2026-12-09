@@ -118,6 +118,22 @@ describe('AdminService', () => {
       expect(games.map((g) => [g.outcome, g.mainGeneralId])).toEqual([['win', null], ['loss', 'liu-bei'], ['win', 'cao-cao']]);
     });
 
+    it("totals the Generals and the modes over every user's seat results, guests included, and follows the mode", async () => {
+      const { admin, repos } = await setup();
+      const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: NOW });
+      const gus = await repos.users.createGuest({ displayName: 'Gus', now: NOW });
+      await play(repos, ann.id, { visibility: 'solo', at: 1, won: true });
+      await play(repos, ann.id, { visibility: 'open', at: 2, won: false, deck: 'identity' });
+      await play(repos, gus.id, { visibility: 'open', at: 3, won: true });
+      const generals = await admin.generalTotals('all');
+      expect(generals).toEqual({ mode: 'all', generals: [{ generalId: 'cao-cao', players: 2, games: 3, wins: 2, losses: 1, winRate: 2 / 3 }] });
+      const modes = await admin.modeTotals('all');
+      expect(modes.modes.map((m) => [m.deck, m.games, m.players])).toEqual([['kingdomWars', 2, 2], ['identity', 1, 1]]);
+      const solo = await admin.generalTotals('solo');
+      expect(solo.generals).toEqual([{ generalId: 'cao-cao', players: 1, games: 1, wins: 1, losses: 0, winRate: 1 }]);
+      expect((await admin.modeTotals('online')).modes.map((m) => m.deck)).toEqual(['identity', 'kingdomWars']);
+    });
+
     it("carries no email, password hash or user id of another player in a user's games", async () => {
       const { admin, repos } = await setup();
       const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'secret-hash', displayName: 'Ann', now: NOW });

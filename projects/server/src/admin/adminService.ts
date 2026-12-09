@@ -1,10 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
-import type { AdminProfile, AdminUserGames, AdminUserRow, ProfileMode } from 'protocol';
+import type { AdminGeneralsResponse, AdminModesResponse, AdminProfile, AdminUserGames, AdminUserRow, ProfileMode } from 'protocol';
 import { verifyPassword } from '../auth/password';
 import { hashToken, newToken } from '../auth/tokens';
 import type { Repositories } from '../persistence/repositories';
 import type { ProfileGameRow } from '../persistence/records';
-import { computeAdminProfile, computeStreak } from '../profile/stats';
+import { computeAdminProfile, computeGeneralTotals, computeModeTotals, computeStreak } from '../profile/stats';
 import { toAdminGames } from './adminGames';
 import { toAdminUserRow } from './adminRow';
 
@@ -72,6 +72,16 @@ export class AdminService {
     if (!user) return null;
     const rows = await this.deps.repos.games.listSeatResultsForUser(userId);
     return computeAdminProfile({ displayName: user.displayName, memberSince: user.createdAt, rows, mode });
+  }
+
+  // Every General humans played, across all users (the Generals page).
+  async generalTotals(mode: ProfileMode): Promise<AdminGeneralsResponse> {
+    return { mode, generals: computeGeneralTotals(await this.deps.repos.games.listAllSeatResults(), mode) };
+  }
+
+  // Every game mode, across all users (the Modes page).
+  async modeTotals(mode: ProfileMode): Promise<AdminModesResponse> {
+    return { mode, modes: computeModeTotals(await this.deps.repos.games.listAllSeatResults(), mode) };
   }
 
   // The user's finished games, newest first; null for an unknown id.

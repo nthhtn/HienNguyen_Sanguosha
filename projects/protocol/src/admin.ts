@@ -1,5 +1,5 @@
 import type { GameSummaryPlayer } from './history';
-import type { GeneralRecord, ProfileStats, WinLoss } from './profile';
+import type { GeneralRecord, ProfileMode, ProfileStats, WinLoss } from './profile';
 
 // The admin dashboard: one row per user, registered or guest, with game counts (Admin dashboard design).
 export interface AdminUserRow {
@@ -66,5 +66,33 @@ export interface AdminUserGames {
 
 // Every General's name in each language, by the id a seat result stores. The admin app has no game content of its own.
 export interface AdminGeneralNames {
-  names: Record<string, { en: string; vi: string }>;
+  // `image` is the General's classic portrait URL (the game's default art), or null when it has none.
+  names: Record<string, { en: string; vi: string; image: string | null }>;
+}
+
+// A General across all users: how many people used it, and its record over every seat result that used it (main or deputy).
+export interface AdminGeneralTotal extends WinLoss {
+  generalId: string;
+  players: number;
+}
+
+// A game mode (the deck) across all users. `games` counts distinct finished games; wins and losses count human seat results,
+// so a game with several humans adds several.
+export interface AdminModeTotal {
+  deck: string;
+  games: number;
+  players: number;
+  wins: number;
+  losses: number;
+  winRate: number | null;
+}
+
+export interface AdminGeneralsResponse {
+  mode: ProfileMode;
+  generals: AdminGeneralTotal[];
+}
+
+export interface AdminModesResponse {
+  mode: ProfileMode;
+  modes: AdminModeTotal[];
 }
