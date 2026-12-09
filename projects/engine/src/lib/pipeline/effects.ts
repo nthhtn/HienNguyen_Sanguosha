@@ -1,4 +1,4 @@
-import { AbilityOwner, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, UsedCard, WuxieSubject } from '../domain/types';
+import { AbilityOwner, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, UsedCard, WuxieSubject } from '../domain/types';
 import { queueFront } from './queue';
 import { toolKeyOf } from '../domain/usedCard';
 import { nextInt } from '../rng/rng';
@@ -114,7 +114,7 @@ export type Effect =
   // Asks `owner`'s seat whether to use an optional ability: Use queues
   // `effects`, Don't queues `otherwise`.
   // `judgmentChange`: a skill that may change a judgment's card is asking (counts a round of the judgment).
-  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true }
+  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
   | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
@@ -393,6 +393,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
           { id: 'decline', shows: { kind: 'decline' }, effects: effect.otherwise ?? [] },
         ],
         ...(effect.judgmentChange ? { judgmentChange: true as const } : {}),
+        ...(effect.clock ? { clock: effect.clock } : {}),
       };
       // A changer's ask while the judgment is still open is one more round of it.
       const view = state.judgmentView;

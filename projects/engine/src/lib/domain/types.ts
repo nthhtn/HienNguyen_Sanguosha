@@ -196,8 +196,9 @@ export type DecisionReason =
   | { kind: 'partner-reward' };
 
 // A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
-// answer given for another seat, `giveCard` for picking a card to hand over.
-export type ClockHint = 'quick' | 'giveCard';
+// answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask
+// down a run of judgments that does not chain (River Goddess).
+export type ClockHint = 'quick' | 'giveCard' | 'judgeAgain';
 
 // A pick a seat owes (Steal, Break, Harvest). Pauses the queue like a
 // response window.

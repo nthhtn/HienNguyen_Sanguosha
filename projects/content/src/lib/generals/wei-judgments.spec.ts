@@ -1,4 +1,4 @@
-import { usedCardOf } from 'engine';
+import { describeDecision, usedCardOf } from 'engine';
 import { askedAbout, card, handIds, harness, hp, ids, kwMode, table, TableOptions } from './skills.testing';
 
 const stub = harness();
@@ -103,6 +103,17 @@ describe('Zhen Ji — River Goddess', () => {
     expect(handIds(s, 'seat-a')).toEqual(['b1', 'b2']);
     expect(ids(s, 'discardPile')).toEqual(['r1']);
     expect(s.pendingChoice).toBeUndefined();
+  });
+
+  it('the first ask is an ordinary ask (20 s) and every later one runs on the quicker judge-again clock (8 s), as Goddess Luo\u2019s do', () => {
+    const clockOf = (s: ReturnType<typeof startOfTurn>) => describeDecision(s, 'seat-a', stub.legal(s, 'seat-a'), 'k')?.kind;
+    let s = startOfTurn([card('b1', 'sha', 'spade'), card('b2', 'shan', 'club'), card('r1', 'peach', 'heart'), card('x', 'sha')]);
+    expect(clockOf(s)).toBe('ask');
+    s = stub.use(s);
+    expect(askedAbout(s)).toBe('river-goddess');
+    expect(clockOf(s)).toBe('judgeAgain');
+    s = stub.use(s);
+    expect(clockOf(s)).toBe('judgeAgain');
   });
 
   it("Don't ends it", () => {
