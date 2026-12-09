@@ -5,6 +5,7 @@ import { I18n } from '../../i18n/i18n.service';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
+import { RulesMode } from './rules-mode';
 import { SceneCard } from './scene/scene-card';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneHp } from './scene/scene-hp';
@@ -15,10 +16,11 @@ type Art =
   | { kind: 'general'; id: string }
   | { kind: 'card'; id: string }
   | { kind: 'chain' }
-  | { kind: 'damage' };
+  | { kind: 'damage' }
+  | { kind: 'none' };
 
 // Each term with the picture that stands for it. The sentences are in the catalog under rules.glossary.<id>.term / .def.
-const ENTRIES: { id: string; art: Art }[] = [
+const ENTRIES: { id: string; art: Art; term?: MessageKey }[] = [
   { id: 'force', art: { kind: 'banners' } },
   { id: 'hp', art: { kind: 'hp' } },
   { id: 'main', art: { kind: 'general', id: 'cao-cao' } },
@@ -33,6 +35,14 @@ const ENTRIES: { id: string; art: Art }[] = [
   { id: 'pile', art: { kind: 'card', id: 'back' } },
 ];
 
+// The terms only Guozhan has, and the four roles Identity has instead (a role's term is its name everywhere else).
+const GUOZHAN_ONLY = new Set(['force', 'main', 'deputy', 'hidden']);
+const ROLE_ENTRIES: { id: string; art: Art; term: MessageKey }[] = (['lord', 'loyalist', 'rebel', 'traitor'] as const).map((role) => ({
+  id: role,
+  art: { kind: 'none' },
+  term: `role.${role}` as MessageKey,
+}));
+
 @Component({
   selector: 'app-rules-glossary',
   imports: [RichText, TPipe, SceneCard, SceneGeneral, SceneHp],
@@ -41,9 +51,10 @@ const ENTRIES: { id: string; art: Art }[] = [
     <h2>{{ 'nav.rules.glossary' | t }}</h2>
     <p class="lead">{{ 'rules.glossary.lead' | t }}</p>
     <dl class="defs">
-      @for (entry of entries; track entry.id) {
+      @for (entry of entries(); track entry.id) {
         <div class="entry">
-          <div class="thumb">
+          @if (entry.art.kind !== 'none') {
+            <div class="thumb">
             @switch (entry.art.kind) {
               @case ('banners') {
                 @for (banner of banners(); track banner.force) {
@@ -66,9 +77,10 @@ const ENTRIES: { id: string; art: Art }[] = [
                 <img class="scene-mark" [src]="damageUrl" alt="" />
               }
             }
-          </div>
+            </div>
+          }
           <div class="tx">
-            <dt>{{ termKey(entry.id) | t }}</dt>
+            <dt>{{ entry.term ?? termKey(entry.id) | t }}</dt>
             <dd><app-rich [key]="defKey(entry.id)" /></dd>
           </div>
         </div>
@@ -87,7 +99,9 @@ const ENTRIES: { id: string; art: Art }[] = [
 })
 export class RulesGlossary {
   private readonly i18n = inject(I18n);
-  protected readonly entries = ENTRIES;
+  private readonly mode = inject(RulesMode);
+  // Identity: the roles first, then the terms both modes share.
+  protected readonly entries = computed(() => (this.mode.identity() ? [...ROLE_ENTRIES, ...ENTRIES.filter((entry) => !GUOZHAN_ONLY.has(entry.id))] : ENTRIES));
   protected readonly chainUrl = CHAIN_ICON_URL;
   protected readonly damageUrl = DAMAGE_IMAGE_URLS.damage;
   protected readonly termKey = (id: string) => `rules.glossary.${id}.term` as MessageKey;
