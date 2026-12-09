@@ -16,6 +16,22 @@ describe('the shared Rules pages on the Identity side', () => {
     expect(text.filter((line) => GUOZHAN_ONLY.test(line))).toEqual([]);
   });
 
+  it.each(['turn', 'attack', 'judgment'])('%s: a scene seat shows no Force name or Force colour', async (page) => {
+    const { el } = await readIdentityPage(page);
+    expect(el.querySelectorAll('app-scene-seat .force')).toHaveLength(0);
+    expect(el.querySelectorAll('app-scene-seat .seat[data-force]')).toHaveLength(0);
+  });
+
+  it('the Guozhan Attack page still shows them', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/wiki/rules/attack');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(el.querySelectorAll('app-scene-seat .force').length).toBeGreaterThan(0);
+  });
+
   it('the Identity Glossary lists the four roles and none of the Guozhan terms', async () => {
     const { text } = await readIdentityPage('glossary');
     const terms = text.join(' | ');

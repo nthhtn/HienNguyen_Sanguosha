@@ -48,10 +48,12 @@ import { SceneSeat } from '../scene/scene-seat';
           <app-scene-seat general="zhang-liao" [n]="2" role="loyalist" [label]="'rules.identity.scene.killer' | t" />
           <span class="arrow" aria-hidden="true">→</span>
           <app-scene-seat general="gan-ning" [n]="3" role="rebel" [out]="true" />
-          <span class="arrow" aria-hidden="true">→</span>
-          @for (n of [1, 2, 3]; track n) {
-            <app-scene-card id="back" size="small" />
-          }
+          <span class="then">
+            <span class="arrow" aria-hidden="true">→</span>
+            @for (n of [1, 2, 3]; track n) {
+              <app-scene-card id="back" size="small" />
+            }
+          </span>
         </div>
         <p><app-rich key="rules.identity.winning.killRebelEx" /></p>
       </app-scene>
@@ -60,11 +62,13 @@ import { SceneSeat } from '../scene/scene-seat';
           <app-scene-seat general="cao-cao" [n]="1" role="lord" [label]="'rules.identity.scene.killer' | t" />
           <span class="arrow" aria-hidden="true">→</span>
           <app-scene-seat general="zhang-liao" [n]="2" role="loyalist" [out]="true" />
-          <span class="arrow" aria-hidden="true">→</span>
-          @for (n of [1, 2, 3]; track n) {
-            <app-scene-card id="back" size="small" [dim]="true" />
-          }
-          <span class="discarded">{{ 'rules.identity.winning.discarded' | t }}</span>
+          <span class="then">
+            <span class="arrow" aria-hidden="true">→</span>
+            @for (n of [1, 2, 3]; track n) {
+              <app-scene-card id="back" size="small" [dim]="true" />
+            }
+            <span class="discarded">{{ 'rules.identity.winning.discarded' | t }}</span>
+          </span>
         </div>
         <p><app-rich key="rules.identity.winning.killLoyalistEx" /></p>
       </app-scene>
@@ -74,6 +78,8 @@ import { SceneSeat } from '../scene/scene-seat';
   styles: `
     .pair { display: flex; flex-wrap: wrap; gap: 12px; }
     .pair app-scene { flex: 1 1 300px; margin: 8px 0; }
+    /* The arrow and what it leads to wrap together, never leaving an arrow at the end of a line. */
+    .then { display: inline-flex; align-items: center; gap: 10px; }
     .discarded { font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
   `,
 })
