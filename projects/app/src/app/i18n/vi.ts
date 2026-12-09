@@ -1094,7 +1094,7 @@ export const vi: Messages = {
   'lobby.seats': '{n} người chơi',
   'lobby.rulesSummary': '{seats} · Thưởng lật đầu tiên: {state}',
   'lobby.deckSummary': 'Bộ bài: {deck}',
-  'lobby.setupSummary': 'Chế độ: {mode} · Bộ nội dung: {pack}',
+  'lobby.setupSummary': 'Chế độ: {mode}',
   'lobby.on': 'Bật',
   'lobby.off': 'Tắt',
   'lobby.host': 'Chủ phòng',

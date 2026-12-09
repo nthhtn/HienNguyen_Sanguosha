@@ -99,6 +99,19 @@ describe('ModePicker', () => {
     expect(fixture.componentInstance.seatLimitsOf('identity')).toBeNull();
   });
 
+  it('with keepCurrent a mode the server no longer offers stays what the picker shows, as a radio that cannot be chosen', async () => {
+    const { fixture, el } = await create(true, [GUOZHAN]);
+    fixture.componentRef.setInput('keepCurrent', true);
+    fixture.componentRef.setInput('modeId', 'identity');
+    fixture.componentRef.setInput('packId', 'identity');
+    fixture.detectChanges();
+    expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['identity', 'identity']);
+    const radios = group(el, 'modes');
+    expect(texts(radios)).toEqual(['Guozhan', 'Identity']);
+    expect(radios.map((r) => input(r).checked)).toEqual([false, true]);
+    expect(radios.map((r) => input(r).disabled)).toEqual([false, true]);
+  });
+
   it('reports a pick as one change, a mode with its pack, and never reports the fallback', async () => {
     const { fixture, el } = await create(true);
     const picks: { modeId: string; packId: string }[] = [];

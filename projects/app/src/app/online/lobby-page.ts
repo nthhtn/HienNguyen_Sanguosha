@@ -13,7 +13,7 @@ import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
 import type { DeckId } from 'content';
 import { ModePicker } from './mode-picker';
-import { roomModeLabel, roomPackLabel } from './room-labels';
+import { roomModeLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
 import { TMsgPipe } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
@@ -110,6 +110,7 @@ import { SocketService } from './socket.service';
                       [offers]="rooms.modes()"
                       [modeId]="room.modeId"
                       [packId]="room.contentPackIds[0]"
+                      [keepCurrent]="true"
                       [disabled]="!lobby.canAct()"
                       (picked)="setSetup($event)"
                     />
@@ -234,7 +235,7 @@ export class LobbyPage {
   protected readonly rulesSummary = computed(() => {
     const room = this.lobby.room();
     if (!room) return '';
-    const setup = this.i18n.t('lobby.setupSummary', { mode: roomModeLabel(room.modeId, this.i18n.translator), pack: roomPackLabel(room.contentPackIds[0] ?? '', this.i18n.translator) });
+    const setup = this.i18n.t('lobby.setupSummary', { mode: roomModeLabel(room.modeId, this.i18n.translator) });
     const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${setup}`;
     if (room.modeId !== 'guozhan' || room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
     return this.i18n.t('lobby.rulesSummary', { seats, state: this.i18n.t(room.rules.firstRevealDraw ? 'lobby.on' : 'lobby.off') });

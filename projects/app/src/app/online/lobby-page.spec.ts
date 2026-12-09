@@ -217,7 +217,7 @@ describe('LobbyPage', () => {
     lobby.you.set('p-bo');
     lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['identity'] });
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content Pack: Identity · First Reveal Bonus: Off');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · First Reveal Bonus: Off');
     expect(el.querySelector('.picker')).toBeNull();
   });
 
@@ -254,7 +254,16 @@ describe('LobbyPage', () => {
     game.ending.set(null);
     harness.detectChanges();
     expect(el.querySelector('app-online-result')).toBeNull();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Identity · Content Pack: Identity');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Identity');
+  });
+
+  it('shows the host the room\u2019s own mode, though this build does not offer it, as a radio that cannot be chosen', async () => {
+    lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+    const { el } = await render(false);
+    const radios = [...el.querySelectorAll('.modes mat-radio-button')];
+    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect(radios.map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true]);
+    expect(radios.map((r) => (r.querySelector('input') as HTMLInputElement).disabled)).toEqual([false, true]);
   });
 
   it('offers only Guozhan with the flag off', async () => {
@@ -277,7 +286,7 @@ describe('LobbyPage', () => {
   it('shows a non-host the rules, with no host controls', async () => {
     lobby.you.set('p-bo');
     const { el } = await render();
-    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · Content Pack: Kingdom Wars · First Reveal Bonus: On');
+    expect(el.querySelector('.rules-summary')?.textContent?.trim()).toBe('5 Seats · Mode: Guozhan · First Reveal Bonus: On');
     expect(el.querySelector('.picker')).toBeNull();
     expect(el.querySelector('button.add-bot')).toBeNull();
     expect(el.querySelector('button.remove')).toBeNull();
