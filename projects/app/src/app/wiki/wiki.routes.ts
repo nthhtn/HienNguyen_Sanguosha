@@ -70,7 +70,7 @@ export const WIKI_ROUTES: Routes = [
           { path: '', redirectTo: 'overview', pathMatch: 'full' },
           { path: 'overview', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
           { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
-          { path: 'winning', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
+          { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },

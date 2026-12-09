@@ -61,3 +61,29 @@ exports[`the Identity rules pages in English setup keeps its text and links 1`] 
   ],
 }
 `;
+
+exports[`the Identity rules pages in English winning keeps its text and links 1`] = `
+{
+  "links": [
+    "/wiki/rules/identity/setup Setup and Roles",
+  ],
+  "text": [
+    "Winning and Kills",
+    "How a game of Identity ends, who wins, and what killing another seat earns or costs.",
+    "Who Wins",
+    "The Lord and the Loyalists win when every Rebel and the Traitor are dead.",
+    "The Rebels win when the Lord is dead and the Traitor is not the last seat alive.",
+    "The Traitor wins only as the last living seat: Every Rebel and Loyalist is dead and the Traitor then kills the Lord one-on-one.",
+    "Deaths at the Same Time",
+    "The Lord's death is checked first. If the Lord dies while any seat other than the Traitor lives, the Rebels win.",
+    "If the Lord and the Traitor die together and nobody else lives, the Rebels win.",
+    "Killing a Seat",
+    "The killer is the seat whose damage took the victim to 0 HP, also through Duel, Barbarians and chain damage.",
+    "Killing a Rebel: The killer draws 3 cards, whatever their own role.",
+    "The Lord killing a Loyalist: The Lord discards every hand and equipped card.",
+    "Anything else gives no reward or penalty: Killing a Traitor, another seat killing a Loyalist, a seat killing itself, and a death with no killer, such as Lightning.",
+    "A killing blow that ends the game gives no reward or penalty either, because the win is checked first.",
+    "Back to Setup and Roles.",
+  ],
+}
+`;
