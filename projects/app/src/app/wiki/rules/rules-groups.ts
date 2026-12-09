@@ -25,11 +25,17 @@ import { RulesTurn } from './turn';
     </nav>
   `,
   styles: `
-    :host { display: block; max-width: 800px; margin: 0 auto 8px; }
+    /* Stays in view below the toolbar (and the mode switch on a phone) while the page scrolls. */
+    :host { display: block; max-width: 800px; margin: 0 auto 8px; position: sticky; top: calc(var(--rules-top, 72px) + var(--rules-mode-h, 0px)); z-index: 2; background: var(--mat-sys-surface); }
     .contents { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mat-sys-outline-variant); }
     b { font: var(--mat-sys-label-large); color: var(--mat-sys-on-surface-variant); margin-right: 4px; }
     a { padding: 4px 14px; border-radius: 16px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); text-decoration: none; font: var(--mat-sys-label-large); }
     a:hover, a:focus-visible { background: var(--mat-sys-surface-container-highest); }
+    /* One line on a phone, scrolled sideways, so the bar does not take the screen. */
+    @media (max-width: 720px) {
+      .contents { flex-wrap: nowrap; overflow-x: auto; }
+      a, b { flex: 0 0 auto; white-space: nowrap; }
+    }
   `,
 })
 export class RulesContents {

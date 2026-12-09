@@ -11,7 +11,7 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
   selector: 'app-rules-shell',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, TPipe],
   template: `
-    <div class="rules-layout">
+    <div class="rules-layout" [class.has-mode]="identityOn">
       <div class="rules-side">
         @if (identityOn) {
           <nav class="rules-mode" [attr.aria-label]="'rules.mode.label' | t">
@@ -30,8 +30,11 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
   `,
   styles: `
     :host { display: block; }
-    .rules-layout { display: flex; align-items: flex-start; gap: 32px; max-width: 1120px; margin: 0 auto; }
-    .rules-side { position: sticky; top: 8px; flex: 0 0 260px; }
+    /* The app's toolbar is sticky, so everything that sticks here sits below it: --rules-top is the toolbar's height (the app sets
+       --mat-toolbar-standard-height to 44px on a phone layout, else Material's 64 px, 56 px under 600 px wide) and, on a wide screen,
+       a gap. The "On this page" bar (rules-groups.ts) reads --rules-top and --rules-mode-h too. */
+    .rules-layout { --rules-top: calc(var(--mat-toolbar-standard-height, 64px) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1120px; margin: 0 auto; }
+    .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 260px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
     .rules-mode { display: flex; gap: 4px; padding: 4px 0 12px 4px; }
     .rules-mode a { padding: 6px 16px; border-radius: 16px; color: var(--mat-sys-on-surface); text-decoration: none; font: var(--mat-sys-label-large); border: 1px solid var(--mat-sys-outline-variant); }
     .rules-mode a.active { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); border-color: transparent; }
@@ -41,10 +44,16 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
     .rules-index a.active { border-left-color: var(--mat-sys-primary); color: var(--mat-sys-primary); background: var(--mat-sys-secondary-container); font-weight: 500; }
     .rules-page { flex: 1 1 0; min-width: 0; }
     @media (max-width: 720px) {
-      .rules-layout { flex-direction: column; gap: 8px; }
-      .rules-side { position: static; width: 100%; }
+      .rules-layout { --rules-top: var(--mat-toolbar-standard-height, 64px); flex-direction: column; gap: 8px; }
+      .rules-layout.has-mode { --rules-mode-h: 48px; }
+      /* On a phone the mode switch is the one thing that stays, so it leaves the side box and sticks to the whole layout. */
+      .rules-side { display: contents; }
+      .rules-mode { align-self: stretch; position: sticky; top: var(--rules-top); z-index: 3; box-sizing: border-box; height: var(--rules-mode-h); padding: 8px 4px; background: var(--mat-sys-surface); }
       .rules-index { flex-direction: row; flex-wrap: wrap; gap: 4px; width: 100%; border-right: 0; border-bottom: 1px solid var(--mat-sys-outline-variant); padding-bottom: 8px; }
       .rules-index a { border-left: 0; border-radius: 16px; padding: 8px 16px; font: var(--mat-sys-title-small); }
+    }
+    @media (max-width: 599px) {
+      .rules-layout { --rules-top: var(--mat-toolbar-mobile-height, 56px); }
     }
   `,
 })

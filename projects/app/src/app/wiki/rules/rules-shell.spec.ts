@@ -47,6 +47,12 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(await openWith('/wiki/rules/glossary', true), '.rules-mode a')).toEqual(['/wiki/rules/glossary', '/wiki/rules/identity/glossary']);
   });
 
+  it('tells the layout whether a mode switch sits in it, so the sticky bars below it leave room', async () => {
+    expect((await openWith('/wiki/rules/turn', true)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(true);
+    TestBed.resetTestingModule();
+    expect((await openWith('/wiki/rules/turn', false)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(false);
+  });
+
   it('with the flag off shows no switch and sends an Identity address to the Overview', async () => {
     const el = await openWith('/wiki/rules/identity/winning', false);
     expect(el.querySelector('.rules-mode')).toBeNull();
