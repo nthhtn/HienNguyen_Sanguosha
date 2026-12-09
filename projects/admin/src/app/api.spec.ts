@@ -71,4 +71,19 @@ describe('AdminApi', () => {
     http.expectOne('/api/admin/users').flush('<html>bad gateway</html>', { status: 502, statusText: 'Bad Gateway' });
     await expect(odd).rejects.toMatchObject({ code: 'internal', status: 502 });
   });
+
+  it('reads the Generals and the modes across all users, with the mode', async () => {
+    const generals = api.generals('solo');
+    const generalsReq = http.expectOne((r) => r.url === '/api/admin/generals');
+    expect(generalsReq.request.method).toBe('GET');
+    expect(generalsReq.request.params.get('mode')).toBe('solo');
+    generalsReq.flush({ mode: 'solo', generals: [{ generalId: 'cao-cao' }] });
+    expect(await generals).toEqual([{ generalId: 'cao-cao' }]);
+
+    const modes = api.modes('online');
+    const modesReq = http.expectOne((r) => r.url === '/api/admin/modes');
+    expect(modesReq.request.params.get('mode')).toBe('online');
+    modesReq.flush({ mode: 'online', modes: [{ deck: 'identity' }] });
+    expect(await modes).toEqual([{ deck: 'identity' }]);
+  });
 });

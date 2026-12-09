@@ -32,3 +32,15 @@ export function sortRecords<T extends WinLoss>(rows: readonly T[], key: RecordSo
     return (left - right) * sign;
   });
 }
+
+// Sorts rows by a value they give: stable, the input left alone, a missing value (null) last either way, text without regard to case.
+export function sortByValue<T>(rows: readonly T[], value: (row: T) => string | number | null, direction: SortDirection): T[] {
+  const sign = direction === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const left = value(a);
+    const right = value(b);
+    if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1;
+    const order = typeof left === 'string' ? left.localeCompare(right as string, undefined, { sensitivity: 'base' }) : left - (right as number);
+    return order * sign;
+  });
+}

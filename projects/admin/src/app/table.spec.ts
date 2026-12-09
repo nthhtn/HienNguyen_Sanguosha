@@ -1,5 +1,5 @@
 import type { AdminUserRow } from 'protocol';
-import { filterUsers, sortRecords, sortUsers } from './table';
+import { filterUsers, sortByValue, sortRecords, sortUsers } from './table';
 
 const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null, ...over });
 const ann = row({ id: '1', displayName: 'ann', email: 'ann@example.com', games: 5, winRate: 0.6, lastSeenAt: 30 });
@@ -73,5 +73,27 @@ describe('sortRecords', () => {
     expect(order(sortRecords(input, 'winRate', 'asc'))).toEqual(['a', 'b', 'c']);
     expect(order(sortRecords(input, 'winRate', 'desc'))).toEqual(['b', 'a', 'c']);
     expect(order(input)).toEqual(['c', 'a', 'b']);
+  });
+});
+
+describe('sortByValue', () => {
+  const items = [{ id: 'a', n: 5, s: 'b' }, { id: 'b', n: null, s: 'A' }, { id: 'c', n: 2, s: 'c' }];
+  const order = (rows: { id: string }[]) => rows.map((r) => r.id);
+
+  it('sorts numbers both ways, with a missing value last either way', () => {
+    expect(order(sortByValue(items, (r) => r.n, 'asc'))).toEqual(['c', 'a', 'b']);
+    expect(order(sortByValue(items, (r) => r.n, 'desc'))).toEqual(['a', 'c', 'b']);
+  });
+
+  it('sorts text without regard to case, and leaves its input alone', () => {
+    expect(order(sortByValue(items, (r) => r.s, 'asc'))).toEqual(['b', 'a', 'c']);
+    expect(order(sortByValue(items, (r) => r.s, 'desc'))).toEqual(['c', 'a', 'b']);
+    expect(order(items)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps the order of equal rows', () => {
+    const same = [{ id: 'x', n: 1 }, { id: 'y', n: 1 }];
+    expect(order(sortByValue(same, (r) => r.n, 'asc'))).toEqual(['x', 'y']);
+    expect(order(sortByValue(same, (r) => r.n, 'desc'))).toEqual(['x', 'y']);
   });
 });

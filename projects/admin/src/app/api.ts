@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import type { AdminGameRow, AdminGeneralNames, AdminProfile, AdminSignInBody, AdminUserGames, AdminUserRow, AdminUsersResponse, ProfileMode } from 'protocol';
+import type { AdminGameRow, AdminGeneralNames, AdminGeneralsResponse, AdminGeneralTotal, AdminModesResponse, AdminModeTotal, AdminProfile, AdminSignInBody, AdminUserGames, AdminUserRow, AdminUsersResponse, ProfileMode } from 'protocol';
 import { I18n } from './i18n/i18n.service';
 import type { Msg } from './i18n/t.pipe';
 
@@ -53,6 +53,16 @@ export class AdminApi {
 
   async generalNames(): Promise<AdminGeneralNames['names']> {
     return (await this.call(this.http.get<AdminGeneralNames>('/api/admin/general-names'))).names;
+  }
+
+  // Every General humans played, across all users.
+  async generals(mode: ProfileMode): Promise<AdminGeneralTotal[]> {
+    return (await this.call(this.http.get<AdminGeneralsResponse>('/api/admin/generals', { params: { mode } }))).generals;
+  }
+
+  // Every game mode, across all users.
+  async modes(mode: ProfileMode): Promise<AdminModeTotal[]> {
+    return (await this.call(this.http.get<AdminModesResponse>('/api/admin/modes', { params: { mode } }))).modes;
   }
 
   async signIn(body: AdminSignInBody): Promise<void> {
