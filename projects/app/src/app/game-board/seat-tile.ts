@@ -68,7 +68,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
           }
           <!-- Only a role the view carries: your own, the Lord's, a dead seat's (Identity). -->
           @if (seat().role; as role) {
-            <app-role-badge class="role" [role]="role" />
+            <app-role-badge class="role" [class.flip]="cue()?.roleReveal" [role]="role" />
           }
         </div>
         <div class="generals" [appTutorialAnchor]="anchor.generalInfo(seat().id)" [class.face-down]="seat().faceDown" [class.flip]="cue()?.reveal">
@@ -229,6 +229,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .tile.hit .hp-icon:last-child { animation: pop 0.5s; }
     .tile.heal .hp-icon:last-child { animation: pop 0.5s; }
     .generals.flip { animation: flip 0.7s; }
+    .role.flip { animation: flip 0.7s; }
     .float { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); z-index: 6; pointer-events: none; font-weight: 700; font-size: 1.8em; color: #ff6b5e; text-shadow: 0 2px 4px rgb(0 0 0 / 60%); animation: float 0.9s ease-out forwards; }
     .float.up { color: #7fdc7f; }
     /* The viewer's tile sits in a clipped box (the board's .your-seat), so its cues stay inside the tile. */
@@ -248,7 +249,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
     /* Reduced motion: the end state, no movement. */
     @media (prefers-reduced-motion: reduce) {
-      .tile, .tile.hit, .tile.dying, .tile.eliminated .status, .generals.flip, .tile.hit .hp-icon:last-child, .tile.heal .hp-icon:last-child, .float, .tile.viewer .float, .callout { animation: none; transition: none; }
+      .tile, .tile.hit, .tile.dying, .tile.eliminated .status, .generals.flip, .role.flip, .tile.hit .hp-icon:last-child, .tile.heal .hp-icon:last-child, .float, .tile.viewer .float, .callout { animation: none; transition: none; }
       .tile.hit::after, .tile.heal::after { display: none; }
       .tile.dying { box-shadow: 0 0 0 3px #e53935; }
       .float { opacity: 1; }

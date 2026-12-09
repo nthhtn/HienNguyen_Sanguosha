@@ -100,6 +100,12 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 - **Several at once (call).** The Lord's death is checked first. If the Lord dies while any seat other than the Traitor lives, the Rebels win. If the Lord and the Traitor die together and nobody else lives, the Rebels win.
 - **Result.** `GameResult` gets the winning role side and the roles of all seats, which become public when the game ends.
 
+### Role and HP events (2026-12-09)
+
+- **Role reveals.** A role turning public is logged, like a General's reveal: The Lord's when the Lord's General is chosen, every other role at its seat's death, before the elimination. The event carries no role, so nothing in the log names a hidden role; clients read the role from the seat.
+- **The Lord's bonus.** The +1 max HP and HP is logged as an HP grant. The selection announces it (`hpBonus`), so the Lord's choosing screen shows the seated HP (printed HP plus 1 at 5 or more seats).
+- **History and playback.** Action History lines: "Seat 2 is the Lord", "Seat 3 was a Rebel" and "Seat 2 gets +1 max HP and HP". Playback gives the role reveal a 700 ms beat, with the role badge flipping as a General's portrait does.
+
 ### Kills
 
 - **Killing a Rebel (pages).** The killer draws 3 cards, whatever the killer's own role.

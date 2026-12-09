@@ -364,6 +364,19 @@ describe('SeatTile', () => {
     expect(el.querySelector('app-role-badge .role-name')!.textContent!.trim()).toBe('Traitor');
   });
 
+  it('a role turning public flips the role badge, and flips the portrait never', () => {
+    const seat = makeSeat({ eliminated: true, role: 'traitor', roleRevealed: true, generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } });
+    const fixture = TestBed.createComponent(SeatTile);
+    fixture.componentRef.setInput('seat', seat);
+    fixture.componentRef.setInput('name', 'Seat 1');
+    fixture.componentRef.setInput('handCount', 0);
+    fixture.componentRef.setInput('cue', { involved: true, roleReveal: true });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-role-badge')!.classList).toContain('flip');
+    expect(el.querySelector('.generals')!.classList).not.toContain('flip');
+  });
+
   it('a one-General seat shows one portrait and no Deputy slot', () => {
     const el = render(makeSeat({ role: 'lord', generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true } } }));
     expect(el.querySelectorAll('app-seat-avatar .half')).toHaveLength(1);

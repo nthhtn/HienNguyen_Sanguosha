@@ -101,6 +101,38 @@ describe('Identity full games', () => {
     expect(unfinished).toEqual([]);
   });
 
+  it('logs the Lord becoming public, each other role at its seat\'s death before the elimination, and the Lord\'s HP bonus', () => {
+    for (const [seats, seed] of [[4, 1], [5, 2], [6, 3], [8, 4], [7, 5]]) {
+      const { log, seats: finalSeats } = playGame(registry, seats, seed).state;
+      const where = `${seats} seats, seed ${seed}`;
+      const lord = finalSeats.find((s) => s.role === 'lord')!;
+      const reveals = log.filter((e) => e.kind === 'RoleRevealedEvent') as { seatId: string; onDeath?: true }[];
+      // The Lord: once, at the start (the event carries no role: it is read from the seat).
+      expect([where, reveals.filter((e) => !e.onDeath).map((e) => e.seatId)]).toEqual([where, [lord.id]]);
+      expect(JSON.stringify(reveals)).not.toContain('"role"');
+      // Every other seat that died: one reveal marked onDeath, before its elimination; no seat that lived has one.
+      const dead = finalSeats.filter((s) => s.eliminated && s.role !== 'lord').map((s) => s.id).sort();
+      expect([where, reveals.filter((e) => e.onDeath).map((e) => e.seatId).sort()]).toEqual([where, dead]);
+      for (const id of dead) {
+        const revealedAt = log.findIndex((e) => e.kind === 'RoleRevealedEvent' && e.seatId === id);
+        const eliminatedAt = log.findIndex((e) => e.kind === 'SeatEliminatedEvent' && e.seatId === id);
+        expect([where, id, revealedAt >= 0 && revealedAt < eliminatedAt]).toEqual([where, id, true]);
+      }
+      // The Lord's bonus (5 or more seats): the first HP grant of the game, right after the Lord's reveal.
+      const grants = log.filter((e) => e.kind === 'MaxHpGrantedEvent') as { seatId: string; amount: number; maxHp: number }[];
+      const firstTurn = log.findIndex((e) => e.kind === 'PhaseChangedEvent');
+      const early = grants.filter((g) => log.indexOf(g as never) < firstTurn);
+      if (seats >= 5) {
+        expect([where, early.length]).toEqual([where, 1]);
+        expect(early[0]).toMatchObject({ seatId: lord.id, amount: 1 });
+        const revealAt = log.findIndex((e) => e.kind === 'RoleRevealedEvent');
+        expect(revealAt).toBeLessThan(log.indexOf(early[0] as never));
+      } else {
+        expect([where, early.length]).toEqual([where, 0]);
+      }
+    }
+  });
+
   it('never shows a living seat\'s unrevealed role to another seat, and shows the Lord\'s and the dead\'s', () => {
     const leaks: string[] = [];
     for (let game = 1; game <= LEAK_GAMES; game++) {

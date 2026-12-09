@@ -10,6 +10,20 @@ const lines = (log: EngineEvent[], translator?: typeof tr) =>
 const en_ = (log: EngineEvent[]) => lines(log);
 const vi_ = (log: EngineEvent[]) => lines(log, tr);
 
+describe('role and HP bonus history lines in Vietnamese', () => {
+  it('say a role turning public and the Lord\'s HP bonus', () => {
+    const base = { kingdom: 'Wei' as const, combinedHp: 4, maxCombinedHp: 4, hand: { zoneId: 'h' }, equipped: { zoneId: 'e' }, judgment: { zoneId: 'j' } };
+    const seats = [
+      { ...base, id: 'seat-0', index: 0, eliminated: false, role: 'lord', roleRevealed: true },
+      { ...base, id: 'seat-1', index: 1, eliminated: true, role: 'rebel', roleRevealed: true },
+    ] as never;
+    const text = (log: EngineEvent[]) => actionHistory(log, [], [], seats, tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+    expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-0' }])).toEqual(['Người chơi 0 là Chủ công']);
+    expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }])).toEqual(['Người chơi 1 lật vai trò: Phản tặc']);
+    expect(text([{ kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 1, maxHp: 5 }])).toEqual(['Người chơi 0 được thêm 1 Sinh lực tối đa và Sinh lực']);
+  });
+});
+
 const general = (seatId: string, skillId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId });
 const used = (outcome: string, extra: { targetSeatId?: string; cardId?: string; seatId?: string; abilityId?: string } = {}): EngineEvent => ({
   kind: 'AbilityUsedEvent',

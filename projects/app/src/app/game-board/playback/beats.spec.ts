@@ -26,6 +26,8 @@ describe('planBeat', () => {
     ['SeatDyingEvent', { kind: 'SeatDyingEvent', seatId: 'seat-1' }, 900, 'dying'],
     ['SeatSavedEvent', { kind: 'SeatSavedEvent', seatId: 'seat-1' }, 300, 'saved'],
     ['GeneralRevealedEvent', { kind: 'GeneralRevealedEvent', seatId: 'seat-1', slot: 'main' }, 700, 'reveal'],
+    ['RoleRevealedEvent', { kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }, 700, 'roleReveal'],
+    ['MaxHpGrantedEvent', { kind: 'MaxHpGrantedEvent', seatId: 'seat-1', amount: 1, maxHp: 5 }, 800, 'heal'],
     ['SeatEliminatedEvent', { kind: 'SeatEliminatedEvent', seatId: 'seat-1' }, 1400, 'eliminated'],
     ['AbilityUsedEvent', { kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-1', slot: 'main', skillId: 'x' }, abilityId: 'x', outcome: 'o' }, 700, 'ability'],
   ];

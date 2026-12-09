@@ -142,6 +142,23 @@ export interface MaxHpReducedEvent {
   maxHp: number;
 }
 
+// A seat's max HP went up by `amount` (HP with it); `maxHp` is what it is now (Identity's Lord bonus, Seem Foolish).
+export interface MaxHpGrantedEvent {
+  kind: 'MaxHpGrantedEvent';
+  seatId: string;
+  amount: number;
+  maxHp: number;
+}
+
+// A seat's mode role became public: the Lord's when the game starts, every other seat's when it dies (`onDeath`,
+// logged before its elimination, as a General's death reveal is). Deliberately carries no role, like every event:
+// the role is read from the seat, where it shows only once it is public.
+export interface RoleRevealedEvent {
+  kind: 'RoleRevealedEvent';
+  seatId: string;
+  onDeath?: true;
+}
+
 // Deliberately carries no general ids: the log is visible to every seat.
 export interface GeneralsChosenEvent {
   kind: 'GeneralsChosenEvent';
@@ -269,6 +286,8 @@ export type EngineEvent =
   | FormChosenEvent
   | ExtraTurnGrantedEvent
   | MaxHpReducedEvent
+  | MaxHpGrantedEvent
+  | RoleRevealedEvent
   | SeatDyingEvent
   | SeatSavedEvent
   | GeneralsChosenEvent

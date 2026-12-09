@@ -119,6 +119,19 @@ describe('foldEvent', () => {
     expect(next.seats[1]).toBe(state.seats[1]);
   });
 
+  it('a role turns public when its beat plays, and the Lord\'s HP bonus raises the maximum and HP', () => {
+    const state = fourSeats();
+    // The latest state shows seat b\'s role (it died); the displayed one does not yet.
+    const target: GameState = { ...state, seats: state.seats.map((s) => (s.id === 'b' ? { ...s, role: 'rebel', roleRevealed: true as const } : s)) };
+    const shown = foldEvent(state, { kind: 'RoleRevealedEvent', seatId: 'b', onDeath: true }, target);
+    expect(shown.seats[1]).toMatchObject({ role: 'rebel', roleRevealed: true });
+    expect(shown.seats[0].role).toBeUndefined();
+    // No role in the latest state either (a viewer who is not shown it): nothing to show.
+    expect(foldEvent(state, { kind: 'RoleRevealedEvent', seatId: 'c', onDeath: true }, target).seats[2].role).toBeUndefined();
+    const granted = foldEvent(state, { kind: 'MaxHpGrantedEvent', seatId: 'a', amount: 1, maxHp: 5 }, state);
+    expect(granted.seats[0]).toMatchObject({ maxCombinedHp: 5, combinedHp: 4 });
+  });
+
   it('ignores unknown zones and seats', () => {
     const state = fourSeats();
     const move = foldEvent(state, { kind: 'CardMovedEvent', cardInstanceId: 'x', fromZoneId: 'nowhere', toZoneId: 'elsewhere' }, state);
