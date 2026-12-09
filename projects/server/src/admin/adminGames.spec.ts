@@ -12,6 +12,8 @@ const game = (id: string, over: Partial<GameRecord> = {}): GameRecord => ({
   ],
   rules: {},
   buildId: 'b',
+  modeId: null,
+  contentPackIds: null,
   status: 'finished',
   result: { endedAt: 1, winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0'] },
   actionCount: 0,

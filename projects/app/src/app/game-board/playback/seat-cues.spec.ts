@@ -51,6 +51,12 @@ describe('seatCues', () => {
     expect(seatCues(beat({ kind: 'reveal', seatId: 'b', slot: 'main' }), NO_CENTRE)['b'].reveal).toBe(true);
   });
 
+  it('a role turning public flips the role badge, not the portrait', () => {
+    const cue = seatCues(beat({ kind: 'roleReveal', seatId: 'b' }), NO_CENTRE)['b'];
+    expect(cue.roleReveal).toBe(true);
+    expect(cue.reveal).toBeUndefined();
+  });
+
   it('involves the source, the targets and the responder, and nobody else', () => {
     const cues = seatCues(play({ answersSeatId: 'c' }), NO_CENTRE);
     expect(['a', 'b', 'c'].map((id) => cues[id].involved)).toEqual([true, true, true]);

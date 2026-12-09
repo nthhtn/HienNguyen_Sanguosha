@@ -1,4 +1,4 @@
-import { Action, CardInstance, ContentRegistry, GameState, JudgmentReader, Kingdom, Player, Seat, Target, UsedCard, findSkill } from 'engine';
+import { Action, CardInstance, ContentRegistry, GameState, JudgmentReader, Kingdom, Player, Seat, Target, UsedCard, findSkill, anyRevealed } from 'engine';
 import { abilityName, baseGeneralId, botNameDisplay, cardDisplayData, generalDisplayData, isKingdomWarsGeneralId, isRecastPlay } from 'content';
 import { botName } from 'protocol';
 import type { MessageKey } from './i18n/messages';
@@ -93,7 +93,7 @@ export function forceOf(kingdom: Kingdom | undefined): Force {
 // face up a seat has no force colour, its own viewer's included: the viewer's seat is not masked, so it knows its Kingdom,
 // but it may still become an Ambitionist, so it keeps the hidden colour until its first General is revealed.
 export function seatForce(seat: (Pick<Seat, 'kingdom' | 'allegiance'> & Partial<Pick<Seat, 'generals'>>) | null | undefined): Force {
-  if (seat?.generals && !seat.generals.main.revealed && !seat.generals.deputy.revealed) return 'none';
+  if (seat?.generals && !anyRevealed(seat.generals)) return 'none';
   return seat?.allegiance === 'ambitionist' ? 'Ambitionist' : forceOf(seat?.kingdom);
 }
 
@@ -109,6 +109,19 @@ const KINGDOM_KEYS = {
 export function kingdomDisplayName(kingdom: Kingdom, tr: Translator = englishTranslator): string {
   const key = KINGDOM_KEYS[kingdom];
   return key ? tr(key) : kingdom;
+}
+
+const ROLE_KEYS: Record<string, MessageKey> = {
+  lord: 'role.lord',
+  loyalist: 'role.loyalist',
+  rebel: 'role.rebel',
+  traitor: 'role.traitor',
+};
+
+// An Identity role by its engine id. An id outside the four is never shown as stored: its Title Case.
+export function roleDisplayName(role: string, tr: Translator = englishTranslator): string {
+  const key = Object.hasOwn(ROLE_KEYS, role) ? ROLE_KEYS[role] : undefined;
+  return key ? tr(key) : titleCaseId(role);
 }
 
 // What a seat is shown as: "Ambitionist", else its Kingdom.
@@ -134,7 +147,8 @@ export function actionLabel(action: Action, state: GameState, registry: ContentR
       return tr('label.action.playTargeting', { card, targets: action.targets.map((t) => targetLabel(t, state.players, tr)).join(', ') });
     }
     case 'ChooseGeneralsAction':
-      return tr('label.action.chooseGenerals', { main: generalDisplayName(action.mainId, tr), deputy: generalDisplayName(action.deputyId, tr) });
+      if (!action.deputyId) return tr('label.action.chooseGeneral', { main: generalDisplayName(action.mainId, tr) });
+      return tr('label.action.chooseGenerals', { main: generalDisplayName(action.mainId, tr), deputy: generalDisplayName(action.deputyId ?? '', tr) });
     case 'ConfirmRevealsAction':
       return tr('label.action.confirm');
     case 'RespondAction':
@@ -187,7 +201,7 @@ export function conversionLabel(
     const conversion = worn && registry.cards.get(worn.definitionId)?.abilities?.conversions?.find((c) => c.id === action.via.conversionId);
     if (conversion) base = tr('label.useCardsAs', { count: conversion.cards, card: cardName(conversion.as) });
   } else {
-    const generalId = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot].generalDefinitionId;
+    const generalId = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId;
     const skill = (generalId ? registry.generals.get(generalId)?.skills.find((s) => s.id === owner.skillId) : undefined) ?? findSkill(registry, owner.skillId);
     const conversion = skill?.conversions?.find((c) => c.id === action.via.conversionId);
     if (conversion) base = tr('label.asCardVia', { card: cardName(conversion.as), ability: abilityDisplayName(owner.skillId, tr) });

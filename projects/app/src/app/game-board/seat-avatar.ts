@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Action, GeneralInstance, SeatGenerals } from 'engine';
+import { Action, GeneralInstance, SeatGenerals, generalSlots } from 'engine';
 import { type ArtChoice, generalDisplayData, HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
 import { ArtSets } from '../art-sets.service';
 import { generalDisplayName } from '../labels';
@@ -66,7 +66,7 @@ function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translato
     </div>
     @if (skills().length) {
       <div class="skills">
-        @for (slot of slots; track slot) {
+        @for (slot of slots(); track slot) {
           <div class="skill-column" [attr.data-slot]="slot">
             @for (s of skillsOf(slot); track s.skillId) {
               <button type="button" class="skill" [disabled]="!s.action" (click)="s.action && useSkill.emit(s.action)">{{ s.label }}</button>
@@ -136,14 +136,16 @@ export class SeatAvatar {
   readonly useSkill = output<Action>();
   private readonly i18n = inject(I18n);
   private readonly artSets = inject(ArtSets);
-  protected readonly slots = ['main', 'deputy'] as const;
+  // A skill column per General: one on a one-General (Identity) seat.
+  protected readonly slots = computed(() => generalSlots(this.generals()));
   protected skillsOf(slot: 'main' | 'deputy'): AvatarSkill[] {
     return this.skills().filter((s) => s.slot === slot);
   }
 
   protected readonly halves = computed(() => {
     const choice = this.artSets.choice();
-    return [toHalf('main', this.generals().main, this.i18n.translator, choice), toHalf('deputy', this.generals().deputy, this.i18n.translator, choice)];
+    const generals = this.generals();
+    return generalSlots(generals).map((slot) => toHalf(slot, generals[slot]!, this.i18n.translator, choice));
   });
 
   // Art that didn't load (e.g. not crawled on this machine) falls back to the

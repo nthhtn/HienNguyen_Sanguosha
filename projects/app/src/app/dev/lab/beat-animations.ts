@@ -143,6 +143,28 @@ export const BEAT_ANIMATIONS: LabAnimation[] = [
     },
   }),
   beat({
+    id: 'beat-role-reveal',
+    title: 'preview.beat-role-reveal.title',
+    description: 'preview.beat-role-reveal.description',
+    params: [seatParam('seat', 'preview.param.seat', 'seat-1')],
+    play: (t, p) =>
+      withEvents(t, [{ kind: 'RoleRevealedEvent', seatId: seat(p, 'seat'), onDeath: true }], (s) =>
+        update(s, seat(p, 'seat'), (x) => ({ ...x, role: 'rebel', roleRevealed: true as const }))
+      ),
+  }),
+  beat({
+    id: 'beat-max-hp-granted',
+    title: 'preview.beat-max-hp-granted.title',
+    description: 'preview.beat-max-hp-granted.description',
+    params: [seatParam('seat', 'preview.param.seat', 'seat-0')],
+    play: (t, p) => {
+      const seatNow = t.seats.find((x) => x.id === seat(p, 'seat'))!;
+      return withEvents(t, [{ kind: 'MaxHpGrantedEvent', seatId: seat(p, 'seat'), amount: 1, maxHp: seatNow.maxCombinedHp + 1 }], (s) =>
+        update(s, seat(p, 'seat'), (x) => ({ ...x, maxCombinedHp: x.maxCombinedHp + 1, combinedHp: x.combinedHp + 1 }))
+      );
+    },
+  }),
+  beat({
     id: 'beat-eliminated',
     title: 'preview.beat-eliminated.title',
     description: 'preview.beat-eliminated.description',

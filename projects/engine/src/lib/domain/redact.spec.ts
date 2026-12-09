@@ -1,6 +1,7 @@
 import { redactEventsForSeat, redactStateForSeat } from './redact';
 import type { EngineEvent } from '../pipeline/events';
 import { createSeat, createPlayer } from './factories';
+import { getActingSeatIds } from '../rules/activeSeat';
 import { GameState, CardZone, ChoiceOption, PendingChoice } from './types';
 
 function makeZones(): CardZone[] {
@@ -67,7 +68,7 @@ describe('redactStateForSeat', () => {
 
     const otherSeat = viewFromA.seats.find((s) => s.id === 'seat-b')!;
     expect(otherSeat.generals!.main.generalDefinitionId).toBe('hidden');
-    expect(otherSeat.generals!.deputy.generalDefinitionId).toBe('hidden');
+    expect(otherSeat.generals!.deputy!.generalDefinitionId).toBe('hidden');
   });
 
   it('reveals a general to everyone once revealed is true', () => {
@@ -77,7 +78,7 @@ describe('redactStateForSeat', () => {
 
     const otherSeat = viewFromA.seats.find((s) => s.id === 'seat-b')!;
     expect(otherSeat.generals!.main.generalDefinitionId).toBe('general-z');
-    expect(otherSeat.generals!.deputy.generalDefinitionId).toBe('hidden');
+    expect(otherSeat.generals!.deputy!.generalDefinitionId).toBe('hidden');
   });
 
   it("masks another seat's hand contents but preserves card count and instance ids", () => {
@@ -126,7 +127,7 @@ describe('redactStateForSeat', () => {
 
   it('reveals a kingdom once either of that seat\'s generals is revealed', () => {
     const state = makeState();
-    state.seats[1].generals!.deputy.revealed = true;
+    state.seats[1].generals!.deputy!.revealed = true;
     const viewFromA = redactStateForSeat(state, 'seat-a');
 
     expect(viewFromA.seats.find((s) => s.id === 'seat-b')!.kingdom).toBe('Shu');
@@ -545,5 +546,167 @@ describe('redactStateForSeat allegiance', () => {
     const withAllegiance = { ...state, seats };
     expect(redactStateForSeat(withAllegiance, 'seat-a').seats.find((s) => s.id === 'seat-b')!.allegiance).toBeUndefined();
     expect(redactStateForSeat(withAllegiance, 'seat-b').seats.find((s) => s.id === 'seat-b')!.allegiance).toBe('ambitionist');
+  });
+});
+
+describe('redactStateForSeat roles', () => {
+  const withRoles = (): GameState => {
+    const state = makeState();
+    state.seats[0].role = 'lord';
+    state.seats[1].role = 'rebel';
+    return state;
+  };
+
+  it('a viewer sees its own role and a revealed role, not the rest', () => {
+    const state = withRoles();
+    const view = redactStateForSeat(state, 'seat-a');
+    expect(view.seats[0].role).toBe('lord');
+    expect('role' in view.seats[1]).toBe(false);
+    expect(JSON.stringify(view)).not.toContain('rebel');
+
+    state.seats[1].roleRevealed = true;
+    const revealed = redactStateForSeat(state, 'seat-a');
+    expect(revealed.seats[1].role).toBe('rebel');
+  });
+
+  it('after the game ends every role is shown', () => {
+    const state = withRoles();
+    state.result = { endedAt: 1, winningKingdom: 'Wei' as const, winningSeatIds: ['seat-a'], losingSeatIds: ['seat-b'] };
+    const view = redactStateForSeat(state, 'seat-a');
+    expect(view.seats.map((s) => s.role)).toEqual(['lord', 'rebel']);
+  });
+
+  it('keeps the role out of every event and pending field', () => {
+    const state = withRoles();
+    const view = redactStateForSeat(state, 'seat-b');
+    expect(view.seats[1].role).toBe('rebel');
+    expect(JSON.stringify({ ...view, seats: [] })).not.toContain('lord');
+  });
+
+  it('a table with no roles is unchanged', () => {
+    const state = makeState();
+    for (const viewer of ['seat-a', 'seat-b']) {
+      const view = redactStateForSeat(state, viewer);
+      expect(JSON.stringify(view)).not.toContain('"role"');
+    }
+  });
+
+  it('keeps the public selection fields, so the acting seats still show in a redacted view', () => {
+    const state = makeState();
+    state.generalSelection = { candidates: { 'seat-a': ['x'], 'seat-b': ['y'] }, generalsPerSeat: 1, firstSeatId: 'seat-a' };
+    const view = redactStateForSeat(state, 'seat-b');
+
+    expect(view.generalSelection!.generalsPerSeat).toBe(1);
+    expect(view.generalSelection!.firstSeatId).toBe('seat-a');
+    expect(getActingSeatIds(view)).toEqual(['seat-a']);
+  });
+
+  it('adds no keys to a Guozhan-shaped selection', () => {
+    const state = makeState();
+    state.generalSelection = { candidates: { 'seat-a': ['x'], 'seat-b': ['y'] } };
+    const view = redactStateForSeat(state, 'seat-b');
+
+    expect(Object.keys(view.generalSelection!)).toEqual(['candidates']);
+  });
+  describe('one-General selection hides non-Lord picks', () => {
+    function pickedState(): GameState {
+      const state = makeState();
+      const chosen = (id: string, index: number, kingdom: 'Wei' | 'Shu' | 'Wu', general: string) => {
+        const seat = createSeat(id, index, kingdom, general, general, () => 4);
+        return { ...seat, generals: { main: { generalDefinitionId: general, revealed: true } }, kingdom, combinedHp: 4, maxCombinedHp: 4 };
+      };
+      state.seats = [
+        { ...chosen('seat-a', 0, 'Wei', 'lord-gen'), role: 'lord', roleRevealed: true as const },
+        { ...chosen('seat-b', 1, 'Shu', 'b-gen'), role: 'rebel' },
+        { ...chosen('seat-c', 2, 'Wu', 'c-gen'), role: 'spy' },
+        { ...createSeat('seat-d', 3, 'Wei', 'x', 'y', () => 4), role: 'loyalist', generals: null, kingdom: 'hidden' as const, combinedHp: 0, maxCombinedHp: 0 },
+      ];
+      state.generalSelection = { candidates: { 'seat-d': ['d1', 'd2'] }, generalsPerSeat: 1 };
+      return state;
+    }
+
+    it("a viewer sees its own pick and the Lord's pick, not the others'", () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
+      expect(view.seats[1].generals!.main.generalDefinitionId).toBe('b-gen');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('hidden');
+      expect(JSON.stringify(view)).not.toContain('c-gen');
+    });
+
+    it("masked seats show general id 'hidden', kingdom 'hidden' and zero HP", () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[2].kingdom).toBe('hidden');
+      expect(view.seats[2].combinedHp).toBe(0);
+      expect(view.seats[2].maxCombinedHp).toBe(0);
+      expect(view.seats[2].generals!.main.revealed).toBe(false);
+      expect(view.seats[1].kingdom).toBe('Shu');
+      expect(view.seats[1].combinedHp).toBe(4);
+      expect(view.seats[0].kingdom).toBe('Wei');
+    });
+
+    it('after selection ends every pick shows', () => {
+      const state = pickedState();
+      state.generalSelection = null;
+      const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('c-gen');
+      expect(view.seats[2].kingdom).toBe('Wu');
+      expect(view.seats[2].combinedHp).toBe(4);
+    });
+
+    it('a Guozhan selection state is unchanged (no new masking)', () => {
+      const state = pickedState();
+      state.generalSelection = { candidates: { 'seat-d': ['d1'] } };
+      const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('c-gen');
+      expect(view.seats[2].kingdom).toBe('Wu');
+      expect(view.seats[2].combinedHp).toBe(4);
+    });
+
+    describe('skill ids of a masked pick', () => {
+      const ownerOf = (seatId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId: 'secret-skill' });
+      const eventOf = (seatId: string) =>
+        ({ kind: 'ChoiceMadeEvent', seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'secret-skill' }, verb: 'use', shows: 'none' }) as unknown as EngineEvent;
+      const withWindow = (seatId: string): GameState => {
+        const state = pickedState();
+        state.pendingChoice = {
+          id: 'c', seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'secret-skill' }, options: [], min: 1, max: 1,
+        } as unknown as PendingChoice;
+        return state;
+      };
+
+      it("is hidden in a pending window during selection", () => {
+        const view = redactStateForSeat(withWindow('seat-c'), 'seat-b');
+        expect(JSON.stringify(view)).not.toContain('secret-skill');
+      });
+
+      it('is hidden in events passed to redactEventsForSeat', () => {
+        const [masked] = redactEventsForSeat(pickedState(), [eventOf('seat-c')], 'seat-b') as unknown as { reason: { abilityId: string } }[];
+        expect(masked.reason.abilityId).toBe('hidden');
+      });
+
+      it("does not hide the viewer's own pick's skills or the Lord's", () => {
+        expect(JSON.stringify(redactStateForSeat(withWindow('seat-b'), 'seat-b'))).toContain('secret-skill');
+        expect(JSON.stringify(redactStateForSeat(withWindow('seat-a'), 'seat-b'))).toContain('secret-skill');
+      });
+
+      it('is not hidden once selection ends', () => {
+        const state = withWindow('seat-c');
+        state.generalSelection = null;
+        expect(JSON.stringify(redactStateForSeat(state, 'seat-b'))).toContain('secret-skill');
+      });
+
+      it('is not hidden in a Guozhan state (revealed General, no one-General selection)', () => {
+        const state = withWindow('seat-c');
+        state.generalSelection = { candidates: { 'seat-d': ['d1'] } };
+        expect(JSON.stringify(redactStateForSeat(state, 'seat-b'))).toContain('secret-skill');
+      });
+    });
+
+    it('a seat that has not chosen yet has nothing to mask (generals null)', () => {
+      const view = redactStateForSeat(pickedState(), 'seat-b');
+      expect(view.seats[3].generals).toBeNull();
+      expect(view.seats[3].kingdom).toBe('hidden');
+      expect(view.seats[3].combinedHp).toBe(0);
+    });
   });
 });

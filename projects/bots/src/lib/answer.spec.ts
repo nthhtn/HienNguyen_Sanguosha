@@ -125,3 +125,25 @@ describe('answer: starting a Duel (C4)', () => {
   it('is not played on a 7-card foe while holding one Sha', () => expect(play(7).kind).toBe('EndPhaseAction'));
   it('is played on a 0-card foe', () => expect(play(0)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'seat-a-0' }));
 });
+
+describe('answer: a window asking the bot to answer for its Lord (Escort, Fierce General)', () => {
+  // seat-b is the Lord, hit by a Sha from seat-d; the bot (seat-a) holds a Shan and is asked to use it for him.
+  const forLord = (lordKingdom: 'Wei' | 'Shu') => {
+    const s = table(cards('seat-a', 'shan'), { owner: 'seat-d', hp: { 'seat-b': 3 }, kingdoms: { ...ALLIED, 'seat-b': lordKingdom, 'seat-d': 'Qun' } });
+    const damage = { kind: 'DamageEffect' as const, damage: { source: { kind: 'seat' as const, seatId: 'seat-d' }, target: { kind: 'seat' as const, seatId: 'seat-b' }, amount: 1, nature: 'normal' as const } };
+    return {
+      ...s,
+      pendingResponse: {
+        id: 'sha-response~seat-a', respondingSeatId: 'seat-a', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['shan'], announcePass: true as const,
+        reason: { kind: 'card-effect' as const, card: { as: 'sha', colour: 'black' as const, physical: [] }, userSeatId: 'seat-d' }, outcome: damage,
+        context: { effect: { kind: 'SkillStepEffect' as const, owner: { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'escort' }, step: 'lord-answer' } },
+      },
+    } as unknown as GameState;
+  };
+  it('answers for a Lord who is its ally', () => {
+    expect(kind(forLord('Wei'))).toBe('RespondAction');
+  });
+  it('does not spend its Shan to save a Lord who is its foe', () => {
+    expect(kind(forLord('Shu'))).toBe('PassAction');
+  });
+});

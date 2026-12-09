@@ -3,6 +3,11 @@
  */
 export * from './lib/registry';
 export * from './lib/modes/guozhan';
+export { identityMode, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL_IDS } from './lib/modes/identity';
+export { IDENTITY_MIN_SEATS, IDENTITY_MAX_SEATS, roleSet, dealRoles, identityResult } from './lib/modes/identityRules';
+export type { IdentityRole } from './lib/modes/identityRules';
+export { MODES, modeById, modeForDeck, PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, seatLimitsFor } from './lib/modes';
+export type { ContentPackRegistration, ModeRegistration, SetupCheck } from './lib/modes';
 export * from './lib/decks';
 export * from './lib/artSets';
 export * from './lib/assets';

@@ -65,7 +65,7 @@ describe('Kingdom helpers', () => {
 
     it('revealing only the deputy exposes the Kingdom', () => {
       const b = seat('b', 1, 'Wei', false, false);
-      b.generals!.deputy.revealed = true;
+      b.generals!.deputy!.revealed = true;
       const s = stateWith([seat('a', 0, 'Wei'), b]);
       expect(exposedKingdom(s, 'b')).toBe('Wei');
       expect(sameKingdomSeatIds(s, 'a')).toEqual(['a', 'b']);

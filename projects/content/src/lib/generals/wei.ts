@@ -1,6 +1,7 @@
 import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import { abilityKey } from '../shared/steps';
+import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
 import { judgmentChangeAsk, nextToChange } from '../shared/judgments';
 import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
@@ -47,8 +48,13 @@ export const evilHero: SkillDefinition = {
   ],
 };
 
-// Escort: a Lord skill, inactive in Guozhan.
-export const escort: SkillDefinition = { id: 'escort', lord: true };
+// Escort (Lord skill): when Cao Cao needs a Shan, the other Wei seats that hold one may use it for him, in turn order.
+export const escort: SkillDefinition = {
+  id: 'escort',
+  lord: true,
+  triggers: [lordAnswerTrigger({ cardId: 'shan', force: 'Wei' })],
+  onStep: lordAnswerStep({ cardId: 'shan', force: 'Wei' }),
+};
 
 // Feedback (may): after a seat damages you, you may take 1 of its cards: its
 // hand as one face-down option, or a worn card. Nothing if it holds none.
@@ -201,8 +207,10 @@ export const overturnedCountry: SkillDefinition = {
   conversions: [{ id: 'overturned-country', as: 'shan', cards: 1, accepts: (c, state, seatId, registry) => colourFor(state, seatId, c, registry) === 'black', when: 'respond' }],
 };
 
-// The ask that starts one River Goddess judgment.
-const riverGoddessAsk = (owner: Parameters<typeof ask>[0]): Effect => ask(owner, [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }]);
+// The ask that starts one River Goddess judgment. The first is an ordinary ask; every later one runs on the quicker
+// judge-again clock, as Goddess Luo's do.
+const riverGoddessAsk = (owner: Parameters<typeof ask>[0], again = false): Effect =>
+  ask(owner, [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }], [], undefined, again ? 'judgeAgain' : undefined);
 
 // Black goes to the owner's hand and judges again; the first red card (or an owner who is gone) ends it.
 export const riverGoddessOutcome = (state: GameState, ownerSeatId: string, judged: CardInstance, registry: ContentRegistry): 'again' | 'ends' =>
@@ -222,7 +230,7 @@ export const riverGoddess: SkillDefinition = {
   onJudged: (state, { owner, judged, done }, registry) => {
     if (riverGoddessOutcome(state, owner.seatId, judged, registry) === 'ends') return [done];
     const keep: Effect = { kind: 'MoveCardEffect', cardInstanceId: judged.instanceId, toZoneId: handZoneId(state, owner.seatId), onlyFrom: requireZoneOfKind(state.zones, 'processing').id };
-    return [keep, done, riverGoddessAsk(owner)];
+    return [keep, done, riverGoddessAsk(owner, true)];
   },
 };
 

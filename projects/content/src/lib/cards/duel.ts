@@ -3,6 +3,7 @@ import { usedCardKey } from 'engine';
 import { otherLivingSeatTargets } from '../shared/queries';
 import { playColour, toolOnTargets } from '../shared/tools';
 import { answersNeededAgainst, untargetableBy } from '../shared/abilities';
+import { originalEffectOf } from '../shared/lordAnswer';
 
 const DUEL_DAMAGE = 1;
 
@@ -63,12 +64,15 @@ export const duelCard: CardDefinition = {
     return [duelWindow(tool, target.seatId, userSeatId, { needed: answersNeededAgainst(state, userSeatId, registry), provided: 0 })];
   },
   // A Sha: another is still owed (Matchless), or the Duel turns back on the other seat.
-  onResponse: (state, { pending, seatId, cardInstanceId }, registry) => {
-    const damage = pending.context.effect.kind === 'DamageEffect' ? pending.context.effect.damage : null;
+  onResponse: (state, { pending, cardInstanceId }, registry) => {
+    const effect = originalEffectOf(pending);
+    const damage = effect.kind === 'DamageEffect' ? effect.damage : null;
     const tool = damage?.cause?.card;
-    if (damage?.source?.kind !== 'seat' || !tool) return [];
+    if (damage?.source?.kind !== 'seat' || damage.target.kind !== 'seat' || !tool) return [];
+    // The Duel goes on for the seat it was aimed at, whoever answered for it (Escort's helpers, Fierce General's).
+    const responderSeatId = damage.target.seatId;
     const { needed = 1, provided = 0 } = (pending.data ?? {}) as Partial<DuelData>;
-    if (provided + 1 < needed) return [duelWindow(tool, seatId, damage.source.seatId, { needed, provided: provided + 1 }, cardInstanceId)];
-    return [duelWindow(tool, damage.source.seatId, seatId, { needed: answersNeededAgainst(state, seatId, registry), provided: 0 }, cardInstanceId)];
+    if (provided + 1 < needed) return [duelWindow(tool, responderSeatId, damage.source.seatId, { needed, provided: provided + 1 }, cardInstanceId)];
+    return [duelWindow(tool, damage.source.seatId, responderSeatId, { needed: answersNeededAgainst(state, responderSeatId, registry), provided: 0 }, cardInstanceId)];
   },
 };

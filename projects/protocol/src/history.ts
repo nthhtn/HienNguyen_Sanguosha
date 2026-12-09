@@ -48,6 +48,9 @@ export interface GameReplay {
   seed: number;
   seats: ReplaySeat[];
   rules: GameRules;
+  // The mode and content packs the game ran under, so it rebuilds with the right engine.
+  modeId: string;
+  contentPackIds: string[];
   buildId: string;
   actions: ReplayAction[];
   // Only the messages sent while this game ran.

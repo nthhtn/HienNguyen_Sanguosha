@@ -8,11 +8,11 @@ import {
   getActiveSeatId,
   getLegalActions,
   moveCard,
-  redactStateForSeat,
   resolve,
 } from 'engine';
-import { BotTurnMemory, ruleBasedPolicy } from 'bots';
-import { botNameDisplay, drawBotNameIds, guozhanMode } from 'content';
+import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
+import { botNameDisplay, drawBotNameIds, guozhanMode, identityMode } from 'content';
+import { isIdentityState } from '../identity-state';
 import { botName } from 'protocol';
 
 // Recipe helpers for dev scenarios: pure functions over a GameState that set up a situation. They edit state
@@ -20,8 +20,27 @@ import { botName } from 'protocol';
 
 // A new game stopped at General selection: seat-0 is the human, the rest are bots.
 export function freshGame(registry: ContentRegistry, seed: number, seatCount: number): GameState {
+  return newGame(guozhanMode, registry, seed, seatCount, { judgmentNotice: true, logPasses: true, partnerReward: true });
+}
+
+// The same for Identity: Lord, Loyalists, Rebels and a Traitor, one General each. Seat-0's role is the seed's.
+export function freshIdentityGame(registry: ContentRegistry, seed: number, seatCount: number): GameState {
+  return newGame(identityMode, registry, seed, seatCount, { judgmentNotice: true, logPasses: true });
+}
+
+// The first seed, counting from 1, that deals seat-0 `role` at this table: a scenario that needs you to be the Lord, say,
+// builds the same game every time without a magic seed.
+export function identityGameWhereSeat0Is(registry: ContentRegistry, role: string, seatCount: number): GameState {
+  for (let seed = 1; seed <= 200; seed++) {
+    const state = freshIdentityGame(registry, seed, seatCount);
+    if (state.seats.find((s) => s.id === 'seat-0')?.role === role) return state;
+  }
+  throw new Error(`No seed in 1 to 200 deals seat-0 the ${role} at ${seatCount} seats`);
+}
+
+function newGame(mode: Parameters<typeof createGame>[0], registry: ContentRegistry, seed: number, seatCount: number, rules: Parameters<typeof createGame>[4]): GameState {
   const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
-  const created = createGame(guozhanMode, registry, seatIds, seed, { judgmentNotice: true, logPasses: true, partnerReward: true });
+  const created = createGame(mode, registry, seatIds, seed, rules);
   const botNameIds = drawBotNameIds(seatCount - 1, [], () => 0.5);
   // A bot keeps its name id as a real game does (GameService.startGame), so the board shows its name in the viewer's language.
   const players = created.players.map((p) => {
@@ -39,19 +58,26 @@ export function playableGame(registry: ContentRegistry, seed: number, seatCount:
   return state;
 }
 
+// The same for an Identity game: every seat has chosen its General (the Lord first), at the first turn's Start.
+export function playableIdentityGame(registry: ContentRegistry, seed: number, seatCount: number): GameState {
+  let state = freshIdentityGame(registry, seed, seatCount);
+  while (state.phase === 'GeneralSelection') state = takeMove(state, registry, new Map());
+  return state;
+}
+
 type Memories = Map<string, BotTurnMemory>;
 
 function takeMove(state: GameState, registry: ContentRegistry, memories: Memories): GameState {
   const seatId = getActiveSeatId(state);
   if (!seatId) throw new Error('No seat is due to act');
   const legal = getLegalActions(state, seatId, registry);
-  const decision = ruleBasedPolicy.decide(redactStateForSeat(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
+  const decision = ruleBasedPolicy.decide(botViewOf(state, seatId), seatId, legal, registry, memories.get(seatId) ?? null);
   memories.set(seatId, decision.memory);
   return act(state, registry, decision.action);
 }
 
 export function act(state: GameState, registry: ContentRegistry, action: Action): GameState {
-  return resolve(state, action, { registry, mode: guozhanMode }).state;
+  return resolve(state, action, { registry, mode: isIdentityState(state) ? identityMode : guozhanMode }).state;
 }
 
 // Plays the active seat's rule-based moves until `done` holds.
@@ -167,7 +193,7 @@ export function revealGenerals(state: GameState, seatId: string, slots: Array<'m
     ...state,
     seats: state.seats.map((s) =>
       s.id === seatId && s.generals
-        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } }
+        ? { ...s, generals: { main: { ...s.generals.main, revealed: s.generals.main.revealed || slots.includes('main') }, ...(s.generals.deputy ? { deputy: { ...s.generals.deputy, revealed: s.generals.deputy.revealed || slots.includes('deputy') } } : {}) } }
         : s
     ),
   };

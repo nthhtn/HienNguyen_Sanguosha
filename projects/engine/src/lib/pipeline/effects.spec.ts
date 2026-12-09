@@ -96,3 +96,60 @@ describe('HealEffect', () => {
     expect(events).toEqual([]);
   });
 });
+
+describe('GrantMaxHpEffect', () => {
+  const seatAt = (hp: number, max: number) => ({
+    seats: [{ id: 'a', index: 0, kingdom: 'Wei' as const, generals: null, combinedHp: hp, maxCombinedHp: max, eliminated: false,
+      hand: { zoneId: 'a:hand' }, equipped: { zoneId: 'a:equip' }, judgment: { zoneId: 'a:judgment' } }],
+    players: [], turn: { turnNumber: 1, ownerSeatId: 'a', extraTurnStack: [] }, phase: 'Play' as const, zones: [],
+    pendingResponse: null, log: [], rng: { seed: 1, counter: 0 }, result: null, generalSelection: null,
+  });
+  const grant = (amount: number) => ({ kind: 'GrantMaxHpEffect' as const, seatId: 'a', amount });
+
+  it('raises max HP and HP by the amount and logs a MaxHpGrantedEvent with the new maximum', () => {
+    const { state, events } = applyEffect(seatAt(3, 4), grant(1));
+    expect(state.seats[0]).toMatchObject({ combinedHp: 4, maxCombinedHp: 5 });
+    const logged = { kind: 'MaxHpGrantedEvent', seatId: 'a', amount: 1, maxHp: 5 };
+    expect(state.log).toEqual([logged]);
+    expect(events).toEqual([logged]);
+  });
+
+  it('RevealRoleEffect makes a role public and logs a RoleRevealedEvent that carries no role; a seat with no role is left alone', () => {
+    const withRole = seatAt(3, 4);
+    (withRole.seats[0] as { role?: string }).role = 'rebel';
+    const { state, events } = applyEffect(withRole, { kind: 'RevealRoleEffect', seatId: 'a' });
+    expect(state.seats[0].roleRevealed).toBe(true);
+    expect(events).toEqual([{ kind: 'RoleRevealedEvent', seatId: 'a' }]);
+    expect(JSON.stringify(events)).not.toContain('rebel');
+    const plain = seatAt(3, 4);
+    expect(applyEffect(plain, { kind: 'RevealRoleEffect', seatId: 'a' }).events).toEqual([]);
+  });
+
+  it('does nothing on an eliminated seat', () => {
+    const dead = seatAt(0, 4);
+    dead.seats[0].eliminated = true;
+    const { state, events } = applyEffect(dead, grant(1));
+    expect(state).toBe(dead);
+    expect(events).toEqual([]);
+  });
+});
+
+describe('EliminateSeatEffect and roles', () => {
+  const table = (role?: string) => ({
+    seats: [{ id: 'a', index: 0, kingdom: 'Wei' as const, generals: null, combinedHp: 0, maxCombinedHp: 4, eliminated: false, ...(role ? { role } : {}),
+      hand: { zoneId: 'a:hand' }, equipped: { zoneId: 'a:equip' }, judgment: { zoneId: 'a:judgment' } }],
+    players: [], turn: { turnNumber: 1, ownerSeatId: 'a', extraTurnStack: [] }, phase: 'Play' as const, zones: [],
+    pendingResponse: null, log: [], rng: { seed: 1, counter: 0 }, result: null, generalSelection: null,
+  });
+
+  it('elimination reveals the dead seat\'s role', () => {
+    const { state } = applyEffect(table('rebel'), { kind: 'EliminateSeatEffect', seatId: 'a' });
+    expect(state.seats[0]).toMatchObject({ eliminated: true, role: 'rebel', roleRevealed: true });
+  });
+
+  it('elimination adds no role keys to a seat without one', () => {
+    const { state } = applyEffect(table(), { kind: 'EliminateSeatEffect', seatId: 'a' });
+    expect('role' in state.seats[0]).toBe(false);
+    expect('roleRevealed' in state.seats[0]).toBe(false);
+  });
+});

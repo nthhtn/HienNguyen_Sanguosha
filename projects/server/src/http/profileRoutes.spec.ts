@@ -17,7 +17,7 @@ const NOW = new Date('2026-11-27T12:00:00.000Z');
 async function setup(rateLimits = new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } })) {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   return { app, repos, accounts };
 }

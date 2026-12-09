@@ -1,8 +1,8 @@
-import { AbilityOwner, CardInstance, GameState, PendingChoice, PendingResponse, Target } from '../domain/types';
+import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
-import { ContentRegistry, Conversion, PlayOptionsContext, TargetPick } from '../registry/types';
-import { abilityUseKey, skillsInPlay } from '../skills/generalSkills';
+import { ContentRegistry, Conversion, PlayOptionsContext, SkillDefinition, TargetPick } from '../registry/types';
+import { abilityUseKeyFor, skillsInPlay } from '../skills/generalSkills';
 import { sameValue } from './offered';
 import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } from './activeSeat';
 import { awaitsAcknowledgement } from './judgmentWait';
@@ -17,6 +17,12 @@ export function getLegalTargets(state: GameState, seatId: string): Target[] {
 
 function chooseOptions(choice: PendingChoice, seatId: string): Action[] {
   return choice.options.filter((o) => !o.disabled).map((o) => ({ kind: 'ChooseOptionAction' as const, seatId, choiceId: choice.id, optionId: o.id }));
+}
+
+// The hand limit reads skills, so the Discard Phase needs the content registry.
+function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry {
+  if (!registry) throw new Error('getLegalActions needs the content registry during the Discard Phase');
+  return registry;
 }
 
 export function getLegalActions(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
@@ -93,7 +99,7 @@ export function getLegalActions(state: GameState, seatId: string, registry?: Con
   if (state.turn.ownerSeatId !== seatId) return [];
 
   // Over the hand limit in the Discard phase: discarding is the only move.
-  if (state.phase === 'Discard' && discardOwed(state, seatId) > 0) {
+  if (state.phase === 'Discard' && discardOwed(state, seatId, requireRegistry(registry)) > 0) {
     const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
     return (handZone?.cards ?? []).map((card) => ({ kind: 'DiscardCardAction' as const, seatId, cardInstanceId: card.instanceId }));
   }
@@ -130,14 +136,18 @@ type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 export function activeSkillActions(state: GameState, seatId: string, registry: ContentRegistry): UseSkill[] {
   if (state.phase !== 'Play' || state.turn.ownerSeatId !== seatId) return [];
   if (decisionPending(state)) return [];
-  return skillsInPlay(state, seatId, registry)
-    .filter(({ owner, skill }) => {
-      const active = skill.active;
-      if (!active) return false;
-      const uses = state.turn.abilityUses?.[abilityUseKey(owner)] ?? 0;
-      return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && active.canUse(state, { seatId, owner }, registry);
-    })
-    .map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
+  const usable = ({ owner, skill }: { owner: GeneralOwner; skill: SkillDefinition }) => {
+    const active = skill.active;
+    if (!active) return false;
+    const uses = state.turn.abilityUses?.[abilityUseKeyFor(owner, seatId)] ?? 0;
+    return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && active.canUse(state, { seatId, owner }, registry);
+  };
+  const own = skillsInPlay(state, seatId, registry).filter((s) => !s.skill.active?.forOthers && usable(s));
+  // Other seats' skills they hold for others (a Lord skill is in play only while its holder is the Lord).
+  const foreign = state.seats
+    .filter((s) => s.id !== seatId && !s.eliminated)
+    .flatMap((s) => skillsInPlay(state, s.id, registry).filter((p) => p.skill.active?.forOthers && usable(p)));
+  return [...own, ...foreign].map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
 }
 
 // The card's own rule when it has one; legacy offers otherwise. `via` is set
@@ -344,7 +354,7 @@ export function conversionActions(state: GameState, seatId: string, registry: Co
 export function hiddenSlots(state: GameState, seatId: string): Array<'main' | 'deputy'> {
   const generals = state.seats.find((s) => s.id === seatId)?.generals;
   if (!generals) return [];
-  return (['main', 'deputy'] as const).filter((slot) => generals[slot].revealed === false);
+  return (['main', 'deputy'] as const).filter((slot) => generals[slot]?.revealed === false);
 }
 
 // Whether a card of `definitionId` (or what it plays as) may answer `pending`

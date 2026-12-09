@@ -2,6 +2,65 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { FEATURE_FLAGS, featureFlagsFor } from '../../feature-flags';
+
+describe('the Identity Rules shell', () => {
+  beforeEach(() => localStorage.clear());
+
+  const openWith = async (url: string, identity: boolean) => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    return harness.routeNativeElement as HTMLElement;
+  };
+  const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
+
+  it('lists the eight Identity topics, and the six Guozhan ones beside them', async () => {
+    const el = await openWith('/wiki/rules/identity/turn', true);
+    expect(hrefs(el, '.rules-index a')).toEqual([
+      '/wiki/rules/identity/overview',
+      '/wiki/rules/identity/setup',
+      '/wiki/rules/identity/winning',
+      '/wiki/rules/identity/lord-skills',
+      '/wiki/rules/identity/turn',
+      '/wiki/rules/identity/attack',
+      '/wiki/rules/identity/judgment',
+      '/wiki/rules/identity/glossary',
+    ]);
+    TestBed.resetTestingModule();
+    expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(6);
+  });
+
+  it('shows a switch outside the index that marks the current mode', async () => {
+    const el = await openWith('/wiki/rules/identity/turn', true);
+    const links = [...el.querySelectorAll('.rules-mode a')] as HTMLAnchorElement[];
+    expect(links.map((a) => a.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent!.trim())).toEqual(['Identity']);
+  });
+
+  it('switches to the same page when the other mode has it, and to the Overview when it has not', async () => {
+    expect(hrefs(await openWith('/wiki/rules/identity/turn', true), '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn']);
+    TestBed.resetTestingModule();
+    expect(hrefs(await openWith('/wiki/rules/identity/winning', true), '.rules-mode a')).toEqual(['/wiki/rules/overview', '/wiki/rules/identity/winning']);
+    TestBed.resetTestingModule();
+    expect(hrefs(await openWith('/wiki/rules/glossary', true), '.rules-mode a')).toEqual(['/wiki/rules/glossary', '/wiki/rules/identity/glossary']);
+  });
+
+  it('tells the layout whether a mode switch sits in it, so the sticky bars below it leave room', async () => {
+    expect((await openWith('/wiki/rules/turn', true)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(true);
+    TestBed.resetTestingModule();
+    expect((await openWith('/wiki/rules/turn', false)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(false);
+  });
+
+  it('with the flag off shows no switch and sends an Identity address to the Overview', async () => {
+    const el = await openWith('/wiki/rules/identity/winning', false);
+    expect(el.querySelector('.rules-mode')).toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/wiki/rules/overview');
+    expect(el.querySelector('.rules-page h2')!.textContent).toContain('Overview');
+  });
+});
 
 describe('the Rules shell', () => {
   beforeEach(() => localStorage.clear());

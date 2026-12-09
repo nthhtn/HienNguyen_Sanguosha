@@ -56,6 +56,10 @@ export interface GameResult {
   winningKingdom?: Kingdom;
   winningSeatIds: string[];
   losingSeatIds: string[];
+  // The side that won, named by the mode (Identity); the engine treats it as opaque.
+  winningSide?: string;
+  // A mode owns it: The role of every seat, public once the game ends.
+  seatRoles?: Record<string, string>;
 }
 
 export interface GeneralInstance {
@@ -65,13 +69,20 @@ export interface GeneralInstance {
 
 export interface SeatGenerals {
   main: GeneralInstance;
-  deputy: GeneralInstance;
+  deputy?: GeneralInstance;
 }
 
 // Pre-game general selection. `candidates` holds the general ids dealt to each
 // seat that has not chosen yet; a seat's entry is removed once it chooses.
 export interface GeneralSelectionState {
   candidates: Record<string, string[]>;
+  // Set by a mode: each seat chooses one General, no Deputy. Absent means two.
+  generalsPerSeat?: 1;
+  // Set by a mode: while set, only this seat may choose.
+  firstSeatId?: string;
+  // Set by a mode: HP a seat will get on top of its General's printed HP once seated (Identity's Lord at a big table),
+  // public, so the choosing screen can show the HP the seat will really have. The mode applies it when the seat chooses.
+  hpBonus?: Record<string, number>;
 }
 
 export interface CardZoneRef {
@@ -81,6 +92,11 @@ export interface CardZoneRef {
 export interface Seat {
   id: string;
   index: number;
+  // The mode's opaque role for this seat (Identity). The one place the engine reads it
+  // is lordSkillInert (seatGenerals.ts), which gates Lord skills.
+  role?: string;
+  // Set by a mode once the role is public.
+  roleRevealed?: true;
   kingdom: Kingdom;
   // null only during the GeneralSelection phase, before this seat has chosen.
   generals: SeatGenerals | null;
@@ -133,6 +149,7 @@ export interface Player {
 export interface PendingResponse {
   id: string;
   respondingSeatId: string;
+  clock?: ClockHint;
   allowedActionKinds: string[];
   allowedCardIds?: string[];
   // Set by content when the seat is asked whatever it holds, so passing leaks nothing
@@ -181,6 +198,11 @@ export type DecisionReason =
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
   | { kind: 'partner-reward' };
 
+// A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
+// answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask
+// down a run of judgments that does not chain (River Goddess).
+export type ClockHint = 'quick' | 'giveCard' | 'judgeAgain';
+
 // A pick a seat owes (Steal, Break, Harvest). Pauses the queue like a
 // response window.
 export interface PendingChoice {
@@ -192,6 +214,7 @@ export interface PendingChoice {
   // gets the cards.
   verb: 'take' | 'discard' | 'use' | 'pick' | 'give';
   options: ChoiceOption[];
+  clock?: ClockHint;
   // Only the choosing seat sees the options (Incarnation's Forms, Ascertain's
   // look): every other seat sees none, and the log never says which was picked.
   // The chooser sees the cards they show, though their zone is hidden.
@@ -237,6 +260,7 @@ export interface PendingSelection {
   id: string;
   seatId: string;
   reason: DecisionReason;
+  clock?: ClockHint;
   of: 'cards' | 'seats';
   // The card instance ids, or seat ids, that may be picked.
   eligibleIds: string[];

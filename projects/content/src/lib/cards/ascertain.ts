@@ -54,7 +54,7 @@ export const ascertainCard: CardDefinition = {
   onTarget: (state, { tool, userSeatId, target }) => {
     const seat = state.seats.find((s) => s.id === target.seatId && !s.eliminated);
     if (target.kind !== 'seat' || !seat) return [];
-    const hiddenSlots = (['main', 'deputy'] as const).filter((slot) => seat.generals && !seat.generals[slot].revealed);
+    const hiddenSlots = (['main', 'deputy'] as const).filter((slot) => seat.generals && !seat.generals[slot]?.revealed);
     const looks: Look[] = [...hiddenSlots, 'hand'];
     const options = looks.map((look) => ({
       id: look,
@@ -72,7 +72,7 @@ export const ascertainCard: CardDefinition = {
     const shown: ChoiceOption[] =
       look === 'main' || look === 'deputy'
         ? seat.generals
-          ? [{ id: 'general', shows: { kind: 'general', generalId: seat.generals[look].generalDefinitionId }, effects: [] }]
+          ? [{ id: 'general', shows: { kind: 'general', generalId: seat.generals[look]?.generalDefinitionId ?? '' }, effects: [] }]
           : []
         : handOf(state, targetSeatId).map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [] }));
     const done: ChoiceOption = { id: 'done', shows: { kind: 'label', text: 'Done' }, effects: [] };

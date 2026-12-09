@@ -84,7 +84,8 @@ mat-card-header {
   font: var(--mat-sys-title-small);
 }
 .count,
-.status {
+.status,
+.setup {
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-body-medium);
 }

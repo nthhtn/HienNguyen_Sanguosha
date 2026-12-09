@@ -41,7 +41,7 @@ const handSize = (view: GameState, seat: Seat) => view.zones.find((z) => z.id ==
 export function genderOf(seat: Seat, registry: ContentRegistry): 'male' | 'female' | null {
   const generals = seat.generals;
   if (!generals) return null;
-  const shown = generals.main.revealed ? generals.main : generals.deputy.revealed ? generals.deputy : null;
+  const shown = generals.main.revealed ? generals.main : generals.deputy?.revealed ? generals.deputy : null;
   return (shown && registry.generals.get(shown.generalDefinitionId)?.gender) ?? null;
 }
 
@@ -57,6 +57,7 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
     case 'iron-cavalry': return colourOf(card) === 'red';
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
+    case 'violent-tyrant': return card.suit === 'spade'; // a spade heals the judged seat, Dong Zhuo
     default: return null;
   }
 }
@@ -97,6 +98,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'gathering-wisdom':
     case 'brave-gesture':
     case 'self-restraint':
+    case 'takeover': // a Sun Ce asked whether to refuse a Takeover accepts: the spec has the bot never refuse
     case 'river-goddess':
     case 'iron-cavalry':
     case 'astrology':

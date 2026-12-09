@@ -17,7 +17,7 @@ const ORIGIN = 'http://localhost:4200';
 async function setup() {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const rateLimits = new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } });
   const app: FastifyInstance = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   await app.listen({ port: 0, host: '127.0.0.1' });

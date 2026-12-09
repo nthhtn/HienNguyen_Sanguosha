@@ -1,4 +1,4 @@
-import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill } from 'engine';
+import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots } from 'engine';
 import { abilityDisplayName } from '../labels';
 import { englishTranslator, Translator } from '../i18n/translator';
 
@@ -31,10 +31,20 @@ export function extraSkillsOf(seat: Pick<Seat, 'gainedSkills' | 'forms'>, regist
 // One button per active skill of the viewer's own Generals, Lord skills left
 // out (they are never in play). Each is enabled exactly when the engine lists
 // its UseSkillAction: the UI never decides whether a skill may be used.
-export function avatarSkills(generals: SeatGenerals | null, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[] = [], tr: Translator = englishTranslator): AvatarSkill[] {
+export function avatarSkills(generals: SeatGenerals | null, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[] = [], tr: Translator = englishTranslator, viewerSeatId?: string): AvatarSkill[] {
   if (!generals) return [];
-  return (['main', 'deputy'] as const).flatMap((slot) => {
-    const general = generals[slot];
+  // A Lord skill the viewer uses for the Lord (Amber Sky, Takeover): the engine offers it with the Lord as owner.
+  const forLord = legal.flatMap((a): AvatarSkill[] =>
+    viewerSeatId !== undefined && a.kind === 'UseSkillAction' && a.seatId === viewerSeatId && a.owner.kind === 'general' && a.owner.seatId !== viewerSeatId
+      ? [{ slot: a.owner.slot, skillId: a.owner.skillId, label: abilityDisplayName(a.owner.skillId, tr), action: a }]
+      : []
+  );
+  return [...ownSkills(generals, registry, legal, extra, tr), ...forLord];
+}
+
+function ownSkills(generals: SeatGenerals, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[], tr: Translator): AvatarSkill[] {
+  return generalSlots(generals).flatMap((slot) => {
+    const general = generals[slot]!;
     const skills = [...(registry.generals.get(general.generalDefinitionId)?.skills ?? []), ...extra.filter((e) => e.slot === slot).map((e) => e.skill)];
     return skills
       .filter((skill) => skill.active && !skill.lord)

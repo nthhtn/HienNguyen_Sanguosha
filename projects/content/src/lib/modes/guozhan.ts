@@ -2,29 +2,25 @@ import type {
   GameModeDefinition,
   GameState,
   ContentRegistry,
-  DamageDealtEvent,
-  HpLostEvent,
   SeatEliminatedEvent,
-  GeneralsChosenEvent,
   GeneralRevealedEvent,
-  Effect,
   SkillTrigger,
-  TriggerPoint,
-  PhaseChangedEvent,
   CardZone,
   Seat,
   RngState,
 } from 'engine';
-import { buildDeck, drawTop, shuffle } from 'engine';
+import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
-import { judgmentPhaseTrigger } from '../shared/delayed';
-import { peachLockedTo } from '../shared/abilities';
+import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS, spareDealTrigger } from './commonTriggers';
 import { isAmbitionist } from '../shared/kingdom';
 import { draw, heal, isHurt } from '../shared/skills';
 import { areSynergisticPartners } from '../synergisticPartners';
+
+// Public export, kept here for existing importers.
+export { RESCUE_CARD_IDS };
 
 // How many Generals each seat is dealt to choose from. Kingdom Wars: 7 at a table of 2-8, 5 at a table of 9-12.
 // Identity keeps its own deal: always 5.
@@ -85,7 +81,7 @@ function dealCandidates(seatIds: string[], registry: ContentRegistry, poolIds: s
 // A card the registry has no definition for yet is left out of the deal.
 // Cards go in registry order, so a deck's order (and with it a seeded shuffle)
 // does not depend on how its data file is ordered.
-function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
+export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
   const entries = new Map(deck.entries.map((e) => [e.cardId, e]));
   return [...registry.cards.keys()].flatMap((cardId) => {
     // A card marked outOfDeck (made only by a skill) is never dealt.
@@ -99,69 +95,6 @@ function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
     if (!entry || entry.printings.length === 0) throw new Error(`Card "${cardId}" has no printings in the data, so it cannot be put in the deck`);
     return entry.printings.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
   });
-}
-
-// Cards that can save a dying seat: anyone's Peach, and the dying seat's own Wine.
-export const RESCUE_CARD_IDS = { any: ['peach'], self: ['wine'] };
-
-// Living seats in turn order, starting with `firstSeatId`.
-function turnOrderFrom(state: GameState, firstSeatId: string): string[] {
-  const living = [...state.seats].filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
-  const start = Math.max(0, living.findIndex((s) => s.id === firstSeatId));
-  return [...living.slice(start), ...living.slice(0, start)].map((s) => s.id);
-}
-
-// One DealSpareGeneralsEffect per chosen General that deals spare Generals.
-function spareDeals(state: GameState, seatId: string, registry?: ContentRegistry): Effect[] {
-  const generals = state.seats.find((s) => s.id === seatId)?.generals;
-  if (!generals || !registry) return [];
-  return (['main', 'deputy'] as const).flatMap((slot) =>
-    (registry.generals.get(generals[slot].generalDefinitionId)?.skills ?? []).flatMap((s) =>
-      s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
-    )
-  );
-}
-
-// The seat whose HP just dropped: a damaged seat, or one that lost HP.
-function droppedSeatId(subject: unknown): string | null {
-  const event = subject as DamageDealtEvent | HpLostEvent;
-  if (event.kind === 'HpLostEvent') return event.seatId;
-  return event.damage.target.kind === 'seat' ? event.damage.target.seatId : null;
-}
-
-// What happens when a seat's HP drops, by damage or by losing HP: at 0 or below
-// it is dying (the rescue round asks every living seat in turn order from the
-// turn owner). Nothing is revealed by an HP drop; a death reveals both Generals.
-function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
-  const seatOf = (state: GameState, subject: unknown) => state.seats.find((s) => s.id === droppedSeatId(subject));
-  return [
-    {
-      point,
-      condition: (state, subject) => {
-        const seat = seatOf(state, subject);
-        return !!seat && !seat.eliminated && seat.combinedHp <= 0;
-      },
-      effect: (state, subject, _owner, registry) => {
-        const seat = seatOf(state, subject)!;
-        const event = subject as DamageDealtEvent | HpLostEvent;
-        const amount = event.kind === 'HpLostEvent' ? event.amount : event.damage.amount;
-        const everyone = turnOrderFrom(state, state.turn.ownerSeatId);
-        // Complete Kill: in its owner's turn only the owner and the dying seat are asked.
-        const locked = registry ? peachLockedTo(state, registry) : null;
-        return [{
-          kind: 'DyingEffect',
-          seatId: seat.id,
-          order: locked ? everyone.filter((id) => id === locked || id === seat.id) : everyone,
-          rescueCardIds: RESCUE_CARD_IDS,
-          entering: true,
-          // How many points of HP this drop took below 1 (Refusing Death turns one card each).
-          pointsBelowOne: Math.min(amount, 1 - seat.combinedHp),
-          // The seat whose damage brought it down, for Heartbroken.
-          ...(event.kind === 'DamageDealtEvent' && event.damage.source?.kind === 'seat' && event.damage.source.seatId !== seat.id ? { killerSeatId: event.damage.source.seatId } : {}),
-        }];
-      },
-    },
-  ];
 }
 
 // The first-reveal rule needs a table of at least this many seats.
@@ -208,9 +141,9 @@ const revealBonusTriggers: SkillTrigger[] = [
       const event = subject as GeneralRevealedEvent;
       if (event.onDeath) return false;
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
-      if (!generals || !generals.main.revealed || !generals.deputy.revealed || !registry) return false;
+      if (!generals?.deputy || !allRevealed(generals) || !registry) return false;
       if (!firstTimeBothRevealed(state, event.seatId)) return false;
-      const printed = [generals.main, generals.deputy].map((g) => registry.generals.get(g.generalDefinitionId)?.maxHp ?? 0);
+      const printed = generalInstances(generals).map((g) => registry.generals.get(g.generalDefinitionId)?.maxHp ?? 0);
       return (printed[0] + printed[1]) % 2 === 1;
     },
     effect: (_state, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as GeneralRevealedEvent).seatId, count: 1 }],
@@ -224,7 +157,7 @@ const revealBonusTriggers: SkillTrigger[] = [
       const event = subject as GeneralRevealedEvent;
       if (!state.rules?.partnerReward || event.onDeath) return false;
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
-      if (!generals || !generals.main.revealed || !generals.deputy.revealed) return false;
+      if (!generals?.deputy || !allRevealed(generals)) return false;
       // The pair table is the Kingdom Wars deck's: its Generals are seated as `kingdomWars:<id>`, Identity's have no prefix.
       const [main, deputy] = [generals.main.generalDefinitionId, generals.deputy.generalDefinitionId];
       if (!isKingdomWarsGeneralId(main) || !isKingdomWarsGeneralId(deputy)) return false;
@@ -351,17 +284,7 @@ export const guozhanMode: GameModeDefinition = {
   triggers: [
     judgmentPhaseTrigger,
     ...revealBonusTriggers,
-    // A seat that is out discards every card it holds: hand, equipment and
-    // Judgment slot (so a Lightning there stays in the game).
-    {
-      point: 'after:SeatEliminatedEvent',
-      condition: () => true,
-      effect: (state, subject) => {
-        const { seatId } = subject as SeatEliminatedEvent;
-        const seat = state.seats.find((s) => s.id === seatId);
-        return seat ? [seat.hand, seat.equipped, seat.judgment, ...(seat.pile ? [seat.pile] : []), ...(seat.stash ? [seat.stash] : [])].map(({ zoneId }) => ({ kind: 'DiscardZoneEffect', zoneId })) : [];
-      },
-    },
+    discardEliminatedSeatTrigger,
     // Kill reward and penalty: the seat whose damage killed another. Another
     // Kingdom (a killer with no revealed General always counts as one) draws one
     // card per living seat of the dead seat's Kingdom, the dead seat included;
@@ -377,33 +300,18 @@ export const guozhanMode: GameModeDefinition = {
         const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
         const dead = state.seats.find((s) => s.id === seatId)!;
         const killer = state.seats.find((s) => s.id === killerSeatId)!;
-        const revealedAny = !!killer.generals && (killer.generals.main.revealed || killer.generals.deputy.revealed);
+        const revealedAny = !!killer.generals && anyRevealed(killer.generals);
         // An Ambitionist is a group of one: killing one draws 3, and an Ambitionist killer is never "the same Kingdom".
         // (`isAmbitionist` reads the decided allegiance, or works it out from the cap when the seat is not decided yet.)
         if (isAmbitionist(state, dead)) return [{ kind: 'DrawCardsEffect', seatId: killer.id, count: AMBITIONIST_KILL_DRAW }];
         if (revealedAny && !isAmbitionist(state, killer) && killer.kingdom === dead.kingdom) return [{ kind: 'DiscardZoneEffect', zoneId: killer.hand.zoneId }];
-        const exposed = (s: Seat) => !!s.generals && (s.generals.main.revealed || s.generals.deputy.revealed);
+        const exposed = (s: Seat) => !!s.generals && anyRevealed(s.generals);
         const count = state.seats.filter((s) => s.kingdom === dead.kingdom && s.allegiance !== 'ambitionist' && (s.id === dead.id || (!s.eliminated && exposed(s)))).length;
         return [{ kind: 'DrawCardsEffect', seatId: killer.id, count }];
       },
     },
-    {
-      point: 'after:PhaseChangedEvent',
-      condition: (_state, subject) => {
-        const event = subject as PhaseChangedEvent;
-        return event.phase === 'Draw';
-      },
-      effect: (_state, subject) => {
-        const event = subject as PhaseChangedEvent;
-        return [{ kind: 'DrawPhaseEffect', seatId: event.seatId, count: 2 }];
-      },
-    },
-    // A seat that chose a General with spare Generals to deal gets them (Incarnation).
-    {
-      point: 'after:GeneralsChosenEvent',
-      condition: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry).length > 0,
-      effect: (state, subject, _owner, registry) => spareDeals(state, (subject as GeneralsChosenEvent).seatId, registry),
-    },
+    drawPhaseTrigger,
+    spareDealTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
   ],

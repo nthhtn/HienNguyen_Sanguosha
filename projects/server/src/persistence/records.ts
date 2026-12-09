@@ -40,6 +40,9 @@ export interface RoomRecord {
   status: RoomStatus;
   seatCount: number;
   rules: GameRules;
+  // The game mode and content packs; null on a Guozhan row from before this stage.
+  modeId: string | null;
+  contentPackIds: string[] | null;
   // A registered human member; null only while a room is being created, and for solo rooms.
   hostPlayerId: string | null;
   createdAt: Date;
@@ -80,6 +83,9 @@ export interface GameRecord {
   rules: GameRules;
   // The engine + content build the game started on.
   buildId: string;
+  // The mode and packs the game started with; null on a Guozhan row from before this stage.
+  modeId: string | null;
+  contentPackIds: string[] | null;
   status: GameStatus;
   result: GameResult | null;
   // How many actions are stored: the seq of the last one.

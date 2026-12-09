@@ -76,7 +76,7 @@ export interface ResetTokenRepository {
   deleteExpired(cutoff: Date): Promise<number>;
 }
 
-export type RoomChanges = Partial<Pick<RoomRecord, 'status' | 'seatCount' | 'rules' | 'hostPlayerId'>>;
+export type RoomChanges = Partial<Pick<RoomRecord, 'status' | 'seatCount' | 'rules' | 'hostPlayerId' | 'modeId' | 'contentPackIds'>>;
 
 export interface LiveRoomRecord {
   room: RoomRecord;
@@ -86,7 +86,7 @@ export interface LiveRoomRecord {
 
 export interface RoomRepository {
   // A new room in 'lobby' with no host yet.
-  create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; now: Date }): Promise<RoomRecord>;
+  create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<RoomRecord>;
   // Applies the changes and sets updatedAt.
   update(roomId: string, changes: RoomChanges, now: Date): Promise<void>;
   // Throws NameTakenError when a current member has the name (compared
@@ -103,7 +103,7 @@ export type NewGameAction = Omit<GameActionRecord, 'gameId' | 'createdAt'>;
 
 export interface GameRepository {
   // A new 'running' game with no actions. Throws when the room already has a running game.
-  create(input: { roomId: string; seed: number; seats: GameSeat[]; rules: GameRules; buildId: string; now: Date }): Promise<GameRecord>;
+  create(input: { roomId: string; seed: number; seats: GameSeat[]; rules: GameRules; buildId: string; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<GameRecord>;
   // Stores `actions`, numbered afterSeq + 1, afterSeq + 2, …, and sets
   // actionCount to the last. Throws StaleGameError when actionCount isn't
   // `afterSeq`. It makes two writes, so call it inside `transaction`.

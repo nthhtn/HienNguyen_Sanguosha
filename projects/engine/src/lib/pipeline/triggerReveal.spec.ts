@@ -58,11 +58,11 @@ describe('a hidden General’s triggers reveal it (S1)', () => {
   it('asks before a non-ask after-trigger of a hidden General; Use reveals it, then the effects run', () => {
     output = () => [aDraws];
     const s = table();
-    expect(s.seats[0].generals!.deputy.revealed).toBe(false);
+    expect(s.seats[0].generals!.deputy!.revealed).toBe(false);
     expect(s.pendingChoice).toMatchObject({ seatId: 'a', verb: 'use', reason: { kind: 'ability', abilityId: 'hint' } });
     expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'deputy' });
     const used = resolve(s, { kind: 'ChooseOptionAction', seatId: 'a', choiceId: s.pendingChoice!.id, optionId: 'use' }, ctx).state;
-    expect(used.seats[0].generals!.deputy.revealed).toBe(true);
+    expect(used.seats[0].generals!.deputy!.revealed).toBe(true);
     expect(kinds(used)).toEqual(['CardsDrawnEvent', 'ChoiceMadeEvent', 'GeneralRevealedEvent', 'CardsDrawnEvent']);
     expect(used.log[2]).toEqual({ kind: 'GeneralRevealedEvent', seatId: 'a', slot: 'deputy', forAbilityId: 'hint' });
   });
@@ -71,7 +71,7 @@ describe('a hidden General’s triggers reveal it (S1)', () => {
     output = () => [aDraws];
     const s = table();
     const declined = resolve(s, { kind: 'ChooseOptionAction', seatId: 'a', choiceId: s.pendingChoice!.id, optionId: 'decline' }, ctx).state;
-    expect(declined.seats[0].generals!.deputy.revealed).toBe(false);
+    expect(declined.seats[0].generals!.deputy!.revealed).toBe(false);
     expect(kinds(declined)).toEqual(['CardsDrawnEvent', 'ChoiceMadeEvent']);
   });
 
@@ -86,9 +86,9 @@ describe('a hidden General’s triggers reveal it (S1)', () => {
   it('does not reveal twice for an ask-based trigger', () => {
     output = (owner) => [{ kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects: [aDraws] }];
     const s = table();
-    expect(s.seats[0].generals!.deputy.revealed).toBe(false);
+    expect(s.seats[0].generals!.deputy!.revealed).toBe(false);
     const used = resolve(s, { kind: 'ChooseOptionAction', seatId: 'a', choiceId: s.pendingChoice!.id, optionId: 'use' }, ctx).state;
-    expect(used.seats[0].generals!.deputy.revealed).toBe(true);
+    expect(used.seats[0].generals!.deputy!.revealed).toBe(true);
     expect(kinds(used).filter((k) => k === 'GeneralRevealedEvent')).toHaveLength(1);
   });
 

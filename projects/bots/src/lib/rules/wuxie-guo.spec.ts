@@ -9,7 +9,7 @@ const wuxieWindow = (hand: string[], tool: string, targetSeatId: string, hidden 
   const used: UsedCard = { as: tool, colour: 'black', physical: [] };
   return {
     ...s,
-    seats: s.seats.map((seat) => (hidden && seat.id === targetSeatId ? { ...seat, generals: { main: { ...seat.generals!.main, revealed: false }, deputy: { ...seat.generals!.deputy, revealed: false } } } : seat)),
+    seats: s.seats.map((seat) => (hidden && seat.id === targetSeatId ? { ...seat, generals: { main: { ...seat.generals!.main, revealed: false }, deputy: { ...seat.generals!.deputy!, revealed: false } } } : seat)),
     pendingResponse: {
       id: 'r1', respondingSeatId: 'seat-a', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: [...new Set(hand)],
       context: { effect: { kind: 'HealEffect', target: { kind: 'seat', seatId: targetSeatId }, amount: 0 } },

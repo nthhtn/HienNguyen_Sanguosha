@@ -349,18 +349,20 @@ class MemoryResetTokens implements ResetTokenRepository {
   }
 }
 
-const copyRoom = (room: RoomRecord): RoomRecord => ({ ...room, rules: { ...room.rules } });
+const copyRoom = (room: RoomRecord): RoomRecord => ({ ...room, rules: { ...room.rules }, contentPackIds: room.contentPackIds && [...room.contentPackIds] });
 
 class MemoryRooms implements RoomRepository {
   constructor(private readonly store: Store) {}
 
-  async create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; now: Date }): Promise<RoomRecord> {
+  async create(input: { visibility: RoomRecord['visibility']; seatCount: number; rules: RoomRecord['rules']; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<RoomRecord> {
     const room: RoomRecord = {
       id: randomUUID(),
       visibility: input.visibility,
       status: 'lobby',
       seatCount: input.seatCount,
       rules: { ...input.rules },
+      modeId: input.modeId ?? null,
+      contentPackIds: input.contentPackIds ? [...input.contentPackIds] : null,
       hostPlayerId: null,
       createdAt: input.now,
       updatedAt: input.now,
@@ -372,7 +374,8 @@ class MemoryRooms implements RoomRepository {
   async update(roomId: string, changes: RoomChanges, now: Date): Promise<void> {
     const room = this.store.rooms.get(roomId);
     if (!room) return;
-    this.store.rooms.set(roomId, { ...room, ...changes, ...(changes.rules ? { rules: { ...changes.rules } } : {}), updatedAt: now });
+    this.store.rooms.set(roomId, { ...room, ...changes, ...(changes.rules ? { rules: { ...changes.rules } } : {}),
+      ...(changes.contentPackIds ? { contentPackIds: [...changes.contentPackIds] } : {}), updatedAt: now });
   }
 
   async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; now: Date }): Promise<RoomPlayerRecord> {
@@ -424,7 +427,7 @@ const actionKey = (gameId: string, seq: number) => `${gameId}:${seq}`;
 class MemoryGames implements GameRepository {
   constructor(private readonly store: Store) {}
 
-  async create(input: { roomId: string; seed: number; seats: GameRecord['seats']; rules: GameRecord['rules']; buildId: string; now: Date }): Promise<GameRecord> {
+  async create(input: { roomId: string; seed: number; seats: GameRecord['seats']; rules: GameRecord['rules']; buildId: string; modeId?: string | null; contentPackIds?: string[] | null; now: Date }): Promise<GameRecord> {
     if (!this.store.rooms.has(input.roomId)) throw new Error(`No room ${input.roomId}`);
     if ([...this.store.games.values()].some((g) => g.roomId === input.roomId && g.status === 'running')) throw new Error('That room already has a running game');
     const game: GameRecord = {
@@ -434,6 +437,8 @@ class MemoryGames implements GameRepository {
       seats: deepCopy(input.seats),
       rules: { ...input.rules },
       buildId: input.buildId,
+      modeId: input.modeId ?? null,
+      contentPackIds: input.contentPackIds ? [...input.contentPackIds] : null,
       status: 'running',
       result: null,
       actionCount: 0,
@@ -538,7 +543,7 @@ class MemoryGames implements GameRepository {
     return (
       await Promise.all(
         [...this.store.games.values()]
-          .filter((game) => game.status === 'finished' && !recorded.has(game.id) && !this.store.seatResultFailures.has(game.id))
+          .filter((game) => game.status === 'finished' && (game.modeId === null || game.modeId === 'guozhan') && !recorded.has(game.id) && !this.store.seatResultFailures.has(game.id))
           .map(async (game) => ({ game: deepCopy(game), userIds: await this.findSeatUserIds(game.id) }))
       )
     )

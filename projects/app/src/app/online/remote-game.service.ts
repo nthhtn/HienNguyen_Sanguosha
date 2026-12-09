@@ -1,6 +1,6 @@
 import { computed, DestroyRef, effect, inject, Injectable, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { buildContentRegistry, guozhanMode } from 'content';
+import { buildContentRegistry, guozhanMode, modeById } from 'content';
 import { awaitsAcknowledgement, getActingSeatIds, getActiveSeatId, previewEffect } from 'engine';
 import type { Action, ContentRegistry, Effect, EngineContext, DecisionKind, EngineEvent, GameState } from 'engine';
 import { finalSeatViews } from 'protocol';
@@ -64,6 +64,16 @@ const NO_RNG = { seed: 0, counter: 0 };
 // not the short lead-in of an animation.
 const HOLD_MIN_MS = 1000;
 
+// A mode this app does not know plays as Guozhan rather than breaking the board.
+function modeOrGuozhan(id: string | undefined) {
+  if (id === undefined) return guozhanMode;
+  try {
+    return modeById(id);
+  } catch {
+    return guozhanMode;
+  }
+}
+
 // The server's game as the board sees it, kept from the room socket. The
 // server decides every move: this shows what it sends and submits what the
 // player picks. Previews run on the received view with the local engine.
@@ -71,11 +81,12 @@ const HOLD_MIN_MS = 1000;
 export class RemoteGameService implements BoardGame {
   private readonly socket = inject(SocketService);
   readonly registry: ContentRegistry = buildContentRegistry();
-  private readonly ctx: EngineContext = { registry: this.registry, mode: guozhanMode };
   private log: EngineEvent[] = [];
   private readonly _update = signal<GameUpdate | null>(null);
   private readonly _state = signal<GameState | null>(null);
   private readonly _room = signal<RoomSnapshot | null>(null);
+  // Previews and effect checks run under the room's mode (Guozhan before a room arrives).
+  readonly context: Signal<EngineContext> = computed(() => ({ registry: this.registry, mode: modeOrGuozhan(this._room()?.modeId) }));
   private readonly _you = signal<string | null>(null);
   private readonly _lastError = signal<Msg | null>(null);
   private readonly _waiting = signal(false);
@@ -230,7 +241,7 @@ export class RemoteGameService implements BoardGame {
   }
 
   previewEffect(state: GameState, effect: Effect): Effect | null {
-    return previewEffect(state, effect, this.ctx);
+    return previewEffect(state, effect, this.context());
   }
 
   private receive(message: ServerMessage): void {

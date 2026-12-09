@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { GameState, pickAllows, SeatGenerals, TargetPick } from 'engine';
+import { GameState, pickAllows, SeatGenerals, TargetPick, generalInstances } from 'engine';
 import { generalDisplayName, seatForce, seatName } from '../labels';
+import { isIdentityState } from '../identity-state';
 import type { Force } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
@@ -45,7 +46,7 @@ export interface TargetsDialogData {
             [disabled]="!picked().includes(seat.id) && !allowed(seat.id)"
             (click)="toggle(seat.id)"
           >
-            <app-seat-portrait [generals]="seat.generals" size="fill" />
+            <app-seat-portrait [generals]="seat.generals" [oneGeneral]="oneGeneral" size="fill" />
             @if (order(seat.id); as n) {
               <span class="badge" aria-hidden="true">{{ n }}</span>
             }
@@ -107,6 +108,9 @@ export class TargetsDialog {
 
   protected readonly countLabel = computed(() => this.i18n.t('targets.selected', { n: this.picked().length, max: this.data.pick.max }));
 
+  // An Identity table deals one General per seat (read off the state, not decided here).
+  protected readonly oneGeneral = isIdentityState(this.data.state);
+
   protected readonly seats = computed(() => {
     const tr = this.i18n.translator;
     const { state } = this.data;
@@ -115,7 +119,7 @@ export class TargetsDialog {
       const label = seatName(state.players, id, tr);
       const generals: SeatGenerals | null = seat?.generals ?? null;
       // Only the Generals that are face up.
-      const generalNames = generals ? [generals.main, generals.deputy].filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, tr)).join(' / ') : '';
+      const generalNames = generals ? generalInstances(generals).filter((g) => g.revealed).map((g) => generalDisplayName(g.generalDefinitionId, tr)).join(' / ') : '';
       const hand = seat ? (state.zones.find((z) => z.id === seat.hand.zoneId)?.cards.length ?? 0) : 0;
       const maxHp = seat?.maxCombinedHp ?? 0;
       const hp = Math.max(0, seat?.combinedHp ?? 0);

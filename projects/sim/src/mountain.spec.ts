@@ -64,7 +64,7 @@ describe('simulated games with the base, Wind, Fire, Forest and Mountain General
       const { finalState } = runGame(initial, ctx, seed, 20000, 'rule-based');
       const forms = finalState.seats[0].forms;
       if (!forms || forms.held.length < 2) failures.push(`seed ${seed}: Zuo Ci holds ${forms?.held.length ?? 0} Forms`);
-      const inPlay = finalState.seats.flatMap((s) => (s.generals ? [s.generals.main.generalDefinitionId, s.generals.deputy.generalDefinitionId] : []));
+      const inPlay = finalState.seats.flatMap((s) => (s.generals ? [s.generals.main.generalDefinitionId, s.generals.deputy!.generalDefinitionId] : []));
       if (forms?.held.some((id) => inPlay.includes(id))) failures.push(`seed ${seed}: a Form is also in play`);
     }
     expect(failures).toEqual([]);

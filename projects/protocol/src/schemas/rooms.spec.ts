@@ -17,11 +17,23 @@ describe('room schemas', () => {
     expect(Value.Check(RoomRulesSchema, { firstRevealDraw: 'yes' })).toBe(false);
   });
 
-  it('accepts the known decks and refuses any other', () => {
-    expect(Value.Check(RoomRulesSchema, { deck: 'kingdomWars' })).toBe(true);
-    expect(Value.Check(RoomRulesSchema, { deck: 'identity', firstRevealDraw: true })).toBe(true);
-    expect(Value.Check(RoomRulesSchema, { deck: 'bogus' })).toBe(false);
-    expect(Value.Check(RoomRulesSchema, { deck: 1 })).toBe(false);
+  it('a create body with modeId and contentPackIds validates', () => {
+    expect(Value.Check(CreateRoomBodySchema, { seatCount: 5, rules: {}, displayName: 'Ann', modeId: 'identity', contentPackIds: ['standard', 'extra-1'] })).toBe(true);
+  });
+
+  it('a body with no modeId validates (Guozhan default)', () => {
+    expect(Value.Check(CreateRoomBodySchema, { seatCount: 4, rules: {}, displayName: 'Ann' })).toBe(true);
+  });
+
+  it('a rules object with a deck key is refused', () => {
+    expect(Value.Check(RoomRulesSchema, { deck: 'kingdomWars' })).toBe(false);
+  });
+
+  it('an empty contentPackIds or a pack id with spaces is refused', () => {
+    const body = { seatCount: 4, rules: {}, displayName: 'Ann' };
+    expect(Value.Check(CreateRoomBodySchema, { ...body, contentPackIds: [] })).toBe(false);
+    expect(Value.Check(CreateRoomBodySchema, { ...body, contentPackIds: ['has space'] })).toBe(false);
+    expect(Value.Check(CreateRoomBodySchema, { ...body, modeId: 'bad mode' })).toBe(false);
   });
 
   it('requires a display name to join', () => {

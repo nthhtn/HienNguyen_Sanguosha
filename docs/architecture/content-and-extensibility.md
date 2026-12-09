@@ -46,8 +46,10 @@ distribution: Which cards it holds and the suit and rank of each copy.
 - Behaviour, text and range stay on the card, so a card exists once and decks say
   how it is dealt.
 - There are two, chosen per game by `GameRules.deck`
-  (`DECK_IDS = ['identity', 'kingdomWars']`; the protocol repeats the list and a
-  server test checks the two agree).
+  (`DECK_IDS = ['identity', 'kingdomWars']`).
+- A content pack names its engine deck (`PACKS[*].deckId` in
+  `projects/content/src/lib/modes/registry.ts`); the protocol names no deck or
+  pack literal.
 - A game with no deck is dealt from `DEFAULT_DECK_ID`, Kingdom Wars: It is the deck
   that is played, and Identity waits for its own rules (`docs/deferrals.md`).
 
@@ -176,7 +178,7 @@ conversions) and adds:
 | Field | Meaning |
 |---|---|
 | `compulsory` | Applies without asking; off while its General is hidden |
-| `lord` | A Lord skill: Kept as data but never in play (Guozhan has no Lord yet) |
+| `lord` | A Lord skill: In play only while its holder is the Lord (Identity); never in Guozhan |
 | `awakening`, `limited` | once-per-game rules |
 | `active` | A skill used on purpose in the Play Phase: `canUse`, `start`, `usesPerTurn` |
 | `onStep` | The skill's own multi-move resolution |
@@ -222,7 +224,29 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
   penalty, the reveal bonuses) is a trigger or a setup step in
   [guozhan.ts](../../projects/content/src/lib/modes/guozhan.ts), not engine
   code.
-- A second mode would be a second object of the same shape.
+- **Identity** is the second mode, an object of the same shape in
+  [identity.ts](../../projects/content/src/lib/modes/identity.ts):
+  - **Rules.** Roles, role sets and the win check are in
+    [identityRules.ts](../../projects/content/src/lib/modes/identityRules.ts) (`roleSet`, `dealRoles`, `identityResult`).
+  - **Setup and triggers.** `identity.ts` deals roles and one-General candidates (the Lord first) and holds the Lord's HP bonus and the kill reward and penalty.
+  - **Pool.** `identityPool` is the Identity deck's Generals less `IDENTITY_EXCLUDED_GENERAL_IDS`, the Generals a one-General seat cannot play, each with its reason in a comment (none today: Identity deals the spare pool Zuo Ci's Forms come from).
+  - **Lord skills.** `IMPLEMENTED_LORD_SKILL_IDS` lists the nine Lord skills, all built; the Lord is dealt every Lord General plus two others. Escort and Fierce General share `lordAnswerTrigger` (`shared/lordAnswer.ts`), and Amber Sky and Takeover are `active` skills with `forOthers`, which another seat uses in its own Play Phase with the Lord as `owner`.
+  - **Seats.** `identityMaxSeats` is the largest table from 4 to 8 the pool can deal.
+- **Shared triggers.** The Draw Phase, Judgment Phase, dying round and elimination triggers both modes use live in
+  [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
+- **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
+
+### Modes, content packs and variants
+
+The Identity design
+([2026-12-02-identity-mode-design.md](../superpowers/specs/2026-12-02-identity-mode-design.md))
+keeps three ideas apart, plus two notes:
+
+- **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
+- **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.
+- **Variant.** A rule option inside one mode, such as Double General for Identity, which the optional Deputy already allows.
+- **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
+- **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
 
 ## Adding content: The checklist
 

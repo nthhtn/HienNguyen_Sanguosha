@@ -7,7 +7,7 @@ export type Action =
   | { kind: 'PlayCardAction'; seatId: string; cardInstanceId: string; targets: Target[]; pickTargets?: TargetPick }
   // Closes the Start window: reveals the picked hidden Generals, then enters Start. Offered as a template with `slots` free (empty: reveal none).
   | { kind: 'ConfirmRevealsAction'; seatId: string; slots: Array<'main' | 'deputy'> }
-  | { kind: 'ChooseGeneralsAction'; seatId: string; mainId: string; deputyId: string }
+  | { kind: 'ChooseGeneralsAction'; seatId: string; mainId: string; deputyId?: string }
   | { kind: 'RespondAction'; seatId: string; pendingResponseId: string; cardInstanceId: string }
   | { kind: 'PassAction'; seatId: string; pendingResponseId: string }
   | { kind: 'EndPhaseAction'; seatId: string }

@@ -97,7 +97,7 @@ describe('GameBoard layouts', () => {
       const { el } = runningBoard();
       const prompt = el.querySelector('app-small-screen-prompt')!;
       expect(prompt.textContent).toContain('Larger Screen Needed');
-      expect(prompt.textContent).toContain('Guozhan needs a tablet or computer screen. Use a larger device to play.');
+      expect(prompt.textContent).toContain('This game needs a tablet or computer screen. Use a larger device to play.');
       expect(el.querySelector('app-round-table')).not.toBeNull();
     });
 

@@ -49,7 +49,7 @@ describe('a face-down seat', () => {
 describe('a Play Phase flagged to end while it runs', () => {
   it('no longer waits for the player', () => {
     const s = { ...table(), phase: 'Play' as const };
-    expect(phaseWaitsForPlayer(s)).toBe(true);
-    expect(phaseWaitsForPlayer({ ...s, turn: { ...s.turn, flags: { [endFlagOf('Play')]: true } } })).toBe(false);
+    expect(phaseWaitsForPlayer(s, registry)).toBe(true);
+    expect(phaseWaitsForPlayer({ ...s, turn: { ...s.turn, flags: { [endFlagOf('Play')]: true } } }, registry)).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
 import { ruleBasedPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
-import { buildContentRegistry } from 'content';
+import { buildContentRegistry, identityMode } from 'content';
 import { batchPlaybackMs, defaultActionsFor, getActiveSeatId, getLegalActions, resolve, usedCardOf } from 'engine';
-import type { Action, GameState } from 'engine';
+import type { Action, EngineContext, GameState } from 'engine';
 import type { MemberKind } from 'protocol';
 import { GameRecord, GameSeat } from '../persistence/records';
 import { NewGameAction } from '../persistence/repositories';
@@ -60,7 +60,7 @@ class FakeHost implements RunnerHost {
 
 // Seat i is played by member `p${i}`. Every human in `connected` starts connected.
 // `state` replaces the opening state; members in `left` have left the room (a bot plays their seat).
-function setup(options: { kinds?: MemberKind[]; startHoldMs?: number; pacePlayback?: boolean; solo?: boolean; connected?: string[]; policy?: BotPolicy; state?: (opening: GameState) => GameState; left?: string[] } = {}) {
+function setup(options: { kinds?: MemberKind[]; context?: EngineContext; startHoldMs?: number; pacePlayback?: boolean; solo?: boolean; connected?: string[]; policy?: BotPolicy; state?: (opening: GameState) => GameState; left?: string[] } = {}) {
   const kinds = options.kinds ?? ['human', 'bot'];
   const seats: GameSeat[] = kinds.map((kind, i) => ({ seatId: `seat-${i}`, roomPlayerId: `p${i}`, name: kind === 'bot' ? `Bot ${i}` : `Player ${i}`, kind }));
   const record: GameRecord = {
@@ -70,6 +70,8 @@ function setup(options: { kinds?: MemberKind[]; startHoldMs?: number; pacePlayba
     seats,
     rules: RULES,
     buildId: 'test',
+    modeId: null,
+    contentPackIds: null,
     status: 'running',
     result: null,
     actionCount: 0,
@@ -80,12 +82,12 @@ function setup(options: { kinds?: MemberKind[]; startHoldMs?: number; pacePlayba
   const runner = new GameRunner(
     {
       record,
-      state: (options.state ?? ((x) => x))(openingState(ctx, SEED, seats, RULES)),
+      state: (options.state ?? ((x) => x))(openingState(options.context ?? ctx, SEED, seats, RULES)),
       seq: 0,
       connected: new Set(options.connected ?? ['p0']),
       present: new Set(seats.map((s) => s.roomPlayerId).filter((id) => !(options.left ?? []).includes(id))),
     },
-    ctx,
+    options.context ?? ctx,
     host,
     { solo: options.solo ?? false, botDelayMs: BOT_DELAY_MS, takeoverAwayMs: TAKEOVER_AWAY_MS, startHoldMs: options.startHoldMs ?? 0, pacePlayback: options.pacePlayback ?? false, policy: options.policy ?? ruleBasedPolicy }
   );
@@ -276,6 +278,103 @@ describe('GameRunner: the selection clock, bots and the start hold', () => {
   });
 });
 
+// Identity: the Lord chooses alone first, then every other seat at once. The server's engineContext is still Guozhan's,
+// so the context is built here.
+describe('GameRunner: Lord-first General Selection (Identity)', () => {
+  const identityCtx: EngineContext = { registry, mode: identityMode };
+  const SEATS = 4;
+  // The Lord's seat for this seed; the deal does not depend on who plays each seat.
+  const lordSeatId = (() => {
+    const seats: GameSeat[] = Array.from({ length: SEATS }, (_, i) => ({ seatId: `seat-${i}`, roomPlayerId: `p${i}`, name: `Player ${i}`, kind: 'human' }));
+    return openingState(identityCtx, SEED, seats, RULES).generalSelection!.firstSeatId!;
+  })();
+  const lordIndex = Number(lordSeatId.slice('seat-'.length));
+  const lordPlayer = `p${lordIndex}`;
+  const others = Array.from({ length: SEATS }, (_, i) => i).filter((i) => i !== lordIndex);
+  const rebelPlayer = `p${others[0]}`;
+  const allHumans = () => setup({ kinds: Array(SEATS).fill('human'), context: identityCtx, connected: Array.from({ length: SEATS }, (_, i) => `p${i}`) });
+  const pick = (runner: GameRunner, playerId: string) => runner.submit(playerId, GAME_ID, runner.seq, [runner.updateFor(playerId, 0)!.legalActions[0]]);
+
+  it('deals a Lord who chooses alone first', () => {
+    const { runner } = allHumans();
+    expect(runner.state.generalSelection?.firstSeatId).toBe(lordSeatId);
+    expect(runner.updateFor(lordPlayer, 0)!.legalActions.length).toBeGreaterThan(0);
+    expect(runner.updateFor(rebelPlayer, 0)!.legalActions).toEqual([]);
+  });
+
+  it('a human Lord who times out is defaulted and the other humans still get a full selection clock', async () => {
+    const { runner, host, scheduler } = allHumans();
+    await scheduler.advance(300_000);
+    expect(host.stored.map((r) => [r.seatId, r.source])).toEqual([[lordSeatId, 'timeout']]);
+    expect(runner.state.phase).toBe('GeneralSelection');
+    const clock = runner.updateFor(rebelPlayer, 0)!.clock!;
+    expect(clock).toMatchObject({ kind: 'selection', seatId: `seat-${others[0]}`, totalSeconds: 300 });
+    expect(clock.endsAt - clock.serverNow).toBe(300_000);
+    expect(runner.updateFor(rebelPlayer, 0)!.legalActions.length).toBeGreaterThan(0);
+    await scheduler.advance(299_999);
+    expect(host.stored).toHaveLength(1);
+    await scheduler.advance(1);
+    expect(host.stored.map((r) => r.source)).toEqual(['timeout', 'timeout', 'timeout', 'timeout']);
+    expect(runner.state.phase).not.toBe('GeneralSelection');
+  });
+
+  it("a human Lord who picks late leaves the others a full clock, not what the Lord's had left", async () => {
+    const { runner, scheduler } = allHumans();
+    await scheduler.advance(100_000);
+    await pick(runner, lordPlayer);
+    const clock = runner.updateFor(rebelPlayer, 0)!.clock!;
+    expect(clock).toMatchObject({ kind: 'selection', totalSeconds: 300 });
+    expect(clock.endsAt - clock.serverNow).toBe(300_000);
+  });
+
+  it('a bot Lord picks at once and the humans then see a full 300 s clock', async () => {
+    const kinds: MemberKind[] = Array.from({ length: SEATS }, (_, i) => (i === lordIndex ? 'bot' : 'human'));
+    const { runner, host, scheduler } = setup({ kinds, context: identityCtx, connected: others.map((i) => `p${i}`) });
+    await scheduler.advance(0);
+    expect(host.stored.map((r) => [r.seatId, r.source])).toEqual([[lordSeatId, 'bot']]);
+    const clock = runner.updateFor(rebelPlayer, 0)!.clock!;
+    expect(clock).toMatchObject({ kind: 'selection', seatId: `seat-${others[0]}`, totalSeconds: 300 });
+    expect(clock.endsAt - clock.serverNow).toBe(300_000);
+    expect(clock.bot).toBeUndefined();
+  });
+
+  it("shows every seat the Lord's clock as the Lord's while the Lord chooses", () => {
+    const { runner } = allHumans();
+    expect(runner.updateFor(rebelPlayer, 0)!.clock).toMatchObject({ kind: 'selection', seatId: lordSeatId, totalSeconds: 300 });
+    expect(runner.updateFor(lordPlayer, 0)!.clock).toMatchObject({ kind: 'selection', seatId: lordSeatId });
+  });
+
+  it("only the Lord may submit while the Lord is choosing and a Rebel's choice is refused as not offered", async () => {
+    const { runner, host } = allHumans();
+    // The Rebel's own candidates, as it will be offered them once the Lord has chosen.
+    const candidate = runner.state.generalSelection!.candidates[`seat-${others[0]}`][0];
+    const early: Action = { kind: 'ChooseGeneralsAction', seatId: `seat-${others[0]}`, mainId: candidate };
+    await expect(runner.submit(rebelPlayer, GAME_ID, 0, [early])).rejects.toEqual(code('not_your_turn'));
+    expect(host.stored).toEqual([]);
+    await pick(runner, lordPlayer);
+    expect(host.stored.map((r) => r.seatId)).toEqual([lordSeatId]);
+    await pick(runner, rebelPlayer);
+    expect(host.stored.map((r) => r.seatId)).toEqual([lordSeatId, `seat-${others[0]}`]);
+  });
+
+  it('the start hold begins after the last pick, as in Guozhan', async () => {
+    const t = setup({ kinds: Array(SEATS).fill('human'), context: identityCtx, connected: Array.from({ length: SEATS }, (_, i) => `p${i}`), startHoldMs: 3000 });
+    await pick(t.runner, lordPlayer);
+    for (const i of others.slice(0, -1)) await pick(t.runner, `p${i}`);
+    expect(t.runner.state.phase).toBe('GeneralSelection');
+    await t.scheduler.advance(10_000);
+    await pick(t.runner, `p${others[others.length - 1]}`);
+    expect(t.runner.state.phase).not.toBe('GeneralSelection');
+    const first = getActiveSeatId(t.runner.state)!;
+    const player = `p${Number(first.slice('seat-'.length))}`;
+    expect(t.runner.updateFor(player, 0)!.legalActions).toEqual([]);
+    await t.scheduler.advance(2_999);
+    expect(t.runner.updateFor(player, 0)!.legalActions).toEqual([]);
+    await t.scheduler.advance(1);
+    expect(t.runner.updateFor(player, 0)!.legalActions.length).toBeGreaterThan(0);
+  });
+});
+
 describe('GameRunner', () => {
   it("starts the first decision on its human seat's clock, offering moves to that seat only", () => {
     const { runner } = setup();
@@ -336,7 +435,7 @@ describe('GameRunner', () => {
     const { runner, host, scheduler } = setup({ state: pastSelection });
     const opening = runner.state;
     await scheduler.advance(180_000);
-    expect(host.stored[0]).toMatchObject({ seq: 1, seatId: 'seat-0', source: 'timeout', action: defaultActionsFor(opening, getLegalActions(opening, 'seat-0', registry))[0] });
+    expect(host.stored[0]).toMatchObject({ seq: 1, seatId: 'seat-0', source: 'timeout', action: defaultActionsFor(opening, getLegalActions(opening, 'seat-0', registry), registry)[0] });
   });
 
   it('hands a seat to a bot after two timeouts in a row while its player is away', async () => {
@@ -863,7 +962,7 @@ describe('GameRunner: pacing by playback', () => {
     const t = setup({ kinds, connected, state: pastSelection, pacePlayback: true });
     for (let i = 0; i < 20 && getActiveSeatId(t.runner.state) === 'seat-0'; i++) {
       const state = t.runner.state;
-      await t.runner.submit('p0', GAME_ID, t.runner.seq, defaultActionsFor(state, getLegalActions(state, 'seat-0', registry)));
+      await t.runner.submit('p0', GAME_ID, t.runner.seq, defaultActionsFor(state, getLegalActions(state, 'seat-0', registry), registry));
     }
     expect(getActiveSeatId(t.runner.state)).toBe('seat-1');
     return { ...t, animation: animationOf(t.runner, t.host) };

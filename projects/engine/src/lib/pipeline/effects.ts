@@ -1,4 +1,4 @@
-import { AbilityOwner, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, UsedCard, WuxieSubject } from '../domain/types';
+import { AbilityOwner, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, UsedCard, WuxieSubject } from '../domain/types';
 import { queueFront } from './queue';
 import { toolKeyOf } from '../domain/usedCard';
 import { nextInt } from '../rng/rng';
@@ -6,6 +6,7 @@ import { drawTop, moveCard, recordCountsAs, requireZoneOfKind } from '../cards/z
 import { EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
+import { generalSlots } from '../domain/seatGenerals';
 import { ownSkillChoice } from '../rules/activeSeat';
 
 export type Effect =
@@ -36,6 +37,10 @@ export type Effect =
   | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
+  // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
+  | { kind: 'GrantMaxHpEffect'; seatId: string; amount: number }
+  // Makes the seat's role public and logs it (the Lord's, when the game starts). A seat with no role, or out, is left alone.
+  | { kind: 'RevealRoleEffect'; seatId: string }
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // The seat loses every skill for the rest of the game.
@@ -111,7 +116,7 @@ export type Effect =
   // Asks `owner`'s seat whether to use an optional ability: Use queues
   // `effects`, Don't queues `otherwise`.
   // `judgmentChange`: a skill that may change a judgment's card is asking (counts a round of the judgment).
-  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true }
+  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
   | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
@@ -190,7 +195,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const generals = seat.generals;
       if (!generals) throw new Error(`Seat ${effect.seatId} has not chosen its generals yet`);
-      if (generals[effect.slot].revealed) {
+      if (generals[effect.slot]?.revealed !== false) {
         return { state, events: [] };
       }
       const seats = state.seats.map((s) =>
@@ -211,7 +216,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const generals = seat.generals;
       if (!generals) throw new Error(`Seat ${effect.seatId} has not chosen its generals yet`);
-      if (!generals[effect.slot].revealed) return { state, events: [] };
+      if (generals[effect.slot]?.revealed !== true) return { state, events: [] };
       const seats = state.seats.map((s) =>
         s.id === effect.seatId ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: false } } } : s
       );
@@ -378,7 +383,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       // An owner who is out can't be asked: what happens otherwise goes ahead.
       if (!owner || owner.eliminated) return { state: queueFront(state, effect.otherwise ?? []), events: [] };
       // A hidden General's skill: Use reveals it first.
-      const hidden = effect.owner.kind === 'general' && owner.generals && !owner.generals[effect.owner.slot].revealed ? effect.owner.slot : null;
+      const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false ? effect.owner.slot : null;
       const reveal: Effect[] = hidden ? [{ kind: 'RevealGeneralEffect', seatId: owner.id, slot: hidden, forAbilityId: effect.abilityId }] : [];
       const choice: PendingChoice = {
         id: `ask-${effect.abilityId}-${owner.id}-${state.log.length}`,
@@ -390,6 +395,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
           { id: 'decline', shows: { kind: 'decline' }, effects: effect.otherwise ?? [] },
         ],
         ...(effect.judgmentChange ? { judgmentChange: true as const } : {}),
+        ...(effect.clock ? { clock: effect.clock } : {}),
       };
       // A changer's ask while the judgment is still open is one more round of it.
       const view = state.judgmentView;
@@ -447,6 +453,23 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       ];
       return { state: { ...state, seats, log: [...state.log, ...events] }, events };
     }
+    case 'GrantMaxHpEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (seat.eliminated || effect.amount <= 0) return { state, events: [] };
+      const seats = state.seats.map((s) =>
+        s.id === seat.id ? { ...s, maxCombinedHp: s.maxCombinedHp + effect.amount, combinedHp: s.combinedHp + effect.amount } : s
+      );
+      const event: EngineEvent = { kind: 'MaxHpGrantedEvent', seatId: seat.id, amount: effect.amount, maxHp: seat.maxCombinedHp + effect.amount };
+      return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
+    case 'RevealRoleEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat || seat.eliminated || seat.role === undefined) return { state, events: [] };
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, roleRevealed: true as const } : s));
+      const event: EngineEvent = { kind: 'RoleRevealedEvent', seatId: seat.id };
+      return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
     case 'SetChainedEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
@@ -493,12 +516,14 @@ function eliminateIn(seats: Seat[], seatId: string): { seats: Seat[]; events: En
     if (seat.id !== seatId) return seat;
     const generals = seat.generals;
     if (generals) {
-      for (const slot of ['main', 'deputy'] as const) {
-        if (!generals[slot].revealed) events.push({ kind: 'GeneralRevealedEvent', seatId, slot, onDeath: true });
+      for (const slot of generalSlots(generals)) {
+        if (!generals[slot]!.revealed) events.push({ kind: 'GeneralRevealedEvent', seatId, slot, onDeath: true });
       }
     }
-    const shown = generals ? { generals: { main: { ...generals.main, revealed: true }, deputy: { ...generals.deputy, revealed: true } } } : {};
-    return { ...withoutChain(seat, true), ...shown, eliminated: true };
+    // A role turning public at death is logged too, after the General reveals and before the elimination.
+    if (seat.role !== undefined && !seat.roleRevealed) events.push({ kind: 'RoleRevealedEvent', seatId, onDeath: true });
+    const shown = generals ? { generals: { main: { ...generals.main, revealed: true }, ...(generals.deputy ? { deputy: { ...generals.deputy, revealed: true } } : {}) } } : {};
+    return { ...withoutChain(seat, true), ...shown, ...(seat.role !== undefined ? { roleRevealed: true as const } : {}), eliminated: true };
   });
   return { seats: out, events };
 }

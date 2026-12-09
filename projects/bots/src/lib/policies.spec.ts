@@ -55,6 +55,30 @@ describe('isAlly and Ambitionists', () => {
   });
 });
 
+describe('isAlly in an Identity game', () => {
+  const roleView = (roles: Record<string, string>, eliminated: string[] = []) => {
+    const s = table({}, { seats: 5 });
+    const seats = s.seats.map((x) => ({ ...x, ...(roles[x.id] ? { role: roles[x.id] } : {}), ...(eliminated.includes(x.id) ? { eliminated: true, roleRevealed: true as const } : {}) }));
+    return { ...s, seats };
+  };
+  const at = (v: ReturnType<typeof roleView>, id: string) => v.seats.find((x) => x.id === id)!;
+
+  it('follows the role rules, not the kingdoms', () => {
+    const v = roleView({ 'seat-a': 'lord', 'seat-b': 'loyalist', 'seat-c': 'rebel' });
+    expect(isAlly(at(v, 'seat-b'), at(v, 'seat-a'), v)).toBe(true);
+    expect(isAlly(at(v, 'seat-c'), at(v, 'seat-a'), v)).toBe(false);
+  });
+  it('a dead seat with a revealed role is not an ally', () => {
+    const v = roleView({ 'seat-a': 'lord', 'seat-b': 'loyalist', 'seat-c': 'loyalist' }, ['seat-c']);
+    expect(isAlly(at(v, 'seat-b'), at(v, 'seat-c'), v)).toBe(false);
+  });
+  it('Guozhan isAlly is unchanged when no seat has a role', () => {
+    const v = table({}, { kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei' } });
+    expect(isAlly(v.seats[0], v.seats[1], v)).toBe(true);
+    expect(isAlly(v.seats[0], v.seats[2], v)).toBe(false);
+  });
+});
+
 describe('rule-based-v4', () => {
   it('has the id "rule-based-v4"', () => expect(ruleBasedV4Policy.id).toBe('rule-based-v4'));
 

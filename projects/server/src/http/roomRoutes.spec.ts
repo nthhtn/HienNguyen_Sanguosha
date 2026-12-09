@@ -1,6 +1,7 @@
 import { GameHistory } from '../game/history';
 import { ProfileService } from '../profile/profileService';
 import { randomUUID } from 'node:crypto';
+import { buildContentRegistry } from 'content';
 import { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { AccountService } from '../auth/accounts';
 import { AuthRateLimits, RATE_LIMITS } from '../auth/rateLimits';
@@ -10,12 +11,13 @@ import { RoomService } from '../rooms/roomService';
 import { buildApp } from './app';
 
 const ORIGIN = 'http://localhost:4200';
+const registry = buildContentRegistry();
 const LIMITS = { min: 2, max: 6 };
 
-async function setup() {
+async function setup(options: { production?: boolean } = {}) {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: LIMITS });
+  const rooms = new RoomService({ repos, seatLimits: LIMITS, registry, production: options.production ?? false });
   const rateLimits = new AuthRateLimits({ ...RATE_LIMITS, signUpPerIp: { limit: 1000, windowMs: 60_000 } });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), publicOrigin: ORIGIN, cookieSecure: false, rateLimits });
   return { app };
@@ -60,9 +62,53 @@ describe('room routes', () => {
     const list = await get(app, '/api/rooms', ann);
     expect(list.statusCode).toBe(200);
     expect(list.json()).toEqual({
-      rooms: [{ id, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true }],
+      rooms: [{ id, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] }],
       seatLimits: LIMITS,
+      modes: [expect.objectContaining({ id: 'guozhan' }), expect.objectContaining({ id: 'identity', developmentOnly: true })],
     });
+  });
+
+  it('POST /api/rooms with modeId identity answers 403 mode_not_available when production is set and 201 otherwise', async () => {
+    ({ app } = await setup({ production: true }));
+    const refused = await createRoom(app, await signUp(app, 'Ann'), { modeId: 'identity', contentPackIds: ['identity'] });
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json()).toEqual({ code: 'mode_not_available', message: "This game mode isn't available on this server" });
+    const solo = await post(app, '/api/rooms/solo', { seatCount: 4, rules: {}, modeId: 'identity' }, await signUp(app, 'Bo'));
+    expect(solo.statusCode).toBe(403);
+    expect(solo.json().code).toBe('mode_not_available');
+    await app.close();
+
+    ({ app } = await setup());
+    const created = await createRoom(app, await signUp(app, 'Ann'), { modeId: 'identity', contentPackIds: ['identity'] });
+    expect(created.statusCode).toBe(201);
+  });
+
+  it('an unknown modeId answers 400 unknown_mode', async () => {
+    ({ app } = await setup());
+    const res = await createRoom(app, await signUp(app, 'Ann'), { modeId: 'chess' });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe('unknown_mode');
+    const pack = await createRoom(app, await signUp(app, 'Bo'), { modeId: 'identity', contentPackIds: ['kingdomWars'] });
+    expect(pack.statusCode).toBe(400);
+    expect(pack.json().code).toBe('invalid_content_pack');
+  });
+
+  it('a leftover rules.deck answers 400', async () => {
+    ({ app } = await setup());
+    const ann = await signUp(app, 'Ann');
+    const res = await createRoom(app, ann, { rules: { firstRevealDraw: true, deck: 'identity' } });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe('invalid_body');
+    const solo = await post(app, '/api/rooms/solo', { seatCount: 4, rules: { deck: 'identity' } }, ann);
+    expect(solo.statusCode).toBe(400);
+    expect(solo.json().code).toBe('invalid_body');
+    expect((await get(app, '/api/rooms', ann)).json().rooms).toEqual([]);
+  });
+
+  it('still ignores an unknown top-level key outside the rules, as before', async () => {
+    ({ app } = await setup());
+    const res = await createRoom(app, await signUp(app, 'Ann'), { colour: 'red' });
+    expect(res.statusCode).toBe(201);
   });
 
   it('refuses a guest host with 403 host_must_be_registered', async () => {
@@ -79,11 +125,13 @@ describe('room routes', () => {
     expect(res.json().code).toBe('invalid_seat_count');
   });
 
-  it('stores only the known rules', async () => {
+  it('refuses a rules key it does not know with 400, as the socket does, and stores nothing', async () => {
     ({ app } = await setup());
     const ann = await signUp(app, 'Ann');
-    const { id } = (await createRoom(app, ann, { seatCount: 5, rules: { firstRevealDraw: true, houseRule: 'chaos' } })).json();
-    expect((await get(app, `/api/rooms/${id}`, ann)).json().rules).toEqual({ firstRevealDraw: true });
+    const res = await createRoom(app, ann, { seatCount: 5, rules: { firstRevealDraw: true, houseRule: 'chaos' } });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe('invalid_body');
+    expect((await get(app, '/api/rooms', ann)).json().rooms).toEqual([]);
   });
 
   it('lets a guest join and read the room', async () => {

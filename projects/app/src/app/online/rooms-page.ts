@@ -15,7 +15,7 @@ import { PlayVsBotsDialog, PlayVsBotsDialogData } from './play-vs-bots-dialog';
 import { I18n } from '../i18n/i18n.service';
 import { TMsgPipe } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
-import { canJoin, roomStatusLabel, roomTitle } from './room-labels';
+import { canJoin, roomSetupLabel, roomStatusLabel, roomTitle } from './room-labels';
 import { RoomsService } from './rooms.service';
 
 // Open rooms to join, your own rooms pinned on top, Create Room for
@@ -59,6 +59,7 @@ import { RoomsService } from './rooms.service';
                   <li class="room" [class.mine]="room.youAreMember">
                     <mat-icon aria-hidden="true">{{ room.youAreMember ? 'push_pin' : 'meeting_room' }}</mat-icon>
                     <span class="host-name">{{ roomTitle(room) }}</span>
+                    <span class="setup">{{ setupLabel(room) }}</span>
                     <span class="count">{{ room.memberCount }} / {{ room.capacity }}</span>
                     <span class="status">{{ statusLabel(room) }}</span>
                     @if (room.youAreMember) {
@@ -90,6 +91,7 @@ export class RoomsPage {
   protected readonly statusLabel = (room: RoomListItem) => roomStatusLabel(room, this.i18n.translator);
   protected readonly canJoin = canJoin;
   protected readonly roomTitle = (room: RoomListItem) => roomTitle(room, this.i18n.translator);
+  protected readonly setupLabel = (room: RoomListItem) => roomSetupLabel(room, this.i18n.translator);
 
   constructor() {
     this.rooms.startPolling();

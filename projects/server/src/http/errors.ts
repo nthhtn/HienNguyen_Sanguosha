@@ -36,4 +36,7 @@ export const ROOM_ERROR_STATUS: Record<RoomErrorCode, number> = {
   chat_too_long: 400,
   chat_rate_limited: 429,
   chat_unavailable: 409,
+  unknown_mode: 400,
+  invalid_content_pack: 400,
+  mode_not_available: 403,
 };

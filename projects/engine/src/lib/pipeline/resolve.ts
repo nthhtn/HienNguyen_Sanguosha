@@ -1,3 +1,4 @@
+import { anyRevealed } from '../domain/seatGenerals';
 import { GameState, GameEvent, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -14,7 +15,7 @@ import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
-import { abilityUseKey, revealBlockedFor, skillsInPlay } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillsInPlay } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
@@ -72,7 +73,7 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
     events = [...events, ...drained.events];
     if (current.result || current.phase === 'GeneralSelection' || decisionPending(current)) break;
     const ownerEliminated = !!current.seats.find((s) => s.id === current.turn.ownerSeatId)?.eliminated;
-    if (!ownerEliminated && phaseWaitsForPlayer(current)) break;
+    if (!ownerEliminated && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
       throw new Error(`Phases advanced ${steps} times without reaching a player decision`);
     }
@@ -216,7 +217,7 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   events.push(phaseEvent);
   // The Discard Phase owes what the owner is over its limit now (discardOwed).
   const entered: GameState = { ...current, phase, turn };
-  const counted = phase === 'Discard' ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId) } } : entered;
+  const counted = phase === 'Discard' ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId, ctx.registry) } } : entered;
   return logWithTriggers(counted, events, ctx);
 }
 
@@ -329,7 +330,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
 function withAllegiance(before: GameState, after: GameState, ctx: EngineContext): GameState {
   const decide = ctx.mode.decideAllegiance;
   if (!decide) return after;
-  const shown = (seat: GameState['seats'][number]) => !!seat.generals && (seat.generals.main.revealed || seat.generals.deputy.revealed);
+  const shown = (seat: GameState['seats'][number]) => !!seat.generals && anyRevealed(seat.generals);
   let current = after;
   for (const seat of after.seats) {
     if (seat.allegiance || !shown(seat) || shown(before.seats.find((s) => s.id === seat.id) ?? seat)) continue;
@@ -342,7 +343,7 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot].revealed) return false;
+  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 
@@ -408,7 +409,9 @@ function inResponseToOf(pending: PendingResponse): NonNullable<CardPlayedEvent['
   if (reason?.kind === 'card-effect') {
     return { seatId: reason.userSeatId, ...(reason.card.physical[0] ? { cardInstanceId: reason.card.physical[0].instanceId } : {}) };
   }
-  const answered = pending.context.effect.kind === 'DamageEffect' ? pending.context.effect.damage : null;
+  // The hit a pass leads to: the effect itself, or the window's `outcome` when the effect is a step on the way (a Lord's helper copy).
+  const hit = pending.context.effect.kind === 'DamageEffect' ? pending.context.effect : pending.outcome?.kind === 'DamageEffect' ? pending.outcome : null;
+  const answered = hit ? hit.damage : null;
   return {
     ...(answered?.source?.kind === 'seat' ? { seatId: answered.source.seatId } : {}),
     ...(answered?.cause?.cardInstanceId ? { cardInstanceId: answered.cause.cardInstanceId } : {}),
@@ -638,7 +641,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (state.phase !== 'Discard' || state.turn.ownerSeatId !== action.seatId) {
         throw new Error('Cards can only be discarded during your Discard phase');
       }
-      if (discardOwed(state, action.seatId) === 0) {
+      if (discardOwed(state, action.seatId, ctx.registry) === 0) {
         throw new Error(`Seat ${action.seatId} is within its hand limit and has nothing to discard`);
       }
       const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);
@@ -796,11 +799,12 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const offered = activeSkillActions(state, action.seatId, ctx.registry).some((a) => sameAbilityOwner(a.owner, action.owner));
       if (!offered || action.owner.kind !== 'general') throw new Error(`Seat ${action.seatId} can’t use that skill now`);
       const owner = action.owner;
-      const { skill, needsReveal } = skillsInPlay(state, action.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
-      // The use itself: reveal a hidden General, count it, log it.
+      // A skill the Lord holds for others is the Lord's, not the user's: it is found on the owner's seat.
+      const { skill, needsReveal } = skillsInPlay(state, owner.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
+      // The use itself: reveal a hidden General (the user's own, never the Lord's), count it per user, log it.
       const spend: Effect[] = [
-        ...(needsReveal ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
-        { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKey(owner), by: 1 },
+        ...(needsReveal && owner.seatId === action.seatId ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
+        { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, action.seatId), by: 1 },
         { kind: 'AbilityUsedEffect', owner, abilityId: owner.skillId, outcome: 'used' },
       ];
       const [first, ...rest] = skill.active!.start(state, { seatId: action.seatId, owner }, ctx.registry) as Effect[];
@@ -811,6 +815,10 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         if (rest.length > 0) throw new Error(`A cancellable first selection must be the only effect of ${owner.skillId}'s start`);
         const selection = { ...first.selection, onSelect: [...spend, ...(first.selection.onSelect ?? [])] };
         return { state: queueFront(state, [{ ...first, selection }, ...rest]), events: [] };
+      }
+      // A first ask the skill's holder may decline (Takeover after Soul Position): the use happens only if it is accepted.
+      if (first?.kind === 'AskUseEffect' && rest.length === 0) {
+        return { state: queueFront(state, [{ ...first, effects: [...spend, ...first.effects] }]), events: [] };
       }
       return { state: queueFront(state, [...spend, ...(first ? [first] : []), ...rest]), events: [] };
     }

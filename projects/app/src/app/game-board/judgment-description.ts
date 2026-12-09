@@ -59,7 +59,7 @@ export function judgmentDescription(state: GameState, registry: ContentRegistry,
   if (reader.kind === 'skill') {
     const owner = reader.owner;
     const sourceSeat = seatOf(owner.seatId);
-    const shown = sourceSeat?.generals?.[owner.slot].generalDefinitionId;
+    const shown = sourceSeat?.generals?.[owner.slot]?.generalDefinitionId;
     const generalId = shown && shown !== 'hidden' ? shown : null;
     const display = generalId ? generalDisplayData(generalId, localeOf(tr)) : null;
     const abilityName = abilityDisplayName(owner.skillId, tr);

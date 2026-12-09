@@ -203,6 +203,8 @@ export interface AbilityModifiers {
   // Added to the owner's distance to every other seat, from the state (Farms:
   // -1 each). Added with `distanceToOthers`; the distance never goes below 1.
   distanceToOthersFrom?(state: GameState, seatId: string): number;
+  // Added to the owner's hand limit, from the state (Bloodline: +2 for each other living seat).
+  handLimitBonus?(state: GameState, seatId: string): number;
   // How the owner's own cards' suits count (Beauty: { spade: 'heart' }): its
   // hand, worn and judgment cards wherever a rule reads a suit.
   suitAs?: Partial<Record<CardInstance['suit'], CardInstance['suit']>>;
@@ -263,6 +265,9 @@ export interface ActiveContext {
 
 // A skill used on purpose in its owner's Play Phase (Kindness, Reconsider).
 export interface ActiveSkill {
+  // A Lord skill that other seats use, in their own Play Phase (Amber Sky, Takeover): the Lord's seat is
+  // the owner, the user is `ctx.seatId`. The Lord himself is never offered it, and each user counts its uses apart.
+  forOthers?: true;
   // Uses allowed per turn; absent = any number.
   usesPerTurn?: number;
   canUse(state: GameState, ctx: ActiveContext, registry: ContentRegistry): boolean;

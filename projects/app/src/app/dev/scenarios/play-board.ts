@@ -1,6 +1,6 @@
 import { GameState, getActiveSeatId } from 'engine';
 import { BoardScenario } from '../scenario';
-import { equip, give, placeJudgment, playableGame, setTurn } from '../recipe';
+import { equip, give, placeJudgment, playableGame, playableIdentityGame, setTurn } from '../recipe';
 
 const SEED = 7;
 
@@ -103,5 +103,15 @@ export const PLAY_BOARD_SCENARIOS: BoardScenario[] = [
       return give(state, 'seat-0', FULL_HAND);
     },
     reaches: (s) => s.seats.length === 12 && playPhaseOf(s, 'seat-0') && FULL_HAND.every((id) => handOf(s, 'seat-0').includes(id)),
+  },
+  {
+    kind: 'board',
+    id: 'identity-board',
+    group: 'Play Board',
+    title: 'preview.identity-board.title',
+    description: 'preview.identity-board.description',
+    seatCount: 5,
+    build: (registry) => give(setTurn(playableIdentityGame(registry, SEED, 5), 'seat-0', 'Play'), 'seat-0', ['sha', 'shan', 'peach', 'duel']),
+    reaches: (s) => s.seats.length === 5 && s.seats.some((seat) => seat.role === 'lord') && playPhaseOf(s, 'seat-0'),
   },
 ];

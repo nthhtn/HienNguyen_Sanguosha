@@ -16,6 +16,9 @@ export function getLegalGeneralChoices(
   registry: ContentRegistry
 ): ChooseGeneralsAction[] {
   const candidates = state.generalSelection?.candidates[seatId] ?? [];
+  if (state.generalSelection?.generalsPerSeat === 1) {
+    return candidates.map((mainId) => ({ kind: 'ChooseGeneralsAction', seatId, mainId }));
+  }
   const choices: ChooseGeneralsAction[] = [];
   for (const mainId of candidates) {
     for (const deputyId of candidates) {
@@ -40,15 +43,18 @@ export function applyGeneralChoice(
   if (!getActingSeatIds(state).includes(action.seatId)) {
     throw new Error(`It is not seat ${action.seatId}'s turn to choose generals`);
   }
+  if (selection.generalsPerSeat === 1) return applyOneGeneralChoice(state, action, registry);
+  const deputyId = action.deputyId;
+  if (deputyId === undefined) throw new Error('A Deputy General is required');
   const candidates = selection.candidates[action.seatId];
-  for (const id of [action.mainId, action.deputyId]) {
+  for (const id of [action.mainId, deputyId]) {
     if (!candidates.includes(id)) throw new Error(`General ${id} is not a candidate for seat ${action.seatId}`);
   }
-  if (action.mainId === action.deputyId) {
+  if (action.mainId === deputyId) {
     throw new Error('Main and deputy must be different generals');
   }
   const main = lookupGeneral(registry, action.mainId);
-  const deputy = lookupGeneral(registry, action.deputyId);
+  const deputy = lookupGeneral(registry, deputyId);
   if (main.kingdom !== deputy.kingdom) {
     throw new Error(`${main.id} (${main.kingdom}) and ${deputy.id} (${deputy.kingdom}) do not share a kingdom`);
   }
@@ -79,6 +85,48 @@ export function applyGeneralChoice(
       seats,
       phase: finished ? 'Start' : 'GeneralSelection',
       generalSelection: finished ? null : { candidates: remaining },
+      log: [...state.log, event],
+    },
+    event,
+  };
+}
+
+// A one-General table: the chosen General is seated revealed with its printed
+// HP and kingdom. Choosing by the first seat clears firstSeatId so that every
+// other seat then chooses at the same time.
+function applyOneGeneralChoice(
+  state: GameState,
+  action: ChooseGeneralsAction,
+  registry: ContentRegistry
+): { state: GameState; event: GeneralsChosenEvent } {
+  const selection = state.generalSelection!;
+  if (action.deputyId !== undefined) throw new Error('A one-General table has no Deputy General');
+  if (!selection.candidates[action.seatId].includes(action.mainId)) {
+    throw new Error(`General ${action.mainId} is not a candidate for seat ${action.seatId}`);
+  }
+  const general = lookupGeneral(registry, action.mainId);
+  const seats = state.seats.map((s) =>
+    s.id === action.seatId
+      ? {
+          ...s,
+          kingdom: general.kingdom,
+          generals: { main: { generalDefinitionId: general.id, revealed: true } },
+          combinedHp: general.maxHp,
+          maxCombinedHp: general.maxHp,
+        }
+      : s
+  );
+  const remaining = Object.fromEntries(
+    Object.entries(selection.candidates).filter(([seatId]) => seatId !== action.seatId)
+  );
+  const finished = Object.keys(remaining).length === 0;
+  const event: GeneralsChosenEvent = { kind: 'GeneralsChosenEvent', seatId: action.seatId };
+  return {
+    state: {
+      ...state,
+      seats,
+      phase: finished ? 'Start' : 'GeneralSelection',
+      generalSelection: finished ? null : { candidates: remaining, generalsPerSeat: 1 },
       log: [...state.log, event],
     },
     event,

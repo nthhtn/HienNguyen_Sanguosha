@@ -1,5 +1,5 @@
 import { buildContentRegistry } from 'content';
-import { getActiveSeatId } from 'engine';
+import { getActiveSeatId, redactStateForSeat } from 'engine';
 import { BoardScenario, ScreenScenario } from '../scenario';
 import { SCENARIOS, findScenario } from './index';
 
@@ -33,9 +33,27 @@ describe('dev scenarios', () => {
     expect({ id, botDue }).toEqual({ id, botDue: scenario.botDue === true });
   });
 
-  it('Play Board has its seven scenarios, three for the phone board', () => {
+  it('Play Board has its eight scenarios, three for the phone board and one for an Identity table', () => {
     const ids = SCENARIOS.filter((s) => s.group === 'Play Board').map((s) => s.id);
-    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12']);
+    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12', 'identity-board']);
+  });
+
+  it('the Identity board scenario is an Identity game: your own role, the Lord\'s public and the rest hidden from you', () => {
+    const state = findScenario('identity-board')!.kind === 'board' ? (findScenario('identity-board') as BoardScenario).build(registry) : null;
+    expect(state).not.toBeNull();
+    const view = redactStateForSeat(state!, 'seat-0');
+    const shown = view.seats.filter((s) => s.role !== undefined).map((s) => s.id);
+    const lord = state!.seats.find((s) => s.role === 'lord')!.id;
+    expect(new Set(shown)).toEqual(new Set(['seat-0', lord]));
+  });
+
+  it('the Identity selection scenario has you as the Lord choosing first, at a table that gives the Lord the HP bonus', () => {
+    const scenario = findScenario('identity-selection') as BoardScenario;
+    const state = scenario.build(registry);
+    const lord = state.seats.find((s) => s.role === 'lord')!;
+    expect(lord.id).toBe('seat-0');
+    expect(state.generalSelection?.hpBonus).toEqual({ 'seat-0': 1 });
+    expect(state.seats.length).toBeGreaterThanOrEqual(5);
   });
 
   it('Response Windows has its seven scenarios', () => {
@@ -53,9 +71,9 @@ describe('dev scenarios', () => {
     expect(ids).toEqual(['notice-blaze-hit', 'notice-blaze-miss', 'notice-harvest', 'notice-coerce', 'notice-resurgence']);
   });
 
-  it('Other Screens has the General selection and one Game Over page', () => {
+  it('Other Screens has the General selection, the Identity selection and one Game Over page', () => {
     const ids = SCENARIOS.filter((s) => s.group === 'Other Screens').map((s) => s.id);
-    expect(ids).toEqual(['general-selection', 'game-over']);
+    expect(ids).toEqual(['general-selection', 'identity-selection', 'game-over']);
   });
 
   it('the Game Over page is a screen scenario, not one scenario per ending', () => {

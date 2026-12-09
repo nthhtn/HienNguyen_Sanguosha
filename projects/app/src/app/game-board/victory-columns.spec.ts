@@ -3,7 +3,7 @@ import { FinalSeatView } from 'protocol';
 import { cardsPerRow, victoryColumns } from './victory-columns';
 
 const view = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], eliminated = false): FinalSeatView => ({
-  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: `main-${n}`, deputyGeneralId: `deputy-${n}`, eliminated,
+  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: `main-${n}`, deputyGeneralId: `deputy-${n}`, eliminated, role: null,
 });
 const result = (over: Partial<GameResult> = {}): GameResult => ({ endedAt: 1, winningSeatIds: [], losingSeatIds: [], ...over });
 const groups = (v: ReturnType<typeof victoryColumns>) => v.columns.map((c) => c.group);
@@ -99,6 +99,50 @@ describe('victoryColumns', () => {
     expect(v.columns.some((c) => c.winning)).toBe(false);
     expect(v.winningGroup).toBeNull();
     expect(v.headlineKind).toBe('lone-survivor');
+  });
+});
+
+describe('victoryColumns for Identity', () => {
+  const role = (n: number, r: string, eliminated = false): FinalSeatView => ({
+    seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: `main-${n}`, deputyGeneralId: null, eliminated, role: r,
+  });
+
+  it('victoryColumns for an Identity result: sides in order Lord side, Rebels, Traitor, empty columns omitted, the winning side marked, dead winners included', () => {
+    // A Lord-side win at five seats: the Loyalist fell but still wins; seats listed out of side order.
+    const seats = [role(0, 'rebel', true), role(1, 'loyalist', true), role(2, 'traitor', true), role(3, 'lord'), role(4, 'rebel', true)];
+    const v = victoryColumns(seats, result({ winningSide: 'lord', winningSeatIds: ['seat-1', 'seat-3'], losingSeatIds: ['seat-0', 'seat-2', 'seat-4'] }), 'seat-1');
+    expect(groups(v)).toEqual(['LordSide', 'Rebels', 'Traitor']);
+    expect(v.columns[0].members.map((m) => [m.seatId, m.role, m.survived, m.you])).toEqual([['seat-1', 'loyalist', false, true], ['seat-3', 'lord', true, false]]);
+    expect(v.columns[1].members.map((m) => m.seatId)).toEqual(['seat-0', 'seat-4']);
+    expect(v.columns.filter((c) => c.winning).map((c) => c.group)).toEqual(['LordSide']);
+    expect(v.winningGroup).toBe('LordSide');
+    expect(v.headlineKind).toBe('side');
+    expect(v.winningKingdom).toBeNull();
+
+    // A Traitor win at four seats with no Loyalist: every side still has a member; a Rebels win with no Traitor seat leaves it out.
+    const traitor = victoryColumns([role(0, 'lord', true), role(1, 'rebel', true), role(2, 'traitor')], result({ winningSide: 'traitor', winningSeatIds: ['seat-2'] }), null);
+    expect(groups(traitor)).toEqual(['LordSide', 'Rebels', 'Traitor']);
+    expect(traitor.winningGroup).toBe('Traitor');
+    const rebels = victoryColumns([role(0, 'lord', true), role(1, 'rebel', true), role(2, 'rebel')], result({ winningSide: 'rebel', winningSeatIds: ['seat-1', 'seat-2'] }), null);
+    expect(groups(rebels)).toEqual(['LordSide', 'Rebels']);
+    expect(rebels.winningGroup).toBe('Rebels');
+    expect(rebels.columns[1].members.map((m) => [m.seatId, m.survived])).toEqual([['seat-1', false], ['seat-2', true]]);
+  });
+
+  it('a seat whose role is unknown in both the view and the result is shown in a last column, not dropped', () => {
+    const seats = [role(0, 'lord'), role(1, 'rebel', true), view(2, 'Wu', null, true)];
+    const v = victoryColumns(seats, result({ winningSide: 'lord', winningSeatIds: ['seat-0'] }), null);
+    expect(groups(v)).toEqual(['LordSide', 'Rebels', 'UnknownRole']);
+    expect(v.columns[2]).toMatchObject({ group: 'UnknownRole', winning: false });
+    expect(v.columns[2].members.map((m) => [m.seatId, m.role])).toEqual([['seat-2', null]]);
+    expect(v.winningGroup).toBe('LordSide');
+  });
+
+  it("falls back to the result's seatRoles when a seat view carries no role", () => {
+    const seats = [view(0, 'Wei', null), view(1, 'Shu', null, true)];
+    const v = victoryColumns(seats, result({ winningSide: 'lord', winningSeatIds: ['seat-0'], seatRoles: { 'seat-0': 'lord', 'seat-1': 'rebel' } }), null);
+    expect(groups(v)).toEqual(['LordSide', 'Rebels']);
+    expect(v.columns.map((c) => c.members[0].role)).toEqual(['lord', 'rebel']);
   });
 });
 

@@ -22,7 +22,7 @@ describe('the Sha and Shan lesson start', () => {
   it('keeps the beginner’s HP at 3 with both Generals face up', () => {
     expect(state.seats[0].combinedHp).toBe(3);
     expect(state.seats[0].generals?.main.revealed).toBe(true);
-    expect(state.seats[0].generals?.deputy.revealed).toBe(true);
+    expect(state.seats[0].generals?.deputy!.revealed).toBe(true);
   });
 
   it('spotlights the card on a computer and its Play button on the phone, and the menu’s seat in both, for the attack', () => {

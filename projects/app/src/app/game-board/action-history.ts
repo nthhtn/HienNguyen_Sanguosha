@@ -1,7 +1,7 @@
 import { CardInstance, CardZone, ChoiceMadeEvent, EngineEvent, Player, Seat, UsedCard } from 'engine';
 import { baseSkillId, cardDisplayData, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
-import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
+import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
 import { translateLabelText } from './choice-description';
 
 export type ActionHistoryEntry =
@@ -52,8 +52,14 @@ export function actionHistory(
   const cards = (n: number) => tr(n === 1 ? 'history.cards.one' : 'history.cards.other', { n });
   // The General in `slot` of a seat, by name, when the viewer can see it.
   const generalIn = (seatId: string, slot: 'main' | 'deputy'): string | null => {
-    const id = seats.find((s) => s.id === seatId)?.generals?.[slot].generalDefinitionId;
+    const id = seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
     return id && id !== 'hidden' ? (generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr)) : null;
+  };
+  // A seat that holds one General and no Deputy (an Identity pick), as the viewer's seats show it:
+  // a pick still masked during selection keeps that shape. Without seats, the Guozhan pair.
+  const choseOneGeneral = (seatId: string): boolean => {
+    const generals = seats.find((s) => s.id === seatId)?.generals;
+    return !!generals && !generals.deputy;
   };
   // How many cards a seat picked last, for "gave 2 cards".
   let lastPicked: { seatId: string; count: number } | null = null;
@@ -244,7 +250,7 @@ export function actionHistory(
         status(event.seatId, tr('history.eliminated', { seat: name(event.seatId) }));
         break;
       case 'GeneralsChosenEvent':
-        action(tr('history.generalsChosen', { seat: name(event.seatId) }));
+        action(tr(choseOneGeneral(event.seatId) ? 'history.generalChosen' : 'history.generalsChosen', { seat: name(event.seatId) }));
         break;
       case 'ChoiceMadeEvent': {
         // A secret pick (Ascertain's look, a Form's skill) is told by what follows, or not at all.
@@ -423,6 +429,15 @@ export function actionHistory(
       case 'MaxHpReducedEvent':
         status(event.seatId, tr('history.maxHp', { seat: name(event.seatId), maxHp: event.maxHp }));
         break;
+      case 'MaxHpGrantedEvent':
+        status(event.seatId, tr('history.maxHpGranted', { seat: name(event.seatId), amount: event.amount }));
+        break;
+      case 'RoleRevealedEvent': {
+        // The role is read from the seat, where it shows only once it is public; a viewer who is not shown it gets no line.
+        const role = seats.find((s) => s.id === event.seatId)?.role;
+        if (role) status(event.seatId, tr(event.onDeath ? 'history.roleRevealedOnDeath' : 'history.roleRevealed', { seat: name(event.seatId), role: roleDisplayName(role, tr) }));
+        break;
+      }
       case 'HpLostEvent':
         status(
           event.seatId,

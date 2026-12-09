@@ -271,8 +271,37 @@ export const darkMagic: SkillDefinition = {
   ],
 };
 
-// Amber Sky: a Lord skill, inactive in Guozhan.
-export const amberSky: SkillDefinition = { id: 'amber-sky', lord: true };
+// Amber Sky (Lord skill, other seats use it): in its own Play Phase, once per turn, another seat gives Zhang
+// Jiao a Shan or a Lightning from its hand. Any Force; the Lord himself never is offered it.
+const AMBER_SKY_CARDS = ['shan', 'lightning'];
+const amberCards = (state: GameState, seatId: string) => handOf(state, seatId).filter((c) => AMBER_SKY_CARDS.includes(c.definitionId));
+export const amberSky: SkillDefinition = {
+  id: 'amber-sky',
+  lord: true,
+  active: {
+    forOthers: true,
+    usesPerTurn: 1,
+    canUse: (state, { seatId, owner }) => seatId !== owner.seatId && isLiving(state, owner.seatId) && amberCards(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        seatId,
+        clock: 'giveCard',
+        of: 'cards',
+        eligibleIds: amberCards(state, seatId).map((c) => c.instanceId),
+        min: 1,
+        max: 1,
+        then: { kind: 'skill-step', step: skillStep(owner, 'give') },
+        onCancel: [],
+      }),
+    ],
+  },
+  // The picked card goes into the Lord's hand, if he is still in the game.
+  onStep: (state, step) => {
+    const card = (step.data?.['picked'] as string[] | undefined)?.[0];
+    if (!card || !isLiving(state, step.owner.seatId)) return [];
+    return [{ kind: 'MoveCardEffect', cardInstanceId: card, toZoneId: handZoneId(state, step.owner.seatId) }];
+  },
+};
 
 // The cards Yu Ji may name: every Basic card and non-delayed Tool.
 export const BEWILDER_CARDS = ['sha', 'shan', 'peach', 'wine', 'duel', 'draw-two', 'barbarians', 'hail-of-arrows', 'peach-garden', 'steal', 'break', 'harvest', 'coerce', 'wuxie'];

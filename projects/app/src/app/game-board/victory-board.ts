@@ -3,10 +3,19 @@ import { Component, DestroyRef, OnInit, computed, effect, inject, input, signal 
 import { GameResult } from 'engine';
 import { FinalSeatView } from 'protocol';
 import { I18n } from '../i18n/i18n.service';
+import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
 import { generalDisplayName, kingdomDisplayName } from '../labels';
 import { CardArt } from './card-art';
+import { RoleBadge } from './role-badge';
 import { VictoryColumn, VictoryMember, cardsPerRow, victoryColumns } from './victory-columns';
+
+// An Identity result's headline and subline, by the winning side the result names.
+const SIDE_HEADLINES: Readonly<Record<string, { headline: MessageKey; sub: MessageKey }>> = {
+  lord: { headline: 'over.sideWins.lord', sub: 'over.sub.side.lord' },
+  rebel: { headline: 'over.sideWins.rebel', sub: 'over.sub.side.rebel' },
+  traitor: { headline: 'over.sideWins.traitor', sub: 'over.sub.side.traitor' },
+};
 
 // Reveal beats (spec "Reveal sequence"), in ms from the board appearing.
 const HEADLINE_AT = 50;
@@ -14,11 +23,11 @@ const COLUMNS_AT = 500;
 const COLUMN_GAP = 130;
 const LIGHT_AFTER_LAST = 500;
 
-// The Victory window's body: a headline and one column per allegiance. Presentation only: who belongs
+// The Victory window's body: a headline and one column per allegiance (per side, with every role, in Identity). Presentation only: who belongs
 // where and who won comes from victoryColumns; this component only names and reveals it.
 @Component({
   selector: 'app-victory-board',
-  imports: [CardArt, TPipe],
+  imports: [CardArt, RoleBadge, TPipe],
   template: `
     <div class="victory" [class.lit]="lit()">
       <header class="head" [class.shown]="headShown()">
@@ -57,6 +66,9 @@ const LIGHT_AFTER_LAST = 500;
                   <span class="info">
                     <span class="who">
                       <span class="name">{{ nameOf()(m.seatId) }}</span>
+                      @if (m.role; as role) {
+                        <app-role-badge [role]="role" />
+                      }
                       @if (m.you) {
                         <span class="you">{{ 'over.you' | t }}</span>
                       }
@@ -231,6 +243,8 @@ export class VictoryBoard implements OnInit {
         return t('over.namesWin', { names: this.winnerName() });
       case 'draw':
         return t('over.draw');
+      case 'side':
+        return this.sideMessages()?.headline ?? '';
     }
   });
 
@@ -246,6 +260,8 @@ export class VictoryBoard implements OnInit {
         return t('over.sub.lone');
       case 'draw':
         return t('over.sub.draw');
+      case 'side':
+        return this.sideMessages()?.sub ?? '';
     }
   });
 
@@ -282,6 +298,14 @@ export class VictoryBoard implements OnInit {
         return t('over.group.WinningAmbitionist');
       case 'LosingAmbitionist':
         return t(col.members.length >= 2 ? 'over.group.LosingAmbitionists' : 'over.group.LosingAmbitionist');
+      case 'LordSide':
+        return t('over.group.LordSide');
+      case 'Rebels':
+        return t('over.group.Rebels');
+      case 'Traitor':
+        return t('over.group.Traitor');
+      case 'UnknownRole':
+        return t('over.group.UnknownRole');
       default:
         return kingdomDisplayName(col.group, t);
     }
@@ -305,6 +329,15 @@ export class VictoryBoard implements OnInit {
 
   protected initial(m: VictoryMember): string {
     return Array.from(this.nameOf()(m.seatId).trim())[0]?.toUpperCase() ?? '?';
+  }
+
+  // The translated headline and subline of an Identity win; null for a side the catalog does not name.
+  private sideMessages(): { headline: string; sub: string } | null {
+    const side = this.view().winningSide;
+    const keys = side !== null && Object.hasOwn(SIDE_HEADLINES, side) ? SIDE_HEADLINES[side] : null;
+    if (!keys) return null;
+    const t = this.i18n.translator;
+    return { headline: t(keys.headline), sub: t(keys.sub) };
   }
 
   private winnerName(): string {

@@ -1,3 +1,4 @@
+import { allRevealed } from 'engine';
 import type { Action, GameState, Seat } from 'engine';
 import { isEquipUpgrade } from '../card-play';
 import { attackable, givenByEitherGeneral, givenThisTurn, handCards, isAlly, leastUseful } from '../helpers';
@@ -26,7 +27,7 @@ export const femmeFataleRule: BotRule = {
 
 // Foes showing both Generals that the ranker does not hold fire on (HOLD_FIRE), best first by the ranker.
 const fullyExposedFoes = (ctx: BotRuleContext): Seat[] =>
-  ctx.view.seats.filter((s) => isFoe(ctx, s) && attackable(ctx.view, ctx.me, s, ctx.rank) && !!s.generals?.main.revealed && !!s.generals.deputy.revealed).sort(byRank(ctx));
+  ctx.view.seats.filter((s) => isFoe(ctx, s) && attackable(ctx.view, ctx.me, s, ctx.rank) && !!s.generals && allRevealed(s.generals)).sort(byRank(ctx));
 // Hand Equipment cards the bot would not equip now: their slot is filled and they are no upgrade. Worn
 // cards are never spare.
 const spareEquipment = (ctx: BotRuleContext): string[] => {

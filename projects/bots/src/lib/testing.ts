@@ -1,7 +1,8 @@
 // The bot specs' shared table and drivers (not exported from the package).
-import { getLegalActions, redactStateForSeat, resolve } from 'engine';
+import { getLegalActions, resolve } from 'engine';
 import type { Action, CardInstance, Effect, GameModeDefinition, GameState, GeneralOwner, Kingdom, PendingChoice } from 'engine';
 import { buildContentRegistry } from 'content';
+import { botViewOf } from './bot-view';
 import type { BotPolicy } from './policy';
 import { ruleBasedPicksKwPolicy, ruleBasedV3Policy, ruleBasedWastePolicy } from './rule-based';
 
@@ -64,7 +65,7 @@ export const actor = (s: GameState) => s.pendingChoice?.seatId ?? s.pendingSelec
 // What `policy` does for the seat that has to act in `s`, from that seat's redacted view.
 export const decideWith = (policy: BotPolicy, s: GameState): Action => {
   const seatId = actor(s);
-  return policy.decide(redactStateForSeat(s, seatId), seatId, getLegalActions(s, seatId, registry), registry, null).action;
+  return policy.decide(botViewOf(s, seatId), seatId, getLegalActions(s, seatId, registry), registry, null).action;
 };
 export const decide = (s: GameState): Action => decideWith(ruleBasedV3Policy, s);
 export const decideWaste = (s: GameState): Action => decideWith(ruleBasedWastePolicy, s);

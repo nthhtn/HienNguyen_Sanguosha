@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { guozhanMode } from 'content';
+import { modeById } from 'content';
 import { createGame, createRng, getActingSeatIds, getLegalActions, isOfferedAction, resolve, shuffle } from 'engine';
 import type { Action, ContentRegistry, EngineContext, GameRules, GameState } from 'engine';
 import type { MemberKind } from 'protocol';
@@ -9,8 +9,16 @@ import { GameActionRecord, GameRecord, GameSeat } from '../persistence/records';
 // (spec "Start Game, step by step").
 export const SEATING_SALT = 0x5eed5ea7;
 
-export function engineContext(registry: ContentRegistry): EngineContext {
-  return { registry, mode: guozhanMode };
+// The engine for one game mode (from the mode registry). Without a mode it is
+// Guozhan, as every game was before modes; an unknown mode throws.
+export function engineContext(registry: ContentRegistry, modeId = 'guozhan'): EngineContext {
+  return { registry, mode: modeById(modeId) };
+}
+
+// The mode a stored game runs under: a game from before modes is Guozhan,
+// whatever its deck (a legacy `deck: 'identity'` is Guozhan with the Identity deck).
+export function gameModeId(game: Pick<GameRecord, 'modeId'>): string {
+  return game.modeId ?? 'guozhan';
 }
 
 export interface SeatCandidate {

@@ -117,7 +117,7 @@ describe('DecisionTimer', () => {
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.start - 10);
       advance(DECISION_SECONDS.start - 10);
       expect(game.state()!.turn.startWindow).toBeFalsy();
-      expect(game.state()!.seats[0].generals!.main.revealed || game.state()!.seats[0].generals!.deputy.revealed).toBe(false);
+      expect(game.state()!.seats[0].generals!.main.revealed || game.state()!.seats[0].generals!.deputy!.revealed).toBe(false);
       expect(game.lastError()).toBeNull();
     });
 
@@ -268,7 +268,7 @@ describe('DecisionTimer', () => {
       game.submit(game.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
       game.reveal(seatId);
       TestBed.tick();
-      const over = cardsOverHandLimit(game.state()!, seatId);
+      const over = cardsOverHandLimit(game.state()!, seatId, game.registry);
       expect(over).toBeGreaterThan(0);
       const discards = game.legalActions().filter((a) => a.kind === 'DiscardCardAction');
       const chosen = discards.slice(-over); // the last cards, unlike the default
@@ -277,7 +277,7 @@ describe('DecisionTimer', () => {
       advance(DECISION_SECONDS.discard);
       const discardPile = game.state()!.zones.find((z) => z.kind === 'discardPile')!.cards.map((c) => c.instanceId);
       for (const a of chosen) expect(discardPile).toContain((a as Extract<Action, { kind: 'DiscardCardAction' }>).cardInstanceId);
-      expect(cardsOverHandLimit(game.state()!, seatId)).toBe(0);
+      expect(cardsOverHandLimit(game.state()!, seatId, game.registry)).toBe(0);
     });
 
     it('gives each player 300 seconds overall for their lineup, kept across leaving the page', () => {

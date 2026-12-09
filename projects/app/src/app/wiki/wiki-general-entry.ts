@@ -1,6 +1,6 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { generalDeathVoiceUrl, type WikiGeneral } from 'content';
+import { generalDeathVoiceUrl, skillPreviewUrl, type WikiGeneral } from 'content';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { MessageKey } from '../i18n/messages';
@@ -73,6 +73,16 @@ import { wikiGeneralView, wikiPackLabel } from './wiki-labels';
               @if (skill.status !== 'working') {
                 <span class="skill-status" [attr.data-status]="skill.status">{{ statusLabels[skill.status] | t }}</span>
               }
+              @if (previews()[skill.name]; as url) {
+                @if (playing().has(skill.name)) {
+                  <video class="preview" controls autoplay playsinline [src]="url" [attr.aria-label]="'wiki.skillPreview' | t"></video>
+                } @else {
+                  <button type="button" class="preview-play" (click)="playPreview(skill.name)">
+                    <mat-icon>play_circle</mat-icon>
+                    {{ 'wiki.playPreview' | t }}
+                  </button>
+                }
+              }
             </li>
           } @empty {
             <li class="gap">{{ 'wiki.noSkills' | t }}</li>
@@ -108,6 +118,10 @@ import { wikiGeneralView, wikiPackLabel } from './wiki-labels';
     .skills { margin: 0; padding-left: 18px; }
     .skills li { margin: 4px 0; }
     .skill-text { margin-left: 6px; }
+    .preview-play { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding: 4px 12px 4px 8px; border-radius: 16px; border: 1px solid var(--mat-sys-outline); background: none; color: var(--mat-sys-on-surface); font: var(--mat-sys-label-large); cursor: pointer; }
+    .preview-play:hover, .preview-play:focus-visible { background: var(--mat-sys-surface-container-high); }
+    .preview-play mat-icon { font-size: 20px; width: 20px; height: 20px; }
+    .preview { display: block; width: 100%; max-width: 480px; margin-top: 8px; border-radius: 12px; background: #000; }
     .gap { color: var(--mat-sys-on-surface-variant); font-style: italic; }
     @media (max-width: 599px) { .entry { flex-direction: column; } }
   `,
@@ -126,6 +140,21 @@ export class WikiGeneralEntry {
   protected readonly voiceUrl = computed(() => generalDeathVoiceUrl(this.general().id));
   protected play(url: string): void {
     this.effects.previewUrl(url);
+  }
+  // Each Lord skill's preview video in the app's language, by skill name. Only a Lord skill's: the films are theirs, and a base
+  // skill of the same name is not guaranteed to be the one a Kingdom Wars film shows.
+  protected readonly previews = computed(() =>
+    Object.fromEntries(
+      this.general()
+        .skills.filter((s) => s.status === 'lord')
+        .map((s) => [s.name, skillPreviewUrl(this.general().id, s.name, this.i18n.locale(), this.general().kingdom)] as const)
+        .filter(([, url]) => url !== null),
+    ),
+  );
+  // The skills whose player is open. A video loads only once the reader asks for it.
+  protected readonly playing = signal<ReadonlySet<string>>(new Set());
+  protected playPreview(skillName: string): void {
+    this.playing.update((open) => new Set(open).add(skillName));
   }
   protected readonly view = computed(() => wikiGeneralView(this.general(), this.i18n.locale()));
   protected readonly kingdomKey = computed((): MessageKey => `label.kingdom.${this.general().kingdom}`);

@@ -9,6 +9,8 @@ import { seatCardOptions } from '../shared/choices';
 import { equipSlotOf } from '../cards/equipment';
 import { suitOf } from '../shared/suits';
 import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
+import { competeStart, competeStep } from '../shared/compete';
+import { seatForce } from '../shared/force';
 import { farmCount, stashMove } from '../shared/farm';
 import { formSkillOptions } from '../shared/forms';
 import { abilityName, generalTextData } from '../display';
@@ -92,8 +94,8 @@ export const cleverChange: SkillDefinition = {
       effect: (state, _event, owner) => [ask(owner, [payFor(state, owner, 'Play')])],
     }),
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) =>
-        event.phase === 'Discard' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && handOf(state, owner.seatId).length > 0 && discardOwed(state, owner.seatId) > 0,
+      condition: (state, event, owner, registry) =>
+        event.phase === 'Discard' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && handOf(state, owner.seatId).length > 0 && discardOwed(state, owner.seatId, registry!) > 0,
       effect: (state, _event, owner) => [ask(owner, [payFor(state, owner, 'Discard')])],
     }),
   ],
@@ -298,7 +300,32 @@ export const decentralization: SkillDefinition = {
 };
 
 // Seem Foolish: a Lord skill, inactive in Guozhan.
-export const seemFoolish: SkillDefinition = { id: 'seem-foolish', lord: true };
+// Seem Foolish (Lord skill, compulsory, once per game): at the start of his turn, if his HP is the lowest or
+// tied for the lowest, +1 max HP (which also raises his HP by 1) and Fierce General for good. A seat mark
+// makes it once per game, so the check runs every turn but takes effect once.
+const SEEM_FOOLISH_DONE = 'seem-foolish:done';
+export const seemFoolish: SkillDefinition = {
+  id: 'seem-foolish',
+  lord: true,
+  limited: true,
+  compulsory: true,
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => {
+        if (event.phase !== 'Start' || event.seatId !== owner.seatId || state.turn.ownerSeatId !== owner.seatId) return false;
+        const me = state.seats.find((x) => x.id === owner.seatId);
+        if (!me || me.eliminated || me.marks?.[SEEM_FOOLISH_DONE]) return false;
+        return state.seats.every((x) => x.eliminated || x.combinedHp >= me.combinedHp);
+      },
+      effect: (_state, _event, owner) => [
+        { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: SEEM_FOOLISH_DONE, by: 1 },
+        used(owner, 'used'),
+        { kind: 'GrantMaxHpEffect', seatId: owner.seatId, amount: 1 },
+        { kind: 'GainSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId: 'fierce-general' },
+      ],
+    }),
+  ],
+};
 
 // ── Jiang Wei ──────────────────────────────────────────────────────────────
 
@@ -431,8 +458,33 @@ export const soulPosition: SkillDefinition = {
   ],
 };
 
-// Takeover: a Lord skill, inactive in Guozhan.
-export const takeover: SkillDefinition = { id: 'takeover', lord: true };
+// Takeover (Lord skill, other seats use it): another Wu seat, in its own Play Phase and once per turn, may
+// Compete with Sun Ce (he is the user, so he wins only with a strictly higher card). If he wins, both
+// cards go to his hand. Once Soul Position has awakened he is asked first and may refuse, which costs the
+// volunteer nothing.
+export const takeover: SkillDefinition = {
+  id: 'takeover',
+  lord: true,
+  active: {
+    forOthers: true,
+    usesPerTurn: 1,
+    canUse: (state, { seatId, owner }, registry) =>
+      seatId !== owner.seatId && isLiving(state, owner.seatId) && seatForce(state, seatId, registry) === 'Wu' && handOf(state, seatId).length > 0 && handOf(state, owner.seatId).length > 0,
+    start: (state, { seatId, owner }) => {
+      const compete = competeStart(state, owner, seatId, 'result');
+      if (!isAwakened(state, owner.seatId, 'soul-position')) return compete;
+      // Declining costs the volunteer nothing: the engine counts and logs the use only once the ask is accepted.
+      return [ask(owner, compete, [], seatId)];
+    },
+  },
+  onStep: (state, step) => {
+    const competing = competeStep(state, step);
+    if (competing) return competing;
+    // 'result': if Sun Ce won, both Compete cards go to his hand.
+    if (!step.data?.['won'] || !isLiving(state, step.owner.seatId)) return [];
+    return [step.data['userCard'], step.data['targetCard']].map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id as string, toZoneId: handZoneId(state, step.owner.seatId), onlyFrom: requireZoneOfKind(state.zones, 'discardPile').id }));
+  },
+};
 
 // ── Zhang Zhao and Zhang Hong ──────────────────────────────────────────────
 

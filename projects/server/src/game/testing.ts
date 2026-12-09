@@ -1,6 +1,6 @@
-import { ruleBasedPolicy } from 'bots';
+import { botViewOf, ruleBasedPolicy } from 'bots';
 import type { BotTurnMemory } from 'bots';
-import { getActiveSeatId, getLegalActions, redactStateForSeat } from 'engine';
+import { getActiveSeatId, getLegalActions } from 'engine';
 import type { Action, EngineContext, GameState } from 'engine';
 import { applyActions } from './engineGame';
 import { Scheduler } from './scheduler';
@@ -84,7 +84,7 @@ export function playBots(ctx: EngineContext, state: GameState, count: number): {
   let current = state;
   for (let i = 0; i < count && !current.result; i += 1) {
     const seatId = getActiveSeatId(current)!;
-    const decision = ruleBasedPolicy.decide(redactStateForSeat(current, seatId), seatId, getLegalActions(current, seatId, ctx.registry), ctx.registry, memories.get(seatId) ?? null);
+    const decision = ruleBasedPolicy.decide(botViewOf(current, seatId), seatId, getLegalActions(current, seatId, ctx.registry), ctx.registry, memories.get(seatId) ?? null);
     memories.set(seatId, decision.memory);
     current = applyActions(ctx, current, [decision.action]).at(-1)!;
     moves.push({ seatId, action: decision.action, after: current });

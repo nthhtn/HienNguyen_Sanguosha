@@ -361,7 +361,7 @@ describe('judgment notice', () => {
     it('declines a flagged ask by default when the clock runs out', () => {
       const pending = asked(true);
       const legal = getLegalActions(pending, 'seat-a');
-      expect(defaultActionsFor(pending, legal)).toEqual([expect.objectContaining({ kind: 'ChooseOptionAction', optionId: 'decline' })]);
+      expect(defaultActionsFor(pending, legal, registry)).toEqual([expect.objectContaining({ kind: 'ChooseOptionAction', optionId: 'decline' })]);
     });
   });
 
@@ -428,7 +428,7 @@ describe('judgment notice', () => {
       const seatId = getActiveSeatId(state)!;
       const legal = getLegalActions(state, seatId);
       expect(legal.length).toBeGreaterThan(0);
-      for (const action of defaultActionsFor(state, legal)) {
+      for (const action of defaultActionsFor(state, legal, registry)) {
         if (action.kind === 'AcknowledgeJudgmentAction') acknowledged++;
         state = resolve(state, action, ctx).state;
       }

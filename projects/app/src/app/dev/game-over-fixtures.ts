@@ -3,8 +3,8 @@ import { FinalSeatView } from 'protocol';
 import type { MessageKey } from '../i18n/messages';
 
 // Fixture end-of-game results for the Game Over dev scenarios: one per shape of ending.
-const seat = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], main: string | null, deputy: string | null, eliminated: boolean): FinalSeatView => ({
-  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated,
+const seat = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], main: string | null, deputy: string | null, eliminated: boolean, role: string | null = null): FinalSeatView => ({
+  seatId: `seat-${n}`, kingdom, allegiance, mainGeneralId: main, deputyGeneralId: deputy, eliminated, role,
 });
 const res = (over: Partial<GameResult>): GameResult => ({ endedAt: 1, winningSeatIds: [], losingSeatIds: [], ...over });
 
@@ -84,5 +84,47 @@ export const GAME_OVER_CASES: Record<string, GameOverCase> = {
       seat(2, 'Shu', 'kingdom', null, null, true),
     ],
     result: res({ winningKingdom: 'Wei', winningSeatIds: ['seat-0', 'seat-1'], losingSeatIds: ['seat-2'] }),
+  },
+  'identity-lord': {
+    title: 'preview.over-identity-lord.title',
+    seats: [
+      seat(0, 'Qun', null, 'lu-bu', null, true, 'rebel'),
+      seat(1, 'Wei', null, 'cao-cao', null, false, 'lord'),
+      seat(2, 'Shu', null, 'liu-bei', null, true, 'loyalist'),
+      seat(3, 'Wu', null, 'sun-quan', null, true, 'rebel'),
+      seat(4, 'Qun', null, 'zhen-ji', null, true, 'traitor'),
+    ],
+    result: res({
+      winningSide: 'lord', winningSeatIds: ['seat-1', 'seat-2'], losingSeatIds: ['seat-0', 'seat-3', 'seat-4'],
+      seatRoles: { 'seat-0': 'rebel', 'seat-1': 'lord', 'seat-2': 'loyalist', 'seat-3': 'rebel', 'seat-4': 'traitor' },
+    }),
+  },
+  'identity-rebels': {
+    title: 'preview.over-identity-rebels.title',
+    seats: [
+      seat(0, 'Qun', null, 'lu-bu', null, false, 'rebel'),
+      seat(1, 'Wei', null, 'cao-cao', null, true, 'lord'),
+      seat(2, 'Shu', null, 'liu-bei', null, true, 'loyalist'),
+      seat(3, 'Wu', null, 'sun-quan', null, true, 'rebel'),
+      seat(4, 'Qun', null, 'zhen-ji', null, true, 'traitor'),
+    ],
+    result: res({
+      winningSide: 'rebel', winningSeatIds: ['seat-0', 'seat-3'], losingSeatIds: ['seat-1', 'seat-2', 'seat-4'],
+      seatRoles: { 'seat-0': 'rebel', 'seat-1': 'lord', 'seat-2': 'loyalist', 'seat-3': 'rebel', 'seat-4': 'traitor' },
+    }),
+  },
+  'identity-traitor': {
+    title: 'preview.over-identity-traitor.title',
+    seats: [
+      seat(0, 'Shu', null, 'liu-bei', null, true, 'loyalist'),
+      seat(1, 'Wei', null, 'cao-cao', null, true, 'lord'),
+      seat(2, 'Wu', null, 'sun-quan', null, true, 'rebel'),
+      seat(3, 'Qun', null, 'lu-bu', null, true, 'rebel'),
+      seat(4, 'Qun', null, 'zhen-ji', null, false, 'traitor'),
+    ],
+    result: res({
+      winningSide: 'traitor', winningSeatIds: ['seat-4'], losingSeatIds: ['seat-0', 'seat-1', 'seat-2', 'seat-3'],
+      seatRoles: { 'seat-0': 'loyalist', 'seat-1': 'lord', 'seat-2': 'rebel', 'seat-3': 'rebel', 'seat-4': 'traitor' },
+    }),
   },
 };

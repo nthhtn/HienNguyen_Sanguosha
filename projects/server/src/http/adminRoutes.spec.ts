@@ -17,7 +17,7 @@ const NOW = new Date('2026-12-07T10:00:00.000Z');
 async function setup(options: { admin?: boolean; rateLimits?: AuthRateLimits } = {}) {
   const repos = createMemoryRepositories();
   const accounts = new AccountService({ repos, mailer: new RecordingMailer(), publicOrigin: ORIGIN });
-  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 } });
+  const rooms = new RoomService({ repos, seatLimits: { min: 2, max: 6 }, production: false });
   const admin = options.admin === false ? null : new AdminService({ username: 'owner', passwordHash: await hashPassword('correct horse'), repos });
   const app = await buildApp({ accounts, rooms, history: new GameHistory(repos), profile: new ProfileService({ repos }), admin, publicOrigin: ORIGIN, cookieSecure: false, rateLimits: options.rateLimits });
   return { app, repos, accounts };

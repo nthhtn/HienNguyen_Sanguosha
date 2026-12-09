@@ -19,7 +19,7 @@ const hide = (s: GameState, ...slots: ('main' | 'deputy')[]): GameState => ({
   ...s,
   seats: s.seats.map((x) =>
     x.id === 'seat-b' && x.generals
-      ? { ...x, generals: { main: { ...x.generals.main, revealed: !slots.includes('main') }, deputy: { ...x.generals.deputy, revealed: !slots.includes('deputy') } } }
+      ? { ...x, generals: { main: { ...x.generals.main, revealed: !slots.includes('main') }, deputy: { ...x.generals.deputy!, revealed: !slots.includes('deputy') } } }
       : x
   ),
 });
@@ -109,7 +109,7 @@ describe('Ascertain', () => {
         { kind: 'general', generalId: 'filler-dong-zhuo' },
         { kind: 'label', text: 'Done' },
       ]);
-      expect(s.seats.find((x) => x.id === 'seat-b')!.generals!.deputy.revealed).toBe(false);
+      expect(s.seats.find((x) => x.id === 'seat-b')!.generals!.deputy!.revealed).toBe(false);
     });
 
     it('a Wuxie cancels it: no look', () => {
