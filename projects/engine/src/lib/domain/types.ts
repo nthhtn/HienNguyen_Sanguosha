@@ -80,6 +80,9 @@ export interface GeneralSelectionState {
   generalsPerSeat?: 1;
   // Set by a mode: while set, only this seat may choose.
   firstSeatId?: string;
+  // Set by a mode: HP a seat will get on top of its General's printed HP once seated (Identity's Lord at a big table),
+  // public, so the choosing screen can show the HP the seat will really have. The mode applies it when the seat chooses.
+  hpBonus?: Record<string, number>;
 }
 
 export interface CardZoneRef {
@@ -196,8 +199,9 @@ export type DecisionReason =
   | { kind: 'partner-reward' };
 
 // A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
-// answer given for another seat, `giveCard` for picking a card to hand over.
-export type ClockHint = 'quick' | 'giveCard';
+// answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask
+// down a run of judgments that does not chain (River Goddess).
+export type ClockHint = 'quick' | 'giveCard' | 'judgeAgain';
 
 // A pick a seat owes (Steal, Break, Harvest). Pauses the queue like a
 // response window.

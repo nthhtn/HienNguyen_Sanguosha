@@ -4,7 +4,7 @@ import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['overview', 'setup', 'winning'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning', 'lord-skills'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -84,6 +84,22 @@ describe('the Identity rules pages in English', () => {
       expect(entries.filter((entry) => !entry.querySelector('.thumb'))).toEqual([]);
       expect(badges(el)).toEqual(['Lord', 'Loyalist', 'Rebel', 'Traitor']);
     });
+  });
+
+  it('Lord Skills lists the nine Lord skills, a film for each that has one, and says Zuo Ci\u2019s Forms', async () => {
+    const { el, text } = await readIdentityPage('lord-skills');
+    const names = [...el.querySelectorAll('.lord-skill h3')].map((h) => h.textContent!.trim());
+    expect(names).toEqual(['Escort', 'Fierce General', 'Rescued', 'Amber Sky', 'Takeover', 'Exaltation', 'Violent Tyrant', 'Bloodline', 'Seem Foolish']);
+    // Each skill shows its General's portrait, the deck's own text, what it does in Identity, and a film button.
+    for (const skill of [...el.querySelectorAll('.lord-skill')]) {
+      expect(skill.querySelector('app-scene-general')).not.toBeNull();
+      expect(skill.querySelector('.skill-text')!.textContent!.trim().length).toBeGreaterThan(10);
+      expect(skill.querySelector('.in-identity')!.textContent!.trim().length).toBeGreaterThan(10);
+      // Bloodline is a passive skill and has no film yet.
+      const hasFilm = skill.querySelector('h3')!.textContent!.trim() !== 'Bloodline';
+      expect(skill.querySelector('button.preview-play') !== null).toBe(hasFilm);
+    }
+    expect(text.join(' ')).toContain('Zuo Ci');
   });
 
   it('the Overview deals roles and cards before the Lord chooses, as the engine does', async () => {

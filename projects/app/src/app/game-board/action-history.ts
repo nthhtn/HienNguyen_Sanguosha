@@ -1,7 +1,7 @@
 import { CardInstance, CardZone, ChoiceMadeEvent, EngineEvent, Player, Seat, UsedCard } from 'engine';
 import { baseSkillId, cardDisplayData, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
-import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
+import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
 import { translateLabelText } from './choice-description';
 
 export type ActionHistoryEntry =
@@ -429,6 +429,15 @@ export function actionHistory(
       case 'MaxHpReducedEvent':
         status(event.seatId, tr('history.maxHp', { seat: name(event.seatId), maxHp: event.maxHp }));
         break;
+      case 'MaxHpGrantedEvent':
+        status(event.seatId, tr('history.maxHpGranted', { seat: name(event.seatId), amount: event.amount }));
+        break;
+      case 'RoleRevealedEvent': {
+        // The role is read from the seat, where it shows only once it is public; a viewer who is not shown it gets no line.
+        const role = seats.find((s) => s.id === event.seatId)?.role;
+        if (role) status(event.seatId, tr(event.onDeath ? 'history.roleRevealedOnDeath' : 'history.roleRevealed', { seat: name(event.seatId), role: roleDisplayName(role, tr) }));
+        break;
+      }
       case 'HpLostEvent':
         status(
           event.seatId,

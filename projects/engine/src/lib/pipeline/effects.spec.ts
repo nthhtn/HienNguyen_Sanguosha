@@ -106,11 +106,23 @@ describe('GrantMaxHpEffect', () => {
   });
   const grant = (amount: number) => ({ kind: 'GrantMaxHpEffect' as const, seatId: 'a', amount });
 
-  it('raises max HP and HP by the amount and logs nothing', () => {
+  it('raises max HP and HP by the amount and logs a MaxHpGrantedEvent with the new maximum', () => {
     const { state, events } = applyEffect(seatAt(3, 4), grant(1));
     expect(state.seats[0]).toMatchObject({ combinedHp: 4, maxCombinedHp: 5 });
-    expect(state.log).toEqual([]);
-    expect(events).toEqual([]);
+    const logged = { kind: 'MaxHpGrantedEvent', seatId: 'a', amount: 1, maxHp: 5 };
+    expect(state.log).toEqual([logged]);
+    expect(events).toEqual([logged]);
+  });
+
+  it('RevealRoleEffect makes a role public and logs a RoleRevealedEvent that carries no role; a seat with no role is left alone', () => {
+    const withRole = seatAt(3, 4);
+    (withRole.seats[0] as { role?: string }).role = 'rebel';
+    const { state, events } = applyEffect(withRole, { kind: 'RevealRoleEffect', seatId: 'a' });
+    expect(state.seats[0].roleRevealed).toBe(true);
+    expect(events).toEqual([{ kind: 'RoleRevealedEvent', seatId: 'a' }]);
+    expect(JSON.stringify(events)).not.toContain('rebel');
+    const plain = seatAt(3, 4);
+    expect(applyEffect(plain, { kind: 'RevealRoleEffect', seatId: 'a' }).events).toEqual([]);
   });
 
   it('does nothing on an eliminated seat', () => {

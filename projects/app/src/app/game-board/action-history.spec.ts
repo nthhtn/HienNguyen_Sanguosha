@@ -635,6 +635,21 @@ describe('actionHistory: the Wind skills', () => {
     });
 
 
+    it('a role turning public, and the Lord\'s HP bonus', () => {
+      const base = { kingdom: 'Wei' as const, combinedHp: 4, maxCombinedHp: 4, hand: { zoneId: 'h' }, equipped: { zoneId: 'e' }, judgment: { zoneId: 'j' } };
+      const seats = [
+        { ...base, id: 'seat-0', index: 0, eliminated: false, role: 'lord', roleRevealed: true },
+        { ...base, id: 'seat-1', index: 1, eliminated: true, role: 'rebel', roleRevealed: true },
+        // A living seat's role is not in the viewer's state.
+        { ...base, id: 'seat-2', index: 2, eliminated: false },
+      ] as Seat[];
+      const lines = (log: EngineEvent[]) => actionHistory(log, zones, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
+      expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-0' }])).toEqual(['Seat 0 is the Lord']);
+      expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }])).toEqual(['Seat 1 was a Rebel']);
+      expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-2', onDeath: true }])).toEqual([]);
+      expect(lines([{ kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 1, maxHp: 5 }])).toEqual(['Seat 0 gets +1 max HP and HP']);
+    });
+
     it('max HP reduced', () => {
       expect(texts([{ kind: 'MaxHpReducedEvent', seatId: 'seat-0', amount: 1, maxHp: 3 }])).toEqual(['Seat 0 now has a max HP of 3']);
     });

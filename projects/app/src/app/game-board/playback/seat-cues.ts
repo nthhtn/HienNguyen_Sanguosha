@@ -12,6 +12,8 @@ export interface SeatCue {
   callout?: { text: Msg; tone: 'play' | 'red' | 'pass' };
   involved: boolean;
   reveal?: boolean;
+  // The seat's role turns public: its badge flips.
+  roleReveal?: boolean;
 }
 
 // Whose resolution is on the table: the card's user and its targets.
@@ -77,6 +79,9 @@ export function seatCues(beat: PlannedBeat | null, centre: ResolutionCentre, tr:
       break;
     case 'reveal':
       cue(visual.seatId)!.reveal = true;
+      break;
+    case 'roleReveal':
+      cue(visual.seatId)!.roleReveal = true;
       break;
     case 'ability':
       cue(visual.seatId)!.callout = { text: { text: abilityName(visual.abilityId, localeOf(tr)) }, tone: 'play' };

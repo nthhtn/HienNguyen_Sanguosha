@@ -250,6 +250,16 @@ describe('GeneralSelection with one-General actions', () => {
     expect(el.querySelector('.summary')!.textContent).not.toContain('Kingdom');
   });
 
+  it('a seat with an HP bonus (the Lord) is shown the seated HP on every candidate and in the summary', () => {
+    expect(card('q1').querySelectorAll('app-hp-icons img')).toHaveLength(5);
+    fixture.componentRef.setInput('hpBonus', 1);
+    fixture.detectChanges();
+    expect(card('q1').querySelectorAll('app-hp-icons img')).toHaveLength(6);
+    expect(card('w2').querySelectorAll('app-hp-icons img')).toHaveLength(4);
+    click('q1');
+    expect(el.querySelector('.summary')!.textContent!.trim()).toBe('HP 6');
+  });
+
   it('selecting another card replaces the selection', () => {
     click('w1');
     click('s1');

@@ -13,6 +13,7 @@ export type BeatVisual =
   | { kind: 'dying'; seatId: string }
   | { kind: 'saved'; seatId: string }
   | { kind: 'reveal'; seatId: string; slot: 'main' | 'deputy' }
+  | { kind: 'roleReveal'; seatId: string }
   | { kind: 'eliminated'; seatId: string }
   | { kind: 'ability'; seatId: string; abilityId: string };
 
@@ -56,6 +57,8 @@ export const BEATS: { [K in EngineEvent['kind']]?: BeatDefinition<Extract<Engine
   SeatDyingEvent: { visual: (e) => ({ kind: 'dying', seatId: e.seatId }) },
   SeatSavedEvent: { visual: (e) => ({ kind: 'saved', seatId: e.seatId }) },
   GeneralRevealedEvent: { visual: (e) => ({ kind: 'reveal', seatId: e.seatId, slot: e.slot }) },
+  RoleRevealedEvent: { visual: (e) => ({ kind: 'roleReveal', seatId: e.seatId }) },
+  MaxHpGrantedEvent: { visual: (e) => ({ kind: 'heal', seatId: e.seatId, amount: e.amount }) },
   SeatEliminatedEvent: { visual: (e) => ({ kind: 'eliminated', seatId: e.seatId }) },
   AbilityUsedEvent: { visual: (e) => ({ kind: 'ability', seatId: e.owner.seatId, abilityId: e.abilityId }) },
 };

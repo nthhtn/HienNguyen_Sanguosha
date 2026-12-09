@@ -4,6 +4,7 @@ import type { CardInstance, GameState } from 'engine';
 import { generalInstances } from 'engine';
 import { CARD_BACK_ART_URL, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
+import { isIdentityState } from '../identity-state';
 import type { Force } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 import type { MessageKey } from '../i18n/messages';
@@ -69,7 +70,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
         <section class="actors">
           @for (actor of actors(); track actor.id) {
             <div class="side" [attr.data-force]="actor.force">
-              <app-seat-portrait [generals]="actor.generals" />
+              <app-seat-portrait [generals]="actor.generals" [oneGeneral]="oneGeneral" />
               <span class="name">{{ actor.name }}</span>
             </div>
           }
@@ -256,6 +257,9 @@ export class ResolutionNoticeDialog {
       return { id: seatId, card, name: seatName(this.data.state.players, seatId, tr), generalNames, force: seatForce(seat) };
     })
   );
+
+  // An Identity table deals one General per seat (read off the state, not decided here).
+  protected readonly oneGeneral = isIdentityState(this.data.state);
 
   protected readonly actors = computed(() =>
     this.data.content.seatIds.map((id) => {

@@ -174,10 +174,10 @@ How long a person has is a rule, so the engine owns it, in
 | `play` | 300 | One for the whole Play Phase, paused while a response is under way |
 | `judgmentChange` | 20 | A skill's decision (ask, then card pick) to change an unsettled judgment, one clock per ask |
 | `notice` | 5 | A settled judgment popup, after its animation |
-| `judgeAgain` | 8 | Each "Judge again?" ask of a Goddess Luo chain; The first use of the skill is an ordinary `ask` |
+| `judgeAgain` | 8 | Each "Judge again?" ask of a Goddess Luo chain, and every later ask of River Goddess (the `judgeAgain` hint); The first use of either skill is an ordinary `ask` |
 | `chainEnd` | 5 | The end of a judgment chain (Goddess Luo): Her cards stay in view a moment longer |
 
-A skill asks for `quick` or `giveCard` with a `clock` hint on the decision it opens (`PendingChoice`, `PendingSelection`, `PendingResponse`); a response window with nothing to answer it with still gets `noAnswer`.
+A skill asks for `quick`, `giveCard` or `judgeAgain` with a `clock` hint on the decision it opens (`PendingChoice`, `PendingSelection`, `PendingResponse`, and `AskUseEffect` through `ask(..., clock)`); a response window with nothing to answer it with still gets `noAnswer`.
 
 `GAME_START_LEAD_IN_MS` (3000) is the wait after the last seat has chosen its Generals, before the first decision of the game: The server holds its clocks, bot moves and legal actions for that long and the app shows "Game starts in 3".
 
@@ -325,6 +325,11 @@ and `identityMode` ([identity.ts](../../projects/content/src/lib/modes/identity.
 - It deals roles from the seed (`dealRoles`) and reveals only the Lord's.
 - It deals one-General candidates, the Lord first (`firstSeatId`), from the Identity pool (`identityPool`), and the Lord takes the first turn.
 - Its win check is `identityResult`, and its triggers add the Lord's +1 max HP at 5 or more seats (`GrantMaxHpEffect`) and the Identity kill reward and penalty.
+- **Selection HP bonus:** The selection state carries `hpBonus` (the Lord's +1 at 5 or more seats), so the choosing screen shows the seated HP without a rule of its own.
+- **Role and HP events:**
+  - When the Lord's General is chosen, `RevealRoleEffect` logs a `RoleRevealedEvent` for the Lord, and `GrantMaxHpEffect` logs a `MaxHpGrantedEvent`.
+  - A seat that dies logs a `RoleRevealedEvent` (`onDeath`) before its `SeatEliminatedEvent`, as a General's death reveal does. A seat whose role is already public (the Lord) logs none.
+  - The events carry no role: The role is read from the seat, where it shows once it is public, so no event names a hidden role.
 - The Draw Phase, Judgment Phase, dying round and elimination triggers are shared with Guozhan through `commonTriggers.ts`.
 
 The Guozhan `triggers` carry the mode's rules:

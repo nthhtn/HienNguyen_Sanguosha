@@ -7,7 +7,7 @@ const HIDDEN_ID = 'hidden';
 
 // One seat's Generals as a small split portrait, Main left and Deputy right, for a picker option. Plain
 // pictures: unlike SeatAvatar it has no buttons, so it can sit inside an option button. A General still
-// face down, or a seat with no General known, shows the card back. The border takes `--force` from the
+// face down, or a seat with no General known, shows the card back (one at a one-General table). The border takes `--force` from the
 // enclosing element.
 @Component({
   selector: 'app-seat-portrait',
@@ -44,13 +44,15 @@ const HIDDEN_ID = 'hidden';
 export class SeatPortrait {
   readonly generals = input<SeatGenerals | null>(null);
   readonly size = input<'small' | 'medium' | 'fill'>('medium');
+  // The table deals one General per seat (Identity): a seat with none known shows one card back, not two.
+  readonly oneGeneral = input(false);
 
   private readonly artSets = inject(ArtSets);
   private readonly failed = signal<ReadonlySet<string>>(new Set());
 
   protected readonly urls = computed(() => {
     const generals = this.generals();
-    const ids = generals ? generalInstances(generals).map((g) => g.generalDefinitionId) : [HIDDEN_ID, HIDDEN_ID];
+    const ids = generals ? generalInstances(generals).map((g) => g.generalDefinitionId) : this.oneGeneral() ? [HIDDEN_ID] : [HIDDEN_ID, HIDDEN_ID];
     const choice = this.artSets.choice();
     return ids.map((id) => {
       const url = id === HIDDEN_ID ? null : generalSkinUrl(id, choice);

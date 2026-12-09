@@ -6,6 +6,7 @@ import { DAMAGE_IMAGE_URLS } from '../../../game-board/damage-effects';
 import { I18n } from '../../../i18n/i18n.service';
 import type { MessageKey } from '../../../i18n/messages';
 import { TPipe } from '../../../i18n/t.pipe';
+import { RulesMode } from '../rules-mode';
 
 export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
 
@@ -14,7 +15,7 @@ export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
   selector: 'app-scene-seat',
   imports: [TPipe, RoleBadge],
   template: `
-    <span class="seat" [class.out]="out()" [class.selected]="selected()" [attr.data-force]="ambitionist() ? 'Ambitionist' : force()">
+    <span class="seat" [class.out]="out()" [class.selected]="selected()" [attr.data-force]="forceKind()">
       <img class="scene-avatar" [src]="portrait()" [alt]="portraitName()" />
       @if (ambitionist()) {
         <img class="scene-ambitionist" [src]="ambitionistUrl" alt="" aria-hidden="true" />
@@ -59,6 +60,7 @@ export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
 export class SceneSeat {
   private readonly i18n = inject(I18n);
   private readonly artSets = inject(ArtSets);
+  private readonly mode = inject(RulesMode);
   readonly general = input.required<string>();
   readonly n = input.required<number>();
   readonly force = input<SceneForce>();
@@ -84,7 +86,10 @@ export class SceneSeat {
   protected readonly portrait = computed(() => generalSkinUrl(this.general(), this.artSets.choice()) ?? '');
   protected readonly portraitName = computed(() => generalDisplayData(this.general(), this.i18n.locale())?.name ?? '');
   protected readonly name = computed(() => this.label() ?? this.i18n.t('label.seat', { n: this.n() }));
+  // Identity has no Forces or Ambitionists: on its pages a seat shows neither the Force's name nor its colour.
+  protected readonly forceKind = computed(() => (this.mode.identity() ? null : this.ambitionist() ? 'Ambitionist' : (this.force() ?? null)));
   protected readonly forceName = computed(() => {
+    if (this.mode.identity()) return null;
     if (this.ambitionist()) return this.i18n.t('label.kingdom.Ambitionist');
     const force = this.force();
     return force ? this.i18n.t(`label.kingdom.${force}` as MessageKey) : null;

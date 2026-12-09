@@ -10,6 +10,13 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
   HealEvent: (state, e) => changeHp(state, e.target.seatId, e.amount),
   MaxHpReducedEvent: (state, e) =>
     updateSeat(state, e.seatId, (s) => ({ ...s, maxCombinedHp: e.maxHp, combinedHp: Math.min(s.combinedHp, e.maxHp) })),
+  MaxHpGrantedEvent: (state, e) =>
+    updateSeat(state, e.seatId, (s) => ({ ...s, maxCombinedHp: e.maxHp, combinedHp: s.combinedHp + e.amount })),
+  // The role shows on the board when its beat plays: copied from the latest state, where it is public by now.
+  RoleRevealedEvent: (state, e, target) => {
+    const revealed = target.seats.find((s) => s.id === e.seatId);
+    return revealed?.role === undefined ? state : updateSeat(state, e.seatId, (s) => ({ ...s, role: revealed.role, roleRevealed: true as const }));
+  },
   CardMovedEvent: (state, e, target) => moveCard(state, e.cardInstanceId, e.fromZoneId, e.toZoneId, faceIn(e.toZoneId, e.cardInstanceId, state, target, e.card)),
   CardsDrawnEvent: (state, e, target) => {
     const handZoneId = state.seats.find((s) => s.id === e.seatId)?.hand.zoneId;

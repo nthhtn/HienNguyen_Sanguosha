@@ -4,9 +4,10 @@ import { HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
 import { SeatPortrait } from './seat-portrait';
 import { provideFakeArtSets } from '../art-sets.testing';
 
-function render(generals: SeatGenerals | null): HTMLElement {
+function render(generals: SeatGenerals | null, inputs: Record<string, unknown> = {}): HTMLElement {
   const fixture = TestBed.createComponent(SeatPortrait);
   fixture.componentRef.setInput('generals', generals);
+  for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -20,6 +21,11 @@ describe('SeatPortrait', () => {
   });
 
   it('shows two card backs when the seat is not known', () => {
+    expect(srcs(render(null))).toEqual([HIDDEN_GENERAL_ART_URL, HIDDEN_GENERAL_ART_URL]);
+  });
+
+  it('at a one-General table a seat that is not known shows one card back, not two', () => {
+    expect(srcs(render(null, { oneGeneral: true }))).toEqual([HIDDEN_GENERAL_ART_URL]);
     expect(srcs(render(null))).toEqual([HIDDEN_GENERAL_ART_URL, HIDDEN_GENERAL_ART_URL]);
   });
 

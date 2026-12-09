@@ -35,8 +35,8 @@ export function reasonOf(owner: GeneralOwner, targetSeatId?: string, cardId?: st
 
 // Asks `owner`'s seat whether to use the skill: Use queues `effects`, Don't
 // queues `otherwise`. A hidden General's ask reveals it on Use (the engine).
-export function ask(owner: GeneralOwner, effects: Effect[], otherwise: Effect[] = [], targetSeatId?: string): Effect {
-  return { kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects, ...(otherwise.length > 0 ? { otherwise } : {}), ...(targetSeatId ? { targetSeatId } : {}) };
+export function ask(owner: GeneralOwner, effects: Effect[], otherwise: Effect[] = [], targetSeatId?: string, clock?: ClockHint): Effect {
+  return { kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects, ...(otherwise.length > 0 ? { otherwise } : {}), ...(targetSeatId ? { targetSeatId } : {}), ...(clock ? { clock } : {}) };
 }
 
 // Logs that the skill applied: `outcome` is content's code the history reads.

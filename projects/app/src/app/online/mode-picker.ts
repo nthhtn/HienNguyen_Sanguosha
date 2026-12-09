@@ -23,6 +23,9 @@ let nextId = 0;
           @for (mode of modes(); track mode.id) {
             <mat-radio-button [value]="mode.id">{{ label(mode.id) }}</mat-radio-button>
           }
+          @if (kept(); as kept) {
+            <mat-radio-button [value]="kept" [disabled]="true">{{ label(kept) }}</mat-radio-button>
+          }
         </mat-radio-group>
       </div>
     }
@@ -36,6 +39,9 @@ let nextId = 0;
 export class ModePicker {
   readonly offers = input.required<ModeOffer[]>();
   readonly disabled = input(false);
+  // A lobby shows the room's own mode even when the server no longer offers it: as a radio that cannot be chosen, with
+  // no fallback to another mode. A dialog leaves it off, so a stale choice falls back to an offered one.
+  readonly keepCurrent = input(false);
   readonly modeId = model<string>('guozhan');
   readonly packId = model<string>('kingdomWars');
   // What the person picked, as one change: only a click fires it, never the fallback below. A parent that
@@ -49,11 +55,14 @@ export class ModePicker {
   // The modes shown: what the server offers, development-only ones only with the flag.
   protected readonly modes = computed(() => this.offers().filter((offer) => this.identity || !offer.developmentOnly));
 
+  // The room's mode when it is kept although not offered (see keepCurrent).
+  protected readonly kept = computed(() => (this.keepCurrent() && this.modes().length > 0 && !this.modes().some((offer) => offer.id === this.modeId()) ? this.modeId() : null));
+
   constructor() {
     // A choice the server no longer offers (or the flag no longer allows) falls back to the first allowed mode.
     effect(() => {
       const modes = this.modes();
-      if (modes.length === 0) return;
+      if (modes.length === 0 || this.keepCurrent()) return;
       const mode = modes.find((offer) => offer.id === this.modeId());
       if (!mode) {
         this.modeId.set(modes[0].id);
