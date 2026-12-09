@@ -21,4 +21,8 @@ describe('routes', () => {
     expect(tutorial!.canActivate).toEqual([tutorialEnabled]);
     expect(routes.find((r) => r.path === 'setup')!.canActivate).toEqual([offlineOnly]);
   });
+
+  it('has no admin route: the admin dashboard is its own app', () => {
+    expect(routes.some((r) => r.path === 'admin')).toBe(false);
+  });
 });

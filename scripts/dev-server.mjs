@@ -15,8 +15,9 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const withApi = !process.argv.includes('--web-only');
 const ngArgs = process.argv.slice(2).filter((arg) => arg !== '--web-only');
 
-// The Angular CLI itself (not through npx), so stopping it really stops it.
-const ng = spawn(process.execPath, [path('../node_modules/@angular/cli/bin/ng.js'), 'serve', ...ngArgs], { stdio: 'inherit' });
+// The Angular CLI itself (not through npx), so stopping it really stops it. The project is named: the workspace has a
+// second application, the admin app (`npm run admin:web`), so a bare `ng serve` no longer knows which one to run.
+const ng = spawn(process.execPath, [path('../node_modules/@angular/cli/bin/ng.js'), 'serve', 'app', ...ngArgs], { stdio: 'inherit' });
 // The same command as `npm run server`, run directly for the same reason.
 const api = withApi
   ? spawn(process.execPath, [path('../node_modules/tsx/dist/cli.mjs'), 'watch', '--tsconfig', 'projects/server/tsconfig.json', 'projects/server/src/main.ts'], {

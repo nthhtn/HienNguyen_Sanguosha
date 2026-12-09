@@ -12,7 +12,7 @@ npm start
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-Use `npm start` rather than plain `ng serve`:
+Use `npm start` rather than plain `ng serve` (the workspace has two applications, so a bare `ng serve` needs a project name; the admin dashboard is its own app, run with `npm run admin:web` on port 4202):
 
 - **Live reload:** Edits to app, engine and content code, card data and asset
   files rebuild and reload the page on their own.

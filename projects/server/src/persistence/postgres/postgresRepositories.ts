@@ -1,5 +1,5 @@
 import { Kysely, Selectable, sql } from 'kysely';
-import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord } from '../records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, ResetTokenRecord, RoomPlayerRecord, RoomRecord, SeatResultRecord, SessionRecord, ProfileGameRow, UnrecordedGame, UserGameRecord, UserRecord, UserStatsRecord } from '../records';
 import {
   EmailTakenError,
   GameChanges,
@@ -117,6 +117,26 @@ class PostgresUsers implements UserRepository {
     // Sessions and reset tokens go with them (ON DELETE CASCADE).
     const result = await this.db.deleteFrom('users').where('kind', '=', 'guest').where('last_seen_at', '<', cutoff).executeTakeFirst();
     return Number(result.numDeletedRows);
+  }
+
+  async listWithStats(): Promise<UserStatsRecord[]> {
+    // One grouped query, not one per user. Seat results exist only for finished games, but the join keeps the rule explicit.
+    const rows = await this.db
+      .selectFrom('users as u')
+      .leftJoin('game_seat_results as r', 'r.user_id', 'u.id')
+      .leftJoin('games as g', (join) => join.onRef('g.id', '=', 'r.game_id').on('g.status', '=', 'finished'))
+      .selectAll('u')
+      .select([
+        sql<string>`count(g.id)`.as('games'),
+        sql<string>`count(g.id) filter (where r.won = true)`.as('wins'),
+        sql<string>`count(g.id) filter (where r.won = false)`.as('losses'),
+        sql<string>`count(g.id) filter (where r.eliminated)`.as('eliminated'),
+      ])
+      .groupBy('u.id')
+      .orderBy('u.last_seen_at', 'desc')
+      .orderBy('u.id')
+      .execute();
+    return rows.map(({ games, wins, losses, eliminated, ...user }) => ({ user: toUserRecord(user), games: Number(games), wins: Number(wins), losses: Number(losses), eliminated: Number(eliminated) }));
   }
 }
 
@@ -425,13 +445,23 @@ class PostgresGames implements GameRepository {
   }
 
   async listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]> {
-    const rows = await this.db
+    return this.profileRows(userId);
+  }
+
+  async listAllSeatResults(): Promise<ProfileGameRow[]> {
+    return this.profileRows(null);
+  }
+
+  // One user's rows, or every user's when `userId` is null.
+  private async profileRows(userId: string | null): Promise<ProfileGameRow[]> {
+    let query = this.db
       .selectFrom('game_seat_results as r')
       .innerJoin('games as g', 'g.id', 'r.game_id')
       .innerJoin('rooms as room', 'room.id', 'g.room_id')
-      .where('r.user_id', '=', userId)
-      .where('g.status', '=', 'finished')
-      .select(['r.game_id', 'r.seat_id', 'r.user_id', 'r.main_general_id', 'r.deputy_general_id', 'r.kingdom', 'r.allegiance', 'r.eliminated', 'r.won', 'g.finished_at', 'g.started_at', 'room.visibility'])
+      .where('g.status', '=', 'finished');
+    if (userId !== null) query = query.where('r.user_id', '=', userId);
+    const rows = await query
+      .select(['r.game_id', 'r.seat_id', 'r.user_id', 'r.main_general_id', 'r.deputy_general_id', 'r.kingdom', 'r.allegiance', 'r.eliminated', 'r.won', 'g.finished_at', 'g.started_at', 'g.rules', 'room.visibility'])
       .orderBy('g.finished_at', 'desc')
       .orderBy('g.id')
       .execute();
@@ -447,6 +477,7 @@ class PostgresGames implements GameRepository {
       won: r.won,
       finishedAt: r.finished_at ?? r.started_at,
       visibility: r.visibility,
+      deck: r.rules.deck ?? null,
     }));
   }
 

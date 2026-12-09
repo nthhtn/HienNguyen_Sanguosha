@@ -772,5 +772,1517 @@
     0,
     357,
     357
+  ],
+  "alternate1/qun/caiwenji": [
+    141,
+    110,
+    179,
+    179
+  ],
+  "alternate1/qun/diaochan": [
+    96,
+    77,
+    187,
+    187
+  ],
+  "alternate1/qun/dongzhuo": [
+    94,
+    34,
+    135,
+    135
+  ],
+  "alternate1/qun/huatuo": [
+    64,
+    49,
+    136,
+    136
+  ],
+  "alternate1/qun/jiaxu": [
+    72,
+    81,
+    108,
+    108
+  ],
+  "alternate1/qun/jiling": [
+    89,
+    25,
+    112,
+    112
+  ],
+  "alternate1/qun/kongrong": [
+    63,
+    29,
+    109,
+    109
+  ],
+  "alternate1/qun/lubu": [
+    85,
+    24,
+    136,
+    136
+  ],
+  "alternate1/qun/mateng": [
+    104,
+    1,
+    118,
+    118
+  ],
+  "alternate1/qun/panfeng": [
+    86,
+    5,
+    95,
+    95
+  ],
+  "alternate1/qun/pangde": [
+    69,
+    37,
+    116,
+    116
+  ],
+  "alternate1/qun/tianfeng": [
+    102,
+    31,
+    116,
+    116
+  ],
+  "alternate1/qun/yanliangwenchou": [
+    6,
+    24,
+    229,
+    229
+  ],
+  "alternate1/qun/yuanshao": [
+    90,
+    17,
+    116,
+    116
+  ],
+  "alternate1/qun/yuji": [
+    89,
+    26,
+    138,
+    138
+  ],
+  "alternate1/qun/zhangjiao": [
+    100,
+    22,
+    133,
+    133
+  ],
+  "alternate1/qun/zoushi": [
+    53,
+    23,
+    128,
+    128
+  ],
+  "alternate1/qun/zuoci": [
+    18,
+    25,
+    136,
+    136
+  ],
+  "alternate1/shu/ganfuren": [
+    63,
+    9,
+    136,
+    136
+  ],
+  "alternate1/shu/guanyu": [
+    46,
+    38,
+    112,
+    112
+  ],
+  "alternate1/shu/huangyueying": [
+    40,
+    15,
+    128,
+    128
+  ],
+  "alternate1/shu/huangzhong": [
+    74,
+    71,
+    149,
+    149
+  ],
+  "alternate1/shu/jiangwei": [
+    66,
+    22,
+    108,
+    108
+  ],
+  "alternate1/shu/liubei": [
+    77,
+    7,
+    108,
+    108
+  ],
+  "alternate1/shu/liushan": [
+    71,
+    6,
+    165,
+    165
+  ],
+  "alternate1/shu/machao": [
+    12,
+    22,
+    105,
+    105
+  ],
+  "alternate1/shu/menghuo": [
+    49,
+    10,
+    144,
+    144
+  ],
+  "alternate1/shu/pangtong": [
+    134,
+    25,
+    113,
+    113
+  ],
+  "alternate1/shu/weiyan": [
+    87,
+    16,
+    112,
+    112
+  ],
+  "alternate1/shu/wolong": [
+    104,
+    7,
+    136,
+    136
+  ],
+  "alternate1/shu/zhangfei": [
+    160,
+    43,
+    165,
+    165
+  ],
+  "alternate1/shu/zhaoyun": [
+    73,
+    31,
+    162,
+    162
+  ],
+  "alternate1/shu/zhugeliang": [
+    86,
+    38,
+    142,
+    142
+  ],
+  "alternate1/shu/zhurong": [
+    82,
+    23,
+    108,
+    108
+  ],
+  "alternate1/wei/caocao": [
+    85,
+    26,
+    141,
+    141
+  ],
+  "alternate1/wei/caopi": [
+    61,
+    48,
+    113,
+    113
+  ],
+  "alternate1/wei/caoren": [
+    42,
+    23,
+    139,
+    139
+  ],
+  "alternate1/wei/dengai": [
+    69,
+    0,
+    99,
+    99
+  ],
+  "alternate1/wei/dianwei": [
+    118,
+    58,
+    133,
+    133
+  ],
+  "alternate1/wei/guojia": [
+    121,
+    11,
+    200,
+    200
+  ],
+  "alternate1/wei/simayi": [
+    87,
+    53,
+    142,
+    142
+  ],
+  "alternate1/wei/xiahoudun": [
+    67,
+    31,
+    162,
+    162
+  ],
+  "alternate1/wei/xiahouyuan": [
+    16,
+    60,
+    131,
+    131
+  ],
+  "alternate1/wei/xuchu": [
+    1,
+    61,
+    138,
+    138
+  ],
+  "alternate1/wei/xuhuang": [
+    82,
+    20,
+    112,
+    112
+  ],
+  "alternate1/wei/xunyu": [
+    105,
+    23,
+    160,
+    160
+  ],
+  "alternate1/wei/yuejin": [
+    45,
+    47,
+    108,
+    108
+  ],
+  "alternate1/wei/zhanghe": [
+    74,
+    18,
+    162,
+    162
+  ],
+  "alternate1/wei/zhangliao": [
+    248,
+    45,
+    179,
+    179
+  ],
+  "alternate1/wei/zhenji": [
+    95,
+    15,
+    128,
+    128
+  ],
+  "alternate1/wu/daqiao": [
+    85,
+    31,
+    112,
+    112
+  ],
+  "alternate1/wu/dingfeng": [
+    34,
+    23,
+    120,
+    120
+  ],
+  "alternate1/wu/erzhang": [
+    71,
+    6,
+    177,
+    177
+  ],
+  "alternate1/wu/ganning": [
+    90,
+    41,
+    105,
+    105
+  ],
+  "alternate1/wu/huanggai": [
+    40,
+    29,
+    124,
+    124
+  ],
+  "alternate1/wu/lumeng": [
+    91,
+    38,
+    112,
+    112
+  ],
+  "alternate1/wu/lusu": [
+    53,
+    29,
+    95,
+    95
+  ],
+  "alternate1/wu/luxun": [
+    60,
+    19,
+    105,
+    105
+  ],
+  "alternate1/wu/sunce": [
+    83,
+    65,
+    105,
+    105
+  ],
+  "alternate1/wu/sunjian": [
+    119,
+    8,
+    95,
+    95
+  ],
+  "alternate1/wu/sunquan": [
+    80,
+    18,
+    113,
+    113
+  ],
+  "alternate1/wu/sunshangxiang": [
+    32,
+    4,
+    120,
+    120
+  ],
+  "alternate1/wu/taishici": [
+    44,
+    27,
+    114,
+    114
+  ],
+  "alternate1/wu/xiaoqiao": [
+    72,
+    22,
+    105,
+    105
+  ],
+  "alternate1/wu/zhoutai": [
+    67,
+    51,
+    112,
+    112
+  ],
+  "alternate1/wu/zhouyu": [
+    82,
+    23,
+    133,
+    133
+  ],
+  "alternate2/qun/caiwenji": [
+    42,
+    1,
+    144,
+    144
+  ],
+  "alternate2/qun/diaochan": [
+    61,
+    6,
+    148,
+    148
+  ],
+  "alternate2/qun/dongzhuo": [
+    72,
+    32,
+    175,
+    175
+  ],
+  "alternate2/qun/huatuo": [
+    39,
+    10,
+    136,
+    136
+  ],
+  "alternate2/qun/jiaxu": [
+    151,
+    0,
+    154,
+    154
+  ],
+  "alternate2/qun/jiling": [
+    72,
+    1,
+    127,
+    127
+  ],
+  "alternate2/qun/kongrong": [
+    86,
+    15,
+    144,
+    144
+  ],
+  "alternate2/qun/lubu": [
+    55,
+    14,
+    132,
+    132
+  ],
+  "alternate2/qun/mateng": [
+    107,
+    0,
+    95,
+    95
+  ],
+  "alternate2/qun/panfeng": [
+    57,
+    10,
+    136,
+    136
+  ],
+  "alternate2/qun/pangde": [
+    46,
+    19,
+    140,
+    140
+  ],
+  "alternate2/qun/tianfeng": [
+    150,
+    30,
+    225,
+    225
+  ],
+  "alternate2/qun/yanliangwenchou": [
+    56,
+    34,
+    230,
+    230
+  ],
+  "alternate2/qun/yuanshao": [
+    58,
+    0,
+    162,
+    162
+  ],
+  "alternate2/qun/yuji": [
+    61,
+    33,
+    144,
+    144
+  ],
+  "alternate2/qun/zhangjiao": [
+    59,
+    15,
+    162,
+    162
+  ],
+  "alternate2/qun/zoushi": [
+    23,
+    11,
+    132,
+    132
+  ],
+  "alternate2/qun/zuoci": [
+    136,
+    41,
+    136,
+    136
+  ],
+  "alternate2/shu/ganfuren": [
+    34,
+    37,
+    192,
+    192
+  ],
+  "alternate2/shu/guanyu": [
+    84,
+    15,
+    144,
+    144
+  ],
+  "alternate2/shu/huangyueying": [
+    82,
+    10,
+    162,
+    162
+  ],
+  "alternate2/shu/huangzhong": [
+    71,
+    58,
+    172,
+    172
+  ],
+  "alternate2/shu/jiangwei": [
+    77,
+    14,
+    132,
+    132
+  ],
+  "alternate2/shu/liubei": [
+    47,
+    69,
+    229,
+    229
+  ],
+  "alternate2/shu/liushan": [
+    18,
+    61,
+    172,
+    172
+  ],
+  "alternate2/shu/machao": [
+    66,
+    26,
+    131,
+    131
+  ],
+  "alternate2/shu/menghuo": [
+    53,
+    25,
+    136,
+    136
+  ],
+  "alternate2/shu/pangtong": [
+    93,
+    22,
+    156,
+    156
+  ],
+  "alternate2/shu/weiyan": [
+    80,
+    27,
+    162,
+    162
+  ],
+  "alternate2/shu/wolong": [
+    70,
+    31,
+    140,
+    140
+  ],
+  "alternate2/shu/zhangfei": [
+    46,
+    28,
+    138,
+    138
+  ],
+  "alternate2/shu/zhaoyun": [
+    76,
+    1,
+    128,
+    128
+  ],
+  "alternate2/shu/zhugeliang": [
+    64,
+    1,
+    128,
+    128
+  ],
+  "alternate2/shu/zhurong": [
+    116,
+    18,
+    140,
+    140
+  ],
+  "alternate2/wei/caocao": [
+    32,
+    14,
+    191,
+    191
+  ],
+  "alternate2/wei/caopi": [
+    52,
+    10,
+    144,
+    144
+  ],
+  "alternate2/wei/caoren": [
+    74,
+    3,
+    162,
+    162
+  ],
+  "alternate2/wei/dengai": [
+    76,
+    0,
+    112,
+    112
+  ],
+  "alternate2/wei/dianwei": [
+    67,
+    16,
+    136,
+    136
+  ],
+  "alternate2/wei/guojia": [
+    96,
+    0,
+    162,
+    162
+  ],
+  "alternate2/wei/simayi": [
+    105,
+    41,
+    205,
+    205
+  ],
+  "alternate2/wei/xiahoudun": [
+    86,
+    22,
+    144,
+    144
+  ],
+  "alternate2/wei/xiahouyuan": [
+    96,
+    55,
+    163,
+    163
+  ],
+  "alternate2/wei/xuchu": [
+    48,
+    25,
+    136,
+    136
+  ],
+  "alternate2/wei/xuhuang": [
+    107,
+    0,
+    144,
+    144
+  ],
+  "alternate2/wei/xunyu": [
+    47,
+    9,
+    136,
+    136
+  ],
+  "alternate2/wei/yuejin": [
+    46,
+    27,
+    140,
+    140
+  ],
+  "alternate2/wei/zhanghe": [
+    75,
+    7,
+    136,
+    136
+  ],
+  "alternate2/wei/zhangliao": [
+    52,
+    8,
+    131,
+    131
+  ],
+  "alternate2/wei/zhenji": [
+    86,
+    14,
+    142,
+    142
+  ],
+  "alternate2/wu/daqiao": [
+    61,
+    4,
+    136,
+    136
+  ],
+  "alternate2/wu/dingfeng": [
+    196,
+    7,
+    150,
+    150
+  ],
+  "alternate2/wu/erzhang": [
+    83,
+    0,
+    293,
+    293
+  ],
+  "alternate2/wu/ganning": [
+    38,
+    1,
+    132,
+    132
+  ],
+  "alternate2/wu/huanggai": [
+    68,
+    9,
+    131,
+    131
+  ],
+  "alternate2/wu/lumeng": [
+    122,
+    0,
+    100,
+    100
+  ],
+  "alternate2/wu/lusu": [
+    65,
+    11,
+    156,
+    156
+  ],
+  "alternate2/wu/luxun": [
+    122,
+    22,
+    188,
+    188
+  ],
+  "alternate2/wu/sunce": [
+    67,
+    9,
+    136,
+    136
+  ],
+  "alternate2/wu/sunjian": [
+    63,
+    5,
+    128,
+    128
+  ],
+  "alternate2/wu/sunquan": [
+    40,
+    78,
+    163,
+    163
+  ],
+  "alternate2/wu/sunshangxiang": [
+    70,
+    0,
+    128,
+    128
+  ],
+  "alternate2/wu/taishici": [
+    84,
+    16,
+    140,
+    140
+  ],
+  "alternate2/wu/xiaoqiao": [
+    62,
+    6,
+    135,
+    135
+  ],
+  "alternate2/wu/zhoutai": [
+    49,
+    3,
+    136,
+    136
+  ],
+  "alternate2/wu/zhouyu": [
+    48,
+    46,
+    136,
+    136
+  ],
+  "alternate3/qun/caiwenji": [
+    70,
+    55,
+    208,
+    208
+  ],
+  "alternate3/qun/diaochan": [
+    85,
+    29,
+    164,
+    164
+  ],
+  "alternate3/qun/dongzhuo": [
+    132,
+    6,
+    180,
+    180
+  ],
+  "alternate3/qun/huatuo": [
+    67,
+    10,
+    162,
+    162
+  ],
+  "alternate3/qun/jiaxu": [
+    75,
+    5,
+    142,
+    142
+  ],
+  "alternate3/qun/jiling": [
+    65,
+    9,
+    140,
+    140
+  ],
+  "alternate3/qun/kongrong": [
+    20,
+    31,
+    142,
+    142
+  ],
+  "alternate3/qun/lubu": [
+    68,
+    14,
+    198,
+    198
+  ],
+  "alternate3/qun/mateng": [
+    51,
+    17,
+    140,
+    140
+  ],
+  "alternate3/qun/panfeng": [
+    53,
+    4,
+    140,
+    140
+  ],
+  "alternate3/qun/pangde": [
+    106,
+    1,
+    136,
+    136
+  ],
+  "alternate3/qun/tianfeng": [
+    128,
+    6,
+    102,
+    102
+  ],
+  "alternate3/qun/yanliangwenchou": [
+    49,
+    15,
+    187,
+    187
+  ],
+  "alternate3/qun/yuanshao": [
+    63,
+    3,
+    136,
+    136
+  ],
+  "alternate3/qun/yuji": [
+    70,
+    53,
+    140,
+    140
+  ],
+  "alternate3/qun/zhangjiao": [
+    89,
+    11,
+    138,
+    138
+  ],
+  "alternate3/qun/zoushi": [
+    65,
+    22,
+    142,
+    142
+  ],
+  "alternate3/qun/zuoci": [
+    82,
+    10,
+    136,
+    136
+  ],
+  "alternate3/shu/ganfuren": [
+    149,
+    5,
+    169,
+    169
+  ],
+  "alternate3/shu/guanyu": [
+    88,
+    1,
+    129,
+    129
+  ],
+  "alternate3/shu/huangyueying": [
+    67,
+    16,
+    136,
+    136
+  ],
+  "alternate3/shu/huangzhong": [
+    54,
+    21,
+    144,
+    144
+  ],
+  "alternate3/shu/jiangwei": [
+    67,
+    41,
+    162,
+    162
+  ],
+  "alternate3/shu/liubei": [
+    58,
+    1,
+    131,
+    131
+  ],
+  "alternate3/shu/liushan": [
+    45,
+    10,
+    144,
+    144
+  ],
+  "alternate3/shu/machao": [
+    39,
+    20,
+    142,
+    142
+  ],
+  "alternate3/shu/menghuo": [
+    98,
+    81,
+    113,
+    113
+  ],
+  "alternate3/shu/pangtong": [
+    53,
+    1,
+    132,
+    132
+  ],
+  "alternate3/shu/weiyan": [
+    39,
+    16,
+    142,
+    142
+  ],
+  "alternate3/shu/wolong": [
+    104,
+    9,
+    163,
+    163
+  ],
+  "alternate3/shu/zhangfei": [
+    28,
+    4,
+    136,
+    136
+  ],
+  "alternate3/shu/zhaoyun": [
+    84,
+    3,
+    140,
+    140
+  ],
+  "alternate3/shu/zhugeliang": [
+    115,
+    1,
+    140,
+    140
+  ],
+  "alternate3/shu/zhurong": [
+    57,
+    21,
+    136,
+    136
+  ],
+  "alternate3/wei/caocao": [
+    74,
+    0,
+    131,
+    131
+  ],
+  "alternate3/wei/caopi": [
+    93,
+    12,
+    187,
+    187
+  ],
+  "alternate3/wei/caoren": [
+    75,
+    16,
+    140,
+    140
+  ],
+  "alternate3/wei/dengai": [
+    75,
+    0,
+    127,
+    127
+  ],
+  "alternate3/wei/dianwei": [
+    221,
+    2,
+    223,
+    223
+  ],
+  "alternate3/wei/guojia": [
+    58,
+    18,
+    144,
+    144
+  ],
+  "alternate3/wei/simayi": [
+    71,
+    10,
+    136,
+    136
+  ],
+  "alternate3/wei/xiahoudun": [
+    89,
+    18,
+    136,
+    136
+  ],
+  "alternate3/wei/xiahouyuan": [
+    86,
+    49,
+    242,
+    242
+  ],
+  "alternate3/wei/xuchu": [
+    107,
+    25,
+    142,
+    142
+  ],
+  "alternate3/wei/xuhuang": [
+    96,
+    0,
+    136,
+    136
+  ],
+  "alternate3/wei/xunyu": [
+    56,
+    16,
+    131,
+    131
+  ],
+  "alternate3/wei/yuejin": [
+    68,
+    9,
+    167,
+    167
+  ],
+  "alternate3/wei/zhanghe": [
+    82,
+    16,
+    147,
+    147
+  ],
+  "alternate3/wei/zhangliao": [
+    67,
+    5,
+    162,
+    162
+  ],
+  "alternate3/wei/zhenji": [
+    83,
+    27,
+    136,
+    136
+  ],
+  "alternate3/wu/daqiao": [
+    44,
+    8,
+    131,
+    131
+  ],
+  "alternate3/wu/dingfeng": [
+    82,
+    1,
+    162,
+    162
+  ],
+  "alternate3/wu/erzhang": [
+    88,
+    28,
+    230,
+    230
+  ],
+  "alternate3/wu/ganning": [
+    61,
+    10,
+    136,
+    136
+  ],
+  "alternate3/wu/huanggai": [
+    156,
+    10,
+    95,
+    95
+  ],
+  "alternate3/wu/lumeng": [
+    86,
+    0,
+    95,
+    95
+  ],
+  "alternate3/wu/lusu": [
+    127,
+    1,
+    136,
+    136
+  ],
+  "alternate3/wu/luxun": [
+    59,
+    16,
+    131,
+    131
+  ],
+  "alternate3/wu/sunce": [
+    58,
+    9,
+    136,
+    136
+  ],
+  "alternate3/wu/sunjian": [
+    52,
+    4,
+    136,
+    136
+  ],
+  "alternate3/wu/sunquan": [
+    195,
+    9,
+    103,
+    103
+  ],
+  "alternate3/wu/sunshangxiang": [
+    62,
+    3,
+    131,
+    131
+  ],
+  "alternate3/wu/taishici": [
+    84,
+    0,
+    136,
+    136
+  ],
+  "alternate3/wu/xiaoqiao": [
+    57,
+    10,
+    136,
+    136
+  ],
+  "alternate3/wu/zhoutai": [
+    85,
+    1,
+    140,
+    140
+  ],
+  "alternate3/wu/zhouyu": [
+    53,
+    4,
+    136,
+    136
+  ],
+  "dynasty-warriors/qun/caiwenji": [
+    208,
+    36,
+    188,
+    188
+  ],
+  "dynasty-warriors/qun/diaochan": [
+    144,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/dongzhuo": [
+    120,
+    64,
+    224,
+    224
+  ],
+  "dynasty-warriors/qun/jiaxu": [
+    104,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/lubu": [
+    96,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/pangde": [
+    112,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/yuanshao": [
+    104,
+    12,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/zhangjiao": [
+    144,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/qun/zuoci": [
+    144,
+    172,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/guanyu": [
+    236,
+    36,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/huangyueying": [
+    104,
+    172,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/huangzhong": [
+    64,
+    64,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/jiangwei": [
+    176,
+    36,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/liubei": [
+    124,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/liushan": [
+    44,
+    16,
+    168,
+    168
+  ],
+  "dynasty-warriors/shu/machao": [
+    268,
+    20,
+    224,
+    224
+  ],
+  "dynasty-warriors/shu/menghuo": [
+    132,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/pangtong": [
+    124,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/weiyan": [
+    104,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhangfei": [
+    124,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhaoyun": [
+    116,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/shu/zhugeliang": [
+    248,
+    52,
+    224,
+    224
+  ],
+  "dynasty-warriors/shu/zhurong": [
+    160,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caocao": [
+    120,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caopi": [
+    184,
+    12,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/caoren": [
+    172,
+    16,
+    168,
+    168
+  ],
+  "dynasty-warriors/wei/dengai": [
+    152,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/dianwei": [
+    144,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/guojia": [
+    52,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/simayi": [
+    84,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xiahoudun": [
+    112,
+    80,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xiahouyuan": [
+    156,
+    12,
+    168,
+    168
+  ],
+  "dynasty-warriors/wei/xuchu": [
+    184,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xuhuang": [
+    144,
+    60,
+    208,
+    208
+  ],
+  "dynasty-warriors/wei/xunyu": [
+    156,
+    72,
+    224,
+    224
+  ],
+  "dynasty-warriors/wei/yuejin": [
+    308,
+    180,
+    188,
+    188
+  ],
+  "dynasty-warriors/wei/zhanghe": [
+    220,
+    44,
+    224,
+    224
+  ],
+  "dynasty-warriors/wei/zhangliao": [
+    184,
+    64,
+    188,
+    188
+  ],
+  "dynasty-warriors/wei/zhenji": [
+    140,
+    84,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/daqiao": [
+    124,
+    116,
+    188,
+    188
+  ],
+  "dynasty-warriors/wu/dingfeng": [
+    144,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/ganning": [
+    116,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/huanggai": [
+    96,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/lumeng": [
+    116,
+    24,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/lusu": [
+    184,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/luxun": [
+    164,
+    16,
+    188,
+    188
+  ],
+  "dynasty-warriors/wu/sunce": [
+    132,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunjian": [
+    124,
+    52,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunquan": [
+    84,
+    4,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/sunshangxiang": [
+    124,
+    20,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/taishici": [
+    116,
+    0,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/xiaoqiao": [
+    80,
+    80,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/zhoutai": [
+    92,
+    40,
+    208,
+    208
+  ],
+  "dynasty-warriors/wu/zhouyu": [
+    192,
+    72,
+    208,
+    208
   ]
 }

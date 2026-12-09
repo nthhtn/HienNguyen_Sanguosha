@@ -1,0 +1,78 @@
+/* The admin app's own look: plain CSS, no shared theme with the game. */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --text: #1c2430;
+  --muted: #5b6676;
+  --border: #d5dae2;
+  --accent: #2f5d9e;
+  --accent-text: #ffffff;
+  --danger: #b3261e;
+  --good: #1f7a3f;
+  --bad: #b3261e;
+  --radius: 8px;
+  --gutter: 16px;
+  --row-h: 36px;
+  /* The brand bar. */
+  --bar-bg: #1e293b;
+  --bar-text: #f1f5f9;
+  --bar-muted: #cbd5e1;
+  --bar-hover: rgba(255, 255, 255, 0.12);
+  --bar-border: rgba(255, 255, 255, 0.3);
+  --bar-active-bg: #ffffff;
+  --bar-active-text: #1e293b;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #12161c;
+    --surface: #1b212a;
+    --surface-2: #242c37;
+    --text: #e6eaf0;
+    --muted: #9aa5b5;
+    --border: #333d4b;
+    --accent: #7aa7e6;
+    --accent-text: #0e1620;
+    --danger: #f2877f;
+    --good: #6cc58a;
+    --bad: #f2877f;
+    --bar-bg: #0b1017;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #12161c;
+  --surface: #1b212a;
+  --surface-2: #242c37;
+  --text: #e6eaf0;
+  --muted: #9aa5b5;
+  --border: #333d4b;
+  --accent: #7aa7e6;
+  --accent-text: #0e1620;
+  --danger: #f2877f;
+  --good: #6cc58a;
+  --bad: #f2877f;
+  --bar-bg: #0b1017;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

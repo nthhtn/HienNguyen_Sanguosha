@@ -1,5 +1,5 @@
 import type { GameRules } from 'engine';
-import { ChatMessageRecord, GameActionRecord, GameRecord, GameSeat, ProfileGameRow, ResetTokenRecord, RoomPlayerRecord, IdentityRecord, RoomRecord, SeatResultRecord, SessionRecord, UnrecordedGame, UserGameRecord, UserRecord } from './records';
+import { ChatMessageRecord, GameActionRecord, GameRecord, GameSeat, ProfileGameRow, ResetTokenRecord, RoomPlayerRecord, UserStatsRecord, IdentityRecord, RoomRecord, SeatResultRecord, SessionRecord, UnrecordedGame, UserGameRecord, UserRecord } from './records';
 
 export class EmailTakenError extends Error {
   constructor() {
@@ -43,6 +43,8 @@ export interface UserRepository {
   touch(userId: string, now: Date): Promise<void>;
   // Deletes guests last seen before `cutoff`, with their sessions; returns how many.
   deleteIdleGuests(cutoff: Date): Promise<number>;
+  // Every user with the counts of their seat results in finished games, newest last seen first (ties by id).
+  listWithStats(): Promise<UserStatsRecord[]>;
 }
 
 export interface IdentityRepository {
@@ -120,6 +122,8 @@ export interface GameRepository {
   saveSeatResults(rows: SeatResultRecord[]): Promise<void>;
   // The user's seat results in finished games, newest finish first (ties by game id).
   listSeatResultsForUser(userId: string): Promise<ProfileGameRow[]>;
+  // Every user's seat results in finished games (a user that no longer exists has none), newest finish first (ties by game id).
+  listAllSeatResults(): Promise<ProfileGameRow[]>;
   // The user at each human seat of a game, by seat id, from the stored players
   // (a player who left the room still counts); {} for an unknown game.
   findSeatUserIds(gameId: string): Promise<Record<string, string>>;
