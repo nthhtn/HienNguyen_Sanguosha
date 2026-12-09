@@ -111,3 +111,25 @@ A user's stats open on a page of their own in the admin app, not in a panel besi
 - **Direct links:** Opening a user's URL while signed out shows the sign-in form, then the page. A user not in the list (an id that is unknown, malformed, or a guest the server purged) shows "User not found" and a Back link, and makes no stats requests.
 - **Landmark:** Every screen of the admin app sits inside one `<main>`.
 - **Removed:** The side panel, its Close button and Escape key, the Stats and History tabs, and the narrow-screen overlay.
+
+## Generals and Modes pages (added 2026-12-09)
+
+Two more pages in the admin app show stats across all users, one for Generals and one for game modes. This builds the "Overview" that the first design left for later.
+
+- **Navigation:** A small nav in the title bar, shown when signed in: Users, Generals, Modes. The routes are `/admin/generals` and `/admin/modes`. The Users link also counts as current on a user's page.
+- **Generals page:** Every General a human played at least once, and nothing else.
+  - **Row:** A picture and the name, the Mode (Kingdom Wars or Identity, from the id's `kingdomWars:` prefix), Players (distinct users), Games, Wins, Losses and Win Rate.
+  - **Counting:** Games are the human seat results that used the General as main or deputy, the same rule as the user stats. A General that was never shown is not counted.
+  - **Table:** Sortable, newest rule first: Games, most first. A count line says how many Generals are listed.
+- **Modes page:** One row per mode (the deck) that has at least one finished game.
+  - **Row:** The mode's name, Games (distinct finished games), Players (distinct users), Wins, Losses and Win Rate.
+  - **Counting:** Wins, Losses and Win Rate count human seat results, so a game with several humans adds several. A note under the table says so.
+  - **Table:** Sortable, most games first.
+- **Filter:** Both pages have the All, Solo and Online filter, which recounts everything.
+- **Pictures:** The admin dashboard shows a General only with its classic art. There is no art set choice and no skin picking.
+  - **Source:** The server sends each General's picture URL with its names (`GET /api/admin/general-names`), made with the game's own default-art function, so the admin app imports no game code. The picture files are the game's, served from the same origin.
+  - **Where:** A small portrait beside the name on the Generals page, and in the user page's Most Played Generals, By General and History.
+  - **No picture:** A General with no picture, or one that fails to load, shows its name alone, with no broken-image icon.
+- **Data:** `GET /api/admin/generals?mode=` and `GET /api/admin/modes?mode=`, behind the admin cookie, built from the same seat results and the same win and loss rules as everything else.
+- **Dev:** The admin dev server forwards `/images` to the game's dev server.
+- **Non-goals:** Opening a General for details, listing Generals nobody played, and a per-user split of these pages.
