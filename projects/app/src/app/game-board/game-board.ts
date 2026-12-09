@@ -149,6 +149,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                     [seatName]="nameOf(activeSeatId)"
                     [lordPick]="lordPickName()"
                     [role]="viewerRole()"
+                    [hpBonus]="selectionHpBonus()"
                     (chosen)="submit($event)"
                   />
                 }
@@ -799,6 +800,12 @@ export class GameBoard {
     const seatId = this.activeSeatId();
     if (!visible || !seatId) return [];
     return visible.generalSelection?.candidates[seatId] ?? [];
+  });
+
+  // The HP the engine says the choosing seat gets on top of its General's printed HP (the Lord at a big Identity table).
+  protected readonly selectionHpBonus = computed<number>(() => {
+    const seatId = this.activeSeatId();
+    return (seatId && this.visibleState()?.generalSelection?.hpBonus?.[seatId]) || 0;
   });
 
   protected readonly generalChoices = computed<ChooseGeneralsAction[]>(() =>

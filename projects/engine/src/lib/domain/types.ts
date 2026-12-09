@@ -80,6 +80,9 @@ export interface GeneralSelectionState {
   generalsPerSeat?: 1;
   // Set by a mode: while set, only this seat may choose.
   firstSeatId?: string;
+  // Set by a mode: HP a seat will get on top of its General's printed HP once seated (Identity's Lord at a big table),
+  // public, so the choosing screen can show the HP the seat will really have. The mode applies it when the seat chooses.
+  hpBonus?: Record<string, number>;
 }
 
 export interface CardZoneRef {

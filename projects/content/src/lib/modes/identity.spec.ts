@@ -180,6 +180,19 @@ describe('Identity mode setup', () => {
     expect(lordIndexes.size).toBeGreaterThan(1);
   });
 
+  it('the selection says what HP bonus the Lord seat will get, so a screen can show the seated HP', () => {
+    const at = (seats: number) => {
+      const state = createGame(identityMode, registry, seatsOf(seats), 5);
+      return { lordId: lordOf(state).id, bonus: state.generalSelection?.hpBonus };
+    };
+    for (const seats of [5, 6, 8]) {
+      const { lordId, bonus } = at(seats);
+      expect(bonus).toEqual({ [lordId]: 1 });
+    }
+    // Below 5 seats the Lord gets nothing.
+    expect(at(4).bonus).toBeUndefined();
+  });
+
   it('selection starts with the Lord alone', () => {
     const state = createGame(identityMode, registry, seatsOf(6), 5);
     const lordId = lordOf(state).id;

@@ -318,6 +318,8 @@ export class GeneralSelection {
   readonly lordPick = input<string>('');
   // A one-General table: the viewer's own role, from their own view (Identity). Undefined for none (Guozhan).
   readonly role = input<string | undefined>(undefined);
+  // HP the engine says this seat gets beyond its General's printed HP once seated (the Lord at a big Identity table).
+  readonly hpBonus = input(0);
   readonly chosen = output<ChooseGeneralsAction>();
 
   private readonly i18n = inject(I18n);
@@ -353,7 +355,7 @@ export class GeneralSelection {
         name: display?.name ?? generalDisplayName(id, this.i18n.translator),
         display,
         kingdom: definition?.kingdom ?? 'hidden',
-        maxHp: definition?.maxHp ?? 0,
+        maxHp: (definition?.maxHp ?? 0) + (oneGeneral ? this.hpBonus() : 0),
         role: oneGeneral || index === -1 ? null : index === 0 ? 'Main' : 'Deputy',
         selected: index !== -1,
         enabled: oneGeneral ? actions.some((a) => a.mainId === id) : this.isSelectable(id, selected, actions),
@@ -395,7 +397,7 @@ export class GeneralSelection {
     const action = this.matchingAction();
     if (!action) return null;
     const main = this.registry().generals.get(action.mainId);
-    if (this.oneGeneral()) return main ? { kingdom: main.kingdom, hp: main.maxHp } : null;
+    if (this.oneGeneral()) return main ? { kingdom: main.kingdom, hp: main.maxHp + this.hpBonus() } : null;
     const deputy = this.registry().generals.get(action.deputyId ?? '');
     if (!main || !deputy) return null;
     // The engine decides the seat's max HP; the screen only shows it.

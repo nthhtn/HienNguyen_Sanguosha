@@ -77,12 +77,14 @@ function dealCandidates(seatIds: string[], lordSeatId: string, registry: Content
   return { candidates, spare, rng: afterDeal };
 }
 
-// The Lord gets +1 max HP (and HP) at 5 or more seats, once, when the Lord's General is chosen.
+// The Lord gets +1 max HP (and HP) at 5 or more seats, once, when the Lord's General is chosen. The selection state
+// announces it (`hpBonus`) so the choosing screen shows the seated HP; the trigger below is what applies it.
+const lordHpBonus = (seatCount: number): number => (seatCount >= LORD_BONUS_MIN_SEATS ? 1 : 0);
 const lordHpBonusTrigger: SkillTrigger = {
   point: 'after:GeneralsChosenEvent',
   condition: (state, subject) =>
-    state.seats.length >= LORD_BONUS_MIN_SEATS && state.seats.find((s) => s.id === (subject as GeneralsChosenEvent).seatId)?.role === 'lord',
-  effect: (_state, subject) => [{ kind: 'GrantMaxHpEffect', seatId: (subject as GeneralsChosenEvent).seatId, amount: 1 }],
+    lordHpBonus(state.seats.length) > 0 && state.seats.find((s) => s.id === (subject as GeneralsChosenEvent).seatId)?.role === 'lord',
+  effect: (state, subject) => [{ kind: 'GrantMaxHpEffect', seatId: (subject as GeneralsChosenEvent).seatId, amount: lordHpBonus(state.seats.length) }],
 };
 
 // Cards the killer draws for killing a Rebel.
@@ -187,7 +189,7 @@ export const identityMode: GameModeDefinition = {
       rng: currentRng,
       result: null,
       // The Lord chooses alone first, then every other seat at once.
-      generalSelection: { candidates, generalsPerSeat: 1, firstSeatId: lordSeatId },
+      generalSelection: { candidates, generalsPerSeat: 1, firstSeatId: lordSeatId, ...(lordHpBonus(seatIds.length) > 0 ? { hpBonus: { [lordSeatId]: lordHpBonus(seatIds.length) } } : {}) },
       spareGenerals: spare,
       ...(rules ? { rules } : {}),
     };
