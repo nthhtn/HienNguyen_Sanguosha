@@ -29,13 +29,13 @@ The Identity entries below, ranked by how much each could hurt if Identity went 
 
 Each could hurt players or the game if Identity went to production as it is.
 
-1. **[One-General seats are only partly checked in a browser](#one-general-seats-are-only-partly-checked-in-a-browser).** Verification: Identity has never been played to the end online or on every layout, so unknown problems are likely.
-2. **[The role leak check misses some shapes](#the-role-leak-check-misses-some-shapes).** Integrity: A hidden role leaking ruins the game. Nothing leaks today, but a new view or event could slip past the check.
+1. **[One-General seats are only partly checked in a browser](#one-general-seats-are-only-partly-checked-in-a-browser).** Verification: A local game was played into the first rounds on 2026-12-09 and was fine, but none to the end, none online with a second person, and the result screen was not reached.
+2. **[The role leak check misses some shapes](#the-role-leak-check-misses-some-shapes).** Integrity: A hidden role leaking ruins the game. Nothing leaks today, and the check now covers more shapes, but a new shape could still slip past it.
 3. **[Small rough edges in the Lord skills](#small-rough-edges-in-the-lord-skills).** Rules: Mostly resolved on 2026-12-09. What is left is a Lord pass that still tells he holds a card, and the Yuan Shao bot's early Peaches.
 4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 73% at 8 seats and the Lord side wins 10% at 4 seats, so Play vs Bots would feel skewed.
 5. **[Identity bots are not tuned for Lord skills](#identity-bots-are-not-tuned-for-lord-skills).** Bots: The bots answer the windows legally but do not aim for them, and other under-used skills are not measured.
 6. **[The Vietnamese role names and Identity strings are drafts](#the-vietnamese-role-names-and-identity-strings-are-drafts).** Text: A native speaker needs to review them, the new Rules pages included, and "Vương triều chiến" still names Identity.
-7. **[The Identity Rules pages are not seen in a browser](#the-identity-rules-pages-are-not-seen-in-a-browser).** Verification: The phone scenes, English and the dark theme are unchecked.
+7. **[The Identity Rules pages are not seen in a browser](#the-identity-rules-pages-are-not-seen-in-a-browser).** Verification: Mostly looked at on 2026-12-09. What is left is the Turn page's scenes and the Overview and Glossary on a phone width.
 
 ### Tier 2: Fix soon, not a gate
 
@@ -182,8 +182,11 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 1, rank 7 of 20 (Verification). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - The mode switch, the three Identity pages and the shared pages in Identity mode are covered by specs. On 2026-12-09 the Setup and Roles and Winning and Kills pages were looked at in a browser, in Vietnamese, on a desktop and a phone layout. The Overview, the shared pages, English and the dark theme were not.
-  - The scenes on the shared pages (Damage, Response) still show a Force tag on a seat, although the Identity pages do not teach Forces (a General still keeps its printed Force, and some Lord skills key on it).
+  - The mode switch, the Identity pages and the shared pages in Identity mode are covered by specs, and on 2026-12-09 they were looked at in a browser.
+    - **Seen and fine:** The Overview, Setup and Roles, Winning and Kills, and Glossary on a desktop in Vietnamese, the Overview and the shared pages in English (text scanned for Force, Deputy, Allegiance and reveal), and Setup and Roles and Winning and Kills on a phone width (375 px), with the sticky bars.
+    - **Found and fixed:** The scenes on the shared Attack and Judgment pages showed a Force name and colour on every seat (a seat now shows neither on an Identity page), and an arrow in the kill scenes was left alone at the end of a line.
+    - The app is light only (`color-scheme: light`), so there is no dark theme to check.
+  - **Not seen:** The Turn page's scenes in Identity mode, the Overview and Glossary on a phone width, and the sticky bars between 600 and 720 px.
   - Recorded on 2026-12-09.
 - **Why it waits.**
   - Identity reaches only development builds, and the Wiki pages follow the same flag.
@@ -235,8 +238,8 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 1, rank 2 of 20 (Integrity). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object or under a seat id key only.
-  - A copy shaped like a record with a seat id value and a role field would pass unseen.
+  - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object (`id` beside `role`), in a record that names the seat in another field beside its role (`{ seatId, role }`), in a `['seat-1', 'rebel']` pair, and under a seat id key (widened on 2026-12-09).
+  - A role in a longer tuple, or in a record that holds the seat id and the role only in different nested objects, would still pass unseen.
 - **Why it waits.**
   - No view has such a shape today, and a general scan would flag public roles.
 - **Revisit when.**
@@ -587,6 +590,11 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
     - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
     - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
+  - **Seen and fine** (2026-12-09, development server, English UI, 800x600): A 5-seat Play vs Bots game as a Traitor.
+    - Setup with the Identity deck and 5 seats, the single pick ("Your Role: Traitor", "The Lord chose Cao Cao.", five candidates, the HP in the bottom bar), and the wait for the bots.
+    - The board with the Lord's badge and 5 of 5 HP, your own Traitor chip and no other role, and bot turns.
+    - Your own turn: A Slash at the Lord, Iron Cavalry's ask and the Judgment popup, and the bot's answer ending with the Lord at 4 of 5 HP.
+    - **Found, not changed:** The English Setup subtitle still reads "Guozhan · you against computer opponents" with Identity chosen (the Vietnamese one names no mode). The Play screens stay as they are unless the developer says otherwise, so the text is left.
   - **Seen online** (2026-12-04, development server and in-memory store, English UI, 1366x850):
     - Create Room with the Mode choice (Guozhan, Identity) and, under Guozhan, the Content Pack choice; choosing Identity moved the seats to 4 to 8, hid the pack choice and the Guozhan-only rows.
     - An Identity lobby with four bots, the room list row ("Identity", "In Progress", Rejoin), and Start Game.
@@ -595,7 +603,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - The start hold showed "Dying…" and "HP 0/0" on seats with a hidden pick; fixed in `seat-tile.ts` (a seat with no maximum HP is not dying).
   - **Not seen in a browser:**
     - The Identity result screen on the phone layout and in English.
-    - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; the online game was not played to its end).
+    - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; neither game was played to its end).
     - The Pass and Play board after the gate, and the history panel.
     - The online lobby on the phone layout, a second person's view while the Lord chooses, and the Play vs Bots dialog with Identity.
     - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
