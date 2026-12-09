@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AMBITIONIST_ICON_URL, CHAIN_ICON_URL, generalDisplayData, generalSkinUrl } from 'content';
 import { ArtSets } from '../../../art-sets.service';
+import { RoleBadge } from '../../../game-board/role-badge';
 import { DAMAGE_IMAGE_URLS } from '../../../game-board/damage-effects';
 import { I18n } from '../../../i18n/i18n.service';
 import type { MessageKey } from '../../../i18n/messages';
@@ -11,7 +12,7 @@ export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
 // A seat at the table: the General's portrait ringed in its Force colour, the seat's name and its Force.
 @Component({
   selector: 'app-scene-seat',
-  imports: [TPipe],
+  imports: [TPipe, RoleBadge],
   template: `
     <span class="seat" [class.out]="out()" [class.selected]="selected()" [attr.data-force]="ambitionist() ? 'Ambitionist' : force()">
       <img class="scene-avatar" [src]="portrait()" [alt]="portraitName()" />
@@ -28,6 +29,11 @@ export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
       @if (forceName(); as forceName) {
         <span class="force">{{ forceName }}</span>
       }
+      @if (role(); as role) {
+        <app-role-badge [role]="role" />
+      } @else if (roleHidden()) {
+        <span class="role-hidden">{{ 'rules.identity.scene.roleHidden' | t }}</span>
+      }
       @if (note(); as note) {
         <span class="note">{{ note }}</span>
       }
@@ -39,6 +45,7 @@ export type SceneForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
     .scene-avatar { width: var(--seat-av, 60px); height: var(--seat-av, 60px); border-radius: 50%; object-fit: cover; object-position: 50% 14%; border: 3px solid var(--force, var(--mat-sys-outline-variant)); background: var(--mat-sys-surface-container-high); }
     .nm { font: var(--mat-sys-label-large); line-height: 1.15; }
     .force { font: var(--mat-sys-label-small); color: var(--force-text, var(--mat-sys-on-surface-variant)); }
+    .role-hidden { padding: 0 6px; border: 1px dashed var(--mat-sys-outline); border-radius: 999px; font: var(--mat-sys-label-small); line-height: 16px; color: var(--mat-sys-on-surface-variant); white-space: nowrap; }
     .note { font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
     /* The portrait is --seat-av wide, centred in the --seat-w box: the chain sits on its top right corner, the damage mark on its centre. */
     .scene-chain { position: absolute; top: -6px; right: calc((var(--seat-w, 88px) - var(--seat-av, 60px)) / 2 - 8px); width: 28px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6)); }
@@ -56,6 +63,9 @@ export class SceneSeat {
   readonly n = input.required<number>();
   readonly force = input<SceneForce>();
   readonly out = input(false);
+  // Identity: the seat's role as the board's role badge, or a "Role Hidden" chip while it is still secret.
+  readonly role = input<string>();
+  readonly roleHidden = input(false);
   // Plays alone, for no Force: the Ambitionist mark and label take the place of the Force's.
   readonly ambitionist = input(false);
   readonly selected = input(false);

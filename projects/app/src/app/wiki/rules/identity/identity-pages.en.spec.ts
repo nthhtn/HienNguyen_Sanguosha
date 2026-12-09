@@ -34,6 +34,58 @@ describe('the Identity rules pages in English', () => {
     expect(links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/identity/setup', '/wiki/rules/identity/winning']));
   });
 
+  describe('the illustrations', () => {
+    const scenes = (el: HTMLElement) => [...el.querySelectorAll('app-scene')] as HTMLElement[];
+    const caption = (scene: HTMLElement) => scene.querySelector('.cap')!.textContent!.trim();
+    const badges = (scene: HTMLElement) => [...scene.querySelectorAll('app-role-badge .role-name')].map((b) => b.textContent!.trim());
+    const out = (scene: HTMLElement) => scene.querySelectorAll('app-scene-seat .seat.out').length;
+
+    it('the Overview shows the four roles, then who wins', async () => {
+      const { el } = await readIdentityPage('overview');
+      const [roles, wins] = scenes(el);
+      expect(scenes(el)).toHaveLength(2);
+      expect(caption(roles)).toBe('The Four Roles');
+      expect(badges(roles)).toEqual(['Lord', 'Loyalist', 'Rebel', 'Traitor']);
+      expect(caption(wins)).toBe('Example: Who Wins');
+      expect([wins.querySelectorAll('app-scene-seat').length, out(wins)]).toEqual([4, 2]);
+    });
+
+    it('Setup and Roles deals the roles with only the Lord shown, then the pick, the Lord\'s HP and the hand', async () => {
+      const { el } = await readIdentityPage('setup');
+      const all = scenes(el);
+      expect(all.map(caption)).toEqual(['Example: Roles at a 5-Seat Table', 'Example: The Lord Chooses First', "Example: The Lord's HP at 5 Seats", 'Example: The Starting Hand']);
+      expect(badges(all[0])).toEqual(['Lord']);
+      expect(all[0].querySelectorAll('.role-hidden')).toHaveLength(4);
+      expect(all[2].querySelectorAll('app-scene-hp')).toHaveLength(2);
+      expect(all[3].querySelectorAll('app-scene-card')).toHaveLength(4);
+    });
+
+    it('Winning and Kills shows each side winning and the two kill rules, every seat with its role', async () => {
+      const { el } = await readIdentityPage('winning');
+      const all = scenes(el);
+      expect(all.map(caption)).toEqual([
+        'Example: The Lord Side Wins',
+        'Example: The Rebels Win',
+        'Example: The Traitor Wins',
+        'Example: Killing a Rebel',
+        'Example: The Lord Kills a Loyalist',
+      ]);
+      for (const scene of all) expect(badges(scene)).toHaveLength(scene.querySelectorAll('app-scene-seat').length);
+      // The Traitor's scene leaves one seat standing, and it is the Traitor.
+      const traitor = all[2];
+      expect(traitor.querySelectorAll('app-scene-seat').length - out(traitor)).toBe(1);
+      expect(all[3].querySelectorAll('app-scene-card')).toHaveLength(3);
+    });
+
+    it('the Glossary gives every entry, the four roles included, a thumbnail beside its text', async () => {
+      const { el } = await readIdentityPage('glossary');
+      const entries = [...el.querySelectorAll('.entry')];
+      expect(entries.length).toBeGreaterThan(4);
+      expect(entries.filter((entry) => !entry.querySelector('.thumb'))).toEqual([]);
+      expect(badges(el)).toEqual(['Lord', 'Loyalist', 'Rebel', 'Traitor']);
+    });
+  });
+
   it('the Overview deals roles and cards before the Lord chooses, as the engine does', async () => {
     const beat = (await readIdentityPage('overview')).text.find((line) => line.startsWith('Setup.'))!;
     expect(beat.indexOf('Roles are dealt')).toBeGreaterThan(-1);

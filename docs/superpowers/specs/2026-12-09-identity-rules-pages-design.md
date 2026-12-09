@@ -16,7 +16,7 @@ Rules pages for Identity mode in the Wiki, beside the Guozhan pages. Drafted on 
   - English and a Vietnamese draft for every string.
 - **Non-goals.**
   - A page for the nine Lord skills and Zuo Ci (the developer left it out for now).
-  - Scenes with real art, an Identity Tutorial, and the Wiki video player for the Lord-skill films.
+  - An Identity Tutorial, and the Wiki video player for the Lord-skill films. (Scenes were added on 2026-12-09 at the developer's request: Seats with real General art and the board's role badges on the three Identity pages, and a badge per role in the Glossary.)
   - Showing the pages in production.
 - **Anti-goals.**
   - Identity text on a page Guozhan players read, or Guozhan text (Force, Deputy, reveal) on an Identity page.

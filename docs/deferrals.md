@@ -130,10 +130,11 @@ When an item is done, delete its entry and say where it went in the commit.
 - **Revisit when.**
   - Identity is turned on in production, or the developer looks at the pages.
 
-### The Identity Rules pages have no Lord-skill page, scenes or Tutorial
+### The Identity Rules pages have no Lord-skill page or Tutorial
 
 - **What is missing.**
-  - A page for the nine Lord skills and Zuo Ci's Forms, scenes with real art on the Identity pages, and an Identity Tutorial.
+  - A page for the nine Lord skills and Zuo Ci's Forms, and an Identity Tutorial.
+  - The Overview, Setup and Roles, and Winning and Kills pages got scenes on 2026-12-09 (role badges on seats, a dealing scene, a pick, the Lord's HP, the hand, each ending and the two kill rules). The seats and Generals in them are made up.
   - The Vietnamese for the new pages is draft, and "Vương triều chiến" still names Identity in the mode switch.
   - Recorded on 2026-12-09.
 - **Why it waits.**
