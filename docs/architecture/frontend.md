@@ -718,6 +718,11 @@ Each deck has its own pages, chosen by the parent route's `deck` data:
   former `/wiki/default/*`, `/wiki/dynasty-wars/*` and `/wiki/alternate/*` addresses to their renamed
   decks, and `/wiki` itself to the Kingdom Wars Generals page.
 - `/wiki/rules/*` holds short hand-written Rules pages.
+- **Identity rules:**
+  - `/wiki/rules/identity/*` holds Identity's own Overview, Setup and Roles, and Winning and Kills pages, beside the shared Turn, Attack, Judgment and Glossary.
+  - A Guozhan | Identity switch in the Rules shell appears only with `FEATURE_FLAGS.identity`; the `identityEnabled` guard sends an Identity address to the Guozhan Overview otherwise.
+  - `RulesMode` reads the address. On an Identity page, `RichText` shows a sentence's `<key>.identity` sibling when the catalog has one, and keeps a link to a shared page inside Identity. A shared page therefore has one copy of its components.
+  - The role table is counted from `roleSet` in `content`, and a spec compares it with the mode.
 - The pages are generated
   from content (`wiki.ts` and `wikiKingdomWarsGenerals.ts` build entries from the
   data files and mark which skills are coded); rules text changes when a rule
