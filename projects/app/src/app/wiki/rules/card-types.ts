@@ -4,6 +4,7 @@ import { I18n } from '../../i18n/i18n.service';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
+import { RulesMode } from './rules-mode';
 import { SceneCard } from './scene/scene-card';
 import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
@@ -30,10 +31,12 @@ import { SceneHp } from './scene/scene-hp';
         <figcaption><b>{{ generalName('guan-yu') }}</b></figcaption>
         <app-scene-hp [hp]="4" />
       </figure>
-      <figure class="fig">
-        <app-scene-general id="hidden" size="normal" />
-        <figcaption><b>{{ 'seat.faceDown' | t }}</b> {{ 'rules.cardTypes.faceDownHint' | t }}</figcaption>
-      </figure>
+      @if (!mode.identity()) {
+        <figure class="fig">
+          <app-scene-general id="hidden" size="normal" />
+          <figcaption><b>{{ 'seat.faceDown' | t }}</b> {{ 'rules.cardTypes.faceDownHint' | t }}</figcaption>
+        </figure>
+      }
     </div>
 
     <h3><a routerLink="/wiki/basic">{{ 'rules.cardTypes.basic' | t }}</a></h3>
@@ -93,6 +96,7 @@ import { SceneHp } from './scene/scene-hp';
 })
 export class RulesCardTypes {
   private readonly i18n = inject(I18n);
+  protected readonly mode = inject(RulesMode);
   protected readonly generalName = (id: string) => generalDisplayData(id, this.i18n.locale())?.name ?? '';
   protected readonly basic = [
     { id: 'sha', role: 'rules.cardTypes.role.sha' },

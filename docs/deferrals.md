@@ -119,6 +119,29 @@ When an item is done, delete its entry and say where it went in the commit.
 - **Revisit when.**
   - The developer wants the films shown: Add the same preview button and player to the Identity entry.
 
+### The Identity Rules pages are not seen in a browser
+
+- **What is missing.**
+  - The mode switch, the three Identity pages and the shared pages in Identity mode are covered by specs. On 2026-12-09 the Setup and Roles and Winning and Kills pages were looked at in a browser, in Vietnamese, on a desktop and a phone layout. The Overview, the shared pages, English and the dark theme were not.
+  - The scenes on the shared pages (Damage, Response) still show a Force tag on a seat, although the Identity pages do not teach Forces (a General still keeps its printed Force, and some Lord skills key on it).
+  - Recorded on 2026-12-09.
+- **Why it waits.**
+  - Identity reaches only development builds, and the Wiki pages follow the same flag.
+- **Revisit when.**
+  - Identity is turned on in production, or the developer looks at the pages.
+
+### The Identity Rules pages have no Lord-skill page or Tutorial
+
+- **What is missing.**
+  - A page for the nine Lord skills and Zuo Ci's Forms, and an Identity Tutorial.
+  - The Overview, Setup and Roles, and Winning and Kills pages got scenes on 2026-12-09 (role badges on seats, a dealing scene, a pick, the Lord's HP, the hand, each ending and the two kill rules). The seats and Generals in them are made up.
+  - The Vietnamese for the new pages is draft, and "Vương triều chiến" still names Identity in the mode switch.
+  - Recorded on 2026-12-09.
+- **Why it waits.**
+  - The developer chose roles, winning and setup for the first version.
+- **Revisit when.**
+  - The developer wants the Lord skills explained in the Wiki: Link the preview films there too (see the Lord-skill films entry).
+
 ### Small rough edges in the Lord skills
 
 - **What is missing.**

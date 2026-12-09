@@ -15,7 +15,7 @@ import { SceneSeat } from './scene/scene-seat';
     <p class="lead">{{ 'rules.damage.lead' | t }}</p>
 
     <h3>{{ 'rules.damage.hpTitle' | t }}</h3>
-    <p>{{ 'rules.damage.hpText' | t }}</p>
+    <p><app-rich key="rules.damage.hpText" /></p>
     <app-scene caption="rules.damage.hpCap">
       <div class="scene-row top">
         <app-scene-seat general="sun-quan" [n]="2" force="Wu" [note]="hp(4)" />

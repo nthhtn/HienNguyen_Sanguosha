@@ -45,6 +45,12 @@ export const offlineOnly: CanActivateFn = () => {
   return inject(FEATURE_FLAGS).playOffline ? true : router.parseUrl('/rooms');
 };
 
+// Sends the Identity Rules pages to the Guozhan Overview when Identity mode is off (production builds).
+export const identityEnabled: CanActivateFn = () => {
+  const router = inject(Router);
+  return inject(FEATURE_FLAGS).identity ? true : router.parseUrl('/wiki/rules/overview');
+};
+
 // Sends the Tutorial route to the online page when the Tutorial is off.
 export const tutorialEnabled: CanActivateFn = () => {
   const router = inject(Router);
