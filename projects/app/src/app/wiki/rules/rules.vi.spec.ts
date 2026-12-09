@@ -69,6 +69,8 @@ describe('the rules texts in both languages', () => {
       '/wiki/rules/judgment#chains': 'nav.rules.chains',
       '/wiki/rules/glossary': 'nav.rules.glossary',
       '/wiki/rules/judgment': 'nav.rules.judgment',
+      '/wiki/rules/identity/setup': 'rules.identity.group.setup',
+      '/wiki/rules/identity/winning': 'rules.identity.group.winning',
       '/wiki/generals': 'nav.cards.generals',
       '/wiki/tools': 'nav.cards.tools',
       '/wiki/equipment': 'nav.cards.equipment',

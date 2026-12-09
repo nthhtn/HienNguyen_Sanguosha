@@ -69,7 +69,7 @@ export const WIKI_ROUTES: Routes = [
         children: [
           { path: '', redirectTo: 'overview', pathMatch: 'full' },
           { path: 'overview', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
-          { path: 'setup', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
+          { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
           { path: 'winning', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
