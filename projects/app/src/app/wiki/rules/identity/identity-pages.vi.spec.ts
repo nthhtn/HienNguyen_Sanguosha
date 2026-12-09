@@ -6,7 +6,7 @@ import { FEATURE_FLAGS, featureFlagsFor } from '../../../feature-flags';
 import { I18n } from '../../../i18n/i18n.service';
 
 // Vietnamese words that belong to Guozhan: two Generals, Forces and allegiance, the face-down General.
-const GUOZHAN_ONLY_VI = /Phó tướng|Chủ tướng|thế lực|phe phái|Dã tâm|úp/i;
+const GUOZHAN_ONLY_VI = /Phó tướng|Chủ tướng|thế lực|phe phái|Dã tâm|(?<!\p{L})úp(?!\p{L})/iu;
 
 // The Identity rules pages in Vietnamese (draft text): their titles, their links, and nothing from Guozhan.
 describe('the Identity rules pages in Vietnamese', () => {
@@ -29,6 +29,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     ['overview', 'Tổng quan'],
     ['setup', 'Chuẩn bị và vai trò'],
     ['winning', 'Chiến thắng và hạ sát'],
+    ['lord-skills', 'Kỹ năng Chủ công'],
     ['turn', 'Cấu trúc lượt'],
     ['glossary', 'Thuật ngữ'],
   ])('%s: the title', async (page, title) => {
@@ -36,7 +37,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect(lines[0]).toBe(title);
   });
 
-  it.each(['overview', 'setup', 'winning', 'turn', 'attack', 'judgment', 'glossary'])('%s: no Guozhan words', async (page) => {
+  it.each(['overview', 'setup', 'winning', 'lord-skills', 'turn', 'attack', 'judgment', 'glossary'])('%s: no Guozhan words', async (page) => {
     const { lines } = await open(page);
     expect(lines.filter((line) => GUOZHAN_ONLY_VI.test(line))).toEqual([]);
   });

@@ -1,5 +1,54 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`the Identity rules pages in English lord-skills keeps its text and links 1`] = `
+{
+  "links": [],
+  "text": [
+    "Lord Skills",
+    "The skills only a Lord can use, and what each does in Identity.",
+    "A Lord skill works only for the Lord. A Loyalist, Rebel or Traitor who holds the same General does not get it. The Lord is dealt every General whose Lord skill is available, plus two others.",
+    "Escort",
+    "Cao Cao",
+    "King Ability: If Cao Cao needs to use an Escape, a member of Wei can use an Escape on his behalf.",
+    "In Identity. When a Dodge is asked of Cao Cao, he is asked first. If he passes, each other Wei seat that holds a Dodge is asked in turn order, and one it plays answers for him. A seat with none is skipped without being asked, and the seat that attacked is never asked.",
+    "Fierce General",
+    "Liu Bei",
+    "King Ability: If Liu Bei needs to use an attack, he can ask any member of Shu to provide him one.",
+    "In Identity. The same for Shu seats and a Slash asked of Liu Bei, in a Duel for example. A helper's Slash answers the demand only: It is the helper's own card and does not count as Liu Bei's.",
+    "Rescued",
+    "Sun Quan",
+    "King Ability: Whenever another member of Wu uses a Peach to save Sun Quan from the brink of death, it provides him with two units of health.",
+    "In Identity. In Sun Quan's dying round, a Peach from another Wu seat heals him 2 HP. His own Peach or one from any other seat heals 1, and healing never goes above his maximum HP.",
+    "Amber Sky",
+    "Zhang Jiao",
+    "King Ability: Other heroes can give Zhang Jiao one Escape or Lightning during their turn.",
+    "In Identity. In its own Play Phase, once per turn, another seat holding a Dodge or a Lightning may give one to Zhang Jiao. The button is on every seat but his.",
+    "Takeover",
+    "Sun Ce",
+    "King Ability: Other Wu characters can compete with Sun Ce. If Sun Ce wins, he keeps both cards. After "Soul Position," Sun Ce can refuse to compete.",
+    "In Identity. In its own Play Phase, once per turn, another Wu seat with a hand card may Compete with Sun Ce, who is the user: He wins only with a strictly higher card, and then both Compete cards go to his hand. After Soul Position he is asked first and may refuse, which costs the other seat nothing.",
+    "Exaltation",
+    "Cao Pi",
+    "King Ability: When a Wei character flips a black judgement card, they can allow Cao Pi to draw a card.",
+    "In Identity. When another Wei seat's Judgment takes effect and the card is black, that seat may let Cao Pi draw 1 card. His own Judgments do not count.",
+    "Violent Tyrant",
+    "Dong Zhuo",
+    "King Ability: When another character deals damage to a player, they may allow Dong Zhuo to flip a judgment card. If it is a spade, Dong Zhuo heals one health.",
+    "In Identity. When another seat deals damage to any player, it may let Dong Zhuo flip a Judgment. A spade heals Dong Zhuo 1 HP. Damage with no source does not count.",
+    "Bloodline",
+    "Yuan Shao",
+    "King Ability: Yuan Shao's maximum hand limit is increased by two for every other living hero.",
+    "In Identity. Yuan Shao's hand limit goes up by 2 for every other living seat.",
+    "Seem Foolish",
+    "Liu Shan",
+    "King Ability: When Liu Shan has, or is tied for, the least amount of health at the beginning of his turn, he immediately increases his health limit by one, recovers one unit of health, and permanently gains "Fierce General."",
+    "In Identity. At the start of his turn, once per game, if he has the lowest HP (a tie counts), Liu Shan gains 1 max HP and 1 HP and gains Fierce General for good.",
+    "Zuo Ci",
+    "Zuo Ci has no Lord skill, and he can be one of the Lord's two extra candidates. His two Forms are drawn from the Generals nobody was dealt when his General is chosen. The Forms stay secret, and the one he picks becomes public.",
+  ],
+}
+`;
+
 exports[`the Identity rules pages in English overview keeps its text and links 1`] = `
 {
   "links": [

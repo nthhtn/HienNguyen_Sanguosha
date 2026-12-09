@@ -15,6 +15,7 @@ export const IDENTITY_RULES_PAGES: { path: string; label: MessageKey }[] = [
   { path: '/wiki/rules/identity/overview', label: 'nav.rules.overview' },
   { path: '/wiki/rules/identity/setup', label: 'rules.identity.group.setup' },
   { path: '/wiki/rules/identity/winning', label: 'rules.identity.group.winning' },
+  { path: '/wiki/rules/identity/lord-skills', label: 'rules.identity.group.lordSkills' },
   { path: '/wiki/rules/identity/turn', label: 'rules.group.turn' },
   { path: '/wiki/rules/identity/attack', label: 'rules.group.attack' },
   { path: '/wiki/rules/identity/judgment', label: 'rules.group.judgment' },
