@@ -206,4 +206,33 @@ describe('findRoleLeaks', () => {
     const tucked = { ...sentView(state, 'seat-0'), extra: { roles: { 'seat-1': 'rebel' } } };
     expect(findRoleLeaks(state, tucked, 'seat-0')).toEqual(['seat-0: view.extra.roles.seat-1 shows seat-1 as rebel']);
   });
+
+  it('finds a role in a record that names the seat in a field other than id, and in a seat-and-role pair', () => {
+    const state = withRoles();
+    const base = sentView(state, 'seat-0');
+    expect(findRoleLeaks(state, { ...base, extra: { entries: [{ seatId: 'seat-1', role: 'rebel' }] } }, 'seat-0')).toEqual([
+      'seat-0: view.extra.entries[0].seatId shows seat-1 as rebel',
+    ]);
+    expect(findRoleLeaks(state, { ...base, extra: { owner: { ownerSeatId: 'seat-1', role: 'rebel' } } }, 'seat-0')).toEqual([
+      'seat-0: view.extra.owner.ownerSeatId shows seat-1 as rebel',
+    ]);
+    expect(findRoleLeaks(state, { ...base, extra: { pairs: [['seat-1', 'rebel']] } }, 'seat-0')).toEqual(['seat-0: view.extra.pairs[0] shows seat-1 as rebel']);
+  });
+
+  it('does not flag those shapes for public roles, the viewer\'s own, or a role that is not the seat\'s', () => {
+    const state = withRoles();
+    const base = sentView(state, 'seat-1');
+    const shapes = {
+      extra: {
+        lord: { seatId: 'seat-0', role: 'lord' },
+        dead: { seatId: 'seat-2', role: 'loyalist' },
+        own: { seatId: 'seat-1', role: 'rebel' },
+        pairs: [['seat-0', 'lord'], ['seat-2', 'loyalist']],
+      },
+    };
+    expect(findRoleLeaks(state, { ...base, ...shapes }, 'seat-1')).toEqual([]);
+    // A record about a hidden seat whose role field is not that seat's role tells nothing.
+    const other = withRoles();
+    expect(findRoleLeaks(other, { ...sentView(other, 'seat-0'), extra: { x: { seatId: 'seat-1', role: 'traitor' } } }, 'seat-0')).toEqual([]);
+  });
 });

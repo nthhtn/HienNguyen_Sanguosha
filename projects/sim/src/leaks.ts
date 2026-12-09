@@ -89,7 +89,8 @@ export function findViewLeaks(state: GameState, view: object, viewerSeatId: stri
 
 // Where `view` (as sent to, or built for, `viewerSeatId`) shows the mode role of another
 // living seat whose role is not revealed: on that seat's own object (a `role` key beside its
-// `id`), or under its seat id (a `{ 'seat-1': 'rebel' }` map). The viewer's own role, the
+// `id`), in a record that names the seat in another field beside its role (`{ seatId, role }`),
+// in a `['seat-1', 'rebel']` pair, or under its seat id (a `{ 'seat-1': 'rebel' }` map). The viewer's own role, the
 // Lord's (revealed from the start) and dead seats' (revealed) are public, and once the game
 // has a result every role is.
 export function findRoleLeaks(state: GameState, view: object, viewerSeatId: string): string[] {
@@ -102,10 +103,21 @@ export function findRoleLeaks(state: GameState, view: object, viewerSeatId: stri
   walk(
     view,
     (v, path) => {
-      if (v === null || typeof v !== 'object' || Array.isArray(v)) return;
+      // A [seat id, role] pair.
+      if (Array.isArray(v)) {
+        if (v.length === 2 && typeof v[0] === 'string' && secret.get(v[0]) === v[1]) leaks.push(`${viewerSeatId}: ${path} shows ${v[0]} as ${String(v[1])}`);
+        return;
+      }
+      if (v === null || typeof v !== 'object') return;
       const record = v as Record<string, unknown>;
       if (typeof record['id'] === 'string' && secret.has(record['id']) && 'role' in record) {
         leaks.push(`${viewerSeatId}: ${path}.role shows ${record['id']} as ${String(record['role'])}`);
+      }
+      // A record that names the seat in another field (`seatId`, `ownerSeatId`, ...) and carries that seat's role.
+      for (const [field, value] of Object.entries(record)) {
+        if (field !== 'id' && typeof value === 'string' && secret.has(value) && record['role'] === secret.get(value)) {
+          leaks.push(`${viewerSeatId}: ${path}.${field} shows ${value} as ${String(record['role'])}`);
+        }
       }
       for (const [key, value] of Object.entries(record)) {
         if (secret.has(key) && secret.get(key) === value) leaks.push(`${viewerSeatId}: ${path}.${key} shows ${key} as ${value}`);
