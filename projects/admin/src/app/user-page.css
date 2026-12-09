@@ -84,3 +84,10 @@ table.records {
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
 }
+
+.general {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}

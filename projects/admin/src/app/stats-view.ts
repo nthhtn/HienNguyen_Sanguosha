@@ -3,7 +3,8 @@ import type { AdminProfile, Force, GeneralRecord } from 'protocol';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
-import { generalName, type GeneralNames } from './names';
+import { GeneralPicture } from './general-picture';
+import { generalImage, generalName, type GeneralNames } from './names';
 import { sortRecords, type RecordSortKey, type SortDirection } from './table';
 
 const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
@@ -17,7 +18,7 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
 // own (by game mode, every General). Presentation only: the server counts every number. No pictures.
 @Component({
   selector: 'adm-stats-view',
-  imports: [TPipe],
+  imports: [GeneralPicture, TPipe],
   styleUrl: './stats-view.css',
   template: `
     @if (stats().totals.games === 0) {
@@ -82,7 +83,7 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
           <tbody>
             @for (row of stats().topGenerals; track row.generalId) {
               <tr>
-                <td>{{ name(row.generalId) }}</td>
+                <td><span class="general-cell"><adm-general-picture [src]="image(row.generalId)" alt="" />{{ name(row.generalId) }}</span></td>
                 <td class="num">{{ row.games }}</td>
                 <td class="num">{{ row.wins }}</td>
                 <td class="num">{{ row.losses }}</td>
@@ -134,7 +135,7 @@ const RECORD_COLUMNS: readonly { key: RecordSortKey; label: MessageKey }[] = [
           <tbody>
             @for (row of generals(); track row.generalId) {
               <tr>
-                <td>{{ name(row.generalId) }}</td>
+                <td><span class="general-cell"><adm-general-picture [src]="image(row.generalId)" alt="" />{{ name(row.generalId) }}</span></td>
                 <td class="num">{{ row.games }}</td>
                 <td class="num">{{ row.wins }}</td>
                 <td class="num">{{ row.losses }}</td>
@@ -178,6 +179,10 @@ export class StatsView {
 
   protected name(id: string): string {
     return generalName(this.names(), id, this.i18n.locale());
+  }
+
+  protected image(id: string): string | null {
+    return generalImage(this.names(), id);
   }
 
   protected forceName(force: Force): string {

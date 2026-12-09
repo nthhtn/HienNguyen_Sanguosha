@@ -4,7 +4,7 @@ import { AdminApi } from './api';
 import { Directory } from './directory';
 
 const user = (id: string): AdminUserRow => ({ id, displayName: `User ${id}`, kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null });
-const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' } };
+const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' } };
 
 describe('Directory', () => {
   const api = { generalNames: jest.fn() };

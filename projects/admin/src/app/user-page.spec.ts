@@ -6,7 +6,7 @@ import { Directory } from './directory';
 import { UserPage } from './user-page';
 
 const text = (el: Element | null | undefined) => el!.textContent!.replace(/\s+/g, ' ').trim();
-const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' }, 'zhang-liao': { en: 'Zhang Liao', vi: 'Trương Liêu' } };
+const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' }, 'zhang-liao': { en: 'Zhang Liao', vi: 'Trương Liêu', image: '/images/zhang-liao.jpg' } };
 const user = (over: Partial<AdminUserRow> = {}): AdminUserRow => ({ id: 'u1', displayName: 'Ann', kind: 'registered', email: 'ann@example.com', createdAt: Date.UTC(2026, 10, 1), lastSeenAt: Date.UTC(2026, 11, 1), games: 5, wins: 3, losses: 2, eliminated: 1, noResult: 0, soloGames: 2, onlineGames: 3, currentStreak: 2, bestStreak: 3, winRate: 0.6, ...over });
 const stats = (over: Partial<AdminProfile> = {}): AdminProfile => ({
   displayName: 'Ann',
@@ -98,6 +98,14 @@ describe('UserPage', () => {
     const vietnamese = await create('vi');
     expect(text(vietnamese.el.querySelector('table.top-generals tbody tr td'))).toBe('Tào Tháo');
     expect(historyRows(vietnamese.el)[0][3]).toBe('Tào Tháo, Trương Liêu');
+  });
+
+  it("shows a picture for each General in the History, with the cell's text unchanged", async () => {
+    const { el } = await create();
+    const cell = el.querySelectorAll('table.history tbody tr')[0].querySelectorAll('td')[3];
+    expect(text(cell)).toBe('Cao Cao, Zhang Liao');
+    expect([...cell.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['/images/cao-cao.jpg', '/images/zhang-liao.jpg']);
+    expect(el.querySelectorAll('table.history tbody tr')[1].querySelectorAll('td')[3].querySelector('img')).toBeNull();
   });
 
   it('lists the games newest first with date, mode, result, Generals and players, and has no link', async () => {

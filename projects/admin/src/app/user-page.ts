@@ -6,7 +6,8 @@ import { Directory } from './directory';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
 import { TMsgPipe, TPipe, type Msg } from './i18n/t.pipe';
-import { generalName } from './names';
+import { GeneralPicture } from './general-picture';
+import { generalImage, generalName } from './names';
 import { StatsView } from './stats-view';
 
 const MODES: readonly { id: ProfileMode; label: MessageKey }[] = [
@@ -18,7 +19,7 @@ const MODES: readonly { id: ProfileMode; label: MessageKey }[] = [
 // One user's page: the Stats section and, below it, the History. Presentation only: the server counts every number.
 @Component({
   selector: 'adm-user-page',
-  imports: [RouterLink, StatsView, TPipe, TMsgPipe],
+  imports: [RouterLink, GeneralPicture, StatsView, TPipe, TMsgPipe],
   styleUrl: './user-page.css',
   template: `
     <article class="user-page">
@@ -72,7 +73,11 @@ const MODES: readonly { id: ProfileMode; label: MessageKey }[] = [
                         <td>{{ dateTime(game.finishedAt) }}</td>
                         <td>{{ deckName(game.deck) }}</td>
                         <td>{{ outcomeLabel(game.outcome) }}</td>
-                        <td>{{ generalsOf(game) }}</td>
+                        <td>
+                          @for (general of generalsOf(game); track general.id; let last = $last) {
+                            <span class="general"><adm-general-picture [src]="general.image" alt="" />{{ general.name }}</span>@if (!last) {<span>, </span>}
+                          }
+                        </td>
                         <td>{{ playersOf(game) }}</td>
                       </tr>
                     }
@@ -159,11 +164,12 @@ export class UserPage {
     return this.i18n.has(key) ? this.i18n.t(key) : deck;
   }
 
-  protected generalsOf(game: AdminGameRow): string {
+  // The game's main and deputy General that were shown, each with its name and classic picture.
+  protected generalsOf(game: AdminGameRow): { id: string; name: string; image: string | null }[] {
+    const names = this.directory.names();
     return [game.mainGeneralId, game.deputyGeneralId]
       .filter((id): id is string => !!id)
-      .map((id) => generalName(this.directory.names(), id, this.i18n.locale()))
-      .join(', ');
+      .map((id) => ({ id, name: generalName(names, id, this.i18n.locale()), image: generalImage(names, id) }));
   }
 
   protected playersOf(game: AdminGameRow): string {

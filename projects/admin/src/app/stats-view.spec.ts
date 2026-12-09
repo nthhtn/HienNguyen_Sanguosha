@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import type { AdminProfile } from 'protocol';
+import type { GeneralNames } from './names';
 import { StatsView } from './stats-view';
 
 const text = (el: Element | null | undefined) => el!.textContent!.replace(/\s+/g, ' ').trim();
-const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' }, 'kingdomWars:huang-zhong': { en: 'Huang Zhong', vi: 'Hoàng Trung' } };
+const NAMES = { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' }, 'kingdomWars:huang-zhong': { en: 'Huang Zhong', vi: 'Hoàng Trung', image: null } };
 const GENERALS = Array.from({ length: 12 }, (_, i) => `general-${String(i).padStart(2, '0')}`);
 const stats = (over: Partial<AdminProfile> = {}): AdminProfile => ({
   displayName: 'Ann',
@@ -30,7 +31,7 @@ const stats = (over: Partial<AdminProfile> = {}): AdminProfile => ({
 });
 
 describe('StatsView', () => {
-  async function create(value: AdminProfile = stats(), names: Record<string, { en: string; vi: string }> = NAMES, locale: 'en' | 'vi' = 'en') {
+  async function create(value: AdminProfile = stats(), names: GeneralNames = NAMES, locale: 'en' | 'vi' = 'en') {
     localStorage.setItem('admin.locale', locale);
     const fixture = TestBed.createComponent(StatsView);
     fixture.componentRef.setInput('stats', value);

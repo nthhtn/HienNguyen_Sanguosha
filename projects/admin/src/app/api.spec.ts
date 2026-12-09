@@ -36,8 +36,8 @@ describe('AdminApi', () => {
 
   it('reads the General names', async () => {
     const promise = api.generalNames();
-    http.expectOne('/api/admin/general-names').flush({ names: { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' } } });
-    expect(await promise).toEqual({ 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' } });
+    http.expectOne('/api/admin/general-names').flush({ names: { 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' } } });
+    expect(await promise).toEqual({ 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' } });
   });
 
   it('signs in and out with a POST', async () => {

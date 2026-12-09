@@ -126,7 +126,7 @@ describe('App', () => {
 
   it('puts the users and the General names into the directory, loading the names once', async () => {
     api.users.mockResolvedValue([user('u1', 'Ann')]);
-    api.generalNames.mockResolvedValue({ 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo' } });
+    api.generalNames.mockResolvedValue({ 'cao-cao': { en: 'Cao Cao', vi: 'Tào Tháo', image: '/images/cao-cao.jpg' } });
     await create();
     expect(TestBed.inject(Directory).users().map((u) => u.id)).toEqual(['u1']);
     expect(TestBed.inject(Directory).names()['cao-cao']?.en).toBe('Cao Cao');
