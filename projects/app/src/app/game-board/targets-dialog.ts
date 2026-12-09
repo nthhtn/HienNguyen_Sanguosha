@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { GameState, pickAllows, SeatGenerals, TargetPick, generalInstances } from 'engine';
 import { generalDisplayName, seatForce, seatName } from '../labels';
+import { isIdentityState } from '../identity-state';
 import type { Force } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
@@ -45,7 +46,7 @@ export interface TargetsDialogData {
             [disabled]="!picked().includes(seat.id) && !allowed(seat.id)"
             (click)="toggle(seat.id)"
           >
-            <app-seat-portrait [generals]="seat.generals" size="fill" />
+            <app-seat-portrait [generals]="seat.generals" [oneGeneral]="oneGeneral" size="fill" />
             @if (order(seat.id); as n) {
               <span class="badge" aria-hidden="true">{{ n }}</span>
             }
@@ -106,6 +107,9 @@ export class TargetsDialog {
   protected readonly prompt = this.i18n.t(this.data.pick.min === this.data.pick.max ? 'targets.prompt' : 'targets.promptUpTo', { count: this.data.pick.max, title: this.data.title });
 
   protected readonly countLabel = computed(() => this.i18n.t('targets.selected', { n: this.picked().length, max: this.data.pick.max }));
+
+  // An Identity table deals one General per seat (read off the state, not decided here).
+  protected readonly oneGeneral = isIdentityState(this.data.state);
 
   protected readonly seats = computed(() => {
     const tr = this.i18n.translator;

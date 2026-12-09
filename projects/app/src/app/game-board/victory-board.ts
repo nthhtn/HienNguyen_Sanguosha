@@ -304,6 +304,8 @@ export class VictoryBoard implements OnInit {
         return t('over.group.Rebels');
       case 'Traitor':
         return t('over.group.Traitor');
+      case 'UnknownRole':
+        return t('over.group.UnknownRole');
       default:
         return kingdomDisplayName(col.group, t);
     }

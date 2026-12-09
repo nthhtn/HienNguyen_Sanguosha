@@ -50,12 +50,9 @@ Each is a real gap that does not stop Identity from being turned on.
 
 Gaps left on purpose, or ones nothing can reach today.
 
-12. **[The Identity Lord-skill films have no player in the Wiki](#the-identity-lord-skill-films-have-no-player-in-the-wiki).** Content: A feature gap: the films exist but nothing links them.
-13. **[The Identity Rules pages have no Lord-skill page or Tutorial](#the-identity-rules-pages-have-no-lord-skill-page-or-tutorial).** Content: A feature gap, left out on purpose.
-14. **[The dev scenarios have no Identity case](#the-dev-scenarios-have-no-identity-case).** Tooling: It makes browser checks slower but breaks nothing.
-15. **[A seat with an unknown role is dropped from the Identity result columns](#a-seat-with-an-unknown-role-is-dropped-from-the-identity-result-columns).** Screens: Unreachable today.
-16. **[SeatPortrait with no Generals shows two card backs](#seatportrait-with-no-generals-shows-two-card-backs).** Screens: Unreachable today.
-17. **[Identity HP lives in the combined HP fields](#identity-hp-lives-in-the-combined-hp-fields).** Debt: The values are right and only the field names are off.
+12. **[Bloodline has no preview film](#bloodline-has-no-preview-film).** Content: Passive, so it has no film yet; the Wiki and the Lord Skills page show it without a button.
+13. **[There is no Identity Tutorial](#there-is-no-identity-tutorial).** Content: Left out on purpose; the Lord Skills page and the scenes are done.
+14. **[Identity HP lives in the combined HP fields](#identity-hp-lives-in-the-combined-hp-fields).** Debt: The values are right and only the field names are off.
 
 ### Not ranked: Shared with other modes
 
@@ -96,7 +93,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity HP lives in the combined HP fields
 
-- **Priority.** Tier 3, rank 17 of 17 (Debt). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 3, rank 14 of 14 (Debt). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The spec says Identity uses plain HP: The General's printed HP.
@@ -122,7 +119,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity bots infer roles only from the public log
 
-- **Priority.** Tier 2, rank 8 of 17 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 8 of 14 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - A bot reads roles from the log's damage and card events, one pass each decision, with no memory beyond the log.
@@ -136,7 +133,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity bot balance: Rebels dominate at even seat counts
 
-- **Priority.** Tier 1, rank 4 of 17 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 4 of 14 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 58.0, 25.0 and 17.0% at 5 seats; 25.0, 66.5 and 8.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.0, 76.0 and 5.0% at 8.
@@ -148,28 +145,16 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The developer decides the even-seat balance matters: Tune `IDENTITY_WEIGHTS` in `identity-rank.ts` and re-run the sweep.
 
-### The Identity Lord-skill films have no player in the Wiki
-
-- **Priority.** Tier 3, rank 12 of 17 (Content). See [Identity by priority](#identity-by-priority).
-
-- **What is missing.**
-  - The nine Lord-skill films (English and Vietnamese) are in `assets/preview/` and listed in `index.json`, but the Identity General entry (`wiki-general-entry.ts`) has no video player; only the Kingdom Wars entry plays previews.
-  - `assets.spec.ts` now accepts a base General's Lord skill so the films can be listed.
-  - Recorded on 2026-12-07.
-- **Why it waits.**
-  - The player is a small piece of UI copied from the Kingdom Wars entry and needs the developer's go-ahead.
-- **Revisit when.**
-  - The developer wants the films shown: Add the same preview button and player to the Identity entry.
-
 ### The Identity Rules pages are not seen in a browser
 
-- **Priority.** Tier 1, rank 7 of 17 (Verification). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 7 of 14 (Verification). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The mode switch, the Identity pages and the shared pages in Identity mode are covered by specs, and on 2026-12-09 they were looked at in a browser.
     - **Seen and fine:** The Overview, Setup and Roles, Winning and Kills, and Glossary on a desktop in Vietnamese, the Overview and the shared pages in English (text scanned for Force, Deputy, Allegiance and reveal), and Setup and Roles and Winning and Kills on a phone width (375 px), with the sticky bars.
     - **Found and fixed:** The scenes on the shared Attack and Judgment pages showed a Force name and colour on every seat (a seat now shows neither on an Identity page), and an arrow in the kill scenes was left alone at the end of a line.
-    - The app is light only (`color-scheme: light`), so there is no dark theme to check.
+    - The Lord Skills page was looked at on a desktop in English, and the Escort film played from its button.
+  - The app is light only (`color-scheme: light`), so there is no dark theme to check.
   - **Not seen:** The Turn page's scenes in Identity mode, the Overview and Glossary on a phone width, and the sticky bars between 600 and 720 px.
   - Recorded on 2026-12-09.
 - **Why it waits.**
@@ -177,23 +162,35 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - Identity is turned on in production, or the developer looks at the pages.
 
-### The Identity Rules pages have no Lord-skill page or Tutorial
+### There is no Identity Tutorial
 
-- **Priority.** Tier 3, rank 13 of 17 (Content). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 3, rank 13 of 14 (Content). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - A page for the nine Lord skills and Zuo Ci's Forms, and an Identity Tutorial.
-  - The Overview, Setup and Roles, and Winning and Kills pages got scenes on 2026-12-09 (role badges on seats, a dealing scene, a pick, the Lord's HP, the hand, each ending and the two kill rules). The seats and Generals in them are made up.
-  - The Vietnamese for the new pages is draft, and "Vương triều chiến" still names Identity in the mode switch.
+  - An Identity Tutorial: lessons on the real board against scripted bots, as the Kingdom Wars Tutorial has.
+  - The Lord Skills Rules page was added on 2026-12-09, with each skill's film; the Overview, Setup and Roles, and Winning and Kills pages have scenes.
   - Recorded on 2026-12-09.
 - **Why it waits.**
-  - The developer chose roles, winning and setup for the first version.
+  - The developer chose roles, winning, setup and the Lord skills for the first version, and the Tutorial's lessons need a design first.
 - **Revisit when.**
-  - The developer wants the Lord skills explained in the Wiki: Link the preview films there too (see the Lord-skill films entry).
+  - The developer wants Identity taught on the board.
+
+### Bloodline has no preview film
+
+- **Priority.** Tier 3, rank 12 of 14 (Content). See [Identity by priority](#identity-by-priority).
+
+- **What is missing.**
+  - The other eight Lord skills have English and Vietnamese films (`assets/preview/`, listed in `index.json`); Yuan Shao's Bloodline, a passive skill, has none, so the Wiki and the Lord Skills page show it without a Play Preview button.
+  - The earlier entries that said "nine" Lord-skill films counted it by mistake.
+  - Recorded on 2026-12-09.
+- **Why it waits.**
+  - A film needs the add-general-skill-preview flow: A confirmed storyboard in both languages, then the render.
+- **Revisit when.**
+  - The developer wants every Lord skill filmed: Run the flow for Bloodline.
 
 ### Small rough edges in the Lord skills
 
-- **Priority.** Tier 1, rank 3 of 17 (Rules). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 3 of 14 (Rules). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The bot Peach rule reads HP, not the hand limit, so a Yuan Shao bot plays Peaches early.
@@ -207,7 +204,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity bots are not tuned for Lord skills
 
-- **Priority.** Tier 1, rank 5 of 17 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 5 of 14 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The nine Lord skills now exist, but the bots only answer their windows legally: They decline an ask, answer a helper window only for an ally Lord, never use Amber Sky or Takeover, and a bot Sun Ce never refuses a Takeover.
@@ -219,7 +216,7 @@ Left by Identity work, but not specific to it.
 
 ### The role leak check misses some shapes
 
-- **Priority.** Tier 1, rank 2 of 17 (Integrity). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 2 of 14 (Integrity). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object (`id` beside `role`), in a record that names the seat in another field beside its role (`{ seatId, role }`), in a `['seat-1', 'rebel']` pair, and under a seat id key (widened on 2026-12-09).
@@ -233,7 +230,7 @@ Left by Identity work, but not specific to it.
 
 ### The Identity deck (`identity`) in Game Setup
 
-- **Priority.** Tier 2, rank 11 of 17 (Setup). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 11 of 14 (Setup). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - Identity is playable in development builds only: In the local Pass and Play and Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
@@ -259,7 +256,7 @@ Left by Identity work, but not specific to it.
 
 ### The online mode picker has rough edges
 
-- **Priority.** Tier 2, rank 10 of 17 (Screens). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 10 of 14 (Screens). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The registry and the server still accept a Guozhan room with the Identity pack (2026-12-08: no screen offers it).
@@ -565,7 +562,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 ### One-General seats are only partly checked in a browser
 
-- **Priority.** Tier 1, rank 1 of 17 (Verification). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 1 of 14 (Verification). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
@@ -600,7 +597,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 ### The Vietnamese role names and Identity strings are drafts
 
-- **Priority.** Tier 1, rank 6 of 17 (Text). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 6 of 14 (Text). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The role names (Chủ công, Trung thần, Phản tặc, Nội gián) and every other new Identity string in `projects/app/src/app/i18n/vi.ts` await a native speaker.
@@ -608,43 +605,6 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - New Vietnamese text starts as a draft; `npm run i18n:status` reports it.
 - **Revisit when.**
   - The Vietnamese review happens.
-
-### The dev scenarios have no Identity case
-
-- **Priority.** Tier 3, rank 14 of 17 (Tooling). See [Identity by priority](#identity-by-priority).
-
-- **What is missing.**
-  - The dev scenarios (`/preview`) have no in-game Identity scenario.
-  - Nothing there shows the role badge on the board or the one-General selection.
-  - The Game Over previews now cover the Identity results (`identity-lord`, `identity-rebels`, `identity-traitor` in `projects/app/src/app/dev/game-over-fixtures.ts`).
-- **Why it waits.**
-  - The Identity screens were built and tested through component specs.
-- **Revisit when.**
-  - Identity screens are changed again, or one needs a look in a browser without playing a game: Add a scenario for the selection and the board with roles.
-
-### SeatPortrait with no Generals shows two card backs
-
-- **Priority.** Tier 3, rank 16 of 17 (Screens). See [Identity by priority](#identity-by-priority).
-
-- **What is missing.**
-  - `SeatPortrait` (`projects/app/src/app/game-board/seat-portrait.ts`) draws two card backs when its `generals` is null (a seat with no General known), which is right for Guozhan.
-  - An Identity seat with no General known would show two backs instead of one.
-- **Why it waits.**
-  - No Identity picker reaches it with `generals` null today.
-- **Revisit when.**
-  - A view passes an Identity seat with `generals` null: Draw one back for a one-General table.
-
-### A seat with an unknown role is dropped from the Identity result columns
-
-- **Priority.** Tier 3, rank 15 of 17 (Screens). See [Identity by priority](#identity-by-priority).
-
-- **What is missing.**
-  - `victoryColumns` leaves out a seat whose role is null or not one of lord, loyalist, rebel and traitor.
-  - Stale data falls back to `GameResult.seatRoles` first, so only a seat with no role in either is dropped, without a message.
-- **Why it waits.**
-  - Every Identity seat has a role, and the result always carries `seatRoles`.
-- **Revisit when.**
-  - A result without roles reaches the screen (an old saved game, a new mode): Show such a seat in a column of its own.
 
 ### Skipped windows still leave a timing tell online
 
@@ -658,7 +618,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 ### Identity bots read an area attack on the Lord as hostile
 
-- **Priority.** Tier 2, rank 9 of 17 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 9 of 14 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - An area attack (Barbarians, Hail of Arrows) that damages the Lord counts as a hostile act against the Lord.

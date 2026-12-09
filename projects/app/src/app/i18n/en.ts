@@ -408,6 +408,7 @@ export const en = {
   'over.group.LordSide': 'Lord Side',
   'over.group.Rebels': 'Rebels',
   'over.group.Traitor': 'Traitor',
+  'over.group.UnknownRole': 'Unknown Role',
   'table.turnedUp': 'Turned Up Cards',
   'table.sequence': 'Action Sequence',
   'table.earlier': '{n} earlier steps',

@@ -129,6 +129,15 @@ describe('victoryColumns for Identity', () => {
     expect(rebels.columns[1].members.map((m) => [m.seatId, m.survived])).toEqual([['seat-1', false], ['seat-2', true]]);
   });
 
+  it('a seat whose role is unknown in both the view and the result is shown in a last column, not dropped', () => {
+    const seats = [role(0, 'lord'), role(1, 'rebel', true), view(2, 'Wu', null, true)];
+    const v = victoryColumns(seats, result({ winningSide: 'lord', winningSeatIds: ['seat-0'] }), null);
+    expect(groups(v)).toEqual(['LordSide', 'Rebels', 'UnknownRole']);
+    expect(v.columns[2]).toMatchObject({ group: 'UnknownRole', winning: false });
+    expect(v.columns[2].members.map((m) => [m.seatId, m.role])).toEqual([['seat-2', null]]);
+    expect(v.winningGroup).toBe('LordSide');
+  });
+
   it("falls back to the result's seatRoles when a seat view carries no role", () => {
     const seats = [view(0, 'Wei', null), view(1, 'Shu', null, true)];
     const v = victoryColumns(seats, result({ winningSide: 'lord', winningSeatIds: ['seat-0'], seatRoles: { 'seat-0': 'lord', 'seat-1': 'rebel' } }), null);

@@ -407,6 +407,7 @@ export const vi: Messages = {
   'over.group.LordSide': 'Phe Chủ công',
   'over.group.Rebels': 'Phản tặc',
   'over.group.Traitor': 'Nội gián',
+  'over.group.UnknownRole': 'Chưa rõ vai trò',
   'table.turnedUp': 'Các lá bài đã lật',
   'table.sequence': 'Chuỗi hành động',
   'table.earlier': '{n} bước trước đó',
