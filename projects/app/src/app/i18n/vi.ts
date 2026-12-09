@@ -768,7 +768,7 @@ export const vi: Messages = {
   'rules.identity.overview.lead': 'Chế độ này là gì và một ván thắng thế nào.',
   'rules.identity.overview.intro': 'Đây là trò chơi vai trò ẩn. Mỗi ghế giữ một Tướng và một vai trò: Chủ công, Trung thần, Phản tặc hoặc Nội gián. Chỉ vai trò của Chủ công là công khai, nên bạn đoán ai về phe mình qua cách những người khác chơi.',
   'rules.identity.overview.rolesHead': 'Bốn vai trò',
-  'rules.identity.overview.beat1': 'Chủ công chọn Tướng trước, rồi các ghế còn lại chọn. Vai trò được chia và mọi người rút 4 lá bài.',
+  'rules.identity.overview.beat1': 'Vai trò được chia và mọi người rút 4 lá bài. Sau đó Chủ công chọn Tướng trước, rồi các ghế còn lại chọn.',
   'rules.identity.overview.beat2': 'Chủ công đi trước, rồi lượt đi ngược chiều kim đồng hồ. Mỗi lượt có sáu giai đoạn, và giai đoạn ra bài là lúc bạn dùng bài.',
   'rules.identity.overview.beat3': 'Bài và kỹ năng làm mất Sinh lực. Ở 0 Sinh lực, một ghế đang hấp hối, và ghế nào cũng có thể cứu bằng {card:peach}. Ghế trận vong lật vai trò của mình.',
   'rules.identity.overview.beat4': 'Ván kết thúc khi Chủ công gục hoặc mọi Phản tặc và Nội gián đã gục. Xem [[/wiki/rules/identity/winning|Chiến thắng và hạ sát]].',

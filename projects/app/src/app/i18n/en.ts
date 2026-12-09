@@ -769,7 +769,7 @@ export const en = {
   'rules.identity.overview.lead': 'What Identity is and how a game of it is won.',
   'rules.identity.overview.intro': "Identity is a game of hidden roles. Every seat holds one General and one role: Lord, Loyalist, Rebel or Traitor. Only the Lord's role is public, so you work out who is on your side from how the others play.",
   'rules.identity.overview.rolesHead': 'The Four Roles',
-  'rules.identity.overview.beat1': 'The Lord chooses a General first, then the other seats choose. Roles are dealt and everyone draws 4 cards.',
+  'rules.identity.overview.beat1': 'Roles are dealt and everyone draws 4 cards. Then the Lord chooses a General first, and the other seats choose.',
   'rules.identity.overview.beat2': 'The Lord goes first, then turns go counter-clockwise. Each turn runs six phases, and the Play Phase is where you spend cards.',
   'rules.identity.overview.beat3': 'Cards and skills take away HP. At 0 HP a seat is dying, and any seat may rescue it with {card:peach}. A seat that dies shows its role.',
   'rules.identity.overview.beat4': 'The game ends when the Lord falls or every Rebel and the Traitor have fallen. See [[/wiki/rules/identity/winning|Winning and Kills]].',

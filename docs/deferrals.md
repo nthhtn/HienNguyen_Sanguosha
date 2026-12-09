@@ -123,7 +123,7 @@ When an item is done, delete its entry and say where it went in the commit.
 
 - **What is missing.**
   - The mode switch, the three Identity pages and the shared pages in Identity mode are covered by specs. On 2026-12-09 the Setup and Roles and Winning and Kills pages were looked at in a browser, in Vietnamese, on a desktop and a phone layout. The Overview, the shared pages, English and the dark theme were not.
-  - The scenes on the shared pages (Damage, Response) still show a Force tag on a seat, although Identity has no Forces.
+  - The scenes on the shared pages (Damage, Response) still show a Force tag on a seat, although the Identity pages do not teach Forces (a General still keeps its printed Force, and some Lord skills key on it).
   - Recorded on 2026-12-09.
 - **Why it waits.**
   - Identity reaches only development builds, and the Wiki pages follow the same flag.

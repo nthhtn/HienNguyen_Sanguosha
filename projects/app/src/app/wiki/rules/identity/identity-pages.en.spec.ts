@@ -32,6 +32,12 @@ describe('the Identity rules pages in English', () => {
     expect(links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/identity/setup', '/wiki/rules/identity/winning']));
   });
 
+  it('the Overview deals roles and cards before the Lord chooses, as the engine does', async () => {
+    const beat = (await readIdentityPage('overview')).text.find((line) => line.startsWith('Setup.'))!;
+    expect(beat.indexOf('Roles are dealt')).toBeGreaterThan(-1);
+    expect(beat.indexOf('Roles are dealt')).toBeLessThan(beat.indexOf('chooses a General'));
+  });
+
   it('Winning and Kills states each side, the Traitor as the last seat, and the kill rewards and penalty', async () => {
     const text = (await readIdentityPage('winning')).text;
     const whole = text.join(' ');
