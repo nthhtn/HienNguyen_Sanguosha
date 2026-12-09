@@ -68,7 +68,7 @@ export const WIKI_ROUTES: Routes = [
         canActivate: [identityEnabled],
         children: [
           { path: '', redirectTo: 'overview', pathMatch: 'full' },
-          { path: 'overview', loadComponent: () => import('./rules/identity/pending').then((m) => m.RulesIdentityPending) },
+          { path: 'overview', loadComponent: () => import('./rules/identity/overview').then((m) => m.RulesIdentityOverview) },
           { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
           { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },

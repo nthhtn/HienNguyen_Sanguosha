@@ -4,7 +4,7 @@ import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['setup', 'winning'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -22,6 +22,14 @@ describe('the Identity rules pages in English', () => {
     expect(whole).toContain('4 cards');
     expect(whole).toContain('+1 HP');
     expect(whole).toContain('3 when there are too few Generals');
+  });
+
+  it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {
+    const { text, links, el } = await readIdentityPage('overview');
+    const whole = text.join(' ');
+    for (const role of ['Lord', 'Loyalist', 'Rebel', 'Traitor']) expect(whole).toContain(role);
+    expect(el.querySelectorAll('ol.steps > li')).toHaveLength(4);
+    expect(links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/identity/setup', '/wiki/rules/identity/winning']));
   });
 
   it('Winning and Kills states each side, the Traitor as the last seat, and the kill rewards and penalty', async () => {
