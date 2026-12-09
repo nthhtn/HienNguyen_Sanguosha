@@ -44,3 +44,27 @@ export function sortByValue<T>(rows: readonly T[], value: (row: T) => string | n
     return order * sign;
   });
 }
+
+// One page of rows, counting pages from 1; an empty page past the end. The input is left alone.
+export function paginate<T>(rows: readonly T[], page: number, size: number): T[] {
+  return rows.slice((page - 1) * size, page * size);
+}
+
+// How many pages `total` rows make: at least 1, so an empty list is still page 1 of 1.
+export function pageCount(total: number, size: number): number {
+  return Math.max(1, Math.ceil(total / size));
+}
+
+// The page numbers to show: the first, the last and the current page with its neighbours. A gap of one page shows that page; a longer
+// gap is null (an ellipsis).
+export function pageWindow(page: number, count: number): (number | null)[] {
+  const shown = [...new Set([1, count, page - 1, page, page + 1])].filter((n) => n >= 1 && n <= count).sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  shown.forEach((n, i) => {
+    const previous = i === 0 ? null : shown[i - 1];
+    if (previous !== null && n - previous === 2) out.push(previous + 1);
+    else if (previous !== null && n - previous > 2) out.push(null);
+    out.push(n);
+  });
+  return out;
+}

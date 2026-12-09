@@ -1,11 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { AdminUserRow } from 'protocol';
 import { Directory } from './directory';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
-import { filterUsers, sortUsers, type KindFilter, type SortDirection, type SortKey } from './table';
+import { filterUsers, pageCount, pageWindow, paginate, sortUsers, type KindFilter, type SortDirection, type SortKey } from './table';
 
 interface Column {
   key: SortKey;
@@ -31,6 +31,9 @@ const COLUMNS: readonly Column[] = [
   { key: 'bestStreak', label: 'admin.col.bestStreak', numeric: true },
 ];
 
+// Users per page.
+const PAGE_SIZE = 20;
+
 const KINDS: readonly { id: KindFilter; label: MessageKey }[] = [
   { id: 'all', label: 'admin.kind.all' },
   { id: 'registered', label: 'admin.kind.registered' },
@@ -55,39 +58,59 @@ const KINDS: readonly { id: KindFilter; label: MessageKey }[] = [
       @if (users().length === 0) {
         <p class="empty">{{ 'admin.empty' | t }}</p>
       } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                @for (column of columns; track column.key) {
-                  <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
-                    <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (user of rows(); track user.id) {
-                <tr class="user-row" tabindex="0" (click)="open(user, $event)" (keydown.enter)="open(user)" (keydown.space)="$event.preventDefault(); open(user)">
-                  <td><a class="name-link" [routerLink]="['/users', user.id]">{{ user.displayName }}</a></td>
-                  <td>{{ kindLabel(user) | t }}</td>
-                  <td>{{ user.email ?? '' }}</td>
-                  <td>{{ date(user.createdAt) }}</td>
-                  <td>{{ dateTime(user.lastSeenAt) }}</td>
-                  <td class="num">{{ user.games }}</td>
-                  <td class="num">{{ user.wins }}</td>
-                  <td class="num">{{ user.losses }}</td>
-                  <td class="num">{{ user.noResult }}</td>
-                  <td class="num">{{ percent(user.winRate) }}</td>
-                  <td class="num">{{ user.eliminated }}</td>
-                  <td class="num">{{ user.soloGames }}</td>
-                  <td class="num">{{ user.onlineGames }}</td>
-                  <td class="num">{{ user.currentStreak }}</td>
-                  <td class="num">{{ user.bestStreak }}</td>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  @for (column of columns; track column.key) {
+                    <th [class.num]="column.numeric" [attr.aria-sort]="ariaSort(column.key)">
+                      <button type="button" (click)="sortBy(column)">{{ column.label | t }}</button>
+                    </th>
+                  }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (user of pageRows(); track user.id) {
+                  <tr class="user-row" tabindex="0" (click)="open(user, $event)" (keydown.enter)="open(user)" (keydown.space)="$event.preventDefault(); open(user)">
+                    <td><a class="name-link" [routerLink]="['/users', user.id]">{{ user.displayName }}</a></td>
+                    <td>{{ kindLabel(user) | t }}</td>
+                    <td>{{ user.email ?? '' }}</td>
+                    <td>{{ date(user.createdAt) }}</td>
+                    <td>{{ dateTime(user.lastSeenAt) }}</td>
+                    <td class="num">{{ user.games }}</td>
+                    <td class="num">{{ user.wins }}</td>
+                    <td class="num">{{ user.losses }}</td>
+                    <td class="num">{{ user.noResult }}</td>
+                    <td class="num">{{ percent(user.winRate) }}</td>
+                    <td class="num">{{ user.eliminated }}</td>
+                    <td class="num">{{ user.soloGames }}</td>
+                    <td class="num">{{ user.onlineGames }}</td>
+                    <td class="num">{{ user.currentStreak }}</td>
+                    <td class="num">{{ user.bestStreak }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <nav class="pager" [attr.aria-label]="'admin.pager.aria' | t">
+            <span class="range">{{ rangeText() }}</span>
+            @if (pageCount() > 1) {
+              <div class="buttons">
+                <button type="button" [disabled]="currentPage() === 1" (click)="page.set(currentPage() - 1)">{{ 'admin.pager.previous' | t }}</button>
+                <span class="pages">
+                  @for (entry of pages(); track $index) {
+                    @if (entry === null) {
+                      <span class="gap" aria-hidden="true">…</span>
+                    } @else {
+                      <button type="button" [attr.aria-current]="entry === currentPage() ? 'page' : null" [attr.aria-label]="'admin.pager.page' | t: { n: entry }" (click)="page.set(entry)">{{ entry }}</button>
+                    }
+                  }
+                </span>
+                <button type="button" [disabled]="currentPage() === pageCount()" (click)="page.set(currentPage() + 1)">{{ 'admin.pager.next' | t }}</button>
+              </div>
+            }
+          </nav>
         </div>
       }
     </section>
@@ -104,7 +127,30 @@ export class Dashboard {
   readonly kind = signal<KindFilter>('all');
   readonly sortKey = signal<SortKey>('lastSeenAt');
   readonly direction = signal<SortDirection>('desc');
+  // The whole filtered and sorted list; the table shows one page of it.
   protected readonly rows = computed(() => sortUsers(filterUsers(this.users(), this.kind()), this.sortKey(), this.direction()));
+  readonly page = signal(1);
+  protected readonly pageCount = computed(() => pageCount(this.rows().length, PAGE_SIZE));
+  // The page, kept inside the list when it gets shorter.
+  protected readonly currentPage = computed(() => Math.min(this.page(), this.pageCount()));
+  protected readonly pageRows = computed(() => paginate(this.rows(), this.currentPage(), PAGE_SIZE));
+  protected readonly pages = computed(() => pageWindow(this.currentPage(), this.pageCount()));
+  protected readonly rangeText = computed(() => {
+    const total = this.rows().length;
+    if (total === 0) return this.i18n.t('admin.pager.zero');
+    const from = (this.currentPage() - 1) * PAGE_SIZE + 1;
+    return this.i18n.t('admin.pager.range', { from, to: Math.min(this.currentPage() * PAGE_SIZE, total), total });
+  });
+
+  constructor() {
+    // A new filter or sort starts again at the first page.
+    effect(() => {
+      this.kind();
+      this.sortKey();
+      this.direction();
+      untracked(() => this.page.set(1));
+    });
+  }
 
   // A click anywhere in the row opens the user's page; the name link does that itself, so it is left alone.
   protected open(user: AdminUserRow, event?: Event): void {
@@ -139,10 +185,10 @@ export class Dashboard {
   }
 
   protected date(at: number): string {
-    return new Date(at).toLocaleDateString(this.dateLocale, { dateStyle: 'medium' });
+    return new Date(at).toLocaleDateString(this.dateLocale, { dateStyle: 'short' });
   }
 
   protected dateTime(at: number): string {
-    return new Date(at).toLocaleString(this.dateLocale, { dateStyle: 'medium', timeStyle: 'short' });
+    return new Date(at).toLocaleString(this.dateLocale, { dateStyle: 'short', timeStyle: 'short' });
   }
 }

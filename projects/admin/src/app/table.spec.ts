@@ -1,5 +1,5 @@
 import type { AdminUserRow } from 'protocol';
-import { filterUsers, sortByValue, sortRecords, sortUsers } from './table';
+import { filterUsers, pageCount, pageWindow, paginate, sortByValue, sortRecords, sortUsers } from './table';
 
 const row = (over: Partial<AdminUserRow>): AdminUserRow => ({ id: 'u', displayName: 'X', kind: 'registered', email: null, createdAt: 0, lastSeenAt: 0, games: 0, wins: 0, losses: 0, eliminated: 0, noResult: 0, soloGames: 0, onlineGames: 0, currentStreak: 0, bestStreak: 0, winRate: null, ...over });
 const ann = row({ id: '1', displayName: 'ann', email: 'ann@example.com', games: 5, winRate: 0.6, lastSeenAt: 30 });
@@ -95,5 +95,44 @@ describe('sortByValue', () => {
     const same = [{ id: 'x', n: 1 }, { id: 'y', n: 1 }];
     expect(order(sortByValue(same, (r) => r.n, 'asc'))).toEqual(['x', 'y']);
     expect(order(sortByValue(same, (r) => r.n, 'desc'))).toEqual(['x', 'y']);
+  });
+});
+
+describe('paginate', () => {
+  const rows = Array.from({ length: 45 }, (_, i) => i + 1);
+
+  it('cuts a page, counting from 1', () => {
+    expect(paginate(rows, 1, 20)).toEqual(rows.slice(0, 20));
+    expect(paginate(rows, 2, 20)).toEqual(rows.slice(20, 40));
+    expect(paginate(rows, 3, 20)).toEqual([41, 42, 43, 44, 45]);
+  });
+
+  it('gives an empty page past the end, and leaves its input alone', () => {
+    expect(paginate(rows, 4, 20)).toEqual([]);
+    expect(rows).toHaveLength(45);
+  });
+});
+
+describe('pageCount', () => {
+  it('rounds up, and is at least 1 even with no rows', () => {
+    expect(pageCount(45, 20)).toBe(3);
+    expect(pageCount(40, 20)).toBe(2);
+    expect(pageCount(1, 20)).toBe(1);
+    expect(pageCount(0, 20)).toBe(1);
+  });
+});
+
+describe('pageWindow', () => {
+  it('lists every page when there are few', () => {
+    expect(pageWindow(1, 1)).toEqual([1]);
+    expect(pageWindow(2, 5)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('keeps the first, the last and the neighbours of the current page, with null for a gap', () => {
+    expect(pageWindow(1, 10)).toEqual([1, 2, null, 10]);
+    expect(pageWindow(5, 10)).toEqual([1, null, 4, 5, 6, null, 10]);
+    expect(pageWindow(10, 10)).toEqual([1, null, 9, 10]);
+    expect(pageWindow(3, 10)).toEqual([1, 2, 3, 4, null, 10]);
+    expect(pageWindow(8, 10)).toEqual([1, null, 7, 8, 9, 10]);
   });
 });

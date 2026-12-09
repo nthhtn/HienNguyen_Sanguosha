@@ -14,6 +14,15 @@
   --bad: #b3261e;
   --radius: 8px;
   --gutter: 16px;
+  --row-h: 36px;
+  /* The brand bar. */
+  --bar-bg: #1e293b;
+  --bar-text: #f1f5f9;
+  --bar-muted: #cbd5e1;
+  --bar-hover: rgba(255, 255, 255, 0.12);
+  --bar-border: rgba(255, 255, 255, 0.3);
+  --bar-active-bg: #ffffff;
+  --bar-active-text: #1e293b;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
   line-height: 1.4;
@@ -32,6 +41,7 @@
     --danger: #f2877f;
     --good: #6cc58a;
     --bad: #f2877f;
+    --bar-bg: #0b1017;
   }
 }
 
@@ -47,6 +57,7 @@
   --danger: #f2877f;
   --good: #6cc58a;
   --bad: #f2877f;
+  --bar-bg: #0b1017;
 }
 
 *,

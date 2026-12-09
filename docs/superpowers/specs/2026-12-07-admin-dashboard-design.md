@@ -133,3 +133,12 @@ Two more pages in the admin app show stats across all users, one for Generals an
 - **Data:** `GET /api/admin/generals?mode=` and `GET /api/admin/modes?mode=`, behind the admin cookie, built from the same seat results and the same win and loss rules as everything else.
 - **Dev:** The admin dev server forwards `/images` to the game's dev server.
 - **Non-goals:** Opening a General for details, listing Generals nobody played, and a per-user split of these pages.
+
+## User list layout (added 2026-12-09)
+
+- **Pages:** The user list shows 20 users per page. Sort and the kind filter apply to the whole list, then it is cut into pages, and changing the filter or the sort returns to page 1.
+- **Pager:** Under the table: Previous and Next, the page numbers (the first, the last and the ones near the current page, with gaps as an ellipsis), and a "1–20 of 45" range. With one page there are no buttons, only the range.
+- **Height:** The table card is as tall as 20 rows, with the pager at its bottom edge, so the page does not jump between pages.
+- **Width:** The table fits a normal desktop window without sideways scrolling: Tighter cells and font, headers that wrap onto two lines, the short date format, and a centred container with a maximum width.
+- **Header (brand bar):** A dark bar that stays at the top while scrolling, with a soft shadow. The name is the brand, the nav items are pills with a clear active state, and the language switch and Sign Out match the bar.
+- **Scope:** The user list and the title bar. The other pages keep their layout.

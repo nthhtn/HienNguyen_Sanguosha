@@ -126,4 +126,75 @@ describe('Dashboard', () => {
     await settle();
     expect(text(el.querySelector('tbody tr td:nth-child(2)'))).toBe('Khách');
   });
+
+  describe('pages of 20', () => {
+    const many = Array.from({ length: 45 }, (_, i) => row({ id: `id-${i + 1}`, displayName: `User ${String(i + 1).padStart(2, '0')}`, lastSeenAt: Date.UTC(2026, 11, 1) - i * 60_000, games: i }));
+    const pager = (el: HTMLElement) => el.querySelector('.pager') as HTMLElement;
+    const pageButton = (el: HTMLElement, label: string) => [...el.querySelectorAll('.pager button')].find((b) => text(b) === label) as HTMLButtonElement;
+
+    it('shows the first 20, newest last seen first, with the range', async () => {
+      const { el } = await create(many);
+      expect(names(el)).toHaveLength(20);
+      expect(names(el)[0]).toBe('User 01');
+      expect(names(el)[19]).toBe('User 20');
+      expect(text(pager(el).querySelector('.range'))).toBe('1–20 of 45');
+    });
+
+    it('moves with Next and Previous, and the last page has what is left', async () => {
+      const { el, settle } = await create(many);
+      pageButton(el, 'Next').click();
+      await settle();
+      expect(names(el)[0]).toBe('User 21');
+      expect(text(pager(el).querySelector('.range'))).toBe('21–40 of 45');
+      pageButton(el, 'Next').click();
+      await settle();
+      expect(names(el)).toHaveLength(5);
+      expect(text(pager(el).querySelector('.range'))).toBe('41–45 of 45');
+      expect(pageButton(el, 'Next').disabled).toBe(true);
+      pageButton(el, 'Previous').click();
+      await settle();
+      expect(names(el)[0]).toBe('User 21');
+    });
+
+    it('disables Previous on the first page, and jumps with the page numbers', async () => {
+      const { el, settle } = await create(many);
+      expect(pageButton(el, 'Previous').disabled).toBe(true);
+      expect([...el.querySelectorAll('.pager .pages button')].map(text)).toEqual(['1', '2', '3']);
+      pageButton(el, '3').click();
+      await settle();
+      expect(names(el)[0]).toBe('User 41');
+      expect(pageButton(el, '3').getAttribute('aria-current')).toBe('page');
+      expect(pageButton(el, '1').getAttribute('aria-current')).toBeNull();
+    });
+
+    it('goes back to page 1 when the filter or the sort changes', async () => {
+      const { el, settle } = await create(many);
+      pageButton(el, '3').click();
+      await settle();
+      header(el, 'Games').click();
+      await settle();
+      expect(text(pager(el).querySelector('.range'))).toBe('1–20 of 45');
+      expect(names(el)[0]).toBe('User 45');
+      pageButton(el, '2').click();
+      await settle();
+      ([...el.querySelectorAll('.filter button')].find((b) => text(b) === 'Guest') as HTMLButtonElement).click();
+      await settle();
+      expect(names(el)).toEqual([]);
+      expect(text(pager(el).querySelector('.range'))).toBe('0 of 0');
+    });
+
+    it('has no buttons, only the range, when everything fits on one page', async () => {
+      const { el } = await create();
+      expect(text(pager(el).querySelector('.range'))).toBe('1–3 of 3');
+      expect(pager(el).querySelector('button')).toBeNull();
+    });
+
+    it('is in Vietnamese', async () => {
+      const { el } = await create(many, 'vi');
+      expect(text(pager(el).querySelector('.range'))).toBe('1–20 trên 45');
+      expect(pageButton(el, 'Trước')).toBeDefined();
+      expect(pageButton(el, 'Sau')).toBeDefined();
+      expect(pager(el).getAttribute('aria-label')).toBe('Các trang');
+    });
+  });
 });
