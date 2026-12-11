@@ -595,7 +595,7 @@ export const en = {
   'nav.play': 'Play Offline',
   'nav.online': 'Play Online',
   'nav.onlineOnly': 'Play',
-  'nav.library': 'Library',
+  'nav.wiki': 'Wiki',
   'nav.library.mode': 'Mode',
   'nav.settings': 'Settings',
   'nav.rules': 'Rules',

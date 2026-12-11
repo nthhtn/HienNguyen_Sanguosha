@@ -594,7 +594,7 @@ export const vi: Messages = {
   'nav.play': 'Chơi ngoại tuyến',
   'nav.online': 'Chơi trực tuyến',
   'nav.onlineOnly': 'Chơi',
-  'nav.library': 'Thư viện',
+  'nav.wiki': 'Wiki',
   'nav.library.mode': 'Chế độ',
   'nav.settings': 'Cài đặt',
   'nav.rules': 'Luật',

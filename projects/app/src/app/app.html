@@ -11,8 +11,8 @@
       <a mat-button class="nav-online" routerLink="/rooms" [class.active]="onlineActive()" [attr.aria-current]="onlineActive() ? 'page' : null" [attr.aria-label]="(flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t">
         <mat-icon>public</mat-icon><span class="label">{{ (flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t }}</span>
       </a>
-      <button mat-button type="button" class="nav-library" [matMenuTriggerFor]="libraryMenu" [class.active]="libraryActive()" [attr.aria-label]="'nav.library' | t">
-        <mat-icon>menu_book</mat-icon><span class="label">{{ 'nav.library' | t }}</span>
+      <button mat-button type="button" class="nav-library" [matMenuTriggerFor]="libraryMenu" [class.active]="libraryActive()" [attr.aria-label]="'nav.wiki' | t">
+        <mat-icon>menu_book</mat-icon><span class="label">{{ 'nav.wiki' | t }}</span>
       </button>
       <mat-menu #libraryMenu="matMenu">
         @for (page of libraryPages; track page.id) {
@@ -74,7 +74,7 @@
       <a class="drawer-link" routerLink="/play" [class.active]="playActive()" [attr.aria-current]="playActive() ? 'page' : null"><mat-icon>play_arrow</mat-icon>{{ 'nav.play' | t }}</a>
     }
     <a class="drawer-link" routerLink="/rooms" [class.active]="onlineActive()" [attr.aria-current]="onlineActive() ? 'page' : null"><mat-icon>public</mat-icon>{{ (flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t }}</a>
-    <div class="drawer-heading drawer-library"><mat-icon>menu_book</mat-icon>{{ 'nav.library' | t }}</div>
+    <div class="drawer-heading drawer-library"><mat-icon>menu_book</mat-icon>{{ 'nav.wiki' | t }}</div>
     @for (page of libraryPages; track page.id) {
       <a [class]="'drawer-link sub library-' + page.id" [routerLink]="libraryLink(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
     }

@@ -50,8 +50,8 @@ describe('App shell in Vietnamese', () => {
   it('the title, the five navigation items and their aria labels', async () => {
     const { el } = await render();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Tam quốc sát');
-    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Thư viện', 'Bộ tranh', 'Hướng dẫn']);
-    expect([...el.querySelectorAll('nav.nav > a, nav.nav > button')].map((i) => i.getAttribute('aria-label'))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Thư viện', 'Bộ tranh', 'Hướng dẫn']);
+    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Wiki', 'Bộ tranh', 'Hướng dẫn']);
+    expect([...el.querySelectorAll('nav.nav > a, nav.nav > button')].map((i) => i.getAttribute('aria-label'))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Wiki', 'Bộ tranh', 'Hướng dẫn']);
   });
 
   it('the Preview link (dev builds) is an icon named in Vietnamese, in sentence case', async () => {
@@ -62,7 +62,7 @@ describe('App shell in Vietnamese', () => {
     expect(preview.getAttribute('aria-label')).toBe('Xem trước');
   });
 
-  it('the Library menu names its pages in Vietnamese', async () => {
+  it('the Wiki menu names its pages in Vietnamese', async () => {
     const { fixture, el } = await render();
     (el.querySelector('nav.nav button.nav-library') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -106,7 +106,7 @@ describe('App shell in Vietnamese', () => {
     await TestBed.inject(I18n).setLocale('en');
     await fixture.whenStable();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Sanguosha');
-    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Play Offline', 'Play Online', 'Library', 'Art Sets', 'Tutorial']);
+    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Play Offline', 'Play Online', 'Wiki', 'Art Sets', 'Tutorial']);
     await TestBed.inject(I18n).setLocale('vi');
     await fixture.whenStable();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Tam quốc sát');

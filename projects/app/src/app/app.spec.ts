@@ -129,13 +129,13 @@ describe('App', () => {
     expect(el.querySelector('button.nav-library')!.classList).toContain('active');
   });
 
-  it('has five items in the bar: Play Offline, Play Online, Library, Art Sets and Tutorial, each with an icon', async () => {
+  it('has five items in the bar: Play Offline, Play Online, Wiki, Art Sets and Tutorial, each with an icon', async () => {
     const { el } = await render();
     const items = [...el.querySelectorAll('nav.nav > a, nav.nav > button')];
     expect(items.map((i) => [i.querySelector('.label')!.textContent, i.querySelector('mat-icon')!.textContent])).toEqual([
       ['Play Offline', 'play_arrow'],
       ['Play Online', 'public'],
-      ['Library', 'menu_book'],
+      ['Wiki', 'menu_book'],
       ['Art Sets', 'collections'],
       ['Tutorial', 'school'],
     ]);
@@ -148,7 +148,7 @@ describe('App', () => {
     return [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
   }
 
-  it('has a Library menu with Generals, Basic Cards, Equipment, Tools and Rules linking to the remembered mode', async () => {
+  it('has a Wiki menu with Generals, Basic Cards, Equipment, Tools and Rules linking to the remembered mode', async () => {
     localStorage.removeItem('library-mode');
     const { el, fixture } = await render();
     // The Library service loads after start-up (a dynamic import); let it settle.
@@ -170,7 +170,7 @@ describe('App', () => {
   });
 
   describe('art sets', () => {
-    it('links to the Art Sets page from the toolbar beside Library, with one set and with two', async () => {
+    it('links to the Art Sets page from the toolbar beside Wiki, with one set and with two', async () => {
       for (const catalog of [soloCatalog(), fakeCatalog()]) {
         TestBed.resetTestingModule();
         await TestBed.configureTestingModule({
@@ -233,10 +233,10 @@ describe('App', () => {
     expect(el.querySelector('a.nav-online')!.classList).toContain('active');
   });
 
-  it('marks Library active on Generals, card and Rules pages but not on Art Sets', async () => {
+  it('marks Wiki active on Generals, card and Rules pages but not on Art Sets', async () => {
     const { el, fixture } = await render();
     const library = el.querySelector('nav.nav button.nav-library') as HTMLButtonElement;
-    expect(library.getAttribute('aria-label')).toBe('Library');
+    expect(library.getAttribute('aria-label')).toBe('Wiki');
     for (const [url, active] of [['/wiki/rules/turn', true], ['/wiki/kingdom-wars/tools', true], ['/wiki/identity/basic', true], ['/wiki/art-sets', false], ['/setup', false]] as const) {
       await TestBed.inject(Router).navigateByUrl(url);
       fixture.detectChanges();
@@ -278,7 +278,7 @@ describe('App', () => {
   it('icon buttons have accessible names (Review Focus 4)', async () => {
     const { el } = await render();
     expect(el.querySelector('a.nav-play')!.getAttribute('aria-label')).toBe('Play Offline');
-    expect(el.querySelector('button.nav-library')!.getAttribute('aria-label')).toBe('Library');
+    expect(el.querySelector('button.nav-library')!.getAttribute('aria-label')).toBe('Wiki');
     expect(el.querySelector('a.nav-art-page')!.getAttribute('aria-label')).toBe('Art Sets');
     expect(el.querySelector('button.settings-menu')!.getAttribute('aria-label')).toBe('Settings');
   });
@@ -401,7 +401,7 @@ describe('App', () => {
       expect(el.querySelector('a[href="/device-info"]')).toBeNull();
     });
 
-    it('opens a drawer with Play, Online, the Library links, Art Sets and Tutorial', async () => {
+    it('opens a drawer with Play, Online, the Wiki links, Art Sets and Tutorial', async () => {
       localStorage.removeItem('library-mode');
       const { drawer } = await openDrawer();
       const hrefs = [...drawer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
@@ -418,7 +418,7 @@ describe('App', () => {
         '/preview',
       ]);
       expect(drawer.textContent).toContain('Play Online');
-      expect(drawer.querySelector('.drawer-heading.drawer-library')!.textContent).toContain('Library');
+      expect(drawer.querySelector('.drawer-heading.drawer-library')!.textContent).toContain('Wiki');
       expect(drawer.querySelector('.drawer-playback-speed')).toBeNull();
       expect(drawer.querySelector('.drawer-battlefield')).toBeNull();
     });

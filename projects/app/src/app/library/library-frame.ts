@@ -18,7 +18,7 @@ const path = (url: string): string => url.split(/[?#]/)[0];
     <div class="library-head">
       <app-library-mode-switch [links]="modeLinks()" [current]="mode()" />
       @if (packs().length > 1) {
-        <nav class="library-packs" [attr.aria-label]="'nav.library' | t">
+        <nav class="library-packs" [attr.aria-label]="'nav.wiki' | t">
           @for (id of packs(); track id) {
             <a [routerLink]="packLink(id)" [class.active]="id === pack" [attr.aria-current]="id === pack ? 'page' : null">{{ packLabel(id) | t }}</a>
           }
