@@ -316,6 +316,8 @@ export interface GeneralDefinition {
   maxHp: number;
   // From the data; read through content's seatGender (Gender Swords).
   gender?: 'male' | 'female';
+  // The add-on content pack this General belongs to (from its data). Absent: a base General, always in the pool.
+  pack?: string;
   skills: SkillDefinition[];
 }
 
@@ -334,7 +336,8 @@ export interface GameModeDefinition {
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
   // Largest table this mode can seat with the given content, if it is limited.
-  maxSeats?(registry: ContentRegistry): number;
+  // `rules` carries the game's add-on packs, which change the pool the limit is computed from.
+  maxSeats?(registry: ContentRegistry, rules?: GameRules): number;
 }
 
 export type ModeRegistry = Map<string, GameModeDefinition>;

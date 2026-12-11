@@ -443,6 +443,10 @@ export interface GameRules {
   // draw 2 cards or recover 1 HP. It adds a prompt, so a stored game keeps the value it started with
   // and absent means no reward.
   partnerReward?: boolean;
+  // The add-on content packs this game dealt Generals from (pack ids, such as an expansion's). A General
+  // tagged with a pack is only dealt when its pack is listed. A stored game keeps the list it started with;
+  // absent means none, so the pool is the base one.
+  addOnPackIds?: string[];
 }
 
 export interface GameState {

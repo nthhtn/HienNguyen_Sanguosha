@@ -186,7 +186,7 @@ const revealBonusTriggers: SkillTrigger[] = [
 
 export const guozhanMode: GameModeDefinition = {
   id: 'guozhan',
-  maxSeats: guozhanMaxSeats,
+  maxSeats: (registry) => guozhanMaxSeats(registry),
 
   setup: (seatIds, registry, rng, rules) => {
     const deck = deckFor(rules?.deck);
