@@ -114,7 +114,7 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 
 ### Kills
 
-- **Killing a Rebel (pages).** The killer draws 3 cards, whatever the killer's own role.
+- **Killing a Rebel (pages, changed 2026-12-11).** The killer draws 3 cards, unless the killer is a Rebel too (the developer's kill matrix: a Rebel killing a Rebel gets nothing).
 - **Killing a Loyalist (pages).** No bonus.
 - **The Lord kills a Loyalist (pages).** The Lord discards every hand and equipped card.
 - **Killing a Traitor (pages).** No bonus.

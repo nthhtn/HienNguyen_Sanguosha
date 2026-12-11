@@ -285,8 +285,15 @@ describe('Identity kill rules', () => {
 
   const roles: IdentityRole[] = ['lord', 'loyalist', 'rebel', 'rebel', 'traitor'];
 
-  it('killing a Rebel draws 3 for the killer, whatever its role', () => {
-    for (const killerId of ['seat-0', 'seat-1', 'seat-3', 'seat-4']) {
+  it('a Rebel killing a Rebel gets nothing', () => {
+    const before = table(roles);
+    const after = kill(before, 'seat-2', 'seat-3');
+    expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);
+    expect(handOf(after, 'seat-3').cards.length).toBe(handOf(before, 'seat-3').cards.length);
+  });
+
+  it('killing a Rebel draws 3 for the killer, unless the killer is a Rebel', () => {
+    for (const killerId of ['seat-0', 'seat-1', 'seat-4']) {
       const before = table(roles);
       const after = kill(before, 'seat-2', killerId);
       expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);

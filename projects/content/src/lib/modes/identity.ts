@@ -101,10 +101,13 @@ const killOf = (state: GameState, subject: unknown) => {
   return victim && killer ? { victim, killer } : null;
 };
 
-// Killing a Rebel draws 3 cards for the killer, whatever its own role.
+// Killing a Rebel draws 3 cards for the killer, unless the killer is a Rebel too.
 const rebelKillRewardTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
-  condition: (state, subject) => killOf(state, subject)?.victim.role === 'rebel',
+  condition: (state, subject) => {
+    const kill = killOf(state, subject);
+    return !!kill && kill.victim.role === 'rebel' && kill.killer.role !== 'rebel';
+  },
   effect: (state, subject) => [{ kind: 'DrawCardsEffect', seatId: killOf(state, subject)!.killer.id, count: REBEL_KILL_DRAW }],
 };
 
