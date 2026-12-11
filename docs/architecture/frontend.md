@@ -11,7 +11,8 @@ widgets and signals for reactive state.
 
 ```
 projects/app/src/app/
-  app.ts, app.routes.ts      shell: toolbar nav, deck menus, language switcher, music, lazy routes
+  app.ts, app.routes.ts      shell: toolbar nav, Library menu, Art Sets link, Settings menu, music, lazy routes
+  library/                   Library mode service, mode switch and the frame with pack tabs
   game.service.ts            the local application layer: one in-process game (see below)
   decision-timer.service.ts  per-decision countdowns for local games
   music.service.ts           background music and sound effects
@@ -59,7 +60,7 @@ the pages are not in the bundle.
   Over cases).
 - Recipes (`recipe.ts`) start a seeded game and edit its state directly (hands,
   HP, Equipment, phase), then let the engine run. They never decide rules.
-- Every title, description and control label is a catalog key (`preview.<id>.title`, `.description`, `preview.param.*`), so the pages follow the language switcher. Option lists (seats, phases, cards) are named by the app's own helpers.
+- Every title, description and control label is a catalog key (`preview.<id>.title`, `.description`, `preview.param.*`), so the pages follow the language choice in the Settings menu. Option lists (seats, phases, cards) are named by the app's own helpers.
 - To add one, add an entry to a group file in `dev/scenarios/` and list it in the
   group's test. `scenarios.spec.ts` builds every board scenario and fails, naming
   its id, if the window is no longer reached.
@@ -214,6 +215,7 @@ The live site can be installed from Chrome on Android as a full-screen, landscap
 
 - **Manifest:** [manifest.webmanifest](../../projects/app/public/manifest.webmanifest), linked from `index.html` with the theme colour. Its icons are masters in `projects/content/assets-src/ui/brand/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), shipped at `/images/ui/brand/`. The server sends it as `application/manifest+json`.
 - **Display mode:** `Layout.displayMode` is `fullscreen`, `standalone` (installed, status bar kept) or `browser`, read from `(display-mode: …)` media queries and followed while the page is open. `Layout.installed` is true for the first two.
+- **Toolbar:** Play Offline (development builds), Play Online, the Library menu, Art Sets and Tutorial on the left; Preview (development builds), the Settings menu (`SettingsMenu`: Battlefield, music, sound effects, playback speed, language) and the account on the right. On a phone the toolbar keeps the menu button, the title and Settings, and the drawer lists the links and the account.
 - **Device Info:** [device-info.ts](../../projects/app/src/app/device-info.ts) at `/device-info` shows the window size, display mode, orientation, layout and pixel ratio. It needs no sign-in and is the last link in the navigation drawer (not in the wide toolbar), since the installed app has no address bar.
 - **Phone board flag:** `FeatureFlags.phoneBoard` is on in every build (`featureFlagsFor`); it stays as a switch. While it is off, `Layout` ignores the display mode for `kind` (`phoneBoardAllowed` is false) and no install hint shows.
 - **Forcing a mode in dev:** `?display=fullscreen`, `?display=standalone` or `?display=browser` on any URL makes the tab act as that mode, kept in `sessionStorage` (`sgs.display`) until `?display=auto`. [display-mode-override.ts](../../projects/app/src/app/display-mode-override.ts) reads it through the `DISPLAY_MODE_OVERRIDE` token; a production build ignores it.
@@ -442,8 +444,8 @@ Owing a decision no longer speeds the queue up: The clock starts after the anima
 holds Slow, Normal, Fast or Instant (a factor of 0.5, 1, 2 or infinity).
 
 - Animations and local bots both read it.
-- For now the toolbar's speed menu is
-  hidden (`showPlaybackSpeed` in `app.ts`) and every game plays at Slow: No
+- The speed is a submenu of the toolbar's Settings menu (`SettingsMenu`),
+  shown only with `FEATURE_FLAGS.playbackSettings` (development builds). Otherwise every game plays at Slow: No
   choice is stored, and reduced motion does not change it.
 - The Compete and
   judgment popups keep their own timing and honour reduced motion separately.
@@ -613,10 +615,10 @@ A viewer chooses which art set the General portraits come from. Nothing about it
 - **Service:** `ArtSets` (`art-sets.service.ts`) holds the global set and per-General overrides as signals and stores them in `localStorage` (`art-set`, `art-set-overrides`). Stored values the catalog no longer supports are dropped on read, and blocked storage only means the choice is not remembered.
 - **Choice:** `ArtSets.choice()` is an `ArtChoice`. Every portrait call site passes it to `generalSkinUrl` or `generalFaceUrl`: `SeatAvatar`, `SeatPortrait`, `CardArt` (with `skin`), `PhoneSeatTile`, `SeatDetailsDialog` and the Rules Wiki's `SceneSeat`.
 - **Fallback:** A set that lacks a General falls back to `classic`. A face comes only from the set that supplied the portrait, so a set with no face crop shows its portrait on the phone tile.
-- **Picker:** `ArtSetsDialog` (a global radio per set, with its coverage as a fraction of Generals such as 63/66 Generals; no per General list, since one General's art is changed from its Wiki entry), opened from the toolbar button or the phone drawer. Both entries are hidden while only one set ships.
+- **Picker:** `ArtSetPicker` (`wiki/art-set-picker.ts`): A global radio per set, with its coverage as a fraction of Generals such as 63/66 Generals. It has no per General list, since one General's art is changed from its Wiki entry. It sits at the top of the Art Sets page and is hidden while only one set ships.
 - **Page:** `WikiArtSets` (`/wiki/art-sets`), one tab per art set (the set's id in `?tab=`, an unknown value gives the first set). It exists even while only `classic` ships.
   - **Gallery:** `ArtSetGallery` shows one set: its coverage, description, a Use This Set button and the Generals it covers grouped by Force (a General's Force is the force folder of its skin, `generalSkinForce`). It only shows, so one General's art is changed from its Wiki entry.
-  - **Entry points:** A toolbar link, a drawer link, and the picker's Browse All Art Sets button.
+  - **Entry points:** A top-level toolbar link and a drawer link. Art Sets has no mode switch: The sets are the same for every mode.
   - **Names:** `artGeneralName` gives a General's name by its base id, falling back to its Kingdom Wars name for the nine Generals that exist only there.
 - **Tiles:** `GeneralArtChoices` draws all of one General's artwork: a tile per covering set, marked In Use and Pinned, a press pins the General to that set, and Follow Global Set clears the pin. It lives in the popup below.
 - **Wiki entries:** `GeneralArtButton` ("Art Sets (n)") sits under the portrait of each Identity and Kingdom Wars General entry, only for a General with alternates, and opens `GeneralArtDialog` (a lazy import) with the same tiles at a larger size.
@@ -705,22 +707,28 @@ A viewer chooses which art set the General portraits come from. Nothing about it
 
 ## Wiki
 
-Each deck has its own pages, chosen by the parent route's `deck` data:
-`/wiki/identity/...` and `/wiki/kingdom-wars/...`, each with `generals`, `basic`,
-`equipment` and `tools`.
+The Wiki is the Library: Generals, Basic Cards, Equipment, Tools and Rules, reached from the toolbar's Library menu. Each page shows a mode switch, and the Generals and card pages a tab per content pack. Design: `docs/superpowers/specs/2026-12-11-navigation-bar-restructure-design.md`.
 
+- **Packs and modes.** Which packs a mode accepts comes from `MODE_REGISTRATIONS` and `PACKS` in `content`. `LIBRARY_PACKS` in `library/library-mode.ts` adds only what the UI needs: each pack's address segment. `LIBRARY_RULES_ROOT` gives each mode's Rules address.
+- **Production rule.** A production build (`FEATURE_FLAGS.productionContent`) offers only the modes and packs whose registration is `production`; a development build offers all. The Library never reads `FEATURE_FLAGS.identity`.
+- **Remembered mode.** `LibraryMode` keeps the mode in `localStorage` (`library-mode`, default `guozhan`). A stored mode the build does not offer reads as `guozhan` and is kept for a build that does. The Library menu links, and `/wiki` itself, open the remembered mode's pages.
+- **Mode switch.** `LibraryModeSwitch` lists the offered modes (hidden with one) and remembers the one chosen. The Rules shell and `LibraryFrame` both use it.
+- **Pack pages.** Each pack has its own pages, `/wiki/<pack>/...` (`/wiki/identity/...` and `/wiki/kingdom-wars/...`), each with `generals`, `basic`, `equipment` and `tools`, inside `LibraryFrame`.
+  - **Frame.** The mode switch, then a tab per pack of the mode (hidden with one), then the page. A pack tab opens the same page in that pack and drops `?tab=`. A mode that accepts the current pack keeps the page; another opens the same page of its default pack.
+  - **Mode of a pack page.** The remembered mode when it accepts the pack, else the first offered mode that does. A pack only one mode accepts makes that the remembered mode.
+  - **A shared pack.** A pack's pages read the same under every mode that accepts it: The Identity pack under Guozhan shows its Generals unchanged.
 - The card pages share one component.
 - The Identity
   Generals page and the Kingdom Wars Generals page are separate components, since
   a Kingdom Wars General is shown beside the Identity version it differs from.
 - The
-  older `/wiki/generals`-style addresses redirect to the Identity pages, the
+  older `/wiki/generals`-style addresses redirect to the Identity pages, and the
   former `/wiki/default/*`, `/wiki/dynasty-wars/*` and `/wiki/alternate/*` addresses to their renamed
-  decks, and `/wiki` itself to the Kingdom Wars Generals page.
+  decks.
 - `/wiki/rules/*` holds short hand-written Rules pages.
 - **Identity rules:**
   - `/wiki/rules/identity/*` holds Identity's own Overview, Setup and Roles, Winning and Kills, and Lord Skills pages, beside the shared Turn, Attack, Judgment and Glossary. The Lord Skills page lists the nine skills with the deck's text, what each does in Identity and its film; the Identity General entry also offers a Play Preview on a Lord skill only.
-  - A Guozhan | Identity switch in the Rules shell appears only with `FEATURE_FLAGS.identity`; the `identityEnabled` guard sends an Identity address to the Guozhan Overview otherwise.
+  - The Rules shell shows the Library's mode switch while the build offers more than one mode, and opening a mode's Rules page makes it the remembered mode. The `identityEnabled` guard still sends an Identity address to the Guozhan Overview when `FEATURE_FLAGS.identity` is off.
   - `RulesMode` reads the address. On an Identity page, `RichText` shows a sentence's `<key>.identity` sibling when the catalog has one, and keeps a link to a shared page inside Identity. A shared page therefore has one copy of its components.
   - The role table is counted from `roleSet` in `content`, and a spec compares it with the mode.
 - The pages are generated

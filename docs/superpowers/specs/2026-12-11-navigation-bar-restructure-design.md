@@ -139,6 +139,13 @@ The addresses do not change. The mode and pack are read from them.
 - **Redirects.** Every old address still lands on its page.
 - **Catalogs.** The existing English and Vietnamese catalog checks cover the new keys.
 
+## Calls made while building
+
+- **`RulesMode` stays.** The Rules pages keep `RulesMode` for `keyFor` and `pathFor`; `LibraryMode` sits beside it and the Rules shell feeds it the address's mode.
+- **No Settings group in the drawer.** The phone toolbar keeps ⚙, so the drawer does not repeat Battlefield and speed.
+- **Language moves into Settings.** This replaces the flag button that an earlier spec ("spec 3f") kept in the phone toolbar; the language is still one menu away in the toolbar.
+- **Pack tab labels** use the existing `roomPack.<packId>` keys.
+
 ## Left to the builder
 
 - Where the shared switch-and-tabs component lives and its name.

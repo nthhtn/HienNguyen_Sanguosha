@@ -151,6 +151,9 @@ describe('App', () => {
   it('has a Library menu with Generals, Basic Cards, Equipment, Tools and Rules linking to the remembered mode', async () => {
     localStorage.removeItem('library-mode');
     const { el, fixture } = await render();
+    // The Library service loads after start-up (a dynamic import); let it settle.
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
     let items = await openLibrary(fixture, el);
     expect(items.map((a) => [a.textContent!.trim(), a.getAttribute('href')])).toEqual([
       ['Generals', '/wiki/kingdom-wars/generals'],

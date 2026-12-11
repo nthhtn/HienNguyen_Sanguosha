@@ -16,7 +16,7 @@
       </button>
       <mat-menu #libraryMenu="matMenu">
         @for (page of libraryPages; track page.id) {
-          <a mat-menu-item [class]="'library-' + page.id" [routerLink]="library.link(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
+          <a mat-menu-item [class]="'library-' + page.id" [routerLink]="libraryLink(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
         }
       </mat-menu>
       <a mat-button class="nav-art-page" routerLink="/wiki/art-sets" [class.active]="artPageActive()" [attr.aria-current]="artPageActive() ? 'page' : null" [attr.aria-label]="'nav.artSetsPage' | t">
@@ -76,7 +76,7 @@
     <a class="drawer-link" routerLink="/rooms" [class.active]="onlineActive()" [attr.aria-current]="onlineActive() ? 'page' : null"><mat-icon>public</mat-icon>{{ (flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t }}</a>
     <div class="drawer-heading drawer-library"><mat-icon>menu_book</mat-icon>{{ 'nav.library' | t }}</div>
     @for (page of libraryPages; track page.id) {
-      <a [class]="'drawer-link sub library-' + page.id" [routerLink]="library.link(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
+      <a [class]="'drawer-link sub library-' + page.id" [routerLink]="libraryLink(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
     }
     <a class="drawer-link drawer-art-page" routerLink="/wiki/art-sets" [class.active]="artPageActive()" [attr.aria-current]="artPageActive() ? 'page' : null"><mat-icon>collections</mat-icon>{{ 'nav.artSetsPage' | t }}</a>
     @if (flags.tutorial) {

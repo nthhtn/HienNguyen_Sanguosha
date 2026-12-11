@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { Component, HostListener, computed, effect, inject, untracked } from '@angular/core';
+import { Component, HostListener, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -14,7 +14,7 @@ import { FEATURE_FLAGS } from './feature-flags';
 import { InstallPrompt } from './install-prompt.service';
 import { Layout } from './layout.service';
 import { MusicService } from './music.service';
-import { LibraryMode, LibraryPage } from './library/library-mode';
+import type { LibraryMode, LibraryPage } from './library/library-mode';
 import { SettingsMenu } from './settings-menu';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
@@ -29,7 +29,10 @@ import { TPipe } from './i18n/t.pipe';
 export class App {
   private readonly i18n = inject(I18n);
   protected readonly title = computed(() => this.i18n.t('app.title'));
-  protected readonly library = inject(LibraryMode);
+  private readonly injector = inject(Injector);
+  // The Library service loads after start-up: it needs the content package, which would otherwise weigh on every first
+  // load. Until it arrives the links open the default mode's pages.
+  private readonly library = signal<LibraryMode | null>(null);
   // The Library menu's pages, in order; each opens in the remembered mode.
   protected readonly libraryPages: { id: LibraryPage; label: MessageKey }[] = [
     { id: 'generals', label: 'nav.cards.generals' },
@@ -51,6 +54,10 @@ export class App {
   protected readonly devPreview = DEV_PREVIEW;
   protected readonly previewActive = computed(() => /^\/preview(\/|$|\?)/.test(this.url()));
   protected readonly onlineActive = computed(() => /^\/(rooms|my-games)(\/|$|\?)/.test(this.url()));
+
+  protected libraryLink(page: LibraryPage): string {
+    return this.library()?.link(page) ?? (page === 'rules' ? '/wiki/rules/overview' : `/wiki/kingdom-wars/${page}`);
+  }
 
   // A page of the Library: the Rules pages of any mode, or a pack's page of that kind (/wiki/<pack>/<page>).
   protected pageActive(page: LibraryPage): boolean {
@@ -76,6 +83,7 @@ export class App {
     });
     inject(MusicService).start();
     void this.auth.load();
+    void import('./library/library-mode').then(({ LibraryMode }) => this.library.set(this.injector.get(LibraryMode)));
   }
 
   @HostListener('document:keydown.escape')
