@@ -136,14 +136,6 @@ describe('JudgmentDialog', () => {
       expect(el.querySelector('.title-row app-decision-countdown')).not.toBeNull();
     });
 
-    it('tells the board the device was handed over in Pass and Play', () => {
-      const reveal = jest.fn();
-      const { el } = render(asking, { decision: signal<JudgmentDecisionView | null>({ kind: 'gate', seatId: 'seat-1', deciderName: 'Bo' }), reveal });
-      jest.advanceTimersByTime(2100);
-      TestBed.tick();
-      (el.querySelector('.decide button.reveal') as HTMLButtonElement).click();
-      expect(reveal).toHaveBeenCalledWith('seat-1');
-    });
   });
 
   it('keeps the clock in the title across a chain too, where the judge-again ask is timed', () => {

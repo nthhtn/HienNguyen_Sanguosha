@@ -91,9 +91,10 @@ describe('GameService', () => {
       expect(withBots.zones).toEqual(plain.zones);
     });
 
-    it('keeps naming pass-and-play seats Seat N', () => {
-      service.startFromState(allHumanState(service.registry, 3, 42));
-      expect(service.state()!.players.map((p) => [p.name, p.botNameId])).toEqual([['Seat 0', undefined], ['Seat 1', undefined], ['Seat 2', undefined]]);
+    it('names the person Seat 0 when no name was typed, and gives them no bot name', () => {
+      service.startGame(3, 42);
+      const person = service.state()!.players[0];
+      expect([person.name, person.botNameId]).toEqual(['Seat 0', undefined]);
     });
   });
 
@@ -215,7 +216,6 @@ describe('GameService in vs-bots mode', () => {
     expect(service.state()!.players.map((p) => p.kind)).toEqual(['human', 'bot', 'bot']);
     expect(service.humanSeatId()).toBe('seat-0');
     expect(service.botSeatIds()).toEqual(['seat-1', 'seat-2']);
-    expect(service.revealedSeatId()).toBe('seat-0');
     expect(service.visibleState()).not.toBeNull();
   });
 
@@ -288,12 +288,6 @@ describe('GameService in vs-bots mode', () => {
     expect(service.state()!.seats[1].generals).toBeNull();
     jest.advanceTimersByTime(1);
     expect(service.state()!.seats[1].generals).not.toBeNull();
-  });
-
-  it('lastMoveStart is null in vs-bots', () => {
-    service.startGame(3, 1);
-    service.submit(service.legalActions()[0]);
-    expect(service.lastMoveStart()).toBeNull();
   });
 
   it('hands a bot’s Slash to the human to answer', () => {
@@ -622,7 +616,7 @@ describe('GameService.startFromState', () => {
     jest.useRealTimers();
   });
 
-  it('loads the given state and reveals seat-0 in vs-bots mode', () => {
+  it('loads the given state as a new game', () => {
     service.startGame(3, 1);
     const loaded = { ...service.state()!, rules: { judgmentNotice: false } };
     const before = service.gameNumber();
@@ -630,7 +624,6 @@ describe('GameService.startFromState', () => {
     service.startFromState(loaded);
 
     expect(service.state()).toBe(loaded);
-    expect(service.revealedSeatId()).toBe('seat-0');
     expect(service.gameNumber()).toBe(before + 1);
   });
 
@@ -687,14 +680,12 @@ describe('GameService.showState', () => {
     service.startGame(3, 1);
     const state = service.state()!;
     const number = service.gameNumber();
-    const revealed = service.revealedSeatId();
     const next = { ...state, log: [...state.log] };
 
     service.showState(next);
 
     expect(service.state()).toBe(next);
     expect(service.gameNumber()).toBe(number);
-    expect(service.revealedSeatId()).toBe(revealed);
     expect(service.botThinkingSeatId()).toBeNull();
   });
 });
@@ -851,7 +842,7 @@ describe('GameService tutorial hooks', () => {
 
     expect(service.state()).toBeNull();
     expect(service.activeSeatId()).toBeNull();
-    expect(service.revealedSeatId()).toBeNull();
+    expect(service.visibleState()).toBeNull();
     expect(service.botThinkingSeatId()).toBeNull();
   });
 });

@@ -20,7 +20,6 @@ import { Layout } from '../layout.service';
 import { BoardPanel } from './board-panel';
 import { preloadCardArt } from './card-art-preload';
 import { SmallScreenPrompt } from './small-screen-prompt';
-import { RevealGateOverlay } from './reveal-gate-overlay';
 import { ActionList } from './action-list';
 import { RoundTable } from './round-table';
 import { SeatTile } from './seat-tile';
@@ -79,7 +78,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
   selector: 'app-game-board',
   // The board's own playback: it lives as long as the board does, and reads the board's GameService (online, the remote one).
   providers: [PlaybackDirector],
-  imports: [TPipe, TMsgPipe, TutorialAnchor, DecisionBanner, RevealGateOverlay, ActionList, PhaseIndicator, RoundTable, SeatTile, HandView, GameOver, GeneralSelection, SelectionRoster, RoleBadge, GameStartCountdown, DiscardPile, ActionHistoryPanel, BoardPanel, SmallScreenPrompt, PhoneBoard, CdkTrapFocus, NgTemplateOutlet, RouterLink, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [TPipe, TMsgPipe, TutorialAnchor, DecisionBanner, ActionList, PhaseIndicator, RoundTable, SeatTile, HandView, GameOver, GeneralSelection, SelectionRoster, RoleBadge, GameStartCountdown, DiscardPile, ActionHistoryPanel, BoardPanel, SmallScreenPrompt, PhoneBoard, CdkTrapFocus, NgTemplateOutlet, RouterLink, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
   template: `
     <!-- On the phone board (fixed over the page) these must sit above it; elsewhere the wrapper adds nothing. -->
     <div class="banners">
@@ -108,9 +107,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
       @if (gameOver(); as result) {
         <app-game-over [result]="result" [players]="state.players" [seats]="finalSeats()" [youSeatId]="gameService.humanSeatId()" (newGame)="goToSetup()" />
       } @else if (shownSeatId(); as activeSeatId) {
-        @if (gameService.humanSeatId() === null && gameService.revealedSeatId() !== activeSeatId) {
-          <app-reveal-gate-overlay [name]="nameOf(activeSeatId)" (revealed)="gameService.reveal(activeSeatId)" />
-        } @else if (visibleState(); as visible) {
+        @if (visibleState(); as visible) {
           @if (visible.phase === 'GeneralSelection') {
             <div class="selecting">
               <div class="selecting-main">
@@ -651,7 +648,7 @@ export class GameBoard {
   }
 
   protected readonly activeSeatId = this.gameService.activeSeatId;
-  // The state at the moment playback shows. The Pass and Play gate still reads the service's own.
+  // The state at the moment playback shows.
   protected readonly visibleState = this.director.displayedState;
   // The seats a resolution is about, from the plays the director shows; cleared once the centre empties.
   private readonly centre = signal<ResolutionCentre>(NO_CENTRE);
@@ -679,9 +676,9 @@ export class GameBoard {
   private readonly damageTimers = new Set<ReturnType<typeof setTimeout>>();
 
   protected readonly seatCueMap = computed((): Partial<Record<string, SeatCue>> => seatCues(this.director.current(), this.centre(), this.i18n.translator));
-  // The seat the board is shown for: the active one, or once the game is over, the one whose view
-  // plays out the last moves before Game Over.
-  protected readonly shownSeatId = computed(() => this.activeSeatId() ?? (this.gameService.state()?.result ? this.gameService.revealedSeatId() : null));
+  // The seat whose turn or answer the board shows: the active one, or once the game is over, the viewer's, while the
+  // last moves play out before Game Over.
+  protected readonly shownSeatId = computed(() => this.activeSeatId() ?? (this.gameService.state()?.result ? this.gameService.humanSeatId() : null));
   // The result, once playback has shown the moves that led to it.
   protected readonly gameOver = computed(() => (this.director.idle() ? (this.gameService.state()?.result ?? null) : null));
   // The screen stays on while the game runs (a phone would otherwise lock while the player waits), and is let go at
@@ -695,9 +692,7 @@ export class GameBoard {
   private readonly releaseScreenOnLeave = inject(DestroyRef).onDestroy(() => this.wakeLock.release());
   protected readonly lastError = this.gameService.lastError;
 
-  // Whose chair the table is seen from: the human in vs-bots, else the revealed active seat.
-  // The judgment on show, read off the table's public view: it is for every seat, so the pass-and-play
-  // gate does not hide it. Null when there is none.
+  // The judgment on show, read off the table's public view: it is for every seat. Null when there is none.
   private readonly judgmentView = computed(() => {
     const state = this.gameService.publicState();
     return state ? judgmentDescription(state, this.gameService.registry, this.i18n.translator) : null;
@@ -713,28 +708,25 @@ export class GameBoard {
 
   // Whether playback has reached the judgment. The fold never carries a judgment, so the displayed state
   // shows one only once playback is idle; a judgment after another must not open on the old one's view.
-  // Behind the Pass and Play gate nothing plays, so the table's own view decides.
   private readonly judgmentReached = computed(() => !this.director.displayedState() || this.director.idle());
 
   // A decision the viewer owes now, as the engine describes it (describeDecision, as DecisionTimer uses it): not
   // their own free Play Phase.
   private readonly decisionOwed = computed(() => {
     const state = this.gameService.state();
-    const seatId = this.gameService.humanSeatId() ?? this.activeSeatId();
+    const seatId = this.gameService.humanSeatId();
     if (!state || !seatId) return false;
     const decision = describeDecision(state, seatId, this.gameService.legalActions(), '');
     return !!decision && decision.kind !== 'play';
   });
 
   // The skill decision the Judgment popup waits on, as the viewer sees it: the engine's own question for the asked
-  // seat, a waiting line for the others, and in Pass and Play the hand-off before the asked seat's private view.
+  // seat, a waiting line for the others.
   private readonly judgmentDecisionView = computed(() => {
-    // Behind the Pass and Play gate there is no view of the asked seat yet: the public one tells who is asked.
     const state = this.visibleState() ?? this.gameService.publicState();
     const viewer = this.viewerSeatId();
     if (!state || !viewer) return null;
-    const shown = this.gameService.humanSeatId() !== null || this.gameService.revealedSeatId() === viewer;
-    return judgmentDecision(state, viewer, this.legalActions(), this.i18n.translator, shown);
+    return judgmentDecision(state, viewer, this.legalActions(), this.i18n.translator);
   });
 
   // What the board's action list offers: the acknowledgement of a judgment is the popup's, not a button on the board.
@@ -746,9 +738,10 @@ export class GameBoard {
     return state ? finalSeatViews(state) : [];
   });
 
-  protected readonly viewerSeatId = computed(() => this.gameService.humanSeatId() ?? this.shownSeatId());
+  // Whose chair the table is seen from: always the player's own seat.
+  protected readonly viewerSeatId = this.gameService.humanSeatId;
 
-  // The revealed seat's own hand, shown full-size below the table.
+  // The viewer's own hand, shown full-size below the table.
   protected readonly ownHand = computed<CardInstance[]>(() => {
     const visible = this.visibleState();
     const seatId = this.viewerSeatId();
@@ -829,8 +822,8 @@ export class GameBoard {
     return id ? generalDisplayName(id, this.i18n.translator) : '';
   });
 
-  // The viewer's own role while seats choose, read from their own redacted view (which keeps only it); in Pass and
-  // Play the view exists only once the gate is cleared. Undefined in Guozhan.
+  // The viewer's own role while seats choose, read from their own redacted view (which keeps only it). Undefined in
+  // Guozhan.
   protected readonly viewerRole = computed(() => {
     const visible = this.visibleState();
     const seatId = this.viewerSeatId();
@@ -969,7 +962,6 @@ export class GameBoard {
       choose: (action) => this.submit(action),
       // A skill's decision whether to change the card is not remembered for a timeout: running out declines it.
       resumed,
-      reveal: (seatId) => this.gameService.reveal(seatId),
       done: () => this.finishJudgmentSequence(),
       showCountdown: this.judgmentCountdown,
     };

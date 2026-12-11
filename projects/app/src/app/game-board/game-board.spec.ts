@@ -113,7 +113,6 @@ describe('GameBoard', () => {
     expect(el.textContent).toContain('No game in progress.');
     const link = el.querySelector('a[href="/setup"]');
     expect(link).not.toBeNull();
-    expect(el.querySelector('app-reveal-gate-overlay')).toBeNull();
     expect(el.querySelector('app-action-list')).toBeNull();
     expect(el.querySelector('app-game-over')).toBeNull();
   });
@@ -141,7 +140,6 @@ describe('GameBoard', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).toBeNull();
     expect(el.querySelector('app-general-selection')).not.toBeNull();
     expect(el.querySelector('app-action-list')).toBeNull();
     expect(el.querySelectorAll('app-general-selection [data-general-id]')).toHaveLength(7);
@@ -576,7 +574,6 @@ describe('GameBoard in vs-bots mode', () => {
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).toBeNull();
     expect(el.querySelector('app-general-selection')).not.toBeNull();
     expect(el.querySelector('app-phase-indicator')).toBeNull();
   });
@@ -655,7 +652,6 @@ describe('GameBoard in vs-bots mode', () => {
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).toBeNull();
     expect(el.querySelector('.your-seat app-seat-tile')!.textContent).toContain('(You)');
     expect(el.querySelector('app-round-table .thinking')!.textContent).toContain('is thinking');
     // Nothing is playable while a bot acts (Review Focus 4).
@@ -1358,7 +1354,7 @@ describe('GameBoard battle playback', () => {
   const director = () => fixture.debugElement.injector.get(PlaybackDirector);
   const openDialogs = <T>(type: new (...args: never[]) => T) =>
     TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof type && d.getState() === MatDialogState.OPEN);
-  // A Pass and Play game in its first Play Phase, the turn owner revealed; returns the other seat.
+  // A table of people in its first Play Phase, played by hand; returns the seat whose turn it is not.
   const playPhase = (): string => {
     gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
@@ -1542,6 +1538,8 @@ describe('GameBoard battle playback', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-game-over')).toBeNull();
     expect(el.querySelector('app-round-table')).not.toBeNull();
+    // The last move plays out from Seat 0's chair (Review Focus 1).
+    expect((fixture.componentInstance as unknown as { viewerSeatId(): string | null }).viewerSeatId()).toBe('seat-0');
     expect(quiet).not.toHaveBeenCalledWith(true);
     expect(sounds).not.toHaveBeenCalledWith('win');
     tick(1400 + 350);
@@ -1585,7 +1583,7 @@ describe('GameBoard battle playback', () => {
     expect(openDialogs(JudgmentDialog)).toHaveLength(1);
   });
 
-  it('Pass and Play: the move that ends the game plays out before Game Over', () => {
+  it('the move that ends the game plays out before Game Over', () => {
     // The same seeded moves twice: first to count them, then to stop before the last one.
     const play = (moves: number) => {
       gameService.startFromState(allHumanState(gameService.registry, 2, 1));

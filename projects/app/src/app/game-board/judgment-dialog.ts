@@ -18,8 +18,6 @@ export interface JudgmentDialogData {
   choose?: (action: Action) => void;
   // The popup is being rebuilt part-way (the language changed while it was minimized): no replay.
   resumed?: boolean;
-  // Pass and Play: shows the view of the seat whose player took the device.
-  reveal?: (seatId: string) => void;
   // The stage has played the card and the outcome. The board may close after this, not before.
   done?: () => void;
   // The notice countdown. False while this popup is finishing a sequence the table has already left,
@@ -56,7 +54,6 @@ export interface JudgmentDialogData {
             [decision]="data.decision?.() ?? null"
             [instant]="data.resumed ?? false"
             (chosen)="data.choose?.($event)"
-            (revealed)="data.reveal?.($event)"
             (unlocked)="data.done?.()"
           />
         }

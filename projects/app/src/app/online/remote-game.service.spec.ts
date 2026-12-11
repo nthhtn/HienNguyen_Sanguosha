@@ -52,7 +52,6 @@ describe('RemoteGameService', () => {
     expect(game.state()).toEqual({ ...opening.view, log: opening.events, rng: { seed: 0, counter: 0 } });
     expect(game.visibleState()).toBe(game.state());
     expect(game.humanSeatId()).toBe('seat-0');
-    expect(game.revealedSeatId()).toBe('seat-0');
     expect(game.activeSeatId()).toBe('seat-0');
     expect(game.legalActions()).toEqual(opening.legalActions);
     expect(game.offersNewGame).toBe(false);

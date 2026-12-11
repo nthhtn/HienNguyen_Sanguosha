@@ -8,15 +8,14 @@ interface Decision {
   state: GameState;
 }
 
-// Times every decision a person makes. The clock runs only while a game board
-// is on screen and the deciding seat's view is showing (in pass-and-play,
-// after the hand-off gate); bots are never timed. The engine says which clock
+// Times every decision the player makes. The clock runs only while a game board
+// is on screen and the decision is the player's own; bots are never timed. The engine says which clock
 // a decision runs on and how long it has (describeDecision, switchClock):
 //   - Responses, choices and discards: a clock per decision.
 //   - General selection: one clock per player for their whole choice.
 //   - The Play phase: one clock for the phase.
 // Any clock pauses whenever its decision isn't on screen (a response under
-// way, the pass-and-play gate, the board left for another page) and resumes
+// way, the board left for another page) and resumes
 // with the time it had left.
 // At zero the timer submits the UI's current pick if it gave one, else the
 // engine's default (defaultActionsFor).
@@ -57,8 +56,8 @@ export class DecisionTimer {
     const state = this.game.state();
     const seatId = this.game.activeSeatId();
     if (!state || !seatId) return null;
-    // Behind the gate, or a bot to move; a settled judgment is public, so it is clocked behind the gate too.
-    if (this.game.revealedSeatId() !== seatId && !awaitsAcknowledgement(state.judgmentView)) return null;
+    // A bot to move; a settled judgment is public, so it is clocked on a bot's turn too.
+    if (this.game.humanSeatId() !== seatId && !awaitsAcknowledgement(state.judgmentView)) return null;
     // A local game always has a person at the table, so the judgment animation is played for them.
     const spec = describeDecision(state, seatId, this.game.legalActions(), this.keyOf(state), { leadIn: true });
     // Keys are per game, so nothing paused in one game resumes in the next.

@@ -182,6 +182,16 @@ describe('DecisionTimer', () => {
       expect(game.state()!.log.some((e) => e.kind === 'JudgmentAcknowledgedEvent')).toBe(false);
     });
 
+    it("never clocks a bot's decision", () => {
+      game.botDelayMs = 1_000_000;
+      game.startGame(3, 1);
+      game.submit(game.legalActions()[0]);
+      TestBed.tick();
+      expect(game.activeSeatId()).toBe('seat-1');
+      expect(game.botSeatIds()).toContain('seat-1');
+      expect(timer.secondsLeft()).toBeNull();
+    });
+
     it('gives general selection 300 seconds, then picks the first legal pair', () => {
       game.startFromState(allHumanState(game.registry, 2, 1));
       TestBed.tick();

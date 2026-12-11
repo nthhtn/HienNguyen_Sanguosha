@@ -27,7 +27,6 @@ export type BoardGame = Pick<
   | 'judgmentSettled'
   | 'closeJudgment'
   | 'humanSeatId'
-  | 'revealedSeatId'
   | 'activeSeatId'
   | 'legalActions'
   | 'botSeatIds'
@@ -36,12 +35,10 @@ export type BoardGame = Pick<
   | 'gameStartsAt'
   | 'lastError'
   | 'previewEffect'
-  | 'reveal'
   | 'submit'
   | 'submitAll'
   | 'clearError'
   | 'clockWaitsForPlayback'
-  | 'lastMoveStart'
   | 'tutorialActive'
 >;
 
@@ -106,8 +103,6 @@ export class RemoteGameService implements BoardGame {
     const you = this._you();
     return this._room()?.members.find((m) => m.playerId === you)?.seatId ?? null;
   });
-  // Always the player's own seat, so the board never shows the pass-and-play gate.
-  readonly revealedSeatId: Signal<string | null> = this.humanSeatId;
 
   // During General Selection everyone chooses at once: your own seat while you are still choosing, else
   // the first seat that is.
@@ -138,8 +133,6 @@ export class RemoteGameService implements BoardGame {
 
   // The server clock runs whatever this screen shows, so playback catches up instead.
   readonly clockWaitsForPlayback: boolean = false;
-  // There is no Pass and Play gate online: playback never restarts from an earlier move.
-  readonly lastMoveStart: Signal<GameState | null> = signal<GameState | null>(null).asReadonly();
   // There is no Tutorial online: the board reads this for every response window.
   readonly tutorialActive: Signal<boolean> = signal(false).asReadonly();
   // The Tutorial refuses nothing online, so no window ever needs to open again.
@@ -202,9 +195,6 @@ export class RemoteGameService implements BoardGame {
     const ending = this.ending();
     if (ending) this._dismissed.set(ending.gameId);
   }
-
-  // The board never gates a remote seat.
-  reveal(_seatId: string): void {}
 
   submit(action: Action): void {
     this.submitAll([action]);
