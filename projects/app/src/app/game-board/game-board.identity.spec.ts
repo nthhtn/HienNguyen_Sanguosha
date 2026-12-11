@@ -231,8 +231,9 @@ describe('GameBoard: Identity in Pass and Play', () => {
 
     expect(order[0]).toBe(lord);
     expect(new Set(order).size).toBe(5);
-    // Every seat saw a different set of candidates: no id shown to two seats.
-    const all = [...seen.values()].flat();
+    // The others were dealt from the same shuffled pool, so no id was shown to two of them. (The Lord's unchosen
+    // candidates go back into that pool, so the Lord's set may overlap theirs.)
+    const all = [...seen.entries()].filter(([seatId]) => seatId !== lord).flatMap(([, ids]) => ids);
     expect(new Set(all).size).toBe(all.length);
   });
 });

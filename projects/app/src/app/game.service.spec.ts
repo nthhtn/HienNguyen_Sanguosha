@@ -653,7 +653,11 @@ describe('GameService in Identity mode', () => {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       expect(service.lastError()).toBeNull();
       const legal = service.legalActions();
-      service.submit(legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction') ?? legal[0]);
+      const pass = legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction');
+      const pending = service.state()!.pendingSelection;
+      // A selection that must pick cards takes the first ones it allows (the legal list holds an empty pick).
+      if (!pass && pending && legal[0].kind === 'SelectAction') service.submit({ ...legal[0], ids: pending.eligibleIds.slice(0, pending.min) });
+      else service.submit(pass ?? legal[0]);
     }
     const result = service.state()!.result!;
     expect(result).not.toBeNull();

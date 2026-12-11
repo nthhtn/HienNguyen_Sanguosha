@@ -261,7 +261,8 @@ function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: 
       seatId === viewerSeatId ? ids : ids.map(() => HIDDEN_GENERAL_ID),
     ])
   );
-  return { ...selection, candidates };
+  const { laterDeal: _secret, ...open } = selection;
+  return { ...open, candidates };
 }
 
 // The skill ids of another seat's hidden Generals that `viewerSeatId` must not
