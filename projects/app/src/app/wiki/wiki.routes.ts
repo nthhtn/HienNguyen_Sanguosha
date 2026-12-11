@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
 import { identityEnabled } from '../feature-flags';
+import { LibraryMode } from '../library/library-mode';
 
 // Rules pages that became sections of a bigger page, and the section each now lives in.
 const MERGED_RULES_PAGES: Record<string, string> = {
@@ -15,15 +16,17 @@ const MERGED_RULES_PAGES: Record<string, string> = {
 const generals = () => import('./wiki-generals').then((m) => m.WikiGenerals);
 const kingdomWarsGenerals = () => import('./wiki-kingdom-wars-generals').then((m) => m.WikiKingdomWarsGenerals);
 const artSets = () => import('./wiki-art-sets').then((m) => m.WikiArtSets);
+const frame = () => import('../library/library-frame').then((m) => m.LibraryFrame);
 const cards = () => import('./wiki-cards').then((m) => m.WikiCards);
 
-// Each deck has its own set of pages; the deck comes from the parent route's
-// data. The three card pages share one component, and each route names its
+// Each deck (content pack) has its own set of pages inside the Library frame (mode switch and pack tabs); the deck
+// and pack come from the parent route's data. The three card pages share one component, and each route names its
 // category. Kingdom Wars' Generals page is its own component.
 export const WIKI_ROUTES: Routes = [
   {
     path: 'identity',
-    data: { deck: 'identity' },
+    loadComponent: frame,
+    data: { deck: 'identity', pack: 'identity' },
     children: [
       { path: 'generals', loadComponent: generals },
       { path: 'basic', loadComponent: cards, data: { category: 'basic' } },
@@ -33,7 +36,8 @@ export const WIKI_ROUTES: Routes = [
   },
   {
     path: 'kingdom-wars',
-    data: { deck: 'kingdomWars' },
+    loadComponent: frame,
+    data: { deck: 'kingdomWars', pack: 'kingdomWars' },
     children: [
       { path: 'generals', loadComponent: kingdomWarsGenerals },
       { path: 'basic', loadComponent: cards, data: { category: 'basic' } },
@@ -83,5 +87,6 @@ export const WIKI_ROUTES: Routes = [
     ],
   },
   { path: 'art-sets', loadComponent: artSets },
-  { path: '', redirectTo: 'kingdom-wars/generals', pathMatch: 'full' },
+  // The bare address opens the Generals of the remembered mode's pack.
+  { path: '', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl(inject(LibraryMode).link('generals')) },
 ];
