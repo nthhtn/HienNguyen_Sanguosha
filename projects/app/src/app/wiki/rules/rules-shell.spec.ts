@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../../feature-flags';
+import { LibraryMode } from '../../library/library-mode';
 
 describe('the Identity Rules shell', () => {
   beforeEach(() => localStorage.clear());
@@ -52,6 +53,14 @@ describe('the Identity Rules shell', () => {
     expect((await openWith('/wiki/rules/turn', true)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(true);
     TestBed.resetTestingModule();
     expect((await openWith('/wiki/rules/turn', false)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(false);
+  });
+
+  it('remembers the mode of the Rules page it opens', async () => {
+    await openWith('/wiki/rules/identity/turn', true);
+    expect(TestBed.inject(LibraryMode).mode()).toBe('identity');
+    await TestBed.inject(Router).navigateByUrl('/wiki/rules/turn');
+    TestBed.tick();
+    expect(TestBed.inject(LibraryMode).mode()).toBe('guozhan');
   });
 
   it('with the flag off shows no switch and sends an Identity address to the Overview', async () => {
