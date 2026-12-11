@@ -1,6 +1,5 @@
 import { ART_SET_CATALOG_TOKEN } from './art-sets.service';
 import { fakeCatalog, soloCatalog } from './art-sets.testing';
-import { BattlefieldBackgrounds } from './battlefield-background.service';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -10,7 +9,8 @@ import { AuthService } from './auth/auth.service';
 import { FEATURE_FLAGS } from './feature-flags';
 import { DISPLAY_MODE_OVERRIDE } from './display-mode-override';
 import { Layout } from './layout.service';
-import { MUSIC_PLAYER_FACTORY, MusicService, SoundEffects } from './music.service';
+import { LibraryMode } from './library/library-mode';
+import { MUSIC_PLAYER_FACTORY } from './music.service';
 
 const me = signal<Me | null>(null);
 const loaded = signal(true);
@@ -73,92 +73,17 @@ describe('App', () => {
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
   });
 
-  // The two sound switches live in one Sound menu on the right of the bar.
-  async function openSound(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }, el: HTMLElement) {
-    (el.querySelector('button.sound-menu') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    return {
-      music: document.querySelector('.mat-mdc-menu-panel button.music-toggle') as HTMLButtonElement,
-      effects: document.querySelector('.mat-mdc-menu-panel button.effects-toggle') as HTMLButtonElement,
-    };
-  }
-
-  it('has one Sound menu in the toolbar with Background Music and Sound Effect, both on to begin with', async () => {
-    localStorage.clear();
-    const { fixture, el } = await render();
-    const trigger = el.querySelector('button.sound-menu') as HTMLButtonElement;
-    expect(trigger.getAttribute('aria-label')).toBe('Sound');
-    expect(el.querySelector('button.music-toggle')).toBeNull();
-    const { music, effects } = await openSound(fixture, el);
-    expect([music, effects].map((b) => b.textContent!.replace(/\s+/g, ' ').trim())).toEqual([expect.stringContaining('Background Music'), expect.stringContaining('Sound Effect')]);
-    expect([music, effects].map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true']);
-    expect(document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')).toHaveLength(2);
-    // The state is the item's own icon (note or muted note, speaker or muted speaker), with no check mark besides.
-    expect([music, effects].map((b) => [...b.querySelectorAll('mat-icon')].map((i) => i.textContent!.trim()))).toEqual([['music_note'], ['volume_up']]);
-    localStorage.clear();
-  });
-
-  it('switches the music with its item, leaving the sound effects as they were', async () => {
-    localStorage.clear();
-    const { fixture, el } = await render();
-    (await openSound(fixture, el)).music.click();
-    fixture.detectChanges();
-    expect(TestBed.inject(MusicService).enabled()).toBe(false);
-    expect(TestBed.inject(SoundEffects).enabled()).toBe(true);
-    await fixture.whenStable();
-    const { music, effects } = await openSound(fixture, el);
-    expect([music.getAttribute('aria-checked'), effects.getAttribute('aria-checked')]).toEqual(['false', 'true']);
-    localStorage.clear();
-  });
-
-  it('switches the sound effects with their own item, leaving the music as it was', async () => {
-    localStorage.clear();
-    const { fixture, el } = await render();
-    (await openSound(fixture, el)).effects.click();
-    fixture.detectChanges();
-    expect(TestBed.inject(SoundEffects).enabled()).toBe(false);
-    expect(TestBed.inject(MusicService).enabled()).toBe(true);
-    localStorage.clear();
-  });
-
-  it('shows a speaker on the Sound button while either is on, and a muted speaker when both are off', async () => {
-    localStorage.clear();
-    const { fixture, el } = await render();
-    const icon = () => el.querySelector('button.sound-menu mat-icon')!.textContent!.trim();
-    expect(icon()).toBe('volume_up');
-    TestBed.inject(MusicService).toggle();
-    fixture.detectChanges();
-    expect(icon()).toBe('volume_up');
-    TestBed.inject(SoundEffects).toggle();
-    fixture.detectChanges();
-    expect(icon()).toBe('volume_off');
-    localStorage.clear();
-  });
-
-  it('has one language button in the toolbar, before the Sound menu', async () => {
-    localStorage.clear();
+  it('puts the Settings menu in the bar, with the playback speed when playback settings are on', async () => {
     const { el } = await render();
-    const buttons = [...el.querySelectorAll('mat-toolbar app-language-switcher button')];
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Language']);
-    const switcher = el.querySelector('app-language-switcher')!;
-    const sound = el.querySelector('button.sound-menu')!;
-    expect(switcher.compareDocumentPosition(sound) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    localStorage.clear();
-  });
-
-  it('shows the playback speed setting when playback settings are on', async () => {
-    const { el } = await render();
-    expect(el.querySelector('button.playback-speed')).not.toBeNull();
+    expect(el.querySelector('mat-toolbar app-settings-menu button.settings-menu')).not.toBeNull();
+    expect(el.querySelector('mat-toolbar app-language-switcher')).toBeNull();
+    expect(el.querySelector('mat-toolbar button.sound-menu')).toBeNull();
+    expect(el.querySelector('mat-toolbar button.nav-battlefield')).toBeNull();
+    expect(el.querySelector('mat-toolbar button.playback-speed')).toBeNull();
   });
 
   describe('with test-only features off', () => {
     beforeEach(() => TestBed.overrideProvider(FEATURE_FLAGS, { useValue: { playOffline: false, playbackSettings: false, phoneBoard: false, tutorial: true } }));
-
-    it('hides the playback speed setting', async () => {
-      const { el } = await render('/rooms');
-      expect(el.querySelector('button.playback-speed')).toBeNull();
-    });
 
     it('keeps the Tutorial link, which runs on this device whether or not offline play is on', async () => {
       const { el } = await render('/rooms');
@@ -178,14 +103,12 @@ describe('App', () => {
     });
   });
 
-  it('puts Battlefield, the account, the language menu and the Sound menu on the right, in that order', async () => {
+  it('puts Preview, Art Set, Settings and the account on the right, in that order', async () => {
     const { el, fixture } = await render();
-    TestBed.inject(BattlefieldBackgrounds).available.set(true);
+    // The art sets load after start-up (a dynamic import); let them settle.
+    await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
-    const right = ['button.nav-battlefield', 'a.sign-in, button.account', 'app-language-switcher', 'button.sound-menu'].map(
-      (selector) => el.querySelector(selector)!
-    );
-    expect(el.querySelector('nav.nav .nav-battlefield')).toBeNull();
+    const right = ['a.nav-preview', 'button.nav-art-sets', 'app-settings-menu', 'a.sign-in, button.account'].map((selector) => el.querySelector(selector)!);
     for (let i = 1; i < right.length; i++) {
       expect(right[i - 1].compareDocumentPosition(right[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -205,54 +128,51 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/wiki/identity/generals');
     fixture.detectChanges();
     expect(play.classList).not.toContain('active');
-    expect(el.querySelector('button.nav-identity')!.classList).toContain('active');
-    expect(el.querySelector('button.nav-kingdom-wars')!.classList).not.toContain('active');
-    await TestBed.inject(Router).navigateByUrl('/wiki/kingdom-wars/tools');
-    fixture.detectChanges();
-    expect(el.querySelector('button.nav-identity')!.classList).not.toContain('active');
-    expect(el.querySelector('button.nav-kingdom-wars')!.classList).toContain('active');
+    expect(el.querySelector('button.nav-library')!.classList).toContain('active');
   });
 
-  it('has seven items in the bar: Play Offline, Play Online, Kingdom Wars, Identity, Rules, Art Sets and Tutorial, each with an icon', async () => {
+  it('has five items in the bar: Play Offline, Play Online, Wiki, Art Sets and Tutorial, each with an icon', async () => {
     const { el } = await render();
     const items = [...el.querySelectorAll('nav.nav > a, nav.nav > button')];
     expect(items.map((i) => [i.querySelector('.label')!.textContent, i.querySelector('mat-icon')!.textContent])).toEqual([
       ['Play Offline', 'play_arrow'],
       ['Play Online', 'public'],
-      ['Kingdom Wars', 'swords'],
-      ['Identity', 'castle'],
-      ['Rules', 'menu_book'],
+      ['Wiki', 'menu_book'],
       ['Art Sets', 'collections'],
       ['Tutorial', 'school'],
     ]);
   });
 
-  it('has a Battlefield menu with the default look and three backgrounds, remembering the pick', async () => {
-    localStorage.removeItem('battlefield-background');
-    const { el, fixture } = await render();
-    expect(el.querySelector('button.nav-battlefield')).toBeNull();
-    TestBed.inject(BattlefieldBackgrounds).available.set(true);
-    fixture.detectChanges();
-    (el.querySelector('button.nav-battlefield') as HTMLButtonElement).click();
+  async function openLibrary(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }, el: HTMLElement): Promise<HTMLAnchorElement[]> {
+    (el.querySelector('nav.nav button.nav-library') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    const items = [...document.querySelectorAll('.mat-mdc-menu-panel button[mat-menu-item]')] as HTMLButtonElement[];
-    expect(items.map((b) => b.textContent!.trim())).toEqual(['Default', 'Background 1', 'Background 2', 'Background 3']);
-    expect(items[0].classList).toContain('active');
-    items[2].click();
-    expect(TestBed.inject(BattlefieldBackgrounds).choice()).toBe('2');
-    expect(localStorage.getItem('battlefield-background')).toBe('2');
-    localStorage.removeItem('battlefield-background');
+    return [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
+  }
+
+  it('has a Wiki menu with Generals, Basic Cards, Equipment, Tools and Rules linking to the remembered mode', async () => {
+    localStorage.removeItem('library-mode');
+    const { el, fixture } = await render();
+    // The Library service loads after start-up (a dynamic import); let it settle.
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    let items = await openLibrary(fixture, el);
+    expect(items.map((a) => [a.textContent!.trim(), a.getAttribute('href')])).toEqual([
+      ['Generals', '/wiki/kingdom-wars/generals'],
+      ['Basic Cards', '/wiki/kingdom-wars/basic'],
+      ['Equipment', '/wiki/kingdom-wars/equipment'],
+      ['Tools', '/wiki/kingdom-wars/tools'],
+      ['Rules', '/wiki/rules/overview'],
+    ]);
+    TestBed.inject(LibraryMode).remember('identity');
+    fixture.detectChanges();
+    items = [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
+    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/wiki/identity/generals', '/wiki/identity/basic', '/wiki/identity/equipment', '/wiki/identity/tools', '/wiki/rules/identity/overview']);
+    localStorage.removeItem('library-mode');
   });
 
   describe('art sets', () => {
-    // The entry and the picker load after start-up (a dynamic import), so a test lets that settle first.
-    const settle = async (fixture: { detectChanges(): void }) => {
-      await new Promise((resolve) => setTimeout(resolve));
-      fixture.detectChanges();
-    };
-
-    it('links to the Art Sets page from the toolbar beside Rules, with one set and with two', async () => {
+    it('links to the Art Sets page from the toolbar beside Wiki, with one set and with two', async () => {
       for (const catalog of [soloCatalog(), fakeCatalog()]) {
         TestBed.resetTestingModule();
         await TestBed.configureTestingModule({
@@ -268,7 +188,8 @@ describe('App', () => {
         const link = el.querySelector('a.nav-art-page') as HTMLAnchorElement;
         expect(link.getAttribute('href')).toBe('/wiki/art-sets');
         expect(link.getAttribute('aria-label')).toBe('Art Sets');
-        expect(el.querySelector('a.nav-rules')!.nextElementSibling).toBe(link);
+        const items = [...el.querySelectorAll('nav.nav > a, nav.nav > button')];
+        expect(items[items.indexOf(el.querySelector('button.nav-library')!) + 1]).toBe(link);
       }
     });
 
@@ -279,26 +200,6 @@ describe('App', () => {
       expect(link.classList).toContain('active');
     });
 
-    it('offers no Art Sets picker button while only one set ships', async () => {
-      TestBed.overrideProvider(ART_SET_CATALOG_TOKEN, { useValue: soloCatalog() });
-      const { el, fixture } = await render();
-      await settle(fixture);
-      expect(el.querySelector('button.nav-art-sets')).toBeNull();
-    });
-
-    it('has an icon-only Choose Art Set button in the toolbar that opens the picker, when more than one set ships', async () => {
-      TestBed.overrideProvider(ART_SET_CATALOG_TOKEN, { useValue: fakeCatalog() });
-      const { el, fixture } = await render();
-      await settle(fixture);
-      const button = el.querySelector('button.nav-art-sets') as HTMLButtonElement;
-      expect(button.getAttribute('aria-label')).toBe('Choose Art Set');
-      expect(button.getAttribute('title')).toBe('Choose Art Set');
-      expect(button.textContent!.trim()).toBe('palette');
-      expect(button.querySelector('.label')).toBeNull();
-      button.click();
-      await settle(fixture);
-      expect(document.querySelector('app-art-sets-dialog')).not.toBeNull();
-    });
   });
 
   it('links Online to /rooms, highlighted on the online screens', async () => {
@@ -334,48 +235,15 @@ describe('App', () => {
     expect(el.querySelector('a.nav-online')!.classList).toContain('active');
   });
 
-  it('has no single Cards button any more', async () => {
-    const { el } = await render();
-    expect(el.querySelector('button.nav-cards')).toBeNull();
-  });
-
-  it('has an Identity menu with four options and no icons', async () => {
+  it('marks Wiki active on Generals, card and Rules pages but not on Art Sets', async () => {
     const { el, fixture } = await render();
-    (el.querySelector('nav.nav button.nav-identity') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const items = [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
-    expect(items.map((a) => [a.textContent!.trim(), a.getAttribute('href')])).toEqual([
-      ['Generals', '/wiki/identity/generals'],
-      ['Basic Cards', '/wiki/identity/basic'],
-      ['Equipment', '/wiki/identity/equipment'],
-      ['Tools', '/wiki/identity/tools'],
-    ]);
-    expect(items.every((a) => !a.querySelector('mat-icon'))).toBe(true);
-  });
-
-  it('has a Kingdom Wars menu with four enabled links, Generals first', async () => {
-    const { el, fixture } = await render();
-    (el.querySelector('nav.nav button.nav-kingdom-wars') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const items = [...document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')] as HTMLElement[];
-    expect(items.map((i) => i.textContent!.trim())).toEqual(['Generals', 'Basic Cards', 'Equipment', 'Tools']);
-    expect(items.map((a) => a.tagName)).toEqual(['A', 'A', 'A', 'A']);
-    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/generals', '/wiki/kingdom-wars/basic', '/wiki/kingdom-wars/equipment', '/wiki/kingdom-wars/tools']);
-    expect(items.some((a) => a.hasAttribute('disabled') || a.getAttribute('aria-disabled') === 'true')).toBe(false);
-  });
-
-  it('has a Rules link to the Overview, highlighted on any Rules page', async () => {
-    const { el, fixture } = await render();
-    const link = el.querySelector('nav.nav a.nav-rules') as HTMLAnchorElement;
-    expect(link.querySelector('mat-icon')!.textContent).toBe('menu_book');
-    expect(link.querySelector('.label')!.textContent).toBe('Rules');
-    expect(link.getAttribute('href')).toBe('/wiki/rules');
-    expect(link.classList).not.toContain('active');
-    await TestBed.inject(Router).navigateByUrl('/wiki/rules/turn');
-    fixture.detectChanges();
-    expect(link.classList).toContain('active');
+    const library = el.querySelector('nav.nav button.nav-library') as HTMLButtonElement;
+    expect(library.getAttribute('aria-label')).toBe('Wiki');
+    for (const [url, active] of [['/wiki/rules/turn', true], ['/wiki/kingdom-wars/tools', true], ['/wiki/identity/basic', true], ['/wiki/art-sets', false], ['/setup', false]] as const) {
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.detectChanges();
+      expect([url, library.classList.contains('active')]).toEqual([url, active]);
+    }
   });
 
   it('has a Tutorial link, highlighted on the Tutorial page', async () => {
@@ -405,19 +273,16 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/wiki/identity/basic');
     fixture.detectChanges();
     expect(el.querySelector('a.nav-play')!.getAttribute('aria-current')).toBeNull();
-    (el.querySelector('nav.nav button.nav-identity') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const current = [...document.querySelectorAll('.mat-mdc-menu-panel a[aria-current="page"]')];
-    expect(current.map((a) => a.textContent!.trim())).toEqual(['Basic Cards']);
+    const items = await openLibrary(fixture, el);
+    expect(items.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent!.trim())).toEqual(['Basic Cards']);
   });
 
   it('icon buttons have accessible names (Review Focus 4)', async () => {
     const { el } = await render();
     expect(el.querySelector('a.nav-play')!.getAttribute('aria-label')).toBe('Play Offline');
-    expect(el.querySelector('button.nav-identity')!.getAttribute('aria-label')).toBe('Identity');
-    expect(el.querySelector('button.nav-kingdom-wars')!.getAttribute('aria-label')).toBe('Kingdom Wars');
-    expect(el.querySelector('a.nav-rules')!.getAttribute('aria-label')).toBe('Rules');
+    expect(el.querySelector('button.nav-library')!.getAttribute('aria-label')).toBe('Wiki');
+    expect(el.querySelector('a.nav-art-page')!.getAttribute('aria-label')).toBe('Art Sets');
+    expect(el.querySelector('button.settings-menu')!.getAttribute('aria-label')).toBe('Settings');
   });
 
   it('loads who is signed in on start', async () => {
@@ -520,11 +385,16 @@ describe('App', () => {
       return { ...rendered, drawer: rendered.el.querySelector('.nav-drawer') as HTMLElement };
     }
 
-    it('shows the menu button, the title and the Sound menu in the bar, and no links', async () => {
-      const { el } = await render();
+    it('shows the menu button, the title, Art Set and Settings in the bar, and no links', async () => {
+      const { el, fixture } = await render();
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+      const artSet = el.querySelector('mat-toolbar button.nav-art-sets')!;
+      expect(artSet.compareDocumentPosition(el.querySelector('mat-toolbar button.settings-menu')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(el.querySelector('button.nav-menu')!.getAttribute('aria-label')).toBe('Menu');
       expect(el.querySelector('mat-toolbar h1')?.textContent).toContain('Sanguosha');
-      expect(el.querySelector('button.sound-menu')).not.toBeNull();
+      expect(el.querySelector('mat-toolbar button.settings-menu')).not.toBeNull();
+      expect(el.querySelector('mat-toolbar app-language-switcher')).toBeNull();
       expect(el.querySelector('nav.nav')).toBeNull();
       expect(el.querySelector('mat-toolbar a.sign-in')).toBeNull();
       expect(el.querySelector('.nav-drawer')).toBeNull();
@@ -537,14 +407,26 @@ describe('App', () => {
       expect(el.querySelector('a[href="/device-info"]')).toBeNull();
     });
 
-    it('opens a drawer with the same links the bar has on a wide screen', async () => {
+    it('opens a drawer with Play, Online, the Wiki links, Art Sets and Tutorial', async () => {
+      localStorage.removeItem('library-mode');
       const { drawer } = await openDrawer();
       const hrefs = [...drawer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-      expect(hrefs).toEqual(
-        expect.arrayContaining(['/play', '/rooms', '/wiki/kingdom-wars/generals', '/wiki/identity/tools', '/wiki/rules', '/tutorial', '/preview', '/sign-in'])
-      );
+      expect(hrefs.slice(0, 10)).toEqual([
+        '/play',
+        '/rooms',
+        '/wiki/kingdom-wars/generals',
+        '/wiki/kingdom-wars/basic',
+        '/wiki/kingdom-wars/equipment',
+        '/wiki/kingdom-wars/tools',
+        '/wiki/rules/overview',
+        '/wiki/art-sets',
+        '/tutorial',
+        '/preview',
+      ]);
       expect(drawer.textContent).toContain('Play Online');
-      expect(drawer.querySelectorAll('.drawer-playback-speed button').length).toBeGreaterThan(0);
+      expect(drawer.querySelector('.drawer-heading.drawer-library')!.textContent).toContain('Wiki');
+      expect(drawer.querySelector('.drawer-playback-speed')).toBeNull();
+      expect(drawer.querySelector('.drawer-battlefield')).toBeNull();
     });
 
     it('links to the Art Sets page from the drawer', async () => {
@@ -554,43 +436,6 @@ describe('App', () => {
       expect(link.textContent).toContain('Art Sets');
     });
 
-    it('lists Art Sets in the drawer only when more than one set ships, and closes the drawer when it opens the picker', async () => {
-      TestBed.overrideProvider(ART_SET_CATALOG_TOKEN, { useValue: soloCatalog() });
-      const single = await openDrawer();
-      await new Promise((resolve) => setTimeout(resolve));
-      single.fixture.detectChanges();
-      expect(single.drawer.querySelector('.drawer-art-sets')).toBeNull();
-      TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        imports: [App],
-        providers: [
-          { provide: AuthService, useValue: fakeAuth },
-          { provide: MUSIC_PLAYER_FACTORY, useValue: () => ({ loop: false, volume: 1, play: () => Promise.resolve(), pause: () => undefined }) },
-          { provide: ART_SET_CATALOG_TOKEN, useValue: fakeCatalog() },
-          provideRouter([{ path: 'setup', children: [] }]),
-        ],
-      }).compileComponents();
-      const { fixture, el } = await openDrawer();
-      await new Promise((resolve) => setTimeout(resolve));
-      fixture.detectChanges();
-      const entry = el.querySelector('.nav-drawer .drawer-art-sets button') as HTMLButtonElement;
-      expect(entry.textContent).toContain('Choose Art Set');
-      entry.click();
-      await new Promise((resolve) => setTimeout(resolve));
-      fixture.detectChanges();
-      expect(document.querySelector('app-art-sets-dialog')).not.toBeNull();
-      expect(TestBed.inject(Layout).navOpen()).toBe(false);
-    });
-
-    it('keeps the language menu out of the drawer and puts it in the bar, before the Sound menu (spec 3f)', async () => {
-      const { el, drawer } = await openDrawer();
-      expect(drawer.querySelector('app-language-switcher')).toBeNull();
-      const switcher = el.querySelector('mat-toolbar app-language-switcher')!;
-      const sound = el.querySelector('mat-toolbar button.sound-menu')!;
-      expect(switcher).not.toBeNull();
-      expect(switcher.compareDocumentPosition(sound) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
     it('marks the current page in the drawer', async () => {
       const rendered = await render('/wiki/rules/turn');
       (rendered.el.querySelector('button.nav-menu') as HTMLButtonElement).click();
@@ -598,19 +443,17 @@ describe('App', () => {
       await rendered.fixture.whenStable();
       rendered.fixture.detectChanges();
       const current = [...rendered.el.querySelectorAll('.nav-drawer a[aria-current="page"]')];
-      expect(current.map((a) => a.getAttribute('href'))).toEqual(['/wiki/rules']);
+      expect(current.map((a) => a.getAttribute('href'))).toEqual(['/wiki/rules/overview']);
     });
 
-    it('lists the Battlefield choices, and the signed-in account, in the drawer', async () => {
+    it('lists the signed-in account in the drawer', async () => {
       me.set({ id: 'u1', kind: 'registered', displayName: 'Ann', email: 'ann@example.com' });
       const rendered = await render();
-      TestBed.inject(BattlefieldBackgrounds).available.set(true);
       (rendered.el.querySelector('button.nav-menu') as HTMLButtonElement).click();
       rendered.fixture.detectChanges();
       const drawer = rendered.el.querySelector('.nav-drawer') as HTMLElement;
       expect(drawer.textContent).toContain('Ann');
       expect(drawer.querySelector('button.sign-out')).not.toBeNull();
-      expect([...drawer.querySelectorAll('.drawer-battlefield button')].map((b) => b.textContent!.trim())).toEqual(['Default', 'Background 1', 'Background 2', 'Background 3']);
     });
 
     it('ends with a Device Info link, after every other link', async () => {

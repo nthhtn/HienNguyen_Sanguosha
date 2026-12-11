@@ -9,21 +9,20 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { DEV_PREVIEW } from './dev/dev-routes';
-import { BATTLEFIELD_BACKGROUNDS, BattlefieldBackgrounds } from './battlefield-background.service';
 import { AuthService } from './auth/auth.service';
 import { FEATURE_FLAGS } from './feature-flags';
-import { LanguageSwitcher } from './i18n/language-switcher';
 import { InstallPrompt } from './install-prompt.service';
 import { Layout } from './layout.service';
-import { MusicService, SoundEffects } from './music.service';
-import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
+import { MusicService } from './music.service';
+import type { LibraryMode, LibraryPage } from './library/library-mode';
+import { ArtSetButton } from './art-set-button';
+import { SettingsMenu } from './settings-menu';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
-import type { DeckId } from 'content';
 import { TPipe } from './i18n/t.pipe';
 
 @Component({
-  imports: [NgTemplateOutlet, CdkTrapFocus, RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule, MatMenuModule, LanguageSwitcher, TPipe],
+  imports: [NgTemplateOutlet, CdkTrapFocus, RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule, MatMenuModule, ArtSetButton, SettingsMenu, TPipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -31,44 +30,18 @@ import { TPipe } from './i18n/t.pipe';
 export class App {
   private readonly i18n = inject(I18n);
   protected readonly title = computed(() => this.i18n.t('app.title'));
-  // One menu per deck, its pages under /wiki/<route>. A page that does not exist yet can be listed with `disabled: true`.
-  protected readonly deckMenus: { deck: DeckId; route: string; label: MessageKey; icon: string; fontSet?: string; pages: { path: string; label: MessageKey; disabled?: boolean }[] }[] = [
-    {
-      deck: 'kingdomWars',
-      route: 'kingdom-wars',
-      label: 'setup.deck.kingdomWars',
-      icon: 'swords', // "swords" only exists in Material Symbols, not the legacy Material Icons font.
-      fontSet: 'material-symbols-outlined',
-      pages: [
-        { path: '/wiki/kingdom-wars/generals', label: 'nav.cards.generals' },
-        { path: '/wiki/kingdom-wars/basic', label: 'nav.cards.basic' },
-        { path: '/wiki/kingdom-wars/equipment', label: 'nav.cards.equipment' },
-        { path: '/wiki/kingdom-wars/tools', label: 'nav.cards.tools' },
-      ],
-    },
-    {
-      deck: 'identity',
-      route: 'identity',
-      label: 'setup.deck.identity',
-      icon: 'castle',
-      pages: [
-        { path: '/wiki/identity/generals', label: 'nav.cards.generals' },
-        { path: '/wiki/identity/basic', label: 'nav.cards.basic' },
-        { path: '/wiki/identity/equipment', label: 'nav.cards.equipment' },
-        { path: '/wiki/identity/tools', label: 'nav.cards.tools' },
-      ],
-    },
-  ];
-
   private readonly injector = inject(Injector);
-  // Whether more than one art set ships, so the picker is offered. Both it and the picker load after start-up: they need
-  // the content package, which would otherwise weigh on every first load.
-  protected readonly artSetsOffered = signal(false);
-  protected readonly backgrounds = inject(BattlefieldBackgrounds);
-  protected readonly backgroundOptions = BATTLEFIELD_BACKGROUNDS.map((value) => ({
-    value,
-    label: (value === 'default' ? 'nav.battlefield.default' : `nav.battlefield.background${value}`) as MessageKey,
-  }));
+  // The Library service loads after start-up: it needs the content package, which would otherwise weigh on every first
+  // load. Until it arrives the links open the default mode's pages.
+  private readonly library = signal<LibraryMode | null>(null);
+  // The Library menu's pages, in order; each opens in the remembered mode.
+  protected readonly libraryPages: { id: LibraryPage; label: MessageKey }[] = [
+    { id: 'generals', label: 'nav.cards.generals' },
+    { id: 'basic', label: 'nav.cards.basic' },
+    { id: 'equipment', label: 'nav.cards.equipment' },
+    { id: 'tools', label: 'nav.cards.tools' },
+    { id: 'rules', label: 'nav.rules' },
+  ];
 
   private readonly router = inject(Router);
   private readonly url = toSignal(
@@ -83,26 +56,20 @@ export class App {
   protected readonly previewActive = computed(() => /^\/preview(\/|$|\?)/.test(this.url()));
   protected readonly onlineActive = computed(() => /^\/(rooms|my-games)(\/|$|\?)/.test(this.url()));
 
-  // The picker is offered from the bar, and from the drawer on a phone, which closes behind it.
-  protected async openArtSets(): Promise<void> {
-    this.layout.closeNav();
-    const { openArtSetsDialog } = await import('./art-sets-dialog');
-    openArtSetsDialog(this.injector);
+  protected libraryLink(page: LibraryPage): string {
+    return this.library()?.link(page) ?? (page === 'rules' ? '/wiki/rules/overview' : `/wiki/kingdom-wars/${page}`);
   }
 
-  protected deckActive(route: string): boolean {
-    return new RegExp(`^/wiki/${route}(/|$|\\?)`).test(this.url());
+  // A page of the Library: the Rules pages of any mode, or a pack's page of that kind (/wiki/<pack>/<page>).
+  protected pageActive(page: LibraryPage): boolean {
+    const path = this.url().split(/[?#]/)[0];
+    return page === 'rules' ? /^\/wiki\/rules(\/|$)/.test(path) : new RegExp(`^/wiki/[a-z-]+/${page}$`).test(path);
   }
+  protected readonly libraryActive = computed(() => /^\/wiki(\/|$|\?)/.test(this.url()) && !this.artPageActive());
   protected readonly artPageActive = computed(() => /^\/wiki\/art-sets(\/|$|\?)/.test(this.url()));
-  protected readonly rulesActive = computed(() => /^\/wiki\/rules(\/|$|\?)/.test(this.url()));
   protected readonly tutorialActive = computed(() => /^\/tutorial(\/|$|\?)/.test(this.url()));
 
-  protected readonly music = inject(MusicService);
-  protected readonly effects = inject(SoundEffects);
-
   protected readonly flags = inject(FEATURE_FLAGS);
-  protected readonly playbackSpeed = inject(PlaybackSpeed);
-  protected readonly speedOptions = PLAYBACK_SPEEDS.map((id) => ({ id, label: `speed.${id}` as MessageKey }));
 
   protected readonly auth = inject(AuthService);
   protected readonly layout = inject(Layout);
@@ -115,9 +82,9 @@ export class App {
       this.url();
       untracked(() => this.layout.closeNav());
     });
-    this.music.start();
+    inject(MusicService).start();
     void this.auth.load();
-    void import('./art-sets.service').then(({ ArtSets }) => this.artSetsOffered.set(this.injector.get(ArtSets).multiple));
+    void import('./library/library-mode').then(({ LibraryMode }) => this.library.set(this.injector.get(LibraryMode)));
   }
 
   @HostListener('document:keydown.escape')

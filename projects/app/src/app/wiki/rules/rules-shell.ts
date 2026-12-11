@@ -1,6 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { FEATURE_FLAGS } from '../../feature-flags';
+import { LibraryMode } from '../../library/library-mode';
+import { LibraryModeSwitch } from '../../library/library-mode-switch';
 import { TPipe } from '../../i18n/t.pipe';
 import { IDENTITY_RULES_PAGES, RULES_PAGES } from './rules-pages';
 import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
@@ -9,15 +10,12 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
 // the page beside it.
 @Component({
   selector: 'app-rules-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TPipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TPipe, LibraryModeSwitch],
   template: `
-    <div class="rules-layout" [class.has-mode]="identityOn">
+    <div class="rules-layout" [class.has-mode]="hasSwitch">
       <div class="rules-side">
-        @if (identityOn) {
-          <nav class="rules-mode" [attr.aria-label]="'rules.mode.label' | t">
-            <a [routerLink]="guozhanLink()" [attr.aria-current]="mode.identity() ? null : 'page'" [class.active]="!mode.identity()">{{ 'roomMode.guozhan' | t }}</a>
-            <a [routerLink]="identityLink()" [attr.aria-current]="mode.identity() ? 'page' : null" [class.active]="mode.identity()">{{ 'roomMode.identity' | t }}</a>
-          </nav>
+        @if (hasSwitch) {
+          <app-library-mode-switch class="rules-mode" [links]="{ guozhan: guozhanLink(), identity: identityLink() }" [current]="mode.identity() ? 'identity' : 'guozhan'" />
         }
         <nav class="rules-index" [attr.aria-label]="'nav.rules' | t">
           @for (page of pages(); track page.path) {
@@ -35,9 +33,7 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
        on a wide screen, a gap. The "On this page" bar (rules-groups.ts) reads --rules-top and --rules-mode-h too. */
     .rules-layout { --rules-bar: var(--mat-toolbar-standard-height, 64px); --rules-top: calc(var(--rules-bar) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1120px; margin: 0 auto; }
     .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 260px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
-    .rules-mode { display: flex; gap: 4px; padding: 4px 0 12px 4px; }
-    .rules-mode a { padding: 6px 16px; border-radius: 16px; color: var(--mat-sys-on-surface); text-decoration: none; font: var(--mat-sys-label-large); border: 1px solid var(--mat-sys-outline-variant); }
-    .rules-mode a.active { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); border-color: transparent; }
+    .rules-mode { display: block; padding: 4px 0 12px 4px; }
     .rules-index { display: flex; flex-direction: column; padding: 4px 0; border-right: 1px solid var(--mat-sys-outline-variant); }
     .rules-index a { padding: 14px 24px; color: var(--mat-sys-on-surface); text-decoration: none; border-left: 4px solid transparent; font: var(--mat-sys-title-medium); }
     .rules-index a:hover { background: var(--mat-sys-surface-container); }
@@ -59,9 +55,16 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
 })
 export class RulesShell {
   protected readonly mode = inject(RulesMode);
-  protected readonly identityOn = inject(FEATURE_FLAGS).identity;
+  private readonly library = inject(LibraryMode);
+  // The switch shows while the build offers more than one mode (the Library's rule, not the Identity flag).
+  protected readonly hasSwitch = this.library.modes.length > 1;
   protected readonly pages = computed(() => (this.mode.identity() ? IDENTITY_RULES_PAGES : RULES_PAGES));
   private readonly shared = computed(() => (SHARED_RULES_PAGES as readonly string[]).includes(this.mode.page()));
+
+  constructor() {
+    // Opening a mode's Rules page makes it the Library's remembered mode.
+    effect(() => this.library.remember(this.mode.identity() ? 'identity' : 'guozhan'));
+  }
 
   // Each link opens the current page in its mode, or that mode's Overview when the current page is the other mode's own
   // (Winning exists only in Identity).

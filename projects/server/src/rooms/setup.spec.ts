@@ -1,4 +1,5 @@
 import { roomSetupOf, rulesForSetup, validateSetup } from './setup';
+import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
 const code = (code: string) => expect.objectContaining({ code });
 const thrown = (fn: () => unknown): unknown => {
@@ -11,6 +12,7 @@ const thrown = (fn: () => unknown): unknown => {
 };
 
 describe('room setup', () => {
+  afterEach(restoreIdentityRegistration);
   it('a legacy row (no mode, deck identity) reads as guozhan with the identity pack', () => {
     expect(roomSetupOf({ modeId: null, contentPackIds: null, rules: { deck: 'identity' } })).toEqual({ modeId: 'guozhan', contentPackIds: ['identity'] });
   });
@@ -30,7 +32,8 @@ describe('room setup', () => {
     expect(validateSetup({ contentPackIds: ['identity'] }, false)).toEqual({ modeId: 'guozhan', contentPackIds: ['identity'] });
   });
 
-  it('validateSetup refuses an unknown mode, an unaccepted pack and, in production, Identity', () => {
+  it('validateSetup refuses an unknown mode, an unaccepted pack and, in production, a development-only Identity', () => {
+    markIdentityDevelopmentOnly();
     expect(thrown(() => validateSetup({ modeId: 'chess' }, false))).toEqual(code('unknown_mode'));
     expect(thrown(() => validateSetup({ modeId: 'identity', contentPackIds: ['kingdomWars'] }, false))).toEqual(code('invalid_content_pack'));
     expect(thrown(() => validateSetup({ contentPackIds: ['nope'] }, false))).toEqual(code('invalid_content_pack'));

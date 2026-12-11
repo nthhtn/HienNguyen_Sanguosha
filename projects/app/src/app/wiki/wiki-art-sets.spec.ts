@@ -50,4 +50,10 @@ describe('The Art Sets page', () => {
     harness.fixture.detectChanges();
     expect(el().querySelector('button.use')!.textContent!.trim()).toBe('In Use');
   });
+
+  it('has no art set picker: the art set is chosen from the Settings menu', async () => {
+    const { el } = await open('/wiki/art-sets');
+    expect(el().querySelector('app-art-set-picker')).toBeNull();
+    expect(el().querySelector('input[type="radio"]')).toBeNull();
+  });
 });

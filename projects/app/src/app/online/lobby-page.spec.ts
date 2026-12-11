@@ -74,7 +74,7 @@ describe('LobbyPage', () => {
   async function render(identity = true) {
     const rooms = { list: () => ({ rooms: [], seatLimits: { min: 2, max: 8 }, modes: MODE_OFFERS }), modes: () => MODE_OFFERS, refresh: jest.fn() };
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'rooms/:id', component: LobbyPage }, { path: 'rooms', children: [] }]), { provide: RoomsService, useValue: rooms }, { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }],
+      providers: [provideRouter([{ path: 'rooms/:id', component: LobbyPage }, { path: 'rooms', children: [] }]), { provide: RoomsService, useValue: rooms }, { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(identity), identity } }],
     });
     TestBed.overrideComponent(OnlineGame, { set: { imports: [], providers: [], template: '' } });
     TestBed.overrideComponent(LobbyPage, { set: { providers: [{ provide: LobbyService, useValue: lobby }, { provide: RemoteGameService, useValue: game }, { provide: ChatService, useValue: fakeChat() }, BoardChatState] } });
