@@ -3,12 +3,17 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../../feature-flags';
+import { LIBRARY_REGISTRY, LibraryMode } from '../../library/library-mode';
+import { developmentOnlyIdentityRegistry } from '../../library/library.testing';
 
 describe('the Identity Rules shell', () => {
   beforeEach(() => localStorage.clear());
 
+  // Without Identity: a production build whose registry has Identity development-only, as before 2026-12-11.
   const openWith = async (url: string, identity: boolean) => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }, ...(identity ? [] : [{ provide: LIBRARY_REGISTRY, useValue: developmentOnlyIdentityRegistry() }])],
+    });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     await harness.fixture.whenStable();
@@ -52,6 +57,21 @@ describe('the Identity Rules shell', () => {
     expect((await openWith('/wiki/rules/turn', true)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(true);
     TestBed.resetTestingModule();
     expect((await openWith('/wiki/rules/turn', false)).querySelector('.rules-layout')!.classList.contains('has-mode')).toBe(false);
+  });
+
+  it('remembers the mode of the Rules page it opens', async () => {
+    await openWith('/wiki/rules/identity/turn', true);
+    expect(TestBed.inject(LibraryMode).mode()).toBe('identity');
+    await TestBed.inject(Router).navigateByUrl('/wiki/rules/turn');
+    TestBed.tick();
+    expect(TestBed.inject(LibraryMode).mode()).toBe('guozhan');
+  });
+
+  it('opens the Identity Rules whenever the Library offers Identity, whatever the Identity flag says', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), identity: false } }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/wiki/rules/identity/winning');
+    expect(TestBed.inject(Router).url).toBe('/wiki/rules/identity/winning');
   });
 
   it('with the flag off shows no switch and sends an Identity address to the Overview', async () => {

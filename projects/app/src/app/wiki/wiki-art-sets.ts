@@ -7,7 +7,8 @@ import { TPipe } from '../i18n/t.pipe';
 import { ArtSetGallery } from './art-set-gallery';
 import { tabQueryParam } from './tab-param';
 
-// Every art set to look at and choose from, one tab per set (the tab is the set's id in `?tab=`). A General's own art is
+// Every art set to look at, one tab per set (the tab is the set's id in `?tab=`). The art set in use is chosen from the
+// Settings menu or a set's Use This Set button. A General's own art is
 // changed from its entry in the Wiki's General pages, not here.
 @Component({
   selector: 'app-wiki-art-sets',

@@ -116,15 +116,29 @@ function applyOneGeneralChoice(
         }
       : s
   );
-  const remaining = Object.fromEntries(
+  const remaining: Record<string, string[]> = Object.fromEntries(
     Object.entries(selection.candidates).filter(([seatId]) => seatId !== action.seatId)
   );
+  // The first seat's choice deals everyone else from the rest of the shuffled pool, its unchosen candidates included.
+  const later = selection.laterDeal && action.seatId === selection.firstSeatId ? selection.laterDeal : null;
+  let spareGenerals = state.spareGenerals;
+  if (later) {
+    const rest = later.pool.filter((id) => id !== action.mainId);
+    later.seatIds.forEach((seatId, index) => {
+      remaining[seatId] = rest.slice(index * later.perSeat, (index + 1) * later.perSeat);
+    });
+    // Nobody's Generals are the spare pool for Forms (a General that deals Forms stays out of it).
+    spareGenerals = rest
+      .slice(later.seatIds.length * later.perSeat)
+      .filter((id) => !(registry.generals.get(id)?.skills ?? []).some((s) => s.spareGenerals));
+  }
   const finished = Object.keys(remaining).length === 0;
   const event: GeneralsChosenEvent = { kind: 'GeneralsChosenEvent', seatId: action.seatId };
   return {
     state: {
       ...state,
       seats,
+      ...(later ? { spareGenerals } : {}),
       phase: finished ? 'Start' : 'GeneralSelection',
       generalSelection: finished ? null : { candidates: remaining, generalsPerSeat: 1 },
       log: [...state.log, event],

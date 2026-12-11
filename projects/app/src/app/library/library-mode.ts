@@ -1,0 +1,112 @@
+import { inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { MODE_REGISTRATIONS, PACKS } from 'content';
+import type { ContentPackRegistration, ModeRegistration } from 'content';
+import { FEATURE_FLAGS } from '../feature-flags';
+
+// The Library's pages: Generals, the three card pages and Rules.
+export type LibraryPage = 'generals' | 'basic' | 'equipment' | 'tools' | 'rules';
+
+// What only the UI knows about a pack: the address segment of its pages, /wiki/<slug>/<page>. Which modes accept a pack
+// comes from content's registry, never from here.
+export const LIBRARY_PACKS: Record<string, { slug: string }> = {
+  kingdomWars: { slug: 'kingdom-wars' },
+  identity: { slug: 'identity' },
+};
+
+// What the Wiki reads: content's modes and packs, and each pack's address segment. A token so a test can add a pack.
+export interface LibraryRegistry {
+  modes: Record<string, Pick<ModeRegistration, 'id' | 'packIds' | 'defaultPackId' | 'production'>>;
+  packs: Record<string, ContentPackRegistration>;
+  slugs: Record<string, string>;
+}
+export const LIBRARY_REGISTRY = new InjectionToken<LibraryRegistry>('LIBRARY_REGISTRY', {
+  providedIn: 'root',
+  factory: () => ({ modes: MODE_REGISTRATIONS, packs: PACKS, slugs: Object.fromEntries(Object.entries(LIBRARY_PACKS).map(([id, p]) => [id, p.slug])) }),
+});
+
+// Where each mode's Rules pages live.
+export const LIBRARY_RULES_ROOT: Record<string, string> = {
+  guozhan: '/wiki/rules',
+  identity: '/wiki/rules/identity',
+};
+
+const KEY = 'library-mode';
+const DEFAULT_MODE = 'guozhan';
+
+// The mode the Library shows, remembered between pages and visits, and the modes and packs this build offers: a
+// production build offers only those whose registration is production, a development build offers every one.
+@Injectable({ providedIn: 'root' })
+export class LibraryMode {
+  private readonly productionOnly = inject(FEATURE_FLAGS).productionContent;
+  private readonly registry = inject(LIBRARY_REGISTRY);
+
+  readonly modes: readonly string[] = Object.values(this.registry.modes)
+    .filter((m) => !this.productionOnly || m.production)
+    .map((m) => m.id);
+
+  // A stored mode this build does not offer reads as the default, and the stored value is kept for a build that does.
+  private readonly chosen = signal(this.offered(read()) ?? DEFAULT_MODE);
+  readonly mode = this.chosen.asReadonly();
+
+  // The Wiki's packs of a mode: its own deck's pack, then each expansion pack it accepts. A pack that is another mode's own
+  // deck belongs to that mode's Wiki, even when this mode can be played with it (Guozhan with the Identity deck).
+  packsFor(modeId: string): readonly string[] {
+    const { modes, packs } = this.registry;
+    const mode = Object.hasOwn(modes, modeId) ? modes[modeId] : undefined;
+    if (!mode) return [];
+    const othersOwn = new Set(Object.values(modes).filter((m) => m.id !== modeId).map((m) => m.defaultPackId));
+    return mode.packIds.filter((id) => Object.hasOwn(packs, id) && (!this.productionOnly || packs[id].production) && (id === mode.defaultPackId || !othersOwn.has(id)));
+  }
+
+  // The remembered mode when it accepts the pack, else the first offered mode that does.
+  modeForPack(packId: string): string {
+    if (this.packsFor(this.mode()).includes(packId)) return this.mode();
+    return this.modes.find((m) => this.packsFor(m).includes(packId)) ?? this.mode();
+  }
+
+  packForSlug(slug: string): string | undefined {
+    return Object.keys(this.registry.slugs).find((id) => this.registry.slugs[id] === slug);
+  }
+
+  // The address segment of a pack's pages.
+  slugFor(packId: string): string {
+    return this.registry.slugs[packId] ?? LIBRARY_PACKS['kingdomWars'].slug;
+  }
+
+  remember(modeId: string): void {
+    if (!this.modes.includes(modeId)) return;
+    this.chosen.set(modeId);
+    try {
+      localStorage.setItem(KEY, modeId);
+    } catch {
+      // Not remembered; the choice still holds for this visit.
+    }
+  }
+
+  // The address of a Library page in a mode: its Rules Overview, or the page of its default pack.
+  link(page: LibraryPage, modeId: string = this.mode()): string {
+    if (page === 'rules') return `${LIBRARY_RULES_ROOT[modeId] ?? LIBRARY_RULES_ROOT[DEFAULT_MODE]}/overview`;
+    const packs = this.packsFor(modeId);
+    const registration = Object.hasOwn(this.registry.modes, modeId) ? this.registry.modes[modeId] : undefined;
+    const pack = registration && packs.includes(registration.defaultPackId) ? registration.defaultPackId : packs[0];
+    return `/wiki/${this.slugFor(pack)}/${page}`;
+  }
+
+  private offered(modeId: string | null): string | undefined {
+    return modeId !== null && this.modes.includes(modeId) ? modeId : undefined;
+  }
+}
+
+function read(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+// Sends an Identity Rules address to the Guozhan Overview when the Library does not offer Identity: the same rule as the
+// mode switch, so the switch never links to a page this guard turns away.
+export const identityRulesOffered: CanActivateFn = () =>
+  inject(LibraryMode).modes.includes('identity') ? true : inject(Router).parseUrl('/wiki/rules/overview');

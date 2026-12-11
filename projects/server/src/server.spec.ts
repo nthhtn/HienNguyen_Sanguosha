@@ -5,8 +5,10 @@ import { drawSeats } from './game/engineGame';
 import { createPostgresRepositories } from './persistence/postgres/postgresRepositories';
 import { createTestDatabase } from './persistence/postgres/testDatabase';
 import { createServer } from './server';
+import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from './rooms/testing';
 
 describe('createServer', () => {
+  afterEach(restoreIdentityRegistration);
   it('serves the auth API on the in-memory store when there is no DATABASE_URL', async () => {
     const server = await createServer(loadConfig({}), { logger: false });
     try {
@@ -24,6 +26,7 @@ describe('createServer', () => {
   });
 
   it('lists rooms with the seat limits the content allows', async () => {
+    markIdentityDevelopmentOnly();
     const server = await createServer(loadConfig({}), { logger: false });
     try {
       const guest = await server.app.inject({
@@ -36,7 +39,7 @@ describe('createServer', () => {
       const list = await server.app.inject({ method: 'GET', url: '/api/rooms', cookies: { sgs_session: session } });
       const max = guozhanMaxSeats(buildContentRegistry());
       expect(list.json()).toEqual({ rooms: [], seatLimits: { min: 2, max }, modes: expect.any(Array) });
-      // Not production: the development-only modes are offered, marked.
+      // Not production: the development-only modes (Identity, marked so here) are offered, marked.
       expect(list.json().modes.map((m: { id: string; developmentOnly: boolean }) => [m.id, m.developmentOnly])).toEqual([['guozhan', false], ['identity', true]]);
       expect(list.json().modes[0].seatLimits).toEqual({ min: 2, max });
     } finally {
@@ -44,7 +47,8 @@ describe('createServer', () => {
     }
   });
 
-  it('passes config.production to the rooms: a production server refuses an Identity room with mode_not_available', async () => {
+  it('passes config.production to the rooms: a production server refuses a development-only Identity room with mode_not_available', async () => {
+    markIdentityDevelopmentOnly();
     const server = await createServer({ ...loadConfig({}), production: true }, { logger: false });
     try {
       const guest = await server.app.inject({

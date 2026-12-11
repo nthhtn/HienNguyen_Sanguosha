@@ -9,6 +9,7 @@ import { RecordingMailer } from '../mail/recordingMailer';
 import { createMemoryRepositories } from '../persistence/memory/memoryRepositories';
 import { RoomService } from '../rooms/roomService';
 import { buildApp } from './app';
+import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from '../rooms/testing';
 
 const ORIGIN = 'http://localhost:4200';
 const registry = buildContentRegistry();
@@ -34,6 +35,7 @@ const createRoom = (app: FastifyInstance, session: string, body: object = {}) =>
   post(app, '/api/rooms', { seatCount: 4, rules: { firstRevealDraw: true }, displayName: 'Ann', ...body }, session);
 
 describe('room routes', () => {
+  afterEach(restoreIdentityRegistration);
   let app: FastifyInstance;
   afterEach(async () => {
     await app?.close();
@@ -54,6 +56,7 @@ describe('room routes', () => {
   });
 
   it('creates a room and lists it, with the seat limits', async () => {
+    markIdentityDevelopmentOnly();
     ({ app } = await setup());
     const ann = await signUp(app, 'Ann');
     const created = await createRoom(app, ann);
@@ -68,7 +71,8 @@ describe('room routes', () => {
     });
   });
 
-  it('POST /api/rooms with modeId identity answers 403 mode_not_available when production is set and 201 otherwise', async () => {
+  it('POST /api/rooms with a development-only modeId identity answers 403 mode_not_available when production is set and 201 otherwise', async () => {
+    markIdentityDevelopmentOnly();
     ({ app } = await setup({ production: true }));
     const refused = await createRoom(app, await signUp(app, 'Ann'), { modeId: 'identity', contentPackIds: ['identity'] });
     expect(refused.statusCode).toBe(403);

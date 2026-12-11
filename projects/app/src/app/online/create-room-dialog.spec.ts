@@ -15,7 +15,7 @@ describe('CreateRoomDialog', () => {
       imports: [CreateRoomDialog],
       providers: [
         { provide: RoomsService, useValue: rooms },
-        { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) },
+        { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(identity), identity } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: { seatLimits: { min: 2, max: 8 }, displayName: 'Ann' } },
       ],

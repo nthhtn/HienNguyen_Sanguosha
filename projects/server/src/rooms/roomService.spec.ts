@@ -6,7 +6,7 @@ import { createMemoryRepositories } from '../persistence/memory/memoryRepositori
 import { UserRecord } from '../persistence/records';
 import type { Repositories } from '../persistence/repositories';
 import { HOST_AWAY_MS, LOBBY_IDLE_MS, RoomService, RoomServiceDeps } from './roomService';
-import { FakeConnection } from './testing';
+import { FakeConnection, markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
 const T0 = Date.parse('2026-10-13T12:00:00.000Z');
 const LIMITS = { min: 2, max: 6 };
@@ -47,6 +47,7 @@ const thrown = (fn: () => unknown): unknown => {
 };
 
 describe('RoomService', () => {
+  afterEach(restoreIdentityRegistration);
   describe('create', () => {
     it('makes the registered creator the first member and the host', async () => {
       const { rooms, registered, open } = await setup();
@@ -115,7 +116,8 @@ describe('RoomService', () => {
       expect(stored).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'], rules: { deck: 'identity' } });
     });
 
-    it('creating an Identity room in production fails with mode_not_available and stores nothing', async () => {
+    it('creating a development-only Identity room in production fails with mode_not_available and stores nothing', async () => {
+      markIdentityDevelopmentOnly();
       const { rooms, repos, registered } = await setup({ production: true, registry: registry() });
       const ann = await registered('Ann');
       await expect(rooms.create(ann, { seatCount: 5, rules: {}, modeId: 'identity', contentPackIds: ['identity'], displayName: 'Ann' })).rejects.toEqual(code('mode_not_available'));
@@ -381,7 +383,8 @@ describe('RoomService', () => {
       expect(host.connection.room).toMatchObject({ rules: {}, contentPackIds: ['kingdomWars'] });
     });
 
-    it('setRules to Identity in production is refused and the room keeps its setup', async () => {
+    it('setRules to a development-only Identity in production is refused and the room keeps its setup', async () => {
+      markIdentityDevelopmentOnly();
       const ctx = await setup({ production: true, registry: registry() });
       const ann = await ctx.registered('Ann');
       const id = await ctx.open(ann, 5);
@@ -413,6 +416,7 @@ describe('RoomService', () => {
     });
 
     it('start refuses a development-only room in production', async () => {
+      markIdentityDevelopmentOnly();
       const dev = await setup();
       const ann = await dev.registered('Ann');
       const id = await dev.rooms.create(ann, { seatCount: 2, rules: {}, contentPackIds: ['identity'], displayName: 'Ann' });
@@ -646,6 +650,7 @@ describe('RoomService', () => {
     });
 
     it('lists the modes with their packs, development-only ones marked, when not in production', async () => {
+      markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
         { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
@@ -653,11 +658,27 @@ describe('RoomService', () => {
       ]);
     });
 
-    it('a production listing leaves Identity and the Identity pack out of modes', async () => {
+    it('a production listing leaves a development-only Identity and its pack out of modes', async () => {
+      markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ production: true, registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
         { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
       ]);
+    });
+
+    it('a production listing offers Identity and the Identity pack', async () => {
+      const { rooms, registered } = await setup({ production: true, registry: registry() });
+      expect(rooms.list(await registered('Ann')).modes).toEqual([
+        { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'identity', packs: [{ id: 'identity', developmentOnly: false }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+      ]);
+    });
+
+    it('creates an Identity room in production', async () => {
+      const { rooms, registered } = await setup({ production: true, registry: registry() });
+      const ann = await registered('Ann');
+      const id = await rooms.create(ann, { seatCount: 5, rules: {}, modeId: 'identity', contentPackIds: ['identity'], displayName: 'Ann' });
+      expect(rooms.snapshot(ann, id)).toMatchObject({ modeId: 'identity', contentPackIds: ['identity'] });
     });
 
     it('a legacy room stored with deck identity still lists and starts as Guozhan', async () => {

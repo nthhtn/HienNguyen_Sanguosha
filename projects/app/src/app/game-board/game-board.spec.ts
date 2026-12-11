@@ -739,17 +739,27 @@ describe('GameBoard in vs-bots mode', () => {
       expect(el.querySelector('.waiting-choice .lord-pick')).toBeNull();
     });
 
-    it('once the Lord has chosen, the human picks one General and sees the Lord’s pick', () => {
+    it('once the Lord has chosen, the human picks one General and is not told the Lord’s pick', () => {
       startWhere(false);
       jest.runOnlyPendingTimers(); // the bot Lord chooses
       expect(gameService.activeSeatId()).toBe('seat-0');
       const el = render();
       expect(el.querySelector('app-general-selection h2')!.textContent).toBe(`Choose a General for ${nameOf('seat-0')}`);
       expect(el.querySelector('app-general-selection .slot.deputy')).toBeNull();
-      expect(el.querySelector('app-general-selection .lord-pick')!.textContent!.trim()).toBe(`The Lord chose ${lordGeneralName()}.`);
+      expect(el.querySelector('app-general-selection .lord-pick')).toBeNull();
+      expect(el.textContent).not.toContain(lordGeneralName());
     });
 
-    it('after choosing, the human sees who is choosing now and the Lord’s pick', () => {
+    it('shows a loading card, not an empty picker, while the human has no Generals dealt in the view yet', () => {
+      startWhere(false);
+      const state = gameService.state()!;
+      gameService.startFromState({ ...state, generalSelection: { candidates: { 'seat-0': [] }, generalsPerSeat: 1 } });
+      const el = render();
+      expect(el.querySelector('app-general-selection')).toBeNull();
+      expect(el.querySelector('.dealing-generals')!.textContent!.trim()).toBe('Dealing Generals…');
+    });
+
+    it('after choosing, the human sees who is choosing now, not the Lord’s pick', () => {
       startWhere(false);
       jest.runOnlyPendingTimers(); // the bot Lord chooses
       gameService.submit(gameService.legalActions()[0]);
@@ -757,7 +767,8 @@ describe('GameBoard in vs-bots mode', () => {
       expect(choosing).not.toBe('seat-0');
       const el = render();
       expect(el.querySelector('.waiting-choice .waiting-line')!.textContent!.trim()).toBe(`Waiting for ${nameOf(choosing)} to choose a General…`);
-      expect(el.querySelector('.waiting-choice .lord-pick')!.textContent!.trim()).toBe(`The Lord chose ${lordGeneralName()}.`);
+      expect(el.querySelector('.waiting-choice .lord-pick')).toBeNull();
+      expect(el.textContent).not.toContain(lordGeneralName());
     });
 
     // Every seat chooses: the human its first offer, the bots on their timers.

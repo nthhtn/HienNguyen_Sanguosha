@@ -151,8 +151,8 @@ describe('ModePicker', () => {
     expect([fixture.componentInstance.modeId(), fixture.componentInstance.packId()]).toEqual(['guozhan', 'kingdomWars']);
   });
 
-  it('with the production flags (featureFlagsFor(false)) offers only Guozhan and Kingdom Wars, even when the server offers more', async () => {
-    await TestBed.configureTestingModule({ imports: [ModePicker], providers: [{ provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }] }).compileComponents();
+  it('with the production flags and the Identity flag off offers only Guozhan and Kingdom Wars, even when the server offers more', async () => {
+    await TestBed.configureTestingModule({ imports: [ModePicker], providers: [{ provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), identity: false } }] }).compileComponents();
     const fixture = TestBed.createComponent(ModePicker);
     fixture.componentRef.setInput('offers', [GUOZHAN, IDENTITY]);
     fixture.detectChanges();

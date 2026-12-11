@@ -22,7 +22,7 @@ describe('PlayVsBotsDialog', () => {
       imports: [PlayVsBotsDialog],
       providers: [
         { provide: RoomsService, useValue: rooms },
-        { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) },
+        { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(identity), identity } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: data },
       ],

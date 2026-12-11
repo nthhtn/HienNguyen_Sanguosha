@@ -6,7 +6,7 @@ import { ManualScheduler } from '../game/testing';
 import { createMemoryRepositories } from '../persistence/memory/memoryRepositories';
 import { UserRecord } from '../persistence/records';
 import { RoomService, RoomServiceDeps } from './roomService';
-import { FakeConnection } from './testing';
+import { FakeConnection, markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
 const T0 = Date.parse('2026-10-13T12:00:00.000Z');
 const registry = buildContentRegistry();
@@ -35,6 +35,7 @@ async function setup(options: Partial<RoomServiceDeps> = {}) {
 }
 
 describe('solo rooms', () => {
+  afterEach(restoreIdentityRegistration);
   it('seats the player with bots and starts at once, unlisted, paused until the player connects', async () => {
     const { rooms, repos, scheduler, guest, registered, connect, gameOf } = await setup();
     const gus = await guest('Gus');
@@ -168,7 +169,8 @@ describe('solo rooms', () => {
     await expect(rooms.createSolo(await registered('Ann'), { seatCount: 9, rules: {} })).rejects.toEqual(code('invalid_seat_count'));
   });
 
-  it('a solo Identity room in production is refused', async () => {
+  it('a solo development-only Identity room in production is refused', async () => {
+    markIdentityDevelopmentOnly();
     const { rooms, repos, registered } = await setup({ production: true });
     const ann = await registered('Ann');
     await expect(rooms.createSolo(ann, { seatCount: 5, rules: {}, modeId: 'identity' })).rejects.toEqual(code('mode_not_available'));
