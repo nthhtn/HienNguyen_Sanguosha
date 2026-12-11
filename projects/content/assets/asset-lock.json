@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471",
+    "output": "e5f8a1cbac50c16a975f085dbdbd84c01f85758bf41b6ab158fa5694e18be125",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "cd0d600d8a8f40d0f5ae27660d93e6fcd77639ddf4df8f3ee8324f36e5840471"
+      "preview/index.json": "e5f8a1cbac50c16a975f085dbdbd84c01f85758bf41b6ab158fa5694e18be125"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9101,6 +9101,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/cao-ren_entrenched_vi.mp4": "553292fab35bebc1344d7e3743d71c21af88d036e25aeafefce0fd582d8eb828"
+    }
+  },
+  "preview/wei/cao-zhi_fallen-bloom_en.mp4": {
+    "output": "c0495910c38ab92a161704b41784e5c9ea51a7c1c055f1f46db2efa3483c1dd2",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-zhi_fallen-bloom_en.mp4": "0433c6f07fecec9008ee5a8f414845b034da224e3077679dc694aaeea0adfec4"
+    }
+  },
+  "preview/wei/cao-zhi_fallen-bloom_vi.mp4": {
+    "output": "330223d1fc1f5a85f988c6f825eb6c675eb285344cce7a10cf2d0e962b2e82b1",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-zhi_fallen-bloom_vi.mp4": "17bdf0925545594042d870c8443ec1ceca2c1c9564b6749bb7da717c3f3e8a0c"
+    }
+  },
+  "preview/wei/cao-zhi_wine-poems_en.mp4": {
+    "output": "d62cef4fed1b6f736fbb6fe9e0ae06c6cd9fa905c5990ca178e329bb62497f70",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-zhi_wine-poems_en.mp4": "a061d9c41fa6bd9ad45cab874394aa8bad5a54e35d1600978a61c7faa19051db"
+    }
+  },
+  "preview/wei/cao-zhi_wine-poems_vi.mp4": {
+    "output": "e58c43bff881d4b7cd8985416114ae5c9b28a8a741e3705a631179b7bb74179d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-zhi_wine-poems_vi.mp4": "b90d0f3f9894f1a3e480b9b0580a3ec4ab7dc52db8541a0db0cdbc4ac627e329"
     }
   },
   "preview/wei/dian-wei_ferocious-assault_en.mp4": {

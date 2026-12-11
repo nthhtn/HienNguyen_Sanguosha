@@ -22,8 +22,8 @@ Rules for the Identity General Cao Zhi (pack `okf`, year 2011). Written for the 
 
 ## Engine changes these skills need
 
-- **`MoveCardEffect.reason`.** An optional `'discard' | 'judgment' | 'death'`, set by the paths that discard (the Discard Phase, skill and card costs, forced discards such as Break, a dying seat's cards, a judgment card's end). A used card's move carries none. It is on the effect, not on `CardMovedEvent`, so stored games replay unchanged.
-- **Cardless conversion.** `Conversion.cards` may be `0`, with a cost hook that turns the owner face down. The existing play and dying-rescue paths of a Wine conversion carry the rest.
+- **Cardless conversion (built).** `Conversion.cards` may be `0`, with `payable` and `cost` hooks. Using it pays the cost (Wine Poems: turn face down) and makes the card with no physical card, in the Play Phase or answering a window.
+- **Fallen Bloom reads the log (changed from the confirmed plan).** The plan was an optional `reason` on `MoveCardEffect`. That cannot work here: moves of judgment and dead seats' cards run inside `applyEffect` and never reach a trigger, triggers on `after:CardMovedEvent` see only the event, and a reason on the event would change logged events and break the state-hash check that replays stored games. Fallen Bloom tells a discard from a use as Kingdom Wars Comity does: a used card goes to the pile right behind its `CardPlayedEvent` (a Recast is a play, so it counts as used), a Compete's cards right behind their `CardShownEvent`s, and a judgment card is credited to the seat of its `JudgmentEvent`. No engine change, no replay risk.
 
 ## Fallen Bloom (落英)
 

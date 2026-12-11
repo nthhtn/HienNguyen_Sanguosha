@@ -971,6 +971,7 @@ export const vi: Messages = {
   'wiki.pack.Fire': 'Hỏa',
   'wiki.pack.Forest': 'Lâm',
   'wiki.pack.Mountain': 'Sơn',
+  'wiki.pack.OKF': 'OKF',
   'wiki.tab.weapons': 'Vũ khí',
   'wiki.tab.armors': 'Giáp',
   'wiki.tab.defensive-mount': 'Tọa kỵ thủ',

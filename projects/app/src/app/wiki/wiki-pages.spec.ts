@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
-async function open(url: string) {
-  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+async function open(url: string, productionContent = false) {
+  TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(!productionContent), productionContent } }] });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   await harness.fixture.whenStable();
@@ -41,13 +42,21 @@ describe('Wiki pages', () => {
     expect(router.url).toBe(path);
   });
 
+  it('a production build leaves the development-only OKF Generals out of the Generals page', async () => {
+    const { el } = await open('/wiki/identity/generals', true);
+    expect(el().querySelector('.summary')!.textContent).toMatch(/57 generals/);
+    expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
+    expect(el().querySelector('[data-id="cao-zhi"]')).toBeNull();
+  });
+
   it('shows Generals in Wei, Shu, Wu and Qun tabs, opening on Wei', async () => {
     const { el } = await open('/wiki/generals');
     expect(el().querySelector('h2')!.textContent).toBe('Generals');
-    expect(el().querySelector('.summary')!.textContent).toMatch(/57 generals · \d+ with skills in the game/);
-    expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
-    expect(selectedTab(el())).toBe('Wei (15)');
-    expect(el().querySelectorAll('app-wiki-general-entry')).toHaveLength(15);
+    expect(el().querySelector('.summary')!.textContent).toMatch(/58 generals · \d+ with skills in the game/);
+    // A development build also lists the OKF Generals (Cao Zhi, Wei); a production build holds them back until the pack is production.
+    expect(tabLabels(el())).toEqual(['Wei (16)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
+    expect(selectedTab(el())).toBe('Wei (16)');
+    expect(el().querySelectorAll('app-wiki-general-entry')).toHaveLength(16);
   });
 
   it.each([

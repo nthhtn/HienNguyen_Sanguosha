@@ -105,6 +105,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'armed-consorts':
     case 'eclipse-the-moon':
     case 'kingdomWars:prudence':
+    case 'fallen-bloom': // a free card
+    case 'wine-poems': // its ask is the flip face up after damage
       return true;
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {
@@ -340,6 +342,9 @@ export function pickActiveSkill(view: GameState, me: Seat, legal: Action[], regi
 export function conversionSpare(view: GameState, me: Seat, action: UseConversion, registry: ContentRegistry): boolean {
   const owned = conversionsOf(view, me.id, registry).find((o) => o.conversion.id === action.via.conversionId && sameAbilityOwner(o.owner, action.via.owner));
   if (!owned) return false;
+  // A conversion of no cards is paid for another way (Wine Poems: turning face down costs the next turn): a boost in the
+  // Play Phase is never worth it, but answering a window (a rescue from dying) is.
+  if (owned.conversion.cards === 0) return !!action.pendingResponseId;
   // A deferred claim (Bewilder): a true claim whenever a hand card is the named
   // card; a bluff only with more than 4 cards.
   if (owned.conversion.deferred) {

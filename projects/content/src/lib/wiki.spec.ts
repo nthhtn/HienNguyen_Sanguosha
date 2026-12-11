@@ -1,3 +1,4 @@
+import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
 import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
@@ -31,7 +32,7 @@ describe('wikiGenerals', () => {
   });
 
   it('marks exactly the generals whose skills are coded', () => {
-    expect(generals.filter((g) => g.skillsInGame).map((g) => g.id).sort()).toEqual([...GENERAL_SKILLS.keys()].sort());
+    expect(generals.filter((g) => g.skillsInGame).map((g) => g.id).sort()).toEqual([...GENERAL_SKILLS.keys()].filter((id) => !generalsData[id].pack).sort());
   });
 
   it('carries names, title, HP and skills from the data file', () => {
@@ -391,9 +392,17 @@ describe('add-on Generals in the Wiki', () => {
     expect(libraryAddOnPackIds(true)).not.toContain('okf');
   });
 
-  it('the real Wiki still lists the 57 Generals with no add-on and with okf (none are tagged yet)', () => {
+  it('the real Wiki lists the 57 base Generals with no add-on, and Cao Zhi too with okf', () => {
     expect(wikiGenerals()).toHaveLength(57);
-    expect(wikiGenerals(['okf'])).toHaveLength(57);
-    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(57);
+    expect(wikiGenerals().map((g) => g.id)).not.toContain('cao-zhi');
+    expect(wikiGenerals(['okf'])).toHaveLength(58);
+    expect(wikiGenerals(['okf']).find((g) => g.id === 'cao-zhi')).toMatchObject({ kingdom: 'Wei', maxHp: 3, pack: 'okf' });
+    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(58);
+  });
+
+  it('labels an OKF General with its pack and lists it after the base packs of its Force', () => {
+    const wei = wikiGenerals(['okf']).filter((g) => g.kingdom === 'Wei');
+    expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF');
+    expect(wei[wei.length - 1].id).toBe('cao-zhi');
   });
 });

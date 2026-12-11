@@ -79,6 +79,7 @@ const PACK_KEYS: Record<string, MessageKey> = {
   Fire: 'wiki.pack.Fire',
   Forest: 'wiki.pack.Forest',
   Mountain: 'wiki.pack.Mountain',
+  OKF: 'wiki.pack.OKF',
 };
 
 export function wikiPackLabel(pack: string, tr: Translator): string {

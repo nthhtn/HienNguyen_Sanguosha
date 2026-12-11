@@ -740,5 +740,19 @@
         "text": "Một lần mỗi lượt, Chu Du có thể chọn một người chơi và bắt họ gọi tên một chất. Sau đó mục tiêu chọn một lá bài trên tay Chu Du. Lá bài đó được lật ra và đưa vào bài trên tay mục tiêu. Nếu mục tiêu đoán sai chất, họ chịu một sát thương."
       }
     }
+  },
+  "cao-zhi": {
+    "name": "Tào Thực",
+    "title": "Bát đẩu chi tài",
+    "skills": {
+      "fallen-bloom": {
+        "name": "Lạc anh",
+        "text": "Khi một người chơi khác bỏ hoặc lật một lá phán xét chuồn vào chồng bài bỏ, Tào Thực có thể lập tức lấy lá bài đó vào bài trên tay."
+      },
+      "wine-poems": {
+        "name": "Tửu thi",
+        "text": "Khi mặt Tướng của Tào Thực đang ngửa, ông có thể lật mặt để dùng Tửu. Khi ông chịu sát thương lúc mặt Tướng đang úp, ông có thể lật mặt lại cho ngửa."
+      }
+    }
   }
 }

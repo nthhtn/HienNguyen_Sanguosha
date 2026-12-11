@@ -972,6 +972,7 @@ export const en = {
   'wiki.pack.Fire': 'Fire',
   'wiki.pack.Forest': 'Forest',
   'wiki.pack.Mountain': 'Mountain',
+  'wiki.pack.OKF': 'OKF',
   'wiki.tab.weapons': 'Weapons',
   'wiki.tab.armors': 'Armors',
   'wiki.tab.defensive-mount': 'Defensive Mount',

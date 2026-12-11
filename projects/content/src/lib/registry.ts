@@ -51,8 +51,7 @@ function buildGenerals(): GeneralDefinition[] {
       console.warn(`Excluding general "${id}" from registry: maxHp not yet known.`);
       continue;
     }
-    const pack = (data as { pack?: string }).pack;
-    generals.push({ id, kingdom: data.kingdom, maxHp: data.maxHp, gender: data.gender, ...(pack ? { pack } : {}), skills: GENERAL_SKILLS.get(id) ?? [] });
+    generals.push({ id, kingdom: data.kingdom, maxHp: data.maxHp, gender: data.gender, ...(data.pack ? { pack: data.pack } : {}), skills: GENERAL_SKILLS.get(id) ?? [] });
   }
   // Skill logic with no data file would silently never be playable.
   for (const id of GENERAL_SKILLS.keys()) {

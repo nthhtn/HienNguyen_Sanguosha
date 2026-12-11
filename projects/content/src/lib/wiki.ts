@@ -10,7 +10,7 @@ import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -61,7 +61,7 @@ export interface WikiGeneral {
   gender: 'male' | 'female';
   skills: WikiSkill[];
   skillsInGame: boolean;
-  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain'>;
+  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF'>;
   // The add-on content pack the General belongs to (an expansion such as OKF); absent for a base General.
   pack?: string;
 }
@@ -122,8 +122,8 @@ function allWikiGenerals(): WikiGeneral[] {
       gender: data.gender,
       skills,
       skillsInGame: generalSkillsInGame(GENERAL_SKILLS.has(id), skills),
-      expansion: (data.source.expansion ?? 'Base') as WikiGeneral['expansion'],
-      ...((data as { pack?: string }).pack ? { pack: (data as { pack?: string }).pack } : {}),
+      expansion: (data.pack === 'okf' ? 'OKF' : (data.source.expansion ?? 'Base')) as WikiGeneral['expansion'],
+      ...(data.pack ? { pack: data.pack } : {}),
       };
     })
     .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));

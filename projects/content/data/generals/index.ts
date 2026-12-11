@@ -1,6 +1,7 @@
 import caoCaoWei from './wei/cao-cao.json';
 import caoPiWei from './wei/cao-pi.json';
 import caoRenWei from './wei/cao-ren.json';
+import caoZhiWei from './wei/cao-zhi.json';
 import dengAiWei from './wei/deng-ai.json';
 import dianWeiWei from './wei/dian-wei.json';
 import guoJiaWei from './wei/guo-jia.json';
@@ -71,8 +72,11 @@ export interface GeneralFileData {
   titleZh?: string;
   maxHp: number | null;
   gender: 'male' | 'female';
+  // The add-on content pack the General belongs to (an expansion such as `okf`) and its year; absent for a base General.
+  pack?: string;
+  year?: number;
   skills: GeneralSkillData[];
-  source: { url: string; site: string; crawledAt: string; expansion?: string; genderFrom?: string };
+  source: { url: string; site: string; crawledAt: string; expansion?: string; genderFrom?: string; statsFrom?: string };
 }
 
 export interface GeneralData extends GeneralFileData {
@@ -83,6 +87,7 @@ export const generalsData: Record<string, GeneralData> = {
   'cao-cao': { ...(caoCaoWei as GeneralFileData), kingdom: 'Wei' },
   'cao-pi': { ...(caoPiWei as GeneralFileData), kingdom: 'Wei' },
   'cao-ren': { ...(caoRenWei as GeneralFileData), kingdom: 'Wei' },
+  'cao-zhi': { ...(caoZhiWei as GeneralFileData), kingdom: 'Wei' },
   'deng-ai': { ...(dengAiWei as GeneralFileData), kingdom: 'Wei' },
   'dian-wei': { ...(dianWeiWei as GeneralFileData), kingdom: 'Wei' },
   'guo-jia': { ...(guoJiaWei as GeneralFileData), kingdom: 'Wei' },

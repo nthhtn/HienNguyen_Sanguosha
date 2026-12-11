@@ -29,8 +29,8 @@ describe('Wiki Cards in Vietnamese', () => {
   it('the Generals page: heading, summary, kingdom tabs and a General in Vietnamese', async () => {
     const el = await open('/wiki/generals');
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(text(el.querySelector('.summary'))).toMatch(/^57 Tướng · \d+ đã có kỹ năng trong trò chơi$/);
-    expect(tabLabels(el)).toEqual(['Ngụy (15)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(text(el.querySelector('.summary'))).toMatch(/^58 Tướng · \d+ đã có kỹ năng trong trò chơi$/);
+    expect(tabLabels(el)).toEqual(['Ngụy (16)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
     const caoCao = entry(el, 'cao-cao');
     expect(text(caoCao.querySelector('.name'))).toBe('Tào Tháo');
     expect(text(caoCao.querySelector('.kingdom-tag'))).toBe('Ngụy');
@@ -123,7 +123,7 @@ describe('Wiki Cards in Vietnamese', () => {
     await i18n.setLocale('vi');
     harness.detectChanges();
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(tabLabels(el)).toEqual(['Ngụy (15)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(tabLabels(el)).toEqual(['Ngụy (16)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
     expect(text(entry(el, 'cao-cao').querySelector('.name'))).toBe('Tào Tháo');
   });
 });

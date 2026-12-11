@@ -4,6 +4,7 @@ import { join } from 'path';
 import previewIndex from '../../assets/preview/index.json';
 import { wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 import { wikiGenerals } from './wiki';
+import { libraryAddOnPackIds } from './modes/registry';
 import { generalsData } from '../../data/generals';
 import { kingdomWarsGeneralIds } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
@@ -127,8 +128,8 @@ describe('the preview videos', () => {
   const previewRoot = join(__dirname, '../../assets/preview');
   const index = previewIndex as Record<string, string[]>;
   const entries = Object.entries(index);
-  // A video belongs to a skill of a Kingdom Wars General or, for a Lord skill (Identity only), of a base General.
-  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(), ...wikiGenerals()];
+  // A video belongs to a skill of a Kingdom Wars General, of an add-on pack's General (OKF) or, for a Lord skill (Identity only), of a base General.
+  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(), ...wikiGenerals(libraryAddOnPackIds(false))];
   const skillOf = (key: string) => {
     for (const g of generals) {
       const skill = g.skills.find((s) => key === `${g.id}_${skillFileId(s.name)}`);

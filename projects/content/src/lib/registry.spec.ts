@@ -21,9 +21,9 @@ describe('buildContentRegistry', () => {
     );
   });
 
-  it('builds every data-driven general: 25 Base, 32 from the expansions (Forest Dong Zhuo replaces the placeholder)', () => {
+  it('builds every data-driven general: 25 Base, 32 from the expansions (Forest Dong Zhuo replaces the placeholder), and the OKF 2011 Generals so far (1)', () => {
     const registry = buildContentRegistry();
-    expect(identityGenerals().length).toBe(57);
+    expect(identityGenerals().length).toBe(58);
     expect(registry.generals.has('cao-cao')).toBe(true);
     expect(registry.generals.has('dong-zhuo')).toBe(true);
   });
@@ -69,10 +69,10 @@ describe('buildContentRegistry', () => {
     const registry = buildContentRegistry();
     const kingdomWarsGenerals = () => [...registry.generals.values()].filter((g) => isKingdomWarsGeneralId(g.id));
 
-    it('registers all 60 under the kingdomWars: prefix, beside the 57 Identity ids', () => {
+    it('registers all 60 under the kingdomWars: prefix, beside the 58 Identity ids (57 base, 1 OKF 2011)', () => {
       expect(kingdomWarsGenerals().length).toBe(60);
       expect(kingdomWarsGenerals().map((g) => g.id).sort()).toEqual(kingdomWarsGeneralRecords().map((r) => kingdomWarsGeneralId(r.id)).sort());
-      expect(registry.generals.size).toBe(117);
+      expect(registry.generals.size).toBe(118);
     });
 
     it('takes kingdom, HP and gender from the record', () => {
