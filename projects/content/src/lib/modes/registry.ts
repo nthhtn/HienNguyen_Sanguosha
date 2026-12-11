@@ -1,12 +1,14 @@
-import type { ContentRegistry, GameModeDefinition } from 'engine';
+import type { ContentRegistry, GameModeDefinition, GameRules } from 'engine';
 import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
 
-// A content pack: the deck a room plays and whether production servers accept it.
+// A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
+// the room deals from; an add-on pack (`addOn`) extends that deck with Generals and has no cards of its own.
 export interface ContentPackRegistration {
   id: string;
   deckId: string;
   production: boolean;
+  addOn?: true;
 }
 
 // A game mode: the packs it accepts, its seat limits and whether production servers accept it.
@@ -17,12 +19,14 @@ export interface ModeRegistration {
   defaultPackId: string;
   production: boolean;
   minSeats: number;
-  maxSeats(registry: ContentRegistry): number;
+  maxSeats(registry: ContentRegistry, rules?: GameRules): number;
 }
 
 export const PACKS: Record<string, ContentPackRegistration> = {
   kingdomWars: { id: 'kingdomWars', deckId: 'kingdomWars', production: true },
   identity: { id: 'identity', deckId: 'identity', production: true },
+  // The OKF (OverKnight Fame) Generals, an add-on of the Identity deck. Development only until the developer says otherwise.
+  okf: { id: 'okf', deckId: 'identity', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -38,11 +42,11 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
   identity: {
     id: 'identity',
     mode: identityMode,
-    packIds: ['identity'],
+    packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
     production: true,
     minSeats: 4,
-    maxSeats: (registry) => identityMaxSeats(registry),
+    maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
   },
 };
 
@@ -61,19 +65,33 @@ export function checkRoomSetup(setup: { modeId: string; contentPackIds: readonly
     packs.push(pack);
   }
   if (ids.some((id) => !mode.packIds.includes(id))) return { ok: false, reason: 'pack_not_accepted' };
+  // An add-on needs a base pack, and extends that pack's deck only.
+  const base = packs.find((p) => !p.addOn);
+  if (!base || packs.some((p) => p.addOn && p.deckId !== base.deckId)) return { ok: false, reason: 'pack_not_accepted' };
   if (env.production && (!mode.production || packs.some((p) => !p.production))) return { ok: false, reason: 'development_only' };
   return { ok: true };
 }
 
-// The deck a room deals from. Only one pack is supported now, so it is the first pack's deck.
+const packOf = (id: string): ContentPackRegistration | undefined => (Object.hasOwn(PACKS, id) ? PACKS[id] : undefined);
+
+// The deck a room deals from: the deck of its first base pack. Add-on packs never decide the deck.
 export function deckForPacks(packIds: readonly string[]): string {
-  const pack = Object.hasOwn(PACKS, packIds[0]) ? PACKS[packIds[0]] : undefined;
-  if (!pack) throw new Error(`Unknown content pack "${packIds[0]}"`);
-  return pack.deckId;
+  for (const id of packIds) {
+    const pack = packOf(id);
+    if (!pack) throw new Error(`Unknown content pack "${id}"`);
+    if (!pack.addOn) return pack.deckId;
+  }
+  throw new Error('A room needs a base content pack');
 }
 
-export function seatLimitsFor(modeId: string, registry: ContentRegistry): { min: number; max: number } {
+// The add-on packs among a room's packs, in the order given.
+export function addOnPackIdsOf(packIds: readonly string[]): string[] {
+  return packIds.filter((id) => packOf(id)?.addOn === true);
+}
+
+export function seatLimitsFor(modeId: string, registry: ContentRegistry, packIds: readonly string[] = []): { min: number; max: number } {
   const mode = Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId] : undefined;
   if (!mode) throw new Error(`Unknown mode "${modeId}"`);
-  return { min: mode.minSeats, max: mode.maxSeats(registry) };
+  const addOns = addOnPackIdsOf(packIds);
+  return { min: mode.minSeats, max: mode.maxSeats(registry, addOns.length ? { addOnPackIds: addOns } : undefined) };
 }

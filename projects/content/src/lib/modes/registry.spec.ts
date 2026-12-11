@@ -3,7 +3,8 @@ import { buildContentRegistry } from '../registry';
 import { guozhanMaxSeats } from './guozhan';
 import { identityMaxSeats } from './identity';
 import { MODES } from './index';
-import { MODE_REGISTRATIONS, PACKS, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+import { MODE_REGISTRATIONS, PACKS, addOnPackIdsOf, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+import { generalPool } from './guozhan';
 
 const prod = { production: true };
 const dev = { production: false };
@@ -61,5 +62,44 @@ describe('mode and content pack registries', () => {
       expect(Object.keys(PACKS)).toContain(mode.defaultPackId);
       expect(mode.packIds).toContain(mode.defaultPackId);
     }
+  });
+});
+
+describe('the OKF add-on pack', () => {
+  it('is an add-on of the Identity deck, development only', () => {
+    expect(PACKS['okf']).toEqual({ id: 'okf', deckId: 'identity', production: false, addOn: true });
+  });
+
+  it('Identity with okf is allowed in development and refused in production', () => {
+    const setup = { modeId: 'identity', contentPackIds: ['identity', 'okf'] };
+    expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+  });
+
+  it('okf is refused on Guozhan, with the Kingdom Wars pack, and on its own', () => {
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'okf'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['kingdomWars', 'okf'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['okf'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
+  it('deckForPacks skips add-ons and throws when only add-ons are given', () => {
+    expect(deckForPacks(['okf', 'identity'])).toBe('identity');
+    expect(() => deckForPacks(['okf'])).toThrow(/base content pack/);
+  });
+
+  it('addOnPackIdsOf keeps the add-ons, in order', () => {
+    expect(addOnPackIdsOf(['identity', 'okf'])).toEqual(['okf']);
+    expect(addOnPackIdsOf(['identity'])).toEqual([]);
+  });
+
+  it('seatLimitsFor grows with okf when tagged Generals add to a short pool', () => {
+    const real = buildContentRegistry();
+    const plain = generalPool(real, 'identity').filter((id) => !real.generals.get(id)!.skills.some((sk) => sk.lord)).slice(0, 20);
+    const generals = new Map(plain.map((id) => [id, real.generals.get(id)!] as const));
+    for (let i = 0; i < 12; i++) generals.set(`okf-test-${i}`, { id: `okf-test-${i}`, kingdom: 'Wei', maxHp: 3, skills: [], pack: 'okf' });
+    const registry = { cards: real.cards, generals };
+    expect(seatLimitsFor('identity', registry)).toEqual({ min: 4, max: 7 });
+    expect(seatLimitsFor('identity', registry, ['identity', 'okf'])).toEqual({ min: 4, max: 8 });
   });
 });
