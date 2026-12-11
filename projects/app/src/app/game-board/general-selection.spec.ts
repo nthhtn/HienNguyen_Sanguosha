@@ -285,16 +285,10 @@ describe('GeneralSelection with one-General actions', () => {
     expect('deputyId' in emitted[0]).toBe(false);
   });
 
-  it('names the choosing seat and shows the Lord’s pick when given one', () => {
+  it('names the choosing seat', () => {
     fixture.componentRef.setInput('seatName', 'Hing');
-    fixture.componentRef.setInput('lordPick', 'Cao Cao');
     fixture.detectChanges();
     expect(el.querySelector('h2')!.textContent).toBe('Choose a General for Hing');
-    expect(el.querySelector('.lord-pick')!.textContent!.trim()).toBe('The Lord chose Cao Cao.');
-  });
-
-  it('shows no Lord’s pick line when there is none', () => {
-    expect(el.querySelector('.lord-pick')).toBeNull();
   });
 
   it("the one-General selection header shows the viewer's own role", () => {

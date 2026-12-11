@@ -608,7 +608,7 @@ describe('redactStateForSeat roles', () => {
 
     expect(Object.keys(view.generalSelection!)).toEqual(['candidates']);
   });
-  describe('one-General selection hides non-Lord picks', () => {
+  describe('one-General selection hides every pick but the viewer\'s own', () => {
     function pickedState(): GameState {
       const state = makeState();
       const chosen = (id: string, index: number, kingdom: 'Wei' | 'Shu' | 'Wu', general: string) => {
@@ -625,12 +625,15 @@ describe('redactStateForSeat roles', () => {
       return state;
     }
 
-    it("a viewer sees its own pick and the Lord's pick, not the others'", () => {
+    it("a viewer sees its own pick, not the Lord's or the others'", () => {
       const view = redactStateForSeat(pickedState(), 'seat-b');
-      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
+      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('hidden');
       expect(view.seats[1].generals!.main.generalDefinitionId).toBe('b-gen');
       expect(view.seats[2].generals!.main.generalDefinitionId).toBe('hidden');
       expect(JSON.stringify(view)).not.toContain('c-gen');
+      expect(JSON.stringify(view)).not.toContain('lord-gen');
+      // The Lord's own view of it shows the pick.
+      expect(redactStateForSeat(pickedState(), 'seat-a').seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
     });
 
     it("masked seats show general id 'hidden', kingdom 'hidden' and zero HP", () => {
@@ -641,13 +644,15 @@ describe('redactStateForSeat roles', () => {
       expect(view.seats[2].generals!.main.revealed).toBe(false);
       expect(view.seats[1].kingdom).toBe('Shu');
       expect(view.seats[1].combinedHp).toBe(4);
-      expect(view.seats[0].kingdom).toBe('Wei');
+      expect(view.seats[0].kingdom).toBe('hidden');
+      expect(view.seats[0].combinedHp).toBe(0);
     });
 
     it('after selection ends every pick shows', () => {
       const state = pickedState();
       state.generalSelection = null;
       const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
       expect(view.seats[2].generals!.main.generalDefinitionId).toBe('c-gen');
       expect(view.seats[2].kingdom).toBe('Wu');
       expect(view.seats[2].combinedHp).toBe(4);
@@ -684,9 +689,9 @@ describe('redactStateForSeat roles', () => {
         expect(masked.reason.abilityId).toBe('hidden');
       });
 
-      it("does not hide the viewer's own pick's skills or the Lord's", () => {
+      it("does not hide the viewer's own pick's skills, but hides the Lord's", () => {
         expect(JSON.stringify(redactStateForSeat(withWindow('seat-b'), 'seat-b'))).toContain('secret-skill');
-        expect(JSON.stringify(redactStateForSeat(withWindow('seat-a'), 'seat-b'))).toContain('secret-skill');
+        expect(JSON.stringify(redactStateForSeat(withWindow('seat-a'), 'seat-b'))).not.toContain('secret-skill');
       });
 
       it('is not hidden once selection ends', () => {

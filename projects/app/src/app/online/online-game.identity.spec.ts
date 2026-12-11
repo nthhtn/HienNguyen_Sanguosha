@@ -149,7 +149,7 @@ describe('OnlineGame for Identity', () => {
     expect(el.querySelector('app-selection-roster')).not.toBeNull();
   });
 
-  it('the other seats then see the Lord\'s pick on their own screen', async () => {
+  it('the other seats are not shown the Lord\'s pick on their own screen', async () => {
     const state = opening();
     const lord = lordOf(state);
     const viewer = firstOther(state);
@@ -158,7 +158,8 @@ describe('OnlineGame for Identity', () => {
     const { fixture, el } = open(chosen, viewer);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el.querySelector('app-general-selection .lord-pick')?.textContent?.trim()).toBe(`The Lord chose ${pick}.`);
+    expect(el.querySelector('app-general-selection .lord-pick')).toBeNull();
+    expect(el.textContent).not.toContain(pick);
     expect(el.querySelector('app-general-selection .confirm')).not.toBeNull();
   });
 

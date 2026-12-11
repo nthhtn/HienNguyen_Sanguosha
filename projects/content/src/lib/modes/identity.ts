@@ -31,9 +31,10 @@ const LORD_BONUS_MIN_SEATS = 5;
 
 export function identityCandidateCounts(seatCount: number, poolSize: number, lordGenerals: number): { lord: number; others: number } | null {
   const lord = Math.max(LORD_MIN, lordGenerals + LORD_EXTRA);
-  const rest = poolSize - lord;
+  // The others are dealt after the Lord has chosen, from every General but the Lord's one pick.
+  const rest = poolSize - 1;
   const others = seatCount - 1;
-  if (rest < 0) return null;
+  if (poolSize < lord) return null;
   if (rest >= others * OTHERS_FULL) return { lord, others: OTHERS_FULL };
   if (rest >= others * OTHERS_SHORT) return { lord, others: OTHERS_SHORT };
   return null;
@@ -53,7 +54,8 @@ export function identityMaxSeats(registry: ContentRegistry): number {
 }
 
 // The Lord first: every implemented Lord General, filled up from a seeded shuffle of the Generals with no
-// Lord skill at all. Then each other seat, in seat order, from a shuffle of what is left.
+// Lord skill at all. The other seats are dealt once the Lord has chosen (see `laterDeal`): The whole pool less the
+// Lord's pick, shuffled, 5 each in seat order. The pool is shuffled now so the deal stays seeded.
 function dealCandidates(seatIds: string[], lordSeatId: string, registry: ContentRegistry, rng: RngState) {
   const pool = identityPool(registry);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id));
@@ -64,17 +66,12 @@ function dealCandidates(seatIds: string[], lordSeatId: string, registry: Content
   if (lordGenerals.length + lordExtras.length < counts.lord) {
     throw new Error(`Identity has too few Generals without a Lord skill to deal the Lord ${counts.lord}`);
   }
-  const candidates: Record<string, string[]> = { [lordSeatId]: [...lordGenerals, ...lordExtras] };
-  const dealtToLord = new Set(candidates[lordSeatId]);
-  const { items: rest, rng: afterDeal } = shuffle(pool.filter((id) => !dealtToLord.has(id)), afterLord);
-  seatIds
-    .filter((id) => id !== lordSeatId)
-    .forEach((seatId, index) => {
-      candidates[seatId] = rest.slice(index * counts.others, (index + 1) * counts.others);
-    });
-  // The Generals nobody was dealt are the spare pool for Forms (a General that deals Forms stays out of it).
-  const spare = rest.slice((seatIds.length - 1) * counts.others).filter((id) => !(registry.generals.get(id)?.skills ?? []).some((s) => s.spareGenerals));
-  return { candidates, spare, rng: afterDeal };
+  // The other seats are listed with nothing yet: A key means "still has to choose".
+  const candidates: Record<string, string[]> = Object.fromEntries(seatIds.map((id) => [id, [] as string[]]));
+  candidates[lordSeatId] = [...lordGenerals, ...lordExtras];
+  const { items: shuffled, rng: afterDeal } = shuffle(pool, afterLord);
+  const laterDeal = { seatIds: seatIds.filter((id) => id !== lordSeatId), pool: shuffled, perSeat: counts.others };
+  return { candidates, laterDeal, rng: afterDeal };
 }
 
 // The Lord gets +1 max HP (and HP) at 5 or more seats, once, when the Lord's General is chosen. The selection state
@@ -104,10 +101,13 @@ const killOf = (state: GameState, subject: unknown) => {
   return victim && killer ? { victim, killer } : null;
 };
 
-// Killing a Rebel draws 3 cards for the killer, whatever its own role.
+// Killing a Rebel draws 3 cards for the killer, unless the killer is a Rebel too.
 const rebelKillRewardTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
-  condition: (state, subject) => killOf(state, subject)?.victim.role === 'rebel',
+  condition: (state, subject) => {
+    const kill = killOf(state, subject);
+    return !!kill && kill.victim.role === 'rebel' && kill.killer.role !== 'rebel';
+  },
   effect: (state, subject) => [{ kind: 'DrawCardsEffect', seatId: killOf(state, subject)!.killer.id, count: REBEL_KILL_DRAW }],
 };
 
@@ -143,7 +143,7 @@ export const identityMode: GameModeDefinition = {
     }
     const { roles, rng: afterRoles } = dealRoles(seatIds, rng);
     const lordSeatId = seatIds.find((id) => roles[id] === 'lord')!;
-    const { candidates, spare, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles);
+    const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles);
 
     // Seats keep their positions. The General, kingdom and HP are set when each seat chooses.
     const seats: Seat[] = seatIds.map((id, index) => ({
@@ -193,8 +193,7 @@ export const identityMode: GameModeDefinition = {
       rng: currentRng,
       result: null,
       // The Lord chooses alone first, then every other seat at once.
-      generalSelection: { candidates, generalsPerSeat: 1, firstSeatId: lordSeatId, ...(lordHpBonus(seatIds.length) > 0 ? { hpBonus: { [lordSeatId]: lordHpBonus(seatIds.length) } } : {}) },
-      spareGenerals: spare,
+      generalSelection: { candidates, generalsPerSeat: 1, firstSeatId: lordSeatId, laterDeal, ...(lordHpBonus(seatIds.length) > 0 ? { hpBonus: { [lordSeatId]: lordHpBonus(seatIds.length) } } : {}) },
       ...(rules ? { rules } : {}),
     };
     return { state, rng: currentRng };

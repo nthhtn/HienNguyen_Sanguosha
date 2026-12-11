@@ -637,10 +637,11 @@ describe('GameService in Identity mode', () => {
     expect(service.lastError()).toBeNull();
     const lordSeat = service.state()!.seats.find((s) => s.id === lord)!;
     expect(lordSeat.generals).not.toBeNull();
-    // The human chooses next, seeing the Lord's pick, with no bot moving meanwhile.
+    // The human chooses next, with no bot moving meanwhile.
     expect(service.activeSeatId()).toBe('seat-0');
     expect(service.botThinkingSeatId()).toBeNull();
-    expect(service.visibleState()!.seats.find((s) => s.id === lord)!.generals).toEqual(lordSeat.generals);
+    // The Lord's pick stays hidden from the human until the game starts.
+    expect(service.visibleState()!.seats.find((s) => s.id === lord)!.generals!.main.generalDefinitionId).toBe('hidden');
     service.submit(service.legalActions()[0]);
     flushBots();
     expect(service.state()!.phase).not.toBe('GeneralSelection');
@@ -653,7 +654,11 @@ describe('GameService in Identity mode', () => {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       expect(service.lastError()).toBeNull();
       const legal = service.legalActions();
-      service.submit(legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction') ?? legal[0]);
+      const pass = legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction');
+      const pending = service.state()!.pendingSelection;
+      // A selection that must pick cards takes the first ones it allows (the legal list holds an empty pick).
+      if (!pass && pending && legal[0].kind === 'SelectAction') service.submit({ ...legal[0], ids: pending.eligibleIds.slice(0, pending.min) });
+      else service.submit(pass ?? legal[0]);
     }
     const result = service.state()!.result!;
     expect(result).not.toBeNull();

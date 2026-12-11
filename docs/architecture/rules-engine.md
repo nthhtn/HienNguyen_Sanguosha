@@ -106,7 +106,7 @@ Generals are secret. The state stored by the application is the **full** state;
   keeps it as it is;
 - Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);
   the viewer's own role is always shown;
-- While a one-General selection runs (Identity), another seat's pick is masked until its role is revealed: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's pick is public;
+- While a one-General selection runs (Identity), every other seat's pick, the Lord's included, is masked until selection ends and the game starts: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's role stays public, its General does not;
 - The log is otherwise public: Events are written that way (a face-down card
   move carries no face, a revealed card is shown on purpose), and the only
   per-viewer change is the hidden-skill masking above.
