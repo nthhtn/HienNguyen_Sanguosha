@@ -2,7 +2,7 @@
 
 The game runs two ways today:
 
-- **Local**: Pass and Play, and Play vs Bots from the Game Setup screen, run
+- **Local**: Play vs Bots from the Game Setup screen runs
   in one browser tab. `GameService` holds the state and runs the engine and
   bots in-process. Nothing is saved across a reload.
 - **Server-authoritative**: Online rooms and Play vs Bots from the Rooms
@@ -370,12 +370,12 @@ chat.
 
 ## Local play compared
 
-| | Pass and Play | Play vs Bots (Setup) | Online room, Play vs Bots (Rooms) |
-|---|---|---|---|
-| Engine runs | In the tab | In the tab | On the server |
-| Saved across reload | No | No | Yes |
-| Hidden hands | Gate overlay (honor system) | Viewer fixed on seat 0 | Redacted view per seat |
-| Needs an account | No | No | Yes (guest is enough) |
+| | Play vs Bots (Setup) | Online room, Play vs Bots (Rooms) |
+|---|---|---|
+| Engine runs | In the tab | On the server |
+| Saved across reload | No | Yes |
+| Hidden hands | Viewer fixed on seat 0 | Redacted view per seat |
+| Needs an account | No | Yes (guest is enough) |
 
 ## Not done
 

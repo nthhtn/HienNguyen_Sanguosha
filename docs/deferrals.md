@@ -233,7 +233,7 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 2, rank 11 of 14 (Setup). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - Identity is playable in development builds only: In the local Pass and Play and Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
+  - Identity is playable in development builds only: In the local Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
   - Production builds and the production server never offer or host it. Production games are always dealt from Kingdom Wars, the default pack.
   - The local Setup screen still picks Identity through the deck picker (the deck `identity` plays Identity mode there), while online it is a mode chosen beside a content pack.
 - **Why it waits.**
@@ -450,7 +450,7 @@ From the Resolution Notice, picker and Judgment work (PR #62, 2026-11-09). The d
 
 - **What is missing.**
   - The Resolution Notice, the picker cards, the target labels and the preview scenarios have not been looked at in a browser.
-  - Visuals, fade timing, phone landscape and Pass and Play are untested by eye.
+  - Visuals, fade timing and phone landscape are untested by eye.
 - **Why it waits.**
   - Built and tested headlessly.
 - **Revisit when.**
@@ -566,9 +566,8 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 - **What is missing.**
   - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
-    - Setup in Play vs Bots and Pass and Play: The Identity radio, the seat range of 4 to 8, the Guozhan-only rows hidden, and the Identity how-to bullets and hint.
+    - Setup in Play vs Bots: The Identity radio, the seat range of 4 to 8, the Guozhan-only rows hidden, and the Identity how-to bullets and hint.
     - A 5-seat Play vs Bots game on the large board: The single-pick bar, the Lord's public pick line, the waiting card, your own role chip while choosing, and the board with your own role badge and the Lord's badge (no other role shown), the Lord at 5 of 5 HP, one portrait per seat and the Lord taking turn 1.
-    - A 4-seat Pass and Play game: The hand-off gate shows no role, and the Lord (3 candidates) and Player 0 (5 candidates) see only their own.
     - The phone layout (`?display=standalone`, 844x390): Setup, the selection with the role chip and the Lord's pick line, the waiting card, and the phone board with your own badge and the Lord's crown badge.
     - The Identity result screen (2026-12-02, dev preview fixtures at `/preview/game-over`, large layout, Vietnamese UI only): For "Game Over: Lord Side Wins", "Game Over: Rebels Win" and "Game Over: Traitor Wins", the headline, the subline, the winning column's tag, the role badge on every member and the "you" tag on a non-Lord seat all rendered correctly.
   - **Seen and fine** (2026-12-09, development server, English UI, 800x600): A 5-seat Play vs Bots game as a Traitor.
@@ -585,7 +584,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - **Not seen in a browser:**
     - The Identity result screen on the phone layout and in English.
     - The Identity result screen reached at the end of a real game, locally or online (the preview uses fixtures; neither game was played to its end).
-    - The Pass and Play board after the gate, and the history panel.
+    - The history panel.
     - The online lobby on the phone layout, a second person's view while the Lord chooses, and the Play vs Bots dialog with Identity.
     - A production server: the gate was proven by the specs (`createServer` with `production: true`, the room routes and `RoomService`), not by a live production run.
     - The large board with a one-General seat details dialog, and the targets dialogs.
