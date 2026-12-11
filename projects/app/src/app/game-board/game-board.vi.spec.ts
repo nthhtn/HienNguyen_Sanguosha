@@ -86,6 +86,10 @@ describe('GameBoard in Vietnamese', () => {
     expect(el.querySelector('.waiting-choice app-role-badge .role-name')!.textContent!.trim()).toBe(`Vai của bạn: ${role}`);
     jest.runOnlyPendingTimers(); // the bot Lord chooses
     fixture.detectChanges();
+    // The shown view lags the game by the Lord's pick: until it catches up the seat's Generals are being dealt.
+    expect(el.querySelector('.dealing-generals')!.textContent!.trim()).toBe('Đang chia Tướng…');
+    jest.advanceTimersByTime(10000);
+    fixture.detectChanges();
     expect(el.querySelector('app-general-selection .intro app-role-badge .role-name')!.textContent!.trim()).toBe(`Vai của bạn: ${role}`);
     fixture.destroy();
     jest.clearAllTimers();
