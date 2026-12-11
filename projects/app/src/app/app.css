@@ -32,10 +32,6 @@
 .spacer {
   flex: 1;
 }
-.sound-menu,
-.playback-speed {
-  color: var(--mat-sys-on-primary);
-}
 /* Straight after the title, on the left. */
 .nav {
   margin-left: 12px;
@@ -53,8 +49,6 @@
 }
 
 .app-bar .nav-preview,
-.app-bar .nav-battlefield,
-.app-bar .nav-art-sets,
 .app-bar .account,
 .app-bar .sign-in {
   --mat-button-text-label-text-color: var(--mat-sys-on-primary);
@@ -163,11 +157,10 @@
 }
 
 /* Wide layout on a tablet or a small laptop: the links show their icons only (each already has an aria-label) when the labels
-   do not fit. Measured with the Art Sets link, the picker button (icon only) and the Sound menu, the full bar needs
-   1391 px in English and 1532 px in Vietnamese, so the breakpoints keep about 30 px of room. Phones use the drawer instead. */
-@media (max-width: 1419px) {
+   do not fit. Estimated (not yet measured in a browser) for the five links, Preview, Settings and the account: about
+   1000 px in English and 1100 px in Vietnamese, so the breakpoints keep about 100 px of room. Phones use the drawer instead. */
+@media (max-width: 1099px) {
   .nav .label,
-  .nav-battlefield .label,
   .account .label,
   .sign-in .label {
     display: none;
@@ -178,9 +171,8 @@
     padding: 0 8px;
   }
 }
-@media (max-width: 1569px) {
+@media (max-width: 1199px) {
   :host-context(html[lang='vi']) .nav .label,
-  :host-context(html[lang='vi']) .nav-battlefield .label,
   :host-context(html[lang='vi']) .account .label,
   :host-context(html[lang='vi']) .sign-in .label {
     display: none;

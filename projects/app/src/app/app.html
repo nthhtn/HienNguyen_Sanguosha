@@ -11,23 +11,14 @@
       <a mat-button class="nav-online" routerLink="/rooms" [class.active]="onlineActive()" [attr.aria-current]="onlineActive() ? 'page' : null" [attr.aria-label]="(flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t">
         <mat-icon>public</mat-icon><span class="label">{{ (flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t }}</span>
       </a>
-      @for (menu of deckMenus; track menu.deck) {
-        <button mat-button type="button" [class]="'nav-' + menu.route" [matMenuTriggerFor]="deckMenu" [class.active]="deckActive(menu.route)" [attr.aria-label]="menu.label | t">
-          <mat-icon [fontSet]="menu.fontSet ?? ''">{{ menu.icon }}</mat-icon><span class="label">{{ menu.label | t }}</span>
-        </button>
-        <mat-menu #deckMenu="matMenu">
-          @for (page of menu.pages; track page.path) {
-            @if (page.disabled) {
-              <button mat-menu-item type="button" [disabled]="true">{{ page.label | t }}</button>
-            } @else {
-              <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.label | t }}</a>
-            }
-          }
-        </mat-menu>
-      }
-      <a mat-button class="nav-rules" routerLink="/wiki/rules" [class.active]="rulesActive()" [attr.aria-current]="rulesActive() ? 'page' : null" [attr.aria-label]="'nav.rules' | t">
-        <mat-icon>menu_book</mat-icon><span class="label">{{ 'nav.rules' | t }}</span>
-      </a>
+      <button mat-button type="button" class="nav-library" [matMenuTriggerFor]="libraryMenu" [class.active]="libraryActive()" [attr.aria-label]="'nav.library' | t">
+        <mat-icon>menu_book</mat-icon><span class="label">{{ 'nav.library' | t }}</span>
+      </button>
+      <mat-menu #libraryMenu="matMenu">
+        @for (page of libraryPages; track page.id) {
+          <a mat-menu-item [class]="'library-' + page.id" [routerLink]="library.link(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
+        }
+      </mat-menu>
       <a mat-button class="nav-art-page" routerLink="/wiki/art-sets" [class.active]="artPageActive()" [attr.aria-current]="artPageActive() ? 'page' : null" [attr.aria-label]="'nav.artSetsPage' | t">
         <mat-icon>collections</mat-icon><span class="label">{{ 'nav.artSetsPage' | t }}</span>
       </a>
@@ -43,21 +34,7 @@
         <mat-icon>science</mat-icon>
       </a>
     }
-    @if (backgrounds.available()) {
-      <button mat-button type="button" class="nav-battlefield" [matMenuTriggerFor]="battlefieldMenu" [attr.aria-label]="'nav.battlefield' | t">
-        <mat-icon>landscape</mat-icon><span class="label">{{ 'nav.battlefield' | t }}</span>
-      </button>
-      <mat-menu #battlefieldMenu="matMenu">
-        @for (option of backgroundOptions; track option.value) {
-          <button mat-menu-item type="button" [class.active]="backgrounds.choice() === option.value" [attr.aria-current]="backgrounds.choice() === option.value ? 'true' : null" (click)="backgrounds.select(option.value)">{{ option.label | t }}</button>
-        }
-      </mat-menu>
-    }
-    @if (artSetsOffered()) {
-      <button mat-icon-button type="button" class="nav-art-sets" (click)="openArtSets()" [attr.aria-label]="'nav.artSets' | t" [attr.title]="'nav.artSets' | t">
-        <mat-icon>palette</mat-icon>
-      </button>
-    }
+    <app-settings-menu />
     @if (auth.loaded()) {
       @if (auth.me(); as me) {
         <button mat-button type="button" class="account" [matMenuTriggerFor]="accountMenu" [attr.aria-label]="'nav.account' | t">
@@ -76,49 +53,19 @@
         <a mat-button class="sign-in" routerLink="/sign-in" [attr.aria-label]="'nav.signIn' | t"><mat-icon>login</mat-icon><span class="label">{{ 'nav.signIn' | t }}</span></a>
       }
     }
-    <app-language-switcher />
-    <ng-container *ngTemplateOutlet="toggles" />
-    @if (flags.playbackSettings) {
-      <button mat-icon-button type="button" class="playback-speed" [matMenuTriggerFor]="speedMenu" [attr.aria-label]="'nav.playbackSpeed' | t" [attr.title]="'nav.playbackSpeed' | t">
-        <mat-icon>speed</mat-icon>
-      </button>
-      <mat-menu #speedMenu="matMenu">
-        @for (option of speedOptions; track option.id) {
-          <button mat-menu-item type="button" role="menuitemradio" [class.active]="playbackSpeed.speed() === option.id" [attr.aria-checked]="playbackSpeed.speed() === option.id" (click)="playbackSpeed.set(option.id)">
-            <mat-icon>{{ playbackSpeed.speed() === option.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ option.label | t }}
-          </button>
-        }
-      </mat-menu>
-    }
   } @else {
     <button mat-icon-button type="button" class="nav-menu" [attr.aria-label]="'nav.menu' | t" [attr.aria-expanded]="layout.navOpen()" (click)="layout.openNav()">
       <mat-icon>menu</mat-icon>
     </button>
     <ng-container *ngTemplateOutlet="brand" />
     <span class="spacer"></span>
-    <app-language-switcher />
-    <ng-container *ngTemplateOutlet="toggles" />
+    <app-settings-menu />
   }
 </mat-toolbar>
 }
 <ng-template #brand>
   <img class="logo" src="images/ui/brand/logo.png" alt="" />
   <h1><a class="brand" routerLink="/play">{{ title() }}</a></h1>
-</ng-template>
-<ng-template #toggles>
-  <button mat-icon-button type="button" class="sound-menu" [matMenuTriggerFor]="soundMenu" [attr.aria-label]="'nav.sound' | t" [attr.title]="'nav.sound' | t">
-    <mat-icon>{{ music.enabled() || effects.enabled() ? 'volume_up' : 'volume_off' }}</mat-icon>
-  </button>
-  <mat-menu #soundMenu="matMenu">
-    <button mat-menu-item type="button" class="music-toggle" role="menuitemcheckbox" [attr.aria-checked]="music.enabled()" (click)="music.toggle()">
-      <mat-icon>{{ music.enabled() ? 'music_note' : 'music_off' }}</mat-icon>
-      <span>{{ 'nav.sound.music' | t }}</span>
-    </button>
-    <button mat-menu-item type="button" class="effects-toggle" role="menuitemcheckbox" [attr.aria-checked]="effects.enabled()" (click)="effects.toggle()">
-      <mat-icon>{{ effects.enabled() ? 'volume_up' : 'volume_off' }}</mat-icon>
-      <span>{{ 'nav.sound.effects' | t }}</span>
-    </button>
-  </mat-menu>
 </ng-template>
 @if (!layout.wide() && layout.navOpen()) {
   <div class="nav-scrim" role="presentation" (click)="layout.closeNav()"></div>
@@ -127,36 +74,16 @@
       <a class="drawer-link" routerLink="/play" [class.active]="playActive()" [attr.aria-current]="playActive() ? 'page' : null"><mat-icon>play_arrow</mat-icon>{{ 'nav.play' | t }}</a>
     }
     <a class="drawer-link" routerLink="/rooms" [class.active]="onlineActive()" [attr.aria-current]="onlineActive() ? 'page' : null"><mat-icon>public</mat-icon>{{ (flags.playOffline ? 'nav.online' : 'nav.onlineOnly') | t }}</a>
-    @for (menu of deckMenus; track menu.deck) {
-      <div class="drawer-heading"><mat-icon [fontSet]="menu.fontSet ?? ''">{{ menu.icon }}</mat-icon>{{ menu.label | t }}</div>
-      @for (page of menu.pages; track page.path) {
-        @if (page.disabled) {
-          <span class="drawer-link sub disabled" aria-disabled="true">{{ page.label | t }}</span>
-        } @else {
-          <a class="drawer-link sub" [routerLink]="page.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.label | t }}</a>
-        }
-      }
+    <div class="drawer-heading drawer-library"><mat-icon>menu_book</mat-icon>{{ 'nav.library' | t }}</div>
+    @for (page of libraryPages; track page.id) {
+      <a [class]="'drawer-link sub library-' + page.id" [routerLink]="library.link(page.id)" [class.active]="pageActive(page.id)" [attr.aria-current]="pageActive(page.id) ? 'page' : null">{{ page.label | t }}</a>
     }
-    <a class="drawer-link" routerLink="/wiki/rules" [class.active]="rulesActive()" [attr.aria-current]="rulesActive() ? 'page' : null"><mat-icon>menu_book</mat-icon>{{ 'nav.rules' | t }}</a>
     <a class="drawer-link drawer-art-page" routerLink="/wiki/art-sets" [class.active]="artPageActive()" [attr.aria-current]="artPageActive() ? 'page' : null"><mat-icon>collections</mat-icon>{{ 'nav.artSetsPage' | t }}</a>
     @if (flags.tutorial) {
       <a class="drawer-link" routerLink="/tutorial" [class.active]="tutorialActive()" [attr.aria-current]="tutorialActive() ? 'page' : null"><mat-icon>school</mat-icon>{{ 'nav.tutorial' | t }}</a>
     }
     @if (devPreview) {
       <a class="drawer-link nav-preview" routerLink="/preview" [class.active]="previewActive()" [attr.aria-current]="previewActive() ? 'page' : null"><mat-icon>science</mat-icon>{{ 'nav.preview' | t }}</a>
-    }
-    @if (backgrounds.available()) {
-      <div class="drawer-group drawer-battlefield">
-        <div class="drawer-heading"><mat-icon>landscape</mat-icon>{{ 'nav.battlefield' | t }}</div>
-        @for (option of backgroundOptions; track option.value) {
-          <button type="button" class="drawer-link sub" [class.active]="backgrounds.choice() === option.value" [attr.aria-current]="backgrounds.choice() === option.value ? 'true' : null" (click)="backgrounds.select(option.value)">{{ option.label | t }}</button>
-        }
-      </div>
-    }
-    @if (artSetsOffered()) {
-      <div class="drawer-group drawer-art-sets">
-        <button type="button" class="drawer-link" (click)="openArtSets()"><mat-icon>palette</mat-icon>{{ 'nav.artSets' | t }}</button>
-      </div>
     }
     <div class="drawer-group">
       @if (auth.loaded()) {
@@ -174,14 +101,6 @@
         }
       }
     </div>
-    @if (flags.playbackSettings) {
-      <div class="drawer-group drawer-playback-speed">
-        <div class="drawer-heading"><mat-icon>speed</mat-icon>{{ 'nav.playbackSpeed' | t }}</div>
-        @for (option of speedOptions; track option.id) {
-          <button type="button" class="drawer-link sub" role="menuitemradio" [class.active]="playbackSpeed.speed() === option.id" [attr.aria-checked]="playbackSpeed.speed() === option.id" (click)="playbackSpeed.set(option.id)">{{ option.label | t }}</button>
-        }
-      </div>
-    }
     <a class="drawer-link device-info" routerLink="/device-info" routerLinkActive="active" ariaCurrentWhenActive="page"><mat-icon>info</mat-icon>{{ 'device.title' | t }}</a>
   </nav>
 }

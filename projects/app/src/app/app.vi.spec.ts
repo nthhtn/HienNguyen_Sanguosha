@@ -47,11 +47,11 @@ describe('App shell in Vietnamese', () => {
   }
   const menuItems = () => [...document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')].map((i) => text(i));
 
-  it('the title, the seven navigation items and their aria labels', async () => {
+  it('the title, the five navigation items and their aria labels', async () => {
     const { el } = await render();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Tam quốc sát');
-    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Quốc chiến', 'Vương triều chiến', 'Luật', 'Bộ tranh', 'Hướng dẫn']);
-    expect([...el.querySelectorAll('nav.nav > a, nav.nav > button')].map((i) => i.getAttribute('aria-label'))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Quốc chiến', 'Vương triều chiến', 'Luật', 'Bộ tranh', 'Hướng dẫn']);
+    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Thư viện', 'Bộ tranh', 'Hướng dẫn']);
+    expect([...el.querySelectorAll('nav.nav > a, nav.nav > button')].map((i) => i.getAttribute('aria-label'))).toEqual(['Chơi ngoại tuyến', 'Chơi trực tuyến', 'Thư viện', 'Bộ tranh', 'Hướng dẫn']);
   });
 
   it('the Preview link (dev builds) is an icon named in Vietnamese, in sentence case', async () => {
@@ -62,17 +62,12 @@ describe('App shell in Vietnamese', () => {
     expect(preview.getAttribute('aria-label')).toBe('Xem trước');
   });
 
-  it('the Identity and Kingdom Wars menus name their pages in Vietnamese', async () => {
+  it('the Library menu names its pages in Vietnamese', async () => {
     const { fixture, el } = await render();
-    (el.querySelector('nav.nav button.nav-identity') as HTMLButtonElement).click();
+    (el.querySelector('nav.nav button.nav-library') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(menuItems()).toEqual(['Tướng', 'Bài cơ bản', 'Trang bị', 'Cẩm nang']);
-    overlay().replaceChildren();
-    (el.querySelector('nav.nav button.nav-kingdom-wars') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(menuItems()).toEqual(['Tướng', 'Bài cơ bản', 'Trang bị', 'Cẩm nang']);
+    expect(menuItems()).toEqual(['Tướng', 'Bài cơ bản', 'Trang bị', 'Cẩm nang', 'Luật']);
   });
 
   it('signed out, the sign-in link; as a guest, the account menu', async () => {
@@ -96,14 +91,14 @@ describe('App shell in Vietnamese', () => {
     expect(menuItems()).toEqual(['ann@example.com', 'Hồ sơ', 'Đăng xuất']);
   });
 
-  it('the Sound menu and its two items, named in Vietnamese in sentence case', async () => {
+  it('the Settings menu and its items, named in Vietnamese in sentence case', async () => {
     const { fixture, el } = await render();
-    const trigger = el.querySelector('button.sound-menu') as HTMLButtonElement;
-    expect(trigger.getAttribute('aria-label')).toBe('Âm thanh');
+    const trigger = el.querySelector('button.settings-menu') as HTMLButtonElement;
+    expect(trigger.getAttribute('aria-label')).toBe('Cài đặt');
     trigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(menuItems().map((t) => t.replace(/(music_note|music_off|volume_up|volume_off|check)/g, '').trim())).toEqual(['Nhạc nền', 'Hiệu ứng âm thanh']);
+    expect(menuItems().map((t) => t.replace(/(music_note|music_off|volume_up|volume_off|speed|translate)/g, '').trim())).toEqual(['Nhạc nền', 'Hiệu ứng âm thanh', expect.any(String), 'Ngôn ngữ']);
   });
 
   it('follows a language switch in place, title included', async () => {
@@ -111,7 +106,7 @@ describe('App shell in Vietnamese', () => {
     await TestBed.inject(I18n).setLocale('en');
     await fixture.whenStable();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Sanguosha');
-    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Play Offline', 'Play Online', 'Kingdom Wars', 'Identity', 'Rules', 'Art Sets', 'Tutorial']);
+    expect([...el.querySelectorAll('nav.nav .label')].map((l) => text(l))).toEqual(['Play Offline', 'Play Online', 'Library', 'Art Sets', 'Tutorial']);
     await TestBed.inject(I18n).setLocale('vi');
     await fixture.whenStable();
     expect(text(el.querySelector('mat-toolbar h1'))).toBe('Tam quốc sát');
