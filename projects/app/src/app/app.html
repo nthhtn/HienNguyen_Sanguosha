@@ -34,7 +34,7 @@
         <mat-icon>science</mat-icon>
       </a>
     }
-    <app-art-set-menu />
+    <app-art-set-button />
     <app-settings-menu />
     @if (auth.loaded()) {
       @if (auth.me(); as me) {
@@ -60,7 +60,7 @@
     </button>
     <ng-container *ngTemplateOutlet="brand" />
     <span class="spacer"></span>
-    <app-art-set-menu />
+    <app-art-set-button />
     <app-settings-menu />
   }
 </mat-toolbar>

@@ -15,14 +15,14 @@ import { InstallPrompt } from './install-prompt.service';
 import { Layout } from './layout.service';
 import { MusicService } from './music.service';
 import type { LibraryMode, LibraryPage } from './library/library-mode';
-import { ArtSetMenu } from './art-set-menu';
+import { ArtSetButton } from './art-set-button';
 import { SettingsMenu } from './settings-menu';
 import { I18n } from './i18n/i18n.service';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
 
 @Component({
-  imports: [NgTemplateOutlet, CdkTrapFocus, RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule, MatMenuModule, ArtSetMenu, SettingsMenu, TPipe],
+  imports: [NgTemplateOutlet, CdkTrapFocus, RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatIconModule, MatButtonModule, MatMenuModule, ArtSetButton, SettingsMenu, TPipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

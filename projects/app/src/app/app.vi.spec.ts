@@ -102,7 +102,7 @@ describe('App shell in Vietnamese', () => {
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     expect(menuItems().map((t) => t.replace(/^(music_note|music_off|volume_up|volume_off|speed|translate)/, '').trim())).toEqual(['Nhạc nền', 'Hiệu ứng âm thanh', 'Tốc độ diễn hoạt', 'Ngôn ngữ']);
-    expect(el.querySelector('button.nav-art-sets')!.getAttribute('aria-label')).toBe('Bộ tranh');
+    expect(el.querySelector('button.nav-art-sets')!.getAttribute('aria-label')).toBe('Chọn bộ tranh');
   });
 
   it('follows a language switch in place, title included', async () => {

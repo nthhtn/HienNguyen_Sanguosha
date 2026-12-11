@@ -13,7 +13,7 @@ import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
 
 // The bar's one Settings menu (⚙): Battlefield while a battlefield is on screen, the two sound switches, the playback
 // speed while playback settings are on, and the language. Choices live in their own services. The art set has its own
-// button beside it (ArtSetMenu).
+// button beside it (ArtSetButton).
 @Component({
   selector: 'app-settings-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, TPipe],
