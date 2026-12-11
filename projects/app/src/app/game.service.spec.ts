@@ -1,10 +1,11 @@
+import { allHumanState } from './all-human-state.testing';
 import { TestBed } from '@angular/core/testing';
 import { GameService, TutorialHooks } from './game.service';
 import { PlaybackGate } from './playback-gate.service';
 import { PlaybackSpeed } from './playback-speed.service';
-import { pickRandomAction, ruleBasedPolicy } from 'bots';
+import { ruleBasedPolicy } from 'bots';
 import { botNameIds, guozhanMaxSeats, guozhanMode, identityMaxSeats } from 'content';
-import { Action, createGame, createRng, getLegalActions, redactStateForSeat } from 'engine';
+import { Action, createGame, getLegalActions } from 'engine';
 import { isIdentityState, roleOf } from './identity-state';
 import { JUDGMENT_LEAD_IN_MS } from 'engine';
 import { askToChange, settleJudgment } from './settled-judgment.testing';
@@ -40,19 +41,19 @@ describe('GameService', () => {
   it('new games have the judgment notice on, unless a rule says otherwise', () => {
     service.startGame(3, 1);
     expect(service.state()!.rules).toEqual({ judgmentNotice: true, logPasses: true, partnerReward: true });
-    service.startGame(5, 1, 'pass-and-play', [], { firstRevealDraw: true });
+    service.startFromState(allHumanState(service.registry, 5, 1, { firstRevealDraw: true }));
     expect(service.state()!.rules).toEqual({ firstRevealDraw: true, judgmentNotice: true, logPasses: true, partnerReward: true });
-    service.startGame(3, 1, 'pass-and-play', [], { judgmentNotice: false });
+    service.startFromState(allHumanState(service.registry, 3, 1, { judgmentNotice: false }));
     expect(service.state()!.rules).toEqual({ judgmentNotice: false, logPasses: true, partnerReward: true });
   });
 
   it('starts new games with the partner reward on', () => {
-    service.startGame(2, 1, 'vs-bots');
+    service.startGame(2, 1);
     expect(service.state()!.rules?.partnerReward).toBe(true);
   });
 
   it('starts new games with logPasses on', () => {
-    service.startGame(2, 1, 'vs-bots');
+    service.startGame(2, 1);
     expect(service.state()!.rules?.logPasses).toBe(true);
   });
 
@@ -60,7 +61,7 @@ describe('GameService', () => {
     const bots = () => service.state()!.players.filter((p) => p.kind === 'bot');
 
     it('gives each bot of a vs-bots game a distinct pool name, and leaves the person as typed', () => {
-      service.startGame(5, 42, 'vs-bots', ['Hing']);
+      service.startGame(5, 42, ['Hing']);
       expect(bots()).toHaveLength(4);
       expect(new Set(bots().map((p) => p.botNameId)).size).toBe(4);
       for (const bot of bots()) {
@@ -73,26 +74,27 @@ describe('GameService', () => {
     });
 
     it('draws the same names for the same seed', () => {
-      service.startGame(5, 42, 'vs-bots');
+      service.startGame(5, 42);
       const first = bots().map((p) => p.botNameId);
       expect(first.every((id) => id !== undefined)).toBe(true);
-      service.startGame(5, 42, 'vs-bots');
+      service.startGame(5, 42);
       expect(bots().map((p) => p.botNameId)).toEqual(first);
     });
 
     it('does not touch the game itself: the seats, zones and RNG match a game with no bots', () => {
-      service.startGame(5, 42, 'pass-and-play');
+      service.startFromState(allHumanState(service.registry, 5, 42));
       const plain = service.state()!;
-      service.startGame(5, 42, 'vs-bots');
+      service.startGame(5, 42);
       const withBots = service.state()!;
       expect(withBots.rng).toEqual(plain.rng);
       expect(withBots.seats).toEqual(plain.seats);
       expect(withBots.zones).toEqual(plain.zones);
     });
 
-    it('keeps naming pass-and-play seats Seat N', () => {
-      service.startGame(3, 42, 'pass-and-play');
-      expect(service.state()!.players.map((p) => [p.name, p.botNameId])).toEqual([['Seat 0', undefined], ['Seat 1', undefined], ['Seat 2', undefined]]);
+    it('names the person Seat 0 when no name was typed, and gives them no bot name', () => {
+      service.startGame(3, 42);
+      const person = service.state()!.players[0];
+      expect([person.name, person.botNameId]).toEqual(['Seat 0', undefined]);
     });
   });
 
@@ -119,20 +121,16 @@ describe('GameService', () => {
     expect(actions.every((a) => a.kind === 'ChooseGeneralsAction' && a.seatId === 'seat-0')).toBe(true);
   });
 
-  it('visibleState is null until reveal is called, then hides other seats’ candidates', () => {
+  it('visibleState is Seat 0’s view: its own candidates, and the other seats’ hidden', () => {
     service.startGame(2, 1);
-    expect(service.visibleState()).toBeNull();
-    service.reveal('seat-0');
     const visible = service.visibleState()!;
     expect(visible.generalSelection!.candidates['seat-0']).not.toContain('hidden');
     expect(visible.generalSelection!.candidates['seat-1']).toEqual(Array(7).fill('hidden'));
   });
 
-  it('submit advances state on a legal action and resets revealedSeatId', () => {
-    service.startGame(2, 1);
-    service.reveal('seat-0');
+  it('submit advances state on a legal action', () => {
+    service.startFromState(allHumanState(service.registry, 2, 1));
     service.submit(service.legalActions()[0]);
-    expect(service.revealedSeatId()).toBeNull();
     expect(service.lastError()).toBeNull();
     expect(service.activeSeatId()).toBe('seat-1');
   });
@@ -147,7 +145,7 @@ describe('GameService', () => {
 
   it('completes general selection for every seat, rests in turn 1\'s Start window, then settles in its Play phase', () => {
     // Seed 1 deals a Guozhan (Kingdom Wars) table that is still running after selection. The Identity deck now plays Identity mode.
-    service.startGame(3, 1, 'pass-and-play');
+    service.startFromState(allHumanState(service.registry, 3, 1));
     finishSelection(service);
     expect(service.state()!.phase).toBe('Start');
     expect(service.state()!.turn.startWindow).toBe(true);
@@ -157,6 +155,10 @@ describe('GameService', () => {
     expect(state.phase).toBe('Play');
     expect(state.seats.every((s) => s.generals !== null)).toBe(true);
     expect(service.activeSeatId()).toBe('seat-0');
+  });
+
+  it('offers a new game from the error banner', () => {
+    expect(service.offersNewGame).toBe(true);
   });
 
   it('exposes the mode’s seat cap', () => {
@@ -203,18 +205,22 @@ describe('GameService in vs-bots mode', () => {
     for (let guard = 0; service.botThinkingSeatId() && guard < 50000; guard++) jest.runOnlyPendingTimers();
   }
 
+  it('is the default: a game started without a mode seats Seat 0 against bots', () => {
+    service.startGame(3, 1);
+    expect(service.state()!.players.map((p) => p.kind)).toEqual(['human', 'bot', 'bot']);
+    expect(service.humanSeatId()).toBe('seat-0');
+  });
+
   it('marks seat-0 human and every other seat a bot, and shows seat-0’s view without a gate', () => {
-    service.startGame(3, 1, 'vs-bots');
-    expect(service.mode()).toBe('vs-bots');
+    service.startGame(3, 1);
     expect(service.state()!.players.map((p) => p.kind)).toEqual(['human', 'bot', 'bot']);
     expect(service.humanSeatId()).toBe('seat-0');
     expect(service.botSeatIds()).toEqual(['seat-1', 'seat-2']);
-    expect(service.revealedSeatId()).toBe('seat-0');
     expect(service.visibleState()).not.toBeNull();
   });
 
   it('lets the human choose first, then the bots choose and play until the human must act', () => {
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     expect(service.activeSeatId()).toBe('seat-0');
     expect(service.botThinkingSeatId()).toBeNull();
     service.submit(service.legalActions()[0]);
@@ -229,7 +235,7 @@ describe('GameService in vs-bots mode', () => {
 
   it('waits botDelayMs before each bot move', () => {
     service.botDelayMs = 700;
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     jest.advanceTimersByTime(699);
     expect(service.state()!.seats[1].generals).toBeNull();
@@ -241,7 +247,7 @@ describe('GameService in vs-bots mode', () => {
     const gate = TestBed.inject(PlaybackGate);
     service.botDelayMs = 600;
     gate.idle.set(false);
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     TestBed.tick();
     expect(service.botThinkingSeatId()).toBe('seat-1');
@@ -258,7 +264,7 @@ describe('GameService in vs-bots mode', () => {
   it('a bot armed while idle does not move if playback starts before its timer fires', () => {
     const gate = TestBed.inject(PlaybackGate);
     service.botDelayMs = 600;
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]); // arms the timer while idle
     gate.idle.set(false);
     TestBed.tick();
@@ -276,7 +282,7 @@ describe('GameService in vs-bots mode', () => {
   it('the bot delay is 1500 ms at Instant', () => {
     expect(service.instantBotDelayMs).toBe(1500);
     TestBed.inject(PlaybackSpeed).speed.set('instant');
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     jest.advanceTimersByTime(1499);
     expect(service.state()!.seats[1].generals).toBeNull();
@@ -284,14 +290,8 @@ describe('GameService in vs-bots mode', () => {
     expect(service.state()!.seats[1].generals).not.toBeNull();
   });
 
-  it('lastMoveStart is null in vs-bots', () => {
-    service.startGame(3, 1, 'vs-bots');
-    service.submit(service.legalActions()[0]);
-    expect(service.lastMoveStart()).toBeNull();
-  });
-
   it('hands a bot’s Slash to the human to answer', () => {
-    service.startGame(2, 1, 'vs-bots');
+    service.startGame(2, 1);
     let answered = false;
     for (let step = 0; step < 5000 && !service.state()!.result && !answered; step++) {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
@@ -315,7 +315,7 @@ describe('GameService in vs-bots mode', () => {
   });
 
   it('plays on to a result even if the human only ends phases and passes, then stops (Review Focus 1)', () => {
-    service.startGame(3, 2, 'vs-bots');
+    service.startGame(3, 2);
     for (let step = 0; step < 200000 && !service.state()!.result; step++) {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       const legal = service.legalActions();
@@ -327,7 +327,7 @@ describe('GameService in vs-bots mode', () => {
   });
 
   it('ignores a move submitted for a bot seat while that bot is due to act', () => {
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     const before = service.state();
     const botMove = getLegalActions(before!, 'seat-1', service.registry)[0];
@@ -340,10 +340,10 @@ describe('GameService in vs-bots mode', () => {
   });
 
   it('cancels a pending bot move when a new game starts (Review Focus 2)', () => {
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     expect(service.botThinkingSeatId()).toBe('seat-1');
-    service.startGame(2, 5, 'pass-and-play');
+    service.startFromState(allHumanState(service.registry, 2, 5));
     const fresh = service.state();
     jest.advanceTimersByTime(10000);
     expect(service.state()).toBe(fresh);
@@ -351,7 +351,7 @@ describe('GameService in vs-bots mode', () => {
   });
 
   it('stops the bots and reports the error when a bot move throws (Review Focus 3)', () => {
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     jest.spyOn(ruleBasedPolicy, 'decide').mockImplementation(() => {
       throw new Error('bot exploded');
     });
@@ -360,67 +360,6 @@ describe('GameService in vs-bots mode', () => {
     expect(service.lastError()?.detail).toContain('bot exploded');
     expect(service.botThinkingSeatId()).toBeNull();
     expect(jest.getTimerCount()).toBe(0);
-  });
-});
-
-describe('GameService in pass-and-play mode', () => {
-  it('is the default: every player is human and no bot timer runs', () => {
-    jest.useFakeTimers();
-    const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
-    expect(service.mode()).toBe('pass-and-play');
-    expect(service.state()!.players.every((p) => p.kind === 'human')).toBe(true);
-    expect(service.humanSeatId()).toBeNull();
-    expect(service.revealedSeatId()).toBeNull();
-    service.submit(service.legalActions()[0]);
-    const after = service.state();
-    jest.advanceTimersByTime(10000);
-    expect(service.state()).toBe(after);
-    expect(service.botThinkingSeatId()).toBeNull();
-    jest.useRealTimers();
-  });
-
-  it('the move that ends the game keeps its seat revealed, so the board can play it out', () => {
-    const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
-    let rng = createRng(7);
-    for (let guard = 0; !service.state()!.result && guard < 5000; guard++) {
-      const seatId = service.activeSeatId()!;
-      service.reveal(seatId);
-      const picked = pickRandomAction(service.state()!, rng, service.registry);
-      rng = picked.rng;
-      service.submit(picked.action);
-      if (!service.state()!.result) expect(service.revealedSeatId()).toBeNull();
-      else expect(service.revealedSeatId()).toBe(seatId);
-    }
-    expect(service.state()!.result).toBeTruthy();
-    expect(service.visibleState()).not.toBeNull();
-  });
-});
-
-describe('GameService lastMoveStart in pass-and-play', () => {
-  it('is the pre-move state redacted for the revealed seat', () => {
-    const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
-    expect(service.lastMoveStart()).toBeNull();
-    const before = service.state()!;
-    service.reveal('seat-0');
-    service.submit(service.legalActions()[0]);
-    expect(service.state()).not.toBe(before);
-    expect(service.lastMoveStart()).toBeNull(); // behind the gate
-    service.reveal('seat-1');
-    expect(service.lastMoveStart()).toEqual(redactStateForSeat(before, 'seat-1'));
-    expect(service.lastMoveStart()!.log).toHaveLength(before.log.length);
-  });
-
-  it('for submitAll is the state before the first action', () => {
-    const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
-    const before = service.state()!;
-    service.reveal('seat-0');
-    service.submitAll([service.legalActions()[0]]);
-    service.reveal('seat-0');
-    expect(service.lastMoveStart()).toEqual(redactStateForSeat(before, 'seat-0'));
   });
 });
 
@@ -440,7 +379,7 @@ describe('GameService: a settled judgment', () => {
   });
 
   it('closeJudgment closes it as the acting seat, with by, in vs-bots', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(service);
     expect(service.judgmentSettled()).toBe(true);
     expect(service.activeSeatId()).toBe('seat-0');
@@ -450,16 +389,8 @@ describe('GameService: a settled judgment', () => {
     expect(acknowledged()).toEqual({ kind: 'JudgmentAcknowledgedEvent', seatId: 'seat-0', by: 'seat-0', source: 'close' });
   });
 
-  it('in pass-and-play, whoever holds the device closes it: the acting seat acts, by names the holder', () => {
-    service.startGame(3, 1, 'pass-and-play', [], { judgmentNotice: true });
-    settleJudgment(service);
-    service.closeJudgment('seat-2');
-    expect(acknowledged()).toEqual({ kind: 'JudgmentAcknowledgedEvent', seatId: 'seat-0', by: 'seat-2', source: 'close' });
-    expect(service.revealedSeatId()).toBeNull();
-  });
-
   it("makes a bot's decision to change a judgment wait for the animation as well as its delay", () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     askToChange(service, 'seat-1');
     jest.advanceTimersByTime(JUDGMENT_LEAD_IN_MS.head + 700 - 1);
     expect(service.state()!.pendingChoice).toBeDefined();
@@ -468,7 +399,7 @@ describe('GameService: a settled judgment', () => {
   });
 
   it('publicState masks every hand and unrevealed General, even the acting seat’s', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(service);
     const raw = service.state()!;
     const publicView = service.publicState()!;
@@ -483,21 +414,18 @@ describe('GameService: a settled judgment', () => {
     expect(TestBed.inject(GameService).publicState()).toBeNull();
   });
 
-  it('canCloseJudgment is true for the human and in Pass and Play, false when a bot acts or nothing is settled', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+  it('canCloseJudgment is true for the human, false when a bot acts or nothing is settled', () => {
+    service.startGame(3, 1, [], { judgmentNotice: true });
     expect(service.canCloseJudgment()).toBe(false);
     settleJudgment(service);
     expect(service.canCloseJudgment()).toBe(true);
-    service.startGame(3, 1, 'pass-and-play', [], { judgmentNotice: true });
-    settleJudgment(service);
-    expect(service.canCloseJudgment()).toBe(true);
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(service, ['seat-0']);
     expect(service.canCloseJudgment()).toBe(false);
   });
 
   it('does nothing when nothing is settled', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     const before = service.state();
     service.closeJudgment('seat-0');
     expect(service.state()).toBe(before);
@@ -505,7 +433,7 @@ describe('GameService: a settled judgment', () => {
   });
 
   it('with no human left, a bot closes it after the bot delay, and the UI cannot', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(service, ['seat-0']);
     expect(service.activeSeatId()).toBe('seat-1');
     expect(service.botThinkingSeatId()).toBe('seat-1');
@@ -539,11 +467,11 @@ describe('GameService seat ranges and Guozhan', () => {
   });
 
   it('a seat count outside the range reports an error instead of throwing', () => {
-    expect(() => service.startGame(3, 1, 'vs-bots', [], { deck: 'identity' })).not.toThrow();
+    expect(() => service.startGame(3, 1, [], { deck: 'identity' })).not.toThrow();
     expect(service.state()).toBeNull();
     expect(service.lastError()?.detail).toContain('Identity needs between 4 and');
     const over = identityMaxSeats(service.registry) + 1;
-    expect(() => service.startGame(over, 1, 'pass-and-play', [], { deck: 'identity' })).not.toThrow();
+    expect(() => service.startGame(over, 1, [], { deck: 'identity' })).not.toThrow();
     expect(service.state()).toBeNull();
     expect(service.lastError()).not.toBeNull();
     expect(() => service.startGame(1, 1)).not.toThrow();
@@ -553,7 +481,7 @@ describe('GameService seat ranges and Guozhan', () => {
 
   it('a Guozhan game is created exactly as before', () => {
     const rules = { judgmentNotice: true, logPasses: true, partnerReward: true };
-    service.startGame(4, 42, 'pass-and-play', [], { firstRevealDraw: true });
+    service.startFromState(allHumanState(service.registry, 4, 42, { firstRevealDraw: true }));
     const expected = createGame(guozhanMode, service.registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], 42, { firstRevealDraw: true, ...rules });
     const state = service.state()!;
     expect(state).toEqual({ ...expected, players: expected.players.map((p) => ({ ...p, kind: 'human' })) });
@@ -586,14 +514,14 @@ describe('GameService in Identity mode', () => {
   // Starts a 5-seat vs-bots Identity game on the first seed whose Lord matches.
   function startWhere(lordIsHuman: boolean): void {
     for (let seed = 1; seed < 200; seed++) {
-      service.startGame(5, seed, 'vs-bots', [], identity);
+      service.startGame(5, seed, [], identity);
       if ((lordOf() === 'seat-0') === lordIsHuman) return;
     }
     throw new Error('no seed found');
   }
 
   it("an Identity vs-bots game starts with roles dealt and the human's own role visible in its view", () => {
-    service.startGame(5, 3, 'vs-bots', [], identity);
+    service.startGame(5, 3, [], identity);
     const state = service.state()!;
     expect(service.lastError()).toBeNull();
     expect(isIdentityState(state)).toBe(true);
@@ -609,7 +537,7 @@ describe('GameService in Identity mode', () => {
   });
 
   it('drops the Guozhan-only rules from an Identity game', () => {
-    service.startGame(5, 3, 'pass-and-play', [], { ...identity, firstRevealDraw: true, partnerReward: true });
+    service.startFromState(allHumanState(service.registry, 5, 3, { ...identity, firstRevealDraw: true, partnerReward: true }));
     expect(service.state()!.rules).toEqual({ deck: 'identity', judgmentNotice: true, logPasses: true });
   });
 
@@ -649,7 +577,7 @@ describe('GameService in Identity mode', () => {
   });
 
   it('a vs-bots Identity game plays to a result with the human passing every optional decision', () => {
-    service.startGame(5, 2, 'vs-bots', [], identity);
+    service.startGame(5, 2, [], identity);
     for (let step = 0; step < 200000 && !service.state()!.result; step++) {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       expect(service.lastError()).toBeNull();
@@ -668,11 +596,11 @@ describe('GameService in Identity mode', () => {
   });
 
   it('startFromState plays an Identity state with the Identity rules', () => {
-    service.startGame(5, 2, 'vs-bots', [], identity);
+    service.startGame(5, 2, [], identity);
     const dealt = service.state()!;
     const allBots = { ...dealt, players: dealt.players.map((p) => ({ ...p, kind: 'bot' as const })) };
-    service.startGame(4, 1, 'vs-bots');
-    service.startFromState(allBots, 'vs-bots');
+    service.startGame(4, 1);
+    service.startFromState(allBots);
     flushBots();
     expect(service.lastError()).toBeNull();
     expect(service.state()!.result?.seatRoles).toBeDefined();
@@ -693,27 +621,34 @@ describe('GameService.startFromState', () => {
     jest.useRealTimers();
   });
 
-  it('loads the given state and reveals seat-0 in vs-bots mode', () => {
-    service.startGame(3, 1, 'vs-bots');
+  it('loads the given state as a new game', () => {
+    service.startGame(3, 1);
     const loaded = { ...service.state()!, rules: { judgmentNotice: false } };
     const before = service.gameNumber();
 
-    service.startFromState(loaded, 'vs-bots');
+    service.startFromState(loaded);
 
     expect(service.state()).toBe(loaded);
-    expect(service.mode()).toBe('vs-bots');
-    expect(service.revealedSeatId()).toBe('seat-0');
     expect(service.gameNumber()).toBe(before + 1);
   });
 
+  it('plays Seat 0 as the human and every bot player as a bot (the Tutorial and dev scenarios)', () => {
+    service.startGame(4, 1);
+    const loaded = service.state()!;
+    service.startFromState(loaded);
+    expect(service.humanSeatId()).toBe('seat-0');
+    expect(service.botSeatIds()).toEqual(loaded.players.filter((p) => p.kind === 'bot').map((p) => p.seatId));
+    expect(service.botSeatIds()).toEqual(['seat-1', 'seat-2', 'seat-3']);
+  });
+
   it('starts the bot timer when a bot is due to act', () => {
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     const botDue = service.state()!;
     expect(service.activeSeatId()).toBe('seat-1');
 
-    service.startGame(3, 2, 'vs-bots');
-    service.startFromState(botDue, 'vs-bots');
+    service.startGame(3, 2);
+    service.startFromState(botDue);
     expect(service.botThinkingSeatId()).toBe('seat-1');
     jest.runOnlyPendingTimers();
 
@@ -731,7 +666,7 @@ describe('GameService.stop', () => {
   it('cancels a pending bot move and stops the bot thinking', () => {
     const service = TestBed.inject(GameService);
     service.botDelayMs = 0;
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     service.submit(service.legalActions()[0]);
     expect(service.botThinkingSeatId()).toBe('seat-1');
     const before = service.state();
@@ -747,17 +682,15 @@ describe('GameService.stop', () => {
 describe('GameService.showState', () => {
   it('swaps the state without starting a new game', () => {
     const service = TestBed.inject(GameService);
-    service.startGame(3, 1, 'vs-bots');
+    service.startGame(3, 1);
     const state = service.state()!;
     const number = service.gameNumber();
-    const revealed = service.revealedSeatId();
     const next = { ...state, log: [...state.log] };
 
     service.showState(next);
 
     expect(service.state()).toBe(next);
     expect(service.gameNumber()).toBe(number);
-    expect(service.revealedSeatId()).toBe(revealed);
     expect(service.botThinkingSeatId()).toBeNull();
   });
 });
@@ -765,7 +698,7 @@ describe('GameService.showState', () => {
 describe('GameService tutorial hooks', () => {
   let service: GameService;
   // A vs-bots game on its way: the human's first General selection is open.
-  const start = () => service.startGame(3, 1, 'vs-bots');
+  const start = () => service.startGame(3, 1);
   const refuseAll = (): TutorialHooks => ({ allows: jest.fn(() => false), botMove: jest.fn(() => null), applied: jest.fn() });
 
   beforeEach(() => {
@@ -829,7 +762,7 @@ describe('GameService tutorial hooks', () => {
   });
 
   it('refuses closeJudgment when the hooks do not allow the acknowledgement', () => {
-    service.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    service.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(service);
     service.setTutorialHooks(refuseAll());
 
@@ -862,7 +795,7 @@ describe('GameService tutorial hooks', () => {
     const before = service.state()!;
     const legal = getLegalActions(before, 'seat-1', service.registry);
 
-    service.startFromState(before, 'vs-bots');
+    service.startFromState(before);
     jest.runOnlyPendingTimers();
 
     expect(botMove).toHaveBeenNthCalledWith(1, 'seat-1', legal, before);
@@ -878,7 +811,7 @@ describe('GameService tutorial hooks', () => {
     const botMove = jest.fn(() => null);
     service.setTutorialHooks({ allows: () => true, botMove, applied: jest.fn() });
 
-    service.startFromState(before, 'vs-bots');
+    service.startFromState(before);
     jest.runOnlyPendingTimers();
 
     expect(botMove).toHaveBeenCalledTimes(1);
@@ -893,7 +826,7 @@ describe('GameService tutorial hooks', () => {
     let script: Action | null = null;
     const botMove = jest.fn(() => script);
     service.setTutorialHooks({ allows: () => true, botMove, applied: jest.fn() });
-    service.startFromState(before, 'vs-bots');
+    service.startFromState(before);
     jest.runOnlyPendingTimers();
     expect(service.state()).toBe(before);
 
@@ -914,7 +847,7 @@ describe('GameService tutorial hooks', () => {
 
     expect(service.state()).toBeNull();
     expect(service.activeSeatId()).toBeNull();
-    expect(service.revealedSeatId()).toBeNull();
+    expect(service.visibleState()).toBeNull();
     expect(service.botThinkingSeatId()).toBeNull();
   });
 });

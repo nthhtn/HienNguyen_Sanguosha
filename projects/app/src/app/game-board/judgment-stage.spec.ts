@@ -232,10 +232,8 @@ describe('JudgmentStage', () => {
       r.fixture.componentRef.setInput('decision', decision);
       r.fixture.detectChanges();
       const chosen = jest.fn();
-      const revealed = jest.fn();
       r.fixture.componentInstance.chosen.subscribe(chosen);
-      r.fixture.componentInstance.revealed.subscribe(revealed);
-      return { ...r, chosen, revealed };
+      return { ...r, chosen };
     };
 
     it('opens after the head beats, not before, in the place the consequence will take', () => {
@@ -272,15 +270,6 @@ describe('JudgmentStage', () => {
       expect(el.querySelector('.decide .waiting')!.textContent).toContain('Waiting for the judgment to be resolved');
       expect(el.querySelector('.decide .waiting')!.textContent).not.toContain('Bo');
       expect(el.querySelector('.decide button')).toBeNull();
-    });
-
-    it('asks to pass the device first in Pass and Play, and says whose seat it is when revealed', () => {
-      const { el, at, revealed } = open({ kind: 'gate', seatId: 'seat-1', deciderName: 'Bo' });
-      at(2100);
-      expect(el.querySelector('.decide')!.textContent).toContain('Bo');
-      expect(el.querySelector('.decide app-ask-panel')).toBeNull();
-      (el.querySelector('.decide button.reveal') as HTMLButtonElement).click();
-      expect(revealed).toHaveBeenCalledWith('seat-1');
     });
 
     it('closes for a replacement and opens again for the next asker once the swap has played', () => {

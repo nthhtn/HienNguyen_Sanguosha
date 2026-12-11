@@ -42,7 +42,6 @@ describe('OnlineGame', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-game-board app-general-selection')).not.toBeNull();
-    expect(el.querySelector('app-reveal-gate-overlay')).toBeNull();
   });
 
   it('lets the dialogs the board opens find the online clock', async () => {

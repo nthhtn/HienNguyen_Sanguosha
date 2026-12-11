@@ -243,7 +243,7 @@ export class AnimationLabPage {
   protected newTable(): void {
     this.dialog.set(null);
     this.base = labTable(this.game.registry);
-    this.game.startFromState(this.base, 'vs-bots');
+    this.game.startFromState(this.base);
     this.game.stop();
   }
 
@@ -260,7 +260,7 @@ export class AnimationLabPage {
     if (scenario?.kind !== 'board') return;
     this.view.set('board');
     this.dialog.set(id);
-    this.game.startFromState(scenario.build(this.game.registry), 'vs-bots');
+    this.game.startFromState(scenario.build(this.game.registry));
   }
 
   protected play(a: LabAnimation): void {

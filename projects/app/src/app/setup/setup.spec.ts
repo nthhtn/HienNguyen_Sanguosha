@@ -149,15 +149,12 @@ describe('Setup', () => {
         fixture.detectChanges();
       };
 
-      it('offers the deck at every seat count and in both modes', async () => {
+      it('offers the deck at every seat count', async () => {
         const { fixture, el } = await create();
         for (const n of [2, 4, 5]) {
           pickSeats(fixture, el, n);
           expect([...el.querySelectorAll('.deck mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
         }
-        fixture.componentInstance.mode.set('pass-and-play');
-        fixture.detectChanges();
-        expect(el.querySelectorAll('.deck mat-radio-button')).toHaveLength(2);
       });
 
       it('deals from Kingdom Wars by default, which needs no deck rule', async () => {
@@ -226,26 +223,29 @@ describe('Setup', () => {
       });
     });
 
+    it('has no mode toggle and starts a game against bots', async () => {
+      const { fixture, el, gameService } = await create();
+      expect(el.querySelector('.mode')).toBeNull();
+      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('Guozhan · you against computer opponents');
+      const fields = el.querySelectorAll('input.name');
+      expect(fields).toHaveLength(1);
+      const field = fields[0] as HTMLInputElement;
+      field.value = 'Hing';
+      field.dispatchEvent(new Event('input'));
+      fixture.componentInstance.seatCount.set(5);
+      fixture.detectChanges();
+      const start = jest.spyOn(gameService, 'startGame');
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(start).toHaveBeenCalledWith(5, undefined, ['Hing'], { firstRevealDraw: true });
+    });
+
     it('defaults to playing against bots', async () => {
       const { el, gameService } = await create();
       (el.querySelector('button.start') as HTMLButtonElement).click();
-      expect(gameService.mode()).toBe('vs-bots');
       expect(gameService.state()!.players[0].kind).toBe('human');
       expect(gameService.state()!.players.slice(1).every((p) => p.kind === 'bot')).toBe(true);
     });
 
-    it('starts a pass-and-play game when that mode is picked (Review Focus 5)', async () => {
-      const { fixture, el, gameService } = await create();
-      const passAndPlay = [...el.querySelectorAll('.mode mat-button-toggle button')].find((b) =>
-        b.textContent!.includes('Pass and Play')
-      ) as HTMLButtonElement;
-      passAndPlay.click();
-      fixture.detectChanges();
-      expect(el.querySelector('.mode-hint')!.textContent).toContain('Passing it between turns');
-      (el.querySelector('button.start') as HTMLButtonElement).click();
-      expect(gameService.mode()).toBe('pass-and-play');
-      expect(gameService.state()!.players.every((p) => p.kind === 'human')).toBe(true);
-    });
     it('asks for your name against bots, and names the bots from the pool', async () => {
       const { fixture, el, gameService } = await create();
       const fields = el.querySelectorAll('input.name');
@@ -259,36 +259,10 @@ describe('Setup', () => {
       expect(gameService.state()!.players.map((p) => p.name)).toEqual(['Hing', expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /)]);
     });
 
-    it('asks for every seat’s name in pass-and-play, and a blank name stays "Seat N"', async () => {
-      const { fixture, el, gameService } = await create();
-      const passAndPlay = [...el.querySelectorAll('.mode mat-button-toggle button')].find((b) =>
-        b.textContent!.includes('Pass and Play')
-      ) as HTMLButtonElement;
-      passAndPlay.click();
-      fixture.detectChanges();
-      const fields = [...el.querySelectorAll('input.name')] as HTMLInputElement[];
-      expect(fields).toHaveLength(4);
-      expect(fields.map((f) => f.placeholder)).toEqual(['Seat 0', 'Seat 1', 'Seat 2', 'Seat 3']);
-      fields[0].value = 'Ann';
-      fields[0].dispatchEvent(new Event('input'));
-      fields[2].value = 'Bo';
-      fields[2].dispatchEvent(new Event('input'));
-      fixture.detectChanges();
-      (el.querySelector('button.start') as HTMLButtonElement).click();
-      expect(gameService.state()!.players.map((p) => p.name)).toEqual(['Ann', 'Seat 1', 'Bo', 'Seat 3']);
-    });
-
-    it('describes the chosen mode in the card header and how-it-works lines', async () => {
-      const { fixture, el } = await create();
+    it('describes play against bots in the card header and how-it-works lines', async () => {
+      const { el } = await create();
       expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('you against computer opponents');
-      expect(el.querySelector('.how')!.textContent).not.toContain('Pass the device');
-      const passAndPlay = [...el.querySelectorAll('.mode mat-button-toggle button')].find((b) =>
-        b.textContent!.includes('Pass and Play')
-      ) as HTMLButtonElement;
-      passAndPlay.click();
-      fixture.detectChanges();
-      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('pass-and-play on one device');
-      expect(el.querySelector('.how')!.textContent).toContain('Pass the device');
+      expect(el.querySelector('.how')!.textContent).toContain('Bots play their own turns');
     });
   });
   describe('Identity', () => {

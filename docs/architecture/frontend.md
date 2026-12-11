@@ -32,7 +32,7 @@ the first bundle holds only the shell:
 
 | Route | Screen |
 |---|---|
-| `/setup`, `/game` | Local Play vs Bots and Pass and Play |
+| `/setup`, `/game` | Local Play vs Bots |
 | `/play` | A guard that never renders; it redirects to `/game` when a local game is in progress, otherwise to `/setup` |
 | `/rooms`, `/rooms/:id` | Open rooms, and a room's lobby and online game; behind `requireSignIn` |
 | `/profile` | Stats, History (finished games) and settings; behind `requireSignIn`, with `?tab=history` or `?tab=settings`. `/my-games` redirects to the History tab |
@@ -94,24 +94,25 @@ local game:
 | Signal | Meaning |
 |---|---|
 | `state` | The **full**, unredacted `GameState`. Components render from `visibleState`, log included (it is redacted: Another seat's hidden skills read `'hidden'`), and must not bypass it; they read `state` only for public facts such as player names |
-| `visibleState` | `redactStateForSeat(state, revealedSeat)`: What the current viewer may see |
+| `visibleState` | `redactStateForSeat(state, 'seat-0')`: What the player may see |
 | `legalActions` | `getLegalActions` for the active seat, empty while a bot is to move |
 | `activeSeatId` | `getActiveSeatId(state)`: Who must decide |
-| `revealedSeatId` | Whose view is on screen (the human in vs-bots; the gated seat in pass-and-play) |
+| `humanSeatId` | Always `seat-0` (`HUMAN_SEAT_ID`): The player's own seat, which the board is seen from |
 | `botSeatIds`, `botThinkingSeatId` | Which seats are bots, and whose move is scheduled |
-| `lastError`, `mode`, `gameNumber` | Engine errors, vs-bots or pass-and-play, and a counter that stops one game's bookkeeping leaking into the next |
+| `lastError`, `gameNumber` | Engine errors, and a counter that stops one game's bookkeeping leaking into the next |
+| `offersNewGame` | `true` locally: The error banner offers New Game; `false` online |
 
-Its methods are the whole write API: `startGame(seatCount, seed, mode, names,
+Its methods are the whole write API: `startGame(seatCount, seed, names,
 rules)`, `submit(action)`, `submitAll(actions)` (one move made of several
-actions, such as a whole Discard Phase), `reveal(seatId)` (pass-and-play hand-off)
-and `clearError()`.
+actions, such as a whole Discard Phase) and `clearError()`.
+`startFromState(state)` (the Tutorial and the dev scenarios) plays on from a
+prepared state.
 
 What happens on a submit:
 
 1. `resolve(state, action, ctx)` runs inside a `try`. A thrown error becomes
    `lastError`; the state is unchanged.
-2. On success the new state replaces the old, and in pass-and-play the view is
-   gated again (`revealedSeatId` resets) so the next player must tap to reveal.
+2. On success the new state replaces the old.
 3. `scheduleBotIfDue()` looks at the next decider. If it is a bot, a timer
    asks the rule-based policy for an action from that seat's **redacted**
    state and the engine's legal actions, then submits it by the same path as a
@@ -123,24 +124,17 @@ What happens on a submit:
 Humans can never submit for a bot seat: `submit` ignores the call while a bot is
 the active seat.
 
-Three members serve battle playback (see "Battle playback"):
+One member serves battle playback (see "Battle playback"):
 
 - **`clockWaitsForPlayback`** is `true` for a local game (bots and clocks wait for the
   board, so playback never has to catch up) and `false` in `RemoteGameService`
   (the server clock never waits).
-- **`lastMoveStart`** is, in Pass and Play only, the
-  state before the last move, redacted for the seat now revealed, so the new
-  viewer sees that move played out.
-  - A move that ends the game does not gate the
-    view again: That seat stays revealed, so playback shows the move before Game
-    Over.
 
-### Two local modes
+### Play vs Bots
 
-| Mode | Seats | Views |
-|---|---|---|
-| Play vs Bots | The human is always `seat-0`; every other seat is a bot | The viewer is fixed on seat 0 |
-| Pass and Play | Every seat is human, one device | A gate overlay hides the board between turns; tapping reveals the active seat |
+The local game has one way to play: The human is always `seat-0`, every other
+seat is a bot, and the board is always seen from seat 0. After the last move the
+board keeps that view while playback shows the move, then Game Over.
 
 A new local game starts with `judgmentNotice` on, so the judgment popup pauses
 the game (see "Events become presentation"). Setup also offers the deck and,
@@ -186,7 +180,7 @@ board component. It renders from `visibleState` and nothing else. The pieces:
 | `action-list` | The buttons for what the engine says is legal (end phase, use skill) |
 | `action-history-panel`, `discard-pile` | What has happened, and what has been discarded |
 | `phase-indicator`, `game-over`, `victory-board` | Turn and result display (see "The Game Over window") |
-| `general-selection`, `reveal-gate-overlay` | The pre-game pick and the pass-and-play hand-off |
+| `general-selection` | The pre-game pick |
 | `selection-roster`, `game-start-countdown` | Online only: Who has chosen their Generals (Choosing or Ready, from the redacted candidates' keys), and "Game starts in 3" while the server holds the first decision (`gameStartsAt`) |
 | `decision-dock`, `decision-banner`, `minimize-button` | Hide a decision dialog to look at the board, with a banner to bring it back |
 | `board-chat`, `chat-panel` (online) | Room chat beside the board |
@@ -357,8 +351,7 @@ logs two `CardShownEvent`s and an `AbilityUsedEvent` with outcome
   decision area reuses, and the board does not open those dialogs for a pending
   decision marked `judgmentChange` while the popup is open.
 - Everyone else sees a
-  waiting line; in Pass and Play the asked seat first gets a hand-off button in
-  the decision area.
+  waiting line.
 - Each replacement closes the area, fans the old card out
   struck through (the last three stay in view), and opens it again for the next
   asker; the verdict waits for the last round.
@@ -401,7 +394,7 @@ resolution centre, which says who a response involves) is not cleared on idle.
 - The next
   non-response play replaces it, and a `TurnAdvancedEvent` or `PhaseChangedEvent`
   clears it.
-- A new game and the Pass and Play gate clear it too.
+- A new game clears it too.
 - The layer does
   not follow it: The card and arrows it shows last only for their own beat.
 
@@ -514,8 +507,8 @@ Ambitionist, Losing Ambitionist.
     Ambitionist!", a lone survivor with no decided allegiance ("{name} wins!"),
     or a draw.
 
-Each member row shows the avatar, name, a "You" tag (not in Pass and Play or
-without a seat), the Main and Deputy General names and Survived or Fallen.
+Each member row shows the avatar, name, a "You" tag (not for a viewer without a
+seat), the Main and Deputy General names and Survived or Fallen.
 
 - **The reveal** is timed, not blocking: Headline first, the columns one
   after another, then the winning column lights in its Force colour while the others
@@ -547,7 +540,7 @@ How the window gets its seats:
 
 ### Identity mode in the local screens
 
-The local screens (Pass and Play and Play vs Bots) can play Identity. Online rooms are in the next section.
+The local Play vs Bots screens can play Identity. Online rooms are in the next section.
 
 - **Mode follows the deck:** `modeForDeck(deck)` (content, `modes/index.ts`) maps the deck `identity` to `identityMode` and every other deck to `guozhanMode`. `GameService` keeps one engine context per game: It is set when a game starts (`modeForDeck(rules.deck)`) and restored from the state when one is loaded (a state with roles is Identity; see `identity-state.ts`).
 - **Rules and seats:** `rulesFor` in `game.service.ts` leaves `firstRevealDraw` and `partnerReward` out of an Identity game. `maxSeatsFor(deck)` and `minSeatsFor(deck)` give the seat range of the deck's mode (Identity: 4 up to what its pool can deal), and Setup follows them.
@@ -562,7 +555,7 @@ The local screens (Pass and Play and Play vs Bots) can play Identity. Online roo
   - The whole winning side wins, its fallen members included.
   - Each seat's role comes from `FinalSeatView.role` (protocol), else from `GameResult.seatRoles`.
   - A seat with no known role is left out of the columns.
-- **Pass and Play privacy:** A seat's role shows only on the viewer's own board, behind the hand-off gate. No other living seat's role is in the DOM (tests in `game-board.identity.spec.ts`).
+- **Role privacy:** The board shows only seat 0's own role and the Lord's. No other living seat's role is in the DOM, its attributes or the Action History (tests in `game-board.identity.spec.ts`).
 
 ### Identity mode online
 

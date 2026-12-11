@@ -61,8 +61,6 @@ export class PlaybackDirector {
   private releaseNoticeHold: (() => void) | null = null;
   // The event at `cursor - 1` when it was queued: a log that no longer has it there is another game's.
   private lastQueued: EngineEvent | undefined;
-  // The Pass and Play gate went up after a look: the next look is a reveal.
-  private hiddenAfterLook = false;
   // The latest visible state: where the fold takes faces from, and what the board shows when idle.
   private target: GameState | null = null;
   private queue: Step[] = [];
@@ -97,8 +95,7 @@ export class PlaybackDirector {
 
   private look(visible: GameState | null): void {
     if (!visible) {
-      // Pass and Play's gate is up: nothing shows or plays until the next seat reveals.
-      this.hiddenAfterLook ||= this.cursor !== null;
+      // No game: nothing shows or plays.
       this.stop();
       this.target = null;
       this._centreStack.set([]);
@@ -106,15 +103,8 @@ export class PlaybackDirector {
       this.finish(null);
       return;
     }
-    // After a reveal, the last move plays again from the state before it, as the revealed seat sees it.
-    const moveStart = this.hiddenAfterLook ? this.game.lastMoveStart() : null;
-    this.hiddenAfterLook = false;
-    if (moveStart && moveStart.log.length <= visible.log.length) {
-      this._displayedState.set(moveStart);
-      this.cursor = moveStart.log.length;
-      this.noticeFrom = this.cursor;
-    } else if (this.cursor === null || this.isNewGame(visible) || this._displayedState() === null) {
-      // The first look, a new game or a reveal with no move to replay: nothing old plays.
+    if (this.cursor === null || this.isNewGame(visible) || this._displayedState() === null) {
+      // The first look, or a new game: nothing old plays.
       this.stop();
       this.cursor = visible.log.length;
       this.lastQueued = visible.log[this.cursor - 1];

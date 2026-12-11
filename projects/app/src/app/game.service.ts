@@ -25,8 +25,6 @@ import { BOT_THINK_MS, botName } from 'protocol';
 import { PlaybackGate } from './playback-gate.service';
 import { PlaybackSpeed } from './playback-speed.service';
 
-export type GameMode = 'vs-bots' | 'pass-and-play';
-
 // One seat of an online game's General Selection: whether it has confirmed its Generals. The board adds the name.
 export interface SelectionRosterEntry {
   seatId: string;
@@ -45,7 +43,7 @@ export interface TutorialHooks {
   applied(action: Action, after: GameState): void;
 }
 
-// In vs-bots mode the one human always plays this seat.
+// The one human of a local game always plays this seat; every other seat is a bot.
 export const HUMAN_SEAT_ID = 'seat-0';
 
 // Mixed into a game's seed so the bots' names come from their own stream: drawing them never consumes the game's RNG.
@@ -69,7 +67,7 @@ const IDENTITY_MIN_SEATS = 4;
 // The rules a new local game gets. Every game waits for a judgment's popup (judgmentNotice) and logs passes
 // (logPasses) unless a rule says otherwise; Guozhan also rewards Synergistic Partners (partnerReward). Identity has
 // no reveals and no partners, so it never gets firstRevealDraw or partnerReward.
-function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
+export function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
   const common = { judgmentNotice: rules?.judgmentNotice ?? true, logPasses: rules?.logPasses ?? true };
   if (mode === identityMode) {
     const { firstRevealDraw: _reveal, partnerReward: _partner, ...rest } = rules ?? {};
@@ -119,13 +117,9 @@ export class GameService {
   instantBotDelayMs = 1500;
 
   private readonly _state: WritableSignal<GameState | null> = signal(null);
-  private readonly _revealedSeatId: WritableSignal<string | null> = signal(null);
   private readonly _lastError: WritableSignal<Msg | null> = signal(null);
-  private readonly _mode: WritableSignal<GameMode> = signal('pass-and-play');
   private readonly _botThinkingSeatId: WritableSignal<string | null> = signal(null);
   private readonly _gameNumber: WritableSignal<number> = signal(0);
-  // The full state before the last move (pass-and-play only); lastMoveStart redacts it for the revealed seat.
-  private readonly _moveStart: WritableSignal<GameState | null> = signal(null);
 
   private botTimer: ReturnType<typeof setTimeout> | null = null;
   // Set by stop(): no bot moves and no decision clock until a new game is started.
@@ -141,14 +135,14 @@ export class GameService {
   readonly refusals: Signal<number> = this._refusals.asReadonly();
 
   readonly state: Signal<GameState | null> = this._state.asReadonly();
-  readonly revealedSeatId: Signal<string | null> = this._revealedSeatId.asReadonly();
   readonly lastError: Signal<Msg | null> = this._lastError.asReadonly();
-  readonly mode: Signal<GameMode> = this._mode.asReadonly();
   readonly botThinkingSeatId: Signal<string | null> = this._botThinkingSeatId.asReadonly();
   // Counts games started, so per-game bookkeeping (e.g. clocks) can't leak into the next.
   readonly gameNumber: Signal<number> = this._gameNumber.asReadonly();
 
-  readonly humanSeatId: Signal<string | null> = computed(() => (this._mode() === 'vs-bots' ? HUMAN_SEAT_ID : null));
+  readonly humanSeatId: Signal<string | null> = signal<string | null>(HUMAN_SEAT_ID).asReadonly();
+  // The error banner offers New Game, which goes to the local Setup.
+  readonly offersNewGame: boolean = true;
 
   readonly botSeatIds: Signal<string[]> = computed(
     () => this._state()?.players.filter((p) => p.kind === 'bot').map((p) => p.seatId) ?? []
@@ -160,13 +154,6 @@ export class GameService {
 
   // Local bots and clocks wait for the board's playback, so it never needs to catch up.
   readonly clockWaitsForPlayback: boolean = true;
-  // Pass and Play: the state before the last move, where playback starts after a reveal. Null until it is kept.
-  readonly lastMoveStart: Signal<GameState | null> = computed(() => {
-    const state = this._moveStart();
-    const seatId = this._revealedSeatId();
-    return state && seatId && this._mode() === 'pass-and-play' ? redactStateForSeat(state, seatId) : null;
-  });
-
   readonly activeSeatId: Signal<string | null> = computed(() => {
     const state = this._state();
     return state ? getActiveSeatId(state) : null;
@@ -178,7 +165,7 @@ export class GameService {
     return previewEffect(state, effect, this.ctx);
   }
 
-  // The table's view of the game: every hand and unrevealed General masked, whoever holds the device.
+  // The table's view of the game: every hand and unrevealed General masked, whoever is looking.
   // What a public popup may read (the judgment popup); null without a game.
   readonly publicState: Signal<GameState | null> = computed(() => {
     const state = this._state();
@@ -202,23 +189,22 @@ export class GameService {
     return getLegalActions(state, seatId, this.registry);
   });
 
+  // Seat 0's view of the game: what the board shows.
   readonly visibleState: Signal<GameState | null> = computed(() => {
     const state = this._state();
-    const seatId = this._revealedSeatId();
-    if (!state || !seatId) return null;
-    return redactStateForSeat(state, seatId);
+    return state ? redactStateForSeat(state, HUMAN_SEAT_ID) : null;
   });
 
-  // `names[i]` names seat i; a blank or missing name keeps the mode's default ("Seat i").
-  startGame(seatCount: number, seed?: number, mode: GameMode = 'pass-and-play', names: string[] = [], rules?: GameRules): void {
-    this.reset(mode);
+  // `names[i]` names seat i; a blank or missing name keeps the default ("Seat i"). Every seat but Seat 0 is a bot.
+  startGame(seatCount: number, seed?: number, names: string[] = [], rules?: GameRules): void {
+    this.reset();
     const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
     const rngSeed = seed ?? Math.floor(Math.random() * 2 ** 31);
     try {
       const gameMode = modeForDeck(rules?.deck);
       this.ctx = { registry: this.registry, mode: gameMode };
       const created = createGame(gameMode, this.registry, seatIds, rngSeed, rulesFor(gameMode, rules));
-      const isBot = (seatId: string) => mode === 'vs-bots' && seatId !== HUMAN_SEAT_ID;
+      const isBot = (seatId: string) => seatId !== HUMAN_SEAT_ID;
       const botNames = drawBotNameIds(created.players.filter((p) => isBot(p.seatId)).length, [], seededRandom(rngSeed ^ BOT_NAMES_SALT));
       const players = created.players.map((p, i) => {
         if (!isBot(p.seatId)) return { ...p, kind: 'human' as const, name: names[i]?.trim() || p.name };
@@ -228,7 +214,6 @@ export class GameService {
       this.adopt({ ...created, players });
     } catch (err) {
       this._state.set(null);
-      this._revealedSeatId.set(null);
       this._lastError.set(engineError(err));
     }
     this.scheduleBotIfDue();
@@ -236,8 +221,8 @@ export class GameService {
 
   // Dev scenarios: plays on from a prepared state instead of a fresh game. A bot due to act moves as usual.
   // A state with roles plays Identity; any other plays Guozhan.
-  startFromState(state: GameState, mode: GameMode = 'vs-bots'): void {
-    this.reset(mode);
+  startFromState(state: GameState): void {
+    this.reset();
     this.ctx = { registry: this.registry, mode: isIdentityState(state) ? identityMode : guozhanMode };
     this.adopt(state);
     this.scheduleBotIfDue();
@@ -271,28 +256,20 @@ export class GameService {
   discardGame(): void {
     this.stop();
     this._state.set(null);
-    this._revealedSeatId.set(null);
     this._lastError.set(null);
   }
 
-  private reset(mode: GameMode): void {
+  private reset(): void {
     this._stopped.set(false);
     this.cancelBotTimer();
     this.botMemories.clear();
-    this._moveStart.set(null);
-    this._mode.set(mode);
     this.ctx = { registry: this.registry, mode: guozhanMode };
     this._gameNumber.update((n) => n + 1);
   }
 
   private adopt(state: GameState): void {
     this._state.set(state);
-    this._revealedSeatId.set(this.humanSeatId());
     this._lastError.set(null);
-  }
-
-  reveal(seatId: string): void {
-    this._revealedSeatId.set(seatId);
   }
 
   submit(action: Action): void {
@@ -303,7 +280,7 @@ export class GameService {
     if (this.apply(action)) this.scheduleBotIfDue();
   }
 
-  // Closes a settled judgment, whoever holds the device: the engine has one acting seat, so it is
+  // Closes a settled judgment, whoever pressed Close: the engine has one acting seat, so it is
   // that seat's action, `by` the seat whose player pressed Close (null: nobody to name). A bot seat's
   // acknowledgement comes only from its own timer.
   closeJudgment(bySeatId: string | null): void {
@@ -314,17 +291,14 @@ export class GameService {
     if (this.apply(action)) this.scheduleBotIfDue();
   }
 
-  // Resolves several actions as one move (e.g. a whole Discard phase): the
-  // view is gated once afterwards, not between them. Stops at the first error.
+  // Resolves several actions as one move (e.g. a whole Discard phase), and only then lets a bot move. Stops at the
+  // first error.
   submitAll(actions: Action[]): void {
     const activeSeatId = this.activeSeatId();
     if (activeSeatId && this.botSeatIds().includes(activeSeatId)) return;
-    const before = this._state();
     for (const action of actions) {
-      if (!this.permitted(action) || !this.apply(action, false)) break;
+      if (!this.permitted(action) || !this.apply(action)) break;
     }
-    if (before && this._state() !== before) this.keepMoveStart(before);
-    this.regate();
     this.scheduleBotIfDue();
   }
 
@@ -332,19 +306,14 @@ export class GameService {
     this._lastError.set(null);
   }
 
-  // Resolves one action; on success the next view is gated again in
-  // pass-and-play, and stays on the human's seat in vs-bots.
-  private apply(action: Action, regate = true): boolean {
+  // Resolves one action; false, with the error kept for the banner, when the engine refuses it.
+  private apply(action: Action): boolean {
     const state = this._state();
     if (!state) return false;
     let after: GameState;
     try {
       after = resolve(state, action, this.ctx).state;
       this._state.set(after);
-      if (regate) {
-        this.keepMoveStart(state);
-        this.regate();
-      }
       this._lastError.set(null);
     } catch (err) {
       this._lastError.set(engineError(err));
@@ -361,17 +330,6 @@ export class GameService {
     const allowed = !!state && this.hooks.allows(action, state);
     if (!allowed) this._refusals.update((n) => n + 1);
     return allowed;
-  }
-
-  // Gates the next view in pass-and-play. Not once the game is over: the seat that made the last move
-  // keeps its view, so the board plays that move out before Game Over.
-  private regate(): void {
-    if (this._state()?.result) return;
-    this._revealedSeatId.set(this.humanSeatId());
-  }
-
-  private keepMoveStart(before: GameState): void {
-    this._moveStart.set(this._mode() === 'pass-and-play' ? before : null);
   }
 
   private scheduleBotIfDue(): void {

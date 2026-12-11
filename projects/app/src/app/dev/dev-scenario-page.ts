@@ -69,7 +69,7 @@ export class DevScenarioPage {
   }
 
   private load(s: Scenario): void {
-    if (s.kind === 'board') this.game.startFromState(s.build(this.game.registry), 'vs-bots');
+    if (s.kind === 'board') this.game.startFromState(s.build(this.game.registry));
     else s.component().then((component) => this.screen.set(component));
   }
 }

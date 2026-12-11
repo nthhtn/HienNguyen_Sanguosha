@@ -8,7 +8,7 @@ import type { GameUpdate, LastGame, RoomSnapshot, ServerMessage } from 'protocol
 import { ApiError, errorMsg } from '../auth/auth.service';
 import type { Msg } from '../i18n/msg';
 import type { DecisionTimer } from '../decision-timer.service';
-import type { GameMode, GameService, SelectionRosterEntry } from '../game.service';
+import type { GameService, SelectionRosterEntry } from '../game.service';
 import { SocketService } from './socket.service';
 
 // The clocks of a judgment that anyone at the table may close: a settled judgment's, and the end of a chain's.
@@ -19,7 +19,7 @@ const isNoticeClock = (kind: DecisionKind): boolean => kind === 'notice' || kind
 export type BoardGame = Pick<
   GameService,
   | 'registry'
-  | 'mode'
+  | 'offersNewGame'
   | 'state'
   | 'visibleState'
   | 'publicState'
@@ -27,7 +27,6 @@ export type BoardGame = Pick<
   | 'judgmentSettled'
   | 'closeJudgment'
   | 'humanSeatId'
-  | 'revealedSeatId'
   | 'activeSeatId'
   | 'legalActions'
   | 'botSeatIds'
@@ -36,12 +35,10 @@ export type BoardGame = Pick<
   | 'gameStartsAt'
   | 'lastError'
   | 'previewEffect'
-  | 'reveal'
   | 'submit'
   | 'submitAll'
   | 'clearError'
   | 'clockWaitsForPlayback'
-  | 'lastMoveStart'
   | 'tutorialActive'
 >;
 
@@ -94,8 +91,8 @@ export class RemoteGameService implements BoardGame {
   private readonly _dismissed = signal<string | null>(null);
   private readonly _gameStartsAt = signal<number | null>(null);
 
-  // Never 'vs-bots': in that mode the board offers New Game, which goes to the local Setup.
-  readonly mode: Signal<GameMode> = signal<GameMode>('pass-and-play').asReadonly();
+  // New Game goes to the local Setup, so the board never offers it for a room.
+  readonly offersNewGame = false;
   readonly state: Signal<GameState | null> = this._state.asReadonly();
   readonly visibleState: Signal<GameState | null> = this._state.asReadonly();
   readonly lastError: Signal<Msg | null> = this._lastError.asReadonly();
@@ -106,8 +103,6 @@ export class RemoteGameService implements BoardGame {
     const you = this._you();
     return this._room()?.members.find((m) => m.playerId === you)?.seatId ?? null;
   });
-  // Always the player's own seat, so the board never shows the pass-and-play gate.
-  readonly revealedSeatId: Signal<string | null> = this.humanSeatId;
 
   // During General Selection everyone chooses at once: your own seat while you are still choosing, else
   // the first seat that is.
@@ -138,8 +133,6 @@ export class RemoteGameService implements BoardGame {
 
   // The server clock runs whatever this screen shows, so playback catches up instead.
   readonly clockWaitsForPlayback: boolean = false;
-  // There is no Pass and Play gate online: playback never restarts from an earlier move.
-  readonly lastMoveStart: Signal<GameState | null> = signal<GameState | null>(null).asReadonly();
   // There is no Tutorial online: the board reads this for every response window.
   readonly tutorialActive: Signal<boolean> = signal(false).asReadonly();
   // The Tutorial refuses nothing online, so no window ever needs to open again.
@@ -202,9 +195,6 @@ export class RemoteGameService implements BoardGame {
     const ending = this.ending();
     if (ending) this._dismissed.set(ending.gameId);
   }
-
-  // The board never gates a remote seat.
-  reveal(_seatId: string): void {}
 
   submit(action: Action): void {
     this.submitAll([action]);

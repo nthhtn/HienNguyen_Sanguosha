@@ -188,10 +188,6 @@ const PHASES = ['Draw', 'Play', 'Discard'] as const;
           @case ('continue-watching') {
             <p class="waiting"><span class="spin"></span>{{ 'judgment.mayJudgeAgain' | t: { name: dec.ownerName } }}</p>
           }
-          @case ('gate') {
-            <p class="pass">{{ 'reveal.pass' | t: { name: dec.deciderName } }}</p>
-            <button mat-flat-button type="button" class="reveal" (click)="revealed.emit(dec.seatId)">{{ 'reveal.tap' | t }}</button>
-          }
         }
       </div>
     </ng-template>
@@ -239,7 +235,6 @@ const PHASES = ['Draw', 'Play', 'Discard'] as const;
     @keyframes aside-in { from { opacity: 0; transform: translateY(-10px); } }
     .cons, .choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; min-height: 110px; border-radius: 12px; border: 1px solid var(--mat-sys-outline-variant); }
     .decide { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .pass { margin: 0; font: var(--mat-sys-title-medium); text-align: center; }
     .waiting { display: flex; align-items: center; gap: 10px; margin: 0; font: var(--mat-sys-body-large); color: var(--force-text); text-align: center; }
     .spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 3px solid var(--mat-sys-outline-variant); border-top-color: var(--force); animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -312,8 +307,6 @@ export class JudgmentStage implements OnInit {
   readonly unlocked = output<void>();
   // The engine's own action the viewer picked in the decision area.
   readonly chosen = output<Action>();
-  // Pass and Play: the asked seat's player took the device and asks to see their view.
-  readonly revealed = output<string>();
 
   private readonly i18n = inject(I18n);
   private readonly playbacks: BeatPlayback[] = [];

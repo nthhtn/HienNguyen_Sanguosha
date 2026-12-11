@@ -9,7 +9,6 @@ import { DiscardHistoryEntry } from './discard-history';
 import { GameBoard } from './game-board';
 import { GameOver } from './game-over';
 import { PhaseIndicator } from './phase-indicator';
-import { RevealGateOverlay } from './reveal-gate-overlay';
 import { RoundTable } from './round-table';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
@@ -190,17 +189,5 @@ describe('the action history and discard pile in Vietnamese', () => {
     reshuffled.componentRef.setInput('history', [{ kind: 'reshuffle', cardCount: 2 }] as DiscardHistoryEntry[]);
     reshuffled.detectChanges();
     expect((reshuffled.nativeElement as HTMLElement).querySelector('button.pile')!.getAttribute('aria-label')).toBe('Chồng bài bỏ, trống. Xem lịch sử bỏ bài');
-  });
-});
-
-describe('RevealGateOverlay in Vietnamese', () => {
-  it('asks to pass the device and shows the tap button', () => {
-    const fixture = TestBed.createComponent(RevealGateOverlay);
-    fixture.componentRef.setInput('name', 'Hing');
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(text(el.querySelector('h2') as HTMLElement)).toBe('Chuyển thiết bị cho Hing');
-    expect(text(el.querySelector('p') as HTMLElement)).toBe('Mọi người khác hãy quay đi — màn hình tiếp theo hiện bài riêng của Hing.');
-    expect(text(el.querySelector('button') as HTMLElement)).toContain('Chạm để lật');
   });
 });

@@ -1,3 +1,4 @@
+import { aimedAt, allHumanState, toPlayPhaseOfSeat1 } from './all-human-state.testing';
 import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Action, DECISION_SECONDS, GameState, JUDGMENT_LEAD_IN_MS, cardsOverHandLimit } from 'engine';
@@ -30,17 +31,14 @@ describe('DecisionTimer', () => {
     jest.advanceTimersByTime(seconds * 1000);
     TestBed.tick();
   };
-  // Pass-and-play on a seed, seat-0 revealed, in its first Play phase: seat-0
-  // rests in its Start window first, and Confirm closes it.
+  // A two-seat table where every seat is a person, played by hand to seat-0's first Play phase: seat-0 rests in its
+  // Start window first, and Confirm closes it. Only seat-0, the viewer, is ever clocked.
   const toPlayPhaseOf = (seed: number) => {
-    game.startGame(2, seed);
-    game.reveal(game.activeSeatId()!);
+    game.startFromState(allHumanState(game.registry, 2, seed));
     while (game.state()!.phase === 'GeneralSelection') {
       game.submit(game.legalActions()[0]);
-      game.reveal(game.activeSeatId()!);
     }
     game.submit(game.legalActions().find((a) => a.kind === 'ConfirmRevealsAction')!);
-    game.reveal(game.activeSeatId()!);
     TestBed.tick();
   };
   const toPlayPhase = () => toPlayPhaseOf(1);
@@ -104,11 +102,9 @@ describe('DecisionTimer', () => {
     });
 
     it('times the Start window at 60 seconds, and confirms with nothing revealed at zero', () => {
-      game.startGame(2, 1);
-      game.reveal(game.activeSeatId()!);
+      game.startFromState(allHumanState(game.registry, 2, 1));
       while (game.state()!.phase === 'GeneralSelection') {
         game.submit(game.legalActions()[0]);
-        game.reveal(game.activeSeatId()!);
       }
       TestBed.tick();
       expect(game.state()!.phase === 'Start' && game.state()!.turn.startWindow).toBe(true);
@@ -125,23 +121,17 @@ describe('DecisionTimer', () => {
       // A deal where seat-0 can aim a card at seat-1 in its first Play phase.
       for (let seed = 1; seed < 50; seed++) {
         toPlayPhaseOf(seed);
-        const aimed = game.legalActions().find(
-          (a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(game.state()!, a.cardInstanceId) ?? '')
-        );
+        const aimed = aimedAt(game, 'seat-1');
         if (!aimed) continue;
-        const owner = game.activeSeatId()!;
         advance(100);
         expect(timer.secondsLeft()).toBe(200);
         game.submit(aimed);
         if (!waitsOnDamageAnswer(game.state()!)) continue;
-        // The response belongs to seat-1: its own 20 seconds once its view shows.
-        const responder = game.activeSeatId()!;
-        game.reveal(responder);
+        // The response belongs to seat-1, who is not the viewer: no clock for it, and the Play clock must not move.
         TestBed.tick();
-        expect(timer.secondsLeft()).toBe(DECISION_SECONDS.response);
-        advance(10); // the Play clock must not move meanwhile
+        expect(timer.secondsLeft()).toBeNull();
+        advance(10);
         game.submit(game.legalActions().find((a) => a.kind === 'PassAction')!);
-        game.reveal(owner);
         TestBed.tick();
         // Back in the owner's Play phase: resumed, not restarted.
         expect(game.state()!.phase).toBe('Play');
@@ -151,11 +141,10 @@ describe('DecisionTimer', () => {
       throw new Error('no seed gave seat-0 a targeted play');
     });
 
-    it('clocks a settled judgment behind the pass-and-play gate, and closes it by timeout once its animation and countdown have played', () => {
-      game.startGame(2, 1, 'pass-and-play', [], { judgmentNotice: true });
+    it('clocks a settled judgment, and closes it by timeout once its animation and countdown have played', () => {
+      game.startFromState(allHumanState(game.registry, 2, 1, { judgmentNotice: true }));
       settleJudgment(game);
       TestBed.tick();
-      expect(game.revealedSeatId()).toBeNull();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.notice);
       const lead = (JUDGMENT_LEAD_IN_MS.head + JUDGMENT_LEAD_IN_MS.tail) / 1000;
       advance(lead + DECISION_SECONDS.notice - 1);
@@ -167,7 +156,7 @@ describe('DecisionTimer', () => {
     });
 
     it("shows the full countdown while the animation plays, then counts down; startsInMs says how long is left of the animation", () => {
-      game.startGame(2, 1, 'pass-and-play', [], { judgmentNotice: true });
+      game.startFromState(allHumanState(game.registry, 2, 1, { judgmentNotice: true }));
       settleJudgment(game, [], 2);
       TestBed.tick();
       expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.tail);
@@ -181,9 +170,8 @@ describe('DecisionTimer', () => {
     });
 
     it("gives a changer's decision 20 seconds after the card has been shown, and declines when they run out", () => {
-      game.startGame(2, 1, 'pass-and-play', [], { judgmentNotice: true });
+      game.startFromState(allHumanState(game.registry, 2, 1, { judgmentNotice: true }));
       askToChange(game, 'seat-0');
-      game.reveal('seat-0');
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.judgmentChange);
       expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.head);
@@ -194,24 +182,29 @@ describe('DecisionTimer', () => {
       expect(game.state()!.log.some((e) => e.kind === 'JudgmentAcknowledgedEvent')).toBe(false);
     });
 
-    it("waits behind the pass-and-play gate: a changer's decision is not clocked until their view shows", () => {
-      game.startGame(2, 1, 'pass-and-play', [], { judgmentNotice: true });
-      askToChange(game, 'seat-0');
+    it("does not clock a settled judgment a bot holds once Seat 0 has fallen: the bot closes it itself", () => {
+      game.startGame(3, 1);
+      settleJudgment(game, ['seat-0']);
       TestBed.tick();
-      expect(game.revealedSeatId()).toBeNull();
+      expect(game.activeSeatId()).toBe('seat-1');
       expect(timer.secondsLeft()).toBeNull();
+      advance(1);
+      expect(game.judgmentSettled()).toBe(false);
+      expect(game.state()!.log.find((e) => e.kind === 'JudgmentAcknowledgedEvent')).toMatchObject({ seatId: 'seat-1' });
     });
 
-    it('pauses behind the pass-and-play gate', () => {
-      game.startGame(2, 1);
+    it("never clocks a bot's decision", () => {
+      game.botDelayMs = 1_000_000;
+      game.startGame(3, 1);
+      game.submit(game.legalActions()[0]);
       TestBed.tick();
-      expect(game.revealedSeatId()).toBeNull();
+      expect(game.activeSeatId()).toBe('seat-1');
+      expect(game.botSeatIds()).toContain('seat-1');
       expect(timer.secondsLeft()).toBeNull();
     });
 
     it('gives general selection 300 seconds, then picks the first legal pair', () => {
-      game.startGame(2, 1);
-      game.reveal(game.activeSeatId()!);
+      game.startFromState(allHumanState(game.registry, 2, 1));
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.selection);
       const first = game.legalActions()[0] as Extract<Action, { kind: 'ChooseGeneralsAction' }>;
@@ -228,7 +221,6 @@ describe('DecisionTimer', () => {
         if (!grab) continue;
         game.submit(grab);
         if (!game.state()!.pendingChoice) continue; // a Wuxie window came first
-        game.reveal(game.activeSeatId()!);
         TestBed.tick();
         expect(timer.secondsLeft()).toBe(DECISION_SECONDS.pick);
         advance(DECISION_SECONDS.pick);
@@ -241,32 +233,29 @@ describe('DecisionTimer', () => {
     });
 
     it('answers No Response when a response times out', () => {
-      // Find a deal where seat-0 can aim a card at seat-1, then let seat-1's window time out.
-      for (let seed = 1; seed < 50; seed++) {
-        toPlayPhaseOf(seed);
-        const aimed = game.legalActions().find(
-          (a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(game.state()!, a.cardInstanceId) ?? '')
-        );
+      // Find a deal where seat-1 can aim a card at seat-0, then let seat-0's window time out.
+      for (let seed = 1; seed < 100; seed++) {
+        game.startFromState(allHumanState(game.registry, 2, seed));
+        while (game.state()!.phase === 'GeneralSelection') game.submit(game.legalActions()[0]);
+        toPlayPhaseOfSeat1(game);
+        const aimed = aimedAt(game, 'seat-0');
         if (!aimed) continue;
         game.submit(aimed);
-        if (!waitsOnDamageAnswer(game.state()!)) continue;
-        const responder = game.activeSeatId()!;
-        const hp = game.state()!.seats.find((s) => s.id === responder)!.combinedHp;
-        game.reveal(responder);
+        if (!waitsOnDamageAnswer(game.state()!) || game.activeSeatId() !== 'seat-0') continue;
+        const hp = game.state()!.seats.find((s) => s.id === 'seat-0')!.combinedHp;
         TestBed.tick();
         expect(timer.secondsLeft()).toBe(DECISION_SECONDS.response);
         advance(DECISION_SECONDS.response);
-        expect(game.state()!.seats.find((s) => s.id === responder)!.combinedHp).toBeLessThan(hp);
+        expect(game.state()!.seats.find((s) => s.id === 'seat-0')!.combinedHp).toBeLessThan(hp);
         return;
       }
-      throw new Error('no seed gave seat-0 a targeted play');
+      throw new Error('no seed gave seat-1 a targeted play at seat-0');
     });
 
     it('discards the UI’s chosen cards when the Discard phase times out, else the first ones', () => {
       toPlayPhase();
       const seatId = game.activeSeatId()!;
       game.submit(game.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
-      game.reveal(seatId);
       TestBed.tick();
       const over = cardsOverHandLimit(game.state()!, seatId, game.registry);
       expect(over).toBeGreaterThan(0);
@@ -281,8 +270,7 @@ describe('DecisionTimer', () => {
     });
 
     it('gives each player 300 seconds overall for their lineup, kept across leaving the page', () => {
-      game.startGame(2, 1);
-      game.reveal(game.activeSeatId()!);
+      game.startFromState(allHumanState(game.registry, 2, 1));
       TestBed.tick();
       advance(100);
       expect(timer.secondsLeft()).toBe(200);
@@ -294,20 +282,18 @@ describe('DecisionTimer', () => {
       timer.attach(back.ref);
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(200);
-      // The next player starts with their own 300.
+      // The next seat is not the viewer's, so no clock runs for it.
       game.submit(game.legalActions()[0]);
-      game.reveal(game.activeSeatId()!);
       TestBed.tick();
-      expect(timer.secondsLeft()).toBe(DECISION_SECONDS.selection);
+      expect(game.activeSeatId()).toBe('seat-1');
+      expect(timer.secondsLeft()).toBeNull();
     });
 
     it('starts every clock afresh in a new game', () => {
-      game.startGame(2, 1);
-      game.reveal(game.activeSeatId()!);
+      game.startFromState(allHumanState(game.registry, 2, 1));
       TestBed.tick();
       advance(100);
-      game.startGame(2, 1);
-      game.reveal(game.activeSeatId()!);
+      game.startFromState(allHumanState(game.registry, 2, 1));
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.selection);
     });
@@ -325,7 +311,7 @@ describe('DecisionTimer', () => {
     });
 
     it('still closes a settled judgment by timeout during a Tutorial lesson, since nothing else on the board can', () => {
-      game.startGame(2, 1, 'vs-bots', [], { judgmentNotice: true });
+      game.startGame(2, 1, [], { judgmentNotice: true });
       game.setTutorialHooks({ allows: () => true, botMove: () => null, applied: () => undefined });
       settleJudgment(game);
       TestBed.tick();

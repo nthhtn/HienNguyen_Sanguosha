@@ -1,3 +1,4 @@
+import { allHumanState } from '../all-human-state.testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { GameService } from '../game.service';
@@ -31,9 +32,8 @@ describe('GameBoard in Vietnamese', () => {
     // The tile is on the large layout; a narrower window folds it into the History panel.
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 });
     const gameService = TestBed.inject(GameService);
-    gameService.startGame(2, 1);
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const latest = (fixture.nativeElement as HTMLElement).querySelector('app-action-history .text')!.textContent!;
@@ -60,7 +60,7 @@ describe('GameBoard in Vietnamese', () => {
     const gameService = TestBed.inject(GameService);
     const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
     for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
-      gameService.startGame(5, seed, 'vs-bots', [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' });
     }
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -77,7 +77,7 @@ describe('GameBoard in Vietnamese', () => {
     const tr = TestBed.inject(I18n).translator;
     const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
     for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
-      gameService.startGame(5, seed, 'vs-bots', [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' });
     }
     const role = roleDisplayName(gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role!, tr);
     const fixture = TestBed.createComponent(GameBoard);

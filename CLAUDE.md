@@ -101,8 +101,8 @@ Every piece of visible text MUST follow these casing rules:
   "Start Game", "Discard Pile", "Your Name".
 - **Sentence case for anything that reads as a sentence:** Announcements,
   status lines, prompts, descriptions, hints, empty states and Action History
-  lines. Examples: "Bots are choosing their Generals…", "Pass the device to
-  Hing", "Nothing yet", "Seat 1 used Sha (7 ♠) on Hing".
+  lines. Examples: "Bots are choosing their Generals…", "Hing is
+  dying", "Nothing yet", "Seat 1 used Sha (7 ♠) on Hing".
 - **Keywords keep their capitals inside sentences:**
   - Player and seat names, card names, general names;
   - Forces (Wei, Shu, Wu, Qun);

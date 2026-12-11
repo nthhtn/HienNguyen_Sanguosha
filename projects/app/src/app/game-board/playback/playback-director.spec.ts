@@ -55,8 +55,7 @@ function setup(options: { clockWaitsForPlayback?: boolean; registry?: Record<str
   TestBed.resetTestingModule();
   const visibleState = signal<GameState | null>(null);
   const legalActions = signal<Action[]>([]);
-  const lastMoveStart = signal<GameState | null>(null);
-  const game = { visibleState, legalActions, lastMoveStart, clockWaitsForPlayback: options.clockWaitsForPlayback ?? true };
+  const game = { visibleState, legalActions, clockWaitsForPlayback: options.clockWaitsForPlayback ?? true };
   TestBed.configureTestingModule({ providers: [{ provide: GameService, useValue: game }, ...(options.registry ? [{ provide: RESOLUTION_NOTICE_REGISTRY, useValue: options.registry }] : [])] });
   const speed = TestBed.inject(PlaybackSpeed);
   speed.speed.set('normal');
@@ -68,7 +67,7 @@ function setup(options: { clockWaitsForPlayback?: boolean; registry?: Record<str
     visibleState.set(state);
     TestBed.tick();
   };
-  return { director, gate, speed, injector, show, visibleState, legalActions, lastMoveStart };
+  return { director, gate, speed, injector, show, visibleState, legalActions };
 }
 
 describe('PlaybackDirector', () => {
@@ -267,32 +266,6 @@ describe('PlaybackDirector', () => {
     expect(director.displayedState()).toBe(next);
   });
 
-  it("Pass and Play: while visibleState is null nothing plays; on reveal, plays from lastMoveStart's log length starting at lastMoveStart", () => {
-    const { director, show, lastMoveStart } = setup();
-    show(null);
-    const first = after(table(), turn('a'));
-    show(first);
-    expect(director.idle()).toBe(true);
-    // The move ends; the gate rises.
-    show(null);
-    expect(director.displayedState()).toBeNull();
-    expect(jest.getTimerCount()).toBe(0);
-    // An earlier move (logIndex 1) is already part of the start of the last one.
-    const moveStart = after(first, phase('Draw'));
-    lastMoveStart.set(moveStart);
-    TestBed.tick();
-    expect(jest.getTimerCount()).toBe(0);
-    const revealed = after(moveStart, phase('Play'), damage('b'));
-    show(revealed);
-    expect(director.current()?.logIndex).toBe(2);
-    expect(director.displayedState()?.log).toEqual(revealed.log.slice(0, 3));
-    expect(hp(director.displayedState(), 'b')).toBe(3);
-    jest.advanceTimersByTime(250);
-    expect(hp(director.displayedState(), 'b')).toBe(2);
-    jest.advanceTimersByTime(900 + 350);
-    expect(director.displayedState()).toBe(revealed);
-  });
-
   it('displayedState equals visibleState whenever idle', () => {
     const { director, show, visibleState } = setup();
     const start = table();
@@ -352,7 +325,7 @@ describe('PlaybackDirector', () => {
     expect(director.centreStack()).toEqual([]);
   });
 
-  it('a new game or the Pass and Play gate clears the centre', () => {
+  it('a new game, or no game, clears the centre', () => {
     const { director, show } = setup();
     const start = table();
     show(start);

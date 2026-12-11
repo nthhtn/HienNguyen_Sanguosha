@@ -79,7 +79,6 @@ describe('TutorialService', () => {
       expect(service.step()?.id).toBe('a');
       expect(service.finished()).toBe(false);
       expect(game.tutorialActive()).toBe(true);
-      expect(game.mode()).toBe('vs-bots');
       expect(game.state()?.seats).toHaveLength(2);
       expect(game.state()?.phase).toBe('Start');
     });
@@ -351,7 +350,7 @@ describe('TutorialService', () => {
 
     it('leaves a game that is not the Tutorial’s alone when no lesson is running', () => {
       setup([lesson('turn', [next('a')])]);
-      game.startFromState(playableGame(game.registry, 7, 2), 'vs-bots');
+      game.startFromState(playableGame(game.registry, 7, 2));
       expect(game.state()).not.toBeNull();
 
       service.exit();
