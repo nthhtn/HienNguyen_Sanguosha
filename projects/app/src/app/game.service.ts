@@ -69,7 +69,7 @@ const IDENTITY_MIN_SEATS = 4;
 // The rules a new local game gets. Every game waits for a judgment's popup (judgmentNotice) and logs passes
 // (logPasses) unless a rule says otherwise; Guozhan also rewards Synergistic Partners (partnerReward). Identity has
 // no reveals and no partners, so it never gets firstRevealDraw or partnerReward.
-function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
+export function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
   const common = { judgmentNotice: rules?.judgmentNotice ?? true, logPasses: rules?.logPasses ?? true };
   if (mode === identityMode) {
     const { firstRevealDraw: _reveal, partnerReward: _partner, ...rest } = rules ?? {};
@@ -121,7 +121,7 @@ export class GameService {
   private readonly _state: WritableSignal<GameState | null> = signal(null);
   private readonly _revealedSeatId: WritableSignal<string | null> = signal(null);
   private readonly _lastError: WritableSignal<Msg | null> = signal(null);
-  private readonly _mode: WritableSignal<GameMode> = signal('pass-and-play');
+  private readonly _mode: WritableSignal<GameMode> = signal('vs-bots');
   private readonly _botThinkingSeatId: WritableSignal<string | null> = signal(null);
   private readonly _gameNumber: WritableSignal<number> = signal(0);
   // The full state before the last move (pass-and-play only); lastMoveStart redacts it for the revealed seat.
@@ -210,7 +210,7 @@ export class GameService {
   });
 
   // `names[i]` names seat i; a blank or missing name keeps the mode's default ("Seat i").
-  startGame(seatCount: number, seed?: number, mode: GameMode = 'pass-and-play', names: string[] = [], rules?: GameRules): void {
+  startGame(seatCount: number, seed?: number, mode: GameMode = 'vs-bots', names: string[] = [], rules?: GameRules): void {
     this.reset(mode);
     const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
     const rngSeed = seed ?? Math.floor(Math.random() * 2 ** 31);

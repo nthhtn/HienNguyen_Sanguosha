@@ -120,7 +120,7 @@ describe('GameService', () => {
   });
 
   it('visibleState is null until reveal is called, then hides other seats’ candidates', () => {
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     expect(service.visibleState()).toBeNull();
     service.reveal('seat-0');
     const visible = service.visibleState()!;
@@ -129,7 +129,7 @@ describe('GameService', () => {
   });
 
   it('submit advances state on a legal action and resets revealedSeatId', () => {
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     service.reveal('seat-0');
     service.submit(service.legalActions()[0]);
     expect(service.revealedSeatId()).toBeNull();
@@ -202,6 +202,12 @@ describe('GameService in vs-bots mode', () => {
   function flushBots(): void {
     for (let guard = 0; service.botThinkingSeatId() && guard < 50000; guard++) jest.runOnlyPendingTimers();
   }
+
+  it('is the default: a game started without a mode seats Seat 0 against bots', () => {
+    service.startGame(3, 1);
+    expect(service.state()!.players.map((p) => p.kind)).toEqual(['human', 'bot', 'bot']);
+    expect(service.humanSeatId()).toBe('seat-0');
+  });
 
   it('marks seat-0 human and every other seat a bot, and shows seat-0’s view without a gate', () => {
     service.startGame(3, 1, 'vs-bots');
@@ -364,10 +370,10 @@ describe('GameService in vs-bots mode', () => {
 });
 
 describe('GameService in pass-and-play mode', () => {
-  it('is the default: every player is human and no bot timer runs', () => {
+  it('every player is human and no bot timer runs', () => {
     jest.useFakeTimers();
     const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     expect(service.mode()).toBe('pass-and-play');
     expect(service.state()!.players.every((p) => p.kind === 'human')).toBe(true);
     expect(service.humanSeatId()).toBeNull();
@@ -382,7 +388,7 @@ describe('GameService in pass-and-play mode', () => {
 
   it('the move that ends the game keeps its seat revealed, so the board can play it out', () => {
     const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     let rng = createRng(7);
     for (let guard = 0; !service.state()!.result && guard < 5000; guard++) {
       const seatId = service.activeSeatId()!;
@@ -401,7 +407,7 @@ describe('GameService in pass-and-play mode', () => {
 describe('GameService lastMoveStart in pass-and-play', () => {
   it('is the pre-move state redacted for the revealed seat', () => {
     const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     expect(service.lastMoveStart()).toBeNull();
     const before = service.state()!;
     service.reveal('seat-0');
@@ -415,7 +421,7 @@ describe('GameService lastMoveStart in pass-and-play', () => {
 
   it('for submitAll is the state before the first action', () => {
     const service = TestBed.inject(GameService);
-    service.startGame(2, 1);
+    service.startGame(2, 1, 'pass-and-play');
     const before = service.state()!;
     service.reveal('seat-0');
     service.submitAll([service.legalActions()[0]]);

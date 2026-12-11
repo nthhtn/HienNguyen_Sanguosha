@@ -33,7 +33,7 @@ describe('DecisionTimer', () => {
   // Pass-and-play on a seed, seat-0 revealed, in its first Play phase: seat-0
   // rests in its Start window first, and Confirm closes it.
   const toPlayPhaseOf = (seed: number) => {
-    game.startGame(2, seed);
+    game.startGame(2, seed, 'pass-and-play');
     game.reveal(game.activeSeatId()!);
     while (game.state()!.phase === 'GeneralSelection') {
       game.submit(game.legalActions()[0]);
@@ -104,7 +104,7 @@ describe('DecisionTimer', () => {
     });
 
     it('times the Start window at 60 seconds, and confirms with nothing revealed at zero', () => {
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       game.reveal(game.activeSeatId()!);
       while (game.state()!.phase === 'GeneralSelection') {
         game.submit(game.legalActions()[0]);
@@ -203,14 +203,14 @@ describe('DecisionTimer', () => {
     });
 
     it('pauses behind the pass-and-play gate', () => {
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       TestBed.tick();
       expect(game.revealedSeatId()).toBeNull();
       expect(timer.secondsLeft()).toBeNull();
     });
 
     it('gives general selection 300 seconds, then picks the first legal pair', () => {
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       game.reveal(game.activeSeatId()!);
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.selection);
@@ -281,7 +281,7 @@ describe('DecisionTimer', () => {
     });
 
     it('gives each player 300 seconds overall for their lineup, kept across leaving the page', () => {
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       game.reveal(game.activeSeatId()!);
       TestBed.tick();
       advance(100);
@@ -302,11 +302,11 @@ describe('DecisionTimer', () => {
     });
 
     it('starts every clock afresh in a new game', () => {
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       game.reveal(game.activeSeatId()!);
       TestBed.tick();
       advance(100);
-      game.startGame(2, 1);
+      game.startGame(2, 1, 'pass-and-play');
       game.reveal(game.activeSeatId()!);
       TestBed.tick();
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.selection);

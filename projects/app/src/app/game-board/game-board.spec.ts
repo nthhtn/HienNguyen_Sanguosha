@@ -104,7 +104,7 @@ describe('GameBoard', () => {
     expect(backgrounds.available()).toBe(false);
     idle.destroy();
 
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -116,7 +116,7 @@ describe('GameBoard', () => {
   });
 
   it('shows the reveal gate for the active seat when no seat is revealed yet', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -126,7 +126,7 @@ describe('GameBoard', () => {
   });
 
   it('shows the general selection view, not the action list, after reveal during GeneralSelection', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -139,7 +139,7 @@ describe('GameBoard', () => {
   });
 
   it('tells the selection view which seat is choosing', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     gameService.submit(gameService.legalActions()[0]);
     gameService.reveal('seat-1');
     const fixture = TestBed.createComponent(GameBoard);
@@ -151,7 +151,7 @@ describe('GameBoard', () => {
   });
 
   it('submits the chosen generals and gates the next seat', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     gameService.reveal('seat-0');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -166,7 +166,7 @@ describe('GameBoard', () => {
   });
 
   it('shows the action list once every seat has chosen and the active seat is revealed', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -178,7 +178,7 @@ describe('GameBoard', () => {
   });
 
   it('opens the Start popup listing the hidden Generals; Confirm reveals the ticked ones and starts the turn', async () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
     expect(gameService.state()!.turn.startWindow).toBe(true);
     const seatId = gameService.activeSeatId()!;
@@ -215,7 +215,7 @@ describe('GameBoard', () => {
   });
 
   it('Confirm with nothing ticked starts the turn with every General still hidden', async () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
     const seatId = gameService.activeSeatId()!;
     gameService.reveal(seatId);
@@ -234,7 +234,7 @@ describe('GameBoard', () => {
   });
 
   it('opens the Start popup again when the Tutorial refused what was confirmed in it', async () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -260,7 +260,7 @@ describe('GameBoard', () => {
   it('seats everyone at a round table from the viewer’s chair, with the viewer’s own hand below', () => {
     // The large layout keeps the viewer's seat off the table; narrower layouts put it at the table's foot (layout spec).
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 });
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     finishSelection(gameService);
     const viewer = gameService.activeSeatId()!;
     gameService.reveal(viewer);
@@ -278,7 +278,7 @@ describe('GameBoard', () => {
   });
 
   it('submits a card played from the hand and gates the next view', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -296,7 +296,7 @@ describe('GameBoard', () => {
   });
 
   it('re-shows the reveal gate for the next seat after an action is submitted', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     const firstSeat = gameService.activeSeatId()!;
     gameService.reveal(firstSeat);
     const fixture = TestBed.createComponent(GameBoard);
@@ -311,7 +311,7 @@ describe('GameBoard', () => {
   });
 
   it('re-shows the reveal gate for the next seat after an in-game action, post-selection', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     const seatId = gameService.activeSeatId()!;
     gameService.reveal(seatId);
@@ -329,7 +329,7 @@ describe('GameBoard', () => {
   });
 
   it('keeps the same seat’s view through a discard in pass-and-play (Review Focus 3)', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     const seatId = gameService.activeSeatId()!;
     gameService.reveal(seatId);
@@ -350,7 +350,7 @@ describe('GameBoard', () => {
   });
 
   it('opens the Discard dialog in the viewer’s Discard phase, and Discard ends the phase in one step', async () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     const seatId = gameService.activeSeatId()!;
     gameService.reveal(seatId);
@@ -384,7 +384,7 @@ describe('GameBoard', () => {
   // A two-seat deal where the first seat's aimed Slash or Duel waits on the other seat's answer, with that seat revealed.
   function dealResponse(): void {
     for (let seed = 1; seed < 50; seed++) {
-      gameService.startGame(2, seed);
+      gameService.startGame(2, seed, 'pass-and-play');
       finishSelection(gameService);
       gameService.reveal(gameService.activeSeatId()!);
       const aimed = gameService.legalActions().find(
@@ -506,7 +506,7 @@ describe('GameBoard', () => {
     // Its play must open the target's own answer (not a Wuxie question or an ask).
     let sha: Action | undefined; // the targeted play
     for (let seed = 1; seed < 50 && !sha; seed++) {
-      gameService.startGame(2, seed);
+      gameService.startGame(2, seed, 'pass-and-play');
       finishSelection(gameService);
       gameService.reveal(gameService.activeSeatId()!);
       const aimed = gameService.legalActions().find(
@@ -551,7 +551,7 @@ describe('GameBoard', () => {
   it('opens the Choice dialog for a Steal or Break, and its button submits the picked option', async () => {
     let chose = false;
     for (let seed = 1; seed < 200 && !chose; seed++) {
-      gameService.startGame(2, seed);
+      gameService.startGame(2, seed, 'pass-and-play');
       finishSelection(gameService);
       gameService.reveal(gameService.activeSeatId()!);
       const grab = gameService.legalActions().find(
@@ -582,7 +582,7 @@ describe('GameBoard', () => {
   });
 
   it('shows a dismissible error banner when GameService reports an error', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     gameService.reveal(gameService.activeSeatId()!);
     gameService.submit({ kind: 'PassAction', seatId: gameService.activeSeatId()!, pendingResponseId: 'nope' });
     const fixture = TestBed.createComponent(GameBoard);
@@ -598,7 +598,7 @@ describe('GameBoard', () => {
   });
 
   it('shows GameOver instead of the action list once the game has a result', () => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -1456,7 +1456,7 @@ describe('GameBoard battle playback', () => {
     TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof type && d.getState() === MatDialogState.OPEN);
   // A Pass and Play game in its first Play Phase, the turn owner revealed; returns the other seat.
   const playPhase = (): string => {
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     return gameService.state()!.seats.find((s) => s.id !== gameService.activeSeatId())!.id;
@@ -1502,7 +1502,7 @@ describe('GameBoard battle playback', () => {
     // A deal where the first seat's aimed Slash or Duel waits on the other seat's own answer.
     let found: number | null = null;
     for (let seed = 1; seed < 50 && found === null; seed++) {
-      gameService.startGame(2, seed);
+      gameService.startGame(2, seed, 'pass-and-play');
       finishSelection(gameService);
       const aimed = gameService.legalActions().find((a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? ''));
       if (!aimed) continue;
@@ -1510,7 +1510,7 @@ describe('GameBoard battle playback', () => {
       if (waitsOnDamageAnswer(gameService.state()!)) found = seed;
     }
     expect(found).not.toBeNull();
-    gameService.startGame(2, found!);
+    gameService.startGame(2, found!, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     create();
@@ -1575,7 +1575,7 @@ describe('GameBoard battle playback', () => {
   });
 
   it('dims the seats a play does not involve only while that play is on show', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     create();
@@ -1698,7 +1698,7 @@ describe('GameBoard battle playback', () => {
   it('Pass and Play: the move that ends the game plays out before Game Over', () => {
     // The same seeded moves twice: first to count them, then to stop before the last one.
     const play = (moves: number) => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, 'pass-and-play');
       let rng = createRng(7);
       let made = 0;
       while (!gameService.state()!.result && made < moves) {

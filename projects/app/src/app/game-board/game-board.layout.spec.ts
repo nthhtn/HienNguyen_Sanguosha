@@ -37,7 +37,7 @@ describe('GameBoard layouts', () => {
   afterEach(() => resizeTo(1024, 768));
 
   function runningBoard() {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -102,7 +102,7 @@ describe('GameBoard layouts', () => {
     });
 
     it('covers General selection too', () => {
-      gameService.startGame(3, 1);
+      gameService.startGame(3, 1, 'pass-and-play');
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       expect((fixture.nativeElement as HTMLElement).querySelector('app-small-screen-prompt')).not.toBeNull();
@@ -145,7 +145,7 @@ describe('GameBoard on the phone board (installed, 915 x 412)', () => {
   afterEach(() => resizeTo(1024, 768));
 
   function runningBoard() {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);

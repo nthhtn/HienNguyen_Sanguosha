@@ -31,7 +31,7 @@ describe('GameBoard in Vietnamese', () => {
     // The tile is on the large layout; a narrower window folds it into the History panel.
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 });
     const gameService = TestBed.inject(GameService);
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, 'pass-and-play');
     finishSelection(gameService);
     gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
@@ -43,7 +43,7 @@ describe('GameBoard in Vietnamese', () => {
 
   it('the error banner says something went wrong in Vietnamese and keeps the engine text as the detail', async () => {
     const gameService = TestBed.inject(GameService);
-    gameService.startGame(gameService.maxSeats + 1, 1);
+    gameService.startGame(gameService.maxSeats + 1, 1, 'pass-and-play');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
