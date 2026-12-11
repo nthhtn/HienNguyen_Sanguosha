@@ -366,6 +366,18 @@ From [Backend](architecture/backend.md#not-done), which holds the detail:
 
 From the Resolution Notice, picker and Judgment work (PR #62, 2026-11-09). The design is in `docs/superpowers/specs/2026-11-09-resolution-notice-and-pickers-design.md`.
 
+### Vs Bots after the Pass and Play removal is not fully seen in a browser
+
+- **What is missing.** The removal of Pass and Play (`docs/superpowers/specs/2026-12-11-remove-pass-and-play-design.md`) was checked in a browser only in part (2026-12-11, development server, Vietnamese UI, 1280x800):
+  - **Seen and fine:** Setup with no Mode field and one name field, a blank name showing Seat 0, the General selection and the Start-phase Reveal popup on Seat 0 with the clock and no hand-off screen.
+  - **Not seen:** A bot's turn, a Judgment popup, Game Over at the end of a local game, and an online Vs Bots room.
+  - **Looks tight:** The Setup hint now sits close under the how-to list (`.mode-hint`, `margin: -12px 0 16px`, which made room for the old Mode toggle).
+- **Why it waits.**
+  - The browser pane kept resizing and reloading, which ends a local game.
+  - The automated tests cover these paths.
+- **Revisit when.**
+  - Before merging the branch, or at the next manual play of Vs Bots.
+
 ### Phone board leftovers
 
 - **What is missing.** Small things on the phone app (`projects/app/src/app/game-board/phone/` and the windows), found in the Part 2b to Part 3 reviews and the real-phone tests:

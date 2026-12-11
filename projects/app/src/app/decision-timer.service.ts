@@ -56,8 +56,8 @@ export class DecisionTimer {
     const state = this.game.state();
     const seatId = this.game.activeSeatId();
     if (!state || !seatId) return null;
-    // A bot to move; a settled judgment is public, so it is clocked on a bot's turn too.
-    if (this.game.humanSeatId() !== seatId && !awaitsAcknowledgement(state.judgmentView)) return null;
+    // A bot to move: the bot decides by itself, settled judgments included.
+    if (this.game.humanSeatId() !== seatId) return null;
     // A local game always has a person at the table, so the judgment animation is played for them.
     const spec = describeDecision(state, seatId, this.game.legalActions(), this.keyOf(state), { leadIn: true });
     // Keys are per game, so nothing paused in one game resumes in the next.

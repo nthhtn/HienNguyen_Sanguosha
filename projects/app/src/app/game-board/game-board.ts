@@ -511,7 +511,7 @@ export class GameBoard {
         locale = next;
       });
     });
-    // A judgment on show: its popup opens once playback has reached it, whatever the gate or the viewer's seat,
+    // A judgment on show: its popup opens once playback has reached it, whatever the viewer's seat,
     // and stays through any playback. A later state does not close it until its own sequence has finished.
     effect(() => {
       const view = this.judgmentView();
@@ -520,7 +520,7 @@ export class GameBoard {
     });
     // Event sounds (soundsFor) for whatever the played log gained since the last look, so each sounds
     // with its beat. Beats that take no time play together and are heard together.
-    // The first look, and a shorter log (a new game, or a replay from before the last move), only set
+    // The first look, and a shorter log (a new game), only set
     // the baseline, so joining mid-game is silent.
     let seen: number | null = null;
     effect(() => {

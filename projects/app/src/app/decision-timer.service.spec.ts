@@ -182,6 +182,17 @@ describe('DecisionTimer', () => {
       expect(game.state()!.log.some((e) => e.kind === 'JudgmentAcknowledgedEvent')).toBe(false);
     });
 
+    it("does not clock a settled judgment a bot holds once Seat 0 has fallen: the bot closes it itself", () => {
+      game.startGame(3, 1);
+      settleJudgment(game, ['seat-0']);
+      TestBed.tick();
+      expect(game.activeSeatId()).toBe('seat-1');
+      expect(timer.secondsLeft()).toBeNull();
+      advance(1);
+      expect(game.judgmentSettled()).toBe(false);
+      expect(game.state()!.log.find((e) => e.kind === 'JudgmentAcknowledgedEvent')).toMatchObject({ seatId: 'seat-1' });
+    });
+
     it("never clocks a bot's decision", () => {
       game.botDelayMs = 1_000_000;
       game.startGame(3, 1);

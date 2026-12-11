@@ -165,7 +165,7 @@ export class GameService {
     return previewEffect(state, effect, this.ctx);
   }
 
-  // The table's view of the game: every hand and unrevealed General masked, whoever holds the device.
+  // The table's view of the game: every hand and unrevealed General masked, whoever is looking.
   // What a public popup may read (the judgment popup); null without a game.
   readonly publicState: Signal<GameState | null> = computed(() => {
     const state = this._state();
@@ -280,7 +280,7 @@ export class GameService {
     if (this.apply(action)) this.scheduleBotIfDue();
   }
 
-  // Closes a settled judgment, whoever holds the device: the engine has one acting seat, so it is
+  // Closes a settled judgment, whoever pressed Close: the engine has one acting seat, so it is
   // that seat's action, `by` the seat whose player pressed Close (null: nobody to name). A bot seat's
   // acknowledgement comes only from its own timer.
   closeJudgment(bySeatId: string | null): void {
