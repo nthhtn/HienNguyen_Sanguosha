@@ -167,12 +167,6 @@ describe('App', () => {
   });
 
   describe('art sets', () => {
-    // The entry and the picker load after start-up (a dynamic import), so a test lets that settle first.
-    const settle = async (fixture: { detectChanges(): void }) => {
-      await new Promise((resolve) => setTimeout(resolve));
-      fixture.detectChanges();
-    };
-
     it('links to the Art Sets page from the toolbar beside Library, with one set and with two', async () => {
       for (const catalog of [soloCatalog(), fakeCatalog()]) {
         TestBed.resetTestingModule();

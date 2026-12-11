@@ -4,6 +4,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { ArtSets } from '../art-sets.service';
 import { provideFakeArtSets } from '../art-sets.testing';
+import { ART_SET_CATALOG_TOKEN } from '../art-sets.service';
+import { soloCatalog } from '../art-sets.testing';
 
 async function open(url: string) {
   localStorage.clear();
@@ -49,5 +51,21 @@ describe('The Art Sets page', () => {
     TestBed.inject(ArtSets).selectGlobal('classic');
     harness.fixture.detectChanges();
     expect(el().querySelector('button.use')!.textContent!.trim()).toBe('In Use');
+  });
+
+  it('shows the picker above the tabs when more than one set ships', async () => {
+    const { el } = await open('/wiki/art-sets');
+    const picker = el().querySelector('app-art-set-picker')!;
+    expect([...picker.querySelectorAll('input[type="radio"]')].map((r) => (r as HTMLInputElement).value)).toEqual(['classic', 'ink']);
+    expect(picker.compareDocumentPosition(el().querySelector('mat-tab-group')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows no picker with one set', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: ART_SET_CATALOG_TOKEN, useValue: soloCatalog() }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/wiki/art-sets');
+    await harness.fixture.whenStable();
+    expect((harness.routeNativeElement as HTMLElement).querySelector('app-art-set-picker')).toBeNull();
   });
 });

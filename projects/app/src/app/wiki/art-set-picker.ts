@@ -1,24 +1,20 @@
-import { Component, Injector, computed, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
 import { artSetName, DEFAULT_ART_SET, generalSkinUrl } from 'content';
-import { ArtSets } from './art-sets.service';
-import { I18n } from './i18n/i18n.service';
-import { TPipe } from './i18n/t.pipe';
+import { ArtSets } from '../art-sets.service';
+import { I18n } from '../i18n/i18n.service';
+import { TPipe } from '../i18n/t.pipe';
 
 // One General for each Force, shown for every set so the sets can be compared by the same faces.
 const REPRESENTATIVES = ['cao-cao', 'liu-bei', 'sun-quan', 'zhang-jiao'];
 const PREVIEWS = REPRESENTATIVES.length;
 
-// The art set picker: one global set for every General. One General's art is changed from its entry in the Wiki's
-// General pages, so there is no per General list here. The choice lives in ArtSets.
+// The art set picker at the top of the Art Sets page: one global set for every General. One General's art is changed from
+// its entry in the Wiki's General pages, so there is no per General list here. The choice lives in ArtSets.
 @Component({
-  selector: 'app-art-sets-dialog',
-  imports: [MatDialogModule, MatButtonModule, RouterLink, TPipe],
+  selector: 'app-art-set-picker',
+  imports: [TPipe],
   template: `
-    <h2 mat-dialog-title>{{ 'artSets.title' | t }}</h2>
-    <mat-dialog-content class="content">
+    <div class="content">
       <p class="hint">{{ 'artSets.globalHint' | t }}</p>
       <div class="sets" role="radiogroup" [attr.aria-label]="'artSets.global' | t">
         @for (set of sets(); track set.id) {
@@ -34,16 +30,13 @@ const PREVIEWS = REPRESENTATIVES.length;
           </label>
         }
       </div>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <a mat-button class="browse" routerLink="/wiki/art-sets" mat-dialog-close>{{ 'artSets.browse' | t }}</a>
-      <button mat-button mat-dialog-close>{{ 'artSets.done' | t }}</button>
-    </mat-dialog-actions>
+    </div>
   `,
   styles: `
-    .content { display: grid; gap: 8px; min-width: min(420px, 100%); }
+    :host { display: block; margin-bottom: 16px; }
+    .content { display: grid; gap: 8px; }
     .hint { margin: 0 0 4px; color: #666; font-size: 0.85rem; }
-    .sets { display: grid; gap: 8px; }
+    .sets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
     .set { display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'radio name' 'radio coverage' '. previews'; gap: 2px 10px; align-items: center; padding: 8px 10px; border: 1px solid #c8c8c8; border-radius: 8px; cursor: pointer; }
     .set.selected { border-color: var(--mat-sys-primary, #1d5fa8); background: color-mix(in srgb, var(--mat-sys-primary, #1d5fa8) 10%, transparent); }
     .set input { grid-area: radio; accent-color: var(--mat-sys-primary, #1d5fa8); }
@@ -53,7 +46,7 @@ const PREVIEWS = REPRESENTATIVES.length;
     .previews img { width: 44px; height: 58px; object-fit: cover; object-position: top; border-radius: 4px; }
   `,
 })
-export class ArtSetsDialog {
+export class ArtSetPicker {
   protected readonly artSets = inject(ArtSets);
   private readonly i18n = inject(I18n);
 
@@ -77,7 +70,3 @@ export class ArtSetsDialog {
   });
 }
 
-// Opens the picker. The app bar calls this through a dynamic import, so the dialog code and what it needs load only when asked for.
-export function openArtSetsDialog(injector: Injector): void {
-  injector.get(MatDialog).open(ArtSetsDialog);
-}
