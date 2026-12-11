@@ -25,8 +25,6 @@ import { BOT_THINK_MS, botName } from 'protocol';
 import { PlaybackGate } from './playback-gate.service';
 import { PlaybackSpeed } from './playback-speed.service';
 
-export type GameMode = 'vs-bots' | 'pass-and-play';
-
 // One seat of an online game's General Selection: whether it has confirmed its Generals. The board adds the name.
 export interface SelectionRosterEntry {
   seatId: string;
@@ -45,7 +43,7 @@ export interface TutorialHooks {
   applied(action: Action, after: GameState): void;
 }
 
-// In vs-bots mode the one human always plays this seat.
+// The one human of a local game always plays this seat; every other seat is a bot.
 export const HUMAN_SEAT_ID = 'seat-0';
 
 // Mixed into a game's seed so the bots' names come from their own stream: drawing them never consumes the game's RNG.
@@ -121,7 +119,6 @@ export class GameService {
   private readonly _state: WritableSignal<GameState | null> = signal(null);
   private readonly _revealedSeatId: WritableSignal<string | null> = signal(null);
   private readonly _lastError: WritableSignal<Msg | null> = signal(null);
-  private readonly _mode: WritableSignal<GameMode> = signal('vs-bots');
   private readonly _botThinkingSeatId: WritableSignal<string | null> = signal(null);
   private readonly _gameNumber: WritableSignal<number> = signal(0);
   // The full state before the last move (pass-and-play only); lastMoveStart redacts it for the revealed seat.
@@ -143,12 +140,13 @@ export class GameService {
   readonly state: Signal<GameState | null> = this._state.asReadonly();
   readonly revealedSeatId: Signal<string | null> = this._revealedSeatId.asReadonly();
   readonly lastError: Signal<Msg | null> = this._lastError.asReadonly();
-  readonly mode: Signal<GameMode> = this._mode.asReadonly();
   readonly botThinkingSeatId: Signal<string | null> = this._botThinkingSeatId.asReadonly();
   // Counts games started, so per-game bookkeeping (e.g. clocks) can't leak into the next.
   readonly gameNumber: Signal<number> = this._gameNumber.asReadonly();
 
-  readonly humanSeatId: Signal<string | null> = computed(() => (this._mode() === 'vs-bots' ? HUMAN_SEAT_ID : null));
+  readonly humanSeatId: Signal<string | null> = signal<string | null>(HUMAN_SEAT_ID).asReadonly();
+  // The error banner offers New Game, which goes to the local Setup.
+  readonly offersNewGame: boolean = true;
 
   readonly botSeatIds: Signal<string[]> = computed(
     () => this._state()?.players.filter((p) => p.kind === 'bot').map((p) => p.seatId) ?? []
@@ -164,7 +162,7 @@ export class GameService {
   readonly lastMoveStart: Signal<GameState | null> = computed(() => {
     const state = this._moveStart();
     const seatId = this._revealedSeatId();
-    return state && seatId && this._mode() === 'pass-and-play' ? redactStateForSeat(state, seatId) : null;
+    return state && seatId ? redactStateForSeat(state, seatId) : null;
   });
 
   readonly activeSeatId: Signal<string | null> = computed(() => {
@@ -209,16 +207,16 @@ export class GameService {
     return redactStateForSeat(state, seatId);
   });
 
-  // `names[i]` names seat i; a blank or missing name keeps the mode's default ("Seat i").
-  startGame(seatCount: number, seed?: number, mode: GameMode = 'vs-bots', names: string[] = [], rules?: GameRules): void {
-    this.reset(mode);
+  // `names[i]` names seat i; a blank or missing name keeps the default ("Seat i"). Every seat but Seat 0 is a bot.
+  startGame(seatCount: number, seed?: number, names: string[] = [], rules?: GameRules): void {
+    this.reset();
     const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
     const rngSeed = seed ?? Math.floor(Math.random() * 2 ** 31);
     try {
       const gameMode = modeForDeck(rules?.deck);
       this.ctx = { registry: this.registry, mode: gameMode };
       const created = createGame(gameMode, this.registry, seatIds, rngSeed, rulesFor(gameMode, rules));
-      const isBot = (seatId: string) => mode === 'vs-bots' && seatId !== HUMAN_SEAT_ID;
+      const isBot = (seatId: string) => seatId !== HUMAN_SEAT_ID;
       const botNames = drawBotNameIds(created.players.filter((p) => isBot(p.seatId)).length, [], seededRandom(rngSeed ^ BOT_NAMES_SALT));
       const players = created.players.map((p, i) => {
         if (!isBot(p.seatId)) return { ...p, kind: 'human' as const, name: names[i]?.trim() || p.name };
@@ -236,8 +234,8 @@ export class GameService {
 
   // Dev scenarios: plays on from a prepared state instead of a fresh game. A bot due to act moves as usual.
   // A state with roles plays Identity; any other plays Guozhan.
-  startFromState(state: GameState, mode: GameMode = 'vs-bots'): void {
-    this.reset(mode);
+  startFromState(state: GameState): void {
+    this.reset();
     this.ctx = { registry: this.registry, mode: isIdentityState(state) ? identityMode : guozhanMode };
     this.adopt(state);
     this.scheduleBotIfDue();
@@ -275,12 +273,11 @@ export class GameService {
     this._lastError.set(null);
   }
 
-  private reset(mode: GameMode): void {
+  private reset(): void {
     this._stopped.set(false);
     this.cancelBotTimer();
     this.botMemories.clear();
     this._moveStart.set(null);
-    this._mode.set(mode);
     this.ctx = { registry: this.registry, mode: guozhanMode };
     this._gameNumber.update((n) => n + 1);
   }
@@ -370,8 +367,8 @@ export class GameService {
     this._revealedSeatId.set(this.humanSeatId());
   }
 
-  private keepMoveStart(before: GameState): void {
-    this._moveStart.set(this._mode() === 'pass-and-play' ? before : null);
+  private keepMoveStart(_before: GameState): void {
+    this._moveStart.set(null);
   }
 
   private scheduleBotIfDue(): void {

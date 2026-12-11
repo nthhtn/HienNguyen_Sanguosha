@@ -1,3 +1,4 @@
+import { aimedAt, allHumanState, toPlayPhaseOfSeat1 } from '../all-human-state.testing';
 import { pickRandomAction, ruleBasedPolicy } from 'bots';
 import { preloadedCardArtCount } from './card-art-preload';
 import { Router } from '@angular/router';
@@ -57,6 +58,26 @@ function waitsOnDamageAnswer(state: GameState): boolean {
   return !!state.pendingResponse && !state.pendingChoice && (!reason || reason.kind === 'card-effect');
 }
 
+// A two-seat all-human deal on `seed`, played by hand to Seat 1's Play phase. Returns Seat 1's Slash or Duel at Seat 0,
+// if it has one.
+function seat1AimsAtSeat0(gameService: GameService, seed: number): Action | undefined {
+  gameService.startFromState(allHumanState(gameService.registry, 2, seed));
+  finishSelection(gameService);
+  toPlayPhaseOfSeat1(gameService);
+  return aimedAt(gameService, 'seat-0');
+}
+
+// The first seed where Seat 1's aimed Slash or Duel waits on Seat 0's own answer (not a Wuxie question or an ask).
+function seedWhereSeat0Answers(gameService: GameService): number {
+  for (let seed = 1; seed < 100; seed++) {
+    const aimed = seat1AimsAtSeat0(gameService, seed);
+    if (!aimed) continue;
+    gameService.submit(aimed);
+    if (waitsOnDamageAnswer(gameService.state()!) && gameService.activeSeatId() === 'seat-0') return seed;
+  }
+  throw new Error('no seed gave Seat 1 a play that Seat 0 answers');
+}
+
 describe('GameBoard', () => {
   afterEach(() => Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 }));
   let gameService: GameService;
@@ -104,9 +125,8 @@ describe('GameBoard', () => {
     expect(backgrounds.available()).toBe(false);
     idle.destroy();
 
-    gameService.startGame(3, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-round-table')).not.toBeNull();
@@ -115,19 +135,8 @@ describe('GameBoard', () => {
     expect(backgrounds.available()).toBe(false);
   });
 
-  it('shows the reveal gate for the active seat when no seat is revealed yet', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    const fixture = TestBed.createComponent(GameBoard);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).not.toBeNull();
-    expect(el.querySelector('app-action-list')).toBeNull();
-  });
-
-  it('shows the general selection view, not the action list, after reveal during GeneralSelection', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    gameService.reveal(gameService.activeSeatId()!);
+  it('shows the general selection view, not the action list, during GeneralSelection', () => {
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -139,20 +148,17 @@ describe('GameBoard', () => {
   });
 
   it('tells the selection view which seat is choosing', () => {
-    gameService.startGame(3, 1, 'pass-and-play');
-    gameService.submit(gameService.legalActions()[0]);
-    gameService.reveal('seat-1');
+    gameService.startGame(3, 1);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-general-selection h2')!.textContent).toContain('Seat 1, Choose your Generals');
+    expect(el.querySelector('app-general-selection h2')!.textContent).toContain('Seat 0, Choose your Generals');
     expect(el.querySelector('app-general-selection .progress')).toBeNull();
   });
 
-  it('submits the chosen generals and gates the next seat', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    gameService.reveal('seat-0');
+  it('submits the chosen generals', () => {
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -162,13 +168,11 @@ describe('GameBoard', () => {
 
     expect(gameService.state()!.seats[0].generals).not.toBeNull();
     expect(gameService.activeSeatId()).toBe('seat-1');
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-reveal-gate-overlay')).not.toBeNull();
   });
 
   it('shows the action list once every seat has chosen and the active seat is revealed', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -178,11 +182,10 @@ describe('GameBoard', () => {
   });
 
   it('opens the Start popup listing the hidden Generals; Confirm reveals the ticked ones and starts the turn', async () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
     expect(gameService.state()!.turn.startWindow).toBe(true);
     const seatId = gameService.activeSeatId()!;
-    gameService.reveal(seatId);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -215,10 +218,9 @@ describe('GameBoard', () => {
   });
 
   it('Confirm with nothing ticked starts the turn with every General still hidden', async () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
     const seatId = gameService.activeSeatId()!;
-    gameService.reveal(seatId);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -234,9 +236,8 @@ describe('GameBoard', () => {
   });
 
   it('opens the Start popup again when the Tutorial refused what was confirmed in it', async () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     while (gameService.state()!.phase === 'GeneralSelection') gameService.submit(gameService.legalActions()[0]);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -260,10 +261,9 @@ describe('GameBoard', () => {
   it('seats everyone at a round table from the viewer’s chair, with the viewer’s own hand below', () => {
     // The large layout keeps the viewer's seat off the table; narrower layouts put it at the table's foot (layout spec).
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 });
-    gameService.startGame(3, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1));
     finishSelection(gameService);
     const viewer = gameService.activeSeatId()!;
-    gameService.reveal(viewer);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -277,10 +277,9 @@ describe('GameBoard', () => {
     expect(el.querySelectorAll('.your-hand app-hand-view .hand-card')).toHaveLength(ownHand.cards.length);
   });
 
-  it('submits a card played from the hand and gates the next view', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+  it('submits a card played from the hand', () => {
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -292,70 +291,14 @@ describe('GameBoard', () => {
     fixture.detectChanges();
 
     expect(gameService.lastError()).toBeNull();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-reveal-gate-overlay')).not.toBeNull();
-  });
-
-  it('re-shows the reveal gate for the next seat after an action is submitted', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    const firstSeat = gameService.activeSeatId()!;
-    gameService.reveal(firstSeat);
-    const fixture = TestBed.createComponent(GameBoard);
-    fixture.detectChanges();
-
-    gameService.submit(gameService.legalActions()[0]);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).not.toBeNull();
-    expect(el.querySelector('app-action-list')).toBeNull();
-  });
-
-  it('re-shows the reveal gate for the next seat after an in-game action, post-selection', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    finishSelection(gameService);
-    const seatId = gameService.activeSeatId()!;
-    gameService.reveal(seatId);
-    const fixture = TestBed.createComponent(GameBoard);
-    fixture.detectChanges();
-
-    const endPhase = gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!;
-    expect(endPhase).toBeDefined();
-    gameService.submit(endPhase);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-reveal-gate-overlay')).not.toBeNull();
-    expect(el.querySelector('app-action-list')).toBeNull();
-  });
-
-  it('keeps the same seat’s view through a discard in pass-and-play (Review Focus 3)', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    finishSelection(gameService);
-    const seatId = gameService.activeSeatId()!;
-    gameService.reveal(seatId);
-    gameService.submit(gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
-    // 4 dealt + 2 drawn = 6 cards against at most 4 HP: at least 2 over the limit.
-    expect(gameService.state()!.phase).toBe('Discard');
-    expect(gameService.activeSeatId()).toBe(seatId);
-
-    gameService.reveal(seatId);
-    gameService.submit(gameService.legalActions().find((a) => a.kind === 'DiscardCardAction')!);
-    expect(gameService.lastError()).toBeNull();
-    // Still at least 1 over: the same seat discards again, behind the usual gate.
-    expect(gameService.state()!.phase).toBe('Discard');
-    expect(gameService.activeSeatId()).toBe(seatId);
-    const fixture = TestBed.createComponent(GameBoard);
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-reveal-gate-overlay')).not.toBeNull();
+    expect(gameService.state()!.log.some((e) => e.kind === 'CardPlayedEvent')).toBe(true);
   });
 
   it('opens the Discard dialog in the viewer’s Discard phase, and Discard ends the phase in one step', async () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
     const seatId = gameService.activeSeatId()!;
-    gameService.reveal(seatId);
     gameService.submit(gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
-    gameService.reveal(seatId);
     const over = cardsOverHandLimit(gameService.state()!, seatId, gameService.registry);
     expect(over).toBeGreaterThan(0);
 
@@ -381,20 +324,9 @@ describe('GameBoard', () => {
     overlay.replaceChildren();
   });
 
-  // A two-seat deal where the first seat's aimed Slash or Duel waits on the other seat's answer, with that seat revealed.
+  // A two-seat deal where Seat 1's aimed Slash or Duel waits on Seat 0's own answer.
   function dealResponse(): void {
-    for (let seed = 1; seed < 50; seed++) {
-      gameService.startGame(2, seed, 'pass-and-play');
-      finishSelection(gameService);
-      gameService.reveal(gameService.activeSeatId()!);
-      const aimed = gameService.legalActions().find(
-        (a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? '')
-      );
-      if (!aimed) continue;
-      gameService.submit(aimed);
-      if (waitsOnDamageAnswer(gameService.state()!)) break;
-    }
-    gameService.reveal(gameService.activeSeatId()!);
+    seedWhereSeat0Answers(gameService);
   }
 
   describe('minimizing a decision dialog', () => {
@@ -502,25 +434,12 @@ describe('GameBoard', () => {
   });
 
   it('opens the Response dialog for the seat that must answer, and No Response lets the effect go ahead', async () => {
-    // Find a deal where the first seat can aim a card (Slash or Duel) at the other.
-    // Its play must open the target's own answer (not a Wuxie question or an ask).
-    let sha: Action | undefined; // the targeted play
-    for (let seed = 1; seed < 50 && !sha; seed++) {
-      gameService.startGame(2, seed, 'pass-and-play');
-      finishSelection(gameService);
-      gameService.reveal(gameService.activeSeatId()!);
-      const aimed = gameService.legalActions().find(
-        (a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? '')
-      );
-      if (!aimed) continue;
-      gameService.submit(aimed);
-      if (waitsOnDamageAnswer(gameService.state()!)) sha = aimed;
-    }
-    expect(sha).toBeDefined();
+    // A deal where Seat 1 aims a card (Slash or Duel) at Seat 0, the viewer, and the play opens Seat 0's own answer.
+    seedWhereSeat0Answers(gameService);
     const responder = gameService.activeSeatId()!;
+    expect(responder).toBe('seat-0');
     expect(gameService.state()!.pendingResponse!.respondingSeatId).toBe(responder);
     const hpBefore = gameService.state()!.seats.find((x) => x.id === responder)!.combinedHp;
-    gameService.reveal(responder);
 
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -551,9 +470,8 @@ describe('GameBoard', () => {
   it('opens the Choice dialog for a Steal or Break, and its button submits the picked option', async () => {
     let chose = false;
     for (let seed = 1; seed < 200 && !chose; seed++) {
-      gameService.startGame(2, seed, 'pass-and-play');
+      gameService.startFromState(allHumanState(gameService.registry, 2, seed));
       finishSelection(gameService);
-      gameService.reveal(gameService.activeSeatId()!);
       const grab = gameService.legalActions().find(
         (a) => a.kind === 'PlayCardAction' && ['steal', 'break'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? '')
       );
@@ -562,7 +480,6 @@ describe('GameBoard', () => {
       chose = !!gameService.state()!.pendingChoice;
     }
     expect(chose).toBe(true);
-    gameService.reveal(gameService.activeSeatId()!);
 
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -582,15 +499,14 @@ describe('GameBoard', () => {
   });
 
   it('shows a dismissible error banner when GameService reports an error', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
-    gameService.reveal(gameService.activeSeatId()!);
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     gameService.submit({ kind: 'PassAction', seatId: gameService.activeSeatId()!, pendingResponseId: 'nope' });
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
     const banner = (fixture.nativeElement as HTMLElement).querySelector('.error-banner')!;
     expect(banner.textContent).toContain('not legal during general selection');
-    const dismiss = banner.querySelector('button')!;
+    const dismiss = [...banner.querySelectorAll('button')].find((b) => b.textContent!.includes('Dismiss'))!;
     expect(dismiss.classList).toContain('mat-mdc-button-base');
     dismiss.click();
     fixture.detectChanges();
@@ -598,7 +514,7 @@ describe('GameBoard', () => {
   });
 
   it('shows GameOver instead of the action list once the game has a result', () => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -608,8 +524,6 @@ describe('GameBoard', () => {
     let rng = createRng(7);
     let guard = 0;
     while (!gameService.state()!.result && guard < 5000) {
-      const seatId = gameService.activeSeatId()!;
-      gameService.reveal(seatId);
       expect(gameService.legalActions().length).toBeGreaterThan(0);
       const picked = pickRandomAction(gameService.state()!, rng, gameService.registry);
       rng = picked.rng;
@@ -651,14 +565,14 @@ describe('GameBoard in vs-bots mode', () => {
   }
 
   it('starts loading every card picture once the board is up, so none shows an empty frame when first played', () => {
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     expect(preloadedCardArtCount()).toBeGreaterThan(30);
   });
 
   it('shows the human’s general selection straight away, with no reveal gate', () => {
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -673,7 +587,7 @@ describe('GameBoard in vs-bots mode', () => {
       { seatId: 'seat-1', ready: true, isYou: false },
     ];
     const online = (roster: typeof rows | null, startsAt: number | null = null) => {
-      gameService.startGame(2, 1, 'vs-bots');
+      gameService.startGame(2, 1);
       const service = gameService as unknown as { selectionRoster: unknown; gameStartsAt: unknown };
       service.selectionRoster = signal(roster);
       service.gameStartsAt = signal(startsAt);
@@ -689,7 +603,7 @@ describe('GameBoard in vs-bots mode', () => {
     });
 
     it('shows a ready seat the waiting message and the roster, not the Bots are choosing spinner', () => {
-      gameService.startGame(2, 1, 'vs-bots');
+      gameService.startGame(2, 1);
       gameService.submit(gameService.legalActions()[0]);
       const service = gameService as unknown as { selectionRoster: unknown };
       service.selectionRoster = signal(rows.map((r) => ({ ...r, ready: true })));
@@ -707,7 +621,7 @@ describe('GameBoard in vs-bots mode', () => {
     });
 
     it('shows no roster and no countdown in a local game', () => {
-      gameService.startGame(2, 1, 'vs-bots');
+      gameService.startGame(2, 1);
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
@@ -717,7 +631,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('shows a waiting card while the bots choose their generals', () => {
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     gameService.submit(gameService.legalActions()[0]);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -727,7 +641,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('keeps the table on seat-0 and shows the thinking bot during a bot turn', () => {
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     gameService.submit(gameService.legalActions()[0]);
     flushBots(); // through selection and any bot turns, to the human's first move
     const humanMove = gameService.legalActions().find((a) => a.kind === 'ConfirmRevealsAction' || a.kind === 'EndPhaseAction');
@@ -750,7 +664,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('shows whose turn and which phase above the table', () => {
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     gameService.submit(gameService.legalActions()[0]);
     flushBots();
     gameService.submit(gameService.legalActions().find((a) => a.kind === 'ConfirmRevealsAction')!); // Confirm past the Start window
@@ -769,7 +683,7 @@ describe('GameBoard in vs-bots mode', () => {
     jest.spyOn(ruleBasedPolicy, 'decide').mockImplementation(() => {
       throw new Error('bot exploded');
     });
-    gameService.startGame(3, 1, 'vs-bots');
+    gameService.startGame(3, 1);
     gameService.submit(gameService.legalActions()[0]);
     jest.runOnlyPendingTimers();
     const fixture = TestBed.createComponent(GameBoard);
@@ -784,6 +698,23 @@ describe('GameBoard in vs-bots mode', () => {
     jest.restoreAllMocks();
   });
 
+  it('offers only Dismiss when the game service offers no new game (online)', () => {
+    jest.spyOn(ruleBasedPolicy, 'decide').mockImplementation(() => {
+      throw new Error('bot exploded');
+    });
+    gameService.startGame(3, 1);
+    gameService.submit(gameService.legalActions()[0]);
+    jest.runOnlyPendingTimers();
+    Object.defineProperty(gameService, 'offersNewGame', { value: false });
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    const banner = (fixture.nativeElement as HTMLElement).querySelector('.error-banner')!;
+    expect(banner.textContent).toContain('bot exploded');
+    const labels = [...banner.querySelectorAll('button')].map((b) => b.textContent!.trim());
+    expect(labels).toEqual(['Dismiss']);
+    jest.restoreAllMocks();
+  });
+
   describe('Identity General Selection', () => {
     const identity = { deck: 'identity' as const };
     const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
@@ -791,7 +722,7 @@ describe('GameBoard in vs-bots mode', () => {
     // A 5-seat vs-bots Identity game on the first seed whose Lord is (or is not) the human.
     const startWhere = (lordIsHuman: boolean) => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, 'vs-bots', [], identity);
+        gameService.startGame(5, seed, [], identity);
         if ((lordOf() === 'seat-0') === lordIsHuman) return;
       }
       throw new Error('no seed found');
@@ -843,7 +774,7 @@ describe('GameBoard in vs-bots mode', () => {
     };
     const startAsRebel = () => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, 'vs-bots', [], identity);
+        gameService.startGame(5, seed, [], identity);
         if (gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role === 'rebel') return;
       }
       throw new Error('no seed found');
@@ -938,7 +869,7 @@ describe('GameBoard event sounds', () => {
     gameService = TestBed.inject(GameService);
     // Not about playback: the board shows each new state at once (ruling R1).
     TestBed.inject(PlaybackSpeed).speed.set('instant');
-    gameService.startGame(2, 1, 'vs-bots');
+    gameService.startGame(2, 1);
     fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
   });
@@ -1107,8 +1038,8 @@ describe('GameBoard: the judgment popup', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  const start = (mode: 'vs-bots' | 'pass-and-play', eliminated: string[] = []) => {
-    gameService.startGame(3, 1, mode, [], { judgmentNotice: true });
+  const start = (eliminated: string[] = []) => {
+    gameService.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(gameService, eliminated);
     return TestBed.createComponent(GameBoard);
   };
@@ -1134,7 +1065,7 @@ describe('GameBoard: the judgment popup', () => {
 
   it('opens the popup while a judgment is on show, and closes it when it is acknowledged', async () => {
     jest.useFakeTimers();
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     expect(popups()).toHaveLength(1);
     expect(overlayText()).toContain('Judgment');
@@ -1148,7 +1079,7 @@ describe('GameBoard: the judgment popup', () => {
 
   it('keeps the sequence playing when a later state arrives and the viewer owes a decision', async () => {
     jest.useFakeTimers();
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     const dialog = popups()[0];
     const stage = document.querySelector('.cdk-overlay-container app-judgment-stage');
@@ -1185,7 +1116,7 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('the action list of the board does not offer the close, which belongs to the popup', async () => {
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     const list = (fixture.nativeElement as HTMLElement).querySelector('app-action-list')!;
     expect(gameService.legalActions().some((a) => a.kind === 'AcknowledgeJudgmentAction')).toBe(true);
@@ -1194,7 +1125,7 @@ describe('GameBoard: the judgment popup', () => {
 
   it('has no button to close the popup; its countdown acknowledges the judgment once the sequence has played', async () => {
     jest.useFakeTimers();
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     expect(document.querySelector('.cdk-overlay-container button.close')).toBeNull();
     expect(document.querySelector('.cdk-overlay-container mat-dialog-actions button')).toBeNull();
@@ -1204,20 +1135,8 @@ describe('GameBoard: the judgment popup', () => {
     expect(gameService.state()!.log.find((e) => e.kind === 'JudgmentAcknowledgedEvent')).toMatchObject({ seatId: 'seat-0', source: 'timeout' });
   });
 
-  it('in Pass and Play the popup opens over the gate, and closes itself from there', async () => {
-    jest.useFakeTimers();
-    const fixture = start('pass-and-play');
-    await settle(fixture);
-    expect(gameService.revealedSeatId()).toBeNull();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-reveal-gate-overlay')).not.toBeNull();
-    expect(popups()).toHaveLength(1);
-    jest.advanceTimersByTime(2100 + 2000 + 5000 + 500);
-    await settle(fixture);
-    expect(gameService.judgmentSettled()).toBe(false);
-  });
-
   it('shows no hand card of any seat', async () => {
-    const fixture = start('pass-and-play');
+    const fixture = start();
     await settle(fixture);
     const state = gameService.state()!;
     const hidden = state.zones.filter((z) => z.kind === 'hand').flatMap((z) => z.cards).map((c) => cardIdDisplayName(c.definitionId)).filter((n) => n !== cardIdDisplayName('sha') && n !== 'Lightning');
@@ -1226,7 +1145,7 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('minimizing it shows the banner titled Judgment; clicking the banner restores it', async () => {
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     (document.querySelector('.cdk-overlay-container button.minimize') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -1240,7 +1159,7 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('updates the same popup in place when the judgment changes', async () => {
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     const [first] = popups();
     const inner = gameService as unknown as { _state: { update(f: (s: GameState) => GameState): void } };
@@ -1258,7 +1177,7 @@ describe('GameBoard: the judgment popup', () => {
 
   it('a second judgment after the first is closed gets a new popup', async () => {
     jest.useFakeTimers();
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     const [first] = popups();
     jest.advanceTimersByTime(4100);
@@ -1273,7 +1192,7 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('a viewer whose seat is a bot sees the popup and its countdown', async () => {
-    const fixture = start('vs-bots', ['seat-0']);
+    const fixture = start(['seat-0']);
     await settle(fixture);
     expect(popups()).toHaveLength(1);
     expect(document.querySelector('.cdk-overlay-container button.close')).toBeNull();
@@ -1281,7 +1200,7 @@ describe('GameBoard: the judgment popup', () => {
   });
 
   it('switching language updates the open popup, and a minimized one including its banner', async () => {
-    const fixture = start('vs-bots');
+    const fixture = start();
     await settle(fixture);
     const title = () => document.querySelector('.cdk-overlay-container h2')!.textContent;
     expect(title()).toContain('Judgment');
@@ -1307,7 +1226,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('asks inside the Judgment popup, not in a second dialog, and submits the engine’s own action', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1323,7 +1242,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('asks Judge again inside the Judgment popup, with no dialog of its own, once the verdict has played', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToContinue(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1336,7 +1255,7 @@ describe('GameBoard: the judgment popup', () => {
     });
 
     it('still opens the Ask dialog for an ask that is not a changer’s', async () => {
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-0', 1, false);
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1345,7 +1264,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('shows others only a waiting line for the seat that is asked', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-1');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1357,7 +1276,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('keeps the decision when the popup is minimized and restored', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1375,7 +1294,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('keeps its place when the language is switched while it is minimized: the rebuilt popup does not replay the sequence', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1395,7 +1314,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('does not let a half-made card pick become the answer when the clock runs out', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true });
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1409,21 +1328,6 @@ describe('GameBoard: the judgment popup', () => {
       expect((dialog.componentInstance as unknown as { data: { pickedChanged?: unknown } }).data.pickedChanged).toBeUndefined();
     });
 
-    it('in Pass and Play, the hand-off comes first, inside the popup, then the private choices', async () => {
-      jest.useFakeTimers();
-      gameService.startGame(3, 1, 'pass-and-play', [], { judgmentNotice: true });
-      askToChange(gameService, 'seat-0');
-      const fixture = TestBed.createComponent(GameBoard);
-      await settle(fixture);
-      afterHead(fixture);
-      expect(gameService.revealedSeatId()).toBeNull();
-      expect(document.querySelector('.cdk-overlay-container .decide app-ask-panel')).toBeNull();
-      (document.querySelector('.cdk-overlay-container .decide button.reveal') as HTMLButtonElement).click();
-      await settle(fixture);
-      expect(gameService.revealedSeatId()).toBe('seat-0');
-      expect(document.querySelector('.cdk-overlay-container .decide app-ask-panel')).not.toBeNull();
-      expect(asks()).toHaveLength(0);
-    });
   });
 });
 
@@ -1456,9 +1360,8 @@ describe('GameBoard battle playback', () => {
     TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof type && d.getState() === MatDialogState.OPEN);
   // A Pass and Play game in its first Play Phase, the turn owner revealed; returns the other seat.
   const playPhase = (): string => {
-    gameService.startGame(2, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     return gameService.state()!.seats.find((s) => s.id !== gameService.activeSeatId())!.id;
   };
 
@@ -1499,25 +1402,13 @@ describe('GameBoard battle playback', () => {
   });
 
   it('the response dialog opens only after playback', async () => {
-    // A deal where the first seat's aimed Slash or Duel waits on the other seat's own answer.
-    let found: number | null = null;
-    for (let seed = 1; seed < 50 && found === null; seed++) {
-      gameService.startGame(2, seed, 'pass-and-play');
-      finishSelection(gameService);
-      const aimed = gameService.legalActions().find((a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? ''));
-      if (!aimed) continue;
-      gameService.submit(aimed);
-      if (waitsOnDamageAnswer(gameService.state()!)) found = seed;
-    }
-    expect(found).not.toBeNull();
-    gameService.startGame(2, found!, 'pass-and-play');
-    finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
+    // A deal where Seat 1's aimed Slash or Duel waits on Seat 0's own answer.
+    const seed = seedWhereSeat0Answers(gameService);
+    const aimed = seat1AimsAtSeat0(gameService, seed)!;
     create();
-    gameService.submit(gameService.legalActions().find((a) => a.kind === 'PlayCardAction' && a.targets.length === 1 && ['sha', 'duel'].includes(cardDefinitionId(gameService.state()!, a.cardInstanceId) ?? ''))!);
+    gameService.submit(aimed);
     fixture.detectChanges();
-    // The gate is up; the answering seat reveals and the play is shown first.
-    gameService.reveal(gameService.activeSeatId()!);
+    // The play is shown first.
     await settle();
     expect(director().idle()).toBe(false);
     expect(document.querySelector('app-response-dialog')).toBeNull();
@@ -1539,7 +1430,7 @@ describe('GameBoard battle playback', () => {
     gameService.botDelayMs = 0;
     let found = false;
     for (let seed = 1; seed < 80 && !found; seed++) {
-      gameService.startGame(2, seed, 'vs-bots');
+      gameService.startGame(2, seed);
       const inOwnPlay = () => gameService.state()!.turn.ownerSeatId === 'seat-0' && gameService.state()!.phase === 'Play';
       for (let guard = 0; guard < 2000 && !inOwnPlay() && !gameService.state()!.result; guard++) {
         const legal = gameService.legalActions();
@@ -1575,9 +1466,8 @@ describe('GameBoard battle playback', () => {
   });
 
   it('dims the seats a play does not involve only while that play is on show', () => {
-    gameService.startGame(3, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     create();
     const [user, target, bystander] = [gameService.activeSeatId()!, ...gameService.state()!.seats.map((s) => s.id).filter((id) => id !== gameService.activeSeatId())];
     const dimmed = (seatId: string) =>
@@ -1671,7 +1561,7 @@ describe('GameBoard battle playback', () => {
   });
 
   it('a judgment that follows another opens only once playback reaches it', async () => {
-    gameService.startGame(3, 1, 'vs-bots', [], { judgmentNotice: true });
+    gameService.startGame(3, 1, [], { judgmentNotice: true });
     settleJudgment(gameService);
     create();
     await settle();
@@ -1698,11 +1588,10 @@ describe('GameBoard battle playback', () => {
   it('Pass and Play: the move that ends the game plays out before Game Over', () => {
     // The same seeded moves twice: first to count them, then to stop before the last one.
     const play = (moves: number) => {
-      gameService.startGame(2, 1, 'pass-and-play');
+      gameService.startFromState(allHumanState(gameService.registry, 2, 1));
       let rng = createRng(7);
       let made = 0;
       while (!gameService.state()!.result && made < moves) {
-        gameService.reveal(gameService.activeSeatId()!);
         const picked = pickRandomAction(gameService.state()!, rng, gameService.registry);
         rng = picked.rng;
         gameService.submit(picked.action);
@@ -1714,7 +1603,6 @@ describe('GameBoard battle playback', () => {
     expect(gameService.state()!.result).toBeTruthy();
     const { rng } = play(total - 1);
     expect(gameService.state()!.result).toBeFalsy();
-    gameService.reveal(gameService.activeSeatId()!);
     create();
     gameService.submit(pickRandomAction(gameService.state()!, rng, gameService.registry).action);
     fixture.detectChanges();
@@ -1740,7 +1628,7 @@ describe('GameBoard battle playback', () => {
     const heal: GameState['log'][number] = { kind: 'HealEvent', target: { kind: 'seat', seatId: 'seat-0' }, amount: 1 };
 
     it('local: playback waits while a Compete popup is open', async () => {
-      gameService.startGame(2, 1, 'vs-bots');
+      gameService.startGame(2, 1);
       create();
       append([...compete(), heal]);
       await settle();
@@ -1758,7 +1646,7 @@ describe('GameBoard battle playback', () => {
 
     // The online board: nothing waits for playback, and the viewer's legal actions are set by the test.
     const goOnline = () => {
-      gameService.startGame(2, 1, 'vs-bots');
+      gameService.startGame(2, 1);
       const owed = signal<Action[]>([]);
       const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown };
       online.clockWaitsForPlayback = false;
@@ -1802,7 +1690,7 @@ describe('GameBoard battle playback', () => {
     function renderPlayPhase(width: number, height: number): HTMLElement {
       setWindowSize(width, height);
       const scenario = PLAY_BOARD_SCENARIOS.find((s) => s.id === 'play-own-turn')!;
-      gameService.startFromState(scenario.build(gameService.registry), 'vs-bots');
+      gameService.startFromState(scenario.build(gameService.registry));
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       return fixture.nativeElement as HTMLElement;
@@ -1845,7 +1733,7 @@ describe('GameBoard battle playback', () => {
       state = equip(state, 'seat-1', 'crossbow');
       state = placeJudgment(state, 'seat-1', 'starvation');
       state = { ...state, seats: state.seats.map((s) => (s.id === 'seat-1' ? { ...s, chained: true } : s)) };
-      gameService.startFromState(state, 'vs-bots');
+      gameService.startFromState(state);
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
@@ -1882,7 +1770,7 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     }).compileComponents();
     gameService = TestBed.inject(GameService);
     TestBed.inject(PlaybackSpeed).speed.set('instant');
-    gameService.startGame(2, 1, 'vs-bots');
+    gameService.startGame(2, 1);
     const owed = signal<Action[]>([pass]);
     const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown; _state: { update(f: (s: GameState) => GameState): void } };
     online.clockWaitsForPlayback = false;

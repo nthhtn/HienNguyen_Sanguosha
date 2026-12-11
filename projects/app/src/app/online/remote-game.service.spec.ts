@@ -26,6 +26,10 @@ describe('RemoteGameService', () => {
     expect(game.tutorialActive()).toBe(false);
   });
 
+  it('never offers a local new game: New Game would leave the room for the local Setup', () => {
+    expect(game.offersNewGame).toBe(false);
+  });
+
   it('before a room arrives the context is Guozhan', () => {
     expect(game.context().mode).toBe(guozhanMode);
   });
@@ -51,7 +55,7 @@ describe('RemoteGameService', () => {
     expect(game.revealedSeatId()).toBe('seat-0');
     expect(game.activeSeatId()).toBe('seat-0');
     expect(game.legalActions()).toEqual(opening.legalActions);
-    expect(game.mode()).toBe('pass-and-play');
+    expect(game.offersNewGame).toBe(false);
     expect(game.playing()).toBe(true);
   });
 

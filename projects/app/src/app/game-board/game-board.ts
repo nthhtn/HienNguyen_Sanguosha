@@ -87,7 +87,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
       <div class="error-banner" role="alert">
         <mat-icon>error</mat-icon>
         <span class="message">{{ error | tm }}@if (error.detail; as detail) {<small class="detail">{{ 'error.detail' | t: { text: detail } }}</small>}</span>
-        @if (gameService.mode() === 'vs-bots' && gameService.state() && !gameService.state()!.result) {
+        @if (gameService.offersNewGame && gameService.state() && !gameService.state()!.result) {
           <!-- A failed bot move stops the bots, so give the player a way out. -->
           <button mat-button type="button" (click)="goToSetup()">{{ 'ui.newGame' | t }}</button>
         }

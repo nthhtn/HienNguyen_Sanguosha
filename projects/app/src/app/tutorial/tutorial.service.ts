@@ -80,7 +80,7 @@ export class TutorialService {
     this._stepIndex.set(0);
     this.botQueue = [...(lesson.steps[0]?.bot ?? [])];
     this.game.setTutorialHooks(this.hooks);
-    this.game.startFromState(lesson.build(this.game.registry), 'vs-bots');
+    this.game.startFromState(lesson.build(this.game.registry));
   }
 
   // Only a `next` step waits for the button.

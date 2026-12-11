@@ -175,7 +175,7 @@ describe('TutorialPage', () => {
     describe('with a game in progress', () => {
       function createWithGame() {
         const made = create();
-        made.game.startGame(2, 1, 'vs-bots');
+        made.game.startGame(2, 1);
         return made;
       }
       const click = (el: HTMLElement, selector: string) => (el.querySelector(selector) as HTMLButtonElement).click();

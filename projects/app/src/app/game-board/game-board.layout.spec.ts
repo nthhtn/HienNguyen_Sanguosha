@@ -1,3 +1,4 @@
+import { allHumanState } from '../all-human-state.testing';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { TestBed } from '@angular/core/testing';
@@ -37,9 +38,8 @@ describe('GameBoard layouts', () => {
   afterEach(() => resizeTo(1024, 768));
 
   function runningBoard() {
-    gameService.startGame(3, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -102,7 +102,7 @@ describe('GameBoard layouts', () => {
     });
 
     it('covers General selection too', () => {
-      gameService.startGame(3, 1, 'pass-and-play');
+      gameService.startFromState(allHumanState(gameService.registry, 3, 1));
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       expect((fixture.nativeElement as HTMLElement).querySelector('app-small-screen-prompt')).not.toBeNull();
@@ -145,9 +145,8 @@ describe('GameBoard on the phone board (installed, 915 x 412)', () => {
   afterEach(() => resizeTo(1024, 768));
 
   function runningBoard() {
-    gameService.startGame(3, 1, 'pass-and-play');
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1));
     finishSelection(gameService);
-    gameService.reveal(gameService.activeSeatId()!);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };

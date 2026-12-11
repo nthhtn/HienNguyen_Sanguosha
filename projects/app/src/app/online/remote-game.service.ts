@@ -8,7 +8,7 @@ import type { GameUpdate, LastGame, RoomSnapshot, ServerMessage } from 'protocol
 import { ApiError, errorMsg } from '../auth/auth.service';
 import type { Msg } from '../i18n/msg';
 import type { DecisionTimer } from '../decision-timer.service';
-import type { GameMode, GameService, SelectionRosterEntry } from '../game.service';
+import type { GameService, SelectionRosterEntry } from '../game.service';
 import { SocketService } from './socket.service';
 
 // The clocks of a judgment that anyone at the table may close: a settled judgment's, and the end of a chain's.
@@ -19,7 +19,7 @@ const isNoticeClock = (kind: DecisionKind): boolean => kind === 'notice' || kind
 export type BoardGame = Pick<
   GameService,
   | 'registry'
-  | 'mode'
+  | 'offersNewGame'
   | 'state'
   | 'visibleState'
   | 'publicState'
@@ -94,8 +94,8 @@ export class RemoteGameService implements BoardGame {
   private readonly _dismissed = signal<string | null>(null);
   private readonly _gameStartsAt = signal<number | null>(null);
 
-  // Never 'vs-bots': in that mode the board offers New Game, which goes to the local Setup.
-  readonly mode: Signal<GameMode> = signal<GameMode>('pass-and-play').asReadonly();
+  // New Game goes to the local Setup, so the board never offers it for a room.
+  readonly offersNewGame = false;
   readonly state: Signal<GameState | null> = this._state.asReadonly();
   readonly visibleState: Signal<GameState | null> = this._state.asReadonly();
   readonly lastError: Signal<Msg | null> = this._lastError.asReadonly();
