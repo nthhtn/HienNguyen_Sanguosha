@@ -1,20 +1,21 @@
 import { Component, computed, effect, inject, input, model, output } from '@angular/core';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
 import type { ModeOffer, SeatLimits } from 'protocol';
 import { FEATURE_FLAGS } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
-import { roomModeLabel } from './room-labels';
+import { roomModeLabel, roomPackLabel } from './room-labels';
 
 let nextId = 0;
 
 // The mode radios of an online room dialog, set up like the offline Setup: a mode is the only choice, and its content
-// pack follows from it (its default). Optional expansions will be checkboxes beside it later. It lists only what the
+// pack follows from it (its default). Add-on packs the mode accepts are checkboxes beside it. It lists only what the
 // server offers (`offers`), minus the development-only entries unless the Identity flag is on. It only holds the
 // choice; the dialog decides what to do with it.
 @Component({
   selector: 'app-mode-picker',
-  imports: [MatRadioModule, TPipe],
+  imports: [MatCheckboxModule, MatRadioModule, TPipe],
   template: `
     @if (modes().length > 0) {
       <div class="picker">
@@ -27,6 +28,9 @@ let nextId = 0;
             <mat-radio-button [value]="kept" [disabled]="true">{{ label(kept) }}</mat-radio-button>
           }
         </mat-radio-group>
+        @for (pack of addOns(); track pack.id) {
+          <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" [disabled]="disabled()" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+        }
       </div>
     }
   `,
@@ -47,6 +51,9 @@ export class ModePicker {
   // What the person picked, as one change: only a click fires it, never the fallback below. A parent that
   // saves each pick (the lobby) listens here instead of to the two models, so a new mode and its pack arrive together.
   readonly picked = output<{ modeId: string; packId: string }>();
+  // The add-on packs ticked (a room's `contentPackIds` after its base pack), and the person's own tick or untick of one.
+  readonly addOnPackIds = model<string[]>([]);
+  readonly addOnsPicked = output<string[]>();
 
   private readonly identity = inject(FEATURE_FLAGS).identity;
   private readonly i18n = inject(I18n);
@@ -54,6 +61,9 @@ export class ModePicker {
 
   // The modes shown: what the server offers, development-only ones only with the flag.
   protected readonly modes = computed(() => this.offers().filter((offer) => this.identity || !offer.developmentOnly));
+
+  // The add-on packs the chosen mode offers, development-only ones only with the Identity flag.
+  protected readonly addOns = computed(() => this.allowedPacks(this.modes().find((offer) => offer.id === this.modeId())).filter((pack) => pack.addOn));
 
   // The room's mode when it is kept although not offered (see keepCurrent).
   protected readonly kept = computed(() => (this.keepCurrent() && this.modes().length > 0 && !this.modes().some((offer) => offer.id === this.modeId()) ? this.modeId() : null));
@@ -71,6 +81,13 @@ export class ModePicker {
         this.packId.set(mode.defaultPackId);
       }
     });
+    // A tick the mode no longer offers (another mode, or the server stopped offering the add-on) is dropped.
+    effect(() => {
+      if (this.modes().length === 0 || this.keepCurrent()) return;
+      const offered = new Set(this.addOns().map((pack) => pack.id));
+      const kept = this.addOnPackIds().filter((id) => offered.has(id));
+      if (kept.length !== this.addOnPackIds().length) this.addOnPackIds.set(kept);
+    });
   }
 
   // The seat limits of an offered mode, for the dialogs; null when the server does not offer it.
@@ -87,7 +104,18 @@ export class ModePicker {
     if (!mode) return;
     this.modeId.set(mode.id);
     this.packId.set(mode.defaultPackId);
+    this.addOnPackIds.set([]);
     this.picked.emit({ modeId: mode.id, packId: mode.defaultPackId });
+  }
+
+  protected packLabel(packId: string): string {
+    return roomPackLabel(packId, this.i18n.translator);
+  }
+
+  protected toggleAddOn(packId: string, on: boolean): void {
+    const next = on ? [...this.addOnPackIds().filter((id) => id !== packId), packId] : this.addOnPackIds().filter((id) => id !== packId);
+    this.addOnPackIds.set(next);
+    this.addOnsPicked.emit(next);
   }
 
   private allowedPacks(mode: ModeOffer | undefined): ModeOffer['packs'] {

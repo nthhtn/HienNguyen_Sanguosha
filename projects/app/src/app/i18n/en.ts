@@ -919,6 +919,7 @@ export const en = {
   'roomMode.identity': 'Identity',
   'roomPack.kingdomWars': 'Kingdom Wars',
   'roomPack.identity': 'Identity',
+  'roomPack.okf': 'OKF',
   'error.unknown_mode': "That game mode isn't available",
   'error.invalid_content_pack': "That content pack doesn't fit this mode",
   'error.mode_not_available': "This game mode isn't available on this server",

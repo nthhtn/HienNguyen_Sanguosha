@@ -44,7 +44,7 @@ export interface PlayVsBotsDialogData {
               }
             </mat-button-toggle-group>
           </div>
-          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" />
+          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
           @if (guozhan()) {
             <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
             <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
@@ -80,6 +80,8 @@ export class PlayVsBotsDialog {
   protected readonly offers = this.rooms.modes;
   readonly modeId = signal<string>('guozhan');
   readonly packId = signal<string>(DEFAULT_DECK_ID);
+  // The add-on packs ticked beside the base pack.
+  readonly addOnPackIds = signal<string[]>([]);
   // The Guozhan-only rows (Generals dealt, First Reveal Bonus) show for Guozhan alone.
   protected readonly guozhan = computed(() => this.modeId() === 'guozhan');
   // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
@@ -122,7 +124,7 @@ export class PlayVsBotsDialog {
       const id = await this.rooms.createSolo({
         seatCount,
         // Guozhan with Kingdom Wars is what the server assumes: say nothing about the mode then.
-        ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID ? {} : { modeId: this.modeId(), contentPackIds: [this.packId()] }),
+        ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID ? {} : { modeId: this.modeId(), contentPackIds: [this.packId(), ...this.addOnPackIds()] }),
         rules: {
           ...(this.firstRevealDraw() ? { firstRevealDraw: true } : {}),
         },

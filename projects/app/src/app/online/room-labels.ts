@@ -46,5 +46,6 @@ export function roomSetupLabel(room: { modeId: string; contentPackIds: readonly 
 export function roomPackLabel(packId: string, tr: Translator = englishTranslator): string {
   if (packId === 'kingdomWars') return tr('roomPack.kingdomWars');
   if (packId === 'identity') return tr('roomPack.identity');
+  if (packId === 'okf') return tr('roomPack.okf');
   return titleCaseId(packId);
 }

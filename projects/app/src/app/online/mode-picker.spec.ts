@@ -162,3 +162,64 @@ describe('ModePicker', () => {
     expect(el.innerHTML).not.toContain('Identity');
   });
 });
+
+describe('ModePicker add-on packs', () => {
+  const IDENTITY_OKF: ModeOffer = { ...IDENTITY, packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }] };
+  const create = async (offers: ModeOffer[] = [GUOZHAN, IDENTITY_OKF]) => {
+    await TestBed.configureTestingModule({
+      imports: [ModePicker],
+      providers: [{ provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), identity: true } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ModePicker);
+    fixture.componentRef.setInput('offers', offers);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  };
+  const modeRadio = (el: HTMLElement, index: number) => el.querySelectorAll('mat-radio-group.modes input')[index] as HTMLInputElement;
+  const boxes = (el: HTMLElement) => [...el.querySelectorAll('mat-checkbox.add-on')];
+  const boxInput = (box: Element) => box.querySelector('input') as HTMLInputElement;
+
+  it('shows an OKF checkbox for Identity only, and never lists the add-on as a mode', async () => {
+    const { fixture, el } = await create();
+    expect(boxes(el)).toHaveLength(0);
+    modeRadio(el, 1).click();
+    fixture.detectChanges();
+    expect(boxes(el).map((box) => box.textContent!.trim())).toEqual(['OKF']);
+    expect([...el.querySelectorAll('mat-radio-group.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+  });
+
+  it('ticking the box sets addOnPackIds and reports it, and unticking clears it', async () => {
+    const { fixture, el } = await create();
+    const reported: string[][] = [];
+    fixture.componentInstance.addOnsPicked.subscribe((ids) => reported.push(ids));
+    modeRadio(el, 1).click();
+    fixture.detectChanges();
+    boxInput(boxes(el)[0]).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.addOnPackIds()).toEqual(['okf']);
+    boxInput(boxes(el)[0]).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.addOnPackIds()).toEqual([]);
+    expect(reported).toEqual([['okf'], []]);
+  });
+
+  it('choosing another mode clears the ticked add-ons', async () => {
+    const { fixture, el } = await create();
+    modeRadio(el, 1).click();
+    fixture.detectChanges();
+    boxInput(boxes(el)[0]).click();
+    fixture.detectChanges();
+    modeRadio(el, 0).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.addOnPackIds()).toEqual([]);
+  });
+
+  it('shows no checkbox when the server does not offer the add-on, and drops a stale one', async () => {
+    const { fixture, el } = await create([GUOZHAN, IDENTITY]);
+    fixture.componentRef.setInput('modeId', 'identity');
+    fixture.componentInstance.addOnPackIds.set(['okf']);
+    fixture.detectChanges();
+    expect(boxes(el)).toHaveLength(0);
+    expect(fixture.componentInstance.addOnPackIds()).toEqual([]);
+  });
+});

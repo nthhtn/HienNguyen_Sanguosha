@@ -9,12 +9,14 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, modeForDeck } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, modeForDeck, PACKS } from 'content';
 import type { DeckId } from 'content';
 import { DeckPicker } from '../deck-picker';
 import { FEATURE_FLAGS } from '../feature-flags';
 import { GameService } from '../game.service';
+import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
+import { roomPackLabel } from '../online/room-labels';
 
 @Component({
   selector: 'app-setup',
@@ -55,6 +57,9 @@ import { TPipe } from '../i18n/t.pipe';
           </div>
 
           <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
+          @for (pack of addOnChoices(); track pack.id) {
+            <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+          }
           @if (identity()) {
             <p class="identity-hint">{{ 'setup.identity.hint' | t }}</p>
           } @else {
@@ -144,12 +149,18 @@ export class Setup {
   readonly seatCount = signal(4);
   readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
   protected readonly identity = computed(() => modeForDeck(this.deck()) === identityMode);
+  private readonly i18n = inject(I18n);
+  // The add-on packs of the chosen deck (this screen is development only, so none is hidden), and the ones ticked.
+  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck()));
+  protected readonly addOnPackIds = signal<string[]>([]);
   // The seat range of the chosen deck: Guozhan 2 to its cap, Identity 4 to what its pool can deal.
-  private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck()) }));
+  private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck(), this.activeAddOns()) }));
   protected readonly seatOptions = computed(() => {
     const { min, max } = this.seatRange();
     return Array.from({ length: max - min + 1 }, (_, i) => i + min);
   });
+  // The ticked add-ons that belong to the chosen deck (a deck change drops the others).
+  private readonly activeAddOns = computed(() => this.addOnPackIds().filter((id) => this.addOnChoices().some((pack) => pack.id === id)));
   protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), this.deck()));
   // Not a choice: the bonus applies at a big table and nowhere else.
   protected readonly firstRevealDraw = computed(() => this.seatCount() >= FIRST_REVEAL_MIN_SEATS);
@@ -166,12 +177,21 @@ export class Setup {
     });
   }
 
+  protected packLabel(packId: string): string {
+    return roomPackLabel(packId, this.i18n.translator);
+  }
+
+  protected toggleAddOn(packId: string, on: boolean): void {
+    this.addOnPackIds.update((ids) => (on ? [...ids.filter((id) => id !== packId), packId] : ids.filter((id) => id !== packId)));
+  }
+
   startGame(): void {
     const { min, max } = this.seatRange();
     const clamped = Math.min(max, Math.max(min, this.seatCount() || min));
     const rules = {
       ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
       ...(!this.identity() && clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
+      ...(this.activeAddOns().length > 0 ? { addOnPackIds: this.activeAddOns() } : {}),
     };
     this.gameService.startGame(clamped, undefined, [this.name()], Object.keys(rules).length > 0 ? rules : undefined);
     this.router.navigateByUrl('/game');

@@ -918,6 +918,7 @@ export const vi: Messages = {
   'roomMode.identity': 'Vương triều chiến',
   'roomPack.kingdomWars': 'Quốc chiến',
   'roomPack.identity': 'Vương triều chiến',
+  'roomPack.okf': 'OKF',
   'error.unknown_mode': 'Chế độ chơi này không tồn tại',
   'error.invalid_content_pack': 'Các bộ nội dung này không phù hợp với chế độ chơi',
   'error.mode_not_available': 'Máy chủ này chưa có chế độ chơi này',

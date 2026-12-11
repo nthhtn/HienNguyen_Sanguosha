@@ -1,6 +1,7 @@
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, WikiCard } from './wiki';
+import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { libraryAddOnPackIds } from './modes/registry';
 
 describe('wikiGenerals', () => {
   const generals = wikiGenerals();
@@ -374,5 +375,25 @@ describe('skill traits', () => {
     expect(skillTraits({ id: 'c', compulsory: true, limited: true, active: { usesPerTurn: 1 } as never })).toEqual(['locked', 'limited', 'oncePerTurn']);
     expect(skillTraits(undefined)).toEqual([]);
     expect(traitsOf('xiahou-yuan', 'Godspeed')).toEqual([]);
+  });
+});
+
+describe('add-on Generals in the Wiki', () => {
+  const list = [{ id: 'a' }, { id: 'b', pack: 'okf' }, { id: 'c', pack: 'other' }];
+
+  it('hides Generals of an add-on pack that is not listed', () => {
+    expect(withAddOnGenerals(list, []).map((g) => g.id)).toEqual(['a']);
+    expect(withAddOnGenerals(list, ['okf']).map((g) => g.id)).toEqual(['a', 'b']);
+  });
+
+  it('lists the add-on packs a build shows: every one in development, only production ones in a production build', () => {
+    expect(libraryAddOnPackIds(false)).toContain('okf');
+    expect(libraryAddOnPackIds(true)).not.toContain('okf');
+  });
+
+  it('the real Wiki still lists the 57 Generals with no add-on and with okf (none are tagged yet)', () => {
+    expect(wikiGenerals()).toHaveLength(57);
+    expect(wikiGenerals(['okf'])).toHaveLength(57);
+    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(57);
   });
 });

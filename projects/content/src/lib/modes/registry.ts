@@ -84,6 +84,12 @@ export function deckForPacks(packIds: readonly string[]): string {
   throw new Error('A room needs a base content pack');
 }
 
+// The add-on packs a build shows its players (the Wiki): all of them in development, only the production ones in a
+// production build.
+export function libraryAddOnPackIds(productionOnly: boolean): string[] {
+  return Object.values(PACKS).filter((pack) => pack.addOn && (!productionOnly || pack.production)).map((pack) => pack.id);
+}
+
 // The add-on packs among a room's packs, in the order given.
 export function addOnPackIdsOf(packIds: readonly string[]): string[] {
   return packIds.filter((id) => packOf(id)?.addOn === true);

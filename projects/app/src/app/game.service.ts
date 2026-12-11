@@ -93,8 +93,8 @@ export class GameService {
   readonly maxSeats: number = guozhanMaxSeats(this.registry);
 
   // The seat range of the mode a deck plays: Guozhan 2 to its deck's cap, Identity 4 to what the Identity pool can deal.
-  maxSeatsFor(deck: DeckId | undefined): number {
-    return modeForDeck(deck) === identityMode ? identityMaxSeats(this.registry) : guozhanMaxSeats(this.registry, deck);
+  maxSeatsFor(deck: DeckId | undefined, addOnPackIds: readonly string[] = []): number {
+    return modeForDeck(deck) === identityMode ? identityMaxSeats(this.registry, addOnPackIds) : guozhanMaxSeats(this.registry, deck);
   }
 
   minSeatsFor(deck: DeckId | undefined): number {

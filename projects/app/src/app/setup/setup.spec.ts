@@ -349,6 +349,33 @@ describe('Setup', () => {
       expect(gameService.state()!.seats).toHaveLength(4);
     });
 
+    it('offers an OKF checkbox under Identity only, and a ticked one is stored in the game rules', async () => {
+      const { fixture, el, gameService } = await create(true);
+      expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
+      choose(fixture, el, 'Identity');
+      const box = el.querySelector('mat-checkbox.add-on')!;
+      expect(box.textContent!.trim()).toBe('OKF');
+      (box.querySelector('input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['okf'] });
+      expect(isIdentityState(gameService.state()!)).toBe(true);
+    });
+
+    it('an unticked OKF leaves the game rules without add-on packs, and Kingdom Wars hides the box', async () => {
+      const { fixture, el, gameService } = await create(true);
+      choose(fixture, el, 'Identity');
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules).not.toHaveProperty('addOnPackIds');
+      choose(fixture, el, 'Kingdom Wars');
+      expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
+    });
+
+    it('maxSeatsFor follows the add-on packs', async () => {
+      const { gameService } = await create(true);
+      expect(gameService.maxSeatsFor('identity', ['okf'])).toBeGreaterThanOrEqual(gameService.maxSeatsFor('identity'));
+    });
+
     it('with the flag off the Identity option is disabled as today', async () => {
       const { fixture, el } = await create(false);
       expect(radio(el, 'Identity').disabled).toBe(true);

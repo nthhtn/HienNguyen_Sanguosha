@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { MatTabsModule } from '@angular/material/tabs';
-import { wikiGeneralTabs, wikiGenerals } from 'content';
+import { libraryAddOnPackIds, wikiGeneralTabs, wikiGenerals } from 'content';
+import { FEATURE_FLAGS } from '../feature-flags';
 import { WikiGeneralEntry } from './wiki-general-entry';
 import { tabQueryParam } from './tab-param';
 import { wikiTabLabel } from './wiki-labels';
@@ -40,9 +41,11 @@ import { wikiTabLabel } from './wiki-labels';
 })
 export class WikiGenerals {
   private readonly i18n = inject(I18n);
-  protected readonly generals = wikiGenerals();
+  // Add-on Generals show in development builds and, once their pack is production, in production builds.
+  private readonly addOns = libraryAddOnPackIds(inject(FEATURE_FLAGS).productionContent);
+  protected readonly generals = wikiGenerals(this.addOns);
   protected readonly withSkills = this.generals.filter((g) => g.skillsInGame).length;
-  protected readonly tabs = wikiGeneralTabs();
+  protected readonly tabs = wikiGeneralTabs(this.addOns);
   protected readonly tab = tabQueryParam(this.tabs.map((t) => t.key));
 
   protected tabLabel(t: { key: string; label: string }): string {

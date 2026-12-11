@@ -36,7 +36,7 @@ export const MODE_OFFERS: ModeOffer[] = [
     developmentOnly: false,
     seatLimits: { min: 2, max: 8 },
   },
-  { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
+  { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
 ];
 
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
