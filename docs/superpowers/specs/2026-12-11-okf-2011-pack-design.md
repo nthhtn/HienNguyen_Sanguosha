@@ -124,7 +124,8 @@ Each of the 11 Generals is added through the repo skill `add-general`, in the Id
   1. Fill and confirm the input sheet: Force, HP, gender, Chinese name and wording each with an origin (`dev`, a URL or `empty`). The Force table above is not an input; it is a guess to confirm.
   2. `add-general-skill` classifies each skill and gives its rules table; `add-general-skill-preview` is used for multi-step skills, and its storyboard is confirmed.
   3. One rule block per skill, saved in a dated spec, then the developer's "Correct". No code before it.
-  4. Build, verify with `npm run verify` and `npm run i18n:status`, then commit.
+  4. The Vietnamese for the name, title, skill names and wording, drafted beside the English and approved by the developer before it is written (developer's decision, 2026-12-11). It still ships as a draft for native review.
+  5. Build, verify with `npm run verify` and `npm run i18n:status`, then commit.
 - **Commits.** One commit per General, following the skill, in one pull request. This replaces the earlier "batches of about three" idea.
 - **Art and voice.** Not sourced yet. A General without a portrait shows the placeholder, and one without a death voice goes into `NO_DEATH_VOICE`. The pull request lists each gap. The developer decides later whether to supply art.
 - **Not read yet.** The builder reads `input-sheet.md`, `add-general-skill` and `add-general-skill-preview` before the first General.
