@@ -24,16 +24,16 @@ export interface FeatureFlags {
   // The action sequence log in the middle of the board: the step lines on the large board and the newest line on the phone board.
   // Off for now; kept as a switch so it can be turned back on in one line (see docs/deferrals.md, "Experiment flags are code constants, not feature toggles").
   sequenceLog: boolean;
-  // Identity mode: the Identity deck can be chosen on the local Setup screen (and plays Identity). Test-only for now; the
-  // online dialogs keep it disabled until Stage 4.
+  // Identity mode: the Identity deck can be chosen on the local Setup screen (and plays Identity), and the online mode
+  // picker shows Identity. On everywhere since 2026-12-11; kept as a switch so it can be turned off in one line.
   identity: boolean;
   // A production build: the Library offers only the modes and content packs whose registration is production.
   productionContent: boolean;
 }
 
-// Test-only features (offline play, the playback settings and Identity mode) follow DEV_FEATURES (file-replaced in production builds); the phone board and the Tutorial are on in both.
+// Test-only features (offline play and the playback settings) follow DEV_FEATURES (file-replaced in production builds); the phone board, the Tutorial and Identity mode are on in both.
 export function featureFlagsFor(dev: boolean): FeatureFlags {
-  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true, sequenceLog: false, identity: dev, productionContent: !dev };
+  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true, sequenceLog: false, identity: true, productionContent: !dev };
 }
 
 export const FEATURE_FLAGS = new InjectionToken<FeatureFlags>('FEATURE_FLAGS', {

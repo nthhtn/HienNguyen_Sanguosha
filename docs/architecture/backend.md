@@ -326,12 +326,12 @@ A room is set up along three separate axes (the Identity design spec, "Modes, co
 
 How they are registered and checked:
 
-- **Registries:** `MODE_REGISTRATIONS` and `PACKS` in `content` (`modes/registry.ts`). A mode lists the packs it accepts, its default pack, its seat limits and whether it may run in production. Guozhan accepts both packs. Identity and the Identity pack are development-only.
+- **Registries:** `MODE_REGISTRATIONS` and `PACKS` in `content` (`modes/registry.ts`). A mode lists the packs it accepts, its default pack, its seat limits and whether it may run in production. Guozhan accepts both packs. Every mode and pack is production since 2026-12-11, Identity and the Identity pack included; the gate below stays for a later development-only one.
 - **Setup check:** `checkRoomSetup` answers `unknown_mode`, `unknown_pack`, `pack_not_accepted` or `development_only`. `validateSetup` (`rooms/setup.ts`) turns those into `RoomError` codes `unknown_mode`, `invalid_content_pack` and `mode_not_available`. Absent fields mean Guozhan with its default pack.
 - **The gate:** With `NODE_ENV=production` (`config.production`, passed to `RoomService` as the required `production` dependency), the server refuses a development-only mode or pack with `mode_not_available` (HTTP 403).
   - **Where it runs:** `POST /api/rooms`, `POST /api/rooms/solo`, `lobby.setRules` and `lobby.start` (so a room restored from a development database is not started in production).
   - **Not gated:** A game already running restores and replays as stored.
-  - **The app's half:** The room list answers `modes` (`ModeOffer`), which leaves development-only entries out in production. The production app build also leaves `FEATURE_FLAGS.identity` off.
+  - **The app's half:** The room list answers `modes` (`ModeOffer`), which leaves development-only entries out in production. `FEATURE_FLAGS.identity` is on in every build.
 - **Stale clients:** The HTTP room routes refuse an unknown key inside `rules` (for example a leftover `deck`) with 400 `invalid_body`; the socket refuses it by schema.
 - **Seat limits:** A room's seat limits are its mode's (`seatLimitsFor`): Guozhan 2 up to what its pool deals, Identity 4 up to `identityMaxSeats`. `lobby.setRules` checks the seat count against the new mode and refuses a change that fits neither.
 
@@ -340,7 +340,7 @@ How a game follows its room:
 - **Mode per game:** `engineContext(registry, modeId)` builds the context from `modeById`; `RoomService.ctxFor` caches one per mode. A game stores `modeId` and `contentPackIds` when it starts, and `GameRunner`, restore and the backfill use them.
 - **Nullable columns:** Migration `0009_room_mode` adds `mode_id` and `content_pack_ids` to `rooms` and `games`, both nullable with no backfill. A row without them is a Guozhan row: `roomSetupOf` reads its mode as `guozhan` and its pack from `rules.deck`. Stored games replay with the same hashes.
 - **The engine deck:** `rules.deck` is still what the engine reads. The server derives it from the pack (`deckForPacks`) and omits it for the default Kingdom Wars pack, as before.
-- **Legacy Identity pack:** A room stored before modes with `deck: 'identity'` is Guozhan with the Identity pack. It lists and replays, but its lobby cannot start in production, because the pack is development-only; the host can switch the pack.
+- **Legacy Identity pack:** A room stored before modes with `deck: 'identity'` is Guozhan with the Identity pack. It lists, replays and starts like any other room.
 
 ## Profile
 

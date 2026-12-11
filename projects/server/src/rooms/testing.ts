@@ -1,3 +1,4 @@
+import { MODE_REGISTRATIONS, PACKS } from 'content';
 import type { GameUpdate, RoomSnapshot, ServerMessage } from 'protocol';
 import { MemberConnection } from './roomService';
 
@@ -32,4 +33,18 @@ export class FakeConnection implements MemberConnection {
     }
     return undefined;
   }
+}
+
+const identityProduction = { mode: MODE_REGISTRATIONS['identity'].production, pack: PACKS['identity'].production };
+
+// Marks Identity and its pack development-only, as they were before 2026-12-11, so a test of the production gate still
+// has a mode to refuse. A spec that calls it puts them back with `afterEach(restoreIdentityRegistration)`.
+export function markIdentityDevelopmentOnly(): void {
+  MODE_REGISTRATIONS['identity'].production = false;
+  PACKS['identity'].production = false;
+}
+
+export function restoreIdentityRegistration(): void {
+  MODE_REGISTRATIONS['identity'].production = identityProduction.mode;
+  PACKS['identity'].production = identityProduction.pack;
 }

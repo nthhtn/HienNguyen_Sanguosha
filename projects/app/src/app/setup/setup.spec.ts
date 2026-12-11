@@ -104,7 +104,8 @@ describe('Setup', () => {
       await TestBed.configureTestingModule({
         imports: [Setup],
         // The Guozhan screen as it ships in production: Identity off.
-        providers: [provideRouter([{ path: 'game', children: [] }]), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }],
+        // The Identity flag off, as in production before 2026-12-11: these tests check the Kingdom Wars-only screen.
+        providers: [provideRouter([{ path: 'game', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), identity: false } }],
       }).compileComponents();
       const fixture = TestBed.createComponent(Setup);
       fixture.detectChanges();
@@ -166,7 +167,7 @@ describe('Setup', () => {
         expect(gameService.state()!.rules).toEqual({ judgmentNotice: true, logPasses: true, partnerReward: true });
       });
 
-      it('keeps the Kingdom Wars deck when Identity is clicked: it is disabled for now (deferred)', async () => {
+      it('keeps the Kingdom Wars deck when Identity is clicked with the Identity flag off', async () => {
         const { fixture, el, gameService } = await create();
         pickSeats(fixture, el, 4);
         clickIdentity(fixture, el);

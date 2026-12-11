@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MODE_REGISTRATIONS } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { LIBRARY_REGISTRY, LibraryMode } from './library-mode';
-import { expansionRegistry } from './library.testing';
+import { developmentOnlyIdentityRegistry, expansionRegistry } from './library.testing';
 
 describe('LibraryMode', () => {
   beforeEach(() => localStorage.clear());
@@ -43,10 +43,17 @@ describe('LibraryMode', () => {
     expect(localStorage.getItem('library-mode')).toBe('nope');
   });
 
+  it('offers Identity and its pack in a production build', () => {
+    const lib = library(false);
+    expect(lib.modes).toEqual(['guozhan', 'identity']);
+    expect(lib.packsFor('identity')).toEqual(['identity']);
+  });
+
   it('reads a stored mode that a production build does not offer as guozhan', () => {
-    if (MODE_REGISTRATIONS['identity'].production) return; // Identity is offered in production: nothing hidden to check.
     localStorage.setItem('library-mode', 'identity');
-    expect(library(false).mode()).toBe('guozhan');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }, { provide: LIBRARY_REGISTRY, useValue: developmentOnlyIdentityRegistry() }] });
+    expect(TestBed.inject(LibraryMode).mode()).toBe('guozhan');
     expect(localStorage.getItem('library-mode')).toBe('identity');
   });
 

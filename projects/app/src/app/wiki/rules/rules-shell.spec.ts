@@ -3,13 +3,17 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../../feature-flags';
-import { LibraryMode } from '../../library/library-mode';
+import { LIBRARY_REGISTRY, LibraryMode } from '../../library/library-mode';
+import { developmentOnlyIdentityRegistry } from '../../library/library.testing';
 
 describe('the Identity Rules shell', () => {
   beforeEach(() => localStorage.clear());
 
+  // Without Identity: a production build whose registry has Identity development-only, as before 2026-12-11.
   const openWith = async (url: string, identity: boolean) => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(identity) }, ...(identity ? [] : [{ provide: LIBRARY_REGISTRY, useValue: developmentOnlyIdentityRegistry() }])],
+    });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     await harness.fixture.whenStable();

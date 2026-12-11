@@ -25,6 +25,8 @@ When an item is done, delete its entry and say where it went in the commit.
 
 The Identity entries below, ranked by how much each could hurt if Identity went to production as it is, and how likely it is to bite (ranked 2026-12-09, by judgment). Tier 1 is what to settle before turning Identity on.
 
+- **Turned on.** Identity went to production on 2026-12-11, at the developer's request, with the Tier 1 entries still open.
+
 ### Tier 1: Settle before turning Identity on
 
 Each could hurt players or the game if Identity went to production as it is.
@@ -158,9 +160,9 @@ Left by Identity work, but not specific to it.
   - **Not seen:** The Turn page's scenes in Identity mode, the Overview and Glossary on a phone width, and the sticky bars between 600 and 720 px.
   - Recorded on 2026-12-09.
 - **Why it waits.**
-  - Identity reaches only development builds, and the Wiki pages follow the same flag.
+  - Identity went to production on 2026-12-11 with these pages only partly seen.
 - **Revisit when.**
-  - Identity is turned on in production, or the developer looks at the pages.
+  - The developer looks at the pages.
 
 ### There is no Identity Tutorial
 
@@ -233,13 +235,11 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 2, rank 11 of 14 (Setup). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - Identity is playable in development builds only: In the local Pass and Play and Play vs Bots screens (Stage 3) and in online rooms (Stage 4), behind `FEATURE_FLAGS.identity` (`DEV_FEATURES`) and, on the server, behind `NODE_ENV` not being `production`.
-  - Production builds and the production server never offer or host it. Production games are always dealt from Kingdom Wars, the default pack.
+  - Identity is on in production since 2026-12-11: `MODE_REGISTRATIONS.identity` and `PACKS.identity` are production, and `FEATURE_FLAGS.identity` is on in every build. Online rooms offer it, and so does Guozhan with the Identity pack.
   - The local Setup screen still picks Identity through the deck picker (the deck `identity` plays Identity mode there), while online it is a mode chosen beside a content pack.
 - **Why it waits.**
-  - The design keeps Identity off in production until a later stage (the developer's decision of 2026-12-02), and the screens not seen in a browser and the other entries here are still open.
+  - The local Setup screen is development-only (offline play), so no production player meets the deck picker.
 - **Revisit when.**
-  - Identity is turned on in production: Register the mode and its pack as production modes in `modes/registry.ts` and turn the app flag on.
   - The local Setup screen is next reworked: Move it to the mode picker, so the deck no longer decides the mode.
 
 ### Guozhan's seat limits ignore the content pack
@@ -265,9 +265,9 @@ Left by Identity work, but not specific to it.
   - The other seats have no countdown of their own while the Lord chooses.
 - **Resolved.** On 2026-12-09: The lobby summary for non-hosts names only the mode, and a lobby keeps the room's own mode in its picker (a radio that cannot be chosen) when the server no longer offers it.
 - **Why it waits.**
-  - Each is cosmetic, and Identity reaches only development builds.
+  - Each is cosmetic.
 - **Revisit when.**
-  - Identity is turned on in production, or the picker is next touched.
+  - The picker is next touched.
 
 ## Deployment
 
@@ -591,9 +591,9 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
     - The large board with a one-General seat details dialog, and the targets dialogs.
   - Stage 3 built them (single pick in `general-selection.ts`, one portrait in `seat-avatar.ts` and `seat-portrait.ts`, `app-role-badge`), tested with unit and component specs.
 - **Why it waits.**
-  - Identity reaches only development builds, so no player sees these screens yet.
+  - Identity went to production on 2026-12-11 with these screens not yet seen in a browser.
 - **Revisit when.**
-  - Before Identity is turned on in production builds: Look at the screens that were not seen in a browser.
+  - Soon: Look at the screens that were not seen in a browser.
 
 ### The Vietnamese role names and Identity strings are drafts
 

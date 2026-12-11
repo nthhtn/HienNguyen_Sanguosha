@@ -22,7 +22,7 @@ export interface ModeRegistration {
 
 export const PACKS: Record<string, ContentPackRegistration> = {
   kingdomWars: { id: 'kingdomWars', deckId: 'kingdomWars', production: true },
-  identity: { id: 'identity', deckId: 'identity', production: false },
+  identity: { id: 'identity', deckId: 'identity', production: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -40,7 +40,7 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     mode: identityMode,
     packIds: ['identity'],
     defaultPackId: 'identity',
-    production: false,
+    production: true,
     minSeats: 4,
     maxSeats: (registry) => identityMaxSeats(registry),
   },

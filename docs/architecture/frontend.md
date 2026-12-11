@@ -551,7 +551,7 @@ The local screens (Pass and Play and Play vs Bots) can play Identity. Online roo
 
 - **Mode follows the deck:** `modeForDeck(deck)` (content, `modes/index.ts`) maps the deck `identity` to `identityMode` and every other deck to `guozhanMode`. `GameService` keeps one engine context per game: It is set when a game starts (`modeForDeck(rules.deck)`) and restored from the state when one is loaded (a state with roles is Identity; see `identity-state.ts`).
 - **Rules and seats:** `rulesFor` in `game.service.ts` leaves `firstRevealDraw` and `partnerReward` out of an Identity game. `maxSeatsFor(deck)` and `minSeatsFor(deck)` give the seat range of the deck's mode (Identity: 4 up to what its pool can deal), and Setup follows them.
-- **Dev flag:** `FEATURE_FLAGS.identity` follows `DEV_FEATURES` (`featureFlagsFor`), so it is off in production builds. Setup passes it to `DeckPicker` as `includeIdentity` (default false). The online dialogs do not use `DeckPicker`: They use `ModePicker` (see the "Identity mode online" section).
+- **Identity flag:** `FEATURE_FLAGS.identity` is on in every build since 2026-12-11, kept as a switch to turn Identity off in one line. Setup passes it to `DeckPicker` as `includeIdentity` (default false). The online dialogs do not use `DeckPicker`: They use `ModePicker` (see the "Identity mode online" section).
 - **Hidden picks:** `redactStateForSeat` masks every other seat's General (id `hidden`), Kingdom (`hidden`) and HP (0) while a one-General selection runs; the Lord's pick stays public (see [rules engine](rules-engine.md)).
 - **One-General selection:** [general-selection.ts](../../projects/app/src/app/game-board/general-selection.ts) turns the same cards into a single pick when no offered action has a Deputy.
   - It shows one slot and the General's printed HP, with no Kingdom and no swap.
@@ -564,13 +564,13 @@ The local screens (Pass and Play and Play vs Bots) can play Identity. Online roo
   - A seat with no known role is left out of the columns.
 - **Pass and Play privacy:** A seat's role shows only on the viewer's own board, behind the hand-off gate. No other living seat's role is in the DOM (tests in `game-board.identity.spec.ts`).
 
-### Identity mode online (development only)
+### Identity mode online
 
 Online rooms pick a mode and a content pack instead of a deck ([Backend](backend.md#modes-content-packs-and-the-production-gate)).
 
 - **Offers:** `RoomsService.modes` is the `modes` of the last room list: What the server will host, with each mode's packs, default pack and seat limits. It is empty until a list arrives, so the lobby refreshes the list when it opens by link.
 - **Mode picker:** `app-mode-picker` ([mode-picker.ts](../../projects/app/src/app/online/mode-picker.ts)) lists the offered modes and, under them, the packs the mode accepts. The pack group is hidden when only one pack is left.
-  - A development-only mode or pack shows only with `FEATURE_FLAGS.identity`, the same flag as the local screens, so a production build never lists it (the server gate is the other half).
+  - A development-only mode or pack shows only with `FEATURE_FLAGS.identity`, the same flag as the local screens (the server gate is the other half). Since 2026-12-11 the server marks none, Identity included.
   - The models `modeId` and `packId` are two-way. `picked` fires one `{ modeId, packId }` for a click only, never for the fallback to a valid choice, so the lobby saves one change per pick.
   - `DeckPicker` stays for the local Setup.
 - **Dialogs and lobby:** Create Room, Play vs Bots and the lobby use the picker. The seat range follows the chosen mode's limits and a mode change clamps the seat count. The Guozhan-only rows (Generals dealt, First Reveal Bonus) show for Guozhan alone.

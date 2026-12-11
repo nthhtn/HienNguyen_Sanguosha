@@ -13,15 +13,15 @@ describe('mode and content pack registries', () => {
     expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, prod)).toEqual({ ok: true });
   });
 
-  it('Guozhan with the Identity pack is refused in production with development_only and allowed in development', () => {
+  it('Guozhan with the Identity pack is allowed in production and in development', () => {
     const setup = { modeId: 'guozhan', contentPackIds: ['identity'] };
-    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: true });
     expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
   });
 
-  it('Identity is refused in production and allowed in development', () => {
+  it('Identity is allowed in production and in development', () => {
     const setup = { modeId: 'identity', contentPackIds: ['identity'] };
-    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: true });
     expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
   });
 
