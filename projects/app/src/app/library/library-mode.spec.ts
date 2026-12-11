@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MODE_REGISTRATIONS, PACKS } from 'content';
+import { MODE_REGISTRATIONS } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { LIBRARY_REGISTRY, LibraryMode } from './library-mode';
 import { expansionRegistry } from './library.testing';

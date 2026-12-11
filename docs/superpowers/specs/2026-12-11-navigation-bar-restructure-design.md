@@ -1,6 +1,14 @@
 # Navigation Bar Restructure Design
 
-A navigation bar that stays the same size as modes and content packs are added. Drafted on 2026-12-11 and checked by a reviewer; awaiting the developer's approval.
+A navigation bar that stays the same size as modes and content packs are added. Drafted on 2026-12-11, checked by a reviewer and approved by the developer.
+
+## Revisions after the first build (2026-12-11)
+
+The developer asked for three changes once the first version was built. They override the sections below.
+
+- **The menu is called Wiki.** The label reads "Wiki" (`nav.wiki`, in both languages) instead of "Library". Code names (`LibraryMode`, `LibraryFrame`) keep the word Library.
+- **Pack tabs are for expansion packs.** A mode's tabs are its own deck's pack, then each expansion pack it accepts. A pack that is another mode's own deck (its `defaultPackId`) is not a tab, even when this mode can be played with it. Guozhan has no Identity tab, since Identity has its own place in the mode switch. Today no mode has an expansion pack, so no tab row shows.
+- **The art set picker is in Settings.** The ⚙ menu has an Art Set submenu (`nav.artSet`, a radio per set with its coverage) while more than one set ships. The Art Sets page has no picker; it keeps its tabs and each set's Use This Set button.
 
 ## Intent
 
@@ -84,11 +92,11 @@ Generals
 - **Mode switch.** One switch for all five pages, the pill switch the Rules page has today, moved to a shared component.
   - **Options.** The modes in `MODE_REGISTRATIONS`, in registry order. Production builds hide a mode whose registration is not production (see "Production"). With one mode left, the switch is hidden.
 - **Pack tabs (Generals and card pages).** One tab per pack in the chosen mode's `packIds` that the build offers, in that order, labelled with the pack's deck name (`setup.deck.<id>`).
-  - **Today this gives:** Guozhan: Kingdom Wars | Identity. Identity: Identity.
+  - **Today this gives:** Guozhan: Kingdom Wars. Identity: Identity. (Revised: see "Revisions".)
   - **One pack.** The tab row is hidden.
   - **First tab.** The mode's `defaultPackId`.
 - **Rules.** The mode's own pages, as today. Packs get a tab when they have Rules pages (a non-goal for now), so no tab row shows yet.
-- **A pack shared by modes (developer's decision).** A pack's pages read the same under every mode that accepts it. The Identity pack under Guozhan shows its Generals unchanged, Lord skills included, with no note.
+- **A pack shared by modes (developer's decision, superseded by "Revisions": a mode no longer shows another mode's own deck).** A pack's pages read the same under every mode that accepts it. The Identity pack under Guozhan shows its Generals unchanged, Lord skills included, with no note.
 - **Content.** A tab shows today's page for that pack: `WikiKingdomWarsGenerals` for Kingdom Wars, `WikiGenerals` for Identity, `WikiCards` with the pack's deck.
 
 ### Addresses
