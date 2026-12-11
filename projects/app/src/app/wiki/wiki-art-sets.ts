@@ -5,20 +5,17 @@ import { ArtSets } from '../art-sets.service';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { ArtSetGallery } from './art-set-gallery';
-import { ArtSetPicker } from './art-set-picker';
 import { tabQueryParam } from './tab-param';
 
-// Every art set to look at and choose from: the picker on top (with more than one set), then one tab per set (the tab is the set's id in `?tab=`). A General's own art is
+// Every art set to look at, one tab per set (the tab is the set's id in `?tab=`). The art set in use is chosen from the
+// Settings menu or a set's Use This Set button. A General's own art is
 // changed from its entry in the Wiki's General pages, not here.
 @Component({
   selector: 'app-wiki-art-sets',
-  imports: [MatTabsModule, ArtSetGallery, ArtSetPicker, TPipe],
+  imports: [MatTabsModule, ArtSetGallery, TPipe],
   template: `
     <h2>{{ 'artSetsPage.title' | t }}</h2>
     <p class="intro">{{ 'artSetsPage.intro' | t }}</p>
-    @if (multiple) {
-      <app-art-set-picker />
-    }
     <mat-tab-group [selectedIndex]="tab.selectedIndex()" (selectedIndexChange)="tab.select($event)" mat-stretch-tabs="false" animationDuration="0ms">
       @for (t of tabs(); track t.id) {
         <mat-tab [label]="t.label">
@@ -36,8 +33,6 @@ export class WikiArtSets {
   private readonly artSets = inject(ArtSets);
   private readonly i18n = inject(I18n);
 
-  // The picker shows while there is more than one set to choose from.
-  protected readonly multiple = this.artSets.multiple;
   protected readonly tab = tabQueryParam(this.artSets.catalog.order);
   protected readonly tabs = computed(() => {
     const locale = this.i18n.locale();

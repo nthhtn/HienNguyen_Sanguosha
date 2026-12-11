@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ART_SET_CATALOG_TOKEN, ArtSets } from './art-sets.service';
+import { fakeCatalog, soloCatalog } from './art-sets.testing';
 import { BattlefieldBackgrounds } from './battlefield-background.service';
 import { FEATURE_FLAGS, featureFlagsFor } from './feature-flags';
 import { I18n } from './i18n/i18n.service';
@@ -12,16 +14,20 @@ describe('SettingsMenu', () => {
     localStorage.clear();
   });
 
-  async function render(dev = true, battlefield = true): Promise<ComponentFixture<SettingsMenu>> {
+  async function render(dev = true, battlefield = true, catalog = fakeCatalog()): Promise<ComponentFixture<SettingsMenu>> {
     TestBed.configureTestingModule({
       imports: [SettingsMenu],
       providers: [
+        { provide: ART_SET_CATALOG_TOKEN, useValue: catalog },
         { provide: FEATURE_FLAGS, useValue: featureFlagsFor(dev) },
         { provide: MUSIC_PLAYER_FACTORY, useValue: () => ({ loop: false, volume: 1, play: () => Promise.resolve(), pause: () => undefined }) },
       ],
     });
     TestBed.inject(BattlefieldBackgrounds).available.set(battlefield);
     const fixture = TestBed.createComponent(SettingsMenu);
+    fixture.detectChanges();
+    // The art sets load after start-up (a dynamic import); let them settle.
+    await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }
@@ -49,11 +55,12 @@ describe('SettingsMenu', () => {
     expect(button.querySelector('mat-icon')!.textContent!.trim()).toBe('settings');
   });
 
-  it('lists Battlefield, music, sound effects, speed and language in that order when all are on', async () => {
+  it('lists Battlefield, art set, music, sound effects, speed and language in that order when all are on', async () => {
     const items = await open(await render());
-    expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-battlefield', 'settings-music', 'settings-effects', 'settings-speed', 'settings-language']);
+    expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-battlefield', 'settings-art-set', 'settings-music', 'settings-effects', 'settings-speed', 'settings-language']);
     expect(items.map(label)).toEqual([
       expect.stringContaining('Battlefield'),
+      expect.stringContaining('Art Set'),
       expect.stringContaining('Background Music'),
       expect.stringContaining('Sound Effect'),
       expect.stringContaining('Playback Speed'),
@@ -61,8 +68,8 @@ describe('SettingsMenu', () => {
     ]);
   });
 
-  it('hides Battlefield when no battlefield is on screen, and speed when playback settings are off', async () => {
-    const items = await open(await render(false, false));
+  it('hides Battlefield when no battlefield is on screen, the art set while one set ships, and speed when playback settings are off', async () => {
+    const items = await open(await render(false, false, soloCatalog()));
     expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-music', 'settings-effects', 'settings-language']);
   });
 
@@ -111,5 +118,17 @@ describe('SettingsMenu', () => {
     items[0].click();
     await fixture.whenStable();
     expect(TestBed.inject(I18n).locale()).toBe('vi');
+  });
+
+  it('offers each art set with its coverage, marks the one in use and chooses another', async () => {
+    const fixture = await render();
+    await open(fixture);
+    const items = await openSub(fixture, 'settings-art-set');
+    expect(items.map(label)).toEqual([expect.stringContaining('Classic'), expect.stringContaining('Ink Wash')]);
+    expect(label(items[0])).toContain('4/4 Generals');
+    expect(label(items[1])).toContain('2/4 Generals');
+    expect(items.map((i) => i.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    items[1].click();
+    expect(TestBed.inject(ArtSets).global()).toBe('ink');
   });
 });
