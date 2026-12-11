@@ -36,9 +36,12 @@ export const MAX_GUOZHAN_SEATS = 12;
 const MAX_IDENTITY_SEATS = 10;
 
 // The sorted ids of the Generals a deck deals from: the `kingdomWars:` ones for Kingdom Wars, every other id
-// (fillers included) for Identity.
-export function generalPool(registry: ContentRegistry, deck: DeckId): string[] {
-  return [...registry.generals.keys()].filter((id) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars')).sort();
+// (fillers included) for Identity. A General tagged with an add-on pack is dealt only when that pack is listed.
+export function generalPool(registry: ContentRegistry, deck: DeckId, addOnPackIds: readonly string[] = []): string[] {
+  return [...registry.generals]
+    .filter(([id, g]) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars') && (g.pack === undefined || addOnPackIds.includes(g.pack)))
+    .map(([id]) => id)
+    .sort();
 }
 
 export function guozhanMaxSeats(registry: ContentRegistry, deck: DeckId = DEFAULT_DECK_ID): number {
