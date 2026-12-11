@@ -176,7 +176,7 @@ describe('GameBoard: Identity in Pass and Play', () => {
       expect(badges()).toEqual([roleOfSeat(seatId)]);
       const own = document.querySelector('app-general-selection app-role-badge .role-name.role-you')!;
       expect(own.textContent!.trim()).toBe(`Your Role: ${roleName(seatId)}`);
-      // Every other role name is absent (the Lord is public: "The Lord chose …" names it on purpose).
+      // Every other role name is absent (the Lord's role is public).
       for (const role of ROLES.filter((r) => r !== roleOfSeat(seatId) && r !== 'lord')) {
         expect(pageText()).not.toContain(roleDisplayName(role));
         expect(attributeText()).not.toContain(roleDisplayName(role));
@@ -218,11 +218,9 @@ describe('GameBoard: Identity in Pass and Play', () => {
       if (seatId === lord) {
         expect(lordPickLine).toBeNull();
       } else {
-        // The Lord's pick is public; the picks of the seats before this one are not.
-        expect(lordPickLine!.textContent!.trim()).toBe(`The Lord chose ${generalDisplayName(picks.get(lord)!)}.`);
-        for (const [picker, general] of picks) {
-          if (picker !== lord) expect(pageText()).not.toContain(generalDisplayName(general));
-        }
+        // No pick is shown, the Lord's included: Generals are revealed when the game starts.
+        expect(lordPickLine).toBeNull();
+        for (const general of picks.values()) expect(pageText()).not.toContain(generalDisplayName(general));
       }
       const choice = gameService.legalActions()[0] as Extract<Action, { kind: 'ChooseGeneralsAction' }>;
       picks.set(seatId, choice.mainId);

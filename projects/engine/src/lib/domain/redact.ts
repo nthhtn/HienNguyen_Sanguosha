@@ -237,11 +237,11 @@ function hideRole(seat: Seat, viewerSeatId: string, gameOver: boolean): Seat {
 
 // Whether this seat's one-General pick is hidden from the viewer.
 function isMaskedPick(seat: Seat, viewerSeatId: string, state: GameState): boolean {
-  return state.generalSelection?.generalsPerSeat === 1 && seat.id !== viewerSeatId && !seat.roleRevealed && !!seat.generals;
+  return state.generalSelection?.generalsPerSeat === 1 && seat.id !== viewerSeatId && !!seat.generals;
 }
 
-// A one-General table while seats still choose: the Lord's pick is public, every
-// other seat's stays hidden (General, Kingdom, HP) from all but its own seat.
+// A one-General table while seats still choose: every pick, the Lord's included, stays hidden
+// (General, Kingdom, HP) from all but its own seat until the game starts.
 function maskUnrevealedPick(seat: Seat, viewerSeatId: string, state: GameState): Seat {
   if (!isMaskedPick(seat, viewerSeatId, state)) return seat;
   return {

@@ -637,10 +637,11 @@ describe('GameService in Identity mode', () => {
     expect(service.lastError()).toBeNull();
     const lordSeat = service.state()!.seats.find((s) => s.id === lord)!;
     expect(lordSeat.generals).not.toBeNull();
-    // The human chooses next, seeing the Lord's pick, with no bot moving meanwhile.
+    // The human chooses next, with no bot moving meanwhile.
     expect(service.activeSeatId()).toBe('seat-0');
     expect(service.botThinkingSeatId()).toBeNull();
-    expect(service.visibleState()!.seats.find((s) => s.id === lord)!.generals).toEqual(lordSeat.generals);
+    // The Lord's pick stays hidden from the human until the game starts.
+    expect(service.visibleState()!.seats.find((s) => s.id === lord)!.generals!.main.generalDefinitionId).toBe('hidden');
     service.submit(service.legalActions()[0]);
     flushBots();
     expect(service.state()!.phase).not.toBe('GeneralSelection');

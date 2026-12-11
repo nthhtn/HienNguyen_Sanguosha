@@ -81,7 +81,7 @@ Rules the pages state are marked "pages"; rules the developer's earlier decision
 
 - **Lord first (pages).** The Lord chooses before anyone else. The Lord sees three candidates: Lord-skill Generals available, plus two random others (pages: "the King chooses from all the King-ability characters available, and also receives two random non-King characters").
 - **Others (pages).** Each other seat is dealt 5 candidates and keeps 1; with too few Generals, 3 each.
-- **Order of the others (call).** They choose at the same time, after the Lord has chosen. The Lord's choice is public before they choose.
+- **Order of the others (call).** They choose at the same time, after the Lord has chosen. The Lord's choice stays hidden until the game starts (changed 2026-12-11: every pick, the Lord's included, is revealed only when selection ends).
 - **Dealing in three steps (2026-12-10).**
   - **1. Roles** are dealt.
   - **2. The Lord picks first** from every General with an available Lord skill plus 2 random Generals without one.

@@ -33,7 +33,7 @@ import { GameStartCountdown } from './game-start-countdown';
 import { PhaseIndicator } from './phase-indicator';
 import { DiscardPile } from './discard-pile';
 import { conversionLabel, seatForce, generalDisplayName, seatName } from '../labels';
-import { isIdentityState, lordPickOf, roleOf } from '../identity-state';
+import { isIdentityState, roleOf } from '../identity-state';
 import { discardHistory } from './discard-history';
 import { ActionHistoryPanel } from './action-history-panel';
 import { actionHistory } from './action-history';
@@ -121,9 +121,6 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                       <mat-progress-spinner mode="indeterminate" diameter="28" />
                       <div>
                         <span class="waiting-line">{{ 'select.waitingFor' | t: { name: nameOf(activeSeatId) } }}</span>
-                        @if (lordPickName()) {
-                          <p class="lord-pick">{{ 'select.lordPick' | t: { name: lordPickName() } }}</p>
-                        }
                         @if (viewerRole()) {
                           <app-role-badge class="own-role" [role]="viewerRole()" [you]="true" />
                         }
@@ -147,7 +144,6 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                     [registry]="gameService.registry"
                     [seatId]="activeSeatId"
                     [seatName]="nameOf(activeSeatId)"
-                    [lordPick]="lordPickName()"
                     [role]="viewerRole()"
                     [hpBonus]="selectionHpBonus()"
                     (chosen)="submit($event)"
@@ -286,7 +282,6 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
     @media (max-width: 899px) { .selecting { flex-direction: column; align-items: stretch; } .selecting-roster { flex: none; width: 100%; } }
     .waiting-others { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     .waiting-choice { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
-    .waiting-choice .lord-pick { margin: 4px 0 0; color: var(--mat-sys-on-surface-variant); }
     .waiting-choice .own-role { display: flex; margin-top: 6px; }
     .bots-choosing { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     /* The game board fits the window below the app bar: no page scroll. The
@@ -819,15 +814,8 @@ export class GameBoard {
     return !!visible && visible.phase === 'GeneralSelection' && isIdentityState(visible);
   });
 
-  // The Lord is choosing alone (the other seats wait for the Lord's pick).
+  // The Lord is choosing alone (the other seats wait for the Lord's pick, which stays hidden until the game starts).
   protected readonly lordChoosing = computed(() => this.visibleState()?.generalSelection?.firstSeatId !== undefined);
-
-  // The Lord's General by name once the Lord has chosen (public); empty before that and in Guozhan.
-  protected readonly lordPickName = computed(() => {
-    const visible = this.visibleState();
-    const id = visible ? lordPickOf(visible) : null;
-    return id ? generalDisplayName(id, this.i18n.translator) : '';
-  });
 
   // The viewer's own role while seats choose, read from their own redacted view (which keeps only it); in Pass and
   // Play the view exists only once the gate is cleared. Undefined in Guozhan.

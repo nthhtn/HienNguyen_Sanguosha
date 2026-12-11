@@ -133,7 +133,7 @@ exports[`the Identity rules pages in English setup keeps its text and links 1`] 
     "The Lord's role is public from the start.",
     "Every other role stays hidden until that seat dies. A seat that dies shows its role to everyone.",
     "Choosing Generals",
-    "The Lord chooses first, from every General whose Lord skill is available, plus two random Generals without one. Everyone sees the Lord's choice.",
+    "The Lord chooses first, from every General whose Lord skill is available, plus two random Generals without one. Nobody sees the Lord's choice until the game starts.",
     "Then every other seat is dealt 5 Generals (3 when there are too few Generals) and keeps one. They choose at the same time.",
     "Each seat plays a single General.",
     "Example: The Lord Chooses First",
