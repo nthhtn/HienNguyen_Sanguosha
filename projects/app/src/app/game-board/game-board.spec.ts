@@ -823,6 +823,15 @@ describe('GameBoard in vs-bots mode', () => {
       expect(el.textContent).not.toContain(lordGeneralName());
     });
 
+    it('shows a loading card, not an empty picker, while the human has no Generals dealt in the view yet', () => {
+      startWhere(false);
+      const state = gameService.state()!;
+      gameService.startFromState({ ...state, generalSelection: { candidates: { 'seat-0': [] }, generalsPerSeat: 1 } });
+      const el = render();
+      expect(el.querySelector('app-general-selection')).toBeNull();
+      expect(el.querySelector('.dealing-generals')!.textContent!.trim()).toBe('Dealing Generals…');
+    });
+
     it('after choosing, the human sees who is choosing now, not the Lord’s pick', () => {
       startWhere(false);
       jest.runOnlyPendingTimers(); // the bot Lord chooses

@@ -568,6 +568,7 @@ export const en = {
   'select.titleOneFor': 'Choose a General for {name}',
   'select.hintOne': 'Pick one General to lead you into battle.',
   'select.slot': 'Your General',
+  'select.dealing': 'Dealing Generals…',
   'select.waitingFor': 'Waiting for {name} to choose a General…',
   'app.title': 'Sanguosha',
   'nav.battlefield': 'Battlefield',

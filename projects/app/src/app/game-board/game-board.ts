@@ -137,6 +137,12 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                       <span>{{ 'board.botsChoosing' | t }}</span>
                     </mat-card>
                   }
+                } @else if (selectionCandidates().length === 0) {
+                  <!-- Identity: the seat's turn to choose has come, but the view being shown (playback lags the game) has not dealt its Generals yet. -->
+                  <mat-card appearance="outlined" class="dealing-generals">
+                    <mat-progress-spinner mode="indeterminate" diameter="28" />
+                    <span>{{ 'select.dealing' | t }}</span>
+                  </mat-card>
                 } @else {
                   <app-general-selection
                     [candidates]="selectionCandidates()"
@@ -281,7 +287,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
     .selecting-roster { flex: 0 0 240px; }
     @media (max-width: 899px) { .selecting { flex-direction: column; align-items: stretch; } .selecting-roster { flex: none; width: 100%; } }
     .waiting-others { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
-    .waiting-choice { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
+    .waiting-choice, .dealing-generals { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     .waiting-choice .own-role { display: flex; margin-top: 6px; }
     .bots-choosing { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 24px auto; max-width: 420px; }
     /* The game board fits the window below the app bar: no page scroll. The

@@ -567,6 +567,7 @@ export const vi: Messages = {
   'select.titleOneFor': 'Chọn một Tướng cho {name}',
   'select.hintOne': 'Chọn một Tướng để dẫn bạn ra trận.',
   'select.slot': 'Tướng của bạn',
+  'select.dealing': 'Đang chia Tướng…',
   'select.waitingFor': 'Đang chờ {name} chọn Tướng…',
   'app.title': 'Tam quốc sát',
   'nav.battlefield': 'Chiến trường',
