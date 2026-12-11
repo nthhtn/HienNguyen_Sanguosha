@@ -728,7 +728,7 @@ The Wiki is the Library: Generals, Basic Cards, Equipment, Tools and Rules, reac
 - `/wiki/rules/*` holds short hand-written Rules pages.
 - **Identity rules:**
   - `/wiki/rules/identity/*` holds Identity's own Overview, Setup and Roles, Winning and Kills, and Lord Skills pages, beside the shared Turn, Attack, Judgment and Glossary. The Lord Skills page lists the nine skills with the deck's text, what each does in Identity and its film; the Identity General entry also offers a Play Preview on a Lord skill only.
-  - The Rules shell shows the Library's mode switch while the build offers more than one mode, and opening a mode's Rules page makes it the remembered mode. The `identityEnabled` guard still sends an Identity address to the Guozhan Overview when `FEATURE_FLAGS.identity` is off.
+  - The Rules shell shows the Library's mode switch while the build offers more than one mode, and opening a mode's Rules page makes it the remembered mode. The `identityRulesOffered` guard (in `library/library-mode.ts`) sends an Identity address to the Guozhan Overview when the Library does not offer Identity, by the same production rule as the switch.
   - `RulesMode` reads the address. On an Identity page, `RichText` shows a sentence's `<key>.identity` sibling when the catalog has one, and keeps a link to a shared page inside Identity. A shared page therefore has one copy of its components.
   - The role table is counted from `roleSet` in `content`, and a spec compares it with the mode.
 - The pages are generated

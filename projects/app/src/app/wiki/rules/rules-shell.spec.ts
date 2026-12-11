@@ -63,6 +63,13 @@ describe('the Identity Rules shell', () => {
     expect(TestBed.inject(LibraryMode).mode()).toBe('guozhan');
   });
 
+  it('opens the Identity Rules whenever the Library offers Identity, whatever the Identity flag says', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), identity: false } }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/wiki/rules/identity/winning');
+    expect(TestBed.inject(Router).url).toBe('/wiki/rules/identity/winning');
+  });
+
   it('with the flag off shows no switch and sends an Identity address to the Overview', async () => {
     const el = await openWith('/wiki/rules/identity/winning', false);
     expect(el.querySelector('.rules-mode')).toBeNull();

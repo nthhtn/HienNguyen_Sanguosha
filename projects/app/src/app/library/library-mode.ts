@@ -1,4 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { MODE_REGISTRATIONS, PACKS } from 'content';
 import { FEATURE_FLAGS } from '../feature-flags';
 
@@ -81,3 +82,8 @@ function read(): string | null {
     return null;
   }
 }
+
+// Sends an Identity Rules address to the Guozhan Overview when the Library does not offer Identity: the same rule as the
+// mode switch, so the switch never links to a page this guard turns away.
+export const identityRulesOffered: CanActivateFn = () =>
+  inject(LibraryMode).modes.includes('identity') ? true : inject(Router).parseUrl('/wiki/rules/overview');

@@ -1,7 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
-import { identityEnabled } from '../feature-flags';
-import { LibraryMode } from '../library/library-mode';
+import { identityRulesOffered, LibraryMode } from '../library/library-mode';
 
 // Rules pages that became sections of a bigger page, and the section each now lives in.
 const MERGED_RULES_PAGES: Record<string, string> = {
@@ -66,10 +65,10 @@ export const WIKI_ROUTES: Routes = [
       { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
       { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
       // Identity's Rules pages: its own Overview, Setup and Winning, and the shared Turn, Attack, Judgment and Glossary.
-      // Off in production builds: the guard sends the address to the Guozhan Overview.
+      // Only while the Library offers Identity: otherwise the guard sends the address to the Guozhan Overview.
       {
         path: 'identity',
-        canActivate: [identityEnabled],
+        canActivate: [identityRulesOffered],
         children: [
           { path: '', redirectTo: 'overview', pathMatch: 'full' },
           { path: 'overview', loadComponent: () => import('./rules/identity/overview').then((m) => m.RulesIdentityOverview) },
