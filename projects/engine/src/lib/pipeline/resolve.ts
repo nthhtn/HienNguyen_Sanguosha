@@ -738,6 +738,19 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (!action.pendingResponseId && playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry).length < owned.conversion.cards) {
         throw new Error(`Seat ${action.seatId} has too few cards for that conversion at those targets`);
       }
+      // A conversion of no cards: no selection, the cost is paid and the card made at once.
+      if (owned.conversion.cards === 0) {
+        const pending = action.pendingResponseId ? state.pendingResponse : null;
+        if (action.pendingResponseId && pending?.id !== action.pendingResponseId) throw new Error(`Window ${action.pendingResponseId} is no longer open`);
+        const reveal: Effect[] =
+          owned.needsReveal && owned.owner.kind === 'general'
+            ? [{ kind: 'RevealGeneralEffect', seatId: action.seatId, slot: owned.owner.slot, forAbilityId: owned.abilityId }]
+            : [];
+        const made = usedCardFrom([], owned.conversion.as, { owner: owned.owner, abilityId: owned.abilityId, conversionId: owned.conversion.id });
+        // The card is used now (an answer closes its window); the cost and any reveal resolve ahead of what it does.
+        const usedNow = useCard(state, action.seatId, made, { targets: action.targets, counted: !action.pendingResponseId, ...(pending ? { respondTo: pending } : {}) }, ctx);
+        return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId) ?? [])]), events: usedNow.events };
+      }
       const selection: PendingSelection = {
         id: `convert-${owned.conversion.id}-${action.seatId}-${state.log.length}`,
         seatId: action.seatId,

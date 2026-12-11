@@ -225,8 +225,13 @@ export interface Conversion {
   id: string;
   // The card the picked cards count as.
   as: string;
-  // How many cards it takes.
-  cards: 1 | 2;
+  // How many cards it takes. 0: no card is used; the owner pays `cost` instead (Wine Poems) and the card made has no
+  // physical card.
+  cards: 0 | 1 | 2;
+  // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
+  payable?(state: GameState, seatId: string): boolean;
+  // What paying costs, resolved ahead of the card made (a conversion of no cards only).
+  cost?(state: GameState, seatId: string): Effect[];
   // Where they come from: the hand (default), or the hand and worn equipment.
   // or only from the seat's stash pile.
   from?: 'hand' | 'hand-and-equipment' | 'stash';
