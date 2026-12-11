@@ -27,11 +27,13 @@ export interface FeatureFlags {
   // Identity mode: the Identity deck can be chosen on the local Setup screen (and plays Identity). Test-only for now; the
   // online dialogs keep it disabled until Stage 4.
   identity: boolean;
+  // A production build: the Library offers only the modes and content packs whose registration is production.
+  productionContent: boolean;
 }
 
 // Test-only features (offline play, the playback settings and Identity mode) follow DEV_FEATURES (file-replaced in production builds); the phone board and the Tutorial are on in both.
 export function featureFlagsFor(dev: boolean): FeatureFlags {
-  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true, sequenceLog: false, identity: dev };
+  return { playOffline: dev, playbackSettings: dev, phoneBoard: true, tutorial: true, autoPassWindows: AUTO_PASS_WINDOWS, showBlazeCard: true, sequenceLog: false, identity: dev, productionContent: !dev };
 }
 
 export const FEATURE_FLAGS = new InjectionToken<FeatureFlags>('FEATURE_FLAGS', {
