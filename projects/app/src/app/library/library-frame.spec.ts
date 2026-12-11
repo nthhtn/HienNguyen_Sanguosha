@@ -3,14 +3,16 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
-import { LibraryMode } from './library-mode';
+import { LIBRARY_REGISTRY, LibraryMode } from './library-mode';
+import { expansionRegistry } from './library.testing';
 
 describe('LibraryFrame', () => {
   beforeEach(() => localStorage.clear());
 
-  const open = async (url: string, remembered?: string) => {
+  const open = async (url: string, remembered?: string, withExpansion = false) => {
     if (remembered) localStorage.setItem('library-mode', remembered);
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(true) }] });
+    const registry = withExpansion ? [{ provide: LIBRARY_REGISTRY, useValue: expansionRegistry() }] : [];
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(true) }, ...registry] });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     await harness.fixture.whenStable();
@@ -21,23 +23,28 @@ describe('LibraryFrame', () => {
   const texts = (links: HTMLAnchorElement[]) => links.map((a) => a.textContent!.trim());
   const current = (links: HTMLAnchorElement[]) => texts(links.filter((a) => a.getAttribute('aria-current') === 'page'));
 
-  it('shows Guozhan with Kingdom Wars and Identity tabs on Kingdom Wars Generals', async () => {
+  it('shows no pack tabs while Guozhan has no expansion pack, and no Identity tab under Guozhan', async () => {
     const { el } = await open('/wiki/kingdom-wars/generals');
-    expect(texts(anchors(el, '.library-packs a'))).toEqual(['Kingdom Wars', 'Identity']);
-    expect(current(anchors(el, '.library-packs a'))).toEqual(['Kingdom Wars']);
+    expect(el.querySelector('.library-packs')).toBeNull();
     expect(current(anchors(el, 'app-library-mode-switch a'))).toEqual(['Guozhan']);
   });
 
-  it('keeps the address and its tab on a deep link', async () => {
+  it('shows a tab per expansion pack, the base pack first', async () => {
+    const { el } = await open('/wiki/kingdom-wars/generals', undefined, true);
+    expect(anchors(el, '.library-packs a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/generals', '/wiki/expansion/generals']);
+    expect(current(anchors(el, '.library-packs a'))).toEqual(['Kingdom Wars']);
+  });
+
+  it('keeps the address and its tab on a deep link, in the mode the pack belongs to', async () => {
     const { el, router } = await open('/wiki/identity/tools?tab=weapon', 'guozhan');
     expect(router.url).toBe('/wiki/identity/tools?tab=weapon');
-    expect(current(anchors(el, 'app-library-mode-switch a'))).toEqual(['Guozhan']);
-    expect(current(anchors(el, '.library-packs a'))).toEqual(['Identity']);
+    expect(current(anchors(el, 'app-library-mode-switch a'))).toEqual(['Identity']);
+    expect(TestBed.inject(LibraryMode).mode()).toBe('identity');
   });
 
   it('drops ?tab= when the pack changes', async () => {
-    const { el } = await open('/wiki/kingdom-wars/tools?tab=weapon');
-    expect(anchors(el, '.library-packs a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/tools', '/wiki/identity/tools']);
+    const { el } = await open('/wiki/kingdom-wars/tools?tab=weapon', undefined, true);
+    expect(anchors(el, '.library-packs a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/tools', '/wiki/expansion/tools']);
   });
 
   it("switches mode to the new mode's pack when it does not accept this one", async () => {
@@ -45,9 +52,9 @@ describe('LibraryFrame', () => {
     expect(anchors(el, 'app-library-mode-switch a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/basic', '/wiki/identity/basic']);
   });
 
-  it('keeps a pack the new mode also accepts when switching mode', async () => {
-    const { el } = await open('/wiki/identity/equipment', 'guozhan');
-    expect(anchors(el, 'app-library-mode-switch a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/identity/equipment', '/wiki/identity/equipment']);
+  it("switches from the Identity deck's page to Guozhan's own deck", async () => {
+    const { el } = await open('/wiki/identity/equipment');
+    expect(anchors(el, 'app-library-mode-switch a').map((a) => a.getAttribute('href'))).toEqual(['/wiki/kingdom-wars/equipment', '/wiki/identity/equipment']);
   });
 
   it('hides the tab row with one pack', async () => {

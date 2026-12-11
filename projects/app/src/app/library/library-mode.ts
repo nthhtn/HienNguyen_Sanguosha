@@ -1,6 +1,7 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { MODE_REGISTRATIONS, PACKS } from 'content';
+import type { ContentPackRegistration, ModeRegistration } from 'content';
 import { FEATURE_FLAGS } from '../feature-flags';
 
 // The Library's pages: Generals, the three card pages and Rules.
@@ -12,6 +13,17 @@ export const LIBRARY_PACKS: Record<string, { slug: string }> = {
   kingdomWars: { slug: 'kingdom-wars' },
   identity: { slug: 'identity' },
 };
+
+// What the Wiki reads: content's modes and packs, and each pack's address segment. A token so a test can add a pack.
+export interface LibraryRegistry {
+  modes: Record<string, Pick<ModeRegistration, 'id' | 'packIds' | 'defaultPackId' | 'production'>>;
+  packs: Record<string, ContentPackRegistration>;
+  slugs: Record<string, string>;
+}
+export const LIBRARY_REGISTRY = new InjectionToken<LibraryRegistry>('LIBRARY_REGISTRY', {
+  providedIn: 'root',
+  factory: () => ({ modes: MODE_REGISTRATIONS, packs: PACKS, slugs: Object.fromEntries(Object.entries(LIBRARY_PACKS).map(([id, p]) => [id, p.slug])) }),
+});
 
 // Where each mode's Rules pages live.
 export const LIBRARY_RULES_ROOT: Record<string, string> = {
@@ -27,8 +39,9 @@ const DEFAULT_MODE = 'guozhan';
 @Injectable({ providedIn: 'root' })
 export class LibraryMode {
   private readonly productionOnly = inject(FEATURE_FLAGS).productionContent;
+  private readonly registry = inject(LIBRARY_REGISTRY);
 
-  readonly modes: readonly string[] = Object.values(MODE_REGISTRATIONS)
+  readonly modes: readonly string[] = Object.values(this.registry.modes)
     .filter((m) => !this.productionOnly || m.production)
     .map((m) => m.id);
 
@@ -36,9 +49,14 @@ export class LibraryMode {
   private readonly chosen = signal(this.offered(read()) ?? DEFAULT_MODE);
   readonly mode = this.chosen.asReadonly();
 
+  // The Wiki's packs of a mode: its own deck's pack, then each expansion pack it accepts. A pack that is another mode's own
+  // deck belongs to that mode's Wiki, even when this mode can be played with it (Guozhan with the Identity deck).
   packsFor(modeId: string): readonly string[] {
-    const mode = Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId] : undefined;
-    return (mode?.packIds ?? []).filter((id) => Object.hasOwn(PACKS, id) && (!this.productionOnly || PACKS[id].production));
+    const { modes, packs } = this.registry;
+    const mode = Object.hasOwn(modes, modeId) ? modes[modeId] : undefined;
+    if (!mode) return [];
+    const othersOwn = new Set(Object.values(modes).filter((m) => m.id !== modeId).map((m) => m.defaultPackId));
+    return mode.packIds.filter((id) => Object.hasOwn(packs, id) && (!this.productionOnly || packs[id].production) && (id === mode.defaultPackId || !othersOwn.has(id)));
   }
 
   // The remembered mode when it accepts the pack, else the first offered mode that does.
@@ -48,7 +66,12 @@ export class LibraryMode {
   }
 
   packForSlug(slug: string): string | undefined {
-    return Object.keys(LIBRARY_PACKS).find((id) => LIBRARY_PACKS[id].slug === slug);
+    return Object.keys(this.registry.slugs).find((id) => this.registry.slugs[id] === slug);
+  }
+
+  // The address segment of a pack's pages.
+  slugFor(packId: string): string {
+    return this.registry.slugs[packId] ?? LIBRARY_PACKS['kingdomWars'].slug;
   }
 
   remember(modeId: string): void {
@@ -65,9 +88,9 @@ export class LibraryMode {
   link(page: LibraryPage, modeId: string = this.mode()): string {
     if (page === 'rules') return `${LIBRARY_RULES_ROOT[modeId] ?? LIBRARY_RULES_ROOT[DEFAULT_MODE]}/overview`;
     const packs = this.packsFor(modeId);
-    const registration = Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId] : undefined;
+    const registration = Object.hasOwn(this.registry.modes, modeId) ? this.registry.modes[modeId] : undefined;
     const pack = registration && packs.includes(registration.defaultPackId) ? registration.defaultPackId : packs[0];
-    return `/wiki/${LIBRARY_PACKS[pack]?.slug ?? LIBRARY_PACKS['kingdomWars'].slug}/${page}`;
+    return `/wiki/${this.slugFor(pack)}/${page}`;
   }
 
   private offered(modeId: string | null): string | undefined {

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MODE_REGISTRATIONS, PACKS } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
-import { LibraryMode } from './library-mode';
+import { LIBRARY_REGISTRY, LibraryMode } from './library-mode';
+import { expansionRegistry } from './library.testing';
 
 describe('LibraryMode', () => {
   beforeEach(() => localStorage.clear());
@@ -21,7 +22,7 @@ describe('LibraryMode', () => {
     const lib = library(false);
     const productionModes = Object.values(MODE_REGISTRATIONS).filter((m) => m.production).map((m) => m.id);
     expect(lib.modes).toEqual(productionModes);
-    expect(lib.packsFor('guozhan')).toEqual(MODE_REGISTRATIONS['guozhan'].packIds.filter((id) => PACKS[id].production));
+    expect(lib.packsFor('guozhan')).toEqual(['kingdomWars']);
     expect(lib.modes).toContain('guozhan');
     expect(lib.packsFor('guozhan')).toContain('kingdomWars');
   });
@@ -69,11 +70,23 @@ describe('LibraryMode', () => {
     expect(lib.mode()).toBe('identity');
   });
 
+  it("gives each mode its own deck's pack and no other mode's own deck", () => {
+    const lib = library();
+    expect(lib.packsFor('guozhan')).toEqual(['kingdomWars']);
+    expect(lib.packsFor('identity')).toEqual(['identity']);
+  });
+
+  it('gives a mode a tab for each expansion pack it accepts', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: FEATURE_FLAGS, useValue: featureFlagsFor(true) }, { provide: LIBRARY_REGISTRY, useValue: expansionRegistry() }] });
+    expect(TestBed.inject(LibraryMode).packsFor('guozhan')).toEqual(['kingdomWars', 'expansion']);
+  });
+
   it('picks the mode for a pack', () => {
     const lib = library();
-    expect(lib.modeForPack('identity')).toBe('guozhan');
-    lib.remember('identity');
     expect(lib.modeForPack('identity')).toBe('identity');
+    expect(lib.modeForPack('kingdomWars')).toBe('guozhan');
+    lib.remember('identity');
     expect(lib.modeForPack('kingdomWars')).toBe('guozhan');
   });
 
@@ -99,3 +112,4 @@ describe('LibraryMode', () => {
     expect(lib.link('basic')).toBe('/wiki/identity/basic');
   });
 });
+

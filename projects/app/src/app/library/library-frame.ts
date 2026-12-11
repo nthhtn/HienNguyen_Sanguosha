@@ -4,13 +4,13 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { filter, map } from 'rxjs';
 import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
-import { LIBRARY_PACKS, LibraryMode, LibraryPage } from './library-mode';
+import { LibraryMode, LibraryPage } from './library-mode';
 import { LibraryModeSwitch } from './library-mode-switch';
 
 const path = (url: string): string => url.split(/[?#]/)[0];
 
-// The frame around a pack's Generals and card pages (/wiki/<pack>/<page>): the mode switch, a tab per pack the mode
-// accepts, then the page. The pack comes from the route's data, the page from the address.
+// The frame around a pack's Generals and card pages (/wiki/<pack>/<page>): the mode switch, a tab per pack of the mode
+// (its own deck, then its expansion packs), then the page. The pack comes from the route's data, the page from the address.
 @Component({
   selector: 'app-library-frame',
   imports: [RouterLink, RouterOutlet, TPipe, LibraryModeSwitch],
@@ -66,7 +66,7 @@ export class LibraryFrame {
 
   // The same page in another pack. No query: a kind tab (?tab=) of one pack may not exist in the other.
   protected packLink(id: string): string {
-    return `/wiki/${LIBRARY_PACKS[id].slug}/${this.page()}`;
+    return `/wiki/${this.library.slugFor(id)}/${this.page()}`;
   }
 
   protected packLabel(id: string): MessageKey {
