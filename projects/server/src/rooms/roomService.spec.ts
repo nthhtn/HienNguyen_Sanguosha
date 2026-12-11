@@ -654,8 +654,18 @@ describe('RoomService', () => {
       const { rooms, registered } = await setup({ registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
         { id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
-        { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+        { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
       ]);
+    });
+
+    it('an Identity room with okf stores the add-on in the game rules, and production refuses it', async () => {
+      const { rooms, registered, repos } = await setup({ registry: registry() });
+      const ann = await registered('Ann');
+      const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'okf'], displayName: 'Ann' });
+      expect(rooms.snapshot(ann, id)).toMatchObject({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
+      expect((await repos.rooms.listLive()).find((live) => live.room.id === id)!.room.rules).toEqual({ deck: 'identity', addOnPackIds: ['okf'] });
+      const prod = await setup({ production: true, registry: registry() });
+      await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'okf'], displayName: 'Cy' })).rejects.toMatchObject({ code: 'mode_not_available' });
     });
 
     it('a production listing leaves a development-only Identity and its pack out of modes', async () => {

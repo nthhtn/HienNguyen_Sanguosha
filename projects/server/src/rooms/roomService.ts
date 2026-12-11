@@ -203,7 +203,7 @@ export class RoomService {
         packs: mode.packIds
           .map((id) => PACKS[id])
           .filter((pack) => pack.production || !this.production)
-          .map((pack) => ({ id: pack.id, developmentOnly: !pack.production })),
+          .map((pack) => ({ id: pack.id, developmentOnly: !pack.production, ...(pack.addOn ? { addOn: true } : {}) })),
         defaultPackId: mode.defaultPackId,
         developmentOnly: !mode.production,
         seatLimits: this.limitsFor(mode.id),
@@ -222,7 +222,7 @@ export class RoomService {
       if (user.kind !== 'registered') throw new RoomError('host_must_be_registered');
       const name = requireName(body.displayName);
       const setup = validateSetup(body, this.production);
-      this.requireSeatCount(body.seatCount, 1, setup.modeId);
+      this.requireSeatCount(body.seatCount, 1, setup);
       this.requireNoOtherRoom(user.id, null);
       const now = this.now();
       const at = new Date(now);
@@ -265,7 +265,7 @@ export class RoomService {
   createSolo(user: UserRecord, body: SoloRoomBody): Promise<string> {
     return this.membership.run(async () => {
       const setup = validateSetup(body, this.production);
-      this.requireSeatCount(body.seatCount, 1, setup.modeId);
+      this.requireSeatCount(body.seatCount, 1, setup);
       const name = requireName(user.displayName);
       const existing = [...this.live.values()].find((entry) => entry.room.record.visibility === 'solo' && entry.room.memberForUser(user.id));
       if (existing) {
@@ -430,7 +430,7 @@ export class RoomService {
     this.requireHostInLobby(entry, actor);
     const { seatCount } = command;
     const setup = validateSetup(command, this.production);
-    this.requireSeatCount(seatCount, entry.room.members.length, setup.modeId);
+    this.requireSeatCount(seatCount, entry.room.members.length, setup);
     const now = this.now();
     const rules = rulesForSetup(setup, command.rules, seatCount);
     await this.repos.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
@@ -459,7 +459,7 @@ export class RoomService {
     // A room stored before a restart may hold a setup this server no longer hosts.
     const setup: RoomSetup = roomSetupOf(room.record);
     requireAvailable(setup, this.production);
-    this.requireSeatCount(room.record.seatCount, room.members.length, setup.modeId);
+    this.requireSeatCount(room.record.seatCount, room.members.length, setup);
     await this.startGame(entry);
   }
 
@@ -773,8 +773,8 @@ export class RoomService {
     if (entry.room.record.status !== 'lobby') throw new RoomError('in_progress');
   }
 
-  private requireSeatCount(seatCount: number, members: number, modeId: string): void {
-    const { min, max } = this.limitsFor(modeId);
+  private requireSeatCount(seatCount: number, members: number, setup: RoomSetup): void {
+    const { min, max } = this.limitsFor(setup.modeId, setup.contentPackIds);
     if (!Number.isInteger(seatCount) || seatCount < min || seatCount > max || seatCount < members) throw new RoomError('invalid_seat_count');
   }
 
@@ -813,13 +813,14 @@ export class RoomService {
   }
 
   private snapshotOf(entry: LiveRoom): RoomSnapshot {
-    return toRoomSnapshot(entry.room, this.limitsFor(roomSetupOf(entry.room.record).modeId), entry.runner);
+    const setup = roomSetupOf(entry.room.record);
+    return toRoomSnapshot(entry.room, this.limitsFor(setup.modeId, setup.contentPackIds), entry.runner);
   }
 
   // A mode's seat limits. Guozhan's come from the deps, as before; a mode
   // this server does not know (a stored row only) shows Guozhan's.
-  private limitsFor(modeId: string): SeatLimits {
+  private limitsFor(modeId: string, packIds: readonly string[] = []): SeatLimits {
     if (modeId === DEFAULT_MODE_ID || !Object.hasOwn(MODE_REGISTRATIONS, modeId)) return { ...this.seatLimits };
-    return seatLimitsFor(modeId, this.content);
+    return seatLimitsFor(modeId, this.content, packIds);
   }
 }

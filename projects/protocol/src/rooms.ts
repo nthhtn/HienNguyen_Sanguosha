@@ -21,7 +21,8 @@ export interface SeatLimits {
 // A game mode this server hosts, with the content packs a room may pick for it.
 export interface ModeOffer {
   id: string;
-  packs: { id: string; developmentOnly: boolean }[];
+  // `addOn`: an add-on pack, ticked beside the base pack instead of chosen in place of it.
+  packs: { id: string; developmentOnly: boolean; addOn?: boolean }[];
   defaultPackId: string;
   developmentOnly: boolean;
   seatLimits: SeatLimits;

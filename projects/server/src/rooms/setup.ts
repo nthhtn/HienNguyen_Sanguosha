@@ -1,4 +1,4 @@
-import { checkRoomSetup, deckForPacks, deckIdOf, DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, MODE_REGISTRATIONS } from 'content';
+import { addOnPackIdsOf, checkRoomSetup, deckForPacks, deckIdOf, DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, MODE_REGISTRATIONS } from 'content';
 import type { GameRules } from 'engine';
 import type { RoomRecord } from '../persistence/records';
 import { RoomError } from './errors';
@@ -51,11 +51,14 @@ export function requireAvailable(setup: RoomSetup, production: boolean): void {
 // The rules the engine reads. Unknown keys never get stored. In Guozhan,
 // First Reveal Bonus is not a choice: it is on from the seat count where it
 // applies and absent below it, whatever was asked; other modes never set it.
-// The deck comes from the packs, and the default deck is stored as no deck.
+// The deck comes from the packs, and the default deck is stored as no deck. The add-on packs are stored as
+// `addOnPackIds` (never taken from the client's rules), so the game deals the pool it was set up with.
 export function rulesForSetup(setup: RoomSetup, _rules: GameRules, seatCount: number): GameRules {
   const deck = deckForPacks(setup.contentPackIds);
+  const addOns = addOnPackIdsOf(setup.contentPackIds);
   return {
     ...(setup.modeId !== DEFAULT_MODE_ID || seatCount < FIRST_REVEAL_MIN_SEATS ? {} : { firstRevealDraw: true }),
     ...(deck === DEFAULT_DECK_ID ? {} : { deck }),
+    ...(addOns.length ? { addOnPackIds: addOns } : {}),
   };
 }
