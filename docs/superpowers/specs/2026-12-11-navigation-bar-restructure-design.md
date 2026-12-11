@@ -4,11 +4,11 @@ A navigation bar that stays the same size as modes and content packs are added. 
 
 ## Revisions after the first build (2026-12-11)
 
-The developer asked for three changes once the first version was built. They override the sections below.
+The developer asked for these changes once the first version was built. They override the sections below.
 
 - **The menu is called Wiki.** The label reads "Wiki" (`nav.wiki`, in both languages) instead of "Library". Code names (`LibraryMode`, `LibraryFrame`) keep the word Library.
 - **Pack tabs are for expansion packs.** A mode's tabs are its own deck's pack, then each expansion pack it accepts. A pack that is another mode's own deck (its `defaultPackId`) is not a tab, even when this mode can be played with it. Guozhan has no Identity tab, since Identity has its own place in the mode switch. Today no mode has an expansion pack, so no tab row shows.
-- **The art set picker is in Settings.** The ⚙ menu has an Art Set submenu (`nav.artSet`, a radio per set with its coverage) while more than one set ships. The Art Sets page has no picker; it keeps its tabs and each set's Use This Set button.
+- **The art set picker is its own button in the bar.** A palette button (`nav.artSet`) sits on the right of the bar, left of ⚙, on wide screens and phones, while more than one set ships. Its menu has a radio per set with its coverage. It was first moved into Settings, then back out at the developer's request. The Art Sets page has no picker; it keeps its tabs and each set's Use This Set button.
 
 ## Intent
 

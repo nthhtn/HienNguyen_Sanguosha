@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ART_SET_CATALOG_TOKEN, ArtSets } from './art-sets.service';
+import { ART_SET_CATALOG_TOKEN } from './art-sets.service';
 import { fakeCatalog, soloCatalog } from './art-sets.testing';
 import { BattlefieldBackgrounds } from './battlefield-background.service';
 import { FEATURE_FLAGS, featureFlagsFor } from './feature-flags';
@@ -55,12 +55,11 @@ describe('SettingsMenu', () => {
     expect(button.querySelector('mat-icon')!.textContent!.trim()).toBe('settings');
   });
 
-  it('lists Battlefield, art set, music, sound effects, speed and language in that order when all are on', async () => {
+  it('lists Battlefield, music, sound effects, speed and language in that order when all are on, and no art set', async () => {
     const items = await open(await render());
-    expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-battlefield', 'settings-art-set', 'settings-music', 'settings-effects', 'settings-speed', 'settings-language']);
+    expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-battlefield', 'settings-music', 'settings-effects', 'settings-speed', 'settings-language']);
     expect(items.map(label)).toEqual([
       expect.stringContaining('Battlefield'),
-      expect.stringContaining('Art Set'),
       expect.stringContaining('Background Music'),
       expect.stringContaining('Sound Effect'),
       expect.stringContaining('Playback Speed'),
@@ -68,7 +67,7 @@ describe('SettingsMenu', () => {
     ]);
   });
 
-  it('hides Battlefield when no battlefield is on screen, the art set while one set ships, and speed when playback settings are off', async () => {
+  it('hides Battlefield when no battlefield is on screen, and speed when playback settings are off', async () => {
     const items = await open(await render(false, false, soloCatalog()));
     expect(items.map((i) => [...i.classList].find((c) => c.startsWith('settings-')))).toEqual(['settings-music', 'settings-effects', 'settings-language']);
   });
@@ -120,15 +119,4 @@ describe('SettingsMenu', () => {
     expect(TestBed.inject(I18n).locale()).toBe('vi');
   });
 
-  it('offers each art set with its coverage, marks the one in use and chooses another', async () => {
-    const fixture = await render();
-    await open(fixture);
-    const items = await openSub(fixture, 'settings-art-set');
-    expect(items.map(label)).toEqual([expect.stringContaining('Classic'), expect.stringContaining('Ink Wash')]);
-    expect(label(items[0])).toContain('4/4 Generals');
-    expect(label(items[1])).toContain('2/4 Generals');
-    expect(items.map((i) => i.getAttribute('aria-checked'))).toEqual(['true', 'false']);
-    items[1].click();
-    expect(TestBed.inject(ArtSets).global()).toBe('ink');
-  });
 });

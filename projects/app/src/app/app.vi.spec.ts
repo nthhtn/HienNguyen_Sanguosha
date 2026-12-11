@@ -98,10 +98,11 @@ describe('App shell in Vietnamese', () => {
     trigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    // The art set loads after start-up; let it settle so the menu lists it.
+    // The art set button loads after start-up; let it settle.
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
-    expect(menuItems().map((t) => t.replace(/^(palette|music_note|music_off|volume_up|volume_off|speed|translate)/, '').trim())).toEqual(['Bộ tranh', 'Nhạc nền', 'Hiệu ứng âm thanh', 'Tốc độ diễn hoạt', 'Ngôn ngữ']);
+    expect(menuItems().map((t) => t.replace(/^(music_note|music_off|volume_up|volume_off|speed|translate)/, '').trim())).toEqual(['Nhạc nền', 'Hiệu ứng âm thanh', 'Tốc độ diễn hoạt', 'Ngôn ngữ']);
+    expect(el.querySelector('button.nav-art-sets')!.getAttribute('aria-label')).toBe('Bộ tranh');
   });
 
   it('follows a language switch in place, title included', async () => {

@@ -80,7 +80,6 @@ describe('App', () => {
     expect(el.querySelector('mat-toolbar button.sound-menu')).toBeNull();
     expect(el.querySelector('mat-toolbar button.nav-battlefield')).toBeNull();
     expect(el.querySelector('mat-toolbar button.playback-speed')).toBeNull();
-    expect(el.querySelector('mat-toolbar button.nav-art-sets')).toBeNull();
   });
 
   describe('with test-only features off', () => {
@@ -104,9 +103,12 @@ describe('App', () => {
     });
   });
 
-  it('puts Preview, Settings and the account on the right, in that order', async () => {
-    const { el } = await render();
-    const right = ['a.nav-preview', 'app-settings-menu', 'a.sign-in, button.account'].map((selector) => el.querySelector(selector)!);
+  it('puts Preview, Art Set, Settings and the account on the right, in that order', async () => {
+    const { el, fixture } = await render();
+    // The art sets load after start-up (a dynamic import); let them settle.
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    const right = ['a.nav-preview', 'button.nav-art-sets', 'app-settings-menu', 'a.sign-in, button.account'].map((selector) => el.querySelector(selector)!);
     for (let i = 1; i < right.length; i++) {
       expect(right[i - 1].compareDocumentPosition(right[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -383,8 +385,12 @@ describe('App', () => {
       return { ...rendered, drawer: rendered.el.querySelector('.nav-drawer') as HTMLElement };
     }
 
-    it('shows the menu button, the title and Settings in the bar, and no links', async () => {
-      const { el } = await render();
+    it('shows the menu button, the title, Art Set and Settings in the bar, and no links', async () => {
+      const { el, fixture } = await render();
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+      const artSet = el.querySelector('mat-toolbar button.nav-art-sets')!;
+      expect(artSet.compareDocumentPosition(el.querySelector('mat-toolbar button.settings-menu')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(el.querySelector('button.nav-menu')!.getAttribute('aria-label')).toBe('Menu');
       expect(el.querySelector('mat-toolbar h1')?.textContent).toContain('Sanguosha');
       expect(el.querySelector('mat-toolbar button.settings-menu')).not.toBeNull();

@@ -1,8 +1,7 @@
-import { Component, Injector, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import type { loadArtSets } from './art-set-options';
 import { BATTLEFIELD_BACKGROUNDS, BattlefieldBackgrounds } from './battlefield-background.service';
 import { FEATURE_FLAGS } from './feature-flags';
 import { I18n } from './i18n/i18n.service';
@@ -12,9 +11,9 @@ import { TPipe } from './i18n/t.pipe';
 import { MusicService, SoundEffects } from './music.service';
 import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
 
-// The bar's one Settings menu (⚙): Battlefield while a battlefield is on screen, the art set while more than one ships,
-// the two sound switches, the playback speed while playback settings are on, and the language. Choices live in their own
-// services.
+// The bar's one Settings menu (⚙): Battlefield while a battlefield is on screen, the two sound switches, the playback
+// speed while playback settings are on, and the language. Choices live in their own services. The art set has its own
+// button beside it (ArtSetMenu).
 @Component({
   selector: 'app-settings-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, TPipe],
@@ -25,9 +24,6 @@ import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
     <mat-menu #menu="matMenu" class="settings-panel">
       @if (backgrounds.available()) {
         <button mat-menu-item type="button" class="settings-battlefield" [matMenuTriggerFor]="battlefieldMenu"><mat-icon>landscape</mat-icon>{{ 'nav.battlefield' | t }}</button>
-      }
-      @if (artSetOptions().length > 1) {
-        <button mat-menu-item type="button" class="settings-art-set" [matMenuTriggerFor]="artSetMenu"><mat-icon>palette</mat-icon>{{ 'nav.artSet' | t }}</button>
       }
       <button mat-menu-item type="button" class="settings-music" role="menuitemcheckbox" [attr.aria-checked]="music.enabled()" (click)="music.toggle()">
         <mat-icon>{{ music.enabled() ? 'music_note' : 'music_off' }}</mat-icon>{{ 'nav.sound.music' | t }}
@@ -44,14 +40,6 @@ import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
     <mat-menu #battlefieldMenu="matMenu" class="settings-battlefield-panel">
       @for (option of backgroundOptions; track option.value) {
         <button mat-menu-item type="button" role="menuitemradio" [class.active]="backgrounds.choice() === option.value" [attr.aria-checked]="backgrounds.choice() === option.value" (click)="backgrounds.select(option.value)">{{ option.label | t }}</button>
-      }
-    </mat-menu>
-    <mat-menu #artSetMenu="matMenu" class="settings-art-set-panel">
-      @for (set of artSetOptions(); track set.id) {
-        <button mat-menu-item type="button" role="menuitemradio" class="art-set" [class.active]="artSetInUse() === set.id" [attr.aria-checked]="artSetInUse() === set.id" (click)="chooseArtSet(set.id)">
-          <mat-icon>{{ artSetInUse() === set.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ set.name }}
-          <span class="coverage">{{ 'artSets.coverage' | t: { count: set.count, total: set.total } }}</span>
-        </button>
       }
     </mat-menu>
     <mat-menu #speedMenu="matMenu" class="settings-speed-panel">
@@ -72,7 +60,6 @@ import { PLAYBACK_SPEEDS, PlaybackSpeed } from './playback-speed.service';
   styles: `
     .settings-menu { color: var(--mat-sys-on-primary); }
     .flag { margin-right: 12px; border-radius: 2px; vertical-align: middle; }
-    .coverage { margin-left: 8px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
   `,
 })
 export class SettingsMenu {
@@ -88,20 +75,6 @@ export class SettingsMenu {
     label: (value === 'default' ? 'nav.battlefield.default' : `nav.battlefield.background${value}`) as MessageKey,
   }));
   protected readonly speedOptions = PLAYBACK_SPEEDS.map((id) => ({ id, label: `speed.${id}` as MessageKey }));
-
-  private readonly injector = inject(Injector);
-  private readonly artSets = signal<ReturnType<typeof loadArtSets> | null>(null);
-  protected readonly artSetOptions = computed(() => this.artSets()?.options(this.i18n.locale()) ?? []);
-  protected readonly artSetInUse = computed(() => this.artSets()?.service.global() ?? null);
-
-  constructor() {
-    // A chunk that fails to load (offline, a stale deploy) only leaves the art set out of the menu.
-    void import('./art-set-options').then(({ loadArtSets }) => this.artSets.set(loadArtSets(this.injector))).catch(() => undefined);
-  }
-
-  protected chooseArtSet(id: string): void {
-    this.artSets()?.service.selectGlobal(id);
-  }
 
   protected chooseLanguage(code: LocaleCode): void {
     void this.i18n.setLocale(code);
