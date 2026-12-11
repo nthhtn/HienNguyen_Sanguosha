@@ -43,9 +43,6 @@ interface CandidateViewModel {
           <app-role-badge class="own-role" [role]="role()" [you]="true" />
         }
         <p class="hint">{{ 'select.hintOne' | t }}</p>
-        @if (lordPick()) {
-          <p class="lord-pick">{{ 'select.lordPick' | t: { name: lordPick() } }}</p>
-        }
       } @else {
         <h2>{{ seatName() ? ('select.titleFor' | t: { name: seatName() }) : ('select.title' | t) }}</h2>
         <p class="hint">{{ 'select.hint' | t }}</p>
@@ -174,7 +171,6 @@ interface CandidateViewModel {
     .intro { flex: none; }
     .intro h2 { margin: 8px 0 0; font: var(--mat-sys-headline-small); }
     .hint { color: var(--mat-sys-on-surface-variant); margin: 4px 0 8px; }
-    .lord-pick { margin: 0 0 8px; font: var(--mat-sys-title-small); }
     /* The viewer's own role (Identity), on its own line under the title. */
     .own-role { display: flex; margin-top: 4px; }
     /* Candidates are always 5 (3 + 2) or 7 (4 + 3), centred; the cards fill the height left between the header and
@@ -314,8 +310,6 @@ export class GeneralSelection {
   readonly registry = input.required<ContentRegistry>();
   readonly seatId = input<string>('');
   readonly seatName = input<string>('');
-  // A one-General table: the Lord's General, by name, once the Lord has chosen (it is public). Empty for none.
-  readonly lordPick = input<string>('');
   // A one-General table: the viewer's own role, from their own view (Identity). Undefined for none (Guozhan).
   readonly role = input<string | undefined>(undefined);
   // HP the engine says this seat gets beyond its General's printed HP once seated (the Lord at a big Identity table).

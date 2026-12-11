@@ -32,6 +32,13 @@ function chooseAll(state: GameState, registry: ContentRegistry): { state: GameSt
   return { state, lastEvents };
 }
 
+// The Lord takes the first legal pick (which deals everyone else).
+function afterLordPick(state: GameState, registry: ContentRegistry, mainId?: string): GameState {
+  const lordId = getActingSeatIds(state)[0];
+  const action = getLegalActions(state, lordId, registry).find((a) => a.kind === 'ChooseGeneralsAction' && (mainId === undefined || a.mainId === mainId))!;
+  return resolve(state, action, { registry, mode: identityMode }).state;
+}
+
 describe('Identity mode setup', () => {
   const registry = buildContentRegistry();
 
@@ -54,7 +61,9 @@ describe('Identity mode setup', () => {
         expect(state.zones.find((z) => z.id === seat.hand.zoneId)!.cards).toHaveLength(4);
       }
       expect(state.phase).toBe('GeneralSelection');
-      expect(state.spareGenerals!.length).toBeGreaterThan(0);
+      // The others and the spare Generals are dealt once the Lord has chosen.
+      expect(state.spareGenerals).toBeUndefined();
+      expect(afterLordPick(state, registry).spareGenerals!.length).toBeGreaterThan(0);
     }
   });
 
@@ -69,38 +78,51 @@ describe('Identity mode setup', () => {
     }
   });
 
-  it('no other seat is dealt a Lord General, and at 8 seats 10 or 11 Generals are left for Forms', () => {
-    const state = createGame(identityMode, registry, seatsOf(8), 11);
-    const lordId = lordOf(state).id;
-    const others = Object.entries(state.generalSelection!.candidates).filter(([id]) => id !== lordId).flatMap(([, list]) => list);
-    expect(others.some((id) => registry.generals.get(id)!.skills.some((s) => s.lord))).toBe(false);
-    expect([10, 11]).toContain(state.spareGenerals!.length);
-  });
-
-  it('others have 5 candidates, all unique', () => {
+  it('the others are dealt nothing while the Lord chooses, and the deal is secret', () => {
     const state = createGame(identityMode, registry, seatsOf(8), 3);
     const lordId = lordOf(state).id;
     const { candidates } = state.generalSelection!;
-    for (const seat of state.seats.filter((s) => s.id !== lordId)) expect(candidates[seat.id]).toHaveLength(5);
+    for (const seat of state.seats.filter((s) => s.id !== lordId)) expect(candidates[seat.id]).toEqual([]);
+    expect(state.spareGenerals).toBeUndefined();
+    expect(state.generalSelection!.laterDeal).toBeDefined();
+    expect(redactStateForSeat(state, lordId).generalSelection!.laterDeal).toBeUndefined();
+  });
+
+  it('after the Lord chooses, the rest are shuffled and dealt 5 each, the Lord\'s unchosen candidates included', () => {
+    const state = createGame(identityMode, registry, seatsOf(8), 3);
+    const lordId = lordOf(state).id;
+    const offered = state.generalSelection!.candidates[lordId];
+    const picked = offered[0];
+    const next = afterLordPick(state, registry, picked);
+    const { candidates } = next.generalSelection!;
+    expect(lordId in candidates).toBe(false);
+    for (const seat of next.seats.filter((s) => s.id !== lordId)) expect(candidates[seat.id]).toHaveLength(5);
     const all = Object.values(candidates).flat();
     expect(new Set(all).size).toBe(all.length);
+    expect(all).not.toContain(picked);
+    // Nothing is held back from the pool but the Lord's pick and the spare Generals.
+    expect(all.length + next.spareGenerals!.length).toBeGreaterThanOrEqual(57 - 1 - 3);
+    // The same seed deals the same, whichever candidate the Lord picks from.
+    const sameSeed = afterLordPick(createGame(identityMode, registry, seatsOf(8), 3), registry, picked);
+    expect(sameSeed.generalSelection!.candidates).toEqual(candidates);
   });
 
   it('others have 3 candidates when the pool is short', () => {
     const short = shortRegistry(registry, 30);
     const state = createGame(identityMode, short, seatsOf(8), 3);
     const lordId = lordOf(state).id;
-    const { candidates } = state.generalSelection!;
-    expect(candidates[lordId]).toHaveLength(3);
+    expect(state.generalSelection!.candidates[lordId]).toHaveLength(3);
+    const { candidates } = afterLordPick(state, short).generalSelection!;
     for (const seat of state.seats.filter((s) => s.id !== lordId)) expect(candidates[seat.id]).toHaveLength(3);
   });
 
   it('identityCandidateCounts deals 5, then 3, then nothing as the pool shrinks', () => {
+    // The others are dealt from the pool less the Lord's one pick.
     expect(identityCandidateCounts(8, 57, 0)).toEqual({ lord: 3, others: 5 });
-    expect(identityCandidateCounts(8, 38, 0)).toEqual({ lord: 3, others: 5 });
-    expect(identityCandidateCounts(8, 37, 0)).toEqual({ lord: 3, others: 3 });
-    expect(identityCandidateCounts(8, 24, 0)).toEqual({ lord: 3, others: 3 });
-    expect(identityCandidateCounts(8, 23, 0)).toBeNull();
+    expect(identityCandidateCounts(8, 36, 0)).toEqual({ lord: 3, others: 5 });
+    expect(identityCandidateCounts(8, 35, 0)).toEqual({ lord: 3, others: 3 });
+    expect(identityCandidateCounts(8, 22, 0)).toEqual({ lord: 3, others: 3 });
+    expect(identityCandidateCounts(8, 21, 0)).toBeNull();
     // Each implemented Lord General joins the Lord's candidates, with two others.
     expect(identityCandidateCounts(4, 57, 1)).toEqual({ lord: 3, others: 5 });
     expect(identityCandidateCounts(4, 57, 3)).toEqual({ lord: 5, others: 5 });
@@ -115,19 +137,19 @@ describe('Identity mode setup', () => {
   it('the spare pool is what nobody was dealt, without a General that deals Forms', () => {
     for (const n of [4, 8]) {
       for (let seed = 1; seed <= 10; seed++) {
-        const state = createGame(identityMode, registry, seatsOf(n), seed);
+        const state = afterLordPick(createGame(identityMode, registry, seatsOf(n), seed), registry);
         const dealt = new Set(Object.values(state.generalSelection!.candidates).flat());
         const spare = state.spareGenerals!;
         expect(spare.some((id) => dealt.has(id))).toBe(false);
         expect(new Set(spare).size).toBe(spare.length);
         expect(spare.some((id) => registry.generals.get(id)!.skills.some((sk) => sk.spareGenerals))).toBe(false);
-        expect(spare.length + dealt.size).toBeGreaterThanOrEqual(57 - 1);
+        expect(spare.length + dealt.size).toBeGreaterThanOrEqual(57 - 2);
       }
     }
   });
 
   it('a seat that chooses Zuo Ci holds 2 Forms, which other viewers see only as a count', () => {
-    const start = createGame(identityMode, registry, seatsOf(5), 4);
+    const start = afterLordPick(createGame(identityMode, registry, seatsOf(5), 4), registry);
     const lordId = lordOf(start).id;
     const other = start.seats.find((s) => s.id !== lordId)!.id;
     const candidates = Object.fromEntries(Object.entries(start.generalSelection!.candidates).map(([id, list]) => [id, list.filter((g) => g !== 'zuo-ci')]));
@@ -143,7 +165,7 @@ describe('Identity mode setup', () => {
   });
 
   it('with a short spare pool he holds fewer Forms', () => {
-    const start = createGame(identityMode, registry, seatsOf(5), 4);
+    const start = afterLordPick(createGame(identityMode, registry, seatsOf(5), 4), registry);
     const lordId = lordOf(start).id;
     const other = start.seats.find((s) => s.id !== lordId)!.id;
     const candidates = Object.fromEntries(Object.entries(start.generalSelection!.candidates).map(([id, list]) => [id, list.filter((g) => g !== 'zuo-ci')]));
@@ -156,16 +178,16 @@ describe('Identity mode setup', () => {
     expect(generalPool(registry, 'identity').length).toBe(57);
     expect(identityMaxSeats(registry)).toBe(8);
     expect(identityMode.maxSeats!(registry)).toBe(8);
-    // 3 for the Lord and 3 each for the rest: 20 Generals seat 6.
-    expect(identityMaxSeats(shortRegistry(registry, 20))).toBe(6);
+    // 3 each for the rest, from the pool less the Lord's pick: 20 Generals seat 7.
+    expect(identityMaxSeats(shortRegistry(registry, 20))).toBe(7);
     // Not even 4 seats fit: setup always refuses.
-    expect(identityMaxSeats(shortRegistry(registry, 11))).toBe(3);
+    expect(identityMaxSeats(shortRegistry(registry, 8))).toBe(3);
   });
 
   it('setup throws for 3 seats and for 9', () => {
     expect(() => createGame(identityMode, registry, seatsOf(3), 1)).toThrow(/Identity needs between 4 and 8 seats/);
     expect(() => createGame(identityMode, registry, seatsOf(9), 1)).toThrow(/Identity needs between 4 and 8 seats/);
-    expect(() => createGame(identityMode, shortRegistry(registry, 20), seatsOf(7), 1)).toThrow(/Identity needs between 4 and 6 seats/);
+    expect(() => createGame(identityMode, shortRegistry(registry, 20), seatsOf(8), 1)).toThrow(/Identity needs between 4 and 7 seats/);
   });
 
   it('turn 1 belongs to the Lord seat wherever it sits', () => {
@@ -235,7 +257,7 @@ describe('Identity kill rules', () => {
 
   // A 5-seat game in the Play phase with the given roles (seat-0 .. seat-4), `dead` seats already out.
   function table(roles: IdentityRole[], dead: string[] = []): GameState {
-    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(5), 21), registry);
+    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(5), 24), registry);
     // Rest in the Play phase, whatever the first seat's General asked at the start of its turn.
     const { pendingChoice: _asked, ...settled } = state;
     return {
@@ -263,8 +285,15 @@ describe('Identity kill rules', () => {
 
   const roles: IdentityRole[] = ['lord', 'loyalist', 'rebel', 'rebel', 'traitor'];
 
-  it('killing a Rebel draws 3 for the killer, whatever its role', () => {
-    for (const killerId of ['seat-0', 'seat-1', 'seat-3', 'seat-4']) {
+  it('a Rebel killing a Rebel gets nothing', () => {
+    const before = table(roles);
+    const after = kill(before, 'seat-2', 'seat-3');
+    expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);
+    expect(handOf(after, 'seat-3').cards.length).toBe(handOf(before, 'seat-3').cards.length);
+  });
+
+  it('killing a Rebel draws 3 for the killer, unless the killer is a Rebel', () => {
+    for (const killerId of ['seat-0', 'seat-1', 'seat-4']) {
       const before = table(roles);
       const after = kill(before, 'seat-2', killerId);
       expect(after.seats.find((s) => s.id === 'seat-2')!.eliminated).toBe(true);
