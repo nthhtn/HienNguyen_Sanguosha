@@ -1,8 +1,8 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, CardUse, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
 import { drawPileTop, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, choiceOf, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, heal, isHurt, ownCards, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { killedByLivingOther } from './mountain';
 import { handOf, rescuePlayedFor } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
@@ -370,4 +370,72 @@ export const bottomlessTears: SkillDefinition = {
   ],
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }];
+// Speechless (compulsory): a non-delay Tool another seat aims at him has no effect on him, and a non-delay Tool he uses
+// has no effect on any other seat. Each target of a Tool is checked on its own (Peach Garden heals only him when he
+// plays it), the card is used and wasted for that target, as with the Kingdom Wars cancelling skills. Negate targets no
+// one and delayed Tools are placed, not aimed, so neither is touched.
+type ToolOnTarget = Extract<Effect, { kind: 'ToolOnTargetEffect' }>;
+const isNonDelayTool = (registry: ContentRegistry, cardId: string) => {
+  const def = registry.cards.get(cardId);
+  return def?.category === 'tool' && !def.delayed;
+};
+// Whether a Tool by `userSeatId` at `targetSeatId` is cancelled by the Speechless of `ownerSeatId`.
+const speechlessStops = (registry: ContentRegistry, cardId: string, userSeatId: string, targetSeatId: string, ownerSeatId: string) =>
+  isNonDelayTool(registry, cardId) && userSeatId !== targetSeatId && (targetSeatId === ownerSeatId || userSeatId === ownerSeatId);
+export const speechless: SkillDefinition = {
+  id: 'speechless',
+  compulsory: true,
+  triggers: [
+    {
+      ...on<ToolOnTarget>('before:ToolOnTargetEffect', {
+        condition: (_state, effect, owner, registry) => effect.target.kind === 'seat' && speechlessStops(registry!, effect.tool.as, effect.userSeatId, effect.target.seatId, owner.seatId),
+        effect: (_state, effect, owner) => [used(owner, 'no-effect', effect.userSeatId, effect.tool.as)],
+      }),
+      // Read by bots only: neither aim a Tool at him nor waste his own.
+      stops: (_state: GameState, use: CardUse, ownerSeatId: string, registry: ContentRegistry) => speechlessStops(registry, use.card.as, use.userSeatId, use.targetSeatId, ownerSeatId),
+    },
+  ],
+};
+
+// Recommendation (active, once per turn, Play Phase): he discards 1 to 3 of his cards (hand or worn) and picks another
+// seat, which draws as many; 3 cards of one type (Basic, Tool or Equipment) also recover 1 HP for him if he is hurt.
+const cardTypeOf = (registry: ContentRegistry, card: CardInstance) => registry.cards.get(card.definitionId)?.category;
+export const recommendation: SkillDefinition = {
+  id: 'recommendation',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => ownCards(state, seatId, true).length > 0 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        of: 'cards', eligibleIds: ownCards(state, seatId, true).map((c) => c.instanceId), min: 1, max: 3,
+        then: { kind: 'skill-step', step: skillStep(owner, 'picked') }, onCancel: [],
+      }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (step.step === 'picked') {
+      const own = new Set(ownCards(state, owner.seatId, true).map((c) => c.instanceId));
+      const cards = picked.filter((id) => own.has(id));
+      const others = otherLivingSeatIds(state, owner.seatId);
+      if (cards.length === 0 || cards.length !== picked.length || others.length === 0) return [];
+      const same = cards.length === 3 && new Set(ownCards(state, owner.seatId, true).filter((c) => cards.includes(c.instanceId)).map((c) => cardTypeOf(registry!, c))).size === 1;
+      return [
+        choiceOf(state, owner, {
+          verb: 'give',
+          options: seatOptions(others, (id) => [
+            used(owner, 'recommended', id),
+            ...discardMoves(state, cards),
+            draw(id, cards.length),
+            ...(same ? [skillStep(owner, 'heal')] : []),
+          ]),
+        }),
+      ];
+    }
+    // 'heal': three cards of one type, only when he is hurt.
+    return isLiving(state, owner.seatId) && isHurt(state, owner.seatId) ? [heal(owner.seatId)] : [];
+  },
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }];

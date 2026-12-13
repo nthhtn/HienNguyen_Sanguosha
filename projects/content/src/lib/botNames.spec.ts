@@ -14,8 +14,8 @@ function seeded(seed: number): () => number {
 }
 
 describe('bot names', () => {
-  it('has the 31 pool names', () => {
-    expect(botNameIds()).toHaveLength(31);
+  it('has the 30 pool names', () => {
+    expect(botNameIds()).toHaveLength(30);
     expect(botNameDisplay('zhou-cang', 'en')).toBe('Zhou Cang');
     expect(botNameDisplay('zhou-cang', 'vi')).toBe('Chu Thương');
     expect(botNameDisplay('lu-fan', 'vi')).toBe('Lã Phạm');

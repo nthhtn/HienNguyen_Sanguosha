@@ -806,5 +806,19 @@
         "text": "Người giết Mã Tốc phải bỏ hết bài của mình."
       }
     }
+  },
+  "xu-shu": {
+    "name": "Từ Thứ",
+    "title": "Hiệp sĩ trung hiếu",
+    "skills": {
+      "speechless": {
+        "name": "Vô ngôn",
+        "text": "Cẩm nang không trì hoãn do người chơi khác dùng không có hiệu lực với Từ Thứ. Cẩm nang không trì hoãn do Từ Thứ dùng không có hiệu lực với người chơi khác."
+      },
+      "recommendation": {
+        "name": "Cử tiến",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Từ Thứ có thể bỏ từ 1 đến 3 lá bài (bài trên tay hoặc đang trang bị) và chọn một người chơi khác. Người đó rút số lá bài bằng số lá ông đã bỏ. Nếu ông bỏ 3 lá bài cùng loại, ông hồi 1 Sinh lực."
+      }
+    }
   }
 }

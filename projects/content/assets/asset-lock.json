@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "c1eca62c608c82fde88a65d7340079e663b1ffb9d9ab448bc7624a6fd4321f9c",
+    "output": "02ddffbb72fac237bde6f467439635e0bc0ee65c6ddee84ccdc76239574441f5",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "c1eca62c608c82fde88a65d7340079e663b1ffb9d9ab448bc7624a6fd4321f9c"
+      "preview/index.json": "02ddffbb72fac237bde6f467439635e0bc0ee65c6ddee84ccdc76239574441f5"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -8989,6 +8989,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/wei-yan_insanity-streak_vi.mp4": "d2861eb3cb1756c3fafb860a11e64617506b531bcad276f2812b1b0815ce5a5c"
+    }
+  },
+  "preview/shu/xu-shu_recommendation_en.mp4": {
+    "output": "afdac28728ee1c2b9c43916ad86b0725c33baea6058327e3329fa5c747237e5a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/xu-shu_recommendation_en.mp4": "ee8d00cb802d338a0e7ce0f82534e176af0bed3211f45ffb453b1804f2c0a697"
+    }
+  },
+  "preview/shu/xu-shu_recommendation_vi.mp4": {
+    "output": "dc01cb2c1e4e609cdf18eadf75ff734c57616b32873289c8e9bd792ef898d338",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/xu-shu_recommendation_vi.mp4": "a50aec1c93003502673032a3fe107ed5314ab238742f175fce6c1b82f34701b9"
+    }
+  },
+  "preview/shu/xu-shu_speechless_en.mp4": {
+    "output": "f73f570e5aba52db85201e1932cd68a675fb0ed515f907bacf3096ba0ec8a369",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/xu-shu_speechless_en.mp4": "1f7b85cab0b4112d84316f657f512b68278eea71f771f91a0990dc428b85d66d"
+    }
+  },
+  "preview/shu/xu-shu_speechless_vi.mp4": {
+    "output": "64a46009859e9656d508edcd6b7d14365389dc0adc2454a566a4511e29749bc7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/xu-shu_speechless_vi.mp4": "c5f80a3869760c02a89a0dbb6c6adfcdb35c42cb85f72ffcc893162da57f3f76"
     }
   },
   "preview/shu/zhang-fei_berserk_en.mp4": {

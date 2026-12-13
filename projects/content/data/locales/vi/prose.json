@@ -79,6 +79,7 @@
   "selection": {
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
     "kindness": { "prompt": "Chọn các lá bài để đưa", "confirm": "Đưa" },
+    "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
     "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
     "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
     "green-vesicle": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
@@ -108,6 +109,7 @@
     "instigate": { "prompt": "Chọn một người chơi để đánh Sát vào bạn", "confirm": "Chọn" }
   },
   "seatPick": {
+    "recommendation": "Chọn một người chơi để rút bài",
     "rouse-the-tiger": "Chọn một người chơi để {target} gây sát thương",
     "exile": "Chọn một người chơi để chồng Tướng",
     "brave-spirit": "Chọn một người chơi để rút bài rồi bỏ bài",

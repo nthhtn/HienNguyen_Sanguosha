@@ -193,6 +193,22 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'sow-discord':
     case 'dazzle': // the least useful heart card
       return leastUseful(view, registry, eligible).slice(0, selection.min);
+    // Recommendation: up to 3 spare cards (3 of one type when that heals him); nothing spare, nothing given.
+    case 'recommendation': {
+      if (selection.of !== 'cards') return null;
+      const spare = leastUseful(view, registry, eligible).filter((id) => keepRank(view, registry, id) < 3);
+      if (hurt(me)) {
+        const byType = new Map<string, string[]>();
+        for (const id of eligible) {
+          if (keepRank(view, registry, id) >= 4) continue;
+          const type = registry.cards.get(view.zones.flatMap((z) => z.cards).find((c) => c.instanceId === id)?.definitionId ?? '')?.category ?? '';
+          byType.set(type, [...(byType.get(type) ?? []), id]);
+        }
+        const trio = [...byType.values()].find((ids) => ids.length >= 3);
+        if (trio) return leastUseful(view, registry, trio).slice(0, 3);
+      }
+      return spare.length > 0 ? spare.slice(0, 3) : 'cancel';
+    }
     case 'sow-revolt': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       return [(rankHarmTargets(view, me, seats.filter((s) => !isAlly(me, s, view)).map((s) => s.id), rank, lowestHpFirst)[0] ?? seats[0]).id];
@@ -288,6 +304,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (seats.length === 0) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0])?.id ?? null;
       if (seats.some((s) => s.id === me.id)) return (ally ?? me).id;
       return (firstNonAlly ?? harmless)?.id ?? null;
+    // Recommendation: the seat that draws is an ally, else the first seat offered.
+    case 'recommendation':
+      return (ally ?? harmless)?.id ?? null;
     case 'unyielding': {
       const pick = handSize(view, me) > 3 ? 'discard' : me.combinedHp > 1 ? 'damage' : 'discard';
       return choice.options.some((o) => o.id === pick) ? pick : choice.options[0].id;
@@ -324,6 +343,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
       return others(view, me).some((s) => mayHarm(view, me, s, rank));
+    // Recommendation: a card to spare and an ally to draw.
+    case 'recommendation':
+      return allies.length > 0 && hand.some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Dazzle: a heart card to spare and another seat to give it to.
     case 'dazzle':
       return spare.some((c) => c.suit === 'heart') && others(view, me).length > 0;
@@ -343,7 +365,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'dazzle', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

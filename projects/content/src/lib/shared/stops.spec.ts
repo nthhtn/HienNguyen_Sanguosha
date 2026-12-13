@@ -72,10 +72,25 @@ describe('stops: coverage', () => {
       return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') && !p.endsWith('.spec.ts') ? [p] : [];
     });
   it('only the known files make a card have no effect on a seat', () => {
-    const known = ['shared/armor.ts', 'shared/cancel.ts', 'generals/mountain.ts'];
+    const known = ['shared/armor.ts', 'shared/cancel.ts', 'generals/mountain.ts', 'generals/okf2011.ts'];
     const found = files(root).filter((p) => readFileSync(p, 'utf8').includes("'no-effect'")).map((p) => relative(root, p));
     const unknown = found.filter((p) => !known.includes(p));
     if (unknown.length) throw new Error(`${unknown.join(', ')} yields 'no-effect': declare \`stops\` on the new trigger and add the file to this list in stops.spec.ts`);
     expect(found.sort()).toEqual([...known].sort());
+  });
+});
+
+describe('stops: Xu Shu, Speechless', () => {
+  const tool = (def: string) => used(card('t1', def, 'spade', 5), def, 'black');
+  const xu = (seatId: string) => table({}, { generals: at(seatId, 'xu-shu') });
+  it('a non-delay Tool aimed at him, or used by him on another seat, is wasted', () => {
+    expect(stops(xu('seat-b'), tool('duel'))).toBe(true);
+    expect(stops(xu('seat-a'), tool('duel'))).toBe(true);
+  });
+  it('a delayed Tool, a Sha, and a seat apart from him are not stopped', () => {
+    expect(stops(xu('seat-b'), tool('capture'))).toBe(false);
+    expect(stops(xu('seat-a'), tool('capture'))).toBe(false);
+    expect(stops(xu('seat-b'), sha())).toBe(false);
+    expect(stops(xu('seat-c'), tool('duel'))).toBe(false);
   });
 });

@@ -652,3 +652,157 @@ describe('Ma Su: Bottomless Tears', () => {
     });
   });
 });
+
+describe('Xu Shu: Speechless', () => {
+  const xs = { generals: { 'seat-a': ['xu-shu', 'filler-dong-zhuo'] as [string, string] } };
+  const tool = (id: string, def: string) => card(id, def, 'spade', 5);
+  const nobody = (s: GameState) => { let r = s; while (r.pendingResponse) r = h.pass(r); return r; };
+  const own = (cards: Record<string, ReturnType<typeof card>[]>, o: Record<string, unknown> = {}) => table(cards, { ...xs, ...o });
+  const byOther = (cards: Record<string, ReturnType<typeof card>[]>) => table(cards, { ...xs, owner: 'seat-b' });
+
+  it('a Duel another seat plays on him has no effect, and the card is wasted', () => {
+    const s = nobody(h.play(byOther({ 'seat-b:hand': [tool('d', 'duel')] }), 'd', 'seat-a'));
+    expect(s.pendingResponse).toBeNull();
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(ids(s, 'discardPile')).toContain('d');
+    expect(abilityLog(s).some((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'speechless' && e.outcome === 'no-effect')).toBe(true);
+  });
+
+  it('Steal and Break at him have no effect: nothing is taken or discarded', () => {
+    for (const def of ['steal', 'break']) {
+      const s = nobody(h.play(byOther({ 'seat-b:hand': [tool('t', def)], 'seat-a:hand': [card('x', 'shan')] }), 't', 'seat-a'));
+      expect(s.pendingChoice).toBeUndefined();
+      expect(handIds(s, 'seat-a')).toEqual(['x']);
+    }
+  });
+
+  it('a Duel he plays on another seat has no effect either', () => {
+    const s = nobody(h.play(own({ 'seat-a:hand': [tool('d', 'duel')] }), 'd', 'seat-b'));
+    expect(s.pendingResponse).toBeNull();
+    expect(hp(s, 'seat-b')).toBe(4);
+    expect(hp(s, 'seat-a')).toBe(4);
+  });
+
+  it('a group Tool by another seat skips him only: Barbarians damage the others', () => {
+    const s = nobody(h.play(byOther({ 'seat-b:hand': [tool('b', 'barbarians')] }), 'b'));
+    let r = s;
+    while (r.pendingResponse) r = h.pass(r);
+    expect(hp(r, 'seat-a')).toBe(4);
+    expect(hp(r, 'seat-c')).toBe(3);
+    expect(hp(r, 'seat-d')).toBe(3);
+  });
+
+  it('Peach Garden he plays heals only him', () => {
+    const base = own({ 'seat-a:hand': [tool('p', 'peach-garden')] }, { hp: { 'seat-a': 2, 'seat-b': 2, 'seat-c': 2, 'seat-d': 2 } });
+    const s = nobody(h.play(base, 'p'));
+    expect(hp(s, 'seat-a')).toBe(3);
+    expect(hp(s, 'seat-b')).toBe(2);
+    expect(hp(s, 'seat-c')).toBe(2);
+  });
+
+  it('Peach Garden another seat plays skips him', () => {
+    const base = table({ 'seat-b:hand': [tool('p', 'peach-garden')] }, { ...xs, owner: 'seat-b', hp: { 'seat-a': 2, 'seat-b': 2, 'seat-c': 2, 'seat-d': 2 } });
+    const s = nobody(h.play(base, 'p'));
+    expect(hp(s, 'seat-a')).toBe(2);
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(hp(s, 'seat-c')).toBe(3);
+  });
+
+  it('Harvest he plays gives picks to him only', () => {
+    const base = own({ 'seat-a:hand': [tool('h', 'harvest')], drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan'), card('d4', 'shan')] });
+    let s = h.play(base, 'h');
+    s = nobody(s);
+    expect(s.pendingChoice?.seatId).toBe('seat-a');
+    s = h.choose(s, 'd1');
+    s = nobody(s);
+    expect(s.pendingChoice).toBeUndefined();
+    expect(handIds(s, 'seat-a')).toEqual(['d1']);
+    expect(handIds(s, 'seat-b')).toEqual([]);
+  });
+
+  it('a Tool aimed at himself alone still works: Draw Two', () => {
+    const s = nobody(h.play(own({ 'seat-a:hand': [tool('t', 'draw-two')], drawPile: [card('d1', 'shan'), card('d2', 'shan')] }), 't'));
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
+  });
+
+  it('delayed Tools still work on him, and he can still place them', () => {
+    const on = h.play(byOther({ 'seat-b:hand': [card('c', 'capture', 'spade', 6)] }), 'c', 'seat-a');
+    expect(ids(on, 'seat-a:judgment')).toEqual(['c']);
+    const from = h.play(own({ 'seat-a:hand': [card('c', 'capture', 'spade', 6)] }), 'c', 'seat-b');
+    expect(ids(from, 'seat-b:judgment')).toEqual(['c']);
+  });
+
+  it('Sha is untouched', () => {
+    const s = h.play(own({ 'seat-a:hand': [card('s', 'sha')] }), 's', 'seat-b');
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+  });
+});
+
+describe('Xu Shu: Recommendation', () => {
+  const xs = { generals: { 'seat-a': ['xu-shu', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 }, maxHp: { 'seat-a': 3 } };
+  const basics = [card('b1', 'sha'), card('b2', 'shan'), card('b3', 'peach', 'heart'), card('b4', 'sha', 'club')];
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:hand': basics, drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan'), card('d4', 'shan')], ...cards }, { ...xs, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'recommendation');
+  const recommend = (s: GameState, picks: string[], target = 'seat-b') => h.choose(h.select(h.useSkill(s, 'seat-a', 'recommendation'), ...picks), target);
+
+  it('is offered in his Play Phase with a card and another seat, once per turn', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({ 'seat-a:hand': [] }))).toBe(false);
+    expect(offered(start({}, { phase: 'Draw' }))).toBe(false);
+    expect(offered(recommend(start(), ['b1']))).toBe(false);
+  });
+
+  it('discards 1 to 3 cards and the chosen seat draws as many', () => {
+    for (const picks of [['b1'], ['b1', 'b2'], ['b1', 'b2', 'b3']]) {
+      const s = recommend(start(), picks);
+      expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2', 'd3'].slice(0, picks.length));
+      expect(ids(s, 'discardPile')).toEqual(expect.arrayContaining(picks));
+    }
+  });
+
+  it('needs at least 1 card and allows at most 3', () => {
+    const s = h.useSkill(start(), 'seat-a', 'recommendation');
+    expect(s.pendingSelection).toMatchObject({ min: 1, max: 3 });
+  });
+
+  it('may discard worn cards, which are discarded from play', () => {
+    const s = recommend(start({ 'seat-a:equip': [card('w1', 'silver-lion', 'club', 1)] }), ['w1', 'b1']);
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+    expect(ids(s, 'discardPile')).toEqual(expect.arrayContaining(['w1', 'b1']));
+    expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2']);
+  });
+
+  it('cannot choose himself', () => {
+    const s = h.select(h.useSkill(start(), 'seat-a', 'recommendation'), 'b1');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-c', 'seat-d']);
+  });
+
+  it('3 cards of one type recover 1 HP', () => {
+    expect(hp(recommend(start(), ['b1', 'b2', 'b3']), 'seat-a')).toBe(3);
+  });
+
+  it('3 cards of different types, or fewer than 3, do not', () => {
+    const mixed = start({ 'seat-a:hand': [card('b1', 'sha'), card('b2', 'shan'), card('t1', 'duel')] });
+    expect(hp(recommend(mixed, ['b1', 'b2', 't1']), 'seat-a')).toBe(2);
+    expect(hp(recommend(start(), ['b1', 'b2']), 'seat-a')).toBe(2);
+  });
+
+  it('3 Tools count as one type, delayed or not, and so do 3 Equipment cards of different slots', () => {
+    const tools = start({ 'seat-a:hand': [card('t1', 'duel'), card('t2', 'steal'), card('t3', 'capture', 'spade', 6)] });
+    expect(hp(recommend(tools, ['t1', 't2', 't3']), 'seat-a')).toBe(3);
+    const gear = start({ 'seat-a:hand': [card('g1', 'silver-lion', 'club', 1), card('g2', 'serpent-spear', 'spade', 5)], 'seat-a:equip': [card('g3', 'green-dragon-blade', 'spade', 5)] });
+    expect(hp(recommend(gear, ['g1', 'g2', 'g3']), 'seat-a')).toBe(3);
+  });
+
+  it('at full HP nothing is healed, and the discard and draw still happen', () => {
+    const s = recommend(start({}, { hp: { 'seat-a': 3 } }), ['b1', 'b2', 'b3']);
+    expect(hp(s, 'seat-a')).toBe(3);
+    expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2', 'd3']);
+  });
+
+  it('cancelling the pick spends nothing', () => {
+    const s = h.cancel(h.useSkill(start(), 'seat-a', 'recommendation'));
+    expect(offered(s)).toBe(true);
+  });
+});
