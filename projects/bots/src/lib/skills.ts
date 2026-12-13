@@ -119,6 +119,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return harmable(target) && handCards(view, me).some((c) => registry.cards.get(c.definitionId)?.category === 'basic' && keepRank(view, registry, c.instanceId) < 3);
     case 'unyielding':
       return harmable(target);
+    // Broken Arms: on a foe (it loses a turn and draws), and on an ally only to turn it face up.
+    case 'broken-arms':
+      return !!target && (mayHarm(view, me, target, rank) || !!target.faceDown);
     // Deathly Counsel: only when a non-ally has a hand or equipment card to lose.
     case 'kingdomWars:deathly-counsel':
       return others(view, me).some((s) => harmable(s) && [s.hand.zoneId, s.equipped.zoneId].some((id) => (view.zones.find((z) => z.id === id)?.cards.length ?? 0) > 0));

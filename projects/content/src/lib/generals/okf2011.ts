@@ -487,4 +487,30 @@ export const whirlwind: SkillDefinition = {
   },
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }];
+// Broken Arms (may): when his Sha damages a seat (any Sha of his: played, converted or made by a skill; each seat of a
+// chain on its own), he may make it turn over (either way) and it draws as many cards as its HP after the damage, at
+// most 5. Like Grudge's damage half the offer is a step, so it waits for a dying round and is skipped if the seat dies.
+const BROKEN_ARMS_MAX = 5;
+export const brokenArms: SkillDefinition = {
+  id: 'broken-arms',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) =>
+        isLiving(state, owner.seatId) &&
+        event.damage.source?.kind === 'seat' && event.damage.source.seatId === owner.seatId &&
+        event.damage.target.kind === 'seat' && event.damage.target.seatId !== owner.seatId &&
+        event.damage.amount > 0 && event.damage.cause?.card?.as === 'sha',
+      effect: (_state, event, owner) => [skillStep(owner, 'offer', { target: damagedSeatId(event)! })],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const target = step.data?.['target'] as string;
+    const seat = state.seats.find((s) => s.id === target);
+    if (!isLiving(state, owner.seatId) || !seat || seat.eliminated || seat.combinedHp < 1) return [];
+    const turn: Effect = seat.faceDown ? { kind: 'TurnFaceUpEffect', seatId: target } : { kind: 'TurnFaceDownEffect', seatId: target };
+    return [ask(owner, [used(owner, 'flipped', target), turn, draw(target, Math.min(BROKEN_ARMS_MAX, seat.combinedHp))], [], target)];
+  },
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }];

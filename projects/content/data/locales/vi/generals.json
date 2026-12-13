@@ -830,5 +830,15 @@
         "text": "Mỗi khi Lăng Thống mất bài trang bị, ông có thể chọn một: tấn công một người chơi khác mà không cần lá Sát, hoặc gây 1 sát thương cho người chơi ở khoảng cách 1 trở xuống. Mất nhiều lá trang bị cùng lúc chỉ tính một lần."
       }
     }
+  },
+  "xu-sheng": {
+    "name": "Từ Thịnh",
+    "title": "Cánh tay sắt của Giang Đông",
+    "skills": {
+      "broken-arms": {
+        "name": "Phá quân",
+        "text": "Khi Sát của Từ Thịnh gây sát thương cho một người chơi, ông có thể bắt người đó lật mặt, và người đó rút số lá bài bằng Sinh lực còn lại của họ sau sát thương, tối đa 5."
+      }
+    }
   }
 }

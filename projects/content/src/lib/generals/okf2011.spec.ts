@@ -896,3 +896,73 @@ describe('Ling Tong: Whirlwind', () => {
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-d']);
   });
 });
+
+describe('Xu Sheng: Broken Arms', () => {
+  const xsh = { generals: { 'seat-a': ['xu-sheng', 'filler-dong-zhuo'] as [string, string] } };
+  const shaCard = { as: 'sha', colour: 'none' as const, physical: [] };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ drawPile: Array.from({ length: 8 }, (_, i) => card(`d${i + 1}`, 'shan')), ...cards }, { ...xsh, ...o });
+  const dmg = (m: typeof h, s: GameState, source: string | null, target = 'seat-b', o: { card?: typeof shaCard | null; chained?: boolean } = {}) =>
+    m.run(s, [{ kind: 'DamageEffect', damage: { source: source ? { kind: 'seat' as const, seatId: source } : null, target: { kind: 'seat' as const, seatId: target }, amount: 1, nature: 'normal' as const, ...(o.card === null ? {} : { cause: { card: o.card ?? shaCard } }), ...(o.chained ? { chained: true } : {}) } }]);
+  const faceDownOf = (s: GameState, id: string) => !!s.seats.find((x) => x.id === id)!.faceDown;
+
+  it('asks after his Sha damages a seat; Use turns it over and it draws as many cards as its HP', () => {
+    let s = dmg(h, start(), 'seat-a');
+    expect(askedAbout(s)).toBe('broken-arms');
+    s = h.use(s);
+    expect(faceDownOf(s, 'seat-b')).toBe(true);
+    expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2', 'd3']);
+  });
+
+  it('Don\'t does nothing', () => {
+    const s = h.decline(dmg(h, start(), 'seat-a'));
+    expect(faceDownOf(s, 'seat-b')).toBe(false);
+    expect(handIds(s, 'seat-b')).toEqual([]);
+  });
+
+  it('a face-down target turns face up', () => {
+    const base = start();
+    const down = { ...base, seats: base.seats.map((x) => (x.id === 'seat-b' ? { ...x, faceDown: true as const } : x)) };
+    const s = h.use(dmg(h, down, 'seat-a'));
+    expect(faceDownOf(s, 'seat-b')).toBe(false);
+    expect(handIds(s, 'seat-b')).toHaveLength(3);
+  });
+
+  it('draws at most 5', () => {
+    const s = h.use(dmg(h, start({}, { hp: { 'seat-b': 8 }, maxHp: { 'seat-b': 8 } }), 'seat-a'));
+    expect(handIds(s, 'seat-b')).toHaveLength(5);
+  });
+
+  it('counts a Sha made by a skill, and each seat damaged along a chain', () => {
+    let s = dmg(h, start(), 'seat-a', 'seat-b', { chained: true });
+    expect(askedAbout(s)).toBe('broken-arms');
+    s = h.use(s);
+    s = dmg(h, s, 'seat-a', 'seat-c', { chained: true });
+    expect(askedAbout(s)).toBe('broken-arms');
+  });
+
+  it('does not count a Tool\'s damage, damage with no card, another seat\'s Sha, or damage to himself', () => {
+    expect(askedAbout(dmg(h, start(), 'seat-a', 'seat-b', { card: { as: 'duel', colour: 'none', physical: [] } as unknown as typeof shaCard }))).toBeNull();
+    expect(askedAbout(dmg(h, start(), 'seat-a', 'seat-b', { card: null }))).toBeNull();
+    expect(askedAbout(dmg(h, start(), 'seat-c'))).toBeNull();
+    expect(askedAbout(dmg(h, start(), 'seat-a', 'seat-a'))).toBeNull();
+  });
+
+  it('waits for a dying round, asks if the target is saved, and not at all if it dies', () => {
+    const hurt = (cards: Record<string, ReturnType<typeof card>[]> = {}) => start(cards, { hp: { 'seat-b': 1 } });
+    const dying = dmg(hk, hurt(), 'seat-a');
+    expect(dying.pendingResponse?.respondingSeatId).toBe('seat-b');
+    expect(askedAbout(dying)).toBeNull();
+    const saved = hk.respond(dmg(hk, hurt({ 'seat-b:hand': [card('p1', 'peach', 'heart')] }), 'seat-a'), 'p1');
+    expect(askedAbout(saved)).toBe('broken-arms');
+    let dead = dmg(hk, hurt(), 'seat-a');
+    while (dead.pendingResponse) dead = hk.pass(dead);
+    expect(askedAbout(dead)).toBeNull();
+  });
+
+  it('is not asked once he is out of the game', () => {
+    const base = start();
+    const gone = { ...base, seats: base.seats.map((x) => (x.id === 'seat-a' ? { ...x, eliminated: true } : x)) };
+    expect(askedAbout(dmg(h, gone, 'seat-a'))).toBeNull();
+  });
+});

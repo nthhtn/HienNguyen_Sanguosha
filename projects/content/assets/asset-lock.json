@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "0b808730757fb575d231c309e32a7cb3df3ff190c19762a2cfacfa2d09ff9d0e",
+    "output": "68a38b30d5a32865dc8011f3d49b2c323c8ca53dbb3c07074d3bbbcb2356408e",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "0b808730757fb575d231c309e32a7cb3df3ff190c19762a2cfacfa2d09ff9d0e"
+      "preview/index.json": "68a38b30d5a32865dc8011f3d49b2c323c8ca53dbb3c07074d3bbbcb2356408e"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9773,6 +9773,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/xiao-qiao_rosy-cheeks_vi.mp4": "082cefc77269577b98f0fa9bf2343624fa4cc05e9f6040139d2a8f0ae02379e2"
+    }
+  },
+  "preview/wu/xu-sheng_broken-arms_en.mp4": {
+    "output": "9c78f2cf6e6783c8295432117fa82013cc2acddb19158e1cc7bd6e078ceaf461",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/xu-sheng_broken-arms_en.mp4": "9c75ba2d66a3c0989ebf2cfe4923d47260d9a281db8c3e12745a2cbd27aaa1a6"
+    }
+  },
+  "preview/wu/xu-sheng_broken-arms_vi.mp4": {
+    "output": "3cf0a542c4e7f6587831feadb6d47305641c2e3281e54d53e50a392a43c8559c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/xu-sheng_broken-arms_vi.mp4": "9a12a8865d2cd12e8760c090c2b4c33b0d8c39ca8fe0b31ad2b13e4cb3cba796"
     }
   },
   "preview/wu/zhang-zhao-and-zhang-hong_blunt-advice_en.mp4": {
