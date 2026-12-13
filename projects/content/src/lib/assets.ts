@@ -79,7 +79,11 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 }
 
 // Generals whose skin has no death voice file yet.
-const NO_DEATH_VOICE = new Set(['zuo-ci']);
+// The OKF 2011 Generals have a skin but no recording yet (developer, 2026-12-13): they play their Kingdom's cry.
+const NO_DEATH_VOICE = new Set([
+  'zuo-ci',
+  'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun',
+]);
 
 // A General's death voice: /audio/death/generals/<skin>.ogg, named like the skin by its pinyin and
 // filed under its force (Cao Cao: wei/caocao.ogg). Null for a General with no skin or no recording.
