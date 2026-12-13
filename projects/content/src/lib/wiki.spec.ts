@@ -405,8 +405,8 @@ describe('add-on Generals in the Wiki', () => {
 
   it('labels an OKF General with its pack and lists it after the base packs of its Force', () => {
     const wei = wikiGenerals(['okf']).filter((g) => g.kingdom === 'Wei');
-    expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF');
-    const firstOkf = wei.findIndex((g) => g.expansion === 'OKF');
-    expect(wei.slice(firstOkf).every((g) => g.expansion === 'OKF')).toBe(true);
+    expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF2011');
+    const firstOkf = wei.findIndex((g) => g.expansion === 'OKF2011');
+    expect(wei.slice(firstOkf).every((g) => g.expansion === 'OKF2011')).toBe(true);
   });
 });
