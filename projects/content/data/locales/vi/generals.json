@@ -778,5 +778,19 @@
         "text": "Mỗi khi số bài trên tay của Trương Xuân Hoa ít hơn số Sinh lực nàng đã mất, nàng có thể rút bài cho đến khi số bài trên tay bằng số Sinh lực đã mất. Kỹ năng này không kích hoạt trong giai đoạn bỏ bài của nàng."
       }
     }
+  },
+  "fa-zheng": {
+    "name": "Pháp Chính",
+    "title": "Thục Hán phụ dực",
+    "skills": {
+      "grudge": {
+        "name": "Ân oán",
+        "text": "Khi người chơi khác gây sát thương cho Pháp Chính, người đó phải đưa cho ông 1 lá Cơ (♥) từ bài trên tay hoặc mất 1 Sinh lực. Khi người chơi khác hồi Sinh lực cho ông, người đó rút 1 lá bài cho mỗi điểm Sinh lực được hồi."
+      },
+      "dazzle": {
+        "name": "Huyễn hoặc",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Pháp Chính có thể đưa cho người chơi khác 1 lá Cơ (♥) từ bài trên tay. Sau đó ông phải lấy 1 lá bài trên tay (ngẫu nhiên) hoặc 1 lá bài đang trang bị của người đó, rồi đưa lá bài ấy cho một người chơi bất kỳ, trừ chủ cũ của nó."
+      }
+    }
   }
 }

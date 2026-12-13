@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "a7f677857a4b06bd76094054c2502bcfce278f3c1d235bd1a5f1af389e070f55",
+    "output": "4e55f3ac8a12fdee37fa9a0791197028f14fc51683f35d1c160108a8e96d16ce",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "a7f677857a4b06bd76094054c2502bcfce278f3c1d235bd1a5f1af389e070f55"
+      "preview/index.json": "4e55f3ac8a12fdee37fa9a0791197028f14fc51683f35d1c160108a8e96d16ce"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -8639,6 +8639,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/zou-shi_impetus-for-conflicts_vi.mp4": "1f304f9b6c43ac1e064748402d51d80a52193b19408ef352fc04f30a6fc9cc07"
+    }
+  },
+  "preview/shu/fa-zheng_dazzle_en.mp4": {
+    "output": "b053c23419bbe48063c2bf342601b551c4d19e0e6eb96bdac7deaa17315db657",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/fa-zheng_dazzle_en.mp4": "40c9e7d0ceff2d3e4f082ebdf0065497d2e1aa3c5610129f85075f85023454cb"
+    }
+  },
+  "preview/shu/fa-zheng_dazzle_vi.mp4": {
+    "output": "879cd7de757d870c96074afc6e8d612cd5f4a04ebe057d8653e9dc2d298921f3",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/fa-zheng_dazzle_vi.mp4": "91f3ce3bc3eb88e9cd5ded325a690ea6348798d0227509de78a776fdb7bcca60"
+    }
+  },
+  "preview/shu/fa-zheng_grudge_en.mp4": {
+    "output": "69aefca3ff0b6810662cd325c62dfdf89a7bacea0edfd6ecf1c09edf2e6c6043",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/fa-zheng_grudge_en.mp4": "4304415e6fe8c44cbb1335232c265730aa2ff4bbd94ac23f3401c4b1f94cf50b"
+    }
+  },
+  "preview/shu/fa-zheng_grudge_vi.mp4": {
+    "output": "96fed9e2151ba76fd4446e430a291270b3e2e7b35f3ca9d5d03190077c56d632",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/fa-zheng_grudge_vi.mp4": "31b87d8a6bc86c44b8115a3a538f2981b1528bf661d8ec86e527ba44c81df197"
     }
   },
   "preview/shu/fire-zhuge-liang_arson_en.mp4": {

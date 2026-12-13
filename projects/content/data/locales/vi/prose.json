@@ -82,6 +82,7 @@
     "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
     "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
     "green-vesicle": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
+    "dazzle": { "prompt": "Chọn một lá Cơ để đưa", "confirm": "Đưa bài" },
     "sow-discord": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
     "displace": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
     "raid": { "prompt": "Chọn 1 hoặc 2 người chơi để lấy một lá bài trên tay", "confirm": "Lấy" },

@@ -33,7 +33,7 @@ describe('Wiki Cards in Vietnamese', () => {
     const el = await open('/wiki/generals');
     expect(text(el.querySelector('h2'))).toBe('Tướng');
     expect(text(el.querySelector('.summary'))).toMatch(new RegExp(`^${57 + okf.length} Tướng · \\d+ đã có kỹ năng trong trò chơi$`));
-    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
     const caoCao = entry(el, 'cao-cao');
     expect(text(caoCao.querySelector('.name'))).toBe('Tào Tháo');
     expect(text(caoCao.querySelector('.kingdom-tag'))).toBe('Ngụy');
@@ -126,7 +126,7 @@ describe('Wiki Cards in Vietnamese', () => {
     await i18n.setLocale('vi');
     harness.detectChanges();
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
     expect(text(entry(el, 'cao-cao').querySelector('.name'))).toBe('Tào Tháo');
   });
 });

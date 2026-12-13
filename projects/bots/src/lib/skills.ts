@@ -191,6 +191,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'marriage':
     case 'green-vesicle':
     case 'sow-discord':
+    case 'dazzle': // the least useful heart card
       return leastUseful(view, registry, eligible).slice(0, selection.min);
     case 'sow-revolt': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
@@ -273,6 +274,17 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       return (choice.reason.targetSeatId ? byHighestHp(seats)[0] : bestHarmed)?.id ?? cancelId ?? frozenHarmed?.id ?? harmless?.id ?? null;
     case 'sow-revolt':
       return leastShownSuit(view, choice.reason.owner.seatId);
+    // Grudge (the damager's choice): give the least useful heart card when it is spare or HP is 1, else lose the HP.
+    case 'grudge': {
+      const least = leastUseful(view, registry, choice.options.filter((o) => o.shows.kind === 'card').map((o) => o.id))[0];
+      return least && (me.combinedHp <= 1 || keepRank(view, registry, least) < 3) ? least : 'lose-hp';
+    }
+    // Dazzle: the heart goes to a non-ally, else an ally; the take is a worn card first, else the hand; the taken card
+    // goes to an ally, else the bot keeps it.
+    case 'dazzle':
+      if (seats.length === 0) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0])?.id ?? null;
+      if (seats.some((s) => s.id === me.id)) return (ally ?? me).id;
+      return (firstNonAlly ?? harmless)?.id ?? null;
     case 'unyielding': {
       const pick = handSize(view, me) > 3 ? 'discard' : me.combinedHp > 1 ? 'damage' : 'discard';
       return choice.options.some((o) => o.id === pick) ? pick : choice.options[0].id;
@@ -306,6 +318,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
       return others(view, me).some((s) => mayHarm(view, me, s, rank));
+    // Dazzle: a heart card to spare and another seat to give it to.
+    case 'dazzle':
+      return spare.some((c) => c.suit === 'heart') && others(view, me).length > 0;
     case 'sow-discord': {
       const males = others(view, me).filter((s) => genderOf(s, registry) === 'male');
       return males.length >= 2 && males.some((s) => mayHarm(view, me, s, rank));
@@ -322,7 +337,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

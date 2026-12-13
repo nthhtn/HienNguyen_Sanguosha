@@ -117,3 +117,16 @@ export function handOf(state: GameState, seatId: string): CardInstance[] {
   const seat = state.seats.find((s) => s.id === seatId);
   return (seat && state.zones.find((z) => z.id === seat.hand.zoneId)?.cards) ?? [];
 }
+
+// The Peach just played to save `ownerSeatId` from the brink of death, by another seat: the latest card played
+// when no heal has landed since (the rescue heals first thing, so a later heal is not this Peach's).
+export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId: string } | null {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'HealEvent') return null;
+    if (entry.kind !== 'CardPlayedEvent') continue;
+    const peach = entry.card.as === 'peach' && entry.inResponseTo?.dyingSeatId === ownerSeatId && entry.seatId !== ownerSeatId;
+    return peach ? { seatId: entry.seatId } : null;
+  }
+  return null;
+}

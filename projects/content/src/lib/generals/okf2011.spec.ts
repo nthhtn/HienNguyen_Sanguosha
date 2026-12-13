@@ -319,3 +319,173 @@ describe('Zhang Chunhua: Mourning', () => {
     expect(askedAbout(discardsOf(eliminated(start(three()), 'seat-a'), 'c1', 'c2'))).toBeNull();
   });
 });
+
+describe('Fa Zheng: Grudge', () => {
+  const fz = { generals: { 'seat-a': ['fa-zheng', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan')], ...cards }, { ...fz, ...o });
+  const dmg = (s: GameState, source: string | null, amount = 1, target = 'seat-a') =>
+    h.run(s, [{ kind: 'DamageEffect', damage: { source: source ? { kind: 'seat' as const, seatId: source } : null, target: { kind: 'seat' as const, seatId: target }, amount, nature: 'normal' as const } }]);
+  const healBy = (s: GameState, source: string | undefined, amount = 1, target = 'seat-a') =>
+    h.run(s, [{ kind: 'HealEffect', target: { kind: 'seat', seatId: target }, amount, ...(source ? { source } : {}) }]);
+
+  describe('damage', () => {
+    it('asks the damager, who gives him a heart card from hand', () => {
+      let s = dmg(start({ 'seat-b:hand': [heart('r1'), club('c1')] }), 'seat-b');
+      expect(askedAbout(s)).toBe('grudge');
+      expect(s.pendingChoice?.seatId).toBe('seat-b');
+      expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['r1', 'lose-hp']);
+      s = h.choose(s, 'r1');
+      expect(handIds(s, 'seat-a')).toEqual(['r1']);
+      expect(handIds(s, 'seat-b')).toEqual(['c1']);
+      expect(hp(s, 'seat-b')).toBe(4);
+    });
+
+    it('or the damager loses 1 HP', () => {
+      const s = h.choose(dmg(start({ 'seat-b:hand': [heart('r1')] }), 'seat-b'), 'lose-hp');
+      expect(hp(s, 'seat-b')).toBe(3);
+      expect(handIds(s, 'seat-a')).toEqual([]);
+    });
+
+    it('with no heart card in hand the damager loses 1 HP without being asked', () => {
+      const s = dmg(start({ 'seat-b:hand': [club('c1')] }), 'seat-b');
+      expect(askedAbout(s)).toBeNull();
+      expect(hp(s, 'seat-b')).toBe(3);
+    });
+
+    it('does nothing for damage without a source, damage he deals to himself, or damage to another seat', () => {
+      expect(askedAbout(dmg(start({ 'seat-b:hand': [heart('r1')] }), null))).toBeNull();
+      const self = dmg(start({ 'seat-a:hand': [heart('r1')] }), 'seat-a');
+      expect(askedAbout(self)).toBeNull();
+      expect(hp(self, 'seat-a')).toBe(3);
+      expect(askedAbout(dmg(start({ 'seat-b:hand': [heart('r1')] }), 'seat-b', 1, 'seat-c'))).toBeNull();
+    });
+
+    it('asks once for one damage instance of 2 points, and once more for a second instance', () => {
+      let s = dmg(start({ 'seat-b:hand': [heart('r1'), heart('r2')] }), 'seat-b', 2);
+      s = h.choose(s, 'r1');
+      expect(askedAbout(s)).toBeNull();
+      s = dmg(s, 'seat-b');
+      expect(askedAbout(s)).toBe('grudge');
+    });
+
+    it('settles a dying round first, asks after he is saved, and not at all if he dies', () => {
+      const cards = { 'seat-b:hand': [heart('r1')] };
+      const dying = dmg2(start(cards, { hp: { 'seat-a': 1 } }));
+      expect(dying.pendingResponse?.respondingSeatId).toBe('seat-a');
+      expect(askedAbout(dying)).toBeNull();
+      const base = start({ ...cards, 'seat-a:hand': [card('p1', 'peach', 'heart')] }, { hp: { 'seat-a': 1 } });
+      const saved = hk.respond(dmg2(base), 'p1');
+      expect(askedAbout(saved)).toBe('grudge');
+      let dead = dmg2(start(cards, { hp: { 'seat-a': 1 } }));
+      while (dead.pendingResponse) dead = hk.pass(dead);
+      expect(askedAbout(dead)).toBeNull();
+    });
+    // The same damage under the Guozhan mode, whose dying round opens.
+    const dmg2 = (s: GameState) => hk.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+
+    it('the damager\'s lost HP is not damage: no Grudge from it, and no other damage trigger', () => {
+      const s = h.choose(dmg(start({ 'seat-b:hand': [heart('r1')] }, { generals: { 'seat-a': ['fa-zheng', 'filler-dong-zhuo'], 'seat-b': ['fa-zheng', 'filler-dong-zhuo'] } }), 'seat-b'), 'lose-hp');
+      expect(hp(s, 'seat-b')).toBe(3);
+      expect(askedAbout(s)).toBeNull();
+    });
+  });
+
+  describe('healing', () => {
+    it('the healer draws 1 card per HP he recovers', () => {
+      const s = healBy(start({}, { hp: { 'seat-a': 1 } }), 'seat-b', 2);
+      expect(hp(s, 'seat-a')).toBe(3);
+      expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2']);
+    });
+
+    it('draws only for what is actually recovered', () => {
+      const s = healBy(start({}, { hp: { 'seat-a': 3 } }), 'seat-b', 3);
+      expect(handIds(s, 'seat-b')).toEqual(['d1']);
+      expect(handIds(healBy(start(), 'seat-b', 2), 'seat-b')).toEqual([]);
+    });
+
+    it('does nothing for a heal with no source, or his own', () => {
+      expect(handIds(healBy(start({}, { hp: { 'seat-a': 1 } }), undefined), 'seat-b')).toEqual([]);
+      expect(handIds(healBy(start({}, { hp: { 'seat-a': 1 } }), 'seat-a'), 'seat-a')).toEqual([]);
+    });
+
+    it('does nothing when someone else is healed', () => {
+      expect(handIds(healBy(start({}, { hp: { 'seat-c': 1 } }), 'seat-b', 1, 'seat-c'), 'seat-b')).toEqual([]);
+    });
+
+    it('a Peach another seat plays in his dying round draws that seat a card', () => {
+      const base = start({ 'seat-b:hand': [card('p1', 'peach', 'heart')] }, { hp: { 'seat-a': 1 } });
+      let s = hk.run(base, [{ kind: 'LoseHpEffect', seatId: 'seat-a', amount: 1 }]);
+      s = hk.pass(s);
+      expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+      s = hk.respond(s, 'p1');
+      expect(hp(s, 'seat-a')).toBe(1);
+      expect(handIds(s, 'seat-b')).toEqual(['d1']);
+    });
+
+    it('Peach Garden he is healed by draws its user a card', () => {
+      const base = start({ 'seat-b:hand': [card('pg', 'peach-garden', 'heart')] }, { hp: { 'seat-a': 2 }, owner: 'seat-b' });
+      const s = h.play(base, 'pg');
+      expect(hp(s, 'seat-a')).toBe(3);
+      expect(handIds(s, 'seat-b')).toEqual(['d1']);
+    });
+  });
+});
+
+describe('Fa Zheng: Dazzle', () => {
+  const fz = { generals: { 'seat-a': ['fa-zheng', 'filler-dong-zhuo'] as [string, string] } };
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'dazzle');
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) => table({ 'seat-a:hand': [heart('r1'), club('c1')], ...cards }, { ...fz, ...o });
+  // Uses Dazzle, gives r1 to seat-b.
+  const gives = (s: GameState) => h.choose(h.select(h.useSkill(s, 'seat-a', 'dazzle'), 'r1'), 'seat-b');
+
+  it('is offered in his Play Phase with a heart card in hand, and not without one', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({ 'seat-a:hand': [club('c1')] }))).toBe(false);
+    expect(offered(start({}, { phase: 'Draw' }))).toBe(false);
+  });
+
+  it('only heart cards can be given', () => {
+    const s = h.useSkill(start(), 'seat-a', 'dazzle');
+    expect(s.pendingSelection?.eligibleIds).toEqual(['r1']);
+  });
+
+  it('gives the heart, takes a hand card at random, and gives it to another seat', () => {
+    let s = gives(start());
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['hand']);
+    s = h.choose(s, 'hand');
+    expect(handIds(s, 'seat-a')).toEqual(['c1', 'r1']);
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-a', 'seat-c', 'seat-d']);
+    s = h.choose(s, 'seat-c');
+    expect(handIds(s, 'seat-c')).toEqual(['r1']);
+    expect(handIds(s, 'seat-b')).toEqual([]);
+  });
+
+  it('may take a worn card instead, and keep it', () => {
+    let s = gives(start({ 'seat-b:equip': [card('w1', 'silver-lion', 'club', 1)] }));
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['hand', 'w1']);
+    s = h.choose(h.choose(s, 'w1'), 'seat-a');
+    expect(ids(s, 'seat-a:hand').sort()).toEqual(['c1', 'w1']);
+    expect(ids(s, 'seat-b:equip')).toEqual([]);
+  });
+
+  it('the taken card cannot go back to the seat it came from', () => {
+    const s = h.choose(gives(start()), 'hand');
+    expect(s.pendingChoice?.options.map((o) => o.id)).not.toContain('seat-b');
+  });
+
+  it('the take is required: the choice cannot be declined, and the gift is already in that hand', () => {
+    const s = gives(start());
+    expect(s.pendingChoice?.options.some((o) => o.id === 'decline')).toBe(false);
+  });
+
+  it('is once per turn', () => {
+    const s = h.choose(h.choose(gives(start()), 'hand'), 'seat-a');
+    expect(offered(s)).toBe(false);
+  });
+
+  it('is not offered when no other seat lives', () => {
+    const only = { ...start(), seats: start().seats.map((x) => (x.id === 'seat-a' ? x : { ...x, eliminated: true })) };
+    expect(offered(only)).toBe(false);
+  });
+});

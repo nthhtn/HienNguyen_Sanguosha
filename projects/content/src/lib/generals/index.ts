@@ -39,4 +39,4 @@ export const MOUNTAIN_GENERAL_IDS: readonly string[] = ['zhang-he', 'deng-ai', '
 
 // The OKF (OverKnight Fame) 2011 Generals, an add-on pack of the Identity deck. Cao Zhi's skills are written;
 // the other ten arrive one at a time.
-export const OKF_2011_GENERAL_IDS: readonly string[] = ['cao-zhi', 'yu-jin', 'zhang-chunhua'];
+export const OKF_2011_GENERAL_IDS: readonly string[] = ['cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng'];

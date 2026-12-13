@@ -648,7 +648,7 @@ export const lament: SkillDefinition = {
     const source = data?.['source'] as string | undefined;
     switch (lamentOutcome(state, victim, source, judged, registry)) {
       case 'heal':
-        return [done, heal(victim, 1)];
+        return [done, heal(victim, 1, owner.seatId)];
       case 'draw':
         return [done, draw(victim, 2)];
       case 'discard2':

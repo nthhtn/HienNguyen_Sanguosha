@@ -7,7 +7,7 @@ Rules for the Identity General Fa Zheng (pack `okf`, year 2011). Written for the
 - **Name.** Fa Zheng (法正), title "Auxiliary Wing of Shu" (蜀汉的辅翼).
 - **Force, HP, gender.** Shu, 3 HP, male (developer's answer, 2026-12-13).
 - **Deck.** Identity, add-on pack `okf`, `year: 2011`. Id `fa-zheng`.
-- **Sources.** Wording: English Sanguosha, okf2011-fa-zheng (the wording below follows the page's summary, not a verbatim quote). Chinese names and version history: Baidu Baike (三国杀一将成名扩充包).
+- **Sources.** Wording: English Sanguosha, okf2011-fa-zheng (the wordings below follow the page's summary, not a verbatim quote; the app's English text in the data file uses digits and states the developer's decisions: per HP healed, and the take is required, so that the Vietnamese text and the English text carry the same numbers). Chinese names and version history: Baidu Baike (三国杀一将成名扩充包).
 - **Synergistic Partners.** Not applicable (Identity only).
 - **Art and voice.** None yet: placeholder portrait.
 

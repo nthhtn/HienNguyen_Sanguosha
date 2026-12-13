@@ -60,6 +60,27 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(mourning).toBe(true);
   }, 600000);
 
+  it('rule-based bots: Fa Zheng, once chosen, collects on Grudge and uses Dazzle', () => {
+    const failures: string[] = [];
+    let grudge = false;
+    let dazzle = false;
+    for (let seed = 1; seed <= 250 && !(grudge && dazzle); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 23 + 1, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'fa-zheng') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('grudge')) grudge = true;
+        if (fired.has('dazzle')) dazzle = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(grudge).toBe(true);
+    expect(dazzle).toBe(true);
+  }, 900000);
+
   it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {
     const failures: string[] = [];
     let heavy = false;

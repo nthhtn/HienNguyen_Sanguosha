@@ -42,7 +42,7 @@ export const greenVesicle: SkillDefinition = {
     const { owner } = step;
     if (step.step === 'discarded') return [...discardMoves(state, (step.data?.['picked'] as string[]) ?? []), skillStep(owner, 'pick')];
     const seats = hurtSeats(state, owner.seatId);
-    return seats.length > 0 ? [choiceOf(state, owner, { verb: 'pick', options: seatOptions(seats, (id) => [heal(id)]) })] : [];
+    return seats.length > 0 ? [choiceOf(state, owner, { verb: 'pick', options: seatOptions(seats, (id) => [heal(id, 1, owner.seatId)]) })] : [];
   },
 };
 

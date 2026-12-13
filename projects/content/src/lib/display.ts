@@ -249,6 +249,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'bestowed-rouse': { prompt: 'Choose drawn cards to give away', confirm: 'Give', cancel: 'Keep the Rest' },
   marriage: { prompt: 'Choose 2 hand cards to discard', confirm: 'Discard' },
   'green-vesicle': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
+  dazzle: { prompt: 'Choose a heart card to give', confirm: 'Give' },
   'sow-discord': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   displace: { prompt: 'Choose a card to discard', confirm: 'Discard' },
   raid: { prompt: 'Choose 1 or 2 seats to take a hand card from', confirm: 'Take' },

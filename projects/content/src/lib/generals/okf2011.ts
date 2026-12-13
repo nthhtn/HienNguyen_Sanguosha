@@ -2,8 +2,10 @@ import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, E
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, used } from '../shared/skills';
-import { handOf } from '../shared/queries';
+import { ask, choiceOf, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { handOf, rescuePlayedFor } from '../shared/queries';
+import { seatCardOptions } from '../shared/choices';
+import { suitOf } from '../shared/suits';
 
 // The OKF 2011 Generals' skills (OKF 2011 Cao Zhi rules spec). Every skill acts for the `owner` the engine passes
 // in: the same General can sit at two seats in tests, so a skill must never find "its" seat by searching for its id.
@@ -177,4 +179,122 @@ export const mourning: SkillDefinition = {
 const mourningDue = (state: GameState, seatId: string): boolean =>
   isLiving(state, seatId) && !(state.phase === 'Discard' && state.turn.ownerSeatId === seatId) && shortOfLostHp(state, seatId) > 0;
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }];
+type HealStep = Extract<Effect, { kind: 'HealEffect' }>;
+
+// The seat that heals `ownerSeatId` through `effect`, when it is another seat: the one named on the effect, or for
+// a Peach played in his dying round (which carries no source) the seat that played it, read from the log as
+// Rescued does.
+function healerOf(state: GameState, effect: HealStep, ownerSeatId: string): string | null {
+  const healer = effect.source ?? rescuePlayedFor(state, ownerSeatId)?.seatId ?? null;
+  return healer !== null && healer !== ownerSeatId && isLiving(state, healer) ? healer : null;
+}
+
+// The HP `effect` would really give him: capped at his maximum.
+function recoveredBy(state: GameState, effect: HealStep, seatId: string): number {
+  const seat = state.seats.find((s) => s.id === seatId);
+  return seat ? Math.max(0, Math.min(effect.amount, seat.maxCombinedHp - seat.combinedHp)) : 0;
+}
+
+// Grudge (compulsory). Damage to him: the seat that dealt it, when it is another seat, gives him a heart card
+// from its hand or loses 1 HP (plain HP loss, so it triggers no damage reaction), once per damage instance; with no
+// heart card it just loses the HP. A dying round the damage caused settles first, and if he dies nothing is asked.
+// Healing him: another seat that heals him draws 1 card per HP he really recovers.
+export const grudge: SkillDefinition = {
+  id: 'grudge',
+  compulsory: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const source = event.damage.source;
+        return damagedSeatId(event) === owner.seatId && isLiving(state, owner.seatId) && source?.kind === 'seat' && source.seatId !== owner.seatId && isLiving(state, source.seatId);
+      },
+      // The ask is a step: it is worked out when it runs, after any dying round, and only if he is still alive.
+      effect: (_state, event, owner): Effect[] => [skillStep(owner, 'owed', { damager: (event.damage.source as { seatId: string }).seatId })],
+    }),
+    on<HealStep>('before:HealEffect', {
+      condition: (state, effect, owner) => effect.target.kind === 'seat' && effect.target.seatId === owner.seatId && healerOf(state, effect, owner.seatId) !== null && recoveredBy(state, effect, owner.seatId) > 0,
+      effect: (state, effect, owner): Effect[] => {
+        const healer = healerOf(state, effect, owner.seatId)!;
+        return [effect, used(owner, 'drew', healer), draw(healer, recoveredBy(state, effect, owner.seatId))];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const damager = step.data?.['damager'] as string;
+    if (!isLiving(state, owner.seatId) || !isLiving(state, damager)) return [];
+    const lose: Effect[] = [used(owner, 'lost-hp', damager), { kind: 'LoseHpEffect', seatId: damager, amount: 1, abilityId: owner.skillId }];
+    const hearts = handOf(state, damager).filter((c) => suitOf(state, damager, c, registry) === 'heart');
+    if (hearts.length === 0) return lose;
+    const to = handZoneId(state, owner.seatId);
+    return [
+      choiceOf(state, owner, {
+        verb: 'give',
+        seatId: damager,
+        targetSeatId: owner.seatId,
+        options: [
+          ...hearts.map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [used(owner, 'gave', damager, card.instanceId), { kind: 'MoveCardEffect' as const, cardInstanceId: card.instanceId, toZoneId: to }] })),
+          { id: 'lose-hp', shows: { kind: 'label' as const, text: 'Lose 1 HP' }, effects: lose },
+        ],
+      }),
+    ];
+  },
+};
+
+const heartsOf = (state: GameState, seatId: string, registry: ContentRegistry): CardInstance[] => handOf(state, seatId).filter((c) => suitOf(state, seatId, c, registry) === 'heart');
+
+// The card that the take just moved into `ownerSeatId`'s hand from `victimId`'s hand or worn cards.
+function takenFrom(state: GameState, ownerSeatId: string, victimId: string): string | undefined {
+  const to = handZoneId(state, ownerSeatId);
+  const from = new Set(state.zones.filter((z) => z.ownerSeatId === victimId && (z.kind === 'hand' || z.kind === 'equip')).map((z) => z.id));
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'CardMovedEvent' && entry.toZoneId === to && from.has(entry.fromZoneId)) return entry.cardInstanceId;
+  }
+  return undefined;
+}
+
+// Dazzle (active, once per turn, Play Phase). He gives another seat a heart card from his hand; he must then take
+// a card of that seat (a hand card at random, or a worn one) and give it to any seat except that one, or keep it.
+export const dazzle: SkillDefinition = {
+  id: 'dazzle',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }, registry) => heartsOf(state, seatId, registry!).length > 0 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'cards', eligibleIds: heartsOf(state, seatId, registry!).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'picked') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'picked') {
+      const card = (step.data?.['picked'] as string[] | undefined)?.[0];
+      const others = otherLivingSeatIds(state, owner.seatId);
+      if (!card || others.length === 0 || !handOf(state, owner.seatId).some((c) => c.instanceId === card)) return [];
+      return [
+        choiceOf(state, owner, {
+          verb: 'give',
+          options: seatOptions(others, (id) => [used(owner, 'gave', id, card), { kind: 'MoveCardEffect', cardInstanceId: card, toZoneId: handZoneId(state, id) }, skillStep(owner, 'take', { victim: id })]),
+        }),
+      ];
+    }
+    const victim = step.data?.['victim'] as string;
+    if (step.step === 'take') {
+      if (!isLiving(state, victim)) return [];
+      const options = seatCardOptions(state, victim, handZoneId(state, owner.seatId), { judgment: false }).map((o) => ({ ...o, effects: [...o.effects, skillStep(owner, 'give', { victim })] }));
+      return options.length > 0 ? [choiceOf(state, owner, { verb: 'take', targetSeatId: victim, options })] : [];
+    }
+    // The taken card goes to any seat but its old owner (keeping it is giving it to himself).
+    const card = takenFrom(state, owner.seatId, victim);
+    if (!card || !handOf(state, owner.seatId).some((c) => c.instanceId === card)) return [];
+    const givees = [owner.seatId, ...otherLivingSeatIds(state, owner.seatId).filter((id) => id !== victim)];
+    return [
+      choiceOf(state, owner, {
+        verb: 'give',
+        options: seatOptions(givees, (id) => (id === owner.seatId ? [] : [{ kind: 'MoveCardEffect', cardInstanceId: card, toZoneId: handZoneId(state, id) }])),
+      }),
+    ];
+  },
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }];
