@@ -18,6 +18,7 @@ import xuShuShu from './shu/xu-shu.json';
 import lingTongWu from './wu/ling-tong.json';
 import xuShengWu from './wu/xu-sheng.json';
 import wuGuotaiWu from './wu/wu-guotai.json';
+import chenGongQun from './qun/chen-gong.json';
 import xunYuWei from './wei/xun-yu.json';
 import zhangHeWei from './wei/zhang-he.json';
 import zhangLiaoWei from './wei/zhang-liao.json';
@@ -104,6 +105,7 @@ export const generalsData: Record<string, GeneralData> = {
   'ling-tong': { ...(lingTongWu as GeneralFileData), kingdom: 'Wu' },
   'xu-sheng': { ...(xuShengWu as GeneralFileData), kingdom: 'Wu' },
   'wu-guotai': { ...(wuGuotaiWu as GeneralFileData), kingdom: 'Wu' },
+  'chen-gong': { ...(chenGongQun as GeneralFileData), kingdom: 'Qun' },
   'deng-ai': { ...(dengAiWei as GeneralFileData), kingdom: 'Wei' },
   'dian-wei': { ...(dianWeiWei as GeneralFileData), kingdom: 'Wei' },
   'guo-jia': { ...(guoJiaWei as GeneralFileData), kingdom: 'Wei' },

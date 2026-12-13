@@ -24,6 +24,7 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   damage: { key: 'choice.label.damage1', params: () => ({}) },
   'move-card': { key: 'choice.label.moveToEquipment', params: () => ({}) },
   'discard-card': { key: 'choice.label.discardIt', params: () => ({}) },
+  'scheme-draw': { key: 'choice.label.draw1Card', params: () => ({}) },
   'whirlwind-attack': { key: 'choice.label.whirlwindAttack', params: () => ({}) },
   'whirlwind-damage': { key: 'choice.label.whirlwindDamage', params: () => ({}) },
 };

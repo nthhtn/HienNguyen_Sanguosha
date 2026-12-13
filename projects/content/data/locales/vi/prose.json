@@ -81,6 +81,7 @@
     "kindness": { "prompt": "Chọn các lá bài để đưa", "confirm": "Đưa" },
     "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
     "exposure": { "prompt": "Chọn một người chơi để hoán đổi trang bị", "confirm": "Chọn" },
+    "brilliant-scheme": { "prompt": "Chọn một lá Sát hoặc trang bị để đưa", "confirm": "Đưa" },
     "amend": { "prompt": "Chọn một lá bài trên tay để lật cho xem", "confirm": "Lật bài" },
     "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
     "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
@@ -114,6 +115,7 @@
     "whirlwind": "Chọn một người chơi làm mục tiêu",
     "recommendation": "Chọn một người chơi để rút bài",
     "exposure": "Chọn người chơi còn lại",
+    "brilliant-scheme": "Chọn người chơi để người nhận tấn công",
     "rouse-the-tiger": "Chọn một người chơi để {target} gây sát thương",
     "exile": "Chọn một người chơi để chồng Tướng",
     "brave-spirit": "Chọn một người chơi để rút bài rồi bỏ bài",
@@ -130,6 +132,7 @@
   },
   "choicePrompt": {
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
+    "brilliant-scheme": "Tấn công người chơi đã chọn, hoặc rút 1 lá bài",
     "upheaval": "Chọn một người chơi để đánh Sát vào, hoặc bỏ qua",
     "collapse": "Chọn cách Collapse gây tổn hại cho bạn",
     "brave-spirit": "Chọn cách {target} rút bài và bỏ bài",
@@ -143,6 +146,7 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
     "compete-user": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "compete-target": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "blaze-shown": { "prompt": "Chọn một lá bài trên tay để cho xem", "confirm": "Cho xem" },

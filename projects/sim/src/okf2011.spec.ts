@@ -180,6 +180,28 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(amend).toBe(true);
   }, 1500000);
 
+  it('rule-based bots: Chen Gong, once chosen, uses Brilliant Scheme and fires Delayed Wisdom with no invariant broken', () => {
+    const failures: string[] = [];
+    let scheme = false;
+    let wisdom = false;
+    for (let seed = 1; seed <= 600 && !(scheme && wisdom); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 43 + 23, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'chen-gong') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('brilliant-scheme')) scheme = true;
+        if (finalState.log.some((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'delayed-wisdom')) wisdom = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(scheme).toBe(true);
+    expect(wisdom).toBe(true);
+  }, 1500000);
+
   it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {
     const failures: string[] = [];
     let heavy = false;

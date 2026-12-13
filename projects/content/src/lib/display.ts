@@ -252,6 +252,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   dazzle: { prompt: 'Choose a heart card to give', confirm: 'Give' },
   recommendation: { prompt: 'Choose 1 to 3 cards to discard', confirm: 'Discard' },
   exposure: { prompt: 'Choose a seat to swap equipment', confirm: 'Choose' },
+  'brilliant-scheme': { prompt: 'Choose a Sha or equipment card to give', confirm: 'Give' },
   amend: { prompt: 'Choose one of your hand cards to reveal', confirm: 'Reveal' },
   'sow-discord': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   displace: { prompt: 'Choose a card to discard', confirm: 'Discard' },
@@ -288,6 +289,7 @@ const SEAT_PICK_TEXT: Record<string, string> = {
   whirlwind: 'Choose a target seat',
   recommendation: 'Choose a seat to draw the cards',
   exposure: 'Choose the other seat',
+  'brilliant-scheme': 'Choose the seat for the receiver to attack',
   'rouse-the-tiger': 'Choose a seat for {target} to damage',
   exile: 'Choose a seat to turn over',
   'brave-spirit': 'Choose a seat to draw and discard cards',
@@ -310,6 +312,7 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'winning-hearts': 'Take this heart card?',
+  'brilliant-scheme': 'Attack the named seat, or draw 1 card',
   upheaval: 'Choose a seat to play a Slash at, or pass',
   collapse: 'Choose how Collapse costs you',
   'brave-spirit': 'Choose how {target} draws and discards',
@@ -335,6 +338,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'blaze-shown': { prompt: 'Choose a hand card to show', confirm: 'Show' },
   'blaze-hit': { prompt: 'Discard a card of the same suit to deal 1 damage', confirm: 'Discard' },
   'alliance/swap': { prompt: 'Choose cards to discard for Alliance', confirm: 'Discard' },
+  'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },
   'move-card': { prompt: 'Choose a seat to move a card from', confirm: 'Choose' },
   'kingdomWars:swift-and-deadly/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },

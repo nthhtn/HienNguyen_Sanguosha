@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "3828d479ebe894c59c90a1d61f98a4d4b77fa5374293bdaf37547bfb8cdff042",
+    "output": "68a862747aec34a360af156a00deb1eb0262c72526418dd9cd451fc82454ca2b",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "3828d479ebe894c59c90a1d61f98a4d4b77fa5374293bdaf37547bfb8cdff042"
+      "preview/index.json": "68a862747aec34a360af156a00deb1eb0262c72526418dd9cd451fc82454ca2b"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -8275,6 +8275,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/cai-wenji_sorrow_vi.mp4": "79dc76e7e121091313fd89a18cc5d997677a1d50330bfb4a384ee749d9c612fc"
+    }
+  },
+  "preview/qun/chen-gong_brilliant-scheme_en.mp4": {
+    "output": "6ba484ac82fe2e8be4355bb606c25eeb499b9d762d793fdc4b64cd1fd9089717",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/chen-gong_brilliant-scheme_en.mp4": "5a0eae528c8dc32ad9a7bfaf01d0b0325862d4c05687ca842bdcdbaa15366c03"
+    }
+  },
+  "preview/qun/chen-gong_brilliant-scheme_vi.mp4": {
+    "output": "0519cac2a0f8691fd0b01e79b76ba2a5498979c3438d089c9b52a62fd4f8fb14",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/chen-gong_brilliant-scheme_vi.mp4": "19a2e381bdf4e5b96bceb3d146e542d2721899df13367848f7daabf0c08f5f29"
+    }
+  },
+  "preview/qun/chen-gong_delayed-wisdom_en.mp4": {
+    "output": "81748b489f35bdfa4c279eaecfab7f54766d92ff773b3635584b343d692aaf6c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/chen-gong_delayed-wisdom_en.mp4": "5fa078b2dddac72d4637dc47d95216867406dee1db98c12783e00d67c726b3a2"
+    }
+  },
+  "preview/qun/chen-gong_delayed-wisdom_vi.mp4": {
+    "output": "4bedb2d0347069c55339dc972889dec89ee6ccfa1d0c6a9769ecfcae38cd8195",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/chen-gong_delayed-wisdom_vi.mp4": "50926c2ee55a054033af7209494d60387065d78bb67b7fafcc12a1c8ef75f15a"
     }
   },
   "preview/qun/diao-chan_envious-moon_en.mp4": {

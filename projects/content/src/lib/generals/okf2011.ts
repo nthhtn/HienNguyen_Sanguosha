@@ -9,7 +9,8 @@ import { lastOfInstance } from './wu';
 import { shaAt } from '../cards/sha';
 import { WINE_FLAG } from '../cards/wine';
 import { untargetableBy } from '../shared/abilities';
-import { seatDistance } from '../shared/queries';
+import { attackRange, isShaCard, seatDistance } from '../shared/queries';
+import { cancelsCardsOnOwner } from '../shared/cancel';
 import { handOf, rescuePlayedFor } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { suitOf } from '../shared/suits';
@@ -602,4 +603,77 @@ export const amend: SkillDefinition = {
   },
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }, { id: 'wu-guotai', skills: [exposure, amend] }];
+// Brilliant Scheme (active, once per turn, Play Phase): he gives another seat a Sha or an equipment card (hand or worn),
+// then names a seat in that seat's attack range (a Sha can target it); the receiver picks: a Sha at the named seat
+// without using a card (it keeps the given card, and the Sha is not played), or draw 1 card. No seat in range: the
+// receiver draws 1 card.
+const WORN_OR_HAND = (state: GameState, seatId: string) => ownCards(state, seatId, true);
+const giveable = (state: GameState, seatId: string, registry: ContentRegistry) =>
+  WORN_OR_HAND(state, seatId).filter((c) => isShaCard(registry, c.definitionId) || registry.cards.get(c.definitionId)?.category === 'equipment');
+const schemeTargets = (state: GameState, receiver: string, registry: ContentRegistry) =>
+  state.seats
+    .filter((s) => !s.eliminated && s.id !== receiver && seatDistance(state, receiver, s.id, registry) <= attackRange(state, receiver, registry) && !untargetableBy(state, s.id, 'sha', registry))
+    .map((s) => s.id);
+export const brilliantScheme: SkillDefinition = {
+  id: 'brilliant-scheme',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }, registry) => giveable(state, seatId, registry!).length > 0 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'cards', eligibleIds: giveable(state, seatId, registry!).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'card') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    if (step.step === 'card') {
+      const card = (step.data?.['picked'] as string[] | undefined)?.[0];
+      const others = otherLivingSeatIds(state, owner.seatId);
+      if (!card || others.length === 0 || !giveable(state, owner.seatId, registry).some((c) => c.instanceId === card)) return [];
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: others, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'recipient', { card }) }, onCancel: [] })];
+    }
+    const card = step.data?.['card'] as string;
+    if (step.step === 'recipient') {
+      const receiver = (step.data?.['picked'] as string[] | undefined)?.[0];
+      if (!receiver || !isLiving(state, receiver) || !ownCards(state, owner.seatId, true).some((c) => c.instanceId === card)) return [];
+      const give: Effect = { kind: 'MoveCardEffect', cardInstanceId: card, toZoneId: handZoneId(state, receiver) };
+      // The state is as it is before the card moves: a seat that is in range now stays so (the card is in a hand or worn).
+      const targets = schemeTargets(state, receiver, registry);
+      if (targets.length === 0) return [used(owner, 'gave', receiver, card), give, draw(receiver, 1)];
+      return [used(owner, 'gave', receiver, card), give, choiceOf(state, owner, { verb: 'pick', targetSeatId: receiver, options: seatOptions(targets, (target) => [skillStep(owner, 'offer', { receiver, target })]) })];
+    }
+    // 'offer': the receiver, knowing the named seat, attacks it or draws.
+    const receiver = step.data?.['receiver'] as string;
+    const target = step.data?.['target'] as string;
+    if (!isLiving(state, receiver)) return [];
+    if (!isLiving(state, target)) return [draw(receiver, 1)];
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        seatId: receiver,
+        options: [
+          { id: target, shows: { kind: 'seat' as const, seatId: target }, effects: [used(owner, 'attacked', target), ...shaAt(state, SCHEME_SHA, receiver, [{ kind: 'seat', seatId: target }])] },
+          { id: 'scheme-draw', shows: { kind: 'label' as const, text: 'Draw 1 Card' }, effects: [draw(receiver, 1)] },
+        ],
+      }),
+    ];
+  },
+};
+const SCHEME_SHA: UsedCard = { as: 'sha', colour: 'none', physical: [] };
+
+// Delayed Wisdom (compulsory): when he is damaged outside his own turn, a turn flag lasts to the end of that turn;
+// while it does, a Sha or a non-delay Tool another seat uses on him has no effect (used and wasted).
+const delayedWisdomFlag = (seatId: string) => `delayed-wisdom:${seatId}`;
+export const delayedWisdom: SkillDefinition = {
+  id: 'delayed-wisdom',
+  compulsory: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.amount > 0 && damagedSeatId(event) === owner.seatId && isLiving(state, owner.seatId) && state.turn.ownerSeatId !== owner.seatId && !state.turn.flags?.[delayedWisdomFlag(owner.seatId)],
+      effect: (_state, _event, owner) => [{ kind: 'SetTurnFlagEffect', flag: delayedWisdomFlag(owner.seatId) }],
+    }),
+    ...cancelsCardsOnOwner((state, card, _userSeatId, ownerSeatId, registry) => !!state.turn.flags?.[delayedWisdomFlag(ownerSeatId)] && (card.as === 'sha' || isNonDelayTool(registry, card.as))),
+  ],
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }, { id: 'wu-guotai', skills: [exposure, amend] }, { id: 'chen-gong', skills: [brilliantScheme, delayedWisdom] }];

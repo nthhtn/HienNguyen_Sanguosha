@@ -42,6 +42,7 @@ export const vi: Messages = {
   'choice.label.damage1': 'Chịu 1 sát thương',
   'choice.label.moveToEquipment': 'Chuyển sang khu trang bị của bạn',
   'choice.label.discardIt': 'Bỏ lá đó',
+  'choice.label.draw1Card': 'Rút 1 lá bài',
   'choice.label.whirlwindAttack': 'Tấn công một người chơi',
   'choice.label.whirlwindDamage': 'Gây 1 sát thương',
   'choice.label.form': '{skill} ({general})',

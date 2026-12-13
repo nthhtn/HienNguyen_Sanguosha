@@ -1087,3 +1087,100 @@ describe('Wu Guotai: Amend', () => {
     expect(hp(s, 'seat-b')).toBe(1);
   });
 });
+
+describe('Chen Gong: Brilliant Scheme', () => {
+  const cgo = { generals: { 'seat-a': ['chen-gong', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:hand': [card('s1', 'sha'), card('x1', 'shan')], drawPile: [card('d1', 'shan'), card('d2', 'shan')], ...cards }, { ...cgo, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'brilliant-scheme');
+  // Gives `cardId` to seat-b, then names `target`.
+  const scheme = (s: GameState, cardId = 's1', target = 'seat-c') => h.choose(h.select(h.select(h.useSkill(s, 'seat-a', 'brilliant-scheme'), cardId), 'seat-b'), target);
+
+  it('is offered in his Play Phase with a Sha or equipment card, and not otherwise', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({ 'seat-a:hand': [card('x1', 'shan')] }))).toBe(false);
+    expect(offered(start({ 'seat-a:hand': [card('x1', 'shan')], 'seat-a:equip': [card('w1', 'silver-lion', 'club', 1)] }))).toBe(true);
+    expect(offered(start({}, { phase: 'Draw' }))).toBe(false);
+  });
+
+  it('only a Sha or an equipment card can be given', () => {
+    expect(h.useSkill(start({ 'seat-a:equip': [card('w1', 'silver-lion', 'club', 1)] }), 'seat-a', 'brilliant-scheme').pendingSelection?.eligibleIds.sort()).toEqual(['s1', 'w1']);
+  });
+
+  it('gives the card, then names a seat in the receiver\'s attack range', () => {
+    const s = h.select(h.select(h.useSkill(start(), 'seat-a', 'brilliant-scheme'), 's1'), 'seat-b');
+    expect(handIds(s, 'seat-b')).toEqual(['s1']);
+    expect(s.pendingChoice?.seatId).toBe('seat-a');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-a', 'seat-c']);
+    expect(s.pendingChoice?.options.map((o) => o.id)).not.toContain('seat-d');
+  });
+
+  it('the receiver then picks the named seat to attack, or to draw 1 card', () => {
+    const s = scheme(start());
+    expect(s.pendingChoice?.seatId).toBe('seat-b');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-c', 'scheme-draw']);
+  });
+
+  it('attack: a Sha with no card, which the receiver keeps and which does not count as played', () => {
+    let s = h.choose(scheme(start()), 'seat-c');
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-c');
+    s = h.pass(s);
+    expect(hp(s, 'seat-c')).toBe(3);
+    expect(handIds(s, 'seat-b')).toEqual(['s1']);
+    expect(s.turn.ownerUses?.['sha']).toBeUndefined();
+  });
+
+  it('draw: the receiver draws 1 card and keeps the given one', () => {
+    const s = h.choose(scheme(start()), 'scheme-draw');
+    expect(handIds(s, 'seat-b')).toEqual(['s1', 'd1']);
+    expect(s.pendingResponse).toBeNull();
+  });
+
+  it('an equipped card may be given, leaving his equipment', () => {
+    const s = h.select(h.select(h.useSkill(start({ 'seat-a:equip': [card('w1', 'silver-lion', 'club', 1)] }), 'seat-a', 'brilliant-scheme'), 'w1'), 'seat-b');
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+    expect(handIds(s, 'seat-b')).toEqual(['w1']);
+  });
+
+  it('is once per turn', () => {
+    expect(offered(h.choose(scheme(start()), 'scheme-draw'))).toBe(false);
+  });
+});
+
+describe('Chen Gong: Delayed Wisdom', () => {
+  const cgo = { generals: { 'seat-a': ['chen-gong', 'filler-dong-zhuo'] as [string, string] }, owner: 'seat-b' };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) => table(cards, { ...cgo, ...o });
+  const hurtBy = (s: GameState) =>
+    h.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+  const nobody = (s: GameState) => { let r = s; while (r.pendingResponse) r = h.pass(r); return r; };
+
+  it('after damage outside his turn, a Sha has no effect on him for the rest of the turn', () => {
+    const s0 = hurtBy(start({ 'seat-b:hand': [card('s1', 'sha'), card('s2', 'sha', 'club')] }));
+    expect(s0.turn.flags?.['delayed-wisdom:seat-a']).toBe(true);
+    const s = nobody(h.play(s0, 's1', 'seat-a'));
+    expect(hp(s, 'seat-a')).toBe(3);
+    expect(ids(s, 'discardPile')).toContain('s1');
+  });
+
+  it('a non-delay Tool has no effect either, and a group Tool skips him', () => {
+    const s0 = hurtBy(start({ 'seat-b:hand': [card('d', 'duel'), card('b', 'barbarians')] }));
+    const duel = nobody(h.play(s0, 'd', 'seat-a'));
+    expect(hp(duel, 'seat-a')).toBe(3);
+    const mass = nobody(h.play(s0, 'b'));
+    expect(hp(mass, 'seat-a')).toBe(3);
+    expect(hp(mass, 'seat-c')).toBe(3);
+  });
+
+  it('delayed Tools still work on him', () => {
+    const s = h.play(hurtBy(start({ 'seat-b:hand': [card('c', 'capture', 'spade', 6)] })), 'c', 'seat-a');
+    expect(ids(s, 'seat-a:judgment')).toEqual(['c']);
+  });
+
+  it('before any damage, and in his own turn, there is no immunity', () => {
+    const plain = nobody(h.play(start({ 'seat-b:hand': [card('s1', 'sha')] }), 's1', 'seat-a'));
+    expect(hp(plain, 'seat-a')).toBe(3);
+    const own = table({ 'seat-b:hand': [card('s1', 'sha')] }, { generals: cgo.generals, owner: 'seat-a' });
+    const hit = h.run(own, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(hit.turn.flags?.['delayed-wisdom:seat-a']).toBeFalsy();
+  });
+});

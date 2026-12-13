@@ -208,6 +208,15 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const ours = seats.filter((s) => s.id === me.id || isAlly(me, s, view));
       return foes.length > 0 && ours.length > 0 ? [foes[0].id] : 'cancel';
     }
+    // Brilliant Scheme: a spare Sha or weak equipment card goes to an ally; nothing spare, nothing given.
+    case 'brilliant-scheme': {
+      if (selection.of === 'seats') {
+        const ally = eligible.map((id) => view.seats.find((s) => s.id === id)!).find((s) => s && isAlly(me, s, view));
+        return ally ? [ally.id] : 'cancel';
+      }
+      const spare = leastUseful(view, registry, eligible).filter((id) => keepRank(view, registry, id) < 4);
+      return spare.length > 0 ? [spare[0]] : 'cancel';
+    }
     // Amend: for herself, a card that is not Basic heals her; else the least useful card.
     case 'amend': {
       if (selection.of !== 'cards') return null;
@@ -325,6 +334,15 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (seats.length === 0) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0])?.id ?? null;
       if (seats.some((s) => s.id === me.id)) return (ally ?? me).id;
       return (firstNonAlly ?? harmless)?.id ?? null;
+    // Brilliant Scheme: Chen Gong names a foe in the receiver's range; the receiver attacks a foe, else draws.
+    case 'brilliant-scheme': {
+      const named = choice.options.find((o) => o.shows.kind === 'seat');
+      if (choice.options.some((o) => o.id === 'scheme-draw')) {
+        const target = view.seats.find((s) => s.id === named?.id);
+        return target && !isAlly(me, target, view) ? target.id : 'scheme-draw';
+      }
+      return (firstNonAlly ?? seats[0])?.id ?? null;
+    }
     // Exposure: with a foe first, the partner is one of ours with the fewest equipment; with ours first, the foe with the most.
     case 'exposure': {
       const first = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
@@ -378,6 +396,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
       return others(view, me).some((s) => mayHarm(view, me, s, rank));
+    // Brilliant Scheme: an ally to give a spare Sha or equipment card to.
+    case 'brilliant-scheme':
+      return allies.length > 0 && handCards(view, me).some((c) => (isShaCard(registry, c.definitionId) || registry.cards.get(c.definitionId)?.category === 'equipment') && keepRank(view, registry, c.instanceId) < 4);
     // Exposure: hurt, and a foe with more equipment than one of ours, the difference below the HP missing.
     case 'exposure': {
       const missing = me.maxCombinedHp - me.combinedHp;
@@ -406,7 +427,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'exposure', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

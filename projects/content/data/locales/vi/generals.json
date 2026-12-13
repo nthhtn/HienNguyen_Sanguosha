@@ -854,5 +854,19 @@
         "text": "Khi một người chơi hấp hối, Ngô Quốc Thái có thể lật cho xem một lá bài trên tay của người đó (ngẫu nhiên, hoặc do bà tự chọn nếu là chính bà). Nếu không phải lá Cơ bản, lá đó bị bỏ và người đó hồi 1 Sinh lực. Nếu không, người đó giữ lá bài."
       }
     }
+  },
+  "chen-gong": {
+    "name": "Trần Cung",
+    "title": "Cương trực tráng liệt",
+    "skills": {
+      "brilliant-scheme": {
+        "name": "Minh sách",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Trần Cung có thể đưa cho một người chơi khác một lá Sát hoặc một lá trang bị (trên tay hoặc đang mặc). Sau đó ông chọn một người chơi trong tầm tấn công của người nhận, và người nhận chọn: dùng Sát tấn công người chơi đó mà không tốn lá bài (vẫn giữ lá bài được đưa), hoặc rút 1 lá bài. Nếu không có ai trong tầm, người nhận rút 1 lá bài."
+      },
+      "delayed-wisdom": {
+        "name": "Trí trì",
+        "text": "Khi Trần Cung chịu sát thương ngoài lượt của mình, cho đến hết lượt đó, Sát và Cẩm nang không trì hoãn không có hiệu lực với ông."
+      }
+    }
   }
 }
