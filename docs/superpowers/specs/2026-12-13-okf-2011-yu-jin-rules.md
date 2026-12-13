@@ -28,7 +28,7 @@ Rules for the Identity General Yu Jin (pack `okf`, year 2011). Written for the `
   - Any Sha whose colour is black, fire and lightning Attacks included.
   - A Sha with no colour (two cards used as one) still hits, as do red Sha.
   - A Duel is not affected: this reads Sha only.
-- **Effect.** The Sha has no effect on him: it is logged as "no effect", he is not asked for a Shan, and he takes no damage. The Sha was used, so it still counts toward its user's limits and its card goes to the discard pile as usual. The Sha does not go on to other targets' effects it already had.
+- **Effect.** The Sha has no effect on him: it is logged as "no effect", he is not asked for a Shan, and he takes no damage. The Sha was used, so it still counts toward its user's limits and its card goes to the discard pile as usual.
 - **Not armor.** The skill is not an armor, so a Black Pommel, which ignores armor, does not bypass it.
 - **Condition.** "No armor equipped" is read when the Sha reaches the armor step. If he equips armor, the skill is off from that moment, and it is on again when the armor leaves.
 - **Always on.** It works while he is face down. Compulsory skills need no reveal in Identity.
