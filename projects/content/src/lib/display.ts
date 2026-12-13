@@ -303,6 +303,7 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
+  'winning-hearts': 'Take this heart card?',
   upheaval: 'Choose a seat to play a Slash at, or pass',
   collapse: 'Choose how Collapse costs you',
   'brave-spirit': 'Choose how {target} draws and discards',

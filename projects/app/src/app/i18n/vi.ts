@@ -90,6 +90,7 @@ export const vi: Messages = {
   'selection.title': 'Chọn',
   'selection.cardFallback': 'Lá bài',
   'arrange.title': 'Sắp xếp',
+  'arrange.promptTop': 'Xếp lại các lá bài lên trên cùng chồng bài theo thứ tự tùy ý',
   'arrange.prompt': 'Đặt mỗi lá bài lên trên chồng bài rút hoặc xuống dưới cùng. Từ trái sang phải là thứ tự đặt.',
   'history.aCard': 'một lá bài',
   'history.passed': '{seat} không có {card}',

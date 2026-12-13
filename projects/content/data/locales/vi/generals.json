@@ -792,5 +792,19 @@
         "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Pháp Chính có thể đưa cho người chơi khác 1 lá Cơ (♥) từ bài trên tay. Sau đó ông phải lấy 1 lá bài trên tay (ngẫu nhiên) hoặc 1 lá bài đang trang bị của người đó, rồi đưa lá bài ấy cho một người chơi bất kỳ, trừ chủ cũ của nó."
       }
     }
+  },
+  "ma-su": {
+    "name": "Mã Tốc",
+    "title": "Hoài tài tự phụ",
+    "skills": {
+      "winning-hearts": {
+        "name": "Tâm chiến",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, nếu số bài trên tay của Mã Tốc nhiều hơn Sinh lực tối đa, ông có thể xem 3 lá bài trên cùng của chồng bài. Ông có thể lật cho mọi người thấy các lá Cơ (♥) và lấy chúng vào bài trên tay, rồi xếp lại các lá còn lại lên trên cùng chồng bài theo thứ tự tùy ý."
+      },
+      "bottomless-tears": {
+        "name": "Huy lệ",
+        "text": "Người giết Mã Tốc phải bỏ hết bài của mình."
+      }
+    }
   }
 }

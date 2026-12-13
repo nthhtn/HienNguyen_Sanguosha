@@ -91,6 +91,7 @@ export const en = {
   'selection.title': 'Choose',
   'selection.cardFallback': 'Card',
   'arrange.title': 'Arrange',
+  'arrange.promptTop': 'Put the cards back on top of the draw pile in any order',
   'arrange.prompt': 'Put each card on top of the draw pile or at the bottom. Left to right is the order they go in.',
   'history.aCard': 'a card',
   'history.passed': '{seat} had no {card}',

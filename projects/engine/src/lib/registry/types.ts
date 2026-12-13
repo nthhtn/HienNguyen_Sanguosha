@@ -168,6 +168,9 @@ export interface CardUse {
 
 export interface SkillTrigger {
   point: TriggerPoint;
+  // A mode trigger that resolves after the Generals' skills for the same point instead of before them (the Identity kill
+  // reward and penalty, so that Bottomless Tears acts first). Absent for every other trigger.
+  afterSkills?: true;
   // `registry` lets content read worn cards' abilities (e.g. Black Pommel).
   condition(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): boolean;
   effect(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): unknown[];

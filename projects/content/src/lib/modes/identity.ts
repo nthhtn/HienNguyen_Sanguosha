@@ -105,6 +105,7 @@ const killOf = (state: GameState, subject: unknown) => {
 // Killing a Rebel draws 3 cards for the killer, unless the killer is a Rebel too.
 const rebelKillRewardTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
+  afterSkills: true,
   condition: (state, subject) => {
     const kill = killOf(state, subject);
     return !!kill && kill.victim.role === 'rebel' && kill.killer.role !== 'rebel';
@@ -115,6 +116,7 @@ const rebelKillRewardTrigger: SkillTrigger = {
 // The Lord killing a Loyalist discards every hand card and every equipped card.
 const loyalistKillPenaltyTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
+  afterSkills: true,
   condition: (state, subject) => {
     const kill = killOf(state, subject);
     return !!kill && kill.victim.role === 'loyalist' && kill.killer.role === 'lord';

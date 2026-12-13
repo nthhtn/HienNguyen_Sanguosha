@@ -29,9 +29,8 @@ export function gatherTriggeredSkills(
   point: TriggerPoint,
   subject: unknown
 ): GatheredTrigger[] {
-  const candidates: GatheredTrigger[] = mode.triggers
-    .filter((trigger) => trigger.point === point)
-    .map((trigger) => ({ trigger }));
+  const modeTriggers = mode.triggers.filter((trigger) => trigger.point === point);
+  const candidates: GatheredTrigger[] = modeTriggers.filter((trigger) => !trigger.afterSkills).map((trigger) => ({ trigger }));
 
   // Generals' skills in play, seat by seat (see skillsInPlay).
   for (const seat of state.seats) {
@@ -52,6 +51,9 @@ export function gatherTriggeredSkills(
       if (trigger.point === point) candidates.push({ trigger, owner });
     }
   }
+
+  // The mode's late triggers, behind every General's skills (SkillTrigger.afterSkills).
+  for (const trigger of modeTriggers) if (trigger.afterSkills) candidates.push({ trigger });
 
   // Worn equipment, after every General: in seat order, then zone order. An
   // eliminated seat's cards are out of the game.

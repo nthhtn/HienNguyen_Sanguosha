@@ -1,8 +1,9 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SkillDefinition } from 'engine';
-import { requireZoneOfKind } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
+import { drawPileTop, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, choiceOf, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { killedByLivingOther } from './mountain';
 import { handOf, rescuePlayedFor } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { suitOf } from '../shared/suits';
@@ -297,4 +298,76 @@ export const dazzle: SkillDefinition = {
   },
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }];
+// Winning Hearts (active, once per turn, Play Phase). With more hand cards than his maximum HP he looks at the top 3 cards
+// of the draw pile and may take each heart among them (shown to everyone); the rest go back on top in any order he picks
+// (top only). The use is spent even when no heart is there. No reshuffle: a short pile shows what it holds.
+const LOOK = 3;
+export const winningHearts: SkillDefinition = {
+  id: 'winning-hearts',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => {
+      const seat = state.seats.find((s) => s.id === seatId);
+      return !!seat && handOf(state, seatId).length > seat.maxCombinedHp && drawPileTop(state, 1).length > 0;
+    },
+    start: (state, { owner }) => [skillStep(owner, 'look')],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    const data = step.data ?? {};
+    // First visit: the cards looked at, top first. Later visits carry them, with the hearts still to be decided.
+    const looked = (data['looked'] as string[] | undefined) ?? drawPileTop(state, LOOK).map((c) => c.instanceId);
+    const pile = drawPileTop(state, Math.max(looked.length, 1) + LOOK);
+    const inPile = (id: string) => pile.find((c) => c.instanceId === id);
+    let hearts = (data['hearts'] as string[] | undefined) ?? looked.filter((id) => inPile(id)?.suit === 'heart');
+    const taken = (data['taken'] as string[] | undefined) ?? [];
+    const decided = data['decided'] as string | undefined;
+    if (decided) hearts = hearts.filter((id) => id !== decided);
+    const card = hearts.length > 0 ? inPile(hearts[0]!) : undefined;
+    if (card) {
+      const rest = { looked, hearts: hearts.slice(1), taken: [...taken] };
+      return [
+        choiceOf(state, owner, {
+          verb: 'take',
+          options: [
+            { id: 'take', shows: { kind: 'card' as const, card }, effects: [{ kind: 'ShowCardEffect' as const, seatId: owner.seatId, cardInstanceId: card.instanceId, abilityId: owner.skillId }, { kind: 'MoveCardEffect' as const, cardInstanceId: card.instanceId, toZoneId: handZoneId(state, owner.seatId) }, skillStep(owner, 'look', { ...rest, taken: [...taken, card.instanceId] })] },
+            { id: 'leave', shows: { kind: 'decline' as const }, effects: [skillStep(owner, 'look', rest)] },
+          ],
+        }),
+      ];
+    }
+    // Every heart decided: what is still on top goes back, in an order he picks (nothing to pick among fewer than two).
+    const back = looked.filter((id) => inPile(id) && !taken.includes(id));
+    if (back.length < 2) return [];
+    return [{ kind: 'OpenArrangementEffect', arrangement: { id: `winning-hearts-${owner.seatId}-${state.log.length}`, seatId: owner.seatId, reason: reasonOf(owner), cardInstanceIds: back, topOnly: true } }];
+  },
+};
+
+// Bottomless Tears (compulsory, after he is out): the seat that killed him discards its whole hand and all its
+// equipment (the Judgment slot stays). It acts before the Identity kill reward (the mode's reward triggers wait for
+// the skills), so a Rebel's killer discards everything and then draws its 3 cards.
+const heldCards = (state: GameState, seatId: string): { hand: string; worn: string } => {
+  const seat = state.seats.find((s) => s.id === seatId)!;
+  return { hand: seat.hand.zoneId, worn: seat.equipped.zoneId };
+};
+export const bottomlessTears: SkillDefinition = {
+  id: 'bottomless-tears',
+  compulsory: true,
+  afterDeath: true,
+  triggers: [
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => {
+        if (!killedByLivingOther(state, event, owner)) return false;
+        const { hand, worn } = heldCards(state, event.killerSeatId!);
+        return [hand, worn].some((id) => (state.zones.find((z) => z.id === id)?.cards.length ?? 0) > 0);
+      },
+      effect: (state, event, owner) => {
+        const { hand, worn } = heldCards(state, event.killerSeatId!);
+        return [used(owner, 'discarded-all', event.killerSeatId), { kind: 'DiscardZoneEffect', zoneId: hand }, { kind: 'DiscardZoneEffect', zoneId: worn }];
+      },
+    }),
+  ],
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }];

@@ -244,6 +244,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
       return harmless?.id ?? null;
+    // Winning Hearts: every heart is worth taking.
+    case 'winning-hearts':
+      return 'take';
     // Deathly Counsel: a non-ally to discard from (the seat pick), then its first offered card.
     case 'kingdomWars:deathly-counsel':
       return seats.length > 0 ? (firstNonAlly ?? seats[0]).id : (choice.options[0]?.id ?? null);
@@ -312,6 +315,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     // Call of Valour: once per game, so only when it pays: he is hurt, or an ally of his Kingdom draws too. (Its own Kingdom is a bot's seat's.)
     case 'kingdomWars:call-of-valour':
       return hurt(me) || allies.length > 0;
+    // Winning Hearts: the engine offers it only with a hand above his maximum HP; looking and taking hearts costs nothing.
+    case 'winning-hearts':
+      return true;
     case 'green-vesicle':
       return spare.length > 0 && (hurt(me) || allies.some(hurt));
     case 'marriage':
@@ -336,7 +342,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
+  early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
   late: ['sow-revolt', 'sow-discord', 'dazzle', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 

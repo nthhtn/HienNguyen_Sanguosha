@@ -123,6 +123,7 @@
     "kingdomWars:swift-and-deadly": "Chọn một người chơi để ở khoảng cách 1 với bạn đến hết lượt"
   },
   "choicePrompt": {
+    "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
     "upheaval": "Chọn một người chơi để đánh Sát vào, hoặc bỏ qua",
     "collapse": "Chọn cách Collapse gây tổn hại cho bạn",
     "brave-spirit": "Chọn cách {target} rút bài và bỏ bài",

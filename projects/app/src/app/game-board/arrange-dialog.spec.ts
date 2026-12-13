@@ -10,10 +10,10 @@ const cards: CardInstance[] = [
 ];
 const template: Extract<Action, { kind: 'ArrangeCardsAction' }> = { kind: 'ArrangeCardsAction', seatId: 'seat-0', arrangementId: 'arr', top: [], bottom: [] };
 
-function render() {
+function render(topOnly = false) {
   const close = jest.fn();
   const arrangedChanged = jest.fn();
-  const data: ArrangeDialogData = { description: { title: 'Astrology', prompt: 'Put each card…', cards, template }, arrangedChanged };
+  const data: ArrangeDialogData = { description: { title: 'Astrology', prompt: 'Put each card…', cards, template, ...(topOnly ? { topOnly: true } : {}) }, arrangedChanged };
   TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: data }, { provide: MatDialogRef, useValue: { close } }] });
   const fixture = TestBed.createComponent(ArrangeDialog);
   fixture.detectChanges();
@@ -46,5 +46,14 @@ describe('ArrangeDialog', () => {
     expect(arrangedChanged).toHaveBeenLastCalledWith({ ...template, top: ['t1', 't3'], bottom: ['t2'] });
     click('button.confirm');
     expect(close).toHaveBeenCalledWith({ ...template, top: ['t1', 't3'], bottom: ['t2'] });
+  });
+
+  it('offers no bottom for a top-only arrangement, only the order', () => {
+    const { el, close, click } = render(true);
+    expect(el.querySelector('button.bottom')).toBeNull();
+    click('[data-card-id="t3"] button.left');
+    click('[data-card-id="t3"] button.left');
+    click('button.confirm');
+    expect(close).toHaveBeenCalledWith({ ...template, top: ['t3', 't1', 't2'], bottom: [] });
   });
 });

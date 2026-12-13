@@ -135,6 +135,8 @@ function decide(
   if (arrangeTemplate && view.pendingArrangement) {
     const ids = view.pendingArrangement.cardInstanceIds;
     const onTop = (id: string) => KEEP_ON_TOP.has(definitionIdOf(view, id) ?? '') || isShaCard(registry, definitionIdOf(view, id));
+    // Top only (Winning Hearts): everything goes back on top, the cards worth drawing first.
+    if (view.pendingArrangement.topOnly) return take({ ...arrangeTemplate, top: [...ids.filter(onTop), ...ids.filter((id) => !onTop(id))], bottom: [] });
     return take({ ...arrangeTemplate, top: ids.filter(onTop), bottom: ids.filter((id) => !onTop(id)) });
   }
 

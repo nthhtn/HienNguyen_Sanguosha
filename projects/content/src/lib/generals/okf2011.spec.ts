@@ -2,6 +2,7 @@ import type { GameState } from 'engine';
 import { card, harness, hp, handIds, ids, kwMode, seat, table, askedAbout, abilityLog } from './skills.testing';
 import { cardStep } from '../shared/steps';
 import { discardMoves } from '../shared/skills';
+import { identityMode } from '../modes/identity';
 
 const h = harness();
 // Dying rounds are the mode's: Guozhan's triggers, never ending the game, stand in for them.
@@ -487,5 +488,167 @@ describe('Fa Zheng: Dazzle', () => {
   it('is not offered when no other seat lives', () => {
     const only = { ...start(), seats: start().seats.map((x) => (x.id === 'seat-a' ? x : { ...x, eliminated: true })) };
     expect(offered(only)).toBe(false);
+  });
+});
+
+describe('Ma Su: Winning Hearts', () => {
+  const ms = { generals: { 'seat-a': ['ma-su', 'filler-dong-zhuo'] as [string, string] }, maxHp: { 'seat-a': 3 }, hp: { 'seat-a': 3 } };
+  const fiveCards = [club('h1'), club('h2'), club('h3'), club('h4'), club('h5')];
+  const pile = (...cards: ReturnType<typeof card>[]) => ({ drawPile: [...cards, card('z1', 'shan', 'spade'), card('z2', 'shan', 'spade')] });
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:hand': fiveCards, ...pile(heart('r1'), club('k1'), heart('r2')), ...cards }, { ...ms, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'winning-hearts');
+  const pileIds = (s: GameState) => ids(s, 'drawPile');
+
+  it('is offered in his Play Phase with more hand cards than his maximum HP, and not otherwise', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({ 'seat-a:hand': fiveCards.slice(0, 3) }))).toBe(false);
+    expect(offered(start({}, { phase: 'Draw' }))).toBe(false);
+    expect(offered(start({ drawPile: [] }))).toBe(false);
+  });
+
+  it('uses his maximum HP, not his current HP', () => {
+    expect(offered(start({ 'seat-a:hand': fiveCards.slice(0, 4) }, { hp: { 'seat-a': 1 } }))).toBe(true);
+    expect(offered(start({ 'seat-a:hand': fiveCards.slice(0, 3) }, { hp: { 'seat-a': 1 } }))).toBe(false);
+  });
+
+  it('asks for each heart among the top 3 in turn, shown as the card, and takes the ones he accepts', () => {
+    let s = h.useSkill(start(), 'seat-a', 'winning-hearts');
+    expect(askedAbout(s)).toBe('winning-hearts');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['take', 'leave']);
+    expect(s.pendingChoice?.options[0]?.shows).toMatchObject({ kind: 'card', card: { instanceId: 'r1' } });
+    s = h.choose(s, 'take');
+    expect(handIds(s, 'seat-a')).toContain('r1');
+    expect(s.pendingChoice?.options[0]?.shows).toMatchObject({ kind: 'card', card: { instanceId: 'r2' } });
+    s = h.choose(s, 'take');
+    expect(handIds(s, 'seat-a').slice(-2)).toEqual(['r1', 'r2']);
+  });
+
+  it('what is left goes back on top, in the order he picks, and only on top', () => {
+    let s = h.choose(h.choose(h.useSkill(start(), 'seat-a', 'winning-hearts'), 'leave'), 'take');
+    expect(s.pendingArrangement?.topOnly).toBe(true);
+    expect(s.pendingArrangement?.cardInstanceIds).toEqual(['r1', 'k1']);
+    expect(() => h.arrange(s, ['k1'], ['r1'])).toThrow();
+    s = h.arrange(s, ['k1', 'r1'], []);
+    expect(pileIds(s)).toEqual(['k1', 'r1', 'z1', 'z2']);
+    expect(handIds(s, 'seat-a')).toContain('r2');
+  });
+
+  it('with no heart among the 3 the use is spent and he only arranges', () => {
+    let s = h.useSkill(start(pile(club('k1'), club('k2'), club('k3'))), 'seat-a', 'winning-hearts');
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.pendingArrangement?.cardInstanceIds).toEqual(['k1', 'k2', 'k3']);
+    s = h.arrange(s, ['k3', 'k1', 'k2'], []);
+    expect(pileIds(s).slice(0, 3)).toEqual(['k3', 'k1', 'k2']);
+    expect(offered(s)).toBe(false);
+  });
+
+  it('with one card left there is nothing to arrange', () => {
+    const s = h.choose(h.choose(h.useSkill(start(pile(heart('r1'), heart('r2'), club('k1'))), 'seat-a', 'winning-hearts'), 'take'), 'take');
+    expect(s.pendingArrangement).toBeUndefined();
+    expect(pileIds(s)[0]).toBe('k1');
+  });
+
+  it('declining every heart takes nothing', () => {
+    const s = h.arrange(h.choose(h.choose(h.useSkill(start(), 'seat-a', 'winning-hearts'), 'leave'), 'leave'), ['r1', 'k1', 'r2'], []);
+    expect(handIds(s, 'seat-a')).toEqual(['h1', 'h2', 'h3', 'h4', 'h5']);
+    expect(pileIds(s).slice(0, 3)).toEqual(['r1', 'k1', 'r2']);
+  });
+
+  it('a short pile shows what it holds, and the skill is once per turn', () => {
+    let s = h.useSkill(start({ drawPile: [heart('r1')] }), 'seat-a', 'winning-hearts');
+    s = h.choose(s, 'take');
+    expect(handIds(s, 'seat-a')).toContain('r1');
+    expect(offered(s)).toBe(false);
+  });
+
+  it('names each taken heart in the log, so everyone sees it', () => {
+    const s = h.choose(h.useSkill(start(), 'seat-a', 'winning-hearts'), 'take');
+    expect(s.log.some((e) => e.kind === 'CardShownEvent' && e.card.instanceId === 'r1' && e.seatId === 'seat-a')).toBe(true);
+  });
+});
+
+describe('Ma Su: Bottomless Tears', () => {
+  const ms = { generals: { 'seat-b': ['ma-su', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-b': 1 } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:hand': [club('a1'), club('a2')], 'seat-a:equip': [card('w1', 'silver-lion', 'club', 1)], 'seat-b:hand': [club('b1')], ...cards }, { ...ms, ...o });
+  const hit = (s: GameState, source: string | null, amount = 1) =>
+    hk.run(s, [{ kind: 'DamageEffect', damage: { source: source ? { kind: 'seat' as const, seatId: source } : null, target: { kind: 'seat' as const, seatId: 'seat-b' }, amount, nature: 'normal' as const } }]);
+  const finish = (s: GameState) => { let r = s; while (r.pendingResponse) r = hk.pass(r); return r; };
+
+  it('the killer discards its whole hand and all its equipment', () => {
+    const s = finish(hit(start(), 'seat-a'));
+    expect(s.seats.find((x) => x.id === 'seat-b')!.eliminated).toBe(true);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+    expect(ids(s, 'discardPile')).toEqual(expect.arrayContaining(['a1', 'a2', 'w1']));
+  });
+
+  it('leaves the killer\'s Judgment slot alone', () => {
+    const s = finish(hit(start({ 'seat-a:judgment': [card('j1', 'lightning', 'spade', 1)] }), 'seat-a'));
+    expect(ids(s, 'seat-a:judgment')).toEqual(['j1']);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+  });
+
+  it('does nothing for a killer with no cards', () => {
+    const s = finish(hit(start({ 'seat-a:hand': [], 'seat-a:equip': [] }), 'seat-a'));
+    expect(abilityLog(s).some((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'bottomless-tears')).toBe(false);
+  });
+
+  it('does nothing when there is no killer: damage with no source, HP loss, or his own damage', () => {
+    const lost = finish(hk.run(start(), [{ kind: 'LoseHpEffect', seatId: 'seat-b', amount: 1 }]));
+    expect(handIds(lost, 'seat-a')).toEqual(['a1', 'a2']);
+    const none = finish(hit(start(), null));
+    expect(handIds(none, 'seat-a')).toEqual(['a1', 'a2']);
+    const self = finish(hit(start(), 'seat-b'));
+    expect(handIds(self, 'seat-a')).toEqual(['a1', 'a2']);
+  });
+
+  it('is not asked and cannot be refused: the killer makes no choice', () => {
+    const s = finish(hit(start(), 'seat-a'));
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.pendingSelection).toBeUndefined();
+  });
+
+  it('does nothing when he is saved and survives', () => {
+    const base = start({ 'seat-b:hand': [card('p1', 'peach', 'heart')] });
+    const s = hk.respond(hit(base, 'seat-a'), 'p1');
+    expect(handIds(s, 'seat-a')).toEqual(['a1', 'a2']);
+  });
+
+  describe('against the Identity kill reward', () => {
+    const hi = harness(identityMode);
+    const roles = { 'seat-a': 'lord', 'seat-b': 'rebel', 'seat-c': 'loyalist', 'seat-d': 'rebel' } as const;
+    const ident = (s: GameState): GameState => ({ ...s, seats: s.seats.map((x) => ({ ...x, role: roles[x.id as keyof typeof roles] })) });
+    const kill = (cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+      ident(start({ drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan'), card('d4', 'shan')], ...cards }));
+    const run = (s: GameState) => {
+      let r = hi.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } }]);
+      while (r.pendingResponse) r = hi.pass(r);
+      return r;
+    };
+
+    it('a Rebel\'s killer discards everything and then draws the 3 reward cards', () => {
+      const s = run(kill());
+      expect(s.seats.find((x) => x.id === 'seat-b')!.eliminated).toBe(true);
+      expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2', 'd3']);
+      expect(ids(s, 'seat-a:equip')).toEqual([]);
+    });
+
+    it('Cao Pi takes Ma Su\'s cards first (Unnatural Death), then discards all of his own, those included', () => {
+      const base = kill({ 'seat-a:hand': [club('a1')] });
+      const withCaoPi = { ...base, seats: base.seats.map((x) => (x.id === 'seat-a' ? { ...x, generals: { main: { generalDefinitionId: 'cao-pi', revealed: true }, deputy: { generalDefinitionId: 'filler-dong-zhuo', revealed: true } } } : x)) };
+      let r = hi.run(withCaoPi, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } }]);
+      while (r.pendingResponse) r = hi.pass(r);
+      expect(askedAbout(r)).toBe('unnatural-death');
+      r = hi.use(r);
+      expect(handIds(r, 'seat-a')).toEqual(['d1', 'd2', 'd3']);
+      expect(ids(r, 'discardPile')).toEqual(expect.arrayContaining(['a1', 'b1']));
+    });
+
+    it('without him, the reward draws 3 as before', () => {
+      const s = run(ident(table({ 'seat-a:hand': [club('a1')], drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan')] }, { hp: { 'seat-b': 1 } })));
+      expect(handIds(s, 'seat-a')).toEqual(['a1', 'd1', 'd2', 'd3']);
+    });
   });
 });

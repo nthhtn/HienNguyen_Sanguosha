@@ -312,6 +312,8 @@ export interface PendingArrangement {
   seatId: string;
   reason: DecisionReason;
   cardInstanceIds: string[];
+  // The cards may only go back on top, in any order (Winning Hearts). Absent otherwise.
+  topOnly?: true;
 }
 
 export interface CardZone {

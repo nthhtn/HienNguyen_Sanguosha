@@ -41,10 +41,12 @@ interface Placed {
         @for (item of items(); track item.card.instanceId; let i = $index) {
           <li class="item" cdkDrag [attr.data-card-id]="item.card.instanceId" [class.bottom]="item.place === 'bottom'">
             <app-playing-card [card]="item.card" />
-            <div class="place" role="group" [attr.aria-label]="'arrangeDialog.where' | t: { card: faceOf(item.card) }">
-              <button type="button" class="top" [class.on]="item.place === 'top'" [attr.aria-pressed]="item.place === 'top'" (click)="place(i, 'top')">{{ 'arrangeDialog.top' | t }}</button>
-              <button type="button" class="bottom" [class.on]="item.place === 'bottom'" [attr.aria-pressed]="item.place === 'bottom'" (click)="place(i, 'bottom')">{{ 'arrangeDialog.bottom' | t }}</button>
-            </div>
+            @if (!data.description.topOnly) {
+              <div class="place" role="group" [attr.aria-label]="'arrangeDialog.where' | t: { card: faceOf(item.card) }">
+                <button type="button" class="top" [class.on]="item.place === 'top'" [attr.aria-pressed]="item.place === 'top'" (click)="place(i, 'top')">{{ 'arrangeDialog.top' | t }}</button>
+                <button type="button" class="bottom" [class.on]="item.place === 'bottom'" [attr.aria-pressed]="item.place === 'bottom'" (click)="place(i, 'bottom')">{{ 'arrangeDialog.bottom' | t }}</button>
+              </div>
+            }
             <div class="move">
               <button type="button" class="left" [disabled]="i === 0" [attr.aria-label]="'arrangeDialog.left' | t: { card: faceOf(item.card) }" (click)="move(i, -1)">‹</button>
               <button type="button" class="right" [disabled]="i === items().length - 1" [attr.aria-label]="'arrangeDialog.right' | t: { card: faceOf(item.card) }" (click)="move(i, 1)">›</button>
