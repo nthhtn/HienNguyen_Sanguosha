@@ -17,6 +17,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Game engine](#game-engine)
 - [Bots](#bots)
 - [Game setup](#game-setup)
+- [OKF add-on pack](#okf-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -268,6 +269,41 @@ Left by Identity work, but not specific to it.
   - Each is cosmetic.
 - **Revisit when.**
   - The picker is next touched.
+
+## OKF add-on pack
+
+### The OKF pack is development only and has 11 Generals of 56
+
+- **What is missing.**
+  - **Years.** Only the 2011 slice (Cao Zhi, Yu Jin, Zhang Chunhua, Fa Zheng, Ma Su, Xu Shu, Ling Tong, Xu Sheng, Wu Guotai, Chen Gong, Gao Shun) exists. 2012 to 2015 are later slices.
+  - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
+  - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
+- **Why it waits.**
+  - The developer asked for the pack to be development-only until all slices and a browser check are done.
+- **Revisit when.**
+  - The slices are in and the developer has played them: Flip `production`, and label or hide the pack in the Wiki.
+
+### Reworked Generals in 2012 and later
+
+- **What is missing.**
+  - **Rework policy.** Zhang Chunhua, Fa Zheng, Xu Shu and Ling Tong are reworked in OKF 2012. The 2011 slice ships the originals; how 2012 treats them (replace, or a differently named variant) is not decided.
+  - **Lord skills.** The 2015 Lords (Cao Rui, Liu Chen, Sun Xiu) bring Lord skills for OKF.
+- **Why it waits.**
+  - Replacing a General can change how a stored game replays, so the choice belongs to the 2012 slice.
+- **Revisit when.**
+  - The 2012 slice is specified.
+
+### OKF Generals have no art, no death voice and draft Vietnamese
+
+- **What is missing.**
+  - **Art and voice.** All 11 Generals show the placeholder portrait and play their Kingdom's cry (`NO_DEATH_VOICE`).
+  - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
+  - **Preview films.** Rendered on a contact-sheet check only; nobody has watched them play.
+  - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
+- **Why it waits.**
+  - The sources have no art or audio, and a native speaker has not reviewed the Vietnamese.
+- **Revisit when.**
+  - Art or voice files are supplied, or the Vietnamese review begins.
 
 ## Deployment
 
