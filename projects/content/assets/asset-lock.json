@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "68a38b30d5a32865dc8011f3d49b2c323c8ca53dbb3c07074d3bbbcb2356408e",
+    "output": "3828d479ebe894c59c90a1d61f98a4d4b77fa5374293bdaf37547bfb8cdff042",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "68a38b30d5a32865dc8011f3d49b2c323c8ca53dbb3c07074d3bbbcb2356408e"
+      "preview/index.json": "3828d479ebe894c59c90a1d61f98a4d4b77fa5374293bdaf37547bfb8cdff042"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9745,6 +9745,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/taishi-ci_justice-of-heaven_vi.mp4": "1d0cc0486bf76b91474bd9ef2b65cfce12e47f7fe6a67245cfdda96d3a5e4b76"
+    }
+  },
+  "preview/wu/wu-guotai_amend_en.mp4": {
+    "output": "88760f1a2c5e61a7fe1ed03950793bbd79d9548cdfbaa832bf560dbcdab5455f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/wu-guotai_amend_en.mp4": "bb213482186584695ab0d6977bcdf0b03471b87704bf9cd4c3e508fa7c480546"
+    }
+  },
+  "preview/wu/wu-guotai_amend_vi.mp4": {
+    "output": "efcc08aed4e233570733b315a3213365e69925ecfe859fe541a8d2679de51a22",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/wu-guotai_amend_vi.mp4": "2c7a71e7338978fcb7a6d362c7d707ef940f2ae9558cd0c604fd578ce91ffce7"
+    }
+  },
+  "preview/wu/wu-guotai_exposure_en.mp4": {
+    "output": "0f22c574df2f47928ffd822ae2e24d818760214b4547ab87c486706225ab41b7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/wu-guotai_exposure_en.mp4": "972c0275510bcfbdef8667d00a2c6d3d4e597023d96974b90b0f879e0c08555b"
+    }
+  },
+  "preview/wu/wu-guotai_exposure_vi.mp4": {
+    "output": "b02318cce0f3a4b48941bbb098a5c11a269aa29c50d384bf94ad5be381fedcde",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/wu-guotai_exposure_vi.mp4": "73dd228d235886d533b6269514801e8a2ac6c94c8dd355912ca625d64e38909c"
     }
   },
   "preview/wu/xiao-qiao_heavenly-scent_en.mp4": {

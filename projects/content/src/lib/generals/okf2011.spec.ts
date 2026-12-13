@@ -966,3 +966,124 @@ describe('Xu Sheng: Broken Arms', () => {
     expect(askedAbout(dmg(h, gone, 'seat-a'))).toBeNull();
   });
 });
+
+describe('Wu Guotai: Exposure', () => {
+  const wg = { generals: { 'seat-a': ['wu-guotai', 'filler-dong-zhuo'] as [string, string] }, maxHp: { 'seat-a': 3 }, hp: { 'seat-a': 1 } };
+  const gear = (id: string, def = 'silver-lion') => card(id, def, 'club', 1);
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) => table(cards, { ...wg, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'exposure');
+
+  it('is offered in her Play Phase while hurt, and not at full HP', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({}, { hp: { 'seat-a': 3 } }))).toBe(false);
+    expect(offered(start({}, { phase: 'Draw' }))).toBe(false);
+  });
+
+  it('swaps all the equipment of two seats', () => {
+    const base = start({ 'seat-b:equip': [gear('b1'), gear('b2', 'green-dragon-blade')], 'seat-c:equip': [gear('c1', 'serpent-spear')] });
+    let s = h.select(h.useSkill(base, 'seat-a', 'exposure'), 'seat-b');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(expect.arrayContaining(['seat-c']));
+    s = h.choose(s, 'seat-c');
+    expect(ids(s, 'seat-b:equip')).toEqual(['c1']);
+    expect(ids(s, 'seat-c:equip').sort()).toEqual(['b1', 'b2']);
+  });
+
+  it('may give everything to a seat with no equipment, herself included', () => {
+    const base = start({ 'seat-a:equip': [gear('a1')] });
+    const s = h.choose(h.select(h.useSkill(base, 'seat-a', 'exposure'), 'seat-a'), 'seat-b');
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+    expect(ids(s, 'seat-b:equip')).toEqual(['a1']);
+  });
+
+  it('the difference must be strictly below her missing HP', () => {
+    const two = start({ 'seat-b:equip': [gear('b1'), gear('b2', 'green-dragon-blade')] }, { hp: { 'seat-a': 1 } });
+    const first = h.useSkill(two, 'seat-a', 'exposure');
+    expect(first.pendingSelection?.eligibleIds).not.toContain('seat-b');
+    const wider = start({ 'seat-b:equip': [gear('b1'), gear('b2', 'green-dragon-blade')] }, { hp: { 'seat-a': 0 } });
+    expect(h.useSkill(wider, 'seat-a', 'exposure').pendingSelection?.eligibleIds).toContain('seat-b');
+  });
+
+  it('is once per turn', () => {
+    const base = start({ 'seat-b:equip': [gear('b1')] });
+    const s = h.choose(h.select(h.useSkill(base, 'seat-a', 'exposure'), 'seat-b'), 'seat-c');
+    expect(offered(s)).toBe(false);
+  });
+
+  it('is one instance per seat: Ling Tong, losing two cards in the swap, is asked once', () => {
+    const base = start({ 'seat-b:equip': [gear('b1'), gear('b2', 'green-dragon-blade')] }, { hp: { 'seat-a': 0 }, generals: { 'seat-a': ['wu-guotai', 'filler-dong-zhuo'], 'seat-b': ['ling-tong', 'filler-dong-zhuo'] } });
+    let s = h.choose(h.select(h.useSkill(base, 'seat-a', 'exposure'), 'seat-b'), 'seat-c');
+    expect(askedAbout(s)).toBe('whirlwind');
+    s = h.decline(s);
+    expect(askedAbout(s)).toBeNull();
+  });
+
+  it('cancelling the pick spends nothing', () => {
+    expect(offered(h.cancel(h.useSkill(start(), 'seat-a', 'exposure')))).toBe(true);
+  });
+});
+
+describe('Wu Guotai: Amend', () => {
+  const wg = { generals: { 'seat-a': ['wu-guotai', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) => table(cards, { ...wg, hp: { 'seat-b': 1 }, ...o });
+  const hit = (s: GameState, target = 'seat-b') =>
+    hk.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-c' }, target: { kind: 'seat', seatId: target }, amount: 1, nature: 'normal' } }]);
+
+  it('asks when a seat with a hand enters the Brink of Death', () => {
+    const s = hit(start({ 'seat-b:hand': [card('t', 'duel')] }));
+    expect(askedAbout(s)).toBe('amend');
+    expect(s.pendingChoice?.seatId).toBe('seat-a');
+  });
+
+  it('not for a seat with no hand cards, or when she is out', () => {
+    expect(askedAbout(hit(start()))).toBeNull();
+    const base = start({ 'seat-b:hand': [card('t', 'duel')] });
+    expect(askedAbout(hit({ ...base, seats: base.seats.map((x) => (x.id === 'seat-a' ? { ...x, eliminated: true } : x)) }))).toBeNull();
+  });
+
+  it('a non-Basic card is shown and discarded, and the seat recovers 1 HP and is saved', () => {
+    const s = hk.use(hit(start({ 'seat-b:hand': [card('t', 'duel')] })));
+    expect(s.log.some((e) => e.kind === 'CardShownEvent' && e.card.instanceId === 't')).toBe(true);
+    expect(ids(s, 'discardPile')).toEqual(['t']);
+    expect(hp(s, 'seat-b')).toBe(1);
+    expect(s.pendingResponse).toBeNull();
+  });
+
+  it('a Basic card stays in the hand and the Peach round goes on', () => {
+    const s = hk.use(hit(start({ 'seat-b:hand': [card('x', 'shan')] })));
+    expect(handIds(s, 'seat-b')).toEqual(['x']);
+    expect(hp(s, 'seat-b')).toBe(0);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+  });
+
+  it('the card is random among the hand for another seat', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const base = start({ 'seat-b:hand': [card('t', 'duel'), card('u', 'steal'), card('v', 'break')] });
+      const s = hk.use(hit({ ...base, rng: { seed, counter: 0 } }));
+      ids(s, 'discardPile').forEach((id) => seen.add(id));
+    }
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it('for herself she chooses the card', () => {
+    const base = start({ 'seat-a:hand': [card('x', 'shan'), card('t', 'duel')] }, { hp: { 'seat-a': 1, 'seat-b': 4 } });
+    let s = hk.use(hit(base, 'seat-a'));
+    expect(s.pendingSelection?.eligibleIds.sort()).toEqual(['t', 'x']);
+    s = hk.select(s, 't');
+    expect(ids(s, 'discardPile')).toEqual(['t']);
+    expect(hp(s, 'seat-a')).toBe(1);
+  });
+
+  it('declining leaves the dying round as it is, and she is not asked twice for it', () => {
+    let s = hk.decline(hit(start({ 'seat-b:hand': [card('t', 'duel')] })));
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+    expect(askedAbout(s)).toBeNull();
+    while (s.pendingResponse) s = hk.pass(s);
+    expect(s.seats.find((x) => x.id === 'seat-b')!.eliminated).toBe(true);
+  });
+
+  it('works in any turn, and heals 1 only (not a Peach)', () => {
+    const s = hk.use(hit(start({ 'seat-b:hand': [card('t', 'duel')] }, { owner: 'seat-c', hp: { 'seat-b': 1 } })));
+    expect(hp(s, 'seat-b')).toBe(1);
+  });
+});

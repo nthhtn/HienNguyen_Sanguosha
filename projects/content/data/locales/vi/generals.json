@@ -840,5 +840,19 @@
         "text": "Khi Sát của Từ Thịnh gây sát thương cho một người chơi, ông có thể bắt người đó lật mặt, và người đó rút số lá bài bằng Sinh lực còn lại của họ sau sát thương, tối đa 5."
       }
     }
+  },
+  "wu-guotai": {
+    "name": "Ngô Quốc Thái",
+    "title": "Vũ liệt hoàng hậu",
+    "skills": {
+      "exposure": {
+        "name": "Cam lộ",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Ngô Quốc Thái có thể chọn hai người chơi và hoán đổi toàn bộ trang bị của họ. Chênh lệch số lá trang bị phải nhỏ hơn số Sinh lực bà đã mất."
+      },
+      "amend": {
+        "name": "Bổ ích",
+        "text": "Khi một người chơi hấp hối, Ngô Quốc Thái có thể lật cho xem một lá bài trên tay của người đó (ngẫu nhiên, hoặc do bà tự chọn nếu là chính bà). Nếu không phải lá Cơ bản, lá đó bị bỏ và người đó hồi 1 Sinh lực. Nếu không, người đó giữ lá bài."
+      }
+    }
   }
 }

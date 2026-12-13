@@ -1,8 +1,9 @@
 import type { CardInstance, CardMovedEvent, CardUse, UsedCard, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
 import { drawPileTop, requireZoneOfKind } from 'engine';
+import { abilityKey } from '../shared/steps';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, choiceOf, discardMoves, skillDamage, draw, equipZoneId, heal, isHurt, ownCards, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, lastMoveBetween, skillDamage, draw, equipZoneId, heal, isHurt, ownCards, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { killedByLivingOther } from './mountain';
 import { lastOfInstance } from './wu';
 import { shaAt } from '../cards/sha';
@@ -513,4 +514,92 @@ export const brokenArms: SkillDefinition = {
   },
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }];
+// Exposure (active, once per turn, Play Phase): while she is hurt she picks two living seats (herself too) whose equipment
+// counts differ by less than her missing HP, and they swap all their equipment. The cards go through the processing zone
+// so that none replaces another and each seat's loss is one instance (Armed Consorts, Whirlwind).
+const equipCountOf = (state: GameState, seatId: string) => state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards.length ?? 0;
+const missingOf = (state: GameState, seatId: string) => {
+  const seat = state.seats.find((s) => s.id === seatId);
+  return seat ? seat.maxCombinedHp - seat.combinedHp : 0;
+};
+const swapPartners = (state: GameState, ownerSeatId: string, first: string) =>
+  state.seats.filter((s) => !s.eliminated && s.id !== first && Math.abs(equipCountOf(state, first) - equipCountOf(state, s.id)) < missingOf(state, ownerSeatId)).map((s) => s.id);
+const swappable = (state: GameState, ownerSeatId: string) => state.seats.filter((s) => !s.eliminated && swapPartners(state, ownerSeatId, s.id).length > 0).map((s) => s.id);
+export const exposure: SkillDefinition = {
+  id: 'exposure',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => swappable(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: swappable(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'first') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    const first = (step.data?.['picked'] as string[] | undefined)?.[0];
+    if (!first || !isLiving(state, first)) return [];
+    const partners = swapPartners(state, owner.seatId, first);
+    if (partners.length === 0) return [];
+    const cardsOf = (seatId: string) => (state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? []).map((c) => c.instanceId);
+    const processing = requireZoneOfKind(state.zones, 'processing').id;
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        targetSeatId: first,
+        options: seatOptions(partners, (second) => [
+          used(owner, 'swapped', second),
+          ...cardsOf(first).map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: processing })),
+          ...cardsOf(second).map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: equipZoneId(state, first) })),
+          ...cardsOf(first).map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: equipZoneId(state, second) })),
+        ]),
+      }),
+    ];
+  },
+};
+
+// Amend (may): when a seat enters the Brink of Death (before the Peach round, once per dying instance) she may reveal
+// one hand card of that seat: a random one, or her own pick when it is she. Not Basic: it is discarded and the seat
+// recovers 1 HP (her heal, not a Peach). Basic: the seat keeps it. The dying round then goes on as usual.
+type Dying = Extract<Effect, { kind: 'DyingEffect' }>;
+export const amend: SkillDefinition = {
+  id: 'amend',
+  triggers: [
+    on<Dying>('before:DyingEffect', {
+      condition: (state, dying, owner) =>
+        dying.entering === true && !(dying.acted ?? []).includes(abilityKey(owner)) && isLiving(state, owner.seatId) && handOf(state, dying.seatId).length > 0,
+      effect: (_state, dying, owner) => {
+        const passed: Dying = { ...dying, acted: [...(dying.acted ?? []), abilityKey(owner)] };
+        return [ask(owner, [skillStep(owner, 'reveal', { dying: passed })], [passed], dying.seatId)];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const passed = step.data?.['dying'] as Dying;
+    const seatId = passed.seatId;
+    const hand = handZoneId(state, seatId);
+    const processing = requireZoneOfKind(state.zones, 'processing').id;
+    if (step.step === 'reveal') {
+      const cards = handOf(state, seatId);
+      if (cards.length === 0) return [passed];
+      if (seatId === owner.seatId) {
+        return [selectionOf(state, owner, { of: 'cards', eligibleIds: cards.map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'chosen', { dying: passed }) }, onCancel: [skillStep(owner, 'chosen', { dying: passed, none: true })] })];
+      }
+      return [{ kind: 'MoveRandomCardEffect', fromZoneId: hand, toZoneId: processing }, skillStep(owner, 'show', { dying: passed })];
+    }
+    if (step.step === 'chosen') {
+      const picked = (step.data?.['picked'] as string[] | undefined)?.[0];
+      if (!picked || !handOf(state, seatId).some((c) => c.instanceId === picked)) return [passed];
+      return [{ kind: 'MoveCardEffect', cardInstanceId: picked, toZoneId: processing }, skillStep(owner, 'show', { dying: passed })];
+    }
+    // 'show': the card now lies in the processing zone.
+    const cardId = lastMoveBetween(state, hand, processing);
+    const card = cardId ? requireZoneOfKind(state.zones, 'processing').cards.find((c) => c.instanceId === cardId) : undefined;
+    if (!card) return [passed];
+    const show: Effect = { kind: 'ShowCardEffect', seatId, cardInstanceId: card.instanceId, abilityId: owner.skillId };
+    if (registry.cards.get(card.definitionId)?.category === 'basic') return [show, { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: hand }, passed];
+    return [show, ...discardMoves(state, [card.instanceId]), ...(isLiving(state, seatId) ? [heal(seatId, 1, owner.seatId)] : []), passed];
+  },
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }, { id: 'wu-guotai', skills: [exposure, amend] }];

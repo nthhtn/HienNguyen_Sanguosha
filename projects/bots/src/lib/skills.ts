@@ -14,6 +14,7 @@ type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 type UseConversion = Extract<Action, { kind: 'UseConversionAction' }>;
 
 const living = (view: GameState) => view.seats.filter((s) => !s.eliminated);
+const equipCountOf = (view: GameState, seatId: string) => view.zones.find((z) => z.ownerSeatId === seatId && z.kind === 'equip')?.cards.length ?? 0;
 const others = (view: GameState, me: Seat) => living(view).filter((s) => s.id !== me.id);
 const hurt = (seat: Seat) => seat.combinedHp < seat.maxCombinedHp;
 const byHighestHp = (seats: Seat[]) => [...seats].sort((a, b) => b.combinedHp - a.combinedHp || a.index - b.index);
@@ -119,6 +120,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return harmable(target) && handCards(view, me).some((c) => registry.cards.get(c.definitionId)?.category === 'basic' && keepRank(view, registry, c.instanceId) < 3);
     case 'unyielding':
       return harmable(target);
+    // Amend: for ourselves and allies only.
+    case 'amend':
+      return !!target && (target.id === me.id || isAlly(me, target, view));
     // Broken Arms: on a foe (it loses a turn and draws), and on an ally only to turn it face up.
     case 'broken-arms':
       return !!target && (mayHarm(view, me, target, rank) || !!target.faceDown);
@@ -196,6 +200,20 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'sow-discord':
     case 'dazzle': // the least useful heart card
       return leastUseful(view, registry, eligible).slice(0, selection.min);
+    // Exposure: the first seat is the foe with the most equipment, when someone of ours could take it; else nothing.
+    case 'exposure': {
+      if (selection.of !== 'seats') return null;
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foes = seats.filter((s) => !isAlly(me, s, view) && equipCountOf(view, s.id) > 0).sort((a, b) => equipCountOf(view, b.id) - equipCountOf(view, a.id));
+      const ours = seats.filter((s) => s.id === me.id || isAlly(me, s, view));
+      return foes.length > 0 && ours.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Amend: for herself, a card that is not Basic heals her; else the least useful card.
+    case 'amend': {
+      if (selection.of !== 'cards') return null;
+      const nonBasic = eligible.filter((id) => registry.cards.get(view.zones.flatMap((z) => z.cards).find((c) => c.instanceId === id)?.definitionId ?? '')?.category !== 'basic');
+      return [leastUseful(view, registry, nonBasic.length > 0 ? nonBasic : eligible)[0]];
+    }
     // Recommendation: up to 3 spare cards (3 of one type when that heals him); nothing spare, nothing given.
     case 'recommendation': {
       if (selection.of !== 'cards') return null;
@@ -307,6 +325,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (seats.length === 0) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0])?.id ?? null;
       if (seats.some((s) => s.id === me.id)) return (ally ?? me).id;
       return (firstNonAlly ?? harmless)?.id ?? null;
+    // Exposure: with a foe first, the partner is one of ours with the fewest equipment; with ours first, the foe with the most.
+    case 'exposure': {
+      const first = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const mine = (s: Seat) => s.id === me.id || isAlly(me, s, view);
+      if (first && !mine(first)) return [...seats.filter(mine)].sort((a, b) => equipCountOf(view, a.id) - equipCountOf(view, b.id))[0]?.id ?? seats[0]?.id ?? null;
+      return [...seats.filter((s) => !mine(s))].sort((a, b) => equipCountOf(view, b.id) - equipCountOf(view, a.id))[0]?.id ?? seats[0]?.id ?? null;
+    }
     // Whirlwind: the first choice is the option (attack a foe, else the damage, else decline); then the weakest non-ally.
     case 'whirlwind': {
       if (seats.length > 0) return (firstNonAlly ?? seats[0])?.id ?? null;
@@ -353,6 +378,12 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
       return others(view, me).some((s) => mayHarm(view, me, s, rank));
+    // Exposure: hurt, and a foe with more equipment than one of ours, the difference below the HP missing.
+    case 'exposure': {
+      const missing = me.maxCombinedHp - me.combinedHp;
+      const ours = living(view).filter((s) => s.id === me.id || isAlly(me, s, view));
+      return missing > 0 && living(view).some((f) => !isAlly(me, f, view) && f.id !== me.id && ours.some((p) => equipCountOf(view, f.id) > equipCountOf(view, p.id) && equipCountOf(view, f.id) - equipCountOf(view, p.id) < missing));
+    }
     // Recommendation: a card to spare and an ally to draw.
     case 'recommendation':
       return allies.length > 0 && hand.some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -375,7 +406,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'exposure', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it
