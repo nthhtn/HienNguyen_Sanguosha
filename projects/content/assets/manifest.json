@@ -97,6 +97,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-cao-ren",
     "width": 661
   },
+  "cao-zhi": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wei/cao-zhi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-cao-zhi",
+    "width": 676
+  },
   "capture": {
     "crawledAt": "2026-10-02",
     "height": 654,
@@ -110,6 +117,13 @@
     "localPath": "playing-cards/full/tool/chains",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/army/chains",
     "width": 662
+  },
+  "chen-gong": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/qun/chen-gong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-chen-gong",
+    "width": 676
   },
   "coerce": {
     "crawledAt": "2026-10-02",
@@ -195,6 +209,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/eight-trigrams",
     "width": 669
   },
+  "fa-zheng": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/shu/fa-zheng",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-fa-zheng",
+    "width": 676
+  },
   "fire-attack": {
     "crawledAt": "2026-10-05",
     "height": 970,
@@ -222,6 +243,13 @@
     "localPath": "generals/cards/wu/gan-ning",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-gan-ning",
     "width": 660
+  },
+  "gao-shun": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/qun/gao-shun",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-gao-shun",
+    "width": 676
   },
   "gender-swords": {
     "crawledAt": "2026-09-24",
@@ -335,6 +363,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/army/lightning-attack",
     "width": 667
   },
+  "ling-tong": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wu/ling-tong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-ling-tong",
+    "width": 676
+  },
   "liu-bei": {
     "crawledAt": "2026-09-24",
     "height": 971,
@@ -390,6 +425,13 @@
     "localPath": "generals/cards/shu/ma-chao",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-ma-chao",
     "width": 661
+  },
+  "ma-su": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/shu/ma-su",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-ma-su",
+    "width": 676
   },
   "meng-huo": {
     "crawledAt": "2026-10-02",
@@ -566,6 +608,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/army/wood-armor",
     "width": 666
   },
+  "wu-guotai": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wu/wu-guotai",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-wu-guotai",
+    "width": 676
+  },
   "wu-six-swords": {
     "crawledAt": "2026-10-21",
     "height": 1000,
@@ -622,6 +671,20 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-xu-huang",
     "width": 677
   },
+  "xu-sheng": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wu/xu-sheng",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-xu-sheng",
+    "width": 676
+  },
+  "xu-shu": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/shu/xu-shu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-xu-shu",
+    "width": 676
+  },
   "xun-yu": {
     "crawledAt": "2026-10-02",
     "height": 965,
@@ -643,12 +706,26 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-yu-ji",
     "width": 656
   },
+  "yu-jin": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wei/yu-jin",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-yu-jin",
+    "width": 676
+  },
   "yuan-shao": {
     "crawledAt": "2026-10-02",
     "height": 962,
     "localPath": "generals/cards/qun/yuan-shao",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-yuan-shao",
     "width": 657
+  },
+  "zhang-chunhua": {
+    "crawledAt": "2026-12-13",
+    "height": 990,
+    "localPath": "generals/cards/wei/zhang-chunhua",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-zhang-chunhua",
+    "width": 676
   },
   "zhang-fei": {
     "crawledAt": "2026-09-24",
