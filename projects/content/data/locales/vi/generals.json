@@ -868,5 +868,19 @@
         "text": "Khi Trần Cung chịu sát thương ngoài lượt của mình, cho đến hết lượt đó, Sát và Cẩm nang không trì hoãn không có hiệu lực với ông."
       }
     }
+  },
+  "gao-shun": {
+    "name": "Cao Thuận",
+    "title": "Công vô bất khắc",
+    "skills": {
+      "ambush": {
+        "name": "Hãm trận",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Cao Thuận có thể đấu điểm với một người chơi khác. Nếu thắng, cho đến hết lượt, Sát của ông vào người đó bỏ qua giáp và tầm, và không tính vào giới hạn số Sát. Nếu không thắng (hòa tính là thua), ông không thể đánh Sát trong lượt này."
+      },
+      "forbid-drink": {
+        "name": "Cấm tửu",
+        "text": "Mọi lá Tửu của Cao Thuận đều được coi là Sát, và ông không thể dùng chúng như Tửu."
+      }
+    }
   }
 }

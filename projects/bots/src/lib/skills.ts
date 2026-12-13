@@ -426,7 +426,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'rouse-the-tiger', 'alliance'],
+  early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
   late: ['sow-revolt', 'sow-discord', 'dazzle', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
@@ -463,4 +463,4 @@ export function conversionSpare(view: GameState, me: Seat, action: UseConversion
 
 // The conversion abilities whose card selection the bot fills (least useful first). A variant with an Identity base is
 // covered by it; 'kingdomWars:scrutinize' has none and is listed here (the bot never starts it: it does not play Amass yet).
-export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass']);
+export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass', 'forbid-drink']);

@@ -1184,3 +1184,100 @@ describe('Chen Gong: Delayed Wisdom', () => {
     expect(hit.turn.flags?.['delayed-wisdom:seat-a']).toBeFalsy();
   });
 });
+
+describe('Gao Shun: Ambush', () => {
+  const gs = { generals: { 'seat-a': ['gao-shun', 'filler-dong-zhuo'] as [string, string] } };
+  const shaPlaysOf = (s: GameState, cardId: string) => h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === cardId);
+  const targetsOf = (s: GameState, cardId: string) => shaPlaysOf(s, cardId).flatMap((a) => (a.kind === 'PlayCardAction' ? (a.targets.length > 0 ? a.targets.map((t) => (t.kind === 'seat' ? t.seatId : '')) : ((a as { pickTargets?: { eligibleIds: string[] } }).pickTargets?.eligibleIds ?? [])) : []));
+  const start = (mine: number, theirs: number, cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    table({ 'seat-a:hand': [card('k', 'shan', 'spade', mine), card('s1', 'sha'), card('s2', 'sha', 'club'), card('s3', 'sha', 'heart')], 'seat-c:hand': [card('c', 'shan', 'heart', theirs)], ...cards }, gs);
+  // Competes with seat-c (2 away; his range is 1).
+  const compete = (s: GameState) => h.select(h.select(h.select(h.useSkill(s, 'seat-a', 'ambush'), 'seat-c'), 'k'), 'c');
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'ambush');
+
+  it('is offered in his Play Phase with a hand card and another seat holding one, once per turn', () => {
+    expect(offered(start(13, 2))).toBe(true);
+    expect(offered(start(13, 2, { 'seat-c:hand': [] }))).toBe(false);
+    expect(offered(compete(start(13, 2)))).toBe(false);
+  });
+
+  it('a win: his Sha may target that opponent at any distance, and others as before', () => {
+    expect(targetsOf(start(13, 2), 's1')).not.toContain('seat-c');
+    const s = compete(start(13, 2));
+    expect(targetsOf(s, 's1')).toEqual(expect.arrayContaining(['seat-b', 'seat-c', 'seat-d']));
+  });
+
+  it('a win: Sha at the opponent are not counted toward his one Sha, those at others are', () => {
+    let s = compete(start(13, 2));
+    s = h.pass(h.play(s, 's1', 'seat-c'));
+    expect(hp(s, 'seat-c')).toBe(3);
+    s = h.pass(h.play(s, 's2', 'seat-c'));
+    expect(hp(s, 'seat-c')).toBe(2);
+    s = h.pass(h.play(s, 's3', 'seat-b'));
+    expect(targetsOf(s, 's1').length).toBe(0);
+  });
+
+  it('after a Sha at another seat reaches the limit, Sha at the opponent are still allowed', () => {
+    let s = compete(start(13, 2));
+    s = h.pass(h.play(s, 's1', 'seat-b'));
+    expect(shaPlaysOf(s, 's2').length).toBeGreaterThan(0);
+    expect(targetsOf(s, 's2')).toEqual(['seat-c']);
+  });
+
+  it('a win: the opponent\'s armor is ignored (Black Shield would stop a black Sha)', () => {
+    const armed = { 'seat-c:equip': [card('bs', 'black-shield', 'club', 2)] };
+    const ignored = h.run(compete(start(13, 2, armed)), []);
+    const played = ((): GameState => { const r = h.play(ignored, 's1', 'seat-c'); return r.pendingResponse ? h.pass(r) : r; })();
+    expect(hp(played, 'seat-c')).toBe(3);
+  });
+
+  it('armor of other seats still works for him', () => {
+    const s = compete(start(13, 2, { 'seat-b:equip': [card('bs', 'black-shield', 'club', 2)] }));
+    const r = h.play(s, 's1', 'seat-b');
+    expect(hp(r, 'seat-b')).toBe(4);
+    expect(r.pendingResponse).toBeNull();
+  });
+
+  it('a loss, or a tie: no Sha this turn', () => {
+    expect(shaPlaysOf(compete(start(2, 13)), 's1')).toEqual([]);
+    expect(shaPlaysOf(compete(start(7, 7)), 's1')).toEqual([]);
+  });
+
+  it('a Sha played before the compete kept counting as before', () => {
+    let s = h.pass(h.play(start(13, 2), 's1', 'seat-b'));
+    s = compete(s);
+    expect(targetsOf(s, 's2')).toEqual(['seat-c']);
+  });
+});
+
+describe('Gao Shun: Forbid Drink', () => {
+  const gs = { generals: { 'seat-a': ['gao-shun', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) => table({ 'seat-a:hand': [card('w', 'wine', 'spade', 9)], ...cards }, { ...gs, ...o });
+
+  it('a Wine card can be played as a Sha, and counts toward his one Sha', () => {
+    const base = start({ 'seat-a:hand': [card('w', 'wine', 'spade', 9), card('s1', 'sha')] });
+    const s = h.pass(h.select(h.convert(base, 'seat-a', 'wine-as-sha', 'seat-b'), 'w'));
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 's1')).toBe(false);
+  });
+
+  it('he cannot play Wine as Wine: no boost', () => {
+    expect(h.legal(start(), 'seat-a').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'w')).toBe(false);
+  });
+
+  it('another seat can still play Wine', () => {
+    const s = table({ 'seat-b:hand': [card('w', 'wine', 'spade', 9)] }, { ...gs, owner: 'seat-b' });
+    expect(h.legal(s, 'seat-b').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'w')).toBe(true);
+  });
+
+  it('it answers as a Sha too: a Duel is answered with Wine', () => {
+    const s = h.play(table({ 'seat-b:hand': [card('d', 'duel')], 'seat-a:hand': [card('w', 'wine', 'spade', 9)] }, { ...gs, owner: 'seat-b' }), 'd', 'seat-a');
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'wine-as-sha')).toBe(true);
+  });
+
+  it('it cannot save him in his own dying round', () => {
+    const s = hk.run(table({ 'seat-a:hand': [card('w', 'wine', 'spade', 9)], 'seat-b:hand': [] }, { ...gs, hp: { 'seat-a': 1 } }), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-a');
+    expect(hk.legal(s, 'seat-a').some((a) => a.kind === 'RespondAction' && a.cardInstanceId === 'w')).toBe(false);
+  });
+});

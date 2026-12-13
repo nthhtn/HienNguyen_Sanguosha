@@ -82,6 +82,7 @@
     "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
     "exposure": { "prompt": "Chọn một người chơi để hoán đổi trang bị", "confirm": "Chọn" },
     "brilliant-scheme": { "prompt": "Chọn một lá Sát hoặc trang bị để đưa", "confirm": "Đưa" },
+    "ambush": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
     "amend": { "prompt": "Chọn một lá bài trên tay để lật cho xem", "confirm": "Lật bài" },
     "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
     "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
@@ -161,6 +162,10 @@
     "move-card": { "prompt": "Chọn một người chơi để chuyển một lá bài từ họ", "confirm": "Chọn" }
   },
   "competeOutcomes": {
+    "ambush": {
+      "won": "Sát của {user} vào {target} bỏ qua giáp và tầm, và không bị giới hạn trong lượt này",
+      "lost": "{user} không thể đánh Sát trong lượt này"
+    },
     "heavens-justice": {
       "won": "{user} có thể đánh thêm một Sát trong lượt này, ở mọi khoảng cách, thêm một mục tiêu",
       "lost": "{user} không thể đánh Sát trong lượt này"

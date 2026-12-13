@@ -253,6 +253,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   recommendation: { prompt: 'Choose 1 to 3 cards to discard', confirm: 'Discard' },
   exposure: { prompt: 'Choose a seat to swap equipment', confirm: 'Choose' },
   'brilliant-scheme': { prompt: 'Choose a Sha or equipment card to give', confirm: 'Give' },
+  ambush: { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
   amend: { prompt: 'Choose one of your hand cards to reveal', confirm: 'Reveal' },
   'sow-discord': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   displace: { prompt: 'Choose a card to discard', confirm: 'Discard' },
@@ -409,6 +410,10 @@ function skillNames(locale: string): ReadonlyMap<string, string> {
 // What a Compete leads to for the skill that started it: `{user}` competed
 // with `{target}`. `null` for an ability that does not compete.
 const COMPETE_OUTCOMES: Record<string, { won: string; lost: string }> = {
+  ambush: {
+    won: "{user}'s Slash at {target} ignore armor and distance and are not limited this turn",
+    lost: "{user} can't play a Slash this turn",
+  },
   'heavens-justice': {
     won: '{user} can play one more Slash this turn, at any distance, with one more target',
     lost: "{user} can't play a Slash this turn",

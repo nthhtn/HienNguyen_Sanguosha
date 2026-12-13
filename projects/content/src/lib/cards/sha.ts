@@ -1,6 +1,6 @@
 import type { CardDefinition, Effect, GameState, Target, UsedCard } from 'engine';
 import { livingSeatOrderFrom, usedCardKey } from 'engine';
-import { attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner } from '../shared/queries';
+import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
 import { activeAbilities } from '../shared/abilities';
 import { CardStep, cardStep } from '../shared/steps';
@@ -78,7 +78,10 @@ const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s
 // Whether `seatId` may play a Sha now: under its limit (a hidden General's Roar counts: playing the Sha
 // reveals it), and not barred this turn (a lost Heaven's Justice).
 const shaPlayable = (state: GameState, seatId: string, registry: Parameters<typeof shaLimit>[2]) =>
-  !shaFlag(state, seatId, SHA_FLAGS.none) && (state.turn.cardPlays?.['sha'] ?? 0) < shaLimit(state, seatId, registry, true);
+  !shaFlag(state, seatId, SHA_FLAGS.none) && shaPlaysCounted(state) < shaLimit(state, seatId, registry, true);
+// At `targetId` in particular: a Sha at an Ambush opponent is never held back by the limit.
+const shaPlayableAt = (state: GameState, seatId: string, targetId: string, registry: Parameters<typeof shaLimit>[2]) =>
+  !shaFlag(state, seatId, SHA_FLAGS.none) && (ambushTarget(state, seatId, targetId) || shaPlaysCounted(state) < shaLimit(state, seatId, registry, true));
 
 // Sha: see the Sha-Equipment spec's steps. Played in the Play Phase it counts
 // toward the limit and spends Wine at once, whatever its steps bring.
@@ -92,20 +95,20 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
     category: 'basic',
     ...(nature ? { playsAs: 'sha', nature } : {}),
     legalPlayTargets: (state, ctx, registry) => {
-      if (!shaPlayable(state, ctx.seatId, registry)) return [];
-      return shaTargetIds(state, ctx.seatId, registry).map((seatId) => [{ kind: 'seat' as const, seatId }]);
+      return shaTargetIds(state, ctx.seatId, registry).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry)).map((seatId) => [{ kind: 'seat' as const, seatId }]);
     },
     // Several targets at once (stage 9 spec, "Several equal targets"): Sky
     // Scorcher's +2 when it is the user's last hand card (for a conversion: hand
     // cards alone, and all of them), +1 after a won Heaven's Justice. Null when
     // only one target is allowed.
     targetPick: (state, ctx, registry) => {
-      if (!shaPlayable(state, ctx.seatId, registry)) return null;
+      const reachable = shaTargetIds(state, ctx.seatId, registry).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry));
+      if (reachable.length === 0 || (!shaPlayable(state, ctx.seatId, registry) && reachable.length <= 1)) return null;
       const hand = handOf(state, ctx.seatId);
       const lastCard = ctx.via ? ctx.via.fromHandOnly && hand.length === ctx.via.cards : hand.length === 1 && hand[0].instanceId === ctx.cardInstanceId;
       const scorcher = lastCard ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenLastCard?.['sha'] ?? 0)) : 0;
       const extra = shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0;
-      const eligibleIds = shaTargetIds(state, ctx.seatId, registry);
+      const eligibleIds = shaPlayable(state, ctx.seatId, registry) ? shaTargetIds(state, ctx.seatId, registry) : reachable;
       // Extra targets that must be near the user (Close Combat) come on top: the first target, and those the
       // other bonuses add, may be anywhere in range, so at most 1 + those may be far ones.
       const near = Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraShaTargets ?? 0));
@@ -125,7 +128,9 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const boosted = !ctx.free && !!state.turn.flags?.[WINE_FLAG];
       const spend: Effect[] = boosted ? [{ kind: 'SetTurnFlagEffect', flag: WINE_FLAG, value: false }] : [];
       const picked = ctx.targets.slice(1).map((t) => t.seatId);
-      return [...reveal, ...spend, cardStep('sha-use', ctx.card, ctx.seatId, ctx.targets[0], { extra: boosted ? 1 : 0, ...(picked.length > 0 ? { picked } : {}) })];
+      // A Sha at an Ambush opponent is tallied apart from the one-a-turn limit.
+      const ambush: Effect[] = !ctx.free && ambushTarget(state, ctx.seatId, ctx.targets[0].seatId) ? [{ kind: 'IncrementEffect', scope: 'turn', key: AMBUSH_PLAYS, by: 1 }] : [];
+      return [...reveal, ...spend, ...ambush, cardStep('sha-use', ctx.card, ctx.seatId, ctx.targets[0], { extra: boosted ? 1 : 0, ...(picked.length > 0 ? { picked } : {}) })];
     },
     onStep: (state, step, registry) => {
       const data = shaData(step);

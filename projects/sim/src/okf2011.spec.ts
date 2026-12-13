@@ -64,7 +64,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let grudge = false;
     let dazzle = false;
-    for (let seed = 1; seed <= 250 && !(grudge && dazzle); seed++) {
+    for (let seed = 1; seed <= 900 && !(grudge && dazzle); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 23 + 1, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
@@ -200,6 +200,27 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(failures).toEqual([]);
     expect(scheme).toBe(true);
     expect(wisdom).toBe(true);
+  }, 1500000);
+
+  it('rule-based bots: Gao Shun, once chosen, competes with Ambush and plays Wine as a Sha, with no invariant broken', () => {
+    const failures: string[] = [];
+    let ambush = false;
+    let wine = false;
+    for (let seed = 1; seed <= 600 && !(ambush && wine); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 47 + 29, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'gao-shun') continue;
+        if (firedSkills(finalState, seat.id).has('ambush')) ambush = true;
+        if (finalState.log.some((e) => e.kind === 'CardPlayedEvent' && e.seatId === seat.id && e.card.as === 'sha' && e.card.physical.some((c) => c.definitionId === 'wine'))) wine = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(ambush).toBe(true);
+    expect(wine).toBe(true);
   }, 1500000);
 
   it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {

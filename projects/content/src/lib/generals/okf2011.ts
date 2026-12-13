@@ -11,6 +11,8 @@ import { WINE_FLAG } from '../cards/wine';
 import { untargetableBy } from '../shared/abilities';
 import { attackRange, isShaCard, seatDistance } from '../shared/queries';
 import { cancelsCardsOnOwner } from '../shared/cancel';
+import { competeStart, competeStep } from '../shared/compete';
+import { SHA_FLAGS, ambushFlagOf } from '../shared/queries';
 import { handOf, rescuePlayedFor } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { suitOf } from '../shared/suits';
@@ -676,4 +678,38 @@ export const delayedWisdom: SkillDefinition = {
   ],
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }, { id: 'wu-guotai', skills: [exposure, amend] }, { id: 'chen-gong', skills: [brilliantScheme, delayedWisdom] }];
+// Ambush (active, once per turn, Play Phase): compete with another seat. Win: for the rest of the turn his Sha at that
+// opponent ignore its armor and distance and are not counted toward his one Sha a turn (a turn flag naming the opponent,
+// read by the Sha rules); Sha at other seats are as usual. Loss or tie: no Sha played as an attack this turn (answers
+// are still allowed).
+const ambushable = (state: GameState, seatId: string) => otherLivingSeatIds(state, seatId).filter((id) => handOf(state, id).length > 0);
+export const ambush: SkillDefinition = {
+  id: 'ambush',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => handOf(state, seatId).length > 0 && ambushable(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: ambushable(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const competing = competeStep(state, step);
+    if (competing) return competing;
+    const { owner } = step;
+    if (step.step === 'chosen') return competeStart(state, owner, (step.data?.['picked'] as string[])[0]!, 'result');
+    // 'result'
+    const target = step.data?.['target'] as string;
+    return [{ kind: 'SetTurnFlagEffect', flag: step.data?.['won'] ? ambushFlagOf(owner.seatId, target) : SHA_FLAGS.none }];
+  },
+};
+
+// Forbid Drink (compulsory): each of his Wine cards counts as a Sha (played or answering), and he cannot use Wine as
+// Wine (no boost, no rescue of himself): `cannotUseAsSelf` is read by the Wine card's own checks.
+export const forbidDrink: SkillDefinition = {
+  id: 'forbid-drink',
+  compulsory: true,
+  modifiers: { cannotUseAsSelf: ['wine'] },
+  conversions: [{ id: 'wine-as-sha', as: 'sha', cards: 1, accepts: (c) => c.definitionId === 'wine', when: 'both' }],
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }, { id: 'xu-sheng', skills: [brokenArms] }, { id: 'wu-guotai', skills: [exposure, amend] }, { id: 'chen-gong', skills: [brilliantScheme, delayedWisdom] }, { id: 'gao-shun', skills: [ambush, forbidDrink] }];

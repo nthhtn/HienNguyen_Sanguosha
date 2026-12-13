@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "68a862747aec34a360af156a00deb1eb0262c72526418dd9cd451fc82454ca2b",
+    "output": "1840f202da42246697b0ce5c3b15d609054f1832f5724f7482550272db2e859d",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "68a862747aec34a360af156a00deb1eb0262c72526418dd9cd451fc82454ca2b"
+      "preview/index.json": "1840f202da42246697b0ce5c3b15d609054f1832f5724f7482550272db2e859d"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -8345,6 +8345,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/dong-zhuo_violent-tyrant_vi.mp4": "ae7c01a939970516ba7854564a3521b2c5a4e95458ff47a2ac90864a60ae39e1"
+    }
+  },
+  "preview/qun/gao-shun_ambush_en.mp4": {
+    "output": "7a57940c1b6d98e5f9f3b2ed63f1fcce2e85c683f61b051be081f356ae41d41e",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/gao-shun_ambush_en.mp4": "9c18bd2c0bf6cc489bd3b6404cb754683d6dc63d65dfb757ad553a9252b48095"
+    }
+  },
+  "preview/qun/gao-shun_ambush_vi.mp4": {
+    "output": "e89463db2b626dcbf20cb82a978faf1c0bdda5d782ff185127949cb3bd2bb9b4",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/gao-shun_ambush_vi.mp4": "cca3a8117634afb85df89a40dc69b94e7ae11acf4dd5ae9c134c10620ce4127b"
+    }
+  },
+  "preview/qun/gao-shun_forbid-drink_en.mp4": {
+    "output": "1ab8782a3948163301a9ed00898536d19d3dec790a119531a08cd657ace691d8",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/gao-shun_forbid-drink_en.mp4": "40d484a53c402b8586ff83e571a868ec2bee6a94ea6c14714c69ca8a1502e557"
+    }
+  },
+  "preview/qun/gao-shun_forbid-drink_vi.mp4": {
+    "output": "627c6fe9d640ad69d8db306fb0786aec624bfff7499d5e307ddb691a711f7c71",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/gao-shun_forbid-drink_vi.mp4": "0dc77d143c795aad22c356c81a64a0816f72f9951c702a9a2afb4d1a28d65559"
     }
   },
   "preview/qun/hua-tuo_first-aid_en.mp4": {

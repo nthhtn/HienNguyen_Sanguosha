@@ -1,6 +1,7 @@
 import type { Abilities, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState } from 'engine';
 import { skillsInPlay } from 'engine';
 import { seatGender } from './gender';
+import { ambushTarget } from './queries';
 
 // Every ability active for a seat: its revealed Generals' skills (a hidden
 // General's modifiers don't apply), then the cards it wears. Queries read
@@ -35,7 +36,7 @@ export function isShaDamage(damage: Damage): boolean {
 // an ability that ignores armour (Black Pommel).
 export function armorIgnored(state: GameState, damage: Damage, registry: ContentRegistry): boolean {
   if (!isShaDamage(damage) || damage.source?.kind !== 'seat') return false;
-  return activeAbilities(state, damage.source.seatId, registry).some((a) => a.modifiers?.ignoresArmor);
+  return activeAbilities(state, damage.source.seatId, registry).some((a) => a.modifiers?.ignoresArmor) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
 }
 
 // Whether `cardId` can't target `seatId`: an ability of its says so (Wood

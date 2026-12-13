@@ -74,6 +74,7 @@ export function wantsFireActive(view: GameState, me: Seat, skillId: string, regi
     case 'rouse-the-tiger':
       return highCard(view, me) && rousable(view, me, registry, rank).length > 0;
     case 'heavens-justice':
+    case 'ambush': // the same bet: a high card and Sha to follow it with
       return hand.filter((c) => isShaCard(registry, c.definitionId)).length >= 2 && highCard(view, me) && others(view, me).some((s) => mayHarm(view, me, s, rank) && handSize(view, s) > 0);
     default:
       return null;
@@ -119,7 +120,8 @@ export function fireSelection(view: GameState, me: Seat, selection: PendingSelec
       const pick = weakest(rousable(view, me, registry, rank).filter((s) => eligible.includes(s.id)));
       return pick ? [pick.id] : 'cancel';
     }
-    case 'heavens-justice': {
+    case 'heavens-justice':
+    case 'ambush': {
       const [pick] = rankHarmTargets(view, me, seats.filter((s) => !isAlly(me, s, view)).map((s) => s.id), rank, lowestHpFirst);
       return pick ? [pick.id] : 'cancel';
     }
