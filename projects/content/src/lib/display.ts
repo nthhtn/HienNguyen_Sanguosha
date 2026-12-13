@@ -214,6 +214,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'sudden-attack': "Discard one of {target}'s cards",
   'dueling-heroes': 'Instead of drawing, judge and take the card; cards of the other colour can be used as Duel this turn',
   'unnatural-death': "Take all of {target}'s cards into your hand",
+  'fallen-bloom': 'Take the club card into your hand',
+  'wine-poems': 'Turn face up',
   exile: 'A seat of your choice turns over and draws cards',
   resurgence: 'Instead of drawing, reveal cards: each heart recovers 1 HP, the rest go to your hand',
   'intense-edge': 'Compete with {target}; if you win, take one of its cards',
