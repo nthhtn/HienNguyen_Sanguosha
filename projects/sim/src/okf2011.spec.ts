@@ -1,5 +1,5 @@
 import { createGame } from 'engine';
-import { buildContentRegistry, identityMode, identityPool } from 'content';
+import { OKF_2011_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
 import { runGame } from './runGame';
 import { checkInvariants, checkRestingState } from './invariants';
 import { firedSkills } from './forcedPairing';
@@ -12,8 +12,8 @@ const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('the pool grows by the OKF Generals only when the pack is on', () => {
     expect(identityPool(registry)).toHaveLength(57);
-    expect(identityPool(registry, ['okf'])).toHaveLength(58);
-    expect(identityPool(registry, ['okf'])).toContain('cao-zhi');
+    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_2011_GENERAL_IDS.length);
+    for (const id of OKF_2011_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
   });
 
   it('8 seats, rule-based bots: games finish with no invariant broken, and Cao Zhi, once chosen, fires Fallen Bloom', () => {
@@ -40,10 +40,26 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(bloom).toBe(true);
   }, 600000);
 
-  it('without the pack no game ever deals Cao Zhi', () => {
+  it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {
+    const failures: string[] = [];
+    let heavy = false;
+    for (let seed = 1; seed <= 150 && !heavy; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 17 + 5, 6000, 'random');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'yu-jin' && firedSkills(finalState, seat.id).has('heavy-resolve')) heavy = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(heavy).toBe(true);
+  }, 600000);
+
+  it('without the pack no game ever deals an OKF General', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const state = createGame(identityMode, registry, seatIds(8), seed);
-      expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain('cao-zhi');
+      for (const id of OKF_2011_GENERAL_IDS) expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain(id);
     }
   });
 });

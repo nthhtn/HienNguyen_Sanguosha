@@ -1,7 +1,8 @@
-import type { CardInstance, CardMovedEvent, DamageDealtEvent, Effect, GameState, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, SkillDefinition } from 'engine';
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, handZoneId, isLastMoveOfStep, isLiving, on, used } from '../shared/skills';
+import { stopsSha } from '../shared/armor';
+import { ask, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, used } from '../shared/skills';
 
 // The OKF 2011 Generals' skills (OKF 2011 Cao Zhi rules spec). Every skill acts for the `owner` the engine passes
 // in: the same General can sit at two seats in tests, so a skill must never find "its" seat by searching for its id.
@@ -101,4 +102,16 @@ export const winePoems: SkillDefinition = {
   ],
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }];
+const wearsArmor = (state: GameState, seatId: string, registry: ContentRegistry): boolean =>
+  (state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? []).some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'armor');
+
+// Heavy Resolve (compulsory): while his armor slot is empty, a black Sha has no effect on him. It acts at the Sha's
+// armor step, as Black Shield does; unlike armor it is not turned off by an attacker's Black Pommel. A Sha with no
+// colour still hits.
+export const heavyResolve: SkillDefinition = {
+  id: 'heavy-resolve',
+  compulsory: true,
+  triggers: [stopsSha('heavy-resolve', (card) => card.colour === 'black', { armor: false, when: (state, seatId, registry) => !wearsArmor(state, seatId, registry) })],
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }];

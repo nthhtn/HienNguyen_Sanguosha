@@ -754,5 +754,15 @@
         "text": "Khi mặt Tướng của Tào Thực đang ngửa, ông có thể lật mặt để dùng Tửu. Khi ông chịu sát thương lúc mặt Tướng đang úp, ông có thể lật mặt lại cho ngửa."
       }
     }
+  },
+  "yu-jin": {
+    "name": "Vu Cấm",
+    "title": "Ngụy Vũ chi cương",
+    "skills": {
+      "heavy-resolve": {
+        "name": "Nghị trọng",
+        "text": "Khi Vu Cấm không có giáp trong ô trang bị, Sát đen không có hiệu lực với ông."
+      }
+    }
   }
 }

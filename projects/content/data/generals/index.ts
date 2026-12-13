@@ -10,6 +10,7 @@ import xiahouDunWei from './wei/xiahou-dun.json';
 import xiahouYuanWei from './wei/xiahou-yuan.json';
 import xuChuWei from './wei/xu-chu.json';
 import xuHuangWei from './wei/xu-huang.json';
+import yuJinWei from './wei/yu-jin.json';
 import xunYuWei from './wei/xun-yu.json';
 import zhangHeWei from './wei/zhang-he.json';
 import zhangLiaoWei from './wei/zhang-liao.json';
@@ -88,6 +89,7 @@ export const generalsData: Record<string, GeneralData> = {
   'cao-pi': { ...(caoPiWei as GeneralFileData), kingdom: 'Wei' },
   'cao-ren': { ...(caoRenWei as GeneralFileData), kingdom: 'Wei' },
   'cao-zhi': { ...(caoZhiWei as GeneralFileData), kingdom: 'Wei' },
+  'yu-jin': { ...(yuJinWei as GeneralFileData), kingdom: 'Wei' },
   'deng-ai': { ...(dengAiWei as GeneralFileData), kingdom: 'Wei' },
   'dian-wei': { ...(dianWeiWei as GeneralFileData), kingdom: 'Wei' },
   'guo-jia': { ...(guoJiaWei as GeneralFileData), kingdom: 'Wei' },

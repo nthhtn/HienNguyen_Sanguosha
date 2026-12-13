@@ -82,3 +82,17 @@ describe('waste: rivals and fixed target lists', () => {
     expect(kept).toEqual([]);
   });
 });
+
+describe('waste: Yu Jin\'s Heavy Resolve is a visible stop (A1)', () => {
+  const yuJin = { 'seat-b': ['yu-jin', 'filler-dong-zhuo', true] as [string, string, boolean] };
+  const black = (extra: Record<string, ReturnType<typeof card>[]> = {}) => table({ 'seat-a:hand': [card('s1', 'sha', 'spade')], ...extra }, { generals: yuJin, kingdoms: alone });
+
+  it('does not play a black Sha on him while he wears no armor', () => {
+    expect(decideWaste(black()).kind).toBe('EndPhaseAction');
+  });
+
+  it('plays it again once he wears armor, and a red Sha at any time', () => {
+    expect(decideWaste(black({ 'seat-b:equip': [card('sl', 'silver-lion', 'club', 1)] }))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 's1' });
+    expect(decideWaste(table({ 'seat-a:hand': [card('s1', 'sha', 'heart')] }, { generals: yuJin, kingdoms: alone }))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 's1' });
+  });
+});

@@ -3,6 +3,7 @@ import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
 import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
 import { libraryAddOnPackIds } from './modes/registry';
+import { OKF_2011_GENERAL_IDS } from './generals';
 
 describe('wikiGenerals', () => {
   const generals = wikiGenerals();
@@ -392,17 +393,20 @@ describe('add-on Generals in the Wiki', () => {
     expect(libraryAddOnPackIds(true)).not.toContain('okf');
   });
 
-  it('the real Wiki lists the 57 base Generals with no add-on, and Cao Zhi too with okf', () => {
+  it('the real Wiki lists the 57 base Generals with no add-on, and the OKF Generals too with okf', () => {
+    const okf = 57 + OKF_2011_GENERAL_IDS.length;
     expect(wikiGenerals()).toHaveLength(57);
-    expect(wikiGenerals().map((g) => g.id)).not.toContain('cao-zhi');
-    expect(wikiGenerals(['okf'])).toHaveLength(58);
+    for (const id of OKF_2011_GENERAL_IDS) expect(wikiGenerals().map((g) => g.id)).not.toContain(id);
+    expect(wikiGenerals(['okf'])).toHaveLength(okf);
     expect(wikiGenerals(['okf']).find((g) => g.id === 'cao-zhi')).toMatchObject({ kingdom: 'Wei', maxHp: 3, pack: 'okf' });
-    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(58);
+    expect(wikiGenerals(['okf']).find((g) => g.id === 'yu-jin')).toMatchObject({ kingdom: 'Wei', maxHp: 4, pack: 'okf' });
+    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(okf);
   });
 
   it('labels an OKF General with its pack and lists it after the base packs of its Force', () => {
     const wei = wikiGenerals(['okf']).filter((g) => g.kingdom === 'Wei');
     expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF');
-    expect(wei[wei.length - 1].id).toBe('cao-zhi');
+    const firstOkf = wei.findIndex((g) => g.expansion === 'OKF');
+    expect(wei.slice(firstOkf).every((g) => g.expansion === 'OKF')).toBe(true);
   });
 });

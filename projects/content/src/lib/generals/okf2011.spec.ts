@@ -1,5 +1,6 @@
 import type { GameState } from 'engine';
-import { card, harness, hp, handIds, ids, kwMode, table, askedAbout } from './skills.testing';
+import { card, harness, hp, handIds, ids, kwMode, seat, table, askedAbout, abilityLog } from './skills.testing';
+import { cardStep } from '../shared/steps';
 import { discardMoves } from '../shared/skills';
 
 const h = harness();
@@ -158,5 +159,60 @@ describe('Cao Zhi: Wine Poems, flipping face up', () => {
     let dead = hit(start({ hp: { 'seat-a': 1 } }));
     while (dead.pendingResponse) dead = hk.pass(dead);
     expect(askedAbout(dead)).toBeNull();
+  });
+});
+
+describe('Yu Jin: Heavy Resolve', () => {
+  const yj = { generals: { 'seat-b': ['yu-jin', 'filler-dong-zhuo'] as [string, string] } };
+  const sha = (suit: 'spade' | 'heart', definitionId = 'sha') => card('s1', definitionId, suit);
+  const play = (cards: Record<string, ReturnType<typeof card>[]>, o: Record<string, unknown> = {}) => h.play(table({ 'seat-a:hand': cards['hand'] ?? [sha('spade')], ...Object.fromEntries(Object.entries(cards).filter(([k]) => k !== 'hand')) }, { ...yj, ...o }), 's1', 'seat-b');
+  const heavy = (s: GameState) => abilityLog(s).filter((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'heavy-resolve');
+
+  it('a black Sha has no effect: no Shan is asked, no damage, and the log says so', () => {
+    const s = play({});
+    expect(s.pendingResponse).toBeNull();
+    expect(hp(s, 'seat-b')).toBe(4);
+    expect(heavy(s)).toEqual([{ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-b', slot: 'main', skillId: 'heavy-resolve' }, abilityId: 'heavy-resolve', outcome: 'no-effect', targetSeatId: 'seat-a' }]);
+    expect(s.turn.cardPlays).toEqual({ sha: 1 });
+  });
+
+  it('stops a black fire Attack too', () => {
+    const s = play({ hand: [card('s1', 'fire-attack', 'club')] });
+    expect(s.pendingResponse).toBeNull();
+    expect(heavy(s)).toHaveLength(1);
+  });
+
+  it('a red Sha still asks for a Shan and can hit', () => {
+    let s = play({ hand: [sha('heart')] });
+    expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-b' });
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(heavy(s)).toEqual([]);
+  });
+
+  it('a Sha with no colour still affects him', () => {
+    const s = h.run(table({}, yj), [cardStep('sha-targeted', { as: 'sha', colour: 'none', physical: [] }, 'seat-a', seat('seat-b'))]);
+    expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-b' });
+  });
+
+  it('is off while he wears armor, and on again when the armor is gone', () => {
+    expect(play({ 'seat-b:equip': [card('sl', 'silver-lion', 'club', 1)] }).pendingResponse).toMatchObject({ respondingSeatId: 'seat-b' });
+    expect(play({}).pendingResponse).toBeNull();
+  });
+
+  it('is not armor: the attacker\'s Black Pommel does not bypass it', () => {
+    const s = play({ 'seat-a:equip': [card('bp', 'black-pommel')] });
+    expect(s.pendingResponse).toBeNull();
+    expect(heavy(s)).toHaveLength(1);
+  });
+
+  it('does not stop a Duel', () => {
+    const s = h.play(table({ 'seat-a:hand': [card('d1', 'duel', 'spade')] }, yj), 'd1', 'seat-b');
+    expect(heavy(s)).toEqual([]);
+  });
+
+  it('works while he is face down', () => {
+    const base = turnedDown(table({ 'seat-a:hand': [sha('spade')] }, yj), 'seat-b');
+    expect(h.play(base, 's1', 'seat-b').pendingResponse).toBeNull();
   });
 });

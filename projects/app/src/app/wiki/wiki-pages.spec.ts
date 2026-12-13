@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { wikiGenerals } from 'content';
 import { routes } from '../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
@@ -15,6 +16,8 @@ async function open(url: string, productionContent = false) {
 
 const tabLabels = (el: HTMLElement) => [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent!.trim());
 const selectedTab = (el: HTMLElement) => el.querySelector('[role="tab"][aria-selected="true"]')!.textContent!.trim();
+// The OKF Generals a development build adds to the base 57.
+const okf = wikiGenerals(['okf']).filter((g) => g.pack === 'okf');
 const entryIds = (el: HTMLElement) => [...el.querySelectorAll('article.entry')].map((a) => a.getAttribute('data-id'));
 
 describe('Wiki pages', () => {
@@ -52,11 +55,12 @@ describe('Wiki pages', () => {
   it('shows Generals in Wei, Shu, Wu and Qun tabs, opening on Wei', async () => {
     const { el } = await open('/wiki/generals');
     expect(el().querySelector('h2')!.textContent).toBe('Generals');
-    expect(el().querySelector('.summary')!.textContent).toMatch(/58 generals · \d+ with skills in the game/);
-    // A development build also lists the OKF Generals (Cao Zhi, Wei); a production build holds them back until the pack is production.
-    expect(tabLabels(el())).toEqual(['Wei (16)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
-    expect(selectedTab(el())).toBe('Wei (16)');
-    expect(el().querySelectorAll('app-wiki-general-entry')).toHaveLength(16);
+    expect(el().querySelector('.summary')!.textContent).toMatch(new RegExp(`${57 + okf.length} generals · \\d+ with skills in the game`));
+    // A development build also lists the OKF Generals; a production build holds them back until the pack is production.
+    const wei = 15 + okf.filter((g) => g.kingdom === 'Wei').length;
+    expect(tabLabels(el())).toEqual([`Wei (${wei})`, `Shu (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Wu (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Qun (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
+    expect(selectedTab(el())).toBe(`Wei (${wei})`);
+    expect(el().querySelectorAll('app-wiki-general-entry')).toHaveLength(wei);
   });
 
   it.each([

@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "e5f8a1cbac50c16a975f085dbdbd84c01f85758bf41b6ab158fa5694e18be125",
+    "output": "c252e0b662e7abbe3f08405db7977c18941bf1b13c6e766a97afd4f0b32b8246",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "e5f8a1cbac50c16a975f085dbdbd84c01f85758bf41b6ab158fa5694e18be125"
+      "preview/index.json": "c252e0b662e7abbe3f08405db7977c18941bf1b13c6e766a97afd4f0b32b8246"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9283,6 +9283,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/xun-yu_rouse-the-tiger_vi.mp4": "e043b4e478ff98a488f3c7edfadfe0c41ed7164fd305be2c792a3526b48e5995"
+    }
+  },
+  "preview/wei/yu-jin_heavy-resolve_en.mp4": {
+    "output": "ade644f93bc15e617146091df5a7eadc9559027f9e184816807af88c1d6fdf4e",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/yu-jin_heavy-resolve_en.mp4": "d66b72248905fa9f53be3b7d4fab0d3ab834d88901f1987e7656c081ca3e516b"
+    }
+  },
+  "preview/wei/yu-jin_heavy-resolve_vi.mp4": {
+    "output": "43ec5ec8e2336579dcb5503261d53cf900db51a3303889512fff2fef03925262",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/yu-jin_heavy-resolve_vi.mp4": "a01604f14099d98766af342865dbd8d1c17c68446ef4f6c909e0a9849b57a08a"
     }
   },
   "preview/wei/yue-jin_dauntless_en.mp4": {

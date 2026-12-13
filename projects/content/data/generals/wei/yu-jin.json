@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Yu Jin",
+  "nameZh": "于禁",
+  "pack": "okf",
+  "year": 2011,
+  "skills": [
+    {
+      "name": "Heavy Resolve",
+      "nameZh": "毅重",
+      "text": "When Yu Jin has no armor equipped, black-suited Attacks have no effect on him."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "statsFrom": "developer (2026-12-13): Wei, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-yu-jin"
+  },
+  "title": "Wei Military Mainstay",
+  "titleZh": "魏武之刚"
+}
