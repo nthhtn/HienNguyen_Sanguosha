@@ -283,6 +283,7 @@ export function selectionText(abilityId: string, locale = 'en'): { prompt: strin
 // What a skill's seat pick asks, when "Choose a seat" says too little.
 // '{target}' stands for the seat the skill is aimed at.
 const SEAT_PICK_TEXT: Record<string, string> = {
+  whirlwind: 'Choose a target seat',
   recommendation: 'Choose a seat to draw the cards',
   'rouse-the-tiger': 'Choose a seat for {target} to damage',
   exile: 'Choose a seat to turn over',

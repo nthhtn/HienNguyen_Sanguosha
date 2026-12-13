@@ -1,9 +1,14 @@
-import type { CardInstance, CardMovedEvent, CardUse, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, CardUse, UsedCard, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
 import { drawPileTop, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, heal, isHurt, ownCards, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, skillDamage, draw, equipZoneId, heal, isHurt, ownCards, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, reasonOf, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { killedByLivingOther } from './mountain';
+import { lastOfInstance } from './wu';
+import { shaAt } from '../cards/sha';
+import { WINE_FLAG } from '../cards/wine';
+import { untargetableBy } from '../shared/abilities';
+import { seatDistance } from '../shared/queries';
 import { handOf, rescuePlayedFor } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { suitOf } from '../shared/suits';
@@ -438,4 +443,48 @@ export const recommendation: SkillDefinition = {
   },
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }];
+// Whirlwind (may): each time he loses equipment (once per instance), he picks one: a Sha at any other seat with no Sha
+// card (not played, so not counted toward his one Sha a turn; Wine still boosts it in his own turn), or 1 damage to a seat
+// at distance 1 or less. A Sha cannot be aimed at a seat that is untargetable for it.
+const WHIRLWIND_SHA: UsedCard = { as: 'sha', colour: 'none', physical: [] };
+const whirlwindShaTargets = (state: GameState, ownerSeatId: string, registry: ContentRegistry) =>
+  otherLivingSeatIds(state, ownerSeatId).filter((id) => !untargetableBy(state, id, 'sha', registry));
+const whirlwindDamageTargets = (state: GameState, ownerSeatId: string, registry: ContentRegistry) =>
+  otherLivingSeatIds(state, ownerSeatId).filter((id) => seatDistance(state, ownerSeatId, id, registry) <= 1);
+export const whirlwind: SkillDefinition = {
+  id: 'whirlwind',
+  triggers: [
+    on<CardMovedEvent>('after:CardMovedEvent', {
+      condition: (state, event, owner, registry) =>
+        isLiving(state, owner.seatId) &&
+        event.fromZoneId === equipZoneId(state, owner.seatId) &&
+        event.toZoneId !== event.fromZoneId &&
+        lastOfInstance(state, event, owner.seatId) &&
+        (whirlwindShaTargets(state, owner.seatId, registry!).length > 0 || whirlwindDamageTargets(state, owner.seatId, registry!).length > 0),
+      effect: (state, _event, owner, registry) => [
+        choiceOf(state, owner, {
+          verb: 'pick',
+          options: [
+            ...(whirlwindShaTargets(state, owner.seatId, registry!).length > 0 ? [{ id: 'whirlwind-attack', shows: { kind: 'label' as const, text: 'Attack Someone' }, effects: [skillStep(owner, 'attack')] }] : []),
+            ...(whirlwindDamageTargets(state, owner.seatId, registry!).length > 0 ? [{ id: 'whirlwind-damage', shows: { kind: 'label' as const, text: 'Deal 1 Damage' }, effects: [skillStep(owner, 'damage')] }] : []),
+            { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
+          ],
+        }),
+      ],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    if (step.step === 'attack') {
+      const targets = whirlwindShaTargets(state, owner.seatId, registry);
+      const boosted = state.turn.ownerSeatId === owner.seatId && !!state.turn.flags?.[WINE_FLAG];
+      const spend: Effect[] = boosted ? [{ kind: 'SetTurnFlagEffect', flag: WINE_FLAG, value: false }] : [];
+      return targets.length === 0 ? [] : [choiceOf(state, owner, { verb: 'pick', options: seatOptions(targets, (id) => [used(owner, 'attacked', id), ...spend, ...shaAt(state, WHIRLWIND_SHA, owner.seatId, [{ kind: 'seat', seatId: id }], boosted ? 1 : 0)]) })];
+    }
+    const targets = whirlwindDamageTargets(state, owner.seatId, registry);
+    return targets.length === 0 ? [] : [choiceOf(state, owner, { verb: 'pick', options: seatOptions(targets, (id) => [used(owner, 'struck', id), skillDamage(owner, id)]) })];
+  },
+};
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }, { id: 'fa-zheng', skills: [grudge, dazzle] }, { id: 'ma-su', skills: [winningHearts, bottomlessTears] }, { id: 'xu-shu', skills: [speechless, recommendation] }, { id: 'ling-tong', skills: [whirlwind] }];

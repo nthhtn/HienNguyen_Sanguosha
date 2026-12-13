@@ -43,6 +43,8 @@ export const en = {
   'choice.label.damage1': 'Take 1 Damage',
   'choice.label.moveToEquipment': 'Move It to Your Equipment Area',
   'choice.label.discardIt': 'Discard It',
+  'choice.label.whirlwindAttack': 'Attack Someone',
+  'choice.label.whirlwindDamage': 'Deal 1 Damage',
   'choice.label.form': '{skill} ({general})',
   'choice.label.mainGeneral': 'Main General',
   'choice.label.deputyGeneral': 'Deputy General',

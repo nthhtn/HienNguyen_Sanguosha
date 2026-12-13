@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Ling Tong",
+  "nameZh": "凌统",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Whirlwind",
+      "nameZh": "旋风",
+      "text": "Whenever he loses equipment, he can choose one: attack any other character without a Sha card, or deal 1 damage to a character at distance 1 or less. Losing several equipment cards at the same time counts once."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Wu, 4 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-ling-tong"
+  },
+  "title": "Bold Passion and Strong Courage",
+  "titleZh": "豪情烈胆",
+  "year": 2011
+}

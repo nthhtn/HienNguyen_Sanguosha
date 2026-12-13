@@ -304,6 +304,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (seats.length === 0) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0])?.id ?? null;
       if (seats.some((s) => s.id === me.id)) return (ally ?? me).id;
       return (firstNonAlly ?? harmless)?.id ?? null;
+    // Whirlwind: the first choice is the option (attack a foe, else the damage, else decline); then the weakest non-ally.
+    case 'whirlwind': {
+      if (seats.length > 0) return (firstNonAlly ?? seats[0])?.id ?? null;
+      const foes = others(view, me).filter((s) => !isAlly(me, s, view));
+      if (foes.length === 0) return 'decline';
+      return choice.options.find((o) => o.id === 'whirlwind-attack')?.id ?? choice.options.find((o) => o.id === 'whirlwind-damage')?.id ?? 'decline';
+    }
     // Recommendation: the seat that draws is an ally, else the first seat offered.
     case 'recommendation':
       return (ally ?? harmless)?.id ?? null;

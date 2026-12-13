@@ -124,6 +124,23 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(recommended).toBe(true);
   }, 1200000);
 
+  it('rule-based bots: Ling Tong, once chosen, fires Whirlwind when he loses equipment, with no invariant broken', () => {
+    const failures: string[] = [];
+    let whirlwind = false;
+    for (let seed = 1; seed <= 500 && !whirlwind; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 31 + 13, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'ling-tong' && firedSkills(finalState, seat.id).has('whirlwind')) whirlwind = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(whirlwind).toBe(true);
+  }, 1200000);
+
   it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {
     const failures: string[] = [];
     let heavy = false;

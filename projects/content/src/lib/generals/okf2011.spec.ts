@@ -806,3 +806,93 @@ describe('Xu Shu: Recommendation', () => {
     expect(offered(s)).toBe(true);
   });
 });
+
+describe('Ling Tong: Whirlwind', () => {
+  const lt = { generals: { 'seat-a': ['ling-tong', 'filler-dong-zhuo'] as [string, string] } };
+  const gear = (id: string) => card(id, 'silver-lion', 'club', 1);
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:equip': [gear('w1')], ...cards }, { ...lt, ...o });
+  const lose = (s: GameState, cardId = 'w1', toZoneId = 'discardPile') => h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: cardId, toZoneId }]);
+
+  it('asks when a card leaves his equipment, offering Attack, Damage or Don\'t', () => {
+    const s = lose(start());
+    expect(askedAbout(s)).toBe('whirlwind');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['whirlwind-attack', 'whirlwind-damage', 'decline']);
+  });
+
+  it('Attack: a Sha at any other seat, at any distance, answered like a Sha, and not counted toward his one Sha', () => {
+    let s = h.choose(lose(start()), 'whirlwind-attack');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-c', 'seat-d']);
+    s = h.choose(s, 'seat-c');
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-c');
+    expect(s.turn.ownerUses?.['sha']).toBeUndefined();
+    s = h.pass(s);
+    expect(hp(s, 'seat-c')).toBe(3);
+  });
+
+  it('Attack can be answered with a Shan', () => {
+    let s = h.choose(h.choose(lose(start({ 'seat-c:hand': [card('x', 'shan')] })), 'whirlwind-attack'), 'seat-c');
+    s = h.respond(s, 'x');
+    expect(hp(s, 'seat-c')).toBe(4);
+  });
+
+  it('Damage: 1 damage to a seat at distance 1 or less, which cannot be answered', () => {
+    let s = h.choose(lose(start({ 'seat-c:hand': [card('x', 'shan')] })), 'whirlwind-damage');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-d']);
+    s = h.choose(s, 'seat-b');
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(s.pendingResponse).toBeNull();
+  });
+
+  it('Don\'t does nothing', () => {
+    const s = h.decline(lose(start()));
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.pendingResponse).toBeNull();
+    expect(hp(s, 'seat-b')).toBe(4);
+  });
+
+  it('asks once for a whole equipment area leaving together', () => {
+    const s = h.run(start({ 'seat-a:equip': [gear('w1'), card('w2', 'green-dragon-blade', 'spade', 5)] }), [{ kind: 'DiscardZoneEffect', zoneId: 'seat-a:equip' }]);
+    expect(askedAbout(s)).toBe('whirlwind');
+    const after = h.decline(s);
+    expect(askedAbout(after)).toBeNull();
+  });
+
+  it('asks again for a separate loss', () => {
+    let s = h.decline(lose(start({ 'seat-a:equip': [gear('w1'), card('w2', 'green-dragon-blade', 'spade', 5)] })));
+    s = lose(s, 'w2');
+    expect(askedAbout(s)).toBe('whirlwind');
+  });
+
+  it('counts a card taken or moved to another seat\'s equipment too, and not a card that stays in his equipment', () => {
+    expect(askedAbout(lose(start(), 'w1', 'seat-b:equip'))).toBe('whirlwind');
+    expect(askedAbout(lose(start(), 'w1', 'seat-a:equip'))).toBeNull();
+  });
+
+  it('is not asked when another seat loses equipment, or when he is out of the game', () => {
+    expect(askedAbout(lose(start({ 'seat-b:equip': [gear('w2')] }), 'w2'))).toBeNull();
+    const gone = { ...start(), seats: start().seats.map((x) => (x.id === 'seat-a' ? { ...x, eliminated: true } : x)) };
+    expect(askedAbout(lose(gone))).toBeNull();
+  });
+
+  it('a replaced weapon asks before the new one is equipped', () => {
+    const base = start({ 'seat-a:equip': [card('old', 'green-dragon-blade', 'spade', 5)], 'seat-a:hand': [card('new', 'serpent-spear', 'spade', 12)] });
+    const s = h.play(base, 'new');
+    expect(askedAbout(s)).toBe('whirlwind');
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+    expect(handIds(s, 'seat-a').concat(ids(s, 'processing'))).toContain('new');
+    const done = h.decline(s);
+    expect(ids(done, 'seat-a:equip')).toEqual(['new']);
+  });
+
+  it('Wine in his own turn boosts the Attack', () => {
+    const s = h.pass(h.choose(h.choose(lose(start({}, { flags: { wine: true } })), 'whirlwind-attack'), 'seat-b'));
+    expect(hp(s, 'seat-b')).toBe(2);
+    expect(s.turn.flags?.['wine']).toBeFalsy();
+  });
+
+  it('Attack skips seats that cannot be targeted by a Sha', () => {
+    const s = h.choose(lose(start({}, { generals: { 'seat-a': ['ling-tong', 'filler-dong-zhuo'], 'seat-c': ['zhuge-liang', 'filler-dong-zhuo'] } })), 'whirlwind-attack');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-d']);
+  });
+});

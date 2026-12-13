@@ -109,6 +109,7 @@
     "instigate": { "prompt": "Chọn một người chơi để đánh Sát vào bạn", "confirm": "Chọn" }
   },
   "seatPick": {
+    "whirlwind": "Chọn một người chơi làm mục tiêu",
     "recommendation": "Chọn một người chơi để rút bài",
     "rouse-the-tiger": "Chọn một người chơi để {target} gây sát thương",
     "exile": "Chọn một người chơi để chồng Tướng",

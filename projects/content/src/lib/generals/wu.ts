@@ -67,7 +67,7 @@ export const linkedCamps: SkillDefinition = {
 // as a seat's whole equipment area) or queued right behind this one (one discard of several picked
 // cards, such as the Axe's two, queues its moves in a row) belongs to the same instance. Only the last
 // move of the run is the instance's trigger, so the skill is asked once per instance.
-function lastOfInstance(state: GameState, event: CardMovedEvent, ownerSeatId: string): boolean {
+export function lastOfInstance(state: GameState, event: CardMovedEvent, ownerSeatId: string): boolean {
   const equip = equipZoneId(state, ownerSeatId);
   const leaves = (e: CardMovedEvent) => e.fromZoneId === equip && e.toZoneId !== equip;
   const at = state.log.lastIndexOf(event);

@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "02ddffbb72fac237bde6f467439635e0bc0ee65c6ddee84ccdc76239574441f5",
+    "output": "0b808730757fb575d231c309e32a7cb3df3ff190c19762a2cfacfa2d09ff9d0e",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "02ddffbb72fac237bde6f467439635e0bc0ee65c6ddee84ccdc76239574441f5"
+      "preview/index.json": "0b808730757fb575d231c309e32a7cb3df3ff190c19762a2cfacfa2d09ff9d0e"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9563,6 +9563,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/huang-gai_trojan-flesh_vi.mp4": "ae3608a1c231df977f82cd0b0a6e43aa4507ea31b83b3a3f9e5f2bf1da4f9fd1"
+    }
+  },
+  "preview/wu/ling-tong_whirlwind_en.mp4": {
+    "output": "9ed04fb47240d639bd3bc9ad45141c669122bb39640bb0c49f07bcae5cd4d6ef",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/ling-tong_whirlwind_en.mp4": "d8ffffd0c8dbff859e6f94a8066a66ce9ecafca18330d23855d972d03cd3aced"
+    }
+  },
+  "preview/wu/ling-tong_whirlwind_vi.mp4": {
+    "output": "5ef34e02c6017dc8f1efc34d24a556d5538ec424121ddc66c6aac5603e85224f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/ling-tong_whirlwind_vi.mp4": "e83104753a8de952b59a79cce2365af1024335a46687f1e6d742de21dc15f56b"
     }
   },
   "preview/wu/lu-meng_self-mastery_en.mp4": {
