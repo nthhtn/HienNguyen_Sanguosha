@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Zhang Chunhua",
+  "nameZh": "张春华",
+  "pack": "okf",
+  "year": 2011,
+  "skills": [
+    {
+      "name": "Unfeeling",
+      "nameZh": "绝情",
+      "text": "All of Zhang Chunhua's damage is considered to be the target losing health."
+    },
+    {
+      "name": "Mourning",
+      "nameZh": "伤逝",
+      "text": "Whenever the number of cards in Zhang Chunhua's hand falls below the number of units of health that she has lost, she may draw cards until she has as many hand cards as she has units of health missing. This ability does not activate during her discard phase."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "statsFrom": "developer (2026-12-13): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-zhang-chunhua"
+  },
+  "title": "Cold Blooded Empress",
+  "titleZh": "冷血皇后"
+}

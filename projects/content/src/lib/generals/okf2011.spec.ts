@@ -216,3 +216,106 @@ describe('Yu Jin: Heavy Resolve', () => {
     expect(h.play(base, 's1', 'seat-b').pendingResponse).toBeNull();
   });
 });
+
+describe('Zhang Chunhua: Unfeeling', () => {
+  const zc = { generals: { 'seat-a': ['zhang-chunhua', 'filler-dong-zhuo'] as [string, string] } };
+  const strike = (s: GameState, from: string, to: string, amount = 1, nature: 'normal' | 'fire' = 'normal') =>
+    hk.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: from }, target: { kind: 'seat', seatId: to }, amount, nature } }]);
+  const events = (s: GameState, kind: string) => s.log.filter((e) => e.kind === kind);
+
+  it('turns her damage into HP loss: the target loses the HP, and nothing records damage', () => {
+    const s = strike(table({}, zc), 'seat-a', 'seat-b', 2);
+    expect(hp(s, 'seat-b')).toBe(2);
+    expect(events(s, 'HpLostEvent')).toHaveLength(1);
+    expect(events(s, 'DamageDealtEvent')).toEqual([]);
+  });
+
+  it('leaves damage dealt to her alone', () => {
+    const s = strike(table({}, zc), 'seat-b', 'seat-a');
+    expect(events(s, 'DamageDealtEvent')).toHaveLength(1);
+    expect(hp(s, 'seat-a')).toBe(3);
+  });
+
+  it('is never elemental: no chain is started or passed along', () => {
+    const base = table({}, zc);
+    const chained: GameState = { ...base, seats: base.seats.map((x) => (x.id === 'seat-b' || x.id === 'seat-c' ? { ...x, chained: true } : x)) };
+    const s = strike(chained, 'seat-a', 'seat-b', 1, 'fire');
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(hp(s, 'seat-c')).toBe(4);
+    expect(s.seats.find((x) => x.id === 'seat-b')!.chained).toBe(true);
+  });
+
+  it('triggers no skill that reacts to damage (Cao Zhi, face down, is not asked to flip up)', () => {
+    const base = turnedDown(table({}, { generals: { ...zc.generals, 'seat-b': ['cao-zhi', 'filler-dong-zhuo'] as [string, string] } }), 'seat-b');
+    expect(askedAbout(strike(base, 'seat-a', 'seat-b'))).toBeNull();
+    expect(askedAbout(strike(base, 'seat-c', 'seat-b'))).toBe('wine-poems');
+  });
+
+  it('gives the killer no credit: the dying round names no killer', () => {
+    const killer = (from: string) => {
+      const s = strike(table({}, { ...zc, hp: { 'seat-b': 1 } }), from, 'seat-b');
+      return (s.pendingResponse?.context.effect as { killerSeatId?: string } | undefined)?.killerSeatId;
+    };
+    expect(killer('seat-c')).toBe('seat-c');
+    expect(killer('seat-a')).toBeUndefined();
+  });
+});
+
+describe('Zhang Chunhua: Mourning', () => {
+  const zc = { generals: { 'seat-a': ['zhang-chunhua', 'filler-dong-zhuo'] as [string, string] } };
+  // Max HP 3, 1 HP (2 lost) unless told otherwise, with the draw pile stocked.
+  const start = (hand: ReturnType<typeof card>[], o: Record<string, unknown> = {}) =>
+    table({ 'seat-a:hand': hand, drawPile: [card('d1', 'shan'), card('d2', 'shan'), card('d3', 'shan')] }, { ...zc, hp: { 'seat-a': 1 }, maxHp: { 'seat-a': 3 }, ...o });
+  const three = () => [card('c1', 'shan'), card('c2', 'shan'), card('c3', 'shan')];
+  const discardsOf = (s: GameState, ...cardIds: string[]) => h.run(s, discardMoves(s, cardIds));
+
+  it('asks when cards leaving her hand leave it below her lost HP, and draws up to her lost HP', () => {
+    let s = discardsOf(start(three()), 'c1', 'c2');
+    expect(askedAbout(s)).toBe('mourning');
+    s = h.use(s);
+    expect(handIds(s, 'seat-a')).toEqual(['c3', 'd1']);
+  });
+
+  it('asks once for cards leaving in one effect, and not when the hand still holds enough', () => {
+    expect(askedAbout(discardsOf(start(three()), 'c1'))).toBeNull();
+    const s = h.use(discardsOf(start(three()), 'c1', 'c2', 'c3'));
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
+  });
+
+  it('declining leaves her hand as it is', () => {
+    expect(handIds(h.decline(discardsOf(start(three()), 'c1', 'c2')), 'seat-a')).toEqual(['c3']);
+  });
+
+  it('asks when damage grows her lost HP past her hand, and when plain HP loss does', () => {
+    const base = start([card('c1', 'shan')], { hp: { 'seat-a': 2 } });
+    const damaged = h.run(base, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(askedAbout(damaged)).toBe('mourning');
+    expect(handIds(h.use(damaged), 'seat-a')).toEqual(['c1', 'd1']);
+    expect(askedAbout(h.run(base, [{ kind: 'LoseHpEffect', seatId: 'seat-a', amount: 1 }]))).toBe('mourning');
+  });
+
+  it('does not ask at full HP, where nothing is lost', () => {
+    const full = table({ 'seat-a:hand': [card('c1', 'shan')] }, { ...zc, hp: { 'seat-a': 3 }, maxHp: { 'seat-a': 3 } });
+    expect(askedAbout(discardsOf(full, 'c1'))).toBeNull();
+  });
+
+  it('does not trigger in her own Discard Phase, and does elsewhere', () => {
+    const mine = start(three(), { phase: 'Discard' });
+    expect(askedAbout(discardsOf(mine, 'c1', 'c2'))).toBeNull();
+    const theirs = start(three(), { phase: 'Discard', owner: 'seat-b' });
+    expect(askedAbout(discardsOf(theirs, 'c1', 'c2'))).toBe('mourning');
+  });
+
+  it('draws before a Peach she plays on herself heals her (the card leaves her hand first)', () => {
+    const base = start([card('p1', 'peach', 'heart'), card('c1', 'shan')]);
+    let s = h.play(base, 'p1');
+    expect(askedAbout(s)).toBe('mourning');
+    s = h.use(s);
+    expect(handIds(s, 'seat-a')).toEqual(['c1', 'd1']);
+    expect(hp(s, 'seat-a')).toBe(2);
+  });
+
+  it('is not asked once she is eliminated', () => {
+    expect(askedAbout(discardsOf(eliminated(start(three()), 'seat-a'), 'c1', 'c2'))).toBeNull();
+  });
+});

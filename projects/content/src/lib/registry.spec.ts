@@ -1,3 +1,4 @@
+import { generalsData } from '../../data/generals';
 import { GENERAL_SKILLS, OKF_2011_GENERAL_IDS } from './generals';
 import { lookupGeneral } from 'engine';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
@@ -57,12 +58,15 @@ describe('buildContentRegistry', () => {
       else expect(card.equipSlot).toBeUndefined();
     }
   });
-  it('gives every General a gender; eight are female', () => {
+  it('gives every General a gender; eight base Generals are female, and the OKF ones as their data says', () => {
     const generals = identityGenerals();
     expect(generals.every((g) => g.gender === 'male' || g.gender === 'female')).toBe(true);
-    expect(generals.filter((g) => g.gender === 'female').map((g) => g.id).sort()).toEqual(
+    const base = generals.filter((g) => !g.pack);
+    expect(base.filter((g) => g.gender === 'female').map((g) => g.id).sort()).toEqual(
       ['cai-wenji', 'da-qiao', 'diao-chan', 'huang-yueying', 'sun-shangxiang', 'xiao-qiao', 'zhen-ji', 'zhu-rong']
     );
+    const okfFemale = Object.entries(generalsData).filter(([, d]) => d.pack === 'okf' && d.gender === 'female').map(([id]) => id).sort();
+    expect(generals.filter((g) => g.pack === 'okf' && g.gender === 'female').map((g) => g.id).sort()).toEqual(okfFemale);
   });
 
   describe('Kingdom Wars Generals', () => {

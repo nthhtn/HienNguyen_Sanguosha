@@ -107,6 +107,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:prudence':
     case 'fallen-bloom': // a free card
     case 'wine-poems': // its ask is the flip face up after damage
+    case 'mourning': // cards for free, up to her lost HP
       return true;
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {

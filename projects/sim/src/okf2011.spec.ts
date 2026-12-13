@@ -40,6 +40,26 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(bloom).toBe(true);
   }, 600000);
 
+  it('rule-based bots: Zhang Chunhua, once chosen, turns her damage into HP loss and draws with Mourning', () => {
+    const failures: string[] = [];
+    let unfeeling = false;
+    let mourning = false;
+    for (let seed = 1; seed <= 200 && !(unfeeling && mourning); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 19 + 7, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'zhang-chunhua') continue;
+        if (finalState.log.some((e) => e.kind === 'HpLostEvent' && e.abilityId === 'unfeeling')) unfeeling = true;
+        if (firedSkills(finalState, seat.id).has('mourning')) mourning = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(unfeeling).toBe(true);
+    expect(mourning).toBe(true);
+  }, 600000);
+
   it('random bots: Yu Jin, once chosen, has black Sha stopped by Heavy Resolve, with no invariant broken', () => {
     const failures: string[] = [];
     let heavy = false;

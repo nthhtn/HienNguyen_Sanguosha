@@ -8243,10 +8243,10 @@
     }
   },
   "preview/index.json": {
-    "output": "c252e0b662e7abbe3f08405db7977c18941bf1b13c6e766a97afd4f0b32b8246",
+    "output": "a7f677857a4b06bd76094054c2502bcfce278f3c1d235bd1a5f1af389e070f55",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "c252e0b662e7abbe3f08405db7977c18941bf1b13c6e766a97afd4f0b32b8246"
+      "preview/index.json": "a7f677857a4b06bd76094054c2502bcfce278f3c1d235bd1a5f1af389e070f55"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9311,6 +9311,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/yue-jin_dauntless_vi.mp4": "60f686290676e7457ebeef71a867f9c77826e81d6abae9ceb40b0c93f8eab6be"
+    }
+  },
+  "preview/wei/zhang-chunhua_mourning_en.mp4": {
+    "output": "a5db8b0296866fe63b5e035be1ac14f860937030e8d26ebbc27fdc2a8b0492cd",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhang-chunhua_mourning_en.mp4": "e6b7537d7fb73b928f44513b951d630aa6ac0ac63be4846d6c8c68ab153de727"
+    }
+  },
+  "preview/wei/zhang-chunhua_mourning_vi.mp4": {
+    "output": "563d96267d9c2d39d62a0f9ee30ebb12cd631004b4df5b35fa1a8457770aa31b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhang-chunhua_mourning_vi.mp4": "6b90cbe245bd5d2aed7872ab72b0be1cb345eaf544dad94a1f5ec3e39638bc86"
+    }
+  },
+  "preview/wei/zhang-chunhua_unfeeling_en.mp4": {
+    "output": "ec79d39d2d9230a851d3e5031e6d9ddaf1c85d48b30faa8275e9771d3e2cd8c4",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhang-chunhua_unfeeling_en.mp4": "3c12e5e113e6f8d8d17a09db13a158b54ce73b626253c6e8b9c8d79b14c33a07"
+    }
+  },
+  "preview/wei/zhang-chunhua_unfeeling_vi.mp4": {
+    "output": "b0be2020324b7d1d19eaaf2c823a1e50ee542672d7843814087619b5fcba581f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhang-chunhua_unfeeling_vi.mp4": "d1ac6127d670be3adecf690a6b86da802b9ac970b4a5b38344b192357cab1898"
     }
   },
   "preview/wei/zhang-he_flexibility_en.mp4": {

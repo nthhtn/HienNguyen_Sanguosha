@@ -764,5 +764,19 @@
         "text": "Khi Vu Cấm không có giáp trong ô trang bị, Sát đen không có hiệu lực với ông."
       }
     }
+  },
+  "zhang-chunhua": {
+    "name": "Trương Xuân Hoa",
+    "title": "Lãnh huyết hoàng hậu",
+    "skills": {
+      "unfeeling": {
+        "name": "Tuyệt tình",
+        "text": "Mọi sát thương Trương Xuân Hoa gây ra đều được coi là mục tiêu mất Sinh lực."
+      },
+      "mourning": {
+        "name": "Thương thệ",
+        "text": "Mỗi khi số bài trên tay của Trương Xuân Hoa ít hơn số Sinh lực nàng đã mất, nàng có thể rút bài cho đến khi số bài trên tay bằng số Sinh lực đã mất. Kỹ năng này không kích hoạt trong giai đoạn bỏ bài của nàng."
+      }
+    }
   }
 }

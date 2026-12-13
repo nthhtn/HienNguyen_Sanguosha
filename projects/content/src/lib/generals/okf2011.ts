@@ -1,8 +1,9 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SkillDefinition } from 'engine';
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
-import { ask, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, used } from '../shared/skills';
+import { ask, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, used } from '../shared/skills';
+import { handOf } from '../shared/queries';
 
 // The OKF 2011 Generals' skills (OKF 2011 Cao Zhi rules spec). Every skill acts for the `owner` the engine passes
 // in: the same General can sit at two seats in tests, so a skill must never find "its" seat by searching for its id.
@@ -114,4 +115,66 @@ export const heavyResolve: SkillDefinition = {
   triggers: [stopsSha('heavy-resolve', (card) => card.colour === 'black', { armor: false, when: (state, seatId, registry) => !wearsArmor(state, seatId, registry) })],
 };
 
-export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }];
+type DamageStep = Extract<Effect, { kind: 'DamageEffect' }>;
+
+// Unfeeling (compulsory): every damage her seat deals is applied as the target losing that much HP. Rewriting the
+// effect ahead of its application means nothing records damage: it has no nature (so no chain), reaches no
+// damage reaction, and the dying round it may cause names no killer (so no kill reward or penalty).
+export const unfeeling: SkillDefinition = {
+  id: 'unfeeling',
+  compulsory: true,
+  triggers: [
+    on<DamageStep>('before:DamageEffect', {
+      condition: (_state, { damage }, owner) => damage.source?.kind === 'seat' && damage.source.seatId === owner.seatId && damage.target.kind === 'seat' && damage.amount > 0,
+      effect: (_state, { damage }, owner): Effect[] => [
+        { kind: 'LoseHpEffect', seatId: (damage.target as { seatId: string }).seatId, amount: damage.amount, abilityId: owner.skillId },
+      ],
+    }),
+  ],
+};
+
+// The cards `seatId` is short of her lost HP (0 when her hand is at least as large).
+function shortOfLostHp(state: GameState, seatId: string): number {
+  const seat = state.seats.find((s) => s.id === seatId);
+  return seat ? Math.max(0, seat.maxCombinedHp - seat.combinedHp - handOf(state, seatId).length) : 0;
+}
+
+// Whether `event` is the last card to leave `seatId`'s hand in its instance: one effect moving several cards, or
+// moves queued right behind it, ask once (as Continuation's lastOfInstance does for the equipment area).
+function lastLeavingHand(state: GameState, event: CardMovedEvent, seatId: string): boolean {
+  const hand = handZoneId(state, seatId);
+  const at = state.log.lastIndexOf(event);
+  if (at >= 0 && state.log.slice(at + 1).some((e) => e.kind === 'CardMovedEvent' && e.fromZoneId === hand && e.toZoneId !== hand)) return false;
+  const inHand = handOf(state, seatId);
+  for (const item of state.resolutionQueue ?? []) {
+    if (item.kind !== 'MoveCardEffect') break;
+    if (item.toZoneId !== hand && inHand.some((c) => c.instanceId === item.cardInstanceId)) return false;
+  }
+  return true;
+}
+
+// Mourning (may): when her hand is smaller than her lost HP, she may draw up to her lost HP. Asked once per instance
+// of cards leaving her hand, and when damage or plain HP loss makes her lost HP outgrow her hand. Not in her own
+// Discard Phase. A used Peach leaves her hand before it heals, so it is asked at the lower HP.
+export const mourning: SkillDefinition = {
+  id: 'mourning',
+  triggers: [
+    on<CardMovedEvent>('after:CardMovedEvent', {
+      condition: (state, event, owner) => event.fromZoneId === handZoneId(state, owner.seatId) && event.toZoneId !== event.fromZoneId && mourningDue(state, owner.seatId) && lastLeavingHand(state, event, owner.seatId),
+      effect: (state, _event, owner): Effect[] => [ask(owner, [used(owner), draw(owner.seatId, shortOfLostHp(state, owner.seatId))])],
+    }),
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => damagedSeatId(event) === owner.seatId && mourningDue(state, owner.seatId),
+      effect: (state, _event, owner): Effect[] => [ask(owner, [used(owner), draw(owner.seatId, shortOfLostHp(state, owner.seatId))])],
+    }),
+    on<HpLostEvent>('after:HpLostEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && mourningDue(state, owner.seatId),
+      effect: (state, _event, owner): Effect[] => [ask(owner, [used(owner), draw(owner.seatId, shortOfLostHp(state, owner.seatId))])],
+    }),
+  ],
+};
+
+const mourningDue = (state: GameState, seatId: string): boolean =>
+  isLiving(state, seatId) && !(state.phase === 'Discard' && state.turn.ownerSeatId === seatId) && shortOfLostHp(state, seatId) > 0;
+
+export const OKF_2011_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhi', skills: [fallenBloom, winePoems] }, { id: 'yu-jin', skills: [heavyResolve] }, { id: 'zhang-chunhua', skills: [unfeeling, mourning] }];
