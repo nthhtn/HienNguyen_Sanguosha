@@ -233,6 +233,13 @@ export class PlaybackDirector {
     this._displayedState.set(state);
     this._current.set(null);
     this._playedLogLength.set(state?.log.length ?? 0);
+    // A popup on show (a notice published with no beat left to play) still holds playback: not idle until it is released,
+    // so no decision clock or bot runs under it.
+    if (state && this.holds > 0) {
+      this.due = true;
+      this.setIdle(false);
+      return;
+    }
     this.setIdle(true);
   }
 

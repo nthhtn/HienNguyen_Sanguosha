@@ -263,6 +263,13 @@ describe('describeDecision around a judgment', () => {
     expect(describeDecision(state({ judgmentView: { settled: true, rounds: 0 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.head + JUDGMENT_LEAD_IN_MS.tail);
     expect(describeDecision(state({ judgmentView: { settled: true, rounds: 2 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.tail);
   });
+
+  it('adds the last replacement\'s swap when no one was asked after it, since the stage plays it before the verdict', () => {
+    const swapped = { settled: true, rounds: 1, changes: [{}] };
+    expect(describeDecision(state({ judgmentView: swapped }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
+    // A later ask (declined) has played the swap already.
+    expect(describeDecision(state({ judgmentView: { ...swapped, rounds: 2 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.tail);
+  });
 });
 
 describe('describeDecision around a judgment chain', () => {

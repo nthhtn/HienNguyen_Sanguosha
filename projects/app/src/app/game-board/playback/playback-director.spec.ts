@@ -505,6 +505,25 @@ describe('PlaybackDirector', () => {
       expect(headlines(director)).toEqual(['notice.blaze']);
     });
 
+    it('a notice published with no beat left to play still holds the gate shut while it shows', () => {
+      const { director, gate, show } = setup({ registry });
+      const start = table();
+      show(start);
+      const waiting = { ...after(start, blaze, damage('b')), pendingResponse: { id: 'r' } } as unknown as GameState;
+      show(waiting);
+      jest.advanceTimersByTime(60000);
+      expect(director.idle()).toBe(true);
+      // The resolution ends with no new event: its notice opens at once, with nothing queued.
+      show({ ...waiting, pendingResponse: null });
+      expect(headlines(director)).toEqual(['notice.blaze']);
+      // A decision clock or a bot waits on this gate: it must not run under the popup.
+      expect(director.idle()).toBe(false);
+      expect(gate.idle()).toBe(false);
+      director.dismissNotice();
+      expect(director.idle()).toBe(true);
+      expect(gate.idle()).toBe(true);
+    });
+
     it('shows nothing for a card with no notice', () => {
       const { director, show } = setup({ registry });
       const start = table();
