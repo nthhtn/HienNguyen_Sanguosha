@@ -259,9 +259,9 @@ describe('describeDecision around a judgment', () => {
     expect(describeDecision(unsettled(1, { pendingChoice: { verb: 'pick' } }), 'seat-1', [endPhase], 'k7')).toEqual({ kind: 'pick', seatId: 'seat-1', key: 'step:k7' });
   });
 
-  it('gives a settled judgment the tail lead-in, plus the head when no changer was ever asked', () => {
+  it('gives a settled judgment the tail lead-in, plus the head when no changer was ever asked, else the last swap the stage waits out', () => {
     expect(describeDecision(state({ judgmentView: { settled: true, rounds: 0 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.head + JUDGMENT_LEAD_IN_MS.tail);
-    expect(describeDecision(state({ judgmentView: { settled: true, rounds: 2 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.tail);
+    expect(describeDecision(state({ judgmentView: { settled: true, rounds: 2 } }), 'seat-0', [ack], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
   });
 });
 
@@ -271,7 +271,7 @@ describe('describeDecision around a judgment chain', () => {
 
   it('gives a chain reader’s settled view a chainEnd clock of 5 seconds', () => {
     const view = { settled: true, rounds: 2, aside: [] };
-    expect(describeDecision(state({ judgmentView: view }), 'seat-0', [ack], 'k', withLeadIn)).toEqual({ kind: 'chainEnd', seatId: 'seat-0', key: 'step:k', leadInMs: JUDGMENT_LEAD_IN_MS.tail });
+    expect(describeDecision(state({ judgmentView: view }), 'seat-0', [ack], 'k', withLeadIn)).toEqual({ kind: 'chainEnd', seatId: 'seat-0', key: 'step:k', leadInMs: JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail });
     expect(DECISION_SECONDS.chainEnd).toBe(5);
   });
 
@@ -290,7 +290,7 @@ describe('describeDecision around a judgment chain', () => {
     // No changer was asked: the popup plays its head as well, so the ask waits for both.
     expect(describeDecision(state(pending), 'seat-0', [endPhase], 'k', withLeadIn)).toEqual({ kind: 'judgeAgain', seatId: 'seat-0', key: 'step:k', leadInMs: JUDGMENT_LEAD_IN_MS.head + JUDGMENT_LEAD_IN_MS.tail });
     const asked = { judgmentView: { ...view, rounds: 2 }, pendingChoice: { verb: 'use' } };
-    expect(describeDecision(state(asked), 'seat-0', [endPhase], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.tail);
+    expect(describeDecision(state(asked), 'seat-0', [endPhase], 'k', withLeadIn)?.leadInMs).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
     expect(describeDecision(state(pending), 'seat-0', [endPhase], 'k')).toEqual({ kind: 'judgeAgain', seatId: 'seat-0', key: 'step:k', leadInMs: 0 });
   });
 

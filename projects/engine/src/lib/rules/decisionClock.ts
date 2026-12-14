@@ -72,13 +72,16 @@ export function describeDecision(state: GameState, seatId: string, legal: readon
   // Only a caller with a person at the table asks for the lead-in; a headless game plays no animation.
   const leadIn = (ms: number): number => (opts.leadIn === true ? ms : 0);
   const rounds = view?.rounds ?? 0;
+  // What the popup plays before a settled judgment's countdown may start: the verdict and consequence, after the card's
+  // first showing when no skill was asked, or after the last replacement's swap (which the stage waits out first).
+  const verdictLeadInMs = (n: number): number => JUDGMENT_LEAD_IN_MS.tail + (n === 0 ? JUDGMENT_LEAD_IN_MS.head : JUDGMENT_LEAD_IN_MS.replace);
   // A settled judgment closes on its own countdown, once the verdict and consequence have played
   // (and the card's first showing, if no skill was asked, which would have covered it).
   // A chain reader's view waits out the longer chainEnd; one whose verdict already played (it ended on a stop) has no lead-in:
   // the popup stays open through the chain, so nothing plays again.
   if (awaitsAcknowledgement(view)) {
     const kind = view!.aside ? 'chainEnd' : 'notice';
-    return { ...step(kind), leadInMs: view!.ended ? 0 : leadIn(JUDGMENT_LEAD_IN_MS.tail + (rounds === 0 ? JUDGMENT_LEAD_IN_MS.head : 0)) };
+    return { ...step(kind), leadInMs: view!.ended ? 0 : leadIn(verdictLeadInMs(rounds)) };
   }
   // A chain's ask, once the verdict of the card just set aside has played (and the head, when no changer was asked).
   const chainAsk = !!view?.continuing && !!state.pendingChoice && !state.pendingChoice.judgmentChange && !state.pendingChoice.look;
@@ -92,7 +95,7 @@ export function describeDecision(state: GameState, seatId: string, legal: readon
   }
   if (state.pendingArrangement) return step('arrange');
   if (state.pendingChoice?.look) return step('look');
-  if (chainAsk) return { ...step('judgeAgain'), leadInMs: leadIn(JUDGMENT_LEAD_IN_MS.tail + (rounds === 0 ? JUDGMENT_LEAD_IN_MS.head : 0)) };
+  if (chainAsk) return { ...step('judgeAgain'), leadInMs: leadIn(verdictLeadInMs(rounds)) };
   if (state.pendingChoice) return step(state.pendingChoice.clock ?? (state.pendingChoice.verb === 'use' ? 'ask' : 'pick'));
   if (state.pendingSelection) return step(state.pendingSelection.clock ?? 'pick');
   if (state.pendingResponse) {

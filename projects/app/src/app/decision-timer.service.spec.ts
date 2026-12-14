@@ -159,11 +159,11 @@ describe('DecisionTimer', () => {
       game.startFromState(allHumanState(game.registry, 2, 1, { judgmentNotice: true }));
       settleJudgment(game, [], 2);
       TestBed.tick();
-      expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.tail);
+      expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
       advance(1);
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.notice);
-      expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.tail - 1_000);
-      advance(1);
+      expect(timer.startsInMs()).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail - 1_000);
+      advance(2.5);
       expect(timer.startsInMs()).toBe(0);
       advance(1);
       expect(timer.secondsLeft()).toBe(DECISION_SECONDS.notice - 1);
