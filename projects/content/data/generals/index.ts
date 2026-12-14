@@ -1,6 +1,7 @@
 import caoCaoWei from './wei/cao-cao.json';
 import caoPiWei from './wei/cao-pi.json';
 import caoRenWei from './wei/cao-ren.json';
+import caoZhiWei from './wei/cao-zhi.json';
 import dengAiWei from './wei/deng-ai.json';
 import dianWeiWei from './wei/dian-wei.json';
 import guoJiaWei from './wei/guo-jia.json';
@@ -9,6 +10,16 @@ import xiahouDunWei from './wei/xiahou-dun.json';
 import xiahouYuanWei from './wei/xiahou-yuan.json';
 import xuChuWei from './wei/xu-chu.json';
 import xuHuangWei from './wei/xu-huang.json';
+import yuJinWei from './wei/yu-jin.json';
+import zhangChunhuaWei from './wei/zhang-chunhua.json';
+import faZhengShu from './shu/fa-zheng.json';
+import maSuShu from './shu/ma-su.json';
+import xuShuShu from './shu/xu-shu.json';
+import lingTongWu from './wu/ling-tong.json';
+import xuShengWu from './wu/xu-sheng.json';
+import wuGuotaiWu from './wu/wu-guotai.json';
+import chenGongQun from './qun/chen-gong.json';
+import gaoShunQun from './qun/gao-shun.json';
 import xunYuWei from './wei/xun-yu.json';
 import zhangHeWei from './wei/zhang-he.json';
 import zhangLiaoWei from './wei/zhang-liao.json';
@@ -71,8 +82,11 @@ export interface GeneralFileData {
   titleZh?: string;
   maxHp: number | null;
   gender: 'male' | 'female';
+  // The add-on content pack the General belongs to (an expansion such as `okf`) and its year; absent for a base General.
+  pack?: string;
+  year?: number;
   skills: GeneralSkillData[];
-  source: { url: string; site: string; crawledAt: string; expansion?: string; genderFrom?: string };
+  source: { url: string; site: string; crawledAt: string; expansion?: string; genderFrom?: string; statsFrom?: string };
 }
 
 export interface GeneralData extends GeneralFileData {
@@ -83,6 +97,17 @@ export const generalsData: Record<string, GeneralData> = {
   'cao-cao': { ...(caoCaoWei as GeneralFileData), kingdom: 'Wei' },
   'cao-pi': { ...(caoPiWei as GeneralFileData), kingdom: 'Wei' },
   'cao-ren': { ...(caoRenWei as GeneralFileData), kingdom: 'Wei' },
+  'cao-zhi': { ...(caoZhiWei as GeneralFileData), kingdom: 'Wei' },
+  'yu-jin': { ...(yuJinWei as GeneralFileData), kingdom: 'Wei' },
+  'zhang-chunhua': { ...(zhangChunhuaWei as GeneralFileData), kingdom: 'Wei' },
+  'fa-zheng': { ...(faZhengShu as GeneralFileData), kingdom: 'Shu' },
+  'ma-su': { ...(maSuShu as GeneralFileData), kingdom: 'Shu' },
+  'xu-shu': { ...(xuShuShu as GeneralFileData), kingdom: 'Shu' },
+  'ling-tong': { ...(lingTongWu as GeneralFileData), kingdom: 'Wu' },
+  'xu-sheng': { ...(xuShengWu as GeneralFileData), kingdom: 'Wu' },
+  'wu-guotai': { ...(wuGuotaiWu as GeneralFileData), kingdom: 'Wu' },
+  'chen-gong': { ...(chenGongQun as GeneralFileData), kingdom: 'Qun' },
+  'gao-shun': { ...(gaoShunQun as GeneralFileData), kingdom: 'Qun' },
   'deng-ai': { ...(dengAiWei as GeneralFileData), kingdom: 'Wei' },
   'dian-wei': { ...(dianWeiWei as GeneralFileData), kingdom: 'Wei' },
   'guo-jia': { ...(guoJiaWei as GeneralFileData), kingdom: 'Wei' },

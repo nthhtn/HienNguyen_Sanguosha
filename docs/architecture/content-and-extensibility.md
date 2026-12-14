@@ -244,9 +244,25 @@ keeps three ideas apart, plus two notes:
 
 - **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
 - **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.
+  - **Base pack.** Names a deck (`PACKS[*].deckId`) and decides the deck of a room: `kingdomWars` and `identity`.
+  - **Add-on pack.** Extends one deck with Generals and carries no cards (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) is the first, and it extends the `identity` deck only.
+  - **Tagging.** A General of an add-on pack has `pack: 'okf'` and a release `year` in its data file; an untagged General is a base Identity General.
+  - **Choosing.** `GameRules.addOnPackIds` lists the enabled add-ons; `identityPool(registry, addOnPackIds)` and the seat limits read it, and a game without it deals the base pool, so stored games keep their pool.
+  - **Acceptance.** Identity accepts `okf`; Guozhan does not (`checkRoomSetup` answers `pack_not_accepted`); `okf` is development only (`production: false`) until the developer says otherwise.
 - **Variant.** A rule option inside one mode, such as Double General for Identity, which the optional Deputy already allows.
 - **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
 - **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
+
+### Engine hooks added for OKF 2011
+
+Small optional fields, each absent unless a skill sets it, so stored games hash as before:
+
+- **`HealEffect.source`.** The seat that heals another seat, set by the code that heals (Peach Garden, Green Vesicle, Marriage, Lament, Amend); read by Fa Zheng's Grudge. A dying-round Peach is read from the log instead.
+- **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
+- **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
+- **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.
+- **Ambush flags.** A turn flag naming the opponent (`ambushFlagOf`), read by the Sha target distance, the armor-ignore test and the Sha play limit; plays at the opponent are tallied under `AMBUSH_PLAYS`.
+- **`wouldStop` for the user.** Bots read a trigger's `stops` hook for the user's own seat too (Speechless wastes the Tools he uses).
 
 ## Adding content: The checklist
 
@@ -282,11 +298,12 @@ skip the spec.
    `ABILITY_HINTS` line for an ask, selection prompts (`stepSelectionText` looks up
    `<skillId>/<step>` before a step name shared by several skills), and a
    `COMPETE_OUTCOMES` entry for a skill that competes.
-4. Add the id to the pack's id list in `generals/index.ts`.
+4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: `OKF_2011_GENERAL_IDS`, with `pack` and `year` in its data file and its skills in `okf2011.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
 5. Add its Vietnamese draft to `data/locales/vi/generals.json` and any new
    prose to `prose.json`.
 6. Extend that pack's simulator spec so a seeded game fires the skill (see
-   [Bots and simulation](bots-and-simulation.md)).
+   [Bots and simulation](bots-and-simulation.md)). Add a bot rule for any new choice or active skill.
+7. Add a preview film for each skill (English and Vietnamese MP4s under `assets-src/preview/<force>/`, listed in `assets-src/preview/index.json`), then run `npm run assets:build`.
 
 **A Kingdom Wars General** whose skill matches Identity's needs no code: Audit the
 wording, add the Chinese skill name to `CLEARED_WORDING`, and the Identity skill

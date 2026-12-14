@@ -8,8 +8,9 @@ import { WIND_GENERALS } from './wind';
 import { FIRE_GENERALS } from './fire';
 import { FOREST_GENERALS } from './forest';
 import { MOUNTAIN_GENERALS } from './mountain';
+import { OKF_2011_GENERALS } from './okf2011';
 
-const HAND_CODED: GeneralSkillSet[] = [...WEI_GENERALS, ...SHU_GENERALS, ...WU_GENERALS, ...QUN_GENERALS, ...WIND_GENERALS, ...FIRE_GENERALS, ...FOREST_GENERALS, ...MOUNTAIN_GENERALS];
+const HAND_CODED: GeneralSkillSet[] = [...WEI_GENERALS, ...SHU_GENERALS, ...WU_GENERALS, ...QUN_GENERALS, ...WIND_GENERALS, ...FIRE_GENERALS, ...FOREST_GENERALS, ...MOUNTAIN_GENERALS, ...OKF_2011_GENERALS];
 
 // Skill logic keyed by general id. A general with data but no entry here is a
 // playable vanilla general (skills: []).
@@ -35,3 +36,7 @@ export const FOREST_GENERAL_IDS: readonly string[] = ['xu-huang', 'cao-pi', 'men
 
 // The 8 Mountain Generals (stage 11).
 export const MOUNTAIN_GENERAL_IDS: readonly string[] = ['zhang-he', 'deng-ai', 'liu-shan', 'jiang-wei', 'sun-ce', 'zhang-zhao-and-zhang-hong', 'cai-wenji', 'zuo-ci'];
+
+// The OKF (OverKnight Fame) 2011 Generals, an add-on pack of the Identity deck. Cao Zhi's skills are written;
+// the other ten arrive one at a time.
+export const OKF_2011_GENERAL_IDS: readonly string[] = ['cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun'];

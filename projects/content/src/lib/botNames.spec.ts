@@ -14,8 +14,8 @@ function seeded(seed: number): () => number {
 }
 
 describe('bot names', () => {
-  it('has the 32 pool names', () => {
-    expect(botNameIds()).toHaveLength(32);
+  it('has the 30 pool names', () => {
+    expect(botNameIds()).toHaveLength(30);
     expect(botNameDisplay('zhou-cang', 'en')).toBe('Zhou Cang');
     expect(botNameDisplay('zhou-cang', 'vi')).toBe('Chu Thương');
     expect(botNameDisplay('lu-fan', 'vi')).toBe('Lã Phạm');
@@ -47,7 +47,7 @@ describe('bot names', () => {
     const drawn = drawBotNameIds(7, [], seeded(1));
     expect(new Set(drawn).size).toBe(7);
     const all = botNameIds();
-    expect(drawBotNameIds(2, all.slice(0, 30), seeded(1)).sort()).toEqual(all.slice(30).sort());
+    expect(drawBotNameIds(2, all.slice(0, all.length - 2), seeded(1)).sort()).toEqual(all.slice(all.length - 2).sort());
     expect(() => drawBotNameIds(1, all)).toThrow(RangeError);
     expect(drawBotNameIds(7, [], seeded(9))).toEqual(drawBotNameIds(7, [], seeded(9)));
   });

@@ -2284,5 +2284,71 @@
     72,
     208,
     208
+  ],
+  "classic/wei/caozhi": [
+    62,
+    23,
+    200,
+    200
+  ],
+  "classic/wei/yujin": [
+    162,
+    58,
+    200,
+    200
+  ],
+  "classic/wei/zhangchunhua": [
+    87,
+    48,
+    190,
+    190
+  ],
+  "classic/shu/fazheng": [
+    177,
+    28,
+    190,
+    190
+  ],
+  "classic/shu/masu": [
+    182,
+    73,
+    180,
+    180
+  ],
+  "classic/shu/xushu": [
+    162,
+    58,
+    190,
+    190
+  ],
+  "classic/wu/lingtong": [
+    152,
+    63,
+    190,
+    190
+  ],
+  "classic/wu/xusheng": [
+    157,
+    58,
+    190,
+    190
+  ],
+  "classic/wu/wuguotai": [
+    112,
+    48,
+    200,
+    200
+  ],
+  "classic/qun/chengong": [
+    112,
+    58,
+    200,
+    200
+  ],
+  "classic/qun/gaoshun": [
+    142,
+    48,
+    200,
+    200
   ]
 }

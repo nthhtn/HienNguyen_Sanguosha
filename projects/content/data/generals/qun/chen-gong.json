@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Chen Gong",
+  "nameZh": "陈宫",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Brilliant Scheme",
+      "nameZh": "明策",
+      "text": "Once per turn, during his Play Phase, he can give another character a Sha or an equipment card (from his hand or equipment). He then names a character in that character's attack range, and the receiver chooses: attack that character with a Sha without using a card (and keep the given card), or draw 1 card. With no character in range, the receiver draws 1 card."
+    },
+    {
+      "name": "Delayed Wisdom",
+      "nameZh": "智迟",
+      "text": "When he is damaged outside his turn, until the end of that turn Sha and non-delay Tools have no effect on him."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Qun, 3 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-chen-gong"
+  },
+  "title": "Upright and Heroic",
+  "titleZh": "刚直壮烈",
+  "year": 2011
+}

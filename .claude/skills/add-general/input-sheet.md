@@ -9,7 +9,8 @@ Copy this table into the reply. Origin is `dev`, a source URL with the date fetc
 | Deck or decks to change | | |
 | English name | | |
 | Chinese name | | |
-| Vietnamese name (draft) | | |
+| Vietnamese name (draft, approved at the Vietnamese gate) | | |
+| Vietnamese title and skill names and wording (draft, approved at the Vietnamese gate) | | |
 | Title (English, Chinese) | | |
 | Kingdom (Wei, Shu, Wu, Qun) | | |
 | Max HP | | |

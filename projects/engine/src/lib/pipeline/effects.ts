@@ -29,7 +29,8 @@ export type Effect =
   | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string }
   // Turns a revealed General face down again (no-op when it already is).
   | { kind: 'HideGeneralEffect'; seatId: string; slot: 'main' | 'deputy' }
-  | { kind: 'HealEffect'; target: Target; amount: number }
+  // `source`: the seat that heals, when it is another seat (Fa Zheng's Grudge reads it). Never logged.
+  | { kind: 'HealEffect'; target: Target; amount: number; source?: string }
   // `onlyFrom`: move it only if it is still in that zone (a judged card a
   // reader already moved on).
   // `countsAs`: the card counts as that card where it lands (a Tool placed

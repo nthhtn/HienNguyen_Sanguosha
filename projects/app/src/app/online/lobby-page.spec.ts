@@ -200,6 +200,15 @@ describe('LobbyPage', () => {
     expect(lobby.setRules).toHaveBeenCalledWith(4, {}, { modeId: 'identity', contentPackIds: ['identity'] });
   });
 
+  it('the host ticks OKF in an Identity room and the lobby sends the base pack first, then the add-on', async () => {
+    lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+    const { el, harness } = await render();
+    (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
+    harness.detectChanges();
+    expect(lobby.setRules).toHaveBeenCalledTimes(1);
+    expect(lobby.setRules).toHaveBeenCalledWith(MIXED.seatCount, {}, { modeId: 'identity', contentPackIds: ['identity', 'okf'] });
+  });
+
   it('puts the mode choice back when the server refuses the change', async () => {
     lobby.setRules.mockResolvedValue(false);
     lobby.room.set({ ...MIXED, rules: {} });

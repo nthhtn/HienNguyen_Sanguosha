@@ -214,6 +214,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'sudden-attack': "Discard one of {target}'s cards",
   'dueling-heroes': 'Instead of drawing, judge and take the card; cards of the other colour can be used as Duel this turn',
   'unnatural-death': "Take all of {target}'s cards into your hand",
+  'fallen-bloom': 'Take the club card into your hand',
+  'wine-poems': 'Turn face up',
   exile: 'A seat of your choice turns over and draws cards',
   resurgence: 'Instead of drawing, reveal cards: each heart recovers 1 HP, the rest go to your hand',
   'intense-edge': 'Compete with {target}; if you win, take one of its cards',
@@ -247,6 +249,12 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'bestowed-rouse': { prompt: 'Choose drawn cards to give away', confirm: 'Give', cancel: 'Keep the Rest' },
   marriage: { prompt: 'Choose 2 hand cards to discard', confirm: 'Discard' },
   'green-vesicle': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
+  dazzle: { prompt: 'Choose a heart card to give', confirm: 'Give' },
+  recommendation: { prompt: 'Choose 1 to 3 cards to discard', confirm: 'Discard' },
+  exposure: { prompt: 'Choose a seat to swap equipment', confirm: 'Choose' },
+  'brilliant-scheme': { prompt: 'Choose a Sha or equipment card to give', confirm: 'Give' },
+  ambush: { prompt: 'Choose a seat to compete with', confirm: 'Choose' },
+  amend: { prompt: 'Choose one of your hand cards to reveal', confirm: 'Reveal' },
   'sow-discord': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   displace: { prompt: 'Choose a card to discard', confirm: 'Discard' },
   raid: { prompt: 'Choose 1 or 2 seats to take a hand card from', confirm: 'Take' },
@@ -279,6 +287,10 @@ export function selectionText(abilityId: string, locale = 'en'): { prompt: strin
 // What a skill's seat pick asks, when "Choose a seat" says too little.
 // '{target}' stands for the seat the skill is aimed at.
 const SEAT_PICK_TEXT: Record<string, string> = {
+  whirlwind: 'Choose a target seat',
+  recommendation: 'Choose a seat to draw the cards',
+  exposure: 'Choose the other seat',
+  'brilliant-scheme': 'Choose the seat for the receiver to attack',
   'rouse-the-tiger': 'Choose a seat for {target} to damage',
   exile: 'Choose a seat to turn over',
   'brave-spirit': 'Choose a seat to draw and discard cards',
@@ -300,6 +312,8 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
+  'winning-hearts': 'Take this heart card?',
+  'brilliant-scheme': 'Attack the named seat, or draw 1 card',
   upheaval: 'Choose a seat to play a Slash at, or pass',
   collapse: 'Choose how Collapse costs you',
   'brave-spirit': 'Choose how {target} draws and discards',
@@ -325,6 +339,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'blaze-shown': { prompt: 'Choose a hand card to show', confirm: 'Show' },
   'blaze-hit': { prompt: 'Discard a card of the same suit to deal 1 damage', confirm: 'Discard' },
   'alliance/swap': { prompt: 'Choose cards to discard for Alliance', confirm: 'Discard' },
+  'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },
   'move-card': { prompt: 'Choose a seat to move a card from', confirm: 'Choose' },
   'kingdomWars:swift-and-deadly/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
@@ -395,6 +410,10 @@ function skillNames(locale: string): ReadonlyMap<string, string> {
 // What a Compete leads to for the skill that started it: `{user}` competed
 // with `{target}`. `null` for an ability that does not compete.
 const COMPETE_OUTCOMES: Record<string, { won: string; lost: string }> = {
+  ambush: {
+    won: "{user}'s Slash at {target} ignore armor and distance and are not limited this turn",
+    lost: "{user} can't play a Slash this turn",
+  },
   'heavens-justice': {
     won: '{user} can play one more Slash this turn, at any distance, with one more target',
     lost: "{user} can't play a Slash this turn",

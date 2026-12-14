@@ -92,6 +92,13 @@ describe('cardDisplayData', () => {
   });
 });
 describe('abilityHint', () => {
+  it('has the approved hints for Cao Zhi (OKF 2011), in English and Vietnamese', () => {
+    expect(abilityHint('fallen-bloom')).toBe('Take the club card into your hand');
+    expect(abilityHint('wine-poems')).toBe('Turn face up');
+    expect(abilityHint('fallen-bloom', 'vi')).toBe('Lấy lá chuồn vào bài trên tay');
+    expect(abilityHint('wine-poems', 'vi')).toBe('Lật mặt ngửa lại');
+  });
+
   it('Eight Trigrams and Eight Arrays read in sentence case', () => {
     expect(abilityHint('eight-trigrams')).toBe('Judge: on red, it counts as a Dodge');
     expect(abilityHint('eight-arrays')).toBe('Judge: on red, it counts as a Dodge');

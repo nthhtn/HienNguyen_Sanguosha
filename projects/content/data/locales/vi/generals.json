@@ -740,5 +740,147 @@
         "text": "Một lần mỗi lượt, Chu Du có thể chọn một người chơi và bắt họ gọi tên một chất. Sau đó mục tiêu chọn một lá bài trên tay Chu Du. Lá bài đó được lật ra và đưa vào bài trên tay mục tiêu. Nếu mục tiêu đoán sai chất, họ chịu một sát thương."
       }
     }
+  },
+  "cao-zhi": {
+    "name": "Tào Thực",
+    "title": "Bát đẩu chi tài",
+    "skills": {
+      "fallen-bloom": {
+        "name": "Lạc anh",
+        "text": "Khi một người chơi khác bỏ hoặc lật một lá phán xét chuồn vào chồng bài bỏ, Tào Thực có thể lập tức lấy lá bài đó vào bài trên tay."
+      },
+      "wine-poems": {
+        "name": "Tửu thi",
+        "text": "Khi mặt Tướng của Tào Thực đang ngửa, ông có thể lật mặt để dùng Tửu. Khi ông chịu sát thương lúc mặt Tướng đang úp, ông có thể lật mặt lại cho ngửa."
+      }
+    }
+  },
+  "yu-jin": {
+    "name": "Vu Cấm",
+    "title": "Ngụy Vũ chi cương",
+    "skills": {
+      "heavy-resolve": {
+        "name": "Nghị trọng",
+        "text": "Khi Vu Cấm không có giáp trong ô trang bị, Sát đen không có hiệu lực với ông."
+      }
+    }
+  },
+  "zhang-chunhua": {
+    "name": "Trương Xuân Hoa",
+    "title": "Lãnh huyết hoàng hậu",
+    "skills": {
+      "unfeeling": {
+        "name": "Tuyệt tình",
+        "text": "Mọi sát thương Trương Xuân Hoa gây ra đều được coi là mục tiêu mất Sinh lực."
+      },
+      "mourning": {
+        "name": "Thương thệ",
+        "text": "Mỗi khi số bài trên tay của Trương Xuân Hoa ít hơn số Sinh lực nàng đã mất, nàng có thể rút bài cho đến khi số bài trên tay bằng số Sinh lực đã mất. Kỹ năng này không kích hoạt trong giai đoạn bỏ bài của nàng."
+      }
+    }
+  },
+  "fa-zheng": {
+    "name": "Pháp Chính",
+    "title": "Thục Hán phụ dực",
+    "skills": {
+      "grudge": {
+        "name": "Ân oán",
+        "text": "Khi người chơi khác gây sát thương cho Pháp Chính, người đó phải đưa cho ông 1 lá Cơ (♥) từ bài trên tay hoặc mất 1 Sinh lực. Khi người chơi khác hồi Sinh lực cho ông, người đó rút 1 lá bài cho mỗi điểm Sinh lực được hồi."
+      },
+      "dazzle": {
+        "name": "Huyễn hoặc",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Pháp Chính có thể đưa cho người chơi khác 1 lá Cơ (♥) từ bài trên tay. Sau đó ông phải lấy 1 lá bài trên tay (ngẫu nhiên) hoặc 1 lá bài đang trang bị của người đó, rồi đưa lá bài ấy cho một người chơi bất kỳ, trừ chủ cũ của nó."
+      }
+    }
+  },
+  "ma-su": {
+    "name": "Mã Tốc",
+    "title": "Hoài tài tự phụ",
+    "skills": {
+      "winning-hearts": {
+        "name": "Tâm chiến",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, nếu số bài trên tay của Mã Tốc nhiều hơn Sinh lực tối đa, ông có thể xem 3 lá bài trên cùng của chồng bài. Ông có thể lật cho mọi người thấy các lá Cơ (♥) và lấy chúng vào bài trên tay, rồi xếp lại các lá còn lại lên trên cùng chồng bài theo thứ tự tùy ý."
+      },
+      "bottomless-tears": {
+        "name": "Huy lệ",
+        "text": "Người giết Mã Tốc phải bỏ hết bài của mình."
+      }
+    }
+  },
+  "xu-shu": {
+    "name": "Từ Thứ",
+    "title": "Hiệp sĩ trung hiếu",
+    "skills": {
+      "speechless": {
+        "name": "Vô ngôn",
+        "text": "Cẩm nang không trì hoãn do người chơi khác dùng không có hiệu lực với Từ Thứ. Cẩm nang không trì hoãn do Từ Thứ dùng không có hiệu lực với người chơi khác."
+      },
+      "recommendation": {
+        "name": "Cử tiến",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Từ Thứ có thể bỏ từ 1 đến 3 lá bài (bài trên tay hoặc đang trang bị) và chọn một người chơi khác. Người đó rút số lá bài bằng số lá ông đã bỏ. Nếu ông bỏ 3 lá bài cùng loại, ông hồi 1 Sinh lực."
+      }
+    }
+  },
+  "ling-tong": {
+    "name": "Lăng Thống",
+    "title": "Hào tình liệt đảm",
+    "skills": {
+      "whirlwind": {
+        "name": "Toàn phong",
+        "text": "Mỗi khi Lăng Thống mất bài trang bị, ông có thể chọn một: tấn công một người chơi khác mà không cần lá Sát, hoặc gây 1 sát thương cho người chơi ở khoảng cách 1 trở xuống. Mất nhiều lá trang bị cùng lúc chỉ tính một lần."
+      }
+    }
+  },
+  "xu-sheng": {
+    "name": "Từ Thịnh",
+    "title": "Cánh tay sắt của Giang Đông",
+    "skills": {
+      "broken-arms": {
+        "name": "Phá quân",
+        "text": "Khi Sát của Từ Thịnh gây sát thương cho một người chơi, ông có thể bắt người đó lật mặt, và người đó rút số lá bài bằng Sinh lực còn lại của họ sau sát thương, tối đa 5."
+      }
+    }
+  },
+  "wu-guotai": {
+    "name": "Ngô Quốc Thái",
+    "title": "Vũ liệt hoàng hậu",
+    "skills": {
+      "exposure": {
+        "name": "Cam lộ",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Ngô Quốc Thái có thể chọn hai người chơi và hoán đổi toàn bộ trang bị của họ. Chênh lệch số lá trang bị phải nhỏ hơn số Sinh lực bà đã mất."
+      },
+      "amend": {
+        "name": "Bổ ích",
+        "text": "Khi một người chơi hấp hối, Ngô Quốc Thái có thể lật cho xem một lá bài trên tay của người đó (ngẫu nhiên, hoặc do bà tự chọn nếu là chính bà). Nếu không phải lá Cơ bản, lá đó bị bỏ và người đó hồi 1 Sinh lực. Nếu không, người đó giữ lá bài."
+      }
+    }
+  },
+  "chen-gong": {
+    "name": "Trần Cung",
+    "title": "Cương trực tráng liệt",
+    "skills": {
+      "brilliant-scheme": {
+        "name": "Minh sách",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Trần Cung có thể đưa cho một người chơi khác một lá Sát hoặc một lá trang bị (trên tay hoặc đang mặc). Sau đó ông chọn một người chơi trong tầm tấn công của người nhận, và người nhận chọn: dùng Sát tấn công người chơi đó mà không tốn lá bài (vẫn giữ lá bài được đưa), hoặc rút 1 lá bài. Nếu không có ai trong tầm, người nhận rút 1 lá bài."
+      },
+      "delayed-wisdom": {
+        "name": "Trí trì",
+        "text": "Khi Trần Cung chịu sát thương ngoài lượt của mình, cho đến hết lượt đó, Sát và Cẩm nang không trì hoãn không có hiệu lực với ông."
+      }
+    }
+  },
+  "gao-shun": {
+    "name": "Cao Thuận",
+    "title": "Công vô bất khắc",
+    "skills": {
+      "ambush": {
+        "name": "Hãm trận",
+        "text": "Trong giai đoạn ra bài, mỗi lượt một lần, Cao Thuận có thể đấu điểm với một người chơi khác. Nếu thắng, cho đến hết lượt, Sát của ông vào người đó bỏ qua giáp và tầm, và không tính vào giới hạn số Sát. Nếu không thắng (hòa tính là thua), ông không thể đánh Sát trong lượt này."
+      },
+      "forbid-drink": {
+        "name": "Cấm tửu",
+        "text": "Mọi lá Tửu của Cao Thuận đều được coi là Sát, và ông không thể dùng chúng như Tửu."
+      }
+    }
   }
 }

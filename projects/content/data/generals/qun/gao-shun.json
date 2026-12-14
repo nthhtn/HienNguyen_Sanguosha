@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Gao Shun",
+  "nameZh": "高顺",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Ambush",
+      "nameZh": "陷阵",
+      "text": "Once per turn, during his Play Phase, he can compete with another character. If he wins, until the end of the turn his Sha at that character ignore its armor and distance and do not count toward his Sha limit. If he does not win (a tie is a loss), he cannot play a Sha this turn."
+    },
+    {
+      "name": "Forbid Drink",
+      "nameZh": "禁酒",
+      "text": "All of his Wine cards count as Sha, and he cannot use them as Wine."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Qun, 4 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-gao-shun"
+  },
+  "title": "Attacks Never Overcome",
+  "titleZh": "攻无不克",
+  "year": 2011
+}

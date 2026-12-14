@@ -71,6 +71,16 @@ export const SHA_FLAGS = {
   none: 'sha-none',
 } as const;
 
+// Ambush: after a won Compete the turn owner's Sha at that opponent ignore its armor and distance and are not counted
+// toward the Sha limit. The turn flag names both seats; plays at the opponent are tallied apart under AMBUSH_PLAYS.
+export const AMBUSH_PLAYS = 'ambush-sha';
+export const ambushFlagOf = (userSeatId: string, targetSeatId: string) => `ambush:${userSeatId}:${targetSeatId}`;
+export function ambushTarget(state: GameState, userSeatId: string, targetSeatId: string): boolean {
+  return state.turn.ownerSeatId === userSeatId && !!state.turn.flags?.[ambushFlagOf(userSeatId, targetSeatId)];
+}
+// Sha plays this turn that count toward the limit: every play but those at an Ambush opponent.
+export const shaPlaysCounted = (state: GameState): number => (state.turn.cardPlays?.['sha'] ?? 0) - (state.turn.abilityUses?.[AMBUSH_PLAYS] ?? 0);
+
 // Whether `flag` holds for `seatId`'s Sha now (only in its own turn).
 export function shaFlag(state: GameState, seatId: string, flag: string): boolean {
   return state.turn.ownerSeatId === seatId && !!state.turn.flags?.[flag];
@@ -87,7 +97,7 @@ export function shaLimit(state: GameState, seatId: string, registry: ContentRegi
 // The hidden General a Sha play now depends on: it is beyond the limit of the revealed abilities but
 // within what a hidden compulsory skill allows (Roar). Playing it reveals that General. Null: no reveal.
 export function shaPlayRevealOwner(state: GameState, seatId: string, registry: ContentRegistry): GeneralOwner | null {
-  const played = state.turn.cardPlays?.['sha'] ?? 0;
+  const played = shaPlaysCounted(state);
   if (played < shaLimit(state, seatId, registry)) return null;
   const needed = hiddenCompulsorySkills(state, seatId, registry).find((s) => played < Math.max(1, s.skill.modifiers?.shaLimit ?? 1) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0));
   return needed && needed.owner.kind === 'general' ? needed.owner : null;
@@ -116,4 +126,17 @@ export function otherLivingSeatTargets(state: GameState, seatId: string): Target
 export function handOf(state: GameState, seatId: string): CardInstance[] {
   const seat = state.seats.find((s) => s.id === seatId);
   return (seat && state.zones.find((z) => z.id === seat.hand.zoneId)?.cards) ?? [];
+}
+
+// The Peach just played to save `ownerSeatId` from the brink of death, by another seat: the latest card played
+// when no heal has landed since (the rescue heals first thing, so a later heal is not this Peach's).
+export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId: string } | null {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'HealEvent') return null;
+    if (entry.kind !== 'CardPlayedEvent') continue;
+    const peach = entry.card.as === 'peach' && entry.inResponseTo?.dyingSeatId === ownerSeatId && entry.seatId !== ownerSeatId;
+    return peach ? { seatId: entry.seatId } : null;
+  }
+  return null;
 }

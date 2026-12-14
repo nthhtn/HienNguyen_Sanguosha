@@ -54,6 +54,8 @@
     "sudden-attack": "Bỏ một lá bài của {target}",
     "dueling-heroes": "Thay vì rút bài, phán xét và lấy lá bài đó; các lá bài màu còn lại có thể dùng làm Quyết Đấu trong lượt này",
     "unnatural-death": "Lấy toàn bộ bài của {target} vào tay",
+    "fallen-bloom": "Lấy lá chuồn vào bài trên tay",
+    "wine-poems": "Lật mặt ngửa lại",
     "exile": "Một người chơi bạn chọn chồng Tướng và rút bài",
     "resurgence": "Thay vì rút bài, lật các lá bài: mỗi lá cơ hồi 1 Sinh lực, các lá còn lại vào tay bạn",
     "intense-edge": "Đấu điểm với {target}; nếu thắng, lấy một lá bài của họ",
@@ -77,9 +79,15 @@
   "selection": {
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
     "kindness": { "prompt": "Chọn các lá bài để đưa", "confirm": "Đưa" },
+    "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
+    "exposure": { "prompt": "Chọn một người chơi để hoán đổi trang bị", "confirm": "Chọn" },
+    "brilliant-scheme": { "prompt": "Chọn một lá Sát hoặc trang bị để đưa", "confirm": "Đưa" },
+    "ambush": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
+    "amend": { "prompt": "Chọn một lá bài trên tay để lật cho xem", "confirm": "Lật bài" },
     "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
     "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
     "green-vesicle": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
+    "dazzle": { "prompt": "Chọn một lá Cơ để đưa", "confirm": "Đưa bài" },
     "sow-discord": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
     "displace": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
     "raid": { "prompt": "Chọn 1 hoặc 2 người chơi để lấy một lá bài trên tay", "confirm": "Lấy" },
@@ -105,6 +113,10 @@
     "instigate": { "prompt": "Chọn một người chơi để đánh Sát vào bạn", "confirm": "Chọn" }
   },
   "seatPick": {
+    "whirlwind": "Chọn một người chơi làm mục tiêu",
+    "recommendation": "Chọn một người chơi để rút bài",
+    "exposure": "Chọn người chơi còn lại",
+    "brilliant-scheme": "Chọn người chơi để người nhận tấn công",
     "rouse-the-tiger": "Chọn một người chơi để {target} gây sát thương",
     "exile": "Chọn một người chơi để chồng Tướng",
     "brave-spirit": "Chọn một người chơi để rút bài rồi bỏ bài",
@@ -120,6 +132,8 @@
     "kingdomWars:swift-and-deadly": "Chọn một người chơi để ở khoảng cách 1 với bạn đến hết lượt"
   },
   "choicePrompt": {
+    "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
+    "brilliant-scheme": "Tấn công người chơi đã chọn, hoặc rút 1 lá bài",
     "upheaval": "Chọn một người chơi để đánh Sát vào, hoặc bỏ qua",
     "collapse": "Chọn cách Collapse gây tổn hại cho bạn",
     "brave-spirit": "Chọn cách {target} rút bài và bỏ bài",
@@ -133,6 +147,7 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
     "compete-user": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "compete-target": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "blaze-shown": { "prompt": "Chọn một lá bài trên tay để cho xem", "confirm": "Cho xem" },
@@ -147,6 +162,10 @@
     "move-card": { "prompt": "Chọn một người chơi để chuyển một lá bài từ họ", "confirm": "Chọn" }
   },
   "competeOutcomes": {
+    "ambush": {
+      "won": "Sát của {user} vào {target} bỏ qua giáp và tầm, và không bị giới hạn trong lượt này",
+      "lost": "{user} không thể đánh Sát trong lượt này"
+    },
     "heavens-justice": {
       "won": "{user} có thể đánh thêm một Sát trong lượt này, ở mọi khoảng cách, thêm một mục tiêu",
       "lost": "{user} không thể đánh Sát trong lượt này"

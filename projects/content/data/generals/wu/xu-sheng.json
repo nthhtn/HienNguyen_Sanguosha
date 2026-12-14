@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Xu Sheng",
+  "nameZh": "徐盛",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Broken Arms",
+      "nameZh": "破军",
+      "text": "Whenever his Sha damages a character, he can make that character turn over, and it draws as many cards as its health after the damage, at most 5."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Wu, 4 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-xu-sheng"
+  },
+  "title": "Iron Arm of Jiang Dong",
+  "titleZh": "江东的铁臂",
+  "year": 2011
+}

@@ -19,5 +19,5 @@ export const peachGardenCard: CardDefinition = {
   category: 'tool',
   legalPlayTargets: () => [[]],
   play: (state, ctx) => (ctx.respondingTo ? [] : toolOnTargets(ctx.card, ctx.seatId, hurtSeatsFrom(state, ctx.seatId))),
-  onTarget: (_state, { target }) => [{ kind: 'HealEffect', target, amount: 1 }],
+  onTarget: (_state, { target, userSeatId }) => [{ kind: 'HealEffect', target, amount: 1, ...(target.kind === 'seat' && target.seatId !== userSeatId ? { source: userSeatId } : {}) }],
 };

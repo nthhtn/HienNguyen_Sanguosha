@@ -363,3 +363,55 @@ describe('Identity kill rules', () => {
     expect(() => modeById('nope')).toThrow('Unknown mode "nope"');
   });
 });
+
+describe('Identity mode with add-on packs', () => {
+  const real = buildContentRegistry();
+  // 20 plain base Generals plus 12 Generals tagged with the add-on pack `okf`.
+  const base = shortRegistry(real, 20);
+  const generals = new Map(base.generals);
+  const TAGGED = Array.from({ length: 12 }, (_, i) => `okf-test-${i}`);
+  for (const id of TAGGED) generals.set(id, { id, kingdom: 'Wei', maxHp: 3, skills: [], pack: 'okf' });
+  const withPack: ContentRegistry = { cards: base.cards, generals };
+  const dealt = (state: GameState, registry: ContentRegistry) => {
+    const afterPick = afterLordPick(state, registry).generalSelection!.candidates;
+    return Object.values(afterPick).flat();
+  };
+
+  it('deals no tagged General when no add-on is on', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const state = createGame(identityMode, withPack, seatsOf(7), seed);
+      expect(dealt(state, withPack).filter((id) => TAGGED.includes(id))).toEqual([]);
+      expect(identityPool(withPack)).toHaveLength(20);
+    }
+  });
+
+  it('with no add-on, the deal is exactly the deal without the tagged Generals', () => {
+    for (const seed of [1, 2, 3]) {
+      const plain = createGame(identityMode, base, seatsOf(7), seed);
+      const tagged = createGame(identityMode, withPack, seatsOf(7), seed);
+      expect(tagged.generalSelection!.candidates).toEqual(plain.generalSelection!.candidates);
+    }
+  });
+
+  it('deals tagged Generals when the add-on is on, and is seeded', () => {
+    const rules = { addOnPackIds: ['okf'] };
+    expect(identityPool(withPack, ['okf'])).toHaveLength(32);
+    const seen = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const state = createGame(identityMode, withPack, seatsOf(7), seed, rules);
+      for (const id of dealt(state, withPack)) if (TAGGED.includes(id)) seen.add(id);
+      const again = createGame(identityMode, withPack, seatsOf(7), seed, rules);
+      expect(again.generalSelection!.candidates).toEqual(state.generalSelection!.candidates);
+    }
+    expect(seen.size).toBeGreaterThan(0);
+  });
+
+  it('the seat limit follows the pool, with rules or without', () => {
+    expect(identityMaxSeats(withPack)).toBe(7);
+    expect(identityMaxSeats(withPack, ['okf'])).toBe(8);
+    expect(identityMode.maxSeats!(withPack)).toBe(7);
+    expect(identityMode.maxSeats!(withPack, { addOnPackIds: ['okf'] })).toBe(8);
+    expect(() => createGame(identityMode, withPack, seatsOf(8), 1)).toThrow(/Identity needs between 4 and 7 seats/);
+    expect(() => createGame(identityMode, withPack, seatsOf(8), 1, { addOnPackIds: ['okf'] })).not.toThrow();
+  });
+});

@@ -45,7 +45,8 @@ export function used(owner: GeneralOwner, outcome = 'used', targetSeatId?: strin
 }
 
 export const draw = (seatId: string, count: number): Effect => ({ kind: 'DrawCardsEffect', seatId, count });
-export const heal = (seatId: string, amount = 1): Effect => ({ kind: 'HealEffect', target: { kind: 'seat', seatId }, amount });
+// `source`: the seat that heals `seatId`, when it is another seat.
+export const heal = (seatId: string, amount = 1, source?: string): Effect => ({ kind: 'HealEffect', target: { kind: 'seat', seatId }, amount, ...(source && source !== seatId ? { source } : {}) });
 
 // Damage from `owner`'s seat to `targetSeatId`, caused by the skill (no card).
 export function skillDamage(owner: GeneralOwner, targetSeatId: string, amount = 1): Effect {

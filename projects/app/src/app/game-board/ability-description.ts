@@ -158,6 +158,8 @@ export interface ArrangeDescription {
   // The cards being arranged, top of the draw pile first.
   cards: CardInstance[];
   template: ArrangeAction;
+  // The cards can only go back on top (Winning Hearts): the dialog offers no bottom.
+  topOnly?: boolean;
 }
 
 // What the Arrange window says, read off a pending arrangement the viewer owes. Null otherwise.
@@ -168,8 +170,9 @@ export function describeArrangement(state: GameState, viewerSeatId: string, lega
   if (!template) return null;
   return {
     title: arrangement.reason.kind === 'ability' ? abilityDisplayName(arrangement.reason.abilityId, tr) : tr('arrange.title'),
-    prompt: tr('arrange.prompt'),
+    prompt: tr(arrangement.topOnly ? 'arrange.promptTop' : 'arrange.prompt'),
     cards: arrangement.cardInstanceIds.map((id) => findCard(state, id)).filter((c): c is CardInstance => !!c),
     template,
+    ...(arrangement.topOnly ? { topOnly: true } : {}),
   };
 }

@@ -1,6 +1,9 @@
+import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, WikiCard } from './wiki';
+import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { libraryAddOnPackIds } from './modes/registry';
+import { OKF_2011_GENERAL_IDS } from './generals';
 
 describe('wikiGenerals', () => {
   const generals = wikiGenerals();
@@ -30,7 +33,7 @@ describe('wikiGenerals', () => {
   });
 
   it('marks exactly the generals whose skills are coded', () => {
-    expect(generals.filter((g) => g.skillsInGame).map((g) => g.id).sort()).toEqual([...GENERAL_SKILLS.keys()].sort());
+    expect(generals.filter((g) => g.skillsInGame).map((g) => g.id).sort()).toEqual([...GENERAL_SKILLS.keys()].filter((id) => !generalsData[id].pack).sort());
   });
 
   it('carries names, title, HP and skills from the data file', () => {
@@ -374,5 +377,36 @@ describe('skill traits', () => {
     expect(skillTraits({ id: 'c', compulsory: true, limited: true, active: { usesPerTurn: 1 } as never })).toEqual(['locked', 'limited', 'oncePerTurn']);
     expect(skillTraits(undefined)).toEqual([]);
     expect(traitsOf('xiahou-yuan', 'Godspeed')).toEqual([]);
+  });
+});
+
+describe('add-on Generals in the Wiki', () => {
+  const list = [{ id: 'a' }, { id: 'b', pack: 'okf' }, { id: 'c', pack: 'other' }];
+
+  it('hides Generals of an add-on pack that is not listed', () => {
+    expect(withAddOnGenerals(list, []).map((g) => g.id)).toEqual(['a']);
+    expect(withAddOnGenerals(list, ['okf']).map((g) => g.id)).toEqual(['a', 'b']);
+  });
+
+  it('lists the add-on packs a build shows: every one in development, only production ones in a production build', () => {
+    expect(libraryAddOnPackIds(false)).toContain('okf');
+    expect(libraryAddOnPackIds(true)).not.toContain('okf');
+  });
+
+  it('the real Wiki lists the 57 base Generals with no add-on, and the OKF Generals too with okf', () => {
+    const okf = 57 + OKF_2011_GENERAL_IDS.length;
+    expect(wikiGenerals()).toHaveLength(57);
+    for (const id of OKF_2011_GENERAL_IDS) expect(wikiGenerals().map((g) => g.id)).not.toContain(id);
+    expect(wikiGenerals(['okf'])).toHaveLength(okf);
+    expect(wikiGenerals(['okf']).find((g) => g.id === 'cao-zhi')).toMatchObject({ kingdom: 'Wei', maxHp: 3, pack: 'okf' });
+    expect(wikiGenerals(['okf']).find((g) => g.id === 'yu-jin')).toMatchObject({ kingdom: 'Wei', maxHp: 4, pack: 'okf' });
+    expect(wikiGeneralTabs(['okf']).flatMap((t) => t.entries)).toHaveLength(okf);
+  });
+
+  it('labels an OKF General with its pack and lists it after the base packs of its Force', () => {
+    const wei = wikiGenerals(['okf']).filter((g) => g.kingdom === 'Wei');
+    expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF2011');
+    const firstOkf = wei.findIndex((g) => g.expansion === 'OKF2011');
+    expect(wei.slice(firstOkf).every((g) => g.expansion === 'OKF2011')).toBe(true);
   });
 });

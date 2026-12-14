@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Wu Guotai",
+  "nameZh": "吴国太",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Exposure",
+      "nameZh": "甘露",
+      "text": "Once per turn, during her Play Phase, she can choose two characters and swap all their equipment. The difference in the number of equipped cards must be less than the amount of health she is missing."
+    },
+    {
+      "name": "Amend",
+      "nameZh": "补益",
+      "text": "When any character is on the brink of death, she can reveal one of their hand cards (at random, or her choice if it is her own). If it is not a Basic card, it is discarded and that character recovers 1 health. Otherwise, the character keeps the card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Wu, 3 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-wu-guotai"
+  },
+  "title": "Fierce and Strong Empress",
+  "titleZh": "武烈皇后",
+  "year": 2011
+}

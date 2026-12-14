@@ -49,14 +49,15 @@ export class LibraryMode {
   private readonly chosen = signal(this.offered(read()) ?? DEFAULT_MODE);
   readonly mode = this.chosen.asReadonly();
 
-  // The Wiki's packs of a mode: its own deck's pack, then each expansion pack it accepts. A pack that is another mode's own
+  // The Wiki's packs of a mode: its own deck's pack, then each expansion pack it accepts. An add-on pack has no pages of
+  // its own: its Generals are listed with its deck's Generals. A pack that is another mode's own
   // deck belongs to that mode's Wiki, even when this mode can be played with it (Guozhan with the Identity deck).
   packsFor(modeId: string): readonly string[] {
     const { modes, packs } = this.registry;
     const mode = Object.hasOwn(modes, modeId) ? modes[modeId] : undefined;
     if (!mode) return [];
     const othersOwn = new Set(Object.values(modes).filter((m) => m.id !== modeId).map((m) => m.defaultPackId));
-    return mode.packIds.filter((id) => Object.hasOwn(packs, id) && (!this.productionOnly || packs[id].production) && (id === mode.defaultPackId || !othersOwn.has(id)));
+    return mode.packIds.filter((id) => Object.hasOwn(packs, id) && !packs[id].addOn && (!this.productionOnly || packs[id].production) && (id === mode.defaultPackId || !othersOwn.has(id)));
   }
 
   // The remembered mode when it accepts the pack, else the first offered mode that does.

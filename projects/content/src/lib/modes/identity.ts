@@ -16,8 +16,9 @@ export const IMPLEMENTED_LORD_SKILL_IDS: ReadonlySet<string> = new Set<string>([
 export const IDENTITY_EXCLUDED_GENERAL_IDS: ReadonlySet<string> = new Set<string>();
 
 // The Generals Identity deals: the Identity deck's, less the excluded ones.
-export function identityPool(registry: ContentRegistry): string[] {
-  return generalPool(registry, 'identity').filter((id) => !IDENTITY_EXCLUDED_GENERAL_IDS.has(id));
+// The game's add-on packs add their tagged Generals to it.
+export function identityPool(registry: ContentRegistry, addOnPackIds: readonly string[] = []): string[] {
+  return generalPool(registry, 'identity', addOnPackIds).filter((id) => !IDENTITY_EXCLUDED_GENERAL_IDS.has(id));
 }
 
 // Candidates each seat is dealt: other seats get 5, or 3 when the pool is too small for 5 each.
@@ -44,8 +45,8 @@ const lordSkills = (registry: ContentRegistry, id: string) => (registry.generals
 const isLordGeneral = (registry: ContentRegistry, id: string) => lordSkills(registry, id).some((s) => IMPLEMENTED_LORD_SKILL_IDS.has(s.id));
 
 // The largest table from 4 to 8 seats the Identity pool can deal; below 4 (no table fits) setup always refuses.
-export function identityMaxSeats(registry: ContentRegistry): number {
-  const pool = identityPool(registry);
+export function identityMaxSeats(registry: ContentRegistry, addOnPackIds: readonly string[] = []): number {
+  const pool = identityPool(registry, addOnPackIds);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id)).length;
   for (let seats = IDENTITY_MAX_SEATS; seats >= IDENTITY_MIN_SEATS; seats--) {
     if (identityCandidateCounts(seats, pool.length, lordGenerals)) return seats;
@@ -56,8 +57,8 @@ export function identityMaxSeats(registry: ContentRegistry): number {
 // The Lord first: every implemented Lord General, filled up from a seeded shuffle of the Generals with no
 // Lord skill at all. The other seats are dealt once the Lord has chosen (see `laterDeal`): The whole pool less the
 // Lord's pick, shuffled, 5 each in seat order. The pool is shuffled now so the deal stays seeded.
-function dealCandidates(seatIds: string[], lordSeatId: string, registry: ContentRegistry, rng: RngState) {
-  const pool = identityPool(registry);
+function dealCandidates(seatIds: string[], lordSeatId: string, registry: ContentRegistry, rng: RngState, addOnPackIds: readonly string[]) {
+  const pool = identityPool(registry, addOnPackIds);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id));
   const counts = identityCandidateCounts(seatIds.length, pool.length, lordGenerals.length)!;
   const plain = pool.filter((id) => lordSkills(registry, id).length === 0);
@@ -104,6 +105,7 @@ const killOf = (state: GameState, subject: unknown) => {
 // Killing a Rebel draws 3 cards for the killer, unless the killer is a Rebel too.
 const rebelKillRewardTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
+  afterSkills: true,
   condition: (state, subject) => {
     const kill = killOf(state, subject);
     return !!kill && kill.victim.role === 'rebel' && kill.killer.role !== 'rebel';
@@ -114,6 +116,7 @@ const rebelKillRewardTrigger: SkillTrigger = {
 // The Lord killing a Loyalist discards every hand card and every equipped card.
 const loyalistKillPenaltyTrigger: SkillTrigger = {
   point: 'after:SeatEliminatedEvent',
+  afterSkills: true,
   condition: (state, subject) => {
     const kill = killOf(state, subject);
     return !!kill && kill.victim.role === 'loyalist' && kill.killer.role === 'lord';
@@ -129,21 +132,22 @@ const loyalistKillPenaltyTrigger: SkillTrigger = {
 
 export const identityMode: GameModeDefinition = {
   id: 'identity',
-  maxSeats: identityMaxSeats,
+  maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
 
   setup: (seatIds, registry, rng, rules) => {
     if (rules?.deck !== undefined && rules.deck !== 'identity') {
       throw new Error(`Identity is dealt from the Identity deck, not "${rules.deck}"`);
     }
-    const limit = identityMaxSeats(registry);
+    const addOns = rules?.addOnPackIds ?? [];
+    const limit = identityMaxSeats(registry, addOns);
     if (seatIds.length < IDENTITY_MIN_SEATS || seatIds.length > limit) {
       throw new Error(
-        `Identity needs between ${IDENTITY_MIN_SEATS} and ${limit} seats with ${identityPool(registry).length} Generals; got ${seatIds.length}`
+        `Identity needs between ${IDENTITY_MIN_SEATS} and ${limit} seats with ${identityPool(registry, addOns).length} Generals; got ${seatIds.length}`
       );
     }
     const { roles, rng: afterRoles } = dealRoles(seatIds, rng);
     const lordSeatId = seatIds.find((id) => roles[id] === 'lord')!;
-    const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles);
+    const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles, addOns);
 
     // Seats keep their positions. The General, kingdom and HP are set when each seat chooses.
     const seats: Seat[] = seatIds.map((id, index) => ({

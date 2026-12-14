@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Xu Shu",
+  "nameZh": "徐庶",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Speechless",
+      "nameZh": "无言",
+      "text": "Non-delay Tools that other characters use have no effect on him. Non-delay Tools that he uses have no effect on other characters."
+    },
+    {
+      "name": "Recommendation",
+      "nameZh": "举荐",
+      "text": "Once per turn, during his Play Phase, he can discard 1 to 3 cards (hand or equipped) and choose another character. That character draws as many cards as he discarded. If he discarded 3 cards of the same type, he recovers 1 health."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Shu, 3 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-xu-shu"
+  },
+  "title": "Loyal Paladin",
+  "titleZh": "忠孝的侠士",
+  "year": 2011
+}

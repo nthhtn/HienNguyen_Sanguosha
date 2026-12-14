@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Ma Su",
+  "nameZh": "马谡",
+  "pack": "okf",
+  "skills": [
+    {
+      "name": "Winning Hearts",
+      "nameZh": "心战",
+      "text": "Once per turn, during his Play Phase, if he has more cards in hand than his maximum health, he can look at the top 3 cards of the draw pile. He may display any hearts and put them in his hand, then put the rest back on top in any order."
+    },
+    {
+      "name": "Bottomless Tears",
+      "nameZh": "挥泪",
+      "text": "The player who kills him must discard all of their cards."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "statsFrom": "developer (2026-12-13): Shu, 3 HP",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-ma-su"
+  },
+  "title": "Conceited Talent who Failed",
+  "titleZh": "怀才自负",
+  "year": 2011
+}

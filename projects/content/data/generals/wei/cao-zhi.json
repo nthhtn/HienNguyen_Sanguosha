@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Cao Zhi",
+  "nameZh": "曹植",
+  "pack": "okf",
+  "year": 2011,
+  "skills": [
+    {
+      "name": "Fallen Bloom",
+      "nameZh": "落英",
+      "text": "Whenever another character discards or flips a judgment card into the discard pile that is a club, Cao Zhi can immediately place this card into his hand."
+    },
+    {
+      "name": "Wine Poems",
+      "nameZh": "酒诗",
+      "text": "When Cao Zhi is face up, he can choose to flip face down to use Wine. When Cao Zhi takes damage while face down, he can flip face up."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-11",
+    "genderFrom": "developer (2026-12-11)",
+    "statsFrom": "developer (2026-12-11): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-cao-zhi"
+  },
+  "title": "Eight Cups of Talent",
+  "titleZh": "八斗之才"
+}

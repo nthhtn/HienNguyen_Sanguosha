@@ -168,6 +168,9 @@ export interface CardUse {
 
 export interface SkillTrigger {
   point: TriggerPoint;
+  // A mode trigger that resolves after the Generals' skills for the same point instead of before them (the Identity kill
+  // reward and penalty, so that Bottomless Tears acts first). Absent for every other trigger.
+  afterSkills?: true;
   // `registry` lets content read worn cards' abilities (e.g. Black Pommel).
   condition(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): boolean;
   effect(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): unknown[];
@@ -190,6 +193,8 @@ export interface AbilityModifiers {
   ignoresArmor?: boolean;
   // Card ids that can't target the wearer (Wood Armor: Barbarians, Hail of Arrows).
   untargetableBy?: string[];
+  // Card ids the owner can't use as themselves (Forbid Drink: Wine), read by those cards' own play and answer checks.
+  cannotUseAsSelf?: string[];
   // Added to the owner's distance to every other seat (Horsemanship: -1); never below 1.
   distanceToOthers?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
@@ -225,8 +230,13 @@ export interface Conversion {
   id: string;
   // The card the picked cards count as.
   as: string;
-  // How many cards it takes.
-  cards: 1 | 2;
+  // How many cards it takes. 0: no card is used; the owner pays `cost` instead (Wine Poems) and the card made has no
+  // physical card.
+  cards: 0 | 1 | 2;
+  // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
+  payable?(state: GameState, seatId: string): boolean;
+  // What paying costs, resolved ahead of the card made (a conversion of no cards only).
+  cost?(state: GameState, seatId: string): Effect[];
   // Where they come from: the hand (default), or the hand and worn equipment.
   // or only from the seat's stash pile.
   from?: 'hand' | 'hand-and-equipment' | 'stash';
@@ -316,6 +326,8 @@ export interface GeneralDefinition {
   maxHp: number;
   // From the data; read through content's seatGender (Gender Swords).
   gender?: 'male' | 'female';
+  // The add-on content pack this General belongs to (from its data). Absent: a base General, always in the pool.
+  pack?: string;
   skills: SkillDefinition[];
 }
 
@@ -334,7 +346,8 @@ export interface GameModeDefinition {
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
   // Largest table this mode can seat with the given content, if it is limited.
-  maxSeats?(registry: ContentRegistry): number;
+  // `rules` carries the game's add-on packs, which change the pool the limit is computed from.
+  maxSeats?(registry: ContentRegistry, rules?: GameRules): number;
 }
 
 export type ModeRegistry = Map<string, GameModeDefinition>;

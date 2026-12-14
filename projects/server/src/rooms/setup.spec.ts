@@ -1,3 +1,4 @@
+import type { GameRules } from 'engine';
 import { roomSetupOf, rulesForSetup, validateSetup } from './setup';
 import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
@@ -56,5 +57,21 @@ describe('room setup', () => {
 
   it('rulesForSetup drops a deck the rules carried: the packs decide it', () => {
     expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, { deck: 'identity' }, 4)).toEqual({});
+  });
+
+  it('rulesForSetup stores the add-on packs of an Identity room with okf, and none without', () => {
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, {}, 6)).toEqual({ deck: 'identity', addOnPackIds: ['okf'] });
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, {}, 6)).toEqual({ deck: 'identity' });
+  });
+
+  it('rulesForSetup ignores add-on packs a client put in its rules', () => {
+    const forged = { addOnPackIds: ['okf'] } as GameRules;
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, forged, 6)).toEqual({ deck: 'identity' });
+  });
+
+  it('validateSetup accepts okf with Identity in development and refuses it in production', () => {
+    expect(validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, false)).toEqual({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
+    expect(thrown(() => validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, true))).toEqual(code('mode_not_available'));
+    expect(thrown(() => validateSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'okf'] }, false))).toEqual(code('invalid_content_pack'));
   });
 });

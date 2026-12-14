@@ -10,7 +10,7 @@ import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -61,7 +61,9 @@ export interface WikiGeneral {
   gender: 'male' | 'female';
   skills: WikiSkill[];
   skillsInGame: boolean;
-  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain'>;
+  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF2011'>;
+  // The add-on content pack the General belongs to (an expansion such as OKF); absent for a base General.
+  pack?: string;
 }
 
 // One card as the Wiki shows it, plus whether its rules are implemented
@@ -95,7 +97,17 @@ const byPack = (a: { expansion: WikiPack }, b: { expansion: WikiPack }) => PACK_
 const lordRank = (g: { skills: { lord: boolean }[] }) => (g.skills.some((s) => s.lord) ? 0 : 1);
 const lordsFirst = (a: Parameters<typeof lordRank>[0], b: Parameters<typeof lordRank>[0]) => lordRank(a) - lordRank(b);
 
-export function wikiGenerals(): WikiGeneral[] {
+// The Generals a Wiki may list: those of an add-on pack only when that pack is listed.
+export function withAddOnGenerals<T extends { pack?: string }>(generals: T[], addOnPackIds: readonly string[]): T[] {
+  return generals.filter((g) => g.pack === undefined || addOnPackIds.includes(g.pack));
+}
+
+// The Generals of every pack the build shows (`addOnPackIds`, from `libraryAddOnPackIds`); none from other add-ons.
+export function wikiGenerals(addOnPackIds: readonly string[] = []): WikiGeneral[] {
+  return withAddOnGenerals(allWikiGenerals(), addOnPackIds);
+}
+
+function allWikiGenerals(): WikiGeneral[] {
   return Object.entries(generalsData)
     .map(([id, data]) => {
       const skills = data.skills.map((s) => ({ name: s.name, nameZh: s.nameZh || null, text: s.text, traits: skillTraits(GENERAL_SKILLS.get(id)?.find((d) => d.id === skillIdFromName(s.name))), lord: !!s.lord, status: skillStatus({ name: s.name, lord: !!s.lord }, CODED_SKILL_IDS) }));
@@ -110,7 +122,8 @@ export function wikiGenerals(): WikiGeneral[] {
       gender: data.gender,
       skills,
       skillsInGame: generalSkillsInGame(GENERAL_SKILLS.has(id), skills),
-      expansion: (data.source.expansion ?? 'Base') as WikiGeneral['expansion'],
+      expansion: (data.pack === 'okf' ? `OKF${data.year}` : (data.source.expansion ?? 'Base')) as WikiGeneral['expansion'],
+      ...(data.pack ? { pack: data.pack } : {}),
       };
     })
     .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));
@@ -250,8 +263,8 @@ export function toolTabs(cards: WikiCard[]): WikiTab<WikiCard>[] {
   ]);
 }
 
-export function wikiGeneralTabs(): WikiTab<WikiGeneral>[] {
-  return generalTabs(wikiGenerals());
+export function wikiGeneralTabs(addOnPackIds: readonly string[] = []): WikiTab<WikiGeneral>[] {
+  return generalTabs(wikiGenerals(addOnPackIds));
 }
 
 const CARD_TABS: Record<WikiCard['category'], (cards: WikiCard[]) => WikiTab<WikiCard>[]> = {

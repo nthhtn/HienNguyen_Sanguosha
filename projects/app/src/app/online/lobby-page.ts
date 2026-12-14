@@ -110,9 +110,11 @@ import { SocketService } from './socket.service';
                       [offers]="rooms.modes()"
                       [modeId]="room.modeId"
                       [packId]="room.contentPackIds[0]"
+                      [addOnPackIds]="room.contentPackIds.slice(1)"
                       [keepCurrent]="true"
                       [disabled]="!lobby.canAct()"
                       (picked)="setSetup($event)"
+                      (addOnsPicked)="setAddOns($event)"
                     />
                     @if (room.modeId === 'guozhan') {
                       <mat-checkbox class="first-reveal" [disabled]="true" [checked]="room.seatCount >= firstRevealMinSeats">
@@ -264,6 +266,13 @@ export class LobbyPage {
     void this.lobby.setRules(seatCount, this.rulesOf(room), { modeId: pick.modeId, contentPackIds: [pick.packId] }).then((ok) => ok || this.restoreControls());
   }
 
+  // The host ticked or unticked an add-on pack: the base pack stays first, the add-ons follow it.
+  protected setAddOns(addOnPackIds: string[]): void {
+    const room = this.lobby.room();
+    if (!room) return;
+    void this.lobby.setRules(room.seatCount, this.rulesOf(room), { modeId: room.modeId, contentPackIds: [room.contentPackIds[0], ...addOnPackIds] }).then((ok) => ok || this.restoreControls());
+  }
+
   // The rules the host can change, in the shape the server takes them.
   private rulesOf(room: RoomSnapshot): RoomRules {
     const { firstRevealDraw } = room.rules;
@@ -280,5 +289,6 @@ export class LobbyPage {
     const picker = this.modePicker();
     picker?.modeId.set(room.modeId);
     picker?.packId.set(room.contentPackIds[0] ?? '');
+    picker?.addOnPackIds.set(room.contentPackIds.slice(1));
   }
 }

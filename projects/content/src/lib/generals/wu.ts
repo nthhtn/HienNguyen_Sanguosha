@@ -2,7 +2,7 @@ import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, 
 import { cardsOverHandLimit, skipFlagOf } from 'engine';
 import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
-import { attackRange, handOf, seatDistance } from '../shared/queries';
+import { attackRange, handOf, rescuePlayedFor, seatDistance } from '../shared/queries';
 import { untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
 import { seatForce } from '../shared/force';
@@ -67,7 +67,7 @@ export const linkedCamps: SkillDefinition = {
 // as a seat's whole equipment area) or queued right behind this one (one discard of several picked
 // cards, such as the Axe's two, queues its moves in a row) belongs to the same instance. Only the last
 // move of the run is the instance's trigger, so the skill is asked once per instance.
-function lastOfInstance(state: GameState, event: CardMovedEvent, ownerSeatId: string): boolean {
+export function lastOfInstance(state: GameState, event: CardMovedEvent, ownerSeatId: string): boolean {
   const equip = equipZoneId(state, ownerSeatId);
   const leaves = (e: CardMovedEvent) => e.fromZoneId === equip && e.toZoneId !== equip;
   const at = state.log.lastIndexOf(event);
@@ -209,19 +209,6 @@ export const makeReconsider = (limit?: (state: GameState, seatId: string) => num
 
 export const reconsider: SkillDefinition = makeReconsider();
 
-// The Peach just played to save `ownerSeatId` from the brink of death, by another seat: the latest card played
-// when no heal has landed since (the rescue heals first thing, so a later heal is not this Peach's).
-function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId: string } | null {
-  for (let i = state.log.length - 1; i >= 0; i--) {
-    const entry = state.log[i];
-    if (entry.kind === 'HealEvent') return null;
-    if (entry.kind !== 'CardPlayedEvent') continue;
-    const peach = entry.card.as === 'peach' && entry.inResponseTo?.dyingSeatId === ownerSeatId && entry.seatId !== ownerSeatId;
-    return peach ? { seatId: entry.seatId } : null;
-  }
-  return null;
-}
-
 // Rescued (Lord skill, compulsory): a Peach from another Wu seat that saves Sun Quan from the brink of death
 // heals him 2 HP instead of 1. Any other heal, and a Peach from himself or from a seat of another Force, is as usual.
 export const rescued: SkillDefinition = {
@@ -259,7 +246,7 @@ export const marriage: SkillDefinition = {
     const { owner } = step;
     if (step.step === 'discarded') return [...discardMoves(state, (step.data?.['picked'] as string[]) ?? []), skillStep(owner, 'pick')];
     const seats = hurtMales(state, owner.seatId, registry);
-    return seats.length > 0 ? [choiceOf(state, owner, { verb: 'pick', options: seatOptions(seats, (id) => [heal(owner.seatId), heal(id)]) })] : [];
+    return seats.length > 0 ? [choiceOf(state, owner, { verb: 'pick', options: seatOptions(seats, (id) => [heal(owner.seatId), heal(id, 1, owner.seatId)]) })] : [];
   },
 };
 

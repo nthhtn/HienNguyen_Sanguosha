@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Fa Zheng",
+  "nameZh": "法正",
+  "pack": "okf",
+  "year": 2011,
+  "skills": [
+    {
+      "name": "Grudge",
+      "nameZh": "恩怨",
+      "text": "When someone damages him, they must give him 1 heart card from their hand or lose 1 health. When another character heals him, that character draws 1 card for each unit of health healed."
+    },
+    {
+      "name": "Dazzle",
+      "nameZh": "眩惑",
+      "text": "Once during his turn, he can give another character 1 heart card from his hand. Then he must take 1 hand card (at random) or 1 equipped card of that character, and give it to any character except that one."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-13",
+    "genderFrom": "developer (2026-12-13)",
+    "statsFrom": "developer (2026-12-13): Shu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-fa-zheng"
+  },
+  "title": "Auxiliary Wing of Shu",
+  "titleZh": "蜀汉的辅翼"
+}

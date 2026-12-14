@@ -8,6 +8,7 @@ export function validateArrangement(state: GameState, action: Extract<Action, { 
   const arrangement = state.pendingArrangement;
   if (!arrangement || arrangement.id !== action.arrangementId) return `No matching pending arrangement: ${action.arrangementId}`;
   if (action.seatId !== arrangement.seatId) return `Seat ${action.seatId} is not the arranger for ${arrangement.id}`;
+  if (arrangement.topOnly && action.bottom.length > 0) return 'These cards can only go back on top';
   const placed = [...action.top, ...action.bottom];
   if (new Set(placed).size !== placed.length) return 'The same card was placed twice';
   const stray = placed.find((id) => !arrangement.cardInstanceIds.includes(id));

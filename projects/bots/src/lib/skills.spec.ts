@@ -5,7 +5,7 @@ import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
 describe('may-skills the bot always uses', () => {
-  it.each(['evil-hero', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology'])('%s', (skillId) => {
+  it.each(['evil-hero', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology', 'fallen-bloom', 'wine-poems', 'mourning'])('%s', (skillId) => {
     expect(picked(decide(asking(table(), skillId)))).toBe('use');
   });
 
@@ -500,5 +500,29 @@ describe('Kingdom Wars Zou Shi', () => {
       expect(action.kind).not.toBe('UseSkillAction');
       s = act(s, action);
     }
+  });
+});
+
+describe('Cao Zhi (OKF 2011)', () => {
+  const caoZhi = { generals: { 'seat-a': ['cao-zhi', 'filler-dong-zhuo'] as [string, string] } };
+
+  it('never turns face down for a Wine boost: the flip costs his next turn', () => {
+    const s = table({ 'seat-a:hand': [card('s1', 'sha', 'heart')] }, caoZhi);
+    expect(getLegalActions(s, 'seat-a', registry).some((a) => a.kind === 'UseConversionAction')).toBe(true);
+    expect(decide(s).kind).not.toBe('UseConversionAction');
+  });
+
+  it('saves himself in his own dying round with Wine Poems when he holds nothing else', () => {
+    const open: GameState = {
+      ...table({}, { ...caoZhi, hp: { 'seat-a': 0 } }),
+      pendingResponse: {
+        id: 'dying', respondingSeatId: 'seat-a', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach', 'wine'],
+        context: { effect: { kind: 'DyingEffect', seatId: 'seat-a', order: ['seat-a'], rescueCardIds: { any: ['peach'], self: ['wine'] } } },
+        reason: { kind: 'dying', seatId: 'seat-a' },
+      } as unknown as GameState['pendingResponse'],
+    };
+    const options = getLegalActions(open, 'seat-a', registry);
+    expect(options.some((a) => a.kind === 'UseConversionAction')).toBe(true);
+    expect(decide(open).kind).toBe('UseConversionAction');
   });
 });

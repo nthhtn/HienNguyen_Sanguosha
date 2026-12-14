@@ -123,6 +123,16 @@ describe('PlayVsBotsDialog', () => {
     expect(rooms.createSolo).toHaveBeenLastCalledWith({ seatCount: 6, rules: { firstRevealDraw: true } });
   });
 
+  it('ticking OKF under Identity sends it after the base pack', async () => {
+    rooms.createSolo.mockResolvedValue('r-solo');
+    const { fixture, component, el } = await create(null, true);
+    click(fixture, el, 'modes', 'Identity');
+    (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
+    fixture.detectChanges();
+    await component.submit();
+    expect(rooms.createSolo).toHaveBeenLastCalledWith({ seatCount: 4, modeId: 'identity', contentPackIds: ['identity', 'okf'], rules: {} });
+  });
+
   it('with the flag on, Identity sends modeId identity and contentPackIds ["identity"] and no firstRevealDraw', async () => {
     rooms.createSolo.mockResolvedValue('r-solo');
     const { fixture, component, el } = await create(null, true);

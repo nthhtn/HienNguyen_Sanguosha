@@ -5,8 +5,11 @@ import { routes } from '../app.routes';
 import { I18n } from '../i18n/i18n.service';
 import { makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
-import { wikiCardTabs, wikiGeneralTabs } from 'content';
+import { wikiCardTabs, wikiGeneralTabs, wikiGenerals } from 'content';
 import { wikiPackLabel, wikiTabLabel } from './wiki-labels';
+
+// The OKF Generals a development build adds to the base 57 (all Wei so far).
+const okf = wikiGenerals(['okf']).filter((g) => g.pack === 'okf');
 
 async function open(url: string) {
   localStorage.clear();
@@ -29,8 +32,8 @@ describe('Wiki Cards in Vietnamese', () => {
   it('the Generals page: heading, summary, kingdom tabs and a General in Vietnamese', async () => {
     const el = await open('/wiki/generals');
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(text(el.querySelector('.summary'))).toMatch(/^57 Tướng · \d+ đã có kỹ năng trong trò chơi$/);
-    expect(tabLabels(el)).toEqual(['Ngụy (15)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(text(el.querySelector('.summary'))).toMatch(new RegExp(`^${57 + okf.length} Tướng · \\d+ đã có kỹ năng trong trò chơi$`));
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
     const caoCao = entry(el, 'cao-cao');
     expect(text(caoCao.querySelector('.name'))).toBe('Tào Tháo');
     expect(text(caoCao.querySelector('.kingdom-tag'))).toBe('Ngụy');
@@ -123,7 +126,7 @@ describe('Wiki Cards in Vietnamese', () => {
     await i18n.setLocale('vi');
     harness.detectChanges();
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(tabLabels(el)).toEqual(['Ngụy (15)', 'Thục (15)', 'Ngô (15)', 'Quần (12)']);
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
     expect(text(entry(el, 'cao-cao').querySelector('.name'))).toBe('Tào Tháo');
   });
 });

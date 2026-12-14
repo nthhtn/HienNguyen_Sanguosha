@@ -103,6 +103,19 @@ describe('CreateRoomDialog', () => {
     expect([...el.querySelectorAll('.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
   });
 
+  it('ticking OKF under Identity sends it after the base pack, and Guozhan never sends it', async () => {
+    rooms.create.mockResolvedValue('r-new');
+    const { fixture, component, el } = await create(true);
+    click(fixture, el, 'modes', 'Identity');
+    (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
+    fixture.detectChanges();
+    await component.submit();
+    expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, modeId: 'identity', contentPackIds: ['identity', 'okf'], rules: {}, displayName: 'Ann' });
+    click(fixture, el, 'modes', 'Guozhan');
+    await component.submit();
+    expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, rules: {}, displayName: 'Ann' });
+  });
+
   it('with the flag on, Identity sends modeId identity and contentPackIds ["identity"] and no firstRevealDraw', async () => {
     rooms.create.mockResolvedValue('r-new');
     const { fixture, component, el } = await create(true);

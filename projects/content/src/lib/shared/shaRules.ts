@@ -1,5 +1,5 @@
 import type { ContentRegistry, GameState } from 'engine';
-import { attackRange, SHA_FLAGS, seatDistance, shaFlag } from './queries';
+import { ambushTarget, attackRange, SHA_FLAGS, seatDistance, shaFlag } from './queries';
 import { untargetableBy } from './abilities';
 
 export { SHA_FLAGS, shaFlag } from './queries';
@@ -13,5 +13,5 @@ export function shaTargetIds(state: GameState, seatId: string, registry: Content
     .sort((a, b) => a.index - b.index)
     .filter((s) => s.id !== seatId && !s.eliminated)
     .map((s) => s.id)
-    .filter((id) => !untargetableBy(state, id, 'sha', registry) && (anyDistance || seatDistance(state, seatId, id, registry) <= range));
+    .filter((id) => !untargetableBy(state, id, 'sha', registry) && (anyDistance || ambushTarget(state, seatId, id) || seatDistance(state, seatId, id, registry) <= range));
 }
