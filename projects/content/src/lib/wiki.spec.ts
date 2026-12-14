@@ -9,8 +9,8 @@ describe('wikiGenerals', () => {
   const generals = wikiGenerals();
 
   it('lists every general with data, grouped by kingdom, its Lords first, then by pack, then by name', () => {
-    expect(generals).toHaveLength(57);
-    expect([...new Set(generals.map((g) => g.kingdom))]).toEqual(['Wei', 'Shu', 'Wu', 'Qun']);
+    expect(generals).toHaveLength(65);
+    expect([...new Set(generals.map((g) => g.kingdom))]).toEqual(['Wei', 'Shu', 'Wu', 'Qun', 'God']);
     expect(generals.filter((g) => g.kingdom === 'Wei').map((g) => g.name)).toEqual([
       'Cao Cao', 'Cao Pi', 'Guo Jia', 'Sima Yi', 'Xiahou Dun', 'Xu Chu', 'Zhang Liao', 'Zhen Ji',
       'Cao Ren', 'Xiahou Yuan', 'Dian Wei', 'Xun Yu', 'Xu Huang', 'Deng Ai', 'Zhang He',
@@ -86,7 +86,7 @@ describe('wikiGenerals', () => {
 
   it('tags every general with its expansion', () => {
     const count = (e: string) => generals.filter((g) => g.expansion === e).length;
-    expect([count('Base'), count('Wind'), count('Fire'), count('Forest'), count('Mountain')]).toEqual([25, 8, 8, 8, 8]);
+    expect([count('Base'), count('Wind'), count('Fire'), count('Forest'), count('Mountain')]).toEqual([25, 10, 10, 10, 10]);
     expect(generals.find((g) => g.id === 'cao-cao')!.expansion).toBe('Base');
     expect(generals.find((g) => g.id === 'dong-zhuo')!.expansion).toBe('Forest');
   });
@@ -204,9 +204,9 @@ describe('wiki tabs', () => {
 
   it('splits generals into Wei, Shu, Wu and Qun', () => {
     const tabs = wikiGeneralTabs();
-    expect(summary(tabs)).toEqual([['wei', 'Wei', 15], ['shu', 'Shu', 15], ['wu', 'Wu', 15], ['qun', 'Qun', 12]]);
+    expect(summary(tabs)).toEqual([['wei', 'Wei', 15], ['shu', 'Shu', 15], ['wu', 'Wu', 15], ['qun', 'Qun', 12], ['god', 'God', 8]]);
     expect(tabs[3].entries.every((g) => g.kingdom === 'Qun')).toBe(true);
-    expect(tabs.map((t) => t.entries[0].name)).toEqual(['Cao Cao', 'Liu Bei', 'Sun Quan', 'Zhang Jiao']);
+    expect(tabs.map((t) => t.entries[0].name)).toEqual(['Cao Cao', 'Liu Bei', 'Sun Quan', 'Zhang Jiao', 'God Guan Yu']);
   });
 
   it('gives each basic card its own tab, the fire and lightning Slash right after Slash', () => {
@@ -295,9 +295,9 @@ describe('skill status', () => {
     expect(missing).toEqual([]);
   });
 
-  it('counts the skills: 91 working and 9 Lord', () => {
+  it('counts the skills: 111 working and 9 Lord', () => {
     const skills = wikiGenerals().flatMap((g) => g.skills);
-    expect(skills.filter((s) => s.status === 'working')).toHaveLength(91);
+    expect(skills.filter((s) => s.status === 'working')).toHaveLength(111);
     expect(skills.filter((s) => s.status === 'lord')).toHaveLength(9);
     expect(skills.every((s) => (s.status === 'lord') === s.lord)).toBe(true);
   });
@@ -393,9 +393,9 @@ describe('add-on Generals in the Wiki', () => {
     expect(libraryAddOnPackIds(true)).not.toContain('okf');
   });
 
-  it('the real Wiki lists the 57 base Generals with no add-on, and the OKF Generals too with okf', () => {
-    const okf = 57 + OKF_2011_GENERAL_IDS.length;
-    expect(wikiGenerals()).toHaveLength(57);
+  it('the real Wiki lists the 65 base Generals with no add-on, and the OKF Generals too with okf', () => {
+    const okf = 65 + OKF_2011_GENERAL_IDS.length;
+    expect(wikiGenerals()).toHaveLength(65);
     for (const id of OKF_2011_GENERAL_IDS) expect(wikiGenerals().map((g) => g.id)).not.toContain(id);
     expect(wikiGenerals(['okf'])).toHaveLength(okf);
     expect(wikiGenerals(['okf']).find((g) => g.id === 'cao-zhi')).toMatchObject({ kingdom: 'Wei', maxHp: 3, pack: 'okf' });

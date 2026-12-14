@@ -11,8 +11,8 @@ const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 
 describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('the pool grows by the OKF Generals only when the pack is on', () => {
-    expect(identityPool(registry)).toHaveLength(57);
-    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_2011_GENERAL_IDS.length);
+    expect(identityPool(registry)).toHaveLength(65);
+    expect(identityPool(registry, ['okf'])).toHaveLength(65 + OKF_2011_GENERAL_IDS.length);
     for (const id of OKF_2011_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
   });
 
@@ -44,7 +44,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let unfeeling = false;
     let mourning = false;
-    for (let seed = 1; seed <= 200 && !(unfeeling && mourning); seed++) {
+    for (let seed = 1; seed <= 600 && !(unfeeling && mourning); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 19 + 7, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
@@ -184,7 +184,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let scheme = false;
     let wisdom = false;
-    for (let seed = 1; seed <= 600 && !(scheme && wisdom); seed++) {
+    for (let seed = 1; seed <= 2000 && !(scheme && wisdom); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 43 + 23, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);

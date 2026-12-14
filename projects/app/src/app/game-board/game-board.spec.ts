@@ -747,7 +747,8 @@ describe('GameBoard in vs-bots mode', () => {
       expect(el.querySelector('app-general-selection h2')!.textContent).toBe(`Choose a General for ${nameOf('seat-0')}`);
       expect(el.querySelector('app-general-selection .slot.deputy')).toBeNull();
       expect(el.querySelector('app-general-selection .lord-pick')).toBeNull();
-      expect(el.textContent).not.toContain(lordGeneralName());
+      // No candidate is the Lord's pick, by name: a God General's name holds the plain name, and skill texts name other Generals.
+      expect([...el.querySelectorAll('app-general-selection .name')].map((n) => n.textContent!.trim())).not.toContain(lordGeneralName());
     });
 
     it('shows a loading card, not an empty picker, while the human has no Generals dealt in the view yet', () => {

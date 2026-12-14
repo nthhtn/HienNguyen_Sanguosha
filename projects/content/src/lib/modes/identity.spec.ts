@@ -130,7 +130,7 @@ describe('Identity mode setup', () => {
 
   it('deals Zuo Ci like any other General: nothing is excluded', () => {
     expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual([]);
-    expect(identityPool(registry)).toHaveLength(57);
+    expect(identityPool(registry)).toHaveLength(65);
     expect(identityPool(registry)).toContain('zuo-ci');
   });
 
@@ -175,7 +175,7 @@ describe('Identity mode setup', () => {
   });
 
   it('identityMaxSeats is 8 for the real pool and lower for a short one', () => {
-    expect(generalPool(registry, 'identity').length).toBe(57);
+    expect(generalPool(registry, 'identity').length).toBe(65);
     expect(identityMaxSeats(registry)).toBe(8);
     expect(identityMode.maxSeats!(registry)).toBe(8);
     // 3 each for the rest, from the pool less the Lord's pick: 20 Generals seat 7.
@@ -257,7 +257,7 @@ describe('Identity kill rules', () => {
 
   // A 5-seat game in the Play phase with the given roles (seat-0 .. seat-4), `dead` seats already out.
   function table(roles: IdentityRole[], dead: string[] = []): GameState {
-    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(5), 24), registry);
+    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(5), 25), registry);
     // Rest in the Play phase, whatever the first seat's General asked at the start of its turn.
     const { pendingChoice: _asked, ...settled } = state;
     return {
@@ -278,9 +278,21 @@ describe('Identity kill rules', () => {
         { kind: 'DyingEffect' as const, seatId: victimId, order: [victimId], rescueCardIds: { any: [], self: [] }, entering: true, ...(killerSeatId ? { killerSeatId } : {}) },
       ],
     };
-    const asked = advanceToDecision(zeroed, ctx).state;
+    let asked = advanceToDecision(zeroed, ctx).state;
+    // A dealt General's own question before the dying round (a skill that may fire on the death) is declined.
+    for (let i = 0; i < 6 && !asked.pendingResponse && asked.pendingChoice; i++) {
+      const choice = asked.pendingChoice;
+      asked = advanceToDecision(resolve(asked, { kind: 'ChooseOptionAction', seatId: choice.seatId, choiceId: choice.id, optionId: 'decline' }, ctx).state, ctx).state;
+    }
     const pending = asked.pendingResponse!;
-    return resolve(asked, { kind: 'PassAction', seatId: pending.respondingSeatId, pendingResponseId: pending.id }, ctx).state;
+    let after = resolve(asked, { kind: 'PassAction', seatId: pending.respondingSeatId, pendingResponseId: pending.id }, ctx).state;
+    // A dealt General's own death trigger (Fighting Soul's judgment) is played out: its choice taken, its judgment acknowledged.
+    for (let i = 0; i < 8 && (after.pendingChoice || after.judgmentView); i++) {
+      after = after.pendingChoice
+        ? advanceToDecision(resolve(after, { kind: 'ChooseOptionAction', seatId: after.pendingChoice.seatId, choiceId: after.pendingChoice.id, optionId: after.pendingChoice.options[0].id }, ctx).state, ctx).state
+        : advanceToDecision(resolve(after, { kind: 'AcknowledgeJudgmentAction', seatId: after.turn.ownerSeatId } as never, ctx).state, ctx).state;
+    }
+    return after;
   }
 
   const roles: IdentityRole[] = ['lord', 'loyalist', 'rebel', 'rebel', 'traitor'];

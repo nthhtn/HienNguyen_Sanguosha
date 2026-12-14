@@ -20,6 +20,14 @@ import xuShengWu from './wu/xu-sheng.json';
 import wuGuotaiWu from './wu/wu-guotai.json';
 import chenGongQun from './qun/chen-gong.json';
 import gaoShunQun from './qun/gao-shun.json';
+import godSimaYiGod from './god/god-sima-yi.json';
+import godLuBuGod from './god/god-lu-bu.json';
+import godGuanYuGod from './god/god-guan-yu.json';
+import godZhugeLiangGod from './god/god-zhuge-liang.json';
+import godZhouYuGod from './god/god-zhou-yu.json';
+import godLuMengGod from './god/god-lu-meng.json';
+import godCaoCaoGod from './god/god-cao-cao.json';
+import godZhaoYunGod from './god/god-zhao-yun.json';
 import xunYuWei from './wei/xun-yu.json';
 import zhangHeWei from './wei/zhang-he.json';
 import zhangLiaoWei from './wei/zhang-liao.json';
@@ -90,7 +98,7 @@ export interface GeneralFileData {
 }
 
 export interface GeneralData extends GeneralFileData {
-  kingdom: 'Wei' | 'Shu' | 'Wu' | 'Qun';
+  kingdom: 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God';
 }
 
 export const generalsData: Record<string, GeneralData> = {
@@ -161,5 +169,13 @@ export const generalsData: Record<string, GeneralData> = {
   'yu-ji': { ...(yuJiQun as GeneralFileData), kingdom: 'Qun' },
   'yuan-shao': { ...(yuanShaoQun as GeneralFileData), kingdom: 'Qun' },
   'zhang-jiao': { ...(zhangJiaoQun as GeneralFileData), kingdom: 'Qun' },
+  'god-sima-yi': { ...(godSimaYiGod as GeneralFileData), kingdom: 'God' },
+  'god-lu-bu': { ...(godLuBuGod as GeneralFileData), kingdom: 'God' },
+  'god-guan-yu': { ...(godGuanYuGod as GeneralFileData), kingdom: 'God' },
+  'god-zhuge-liang': { ...(godZhugeLiangGod as GeneralFileData), kingdom: 'God' },
+  'god-zhou-yu': { ...(godZhouYuGod as GeneralFileData), kingdom: 'God' },
+  'god-lu-meng': { ...(godLuMengGod as GeneralFileData), kingdom: 'God' },
+  'god-cao-cao': { ...(godCaoCaoGod as GeneralFileData), kingdom: 'God' },
+  'god-zhao-yun': { ...(godZhaoYunGod as GeneralFileData), kingdom: 'God' },
   'zuo-ci': { ...(zuoCiQun as GeneralFileData), kingdom: 'Qun' },
 };

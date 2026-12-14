@@ -258,6 +258,7 @@ export const vi: Messages = {
   'label.kingdom.Shu': 'Thục',
   'label.kingdom.Wu': 'Ngô',
   'label.kingdom.Qun': 'Quần',
+  'label.kingdom.God': 'Thần',
   'label.kingdom.Ambitionist': 'Dã tâm gia',
   'role.lord': 'Chủ công',
   'role.loyalist': 'Trung thần',

@@ -32,8 +32,8 @@ describe('Wiki Cards in Vietnamese', () => {
   it('the Generals page: heading, summary, kingdom tabs and a General in Vietnamese', async () => {
     const el = await open('/wiki/generals');
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(text(el.querySelector('.summary'))).toMatch(new RegExp(`^${57 + okf.length} Tướng · \\d+ đã có kỹ năng trong trò chơi$`));
-    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
+    expect(text(el.querySelector('.summary'))).toMatch(new RegExp(`^${65 + okf.length} Tướng · \\d+ đã có kỹ năng trong trò chơi$`));
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`, 'Thần (8)']);
     const caoCao = entry(el, 'cao-cao');
     expect(text(caoCao.querySelector('.name'))).toBe('Tào Tháo');
     expect(text(caoCao.querySelector('.kingdom-tag'))).toBe('Ngụy');
@@ -126,7 +126,7 @@ describe('Wiki Cards in Vietnamese', () => {
     await i18n.setLocale('vi');
     harness.detectChanges();
     expect(text(el.querySelector('h2'))).toBe('Tướng');
-    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
+    expect(tabLabels(el)).toEqual([`Ngụy (${15 + okf.filter((g) => g.kingdom === 'Wei').length})`, `Thục (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Ngô (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Quần (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`, 'Thần (8)']);
     expect(text(entry(el, 'cao-cao').querySelector('.name'))).toBe('Tào Tháo');
   });
 });

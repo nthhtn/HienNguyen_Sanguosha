@@ -77,6 +77,8 @@ body {
   --force-wu: #2f9e58;
   --force-qun: #8a7f8c;
   --force-ambitionist: #7b4fc4;
+  --force-god: #c9a227;
+  --force-god-text: #8a6d12;
   --force-none: #e0a800;
   // The same yellow, deep enough to read as text on a light background.
   --force-none-text: #a87b00;
@@ -90,6 +92,7 @@ body {
 [data-force='Shu'] { --force: var(--force-shu); --force-text: var(--force-shu); }
 [data-force='Wu'] { --force: var(--force-wu); --force-text: var(--force-wu); }
 [data-force='Qun'] { --force: var(--force-qun); --force-text: var(--force-qun); }
+[data-force='God'] { --force: var(--force-god); --force-text: var(--force-god-text); }
 [data-force='Ambitionist'] { --force: var(--force-ambitionist); --force-text: var(--force-ambitionist); }
 
 // A decision dialog (Response, Ask, Choice, Selection, Arrange, Discard) takes
@@ -99,6 +102,7 @@ body {
 .force-dialog-Shu { --force: var(--force-shu); --force-text: var(--force-shu); }
 .force-dialog-Wu { --force: var(--force-wu); --force-text: var(--force-wu); }
 .force-dialog-Qun { --force: var(--force-qun); --force-text: var(--force-qun); }
+.force-dialog-God { --force: var(--force-god); --force-text: var(--force-god-text); }
 .force-dialog-Ambitionist { --force: var(--force-ambitionist); --force-text: var(--force-ambitionist); }
 .force-dialog-none { --force: var(--force-none); --force-text: var(--force-none-text); }
 .force-dialog {

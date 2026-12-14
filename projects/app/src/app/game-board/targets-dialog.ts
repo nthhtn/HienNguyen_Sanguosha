@@ -84,6 +84,7 @@ export interface TargetsDialogData {
     .pk[data-force='Shu'] { --force: var(--force-shu); --force-text: var(--force-shu); }
     .pk[data-force='Wu'] { --force: var(--force-wu); --force-text: var(--force-wu); }
     .pk[data-force='Qun'] { --force: var(--force-qun); --force-text: var(--force-qun); }
+    .pk[data-force='God'] { --force: var(--force-god); --force-text: var(--force-god-text); }
     .pk[data-force='Ambitionist'] { --force: var(--force-ambitionist); --force-text: var(--force-ambitionist); }
     .badge {
       position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; display: grid; place-items: center;

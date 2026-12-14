@@ -46,7 +46,8 @@ const ORDER: readonly KingdomResultGroup[] = ['Wei', 'Shu', 'Wu', 'Qun', 'Winnin
 
 type KingdomGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun';
 
-const kingdomGroup = (kingdom: Kingdom): KingdomGroup | null => (kingdom === 'hidden' ? null : kingdom);
+// A God General is in Identity only, whose result groups by side, so God has no Guozhan column.
+const kingdomGroup = (kingdom: Kingdom): KingdomGroup | null => (kingdom === 'hidden' || kingdom === 'God' ? null : kingdom);
 
 // The group a seat belongs to once Ambitionists are split: an Ambitionist by
 // allegiance, else its Kingdom (a seat with no decided allegiance keeps its
@@ -101,7 +102,7 @@ function sideColumns(seats: readonly FinalSeatView[], result: GameResult, winnin
 export function victoryColumns(seats: readonly FinalSeatView[], result: GameResult, youSeatId: string | null): VictoryView {
   if (result.winningSide !== undefined) return sideColumns(seats, result, result.winningSide, youSeatId);
   const winners = new Set(result.winningSeatIds);
-  const winningKingdom = result.winningKingdom && result.winningKingdom !== 'hidden' ? result.winningKingdom : null;
+  const winningKingdom = result.winningKingdom && result.winningKingdom !== 'hidden' && result.winningKingdom !== 'God' ? result.winningKingdom : null;
   const sole = winningKingdom ? undefined : seats.find((s) => winners.has(s.seatId));
 
   let headlineKind: HeadlineKind;

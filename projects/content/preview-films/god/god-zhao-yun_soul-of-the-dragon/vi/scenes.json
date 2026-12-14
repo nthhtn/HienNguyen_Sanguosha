@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "god",
+  "palettes": {
+    "main": "#c9a227",
+    "ground": "#2A2410",
+    "second": "#F4EDD0",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2A2410",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Thần Triệu Vân: Long hồn",
+      "dur": 8.5,
+      "desc": "Thần Triệu Vân dùng 2 lá cùng chất, vì Sinh lực là 2, làm một lá Né chống lại Sát."
+    }
+  ]
+}

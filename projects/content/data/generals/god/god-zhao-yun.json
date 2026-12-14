@@ -1,0 +1,28 @@
+{
+  "gender": "male",
+  "maxHp": 2,
+  "name": "God Zhao Yun",
+  "nameZh": "神赵云",
+  "skills": [
+    {
+      "name": "Impasse",
+      "nameZh": "绝境",
+      "text": "During his drawing phase, Zhao Yun draws X extra cards, where X is the difference between his current and maximum health. Additionally, Zhao Yun's hand limit is increased by two."
+    },
+    {
+      "name": "Soul of the Dragon",
+      "nameZh": "龙魂",
+      "text": "Zhao Yun can use X cards of the same suit, where X is equal to the number of health units he has remaining, for the following effects:\nHearts: Peach\nDiamonds: Fire Attack\nClubs: Escape\nSpades: Negate\nX is always at least one."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Mountain",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-zhao-yun"
+  },
+  "title": "God with Dragon's Power",
+  "titleZh": "神威如龙"
+}

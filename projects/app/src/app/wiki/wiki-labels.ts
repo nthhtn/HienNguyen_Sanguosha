@@ -14,6 +14,7 @@ const TAB_KEYS: Record<string, MessageKey> = {
   shu: 'label.kingdom.Shu',
   wu: 'label.kingdom.Wu',
   qun: 'label.kingdom.Qun',
+  god: 'label.kingdom.God',
   weapons: 'wiki.tab.weapons',
   armors: 'wiki.tab.armors',
   'defensive-mount': 'wiki.tab.defensive-mount',

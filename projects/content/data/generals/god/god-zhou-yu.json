@@ -1,0 +1,28 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "God Zhou Yu",
+  "nameZh": "神周瑜",
+  "skills": [
+    {
+      "name": "Qin Music",
+      "nameZh": "琴音",
+      "text": "When Zhou Yu discards two or more cards, he can make all players regain or lose one unit of health."
+    },
+    {
+      "name": "Searing Flame",
+      "nameZh": "业炎",
+      "text": "Once per game, Zhou Yu can distribute up to three units of fire damage.\nIf any player receives more than one, Zhou Yu must discard one card from every suit and lose three health."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Fire",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhou-yu"
+  },
+  "title": "Fire God of Red Cliffs",
+  "titleZh": "赤壁的火神"
+}

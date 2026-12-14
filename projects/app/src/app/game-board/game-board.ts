@@ -173,7 +173,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
                       [judgment]="zoneCards(seat.judgment.zoneId)"
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
                       [pile]="zoneCards(seat.pile?.zoneId ?? '')"
-                      [stash]="zoneCards(seat.stash?.zoneId ?? '')"
+                      [stash]="[...zoneCards(seat.stash?.zoneId ?? ''), ...zoneCards(seat.stars?.zoneId ?? '')]"
                       [dying]="dyingOf(seat)"
                       [cue]="seatCueMap()[seat.id] ?? null"
                       [damageEffect]="damageEffects()[seat.id] ?? null"

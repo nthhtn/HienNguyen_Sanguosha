@@ -585,7 +585,10 @@ describe('GameService in Identity mode', () => {
       const pass = legal.find((a) => a.kind === 'EndPhaseAction' || a.kind === 'PassAction' || a.kind === 'CancelSelectionAction');
       const pending = service.state()!.pendingSelection;
       // A selection that must pick cards takes the first ones it allows (the legal list holds an empty pick).
+      const arranging = service.state()!.pendingArrangement;
       if (!pass && pending && legal[0].kind === 'SelectAction') service.submit({ ...legal[0], ids: pending.eligibleIds.slice(0, pending.min) });
+      // An arrangement (Astrology) keeps all its cards on top, in order.
+      else if (!pass && arranging && legal[0].kind === 'ArrangeCardsAction') service.submit({ ...legal[0], top: arranging.cardInstanceIds, bottom: [] });
       else service.submit(pass ?? legal[0]);
     }
     const result = service.state()!.result!;

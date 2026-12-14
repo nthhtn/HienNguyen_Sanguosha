@@ -20,7 +20,7 @@ describe('WIND_GENERAL_IDS', () => {
   it('is every Wind General in the data', () => {
     const wind = Object.entries(generalsData).filter(([, g]) => g.source.expansion === 'Wind').map(([id]) => id);
     expect([...WIND_GENERAL_IDS].sort()).toEqual(wind.sort());
-    expect(WIND_GENERAL_IDS).toHaveLength(8);
+    expect(WIND_GENERAL_IDS).toHaveLength(10);
   });
 });
 
@@ -28,7 +28,7 @@ describe('FIRE_GENERAL_IDS', () => {
   it('is every Fire General in the data', () => {
     const fire = Object.entries(generalsData).filter(([, g]) => g.source.expansion === 'Fire').map(([id]) => id);
     expect([...FIRE_GENERAL_IDS].sort()).toEqual(fire.sort());
-    expect(FIRE_GENERAL_IDS).toHaveLength(8);
+    expect(FIRE_GENERAL_IDS).toHaveLength(10);
   });
 });
 

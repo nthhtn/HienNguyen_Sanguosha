@@ -338,6 +338,7 @@ describe('every judging reader has outcome text', () => {
     'dueling-heroes': ['red', 'black'],
     'military-farm': ['farm', 'discard'],
     'violent-tyrant': ['heal', 'nothing'],
+    'fighting-soul': ['saved', 'dies'],
     lament: ['heal', 'draw', 'discard2', 'discard1', 'face-down', 'face-up', 'none'],
   };
   const names = { seat: 'A', owner: 'B', source: 'C' };
@@ -411,6 +412,8 @@ describe('how a judgment outcome is presented', () => {
     ['lament', 'none', 'bad', none],
     ['violent-tyrant', 'heal', 'good', none],
     ['violent-tyrant', 'nothing', 'bad', none],
+    ['fighting-soul', 'saved', 'good', none],
+    ['fighting-soul', 'dies', 'bad', none],
   ];
 
   it.each(rows)('%s / %s is %s for the affected seat', (readerId, key, verdict, effect) => {

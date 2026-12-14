@@ -1,0 +1,28 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "God Cao Cao",
+  "nameZh": "神曹操",
+  "skills": [
+    {
+      "name": "Tribute",
+      "nameZh": "归心",
+      "text": "For each unit of damage Cao Cao receives, he can draw one card from every character. He then flips his character card."
+    },
+    {
+      "name": "Flying Shadow",
+      "nameZh": "飞影",
+      "text": "Cao Cao always has a bonus +1 horse."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Forest",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-cao-cao"
+  },
+  "title": "Hero that Transcends the World",
+  "titleZh": "超世之英杰"
+}

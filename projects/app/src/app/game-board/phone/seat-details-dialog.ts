@@ -237,7 +237,7 @@ export class SeatDetailsDialog {
     });
     return [
       section('pile', 'seat.underGeneral', this.zone(seat.pile?.zoneId)),
-      section('stash', 'seat.farms', this.zone(seat.stash?.zoneId)),
+      section('stash', 'seat.farms', [...this.zone(seat.stash?.zoneId), ...this.zone(seat.stars?.zoneId)]),
     ].filter((s) => s.cards.length > 0);
   });
 

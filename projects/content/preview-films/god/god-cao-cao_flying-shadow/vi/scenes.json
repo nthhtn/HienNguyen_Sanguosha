@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "god",
+  "palettes": {
+    "main": "#c9a227",
+    "ground": "#2A2410",
+    "second": "#F4EDD0",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2A2410",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Thần Tào Tháo: Phi ảnh",
+      "dur": 8.2,
+      "desc": "Các người chơi khác tính xa thêm 1 tới Thần Tào Tháo, nên Sát tầm 1 không tới được."
+    }
+  ]
+}

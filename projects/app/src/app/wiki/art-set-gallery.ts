@@ -7,7 +7,7 @@ import { I18n } from '../i18n/i18n.service';
 import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
 
-const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun'];
+const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun', 'God'];
 
 // One art set on the Art Sets page: its artwork as a gallery of the Generals it covers, grouped by Force, with a button
 // that makes it the global set. It only shows: one General's art is changed from that General's Wiki entry.

@@ -63,7 +63,11 @@ export function wantsMountain(view: GameState, me: Seat, choice: PendingChoice, 
     case 'military-farm':
     case 'incarnation':
     case 'stubborn':
+    case 'breaking-links':
       return true;
+    // Complete Kill by the turn costs a token: only with plenty.
+    case 'complete-kill-turn':
+      return (me.marks?.['endurance'] ?? 0) >= 3;
     case 'decentralization':
       return handCards(view, me).length > 3;
     case 'lament': {

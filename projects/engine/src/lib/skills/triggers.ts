@@ -7,7 +7,7 @@ import {
   TriggerOwner,
   TriggerPoint,
 } from '../registry/types';
-import { heldSkills, skillsInPlay, slotSilenced } from './generalSkills';
+import { heldSkills, skillAffordable, skillsInPlay, slotSilenced } from './generalSkills';
 
 // A trigger paired with the General or worn card it was gathered for. `owner` is
 // undefined for mode-level triggers, which belong to the GameModeDefinition
@@ -59,8 +59,11 @@ export function gatherTriggeredSkills(
   // eliminated seat's cards are out of the game.
   for (const seat of state.seats) {
     if (seat.eliminated) continue;
+    const armorOff = !!state.turn.flags?.[`armor-off:${seat.id}`];
     const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
     for (const card of worn) {
+      // An Armor turned off for the turn (Unprecedented) triggers nothing.
+      if (armorOff && registry.cards.get(card.definitionId)?.equipSlot === 'armor') continue;
       for (const trigger of registry.cards.get(card.definitionId)?.abilities?.triggers ?? []) {
         if (trigger.point === point) {
           candidates.push({ trigger, owner: { kind: 'equipment', seatId: seat.id, cardInstanceId: card.instanceId } });
@@ -69,5 +72,6 @@ export function gatherTriggeredSkills(
     }
   }
 
-  return candidates.filter((candidate) => candidate.trigger.condition(state, subject, candidate.owner, registry));
+  // A skill gained with a cost (Promotion) is out while its seat has no token to pay.
+  return candidates.filter((candidate) => (!candidate.owner || skillAffordable(state, candidate.owner)) && candidate.trigger.condition(state, subject, candidate.owner, registry));
 }

@@ -5,7 +5,7 @@ import { runGame } from './runGame';
 import { checkInvariants, checkRestingState } from './invariants';
 import { firedSkills, partnerOf, registryWith, withForcedPairing } from './forcedPairing';
 
-const POOL = [...BASE_GENERAL_IDS, ...WIND_GENERAL_IDS, ...FIRE_GENERAL_IDS, ...FOREST_GENERAL_IDS];
+const POOL = [...BASE_GENERAL_IDS, ...WIND_GENERAL_IDS, ...FIRE_GENERAL_IDS, ...FOREST_GENERAL_IDS.filter((id) => !id.startsWith('god-'))];
 const registry = registryWith(buildContentRegistry(), POOL);
 const ctx = { registry, mode: guozhanMode };
 // Skills with no trace of their own in the log: modifiers read by queries.
@@ -41,7 +41,8 @@ describe('simulated games with the base, Wind, Fire and Forest Generals (49)', (
   it('each Forest General, dealt to seat-0 with a same-kingdom partner, fires every skill that leaves a trace', () => {
     const missing: string[] = [];
     const failures: string[] = [];
-    for (const generalId of FOREST_GENERAL_IDS) {
+    // A God General has no Kingdom to pair under, so it is not dealt in a Guozhan game: god.spec.ts plays it in Identity.
+    for (const generalId of FOREST_GENERAL_IDS.filter((id) => !id.startsWith('god-'))) {
       const expected = (registry.generals.get(generalId)?.skills ?? []).filter((s) => !s.lord).map((s) => s.id).filter((id) => !MODIFIERS_ONLY.has(id));
       const fired = new Set<string>();
       for (let seed = 1; seed <= 80 && expected.some((id) => !fired.has(id)); seed++) {

@@ -94,7 +94,7 @@ export const discardEliminatedSeatTrigger: SkillTrigger = {
   effect: (state, subject) => {
     const { seatId } = subject as SeatEliminatedEvent;
     const seat = state.seats.find((s) => s.id === seatId);
-    return seat ? [seat.hand, seat.equipped, seat.judgment, ...(seat.pile ? [seat.pile] : []), ...(seat.stash ? [seat.stash] : [])].map(({ zoneId }) => ({ kind: 'DiscardZoneEffect', zoneId })) : [];
+    return seat ? [seat.hand, seat.equipped, seat.judgment, ...(seat.pile ? [seat.pile] : []), ...(seat.stash ? [seat.stash] : []), ...(seat.stars ? [seat.stars] : [])].map(({ zoneId }) => ({ kind: 'DiscardZoneEffect', zoneId })) : [];
   },
 };
 

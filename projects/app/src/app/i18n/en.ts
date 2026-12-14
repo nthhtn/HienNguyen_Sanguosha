@@ -259,6 +259,7 @@ export const en = {
   'label.kingdom.Shu': 'Shu',
   'label.kingdom.Wu': 'Wu',
   'label.kingdom.Qun': 'Qun',
+  'label.kingdom.God': 'God',
   'label.kingdom.Ambitionist': 'Ambitionist',
   'role.lord': 'Lord',
   'role.loyalist': 'Loyalist',

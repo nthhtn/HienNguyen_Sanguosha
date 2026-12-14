@@ -26,16 +26,16 @@ export const BASE_GENERAL_IDS: readonly string[] = [
 ];
 
 // The 8 Wind Generals (stage 8).
-export const WIND_GENERAL_IDS: readonly string[] = ['cao-ren', 'xiahou-yuan', 'huang-zhong', 'wei-yan', 'xiao-qiao', 'zhou-tai', 'zhang-jiao', 'yu-ji'];
+export const WIND_GENERAL_IDS: readonly string[] = ['cao-ren', 'xiahou-yuan', 'huang-zhong', 'wei-yan', 'xiao-qiao', 'zhou-tai', 'zhang-jiao', 'yu-ji', 'god-lu-meng', 'god-guan-yu'];
 
 // The 8 Fire Generals (stage 9).
-export const FIRE_GENERAL_IDS: readonly string[] = ['dian-wei', 'xun-yu', 'pang-tong', 'fire-zhuge-liang', 'taishi-ci', 'pang-de', 'yan-liang-and-wen-chou', 'yuan-shao'];
+export const FIRE_GENERAL_IDS: readonly string[] = ['dian-wei', 'xun-yu', 'pang-tong', 'fire-zhuge-liang', 'taishi-ci', 'pang-de', 'yan-liang-and-wen-chou', 'yuan-shao', 'god-zhou-yu', 'god-zhuge-liang'];
 
 // The 8 Forest Generals (stage 10).
-export const FOREST_GENERAL_IDS: readonly string[] = ['xu-huang', 'cao-pi', 'meng-huo', 'zhu-rong', 'sun-jian', 'lu-su', 'dong-zhuo', 'jia-xu'];
+export const FOREST_GENERAL_IDS: readonly string[] = ['xu-huang', 'cao-pi', 'meng-huo', 'zhu-rong', 'sun-jian', 'lu-su', 'dong-zhuo', 'jia-xu', 'god-cao-cao', 'god-lu-bu'];
 
 // The 8 Mountain Generals (stage 11).
-export const MOUNTAIN_GENERAL_IDS: readonly string[] = ['zhang-he', 'deng-ai', 'liu-shan', 'jiang-wei', 'sun-ce', 'zhang-zhao-and-zhang-hong', 'cai-wenji', 'zuo-ci'];
+export const MOUNTAIN_GENERAL_IDS: readonly string[] = ['zhang-he', 'deng-ai', 'liu-shan', 'jiang-wei', 'sun-ce', 'zhang-zhao-and-zhang-hong', 'cai-wenji', 'zuo-ci', 'god-zhao-yun', 'god-sima-yi'];
 
 // The OKF (OverKnight Fame) 2011 Generals, an add-on pack of the Identity deck. Cao Zhi's skills are written;
 // the other ten arrive one at a time.

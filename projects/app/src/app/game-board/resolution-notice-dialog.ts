@@ -128,6 +128,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     .side[data-force='Shu'] { --force: var(--force-shu); --force-text: var(--force-shu); }
     .side[data-force='Wu'] { --force: var(--force-wu); --force-text: var(--force-wu); }
     .side[data-force='Qun'] { --force: var(--force-qun); --force-text: var(--force-qun); }
+    .side[data-force='God'] { --force: var(--force-god); --force-text: var(--force-god-text); }
     .side[data-force='Ambitionist'] { --force: var(--force-ambitionist); --force-text: var(--force-ambitionist); }
     .name { font: var(--mat-sys-title-small); color: var(--force-text, inherit); max-width: 140px; overflow-wrap: anywhere; text-align: center; }
     .seat-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
@@ -136,6 +137,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     .seat-card[data-force='Shu'] { --force-text: var(--force-shu); }
     .seat-card[data-force='Wu'] { --force-text: var(--force-wu); }
     .seat-card[data-force='Qun'] { --force-text: var(--force-qun); }
+    .seat-card[data-force='God'] { --force-text: var(--force-god-text); }
     .seat-card[data-force='Ambitionist'] { --force-text: var(--force-ambitionist); }
     .seat-card > .name { font: var(--mat-sys-title-small); font-weight: 700; color: inherit; overflow-wrap: anywhere; }
     .seat-card > .generals { font: var(--mat-sys-label-large); color: var(--force-text); line-height: 1.2; overflow-wrap: anywhere; }

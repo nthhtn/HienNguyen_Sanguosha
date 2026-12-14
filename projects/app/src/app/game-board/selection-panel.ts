@@ -60,6 +60,7 @@ import { SeatPortrait } from './seat-portrait';
     .item[data-force='Shu'] { --force: var(--force-shu); }
     .item[data-force='Wu'] { --force: var(--force-wu); }
     .item[data-force='Qun'] { --force: var(--force-qun); }
+    .item[data-force='God'] { --force: var(--force-god); }
     .item[data-force='Ambitionist'] { --force: var(--force-ambitionist); }
     .seat { padding: 8px; font: var(--mat-sys-title-small); }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }

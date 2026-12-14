@@ -1,4 +1,5 @@
-import { GameState, GeneralOwner, Seat } from '../domain/types';
+import { AbilityOwner, GameState, GeneralOwner, Seat } from '../domain/types';
+import type { Effect } from '../pipeline/effects';
 import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
 import { lordSkillInert } from '../domain/seatGenerals';
@@ -114,4 +115,24 @@ export function abilityUseKey(owner: GeneralOwner): string {
 // skill the owner holds for others (`forOthers`).
 export function abilityUseKeyFor(owner: GeneralOwner, userSeatId: string): string {
   return owner.seatId === userSeatId ? abilityUseKey(owner) : `${abilityUseKey(owner)}@${userSeatId}`;
+}
+
+// The seat mark that pays for each use of a skill the seat gained with a cost (Promotion's Endurance Tokens), or null.
+export function skillTokenKey(state: GameState, owner: AbilityOwner): string | null {
+  if (owner.kind !== 'general') return null;
+  const seat = state.seats.find((s) => s.id === owner.seatId);
+  return seat?.gainedSkills?.find((g) => g.slot === owner.slot && g.skillId === owner.skillId)?.payToken ?? null;
+}
+
+// Whether the seat can pay for a use of `owner`'s skill: it has none to pay, or a token left.
+export function skillAffordable(state: GameState, owner: AbilityOwner): boolean {
+  const key = skillTokenKey(state, owner);
+  if (!key || owner.kind !== 'general') return true;
+  return (state.seats.find((s) => s.id === owner.seatId)?.marks?.[key] ?? 0) >= 1;
+}
+
+// The effects that pay for a use of `owner`'s skill: 1 off its token mark, or nothing.
+export function skillTokenPayment(state: GameState, owner: AbilityOwner): Effect[] {
+  const key = skillTokenKey(state, owner);
+  return key && owner.kind === 'general' ? [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key, by: -1 }] : [];
 }

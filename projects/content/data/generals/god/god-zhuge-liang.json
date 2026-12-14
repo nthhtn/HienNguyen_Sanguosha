@@ -1,0 +1,33 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "God Zhuge Liang",
+  "nameZh": "神诸葛亮",
+  "skills": [
+    {
+      "name": "Seven Stars",
+      "nameZh": "七星",
+      "text": "At the beginning of the game, Zhuge Liang draws seven more cards. He chooses seven of his cards and places them face down. These are referred to as his Stars.\nAfter his drawing phase, Zhuge Liang can exchange any number of cards in his hand for the same number of Stars."
+    },
+    {
+      "name": "Fierce Wind",
+      "nameZh": "狂风",
+      "text": "At the end of his turn, Zhuge Liang can select any player and discard one Star. Each time this player receives fire damage, the damage is increased by one.\nThis effect lasts until the beginning of Zhuge Liang's next turn."
+    },
+    {
+      "name": "Heavy Fog",
+      "nameZh": "大雾",
+      "text": "At the end of his turn, Zhuge Liang can select any number of players and discard one Star for each. These players are immune to all damage except lightning damage.\nThis effect lasts until the beginning of Zhuge Liang's next turn."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Fire",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhuge-liang-god"
+  },
+  "title": "The Sorcerer of Red Cliffs",
+  "titleZh": "赤壁的妖术师"
+}

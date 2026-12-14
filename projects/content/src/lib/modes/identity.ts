@@ -158,7 +158,7 @@ export const identityMode: GameModeDefinition = {
       combinedHp: 0,
       maxCombinedHp: 0,
       hand: { zoneId: `${id}:hand` },
-      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` },
+      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
       eliminated: false,
       role: roles[id],
       // Only the Lord's role is public from the start.
@@ -176,6 +176,7 @@ export const identityMode: GameModeDefinition = {
         { id: s.judgment.zoneId, kind: 'judgment' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
+        { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
       ]),
     ];
     let currentRng = afterShuffle;

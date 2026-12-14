@@ -7,7 +7,7 @@ import type { Effect } from '../pipeline/effects';
 import type { EngineEvent } from '../pipeline/events';
 import type { Action } from '../pipeline/actions';
 
-export type Kingdom = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'hidden';
+export type Kingdom = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God' | 'hidden';
 
 export type Target =
   | { kind: 'seat'; seatId: string }
@@ -115,6 +115,8 @@ export interface Seat {
   pile?: CardZoneRef;
   // A second face-up pile beside `pile` (Deng Ai's Farms). Absent in tables without one.
   stash?: CardZoneRef;
+  // Cards only their owner sees (God Zhuge Liang's Stars): other seats see how many. Absent in tables without one.
+  stars?: CardZoneRef;
   // Lost every skill for the rest of the game (Heartbroken).
   silenced?: true;
   // The Generals whose skills alone are lost for the rest of the game (Kingdom Wars Sorrow): printed,
@@ -122,7 +124,8 @@ export interface Seat {
   silencedSlots?: ('main' | 'deputy')[];
   // Skills gained for the rest of the game. `slot` is the General that gained
   // them: its reveal state governs their use.
-  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string }[];
+  // `payToken`: a seat mark that pays 1 for each use of the skill (God Sima Yi's Promotion: Endurance Tokens).
+  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string }[];
   // Spare Generals (Forms) the General in `slot` holds, and the one skill
   // chosen from them, which that General then holds too.
   forms?: { slot: 'main' | 'deputy'; held: string[]; chosen?: { generalId: string; skillId: string } };
@@ -320,6 +323,8 @@ export interface CardZone {
   id: string;
   kind: 'hand' | 'equip' | 'drawPile' | 'discardPile' | 'judgment' | 'processing' | 'pile';
   ownerSeatId?: string;
+  // Face down to every seat but its owner (the Stars zone).
+  secret?: true;
   cards: CardInstance[];
   // Cards here that count as another card than their own (a diamond placed as
   // Capture), by instance id. Forgotten when the card leaves. Absent when none.

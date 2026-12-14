@@ -258,6 +258,62 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/gender-swords",
     "width": 671
   },
+  "god-cao-cao": {
+    "crawledAt": "2026-12-14",
+    "height": 645,
+    "localPath": "generals/cards/god/god-cao-cao",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-cao-cao",
+    "width": 441
+  },
+  "god-guan-yu": {
+    "crawledAt": "2026-12-14",
+    "height": 643,
+    "localPath": "generals/cards/god/god-guan-yu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-guan-yu",
+    "width": 439
+  },
+  "god-lu-bu": {
+    "crawledAt": "2026-12-14",
+    "height": 995,
+    "localPath": "generals/cards/god/god-lu-bu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-lu-bu",
+    "width": 680
+  },
+  "god-lu-meng": {
+    "crawledAt": "2026-12-14",
+    "height": 651,
+    "localPath": "generals/cards/god/god-lu-meng",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-lu-meng",
+    "width": 445
+  },
+  "god-sima-yi": {
+    "crawledAt": "2026-12-14",
+    "height": 979,
+    "localPath": "generals/cards/god/god-sima-yi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-sima-yi",
+    "width": 669
+  },
+  "god-zhao-yun": {
+    "crawledAt": "2026-12-14",
+    "height": 979,
+    "localPath": "generals/cards/god/god-zhao-yun",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-zhao-yun",
+    "width": 669
+  },
+  "god-zhou-yu": {
+    "crawledAt": "2026-12-14",
+    "height": 645,
+    "localPath": "generals/cards/god/god-zhou-yu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhou-yu",
+    "width": 441
+  },
+  "god-zhuge-liang": {
+    "crawledAt": "2026-12-14",
+    "height": 648,
+    "localPath": "generals/cards/god/god-zhuge-liang",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhuge-liang-god",
+    "width": 443
+  },
   "green-dragon-blade": {
     "crawledAt": "2026-09-24",
     "height": 656,

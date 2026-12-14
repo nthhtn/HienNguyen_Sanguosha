@@ -160,7 +160,7 @@ describe('the preview videos', () => {
 
   it('has no video file the index leaves out, and none outside a force folder', () => {
     const listed = entries.flatMap(([key, languages]) => languages.map((language) => `${folderOf(key)}/${key}_${language}.mp4`));
-    const onDisk = ['wei', 'shu', 'wu', 'qun'].flatMap((force) =>
+    const onDisk = ['wei', 'shu', 'wu', 'qun', 'god'].flatMap((force) =>
       existsSync(join(previewRoot, force)) ? readdirSync(join(previewRoot, force)).filter((f) => f.endsWith('.mp4')).map((f) => `${force}/${f}`) : [],
     );
     expect(onDisk.sort()).toEqual([...listed].sort());

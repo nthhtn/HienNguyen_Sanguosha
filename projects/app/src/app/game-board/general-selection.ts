@@ -201,6 +201,7 @@ interface CandidateViewModel {
     .kingdom-Shu { --kingdom: #d84a3f; }
     .kingdom-Wu { --kingdom: #2f9e58; }
     .kingdom-Qun { --kingdom: #8a7f8c; }
+    .kingdom-God { --kingdom: #9a7b10; }
     .left { flex: none; width: var(--art-width); max-width: 55%; display: flex; flex-direction: column; }
     .art { position: relative; aspect-ratio: 200 / 290; background: #1d1b20; }
     .art app-card-art { display: block; width: 100%; height: 100%; }

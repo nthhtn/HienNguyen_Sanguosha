@@ -14,8 +14,8 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
-import { abilityUseKeyFor, revealBlockedFor, skillsInPlay } from '../skills/generalSkills';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
+import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
@@ -735,11 +735,12 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const owned = conversionsOf(state, action.seatId, ctx.registry).find(
         (o) => o.conversion.id === action.via.conversionId && sameAbilityOwner(o.owner, action.via.owner)
       )!;
-      if (!action.pendingResponseId && playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry).length < owned.conversion.cards) {
+      if (!action.pendingResponseId && playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry).length < cardsNeeded(owned.conversion, state, action.seatId)) {
         throw new Error(`Seat ${action.seatId} has too few cards for that conversion at those targets`);
       }
       // A conversion of no cards: no selection, the cost is paid and the card made at once.
-      if (owned.conversion.cards === 0) {
+      const cardCount = cardsNeeded(owned.conversion, state, action.seatId);
+      if (cardCount === 0) {
         const pending = action.pendingResponseId ? state.pendingResponse : null;
         if (action.pendingResponseId && pending?.id !== action.pendingResponseId) throw new Error(`Window ${action.pendingResponseId} is no longer open`);
         const reveal: Effect[] =
@@ -758,8 +759,8 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         of: 'cards',
         // A play may only use cards whose leaving keeps its targets legal.
         eligibleIds: (action.pendingResponseId ? conversionCards(state, action.seatId, owned.conversion, ctx.registry) : playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry)).map((c) => c.instanceId),
-        min: owned.conversion.cards,
-        max: owned.conversion.cards,
+        min: cardCount,
+        max: cardCount,
         ...(owned.conversion.sameSuit ? { sameSuit: true as const } : {}),
         then: {
           kind: 'use-card',
@@ -819,6 +820,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         ...(needsReveal && owner.seatId === action.seatId ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
         { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, action.seatId), by: 1 },
         { kind: 'AbilityUsedEffect', owner, abilityId: owner.skillId, outcome: 'used' },
+        ...skillTokenPayment(state, owner),
       ];
       const [first, ...rest] = skill.active!.start(state, { seatId: action.seatId, owner }, ctx.registry) as Effect[];
       // A cancellable first selection: the use happens only once its picks are confirmed.
