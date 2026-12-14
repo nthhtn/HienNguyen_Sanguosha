@@ -648,7 +648,7 @@ describe('GameRunner: a settled judgment', () => {
     const asked = setup();
     settle(asked.runner, 2);
     const askedClock = asked.runner.updateFor('p0', 0)!.clock!;
-    expect(askedClock.startsAt - askedClock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
+    expect(askedClock.startsAt - askedClock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.tail);
   });
 
   it('starts the countdown after the board has played what led to the judgment, then the popup animation', () => {
@@ -1028,7 +1028,7 @@ describe('GameRunner: pacing by playback', () => {
     const { runner } = setup({ kinds: ['human', 'human'], connected: ['p0', 'p1'], pacePlayback: true });
     settle(runner, 2);
     const clock = runner.updateFor('p0', 0)!.clock!;
-    expect(clock.startsAt - clock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
+    expect(clock.startsAt - clock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.tail);
   });
 });
 
@@ -1062,13 +1062,13 @@ describe('GameRunner: a judgment chain', () => {
     chain(runner, { continuing: true }, 'seat-0');
     const clock = runner.updateFor('p0', 0)!.clock!;
     expect(clock).toMatchObject({ seatId: 'seat-0', kind: 'judgeAgain', totalSeconds: 8 });
-    expect(clock.startsAt - clock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail);
+    expect(clock.startsAt - clock.serverNow).toBe(JUDGMENT_LEAD_IN_MS.tail);
   });
 
   it("has a bot owner's Judge again wait for the verdict's animation while a person is at the table", async () => {
     const { runner, host, scheduler } = setup({ kinds: ['human', 'bot'] });
     chain(runner, { continuing: true }, 'seat-1');
-    await scheduler.advance(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail + BOT_DELAY_MS - 1);
+    await scheduler.advance(JUDGMENT_LEAD_IN_MS.tail + BOT_DELAY_MS - 1);
     expect(host.stored).toHaveLength(0);
     await scheduler.advance(1);
     expect(host.stored[0]).toMatchObject({ seatId: 'seat-1', source: 'bot' });
@@ -1080,7 +1080,7 @@ describe('GameRunner: a judgment chain', () => {
     expect(runner.updateFor('p0', 0)!.clock).toMatchObject({ kind: 'chainEnd', totalSeconds: 5 });
     await scheduler.advance(BOT_DELAY_MS);
     expect(host.stored).toHaveLength(0);
-    await scheduler.advance(JUDGMENT_LEAD_IN_MS.replace + JUDGMENT_LEAD_IN_MS.tail + 5_000);
+    await scheduler.advance(JUDGMENT_LEAD_IN_MS.tail + 5_000);
     expect(host.stored[0]).toMatchObject({ source: 'timeout', action: ack('seat-0', { timeout: true }) });
   });
 
