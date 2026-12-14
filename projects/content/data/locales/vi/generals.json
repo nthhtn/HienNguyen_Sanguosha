@@ -899,7 +899,7 @@
   },
   "god-cao-cao": {
     "name": "Thần Tào Tháo",
-    "title": "Tuyệt Thế Anh Hùng",
+    "title": "Tuyệt thế anh hùng",
     "skills": {
       "tribute": {
         "name": "Quy tâm",
@@ -913,7 +913,7 @@
   },
   "god-lu-meng": {
     "name": "Thần Lã Mông",
-    "title": "Thánh quang chi quốc sĩ",
+    "title": "Thánh quang quốc sĩ",
     "skills": {
       "study": {
         "name": "Thiệp liệp",
@@ -927,7 +927,7 @@
   },
   "god-zhou-yu": {
     "name": "Thần Chu Du",
-    "title": "Xích Bích chi hỏa thần",
+    "title": "Xích Bích hỏa thần",
     "skills": {
       "qin-music": {
         "name": "Cầm âm",
@@ -941,7 +941,7 @@
   },
   "god-zhuge-liang": {
     "name": "Thần Gia Cát Lượng",
-    "title": "Xích Bích chi yêu thuật sư",
+    "title": "Xích Bích thuật sư",
     "skills": {
       "seven-stars": {
         "name": "Thất tinh",
