@@ -9,7 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, modeForDeck, PACKS } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, identityMode, MODE_REGISTRATIONS, modeForDeck, PACKS } from 'content';
 import type { DeckId } from 'content';
 import { DeckPicker } from '../deck-picker';
 import { FEATURE_FLAGS } from '../feature-flags';
@@ -29,19 +29,20 @@ import { roomPackLabel } from '../online/room-labels';
         </div>
         <mat-card-header>
           <mat-card-title>{{ 'app.title' | t }}</mat-card-title>
-          <mat-card-subtitle>{{ 'setup.subtitle.bots' | t }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <ul class="how">
-            <li><mat-icon>groups</mat-icon>{{ (identity() ? 'setup.how.identity.groups' : 'setup.how.groups') | t }}</li>
-            <li><mat-icon>smart_toy</mat-icon>{{ 'setup.how.bots' | t }}</li>
-            <li><mat-icon>emoji_events</mat-icon>{{ (identity() ? 'setup.how.identity.win' : 'setup.how.win') | t }}</li>
-          </ul>
-
-          <p class="mode-hint">
-            {{ 'setup.hint.bots' | t }}
-          </p>
-          <div class="field">
+          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
+          @if (addOnChoices().length > 0) {
+            <div class="expansion">
+              <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
+              <div class="boxes" role="group" aria-labelledby="expansion-label">
+                @for (pack of addOnChoices(); track pack.id) {
+                  <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+                }
+              </div>
+            </div>
+          }
+          <div class="field seats-field">
             <span class="label" id="seat-label">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
               class="seats"
@@ -55,20 +56,10 @@ import { roomPackLabel } from '../online/room-labels';
               }
             </mat-button-toggle-group>
           </div>
-
-          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
-          @for (pack of addOnChoices(); track pack.id) {
-            <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
-          }
-          @if (identity()) {
-            <p class="identity-hint">{{ 'setup.identity.hint' | t }}</p>
-          } @else {
-            <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
-
+          @if (!identity()) {
             <div class="field">
               <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
             </div>
-            <p class="rule-hint">{{ 'setup.firstReveal.hint' | t }}</p>
           }
 
           <div class="names">
@@ -126,16 +117,14 @@ import { roomPackLabel } from '../online/room-labels';
     .qun { background: #8a7f8c; }
     mat-card-header { padding-top: 20px; }
     mat-card-title { font: var(--mat-sys-headline-medium) !important; }
-    .how { list-style: none; padding: 0; margin: 16px 0 24px; }
-    .how li { display: flex; align-items: center; gap: 12px; margin: 10px 0; color: var(--mat-sys-on-surface-variant); }
-    .how mat-icon { color: var(--mat-sys-primary); }
     .field { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .seats-field { display: block; }
+    .seats-field .label { display: block; margin-bottom: 4px; }
     .label { font: var(--mat-sys-title-small); min-width: 48px; }
     .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 12px; }
-    .generals-dealt { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-    .identity-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-    .rule-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-    .mode-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    .expansion { margin-bottom: 12px; }
+    .expansion .label { display: block; margin-bottom: 4px; }
+    .boxes { display: flex; flex-wrap: wrap; gap: 0 16px; }
     .start { padding: 0 24px; }
   `,
 })
@@ -150,8 +139,8 @@ export class Setup {
   readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
   protected readonly identity = computed(() => modeForDeck(this.deck()) === identityMode);
   private readonly i18n = inject(I18n);
-  // The add-on packs of the chosen deck (this screen is development only, so none is hidden), and the ones ticked.
-  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck()));
+  // The add-on packs of the chosen deck that its mode accepts (this screen is development only, so none is hidden), and the ones ticked.
+  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck() && MODE_REGISTRATIONS[modeForDeck(this.deck()).id].packIds.includes(pack.id)));
   protected readonly addOnPackIds = signal<string[]>([]);
   // The seat range of the chosen deck: Guozhan 2 to its cap, Identity 4 to what its pool can deal.
   private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck(), this.activeAddOns()) }));
@@ -161,7 +150,6 @@ export class Setup {
   });
   // The ticked add-ons that belong to the chosen deck (a deck change drops the others).
   private readonly activeAddOns = computed(() => this.addOnPackIds().filter((id) => this.addOnChoices().some((pack) => pack.id === id)));
-  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), this.deck()));
   // Not a choice: the bonus applies at a big table and nowhere else.
   protected readonly firstRevealDraw = computed(() => this.seatCount() >= FIRST_REVEAL_MIN_SEATS);
   // The human's typed name (Seat 0); a blank one falls back to "Seat 0".

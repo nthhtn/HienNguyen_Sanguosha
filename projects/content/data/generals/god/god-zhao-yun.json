@@ -3,6 +3,7 @@
   "maxHp": 2,
   "name": "God Zhao Yun",
   "nameZh": "神赵云",
+  "pack": "god",
   "skills": [
     {
       "name": "Impasse",

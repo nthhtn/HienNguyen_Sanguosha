@@ -21,6 +21,8 @@ export interface SeatLimits {
 // A game mode this server hosts, with the content packs a room may pick for it.
 export interface ModeOffer {
   id: string;
+  // Single General (one General per player) or Dual General (a Main and a Deputy); the mode picker badges each mode with it.
+  style: 'single' | 'dual';
   // `addOn`: an add-on pack, ticked beside the base pack instead of chosen in place of it.
   packs: { id: string; developmentOnly: boolean; addOn?: boolean }[];
   defaultPackId: string;

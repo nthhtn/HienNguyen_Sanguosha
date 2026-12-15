@@ -47,5 +47,6 @@ export function roomPackLabel(packId: string, tr: Translator = englishTranslator
   if (packId === 'kingdomWars') return tr('roomPack.kingdomWars');
   if (packId === 'identity') return tr('roomPack.identity');
   if (packId === 'okf') return tr('roomPack.okf');
+  if (packId === 'god') return tr('roomPack.god');
   return titleCaseId(packId);
 }

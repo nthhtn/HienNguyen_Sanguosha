@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { DEFAULT_DECK_ID, deckIdOf, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS } from 'content';
 import type { SeatLimits } from 'protocol';
 import { ApiError, errorMsg } from '../auth/auth.service';
 import { TMsgPipe, type Msg } from '../i18n/msg';
@@ -30,7 +30,8 @@ export interface PlayVsBotsDialogData {
         <p class="in-progress">{{ 'rooms.inProgress' | t }}</p>
       } @else {
         <form id="play-vs-bots-form" (submit)="$event.preventDefault(); submit()">
-          <div class="field">
+          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
+          <div class="field seats-field">
             <span class="label" id="play-vs-bots-seats">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
               class="seats"
@@ -44,11 +45,8 @@ export interface PlayVsBotsDialogData {
               }
             </mat-button-toggle-group>
           </div>
-          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
           @if (guozhan()) {
-            <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
             <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
-            <p class="hint">{{ 'setup.firstReveal.hint' | t }}</p>
           }
           @if (error()) {
             <p class="error" role="alert">{{ error() | tm }}</p>
@@ -69,6 +67,8 @@ export interface PlayVsBotsDialogData {
   styles: `
     .field { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .label { font: var(--mat-sys-title-small); }
+    .seats-field { display: block; }
+    .seats-field .label { display: block; margin-bottom: 4px; }
     .hint { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .error { margin: 0 0 12px; color: var(--mat-sys-error); font: var(--mat-sys-body-medium); }
   `,
@@ -87,7 +87,6 @@ export class PlayVsBotsDialog {
   // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
   protected readonly limits = computed(() => this.offers().find((offer) => offer.id === this.modeId())?.seatLimits ?? this.data.seatLimits);
   protected readonly seatOptions = computed(() => Array.from({ length: this.limits().max - this.limits().min + 1 }, (_, i) => this.limits().min + i));
-  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), deckIdOf(this.packId())));
 
   readonly seatCount = signal(Math.min(Math.max(4, this.data.seatLimits.min), this.data.seatLimits.max));
   // Not a choice: the bonus applies at a big table and nowhere else.

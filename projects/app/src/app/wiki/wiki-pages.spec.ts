@@ -45,10 +45,10 @@ describe('Wiki pages', () => {
     expect(router.url).toBe(path);
   });
 
-  it('a production build leaves the development-only OKF Generals out of the Generals page', async () => {
+  it('a production build leaves the development-only OKF and God Generals out of the Generals page', async () => {
     const { el } = await open('/wiki/identity/generals', true);
-    expect(el().querySelector('.summary')!.textContent).toMatch(/65 generals/);
-    expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)', 'God (8)']);
+    expect(el().querySelector('.summary')!.textContent).toMatch(/57 generals/);
+    expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
     expect(el().querySelector('[data-id="cao-zhi"]')).toBeNull();
   });
 

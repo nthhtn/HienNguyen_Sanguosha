@@ -8,6 +8,13 @@ import { identityMaxSeats } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { isIdentityState } from '../identity-state';
 
+// The words of an element without its icons (an icon's name is its text).
+const words = (el: Element): string => {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll('mat-icon').forEach((icon) => icon.remove());
+  return copy.textContent!.replace(/\s+/g, ' ').trim();
+};
+
 describe('Setup', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => {
@@ -118,17 +125,6 @@ describe('Setup', () => {
       expect(labels).toEqual(Array.from({ length: gameService.maxSeats - 1 }, (_, i) => String(i + 2)));
     });
 
-    it('shows how many Generals each seat is dealt, which changes at 9 seats', async () => {
-      const { fixture, el } = await create();
-      const hint = () => el.querySelector('.generals-dealt')!.textContent!.trim();
-      fixture.componentInstance.seatCount.set(8);
-      fixture.detectChanges();
-      expect(hint()).toBe('Each seat chooses from 7 Generals.');
-      fixture.componentInstance.seatCount.set(9);
-      fixture.detectChanges();
-      expect(hint()).toBe('Each seat chooses from 5 Generals.');
-    });
-
     it('starts a game with the seat count picked on the toggles', async () => {
       const { fixture, el, gameService } = await create();
       const three = [...el.querySelectorAll('mat-button-toggle button')].find((b) => b.textContent!.trim() === '3') as HTMLButtonElement;
@@ -141,7 +137,7 @@ describe('Setup', () => {
     describe('deck', () => {
       const clickIdentity = (fixture: { detectChanges(): void }, el: HTMLElement) => {
         const radios = [...el.querySelectorAll('.deck mat-radio-button')];
-        (radios.find((r) => r.textContent!.trim() === 'Identity')!.querySelector('input') as HTMLInputElement).click();
+        (radios.find((r) => words(r).startsWith('Identity'))!.querySelector('input') as HTMLInputElement).click();
         fixture.detectChanges();
       };
       const pickSeats = (fixture: { detectChanges(): void }, el: HTMLElement, n: number) => {
@@ -153,7 +149,7 @@ describe('Setup', () => {
         const { fixture, el } = await create();
         for (const n of [2, 4, 5]) {
           pickSeats(fixture, el, n);
-          expect([...el.querySelectorAll('.deck mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
+          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
         }
       });
 
@@ -226,7 +222,7 @@ describe('Setup', () => {
     it('has no mode toggle and starts a game against bots', async () => {
       const { fixture, el, gameService } = await create();
       expect(el.querySelector('.mode')).toBeNull();
-      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('Guozhan · you against computer opponents');
+      expect(el.querySelector('mat-card-subtitle')).toBeNull();
       const fields = el.querySelectorAll('input.name');
       expect(fields).toHaveLength(1);
       const field = fields[0] as HTMLInputElement;
@@ -259,10 +255,12 @@ describe('Setup', () => {
       expect(gameService.state()!.players.map((p) => p.name)).toEqual(['Hing', expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /)]);
     });
 
-    it('describes play against bots in the card header and how-it-works lines', async () => {
+    it('has no subtitle and no explanatory lines', async () => {
       const { el } = await create();
-      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('you against computer opponents');
-      expect(el.querySelector('.how')!.textContent).toContain('Bots play their own turns');
+      for (const selector of ['mat-card-subtitle', '.how', '.mode-hint', '.generals-dealt', '.rule-hint', '.identity-hint']) expect(el.querySelector(selector)).toBeNull();
+      expect(el.textContent).not.toContain('Each seat');
+      expect(el.textContent).not.toContain('The first seat');
+      expect(el.textContent).not.toContain('You take the first seat');
     });
   });
   describe('Identity', () => {
@@ -276,7 +274,7 @@ describe('Setup', () => {
       return { fixture, el: fixture.nativeElement as HTMLElement, gameService: TestBed.inject(GameService) };
     }
     const radio = (el: HTMLElement, label: string) =>
-      [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement;
+      [...el.querySelectorAll('.deck mat-radio-button')].find((r) => words(r).startsWith(label))!.querySelector('input') as HTMLInputElement;
     const choose = (fixture: { detectChanges(): void }, el: HTMLElement, label: string) => {
       radio(el, label).click();
       fixture.detectChanges();
@@ -330,15 +328,9 @@ describe('Setup', () => {
 
     it('the Guozhan-only rows are hidden for Identity', async () => {
       const { fixture, el } = await create(true);
-      expect(el.querySelector('.generals-dealt')).not.toBeNull();
       expect(el.querySelector('.first-reveal')).not.toBeNull();
-      expect(el.querySelector('.identity-hint')).toBeNull();
       choose(fixture, el, 'Identity');
-      expect(el.querySelector('.generals-dealt')).toBeNull();
       expect(el.querySelector('.first-reveal')).toBeNull();
-      expect(el.querySelector('.rule-hint')).toBeNull();
-      expect(el.querySelector('.identity-hint')!.textContent!.trim()).toBe("Only the Lord's role is public, and the Lord chooses a General first.");
-      expect(el.querySelector('.how')!.textContent).not.toContain('kingdom');
     });
 
     it('never starts with an invalid seat count after the deck changes', async () => {
@@ -354,12 +346,50 @@ describe('Setup', () => {
       expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
       choose(fixture, el, 'Identity');
       const box = el.querySelector('mat-checkbox.add-on')!;
-      expect(box.textContent!.trim()).toBe('OKF');
+      expect([...el.querySelectorAll('mat-checkbox.add-on')].map((b) => b.textContent!.trim())).toEqual(['OKF', 'God Generals']);
       (box.querySelector('input') as HTMLInputElement).click();
       fixture.detectChanges();
       (el.querySelector('button.start') as HTMLButtonElement).click();
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['okf'] });
       expect(isIdentityState(gameService.state()!)).toBe(true);
+    });
+
+    it('a ticked God Generals box is stored in the game rules, and a deck change drops it', async () => {
+      const { fixture, el, gameService } = await create(true);
+      choose(fixture, el, 'Identity');
+      const god = [...el.querySelectorAll('mat-checkbox.add-on')].find((b) => b.textContent!.trim() === 'God Generals')!;
+      (god.querySelector('input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      choose(fixture, el, 'Kingdom Wars');
+      expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
+      choose(fixture, el, 'Identity');
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
+    });
+
+    it('lists Mode and Expansion above Seats', async () => {
+      const { fixture, el } = await create(true);
+      choose(fixture, el, 'Identity');
+      const top = (selector: string) => [...el.querySelectorAll('.label, app-deck-picker .label')].findIndex((e) => e.matches(selector));
+      const order = [...el.querySelectorAll('app-deck-picker, .expansion, .seats-field')].map((e) => e.className.split(' ')[0] || e.tagName.toLowerCase());
+      expect(order).toEqual(['app-deck-picker', 'expansion', 'field']);
+      expect(top('#seat-label')).toBeGreaterThan(top('#expansion-label'));
+    });
+
+    it('groups the add-on checkboxes under Expansion, shown only when the mode has any', async () => {
+      const { fixture, el } = await create(true);
+      expect(el.querySelector('.expansion')).toBeNull();
+      choose(fixture, el, 'Identity');
+      expect(el.querySelector('.expansion .label')!.textContent!.trim()).toBe('Expansion');
+      expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(2);
+    });
+
+    it('badges each deck with its style, with no legend or hint under the radios', async () => {
+      const { el } = await create(true);
+      const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
+      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
+      expect(el.querySelector('app-mode-style-legend')).toBeNull();
+      expect(el.querySelector('.deck .hint')).toBeNull();
     });
 
     it('an unticked OKF leaves the game rules without add-on packs, and Kingdom Wars hides the box', async () => {
@@ -380,7 +410,6 @@ describe('Setup', () => {
       const { fixture, el } = await create(false);
       expect(radio(el, 'Identity').disabled).toBe(true);
       expect(seatLabels(el)).toEqual(range(2, TestBed.inject(GameService).maxSeats));
-      expect(el.querySelector('.identity-hint')).toBeNull();
       fixture.detectChanges();
     });
   });

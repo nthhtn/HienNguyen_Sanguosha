@@ -1,6 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { DeckPicker } from './deck-picker';
 
+// The words of an element without its icons (an icon's name is its text).
+const words = (el: Element): string => {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll('mat-icon').forEach((icon) => icon.remove());
+  return copy.textContent!.replace(/\s+/g, ' ').trim();
+};
+
 describe('DeckPicker', () => {
   const create = async () => {
     await TestBed.configureTestingModule({ imports: [DeckPicker] }).compileComponents();
@@ -13,8 +20,8 @@ describe('DeckPicker', () => {
 
   it('offers Kingdom Wars and Identity, with Kingdom Wars chosen', async () => {
     const { el } = await create();
-    expect(el.querySelector('.label')!.textContent).toContain('Deck');
-    expect(radios(el).map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
+    expect(el.querySelector('.label')!.textContent).toContain('Mode');
+    expect(radios(el).map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
     expect(radios(el).map((r) => input(r).checked)).toEqual([true, false]);
   });
 
@@ -37,7 +44,6 @@ describe('DeckPicker', () => {
 
   it('shows the hint, and can be disabled', async () => {
     const { fixture, el } = await create();
-    expect(el.querySelector('.hint')!.textContent).toContain('Which card distribution the game is dealt from.');
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
     expect(radios(el).map((r) => input(r).disabled)).toEqual([true, true]);

@@ -3,13 +3,31 @@ import { buildContentRegistry } from '../registry';
 import { guozhanMaxSeats } from './guozhan';
 import { identityMaxSeats } from './identity';
 import { MODES } from './index';
-import { MODE_REGISTRATIONS, PACKS, addOnPackIdsOf, checkRoomSetup, deckForPacks, seatLimitsFor } from './registry';
+import { MODE_REGISTRATIONS, PACKS, addOnPackIdsOf, checkRoomSetup, deckForPacks, modeStyleOf, seatLimitsFor } from './registry';
 import { generalPool } from './guozhan';
 
 const prod = { production: true };
 const dev = { production: false };
 
 describe('mode and content pack registries', () => {
+  it('Identity is a Single General mode and Guozhan a Dual General mode', () => {
+    expect(modeStyleOf('identity')).toBe('single');
+    expect(modeStyleOf('guozhan')).toBe('dual');
+    expect(() => modeStyleOf('nope')).toThrow();
+  });
+
+  it('the God Generals pack is an Identity add-on, development only, and Guozhan refuses it', () => {
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'god'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
+  it('the Identity pool has no God General until the pack is ticked, then all eight', () => {
+    const registry = buildContentRegistry();
+    expect(generalPool(registry, 'identity').filter((id) => id.startsWith('god-'))).toEqual([]);
+    expect(generalPool(registry, 'identity', ['god']).filter((id) => id.startsWith('god-'))).toHaveLength(8);
+  });
+
   it('Guozhan with Kingdom Wars is allowed in production', () => {
     expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, prod)).toEqual({ ok: true });
   });

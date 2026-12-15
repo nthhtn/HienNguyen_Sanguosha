@@ -17,8 +17,16 @@ export const IDENTITY_EXCLUDED_GENERAL_IDS: ReadonlySet<string> = new Set<string
 
 // The Generals Identity deals: the Identity deck's, less the excluded ones.
 // The game's add-on packs add their tagged Generals to it.
+// The God Generals are not in it: with their pack ticked only the Traitor is dealt them (see `godGenerals`).
 export function identityPool(registry: ContentRegistry, addOnPackIds: readonly string[] = []): string[] {
-  return generalPool(registry, 'identity', addOnPackIds).filter((id) => !IDENTITY_EXCLUDED_GENERAL_IDS.has(id));
+  return generalPool(registry, 'identity', addOnPackIds).filter((id) => !IDENTITY_EXCLUDED_GENERAL_IDS.has(id) && registry.generals.get(id)?.pack !== GOD_PACK_ID);
+}
+
+const GOD_PACK_ID = 'god';
+
+// The God Generals the Traitor may be dealt: all eight when the `god` pack is ticked, none otherwise.
+export function godGenerals(registry: ContentRegistry, addOnPackIds: readonly string[] = []): string[] {
+  return addOnPackIds.includes(GOD_PACK_ID) ? generalPool(registry, 'identity', addOnPackIds).filter((id) => registry.generals.get(id)?.pack === GOD_PACK_ID) : [];
 }
 
 // Candidates each seat is dealt: other seats get 5, or 3 when the pool is too small for 5 each.
@@ -57,7 +65,7 @@ export function identityMaxSeats(registry: ContentRegistry, addOnPackIds: readon
 // The Lord first: every implemented Lord General, filled up from a seeded shuffle of the Generals with no
 // Lord skill at all. The other seats are dealt once the Lord has chosen (see `laterDeal`): The whole pool less the
 // Lord's pick, shuffled, 5 each in seat order. The pool is shuffled now so the deal stays seeded.
-function dealCandidates(seatIds: string[], lordSeatId: string, registry: ContentRegistry, rng: RngState, addOnPackIds: readonly string[]) {
+function dealCandidates(seatIds: string[], lordSeatId: string, roles: Record<string, string>, registry: ContentRegistry, rng: RngState, addOnPackIds: readonly string[]) {
   const pool = identityPool(registry, addOnPackIds);
   const lordGenerals = pool.filter((id) => isLordGeneral(registry, id));
   const counts = identityCandidateCounts(seatIds.length, pool.length, lordGenerals.length)!;
@@ -71,8 +79,20 @@ function dealCandidates(seatIds: string[], lordSeatId: string, registry: Content
   const candidates: Record<string, string[]> = Object.fromEntries(seatIds.map((id) => [id, [] as string[]]));
   candidates[lordSeatId] = [...lordGenerals, ...lordExtras];
   const { items: shuffled, rng: afterDeal } = shuffle(pool, afterLord);
-  const laterDeal = { seatIds: seatIds.filter((id) => id !== lordSeatId), pool: shuffled, perSeat: counts.others };
-  return { candidates, laterDeal, rng: afterDeal };
+  const gods = godGenerals(registry, addOnPackIds);
+  const traitorSeatId = seatIds.find((id) => roles[id] === 'traitor');
+  if (gods.length === 0 || traitorSeatId === undefined) {
+    return { candidates, laterDeal: { seatIds: seatIds.filter((id) => id !== lordSeatId), pool: shuffled, perSeat: counts.others }, rng: afterDeal };
+  }
+  // The Traitor alone is dealt God Generals: first, at random from the pool plus them. Nobody else's pool has any.
+  const { items: traitorPool, rng: afterTraitor } = shuffle([...pool, ...gods], afterDeal);
+  const laterDeal = {
+    seatIds: seatIds.filter((id) => id !== lordSeatId && id !== traitorSeatId),
+    pool: shuffled,
+    perSeat: counts.others,
+    priority: { seatId: traitorSeatId, pool: traitorPool, perSeat: counts.others },
+  };
+  return { candidates, laterDeal, rng: afterTraitor };
 }
 
 // The Lord gets +1 max HP (and HP) at 5 or more seats, once, when the Lord's General is chosen. The selection state
@@ -147,7 +167,7 @@ export const identityMode: GameModeDefinition = {
     }
     const { roles, rng: afterRoles } = dealRoles(seatIds, rng);
     const lordSeatId = seatIds.find((id) => roles[id] === 'lord')!;
-    const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, registry, afterRoles, addOns);
+    const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, roles, registry, afterRoles, addOns);
 
     // Seats keep their positions. The General, kingdom and HP are set when each seat chooses.
     const seats: Seat[] = seatIds.map((id, index) => ({

@@ -44,6 +44,10 @@ describe('room labels', () => {
     expect(roomPackLabel('identity')).toBe('Identity');
     expect(roomModeLabel('guozhan', viTr)).toBe('Quốc chiến');
     expect(roomPackLabel('kingdomWars', viTr)).toBe('Quốc chiến');
+    expect(roomPackLabel('okf')).toBe('OKF');
+    expect(roomPackLabel('okf', viTr)).toBe('Nhất Tướng Thành Danh');
+    expect(roomPackLabel('god')).toBe('God Generals');
+    expect(roomPackLabel('god', viTr)).toBe('Thần tướng');
     expect(roomModeLabel('last-stand')).toBe('Last Stand');
     expect(roomPackLabel('extra_pack-1')).toBe('Extra Pack 1');
     expect(roomModeLabel('last-stand')).not.toContain('-');

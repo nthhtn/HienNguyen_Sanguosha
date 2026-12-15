@@ -3,6 +3,7 @@
   "maxHp": 5,
   "name": "God Guan Yu",
   "nameZh": "神关羽",
+  "pack": "god",
   "skills": [
     {
       "name": "War God",

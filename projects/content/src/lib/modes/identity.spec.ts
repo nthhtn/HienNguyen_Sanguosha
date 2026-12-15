@@ -2,7 +2,7 @@ import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActio
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
-import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
+import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, godGenerals, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
 import { roleSet } from './identityRules';
 import type { IdentityRole } from './identityRules';
 import { guozhanMode } from './guozhan';
@@ -130,7 +130,7 @@ describe('Identity mode setup', () => {
 
   it('deals Zuo Ci like any other General: nothing is excluded', () => {
     expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual([]);
-    expect(identityPool(registry)).toHaveLength(65);
+    expect(identityPool(registry)).toHaveLength(57);
     expect(identityPool(registry)).toContain('zuo-ci');
   });
 
@@ -175,7 +175,7 @@ describe('Identity mode setup', () => {
   });
 
   it('identityMaxSeats is 8 for the real pool and lower for a short one', () => {
-    expect(generalPool(registry, 'identity').length).toBe(65);
+    expect(generalPool(registry, 'identity').length).toBe(57);
     expect(identityMaxSeats(registry)).toBe(8);
     expect(identityMode.maxSeats!(registry)).toBe(8);
     // 3 each for the rest, from the pool less the Lord's pick: 20 Generals seat 7.
@@ -427,3 +427,63 @@ describe('Identity mode with add-on packs', () => {
     expect(() => createGame(identityMode, withPack, seatsOf(8), 1, { addOnPackIds: ['okf'] })).not.toThrow();
   });
 });
+
+describe('God Generals in Identity', () => {
+  const registry = buildContentRegistry();
+  const rules = { addOnPackIds: ['god'] };
+  const isGod = (id: string) => registry.generals.get(id)?.pack === 'god';
+
+  it('the pool never holds a God General, and godGenerals lists all eight only with the pack', () => {
+    expect(identityPool(registry, ['god']).some(isGod)).toBe(false);
+    expect(godGenerals(registry)).toEqual([]);
+    expect(godGenerals(registry, ['okf'])).toEqual([]);
+    expect(godGenerals(registry, ['god'])).toHaveLength(8);
+    expect(identityMaxSeats(registry, ['god'])).toBe(identityMaxSeats(registry));
+  });
+
+  it('the Lord is never dealt a God General', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const state = createGame(identityMode, registry, seatsOf(6), seed, rules);
+      expect(state.generalSelection!.candidates[lordOf(state).id].some(isGod)).toBe(false);
+    }
+  });
+
+  it('only the Traitor can be dealt one, nobody is dealt a General twice, and the Lord\'s pick is dealt to nobody', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const start = createGame(identityMode, registry, seatsOf(7), seed, rules);
+      const next = afterLordPick(start, registry);
+      const picked = next.seats.find((s) => s.role === 'lord')!.generals!.main.generalDefinitionId;
+      const { candidates } = next.generalSelection!;
+      for (const seat of next.seats.filter((s) => s.role !== 'lord')) {
+        expect(candidates[seat.id]).toHaveLength(5);
+        if (seat.role !== 'traitor') expect(candidates[seat.id].some(isGod)).toBe(false);
+      }
+      const all = Object.values(candidates).flat();
+      expect(new Set(all).size).toBe(all.length);
+      expect(all).not.toContain(picked);
+    }
+  });
+
+  it('the Traitor is dealt at least one God General for some seeds, and none for others (the draw is random)', () => {
+    const godCounts = Array.from({ length: 60 }, (_, i) => {
+      const next = afterLordPick(createGame(identityMode, registry, seatsOf(6), i + 1, rules), registry);
+      const traitor = next.seats.find((s) => s.role === 'traitor')!;
+      return next.generalSelection!.candidates[traitor.id].filter(isGod).length;
+    });
+    expect(Math.max(...godCounts)).toBeGreaterThan(0);
+    expect(Math.min(...godCounts)).toBe(0);
+  });
+
+  it('without the pack a game deals exactly what it dealt before, whatever else is ticked', () => {
+    const plain = createGame(identityMode, registry, seatsOf(6), 11);
+    const okf = createGame(identityMode, registry, seatsOf(6), 11, { addOnPackIds: [] });
+    expect(okf.generalSelection).toEqual(plain.generalSelection);
+    expect(plain.generalSelection!.laterDeal!.priority).toBeUndefined();
+  });
+
+  it('a whole game can be dealt and chosen with the pack ticked', () => {
+    const { state } = chooseAll(createGame(identityMode, registry, seatsOf(8), 5, rules), registry);
+    expect(state.phase).not.toBe('GeneralSelection');
+  });
+});
+

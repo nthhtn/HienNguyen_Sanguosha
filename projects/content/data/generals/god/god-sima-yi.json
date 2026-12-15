@@ -3,6 +3,7 @@
   "maxHp": 4,
   "name": "God Sima Yi",
   "nameZh": "神司马懿",
+  "pack": "god",
   "skills": [
     {
       "name": "Command to Endure",

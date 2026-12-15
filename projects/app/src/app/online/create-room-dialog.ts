@@ -5,7 +5,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, deckIdOf, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS } from 'content';
 import { DISPLAY_NAME_MAX } from 'protocol';
 import type { SeatLimits } from 'protocol';
 import { errorMsg } from '../auth/auth.service';
@@ -32,7 +32,8 @@ export interface CreateRoomDialogData {
           <mat-label>{{ 'auth.yourName' | t }}</mat-label>
           <input matInput class="name" autocomplete="nickname" [maxLength]="nameMax" [value]="displayName()" (input)="displayName.set($any($event.target).value)" />
         </mat-form-field>
-        <div class="field">
+        <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
+        <div class="field seats-field">
           <span class="label" id="create-room-seats">{{ 'setup.seats' | t }}</span>
           <mat-button-toggle-group
             class="seats"
@@ -46,11 +47,8 @@ export interface CreateRoomDialogData {
             }
           </mat-button-toggle-group>
         </div>
-        <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
         @if (guozhan()) {
-          <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
           <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
-          <p class="hint">{{ 'setup.firstReveal.hint' | t }}</p>
         }
         @if (error()) {
           <p class="error" role="alert">{{ error() | tm }}</p>
@@ -66,6 +64,8 @@ export interface CreateRoomDialogData {
     .name-field { width: 100%; margin-top: 8px; }
     .field { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .label { font: var(--mat-sys-title-small); }
+    .seats-field { display: block; }
+    .seats-field .label { display: block; margin-bottom: 4px; }
     .hint { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .error { margin: 0 0 12px; color: var(--mat-sys-error); font: var(--mat-sys-body-medium); }
   `,
@@ -85,7 +85,6 @@ export class CreateRoomDialog {
   // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
   protected readonly limits = computed(() => this.offers().find((offer) => offer.id === this.modeId())?.seatLimits ?? this.data.seatLimits);
   protected readonly seatOptions = computed(() => Array.from({ length: this.limits().max - this.limits().min + 1 }, (_, i) => this.limits().min + i));
-  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), deckIdOf(this.packId())));
 
   readonly displayName = signal(this.data.displayName);
   readonly seatCount = signal(Math.min(Math.max(4, this.data.seatLimits.min), this.data.seatLimits.max));

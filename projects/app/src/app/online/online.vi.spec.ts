@@ -8,6 +8,7 @@ import { I18n } from '../i18n/i18n.service';
 import { msg, type Msg } from '../i18n/msg';
 import { makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
+import { modeLabelOf } from './testing';
 import { ChatPanel } from './chat-panel';
 import { ChatService } from './chat.service';
 import { CreateRoomDialog } from './create-room-dialog';
@@ -211,7 +212,7 @@ describe('Rooms, My Games and the dialogs in Vietnamese', () => {
       expect(text(el.querySelector('.field .label'))).toBe('Số người chơi');
       expect(text(el.querySelector('.first-reveal'))).toBe('Thưởng lật đầu tiên');
       expect(text(el.querySelector('.picker .label'))).toBe('Chế độ');
-      expect([...el.querySelectorAll('.modes mat-radio-button')].map(text)).toEqual(['Quốc chiến', 'Vương triều chiến']);
+      expect([...el.querySelectorAll('.modes mat-radio-button')].map(modeLabelOf)).toEqual(['Quốc chiến', 'Vương triều chiến']);
       expect(buttons(el)).toEqual(['Hủy', 'Tạo phòng']);
     });
 

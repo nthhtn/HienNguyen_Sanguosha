@@ -28,6 +28,7 @@ export const ROOM: RoomSnapshot = {
 export const MODE_OFFERS: ModeOffer[] = [
   {
     id: 'guozhan',
+    style: 'dual',
     packs: [
       { id: 'kingdomWars', developmentOnly: false },
       { id: 'identity', developmentOnly: true },
@@ -36,7 +37,7 @@ export const MODE_OFFERS: ModeOffer[] = [
     developmentOnly: false,
     seatLimits: { min: 2, max: 8 },
   },
-  { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
+  { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
 ];
 
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
@@ -136,3 +137,10 @@ export function gameUpdates(started?: boolean): [GameUpdate, GameUpdate] | [Game
   const both = resolve(next, getLegalActions(next, 'seat-1', registry)[0], ctx).state;
   return [first, second, update(both, 2, 0, []), 1_000_000];
 }
+
+// A mode radio's own words, without its Single General / Dual General badge.
+export const modeLabelOf = (radio: Element): string => {
+  const copy = radio.cloneNode(true) as Element;
+  copy.querySelectorAll('app-mode-style-badge').forEach((badge) => badge.remove());
+  return copy.textContent!.trim();
+};

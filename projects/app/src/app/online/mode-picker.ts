@@ -5,6 +5,7 @@ import type { ModeOffer, SeatLimits } from 'protocol';
 import { FEATURE_FLAGS } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
+import { ModeStyleBadge } from '../mode-style-badge';
 import { roomModeLabel, roomPackLabel } from './room-labels';
 
 let nextId = 0;
@@ -15,21 +16,26 @@ let nextId = 0;
 // choice; the dialog decides what to do with it.
 @Component({
   selector: 'app-mode-picker',
-  imports: [MatCheckboxModule, MatRadioModule, TPipe],
+  imports: [MatCheckboxModule, MatRadioModule, ModeStyleBadge, TPipe],
   template: `
     @if (modes().length > 0) {
       <div class="picker">
         <span class="label" [id]="modeLabelId">{{ 'roomMode.label' | t }}</span>
         <mat-radio-group class="modes options" [attr.aria-labelledby]="modeLabelId" [value]="modeId()" [disabled]="disabled()" (change)="choose($event.value)">
           @for (mode of modes(); track mode.id) {
-            <mat-radio-button [value]="mode.id">{{ label(mode.id) }}</mat-radio-button>
+            <mat-radio-button [value]="mode.id">{{ label(mode.id) }} <app-mode-style-badge [modeStyle]="mode.style" /></mat-radio-button>
           }
           @if (kept(); as kept) {
             <mat-radio-button [value]="kept" [disabled]="true">{{ label(kept) }}</mat-radio-button>
           }
         </mat-radio-group>
-        @for (pack of addOns(); track pack.id) {
-          <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" [disabled]="disabled()" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+        @if (addOns().length > 0) {
+          <span class="label" [id]="expansionLabelId">{{ 'setup.expansion' | t }}</span>
+          <div class="boxes" role="group" [attr.aria-labelledby]="expansionLabelId">
+            @for (pack of addOns(); track pack.id) {
+              <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" [disabled]="disabled()" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+            }
+          </div>
         }
       </div>
     }
@@ -37,7 +43,8 @@ let nextId = 0;
   styles: `
     .picker { margin-bottom: 12px; }
     .label { display: block; margin-bottom: 4px; font: var(--mat-sys-title-small); }
-    .options { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 8px; }
+    .options { display: flex; flex-direction: column; margin-bottom: 8px; }
+    .boxes { display: flex; flex-wrap: wrap; gap: 0 16px; }
   `,
 })
 export class ModePicker {
@@ -58,6 +65,7 @@ export class ModePicker {
   private readonly identity = inject(FEATURE_FLAGS).identity;
   private readonly i18n = inject(I18n);
   protected readonly modeLabelId = `mode-label-${nextId++}`;
+  protected readonly expansionLabelId = `expansion-label-${nextId++}`;
 
   // The modes shown: what the server offers, development-only ones only with the flag.
   protected readonly modes = computed(() => this.offers().filter((offer) => this.identity || !offer.developmentOnly));
