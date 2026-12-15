@@ -31,6 +31,17 @@ import { roomPackLabel } from '../online/room-labels';
           <mat-card-title>{{ 'app.title' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
+          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
+          @if (addOnChoices().length > 0) {
+            <div class="expansion">
+              <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
+              <div class="boxes" role="group" aria-labelledby="expansion-label">
+                @for (pack of addOnChoices(); track pack.id) {
+                  <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+                }
+              </div>
+            </div>
+          }
           <div class="field seats-field">
             <span class="label" id="seat-label">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
@@ -45,18 +56,6 @@ import { roomPackLabel } from '../online/room-labels';
               }
             </mat-button-toggle-group>
           </div>
-
-          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
-          @if (addOnChoices().length > 0) {
-            <div class="expansion">
-              <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
-              <div class="boxes" role="group" aria-labelledby="expansion-label">
-                @for (pack of addOnChoices(); track pack.id) {
-                  <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
-                }
-              </div>
-            </div>
-          }
           @if (!identity()) {
             <div class="field">
               <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>

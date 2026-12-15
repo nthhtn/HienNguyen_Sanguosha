@@ -367,6 +367,15 @@ describe('Setup', () => {
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
     });
 
+    it('lists Mode and Expansion above Seats', async () => {
+      const { fixture, el } = await create(true);
+      choose(fixture, el, 'Identity');
+      const top = (selector: string) => [...el.querySelectorAll('.label, app-deck-picker .label')].findIndex((e) => e.matches(selector));
+      const order = [...el.querySelectorAll('app-deck-picker, .expansion, .seats-field')].map((e) => e.className.split(' ')[0] || e.tagName.toLowerCase());
+      expect(order).toEqual(['app-deck-picker', 'expansion', 'field']);
+      expect(top('#seat-label')).toBeGreaterThan(top('#expansion-label'));
+    });
+
     it('groups the add-on checkboxes under Expansion, shown only when the mode has any', async () => {
       const { fixture, el } = await create(true);
       expect(el.querySelector('.expansion')).toBeNull();
