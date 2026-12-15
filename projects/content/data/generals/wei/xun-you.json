@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Xun You",
+  "nameZh": "荀攸",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Element of Surprise",
+      "nameZh": "奇策",
+      "text": "Once during his Play Phase, if he has at least 1 hand card, he can use his entire hand as any non-delay Tool."
+    },
+    {
+      "name": "Wisdom and Foolishness",
+      "nameZh": "智愚",
+      "text": "Whenever he is damaged, he can draw 1 card and then show his hand. If all the cards are the same color, the source of damage must discard a hand card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-15",
+    "genderFrom": "developer (2026-12-15)",
+    "statsFrom": "developer (2026-12-15): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-xun-you"
+  },
+  "title": "Cao Wei's King of Strategy",
+  "titleZh": "曹魏的谋主"
+}

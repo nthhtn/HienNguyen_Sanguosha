@@ -548,3 +548,28 @@ describe('Galloping General (Cao Zhang)', () => {
     expect(picked(decide(choosing([card('s1', 'sha'), card('x', 'shan')])))).toBe('decline');
   });
 });
+
+describe('Xun You (Element of Surprise, Wisdom and Foolishness)', () => {
+  const xy = { generals: { 'seat-a': ['xun-you', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const toolChoice = (ids: string[]): GameState => ({
+    ...table({}, xy),
+    pendingChoice: {
+      id: 't', seatId: 'seat-a', verb: 'pick',
+      reason: { kind: 'ability', owner: general('seat-a', 'element-of-surprise'), abilityId: 'element-of-surprise' },
+      options: [...ids.map((id) => ({ id: `tool/${id}`, shows: { kind: 'label' as const, text: id }, effects: [] })), { id: 'decline', shows: { kind: 'decline' as const }, effects: [] }],
+    },
+  });
+  it('uses Wisdom and Foolishness whenever asked', () => {
+    expect(picked(decide(asking(table({}, xy), 'wisdom-and-foolishness')))).toBe('use');
+  });
+  it('picks Barbarians against many foes, else Draw Two', () => {
+    expect(picked(decide(toolChoice(['barbarians', 'duel', 'draw-two'])))).toBe('tool/barbarians');
+    expect(picked(decide(toolChoice(['draw-two'])))).toBe('tool/draw-two');
+  });
+  it('starts the skill only with 3 or more hand cards', () => {
+    const three = table({ 'seat-a:hand': [card('a', 'shan'), card('b', 'shan'), card('c', 'shan')] }, xy);
+    const two = table({ 'seat-a:hand': [card('a', 'shan'), card('b', 'shan')] }, xy);
+    expect(picked(decide(three))).toBe('UseSkillAction');
+    expect(picked(decide(two))).not.toBe('UseSkillAction');
+  });
+});

@@ -1,5 +1,5 @@
 import type { GameState } from 'engine';
-import { card, harness, handIds, table, askedAbout } from './skills.testing';
+import { card, harness, handIds, hp, ids, table, askedAbout } from './skills.testing';
 import { SHA_FLAGS, shaFlag } from '../shared/queries';
 
 const h = harness();
@@ -88,5 +88,170 @@ describe('Cao Zhang: Galloping General', () => {
   it('is asked once per Draw Phase', () => {
     const s = h.decline(drawing());
     expect(askedAbout(s)).toBeNull();
+  });
+});
+
+describe('Xun You: Element of Surprise', () => {
+  const xy = { generals: { 'seat-a': ['xun-you', 'filler-dong-zhuo'] as [string, string] } };
+  const red = (id: string, rank = 5) => card(id, 'shan', 'heart', rank);
+  const black = (id: string, rank = 5) => card(id, 'shan', 'spade', rank);
+  const start = (hand: ReturnType<typeof card>[], cards: Record<string, ReturnType<typeof card>[]> = {}, o = {}) => table({ 'seat-a:hand': hand, drawPile: pile(6), ...cards }, { ...xy, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'element-of-surprise');
+  const toolIds = (s: GameState) => s.pendingChoice!.options.map((o) => o.id);
+  const pick = (s: GameState, tool: string) => h.choose(h.useSkill(s, 'seat-a', 'element-of-surprise'), `tool/${tool}`);
+  const discardIds = (s: GameState) => ids(s, 'discardPile');
+  const played = (s: GameState) => s.log.filter((e) => e.kind === 'CardPlayedEvent').map((e) => (e.kind === 'CardPlayedEvent' ? e.card : null)!);
+
+  it('is offered with at least 1 hand card, not with an empty hand', () => {
+    expect(offered(start([red('r1')]))).toBe(true);
+    expect(offered(start([]))).toBe(false);
+  });
+
+  it('offers the Tools he can use, and Decline; not Wuxie, and not Coerce when nobody wears a weapon', () => {
+    const s = h.useSkill(start([red('r1'), red('r2')]), 'seat-a', 'element-of-surprise');
+    expect(askedAbout(s)).toBe('element-of-surprise');
+    expect(toolIds(s)).toEqual(expect.arrayContaining(['tool/barbarians', 'tool/hail-of-arrows', 'tool/peach-garden', 'tool/harvest', 'tool/draw-two', 'tool/duel', 'decline']));
+    expect(toolIds(s)).not.toContain('tool/wuxie');
+    expect(toolIds(s)).not.toContain('tool/coerce');
+  });
+
+  it('the whole hand is Barbarians: every other seat answers it, and the hand goes to the discard pile', () => {
+    let s = pick(start([red('r1'), red('r2'), red('r3')]), 'barbarians');
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+    s = h.pass(h.pass(h.pass(s)));
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(hp(s, 'seat-c')).toBe(3);
+    expect(hp(s, 'seat-d')).toBe(3);
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(discardIds(s).sort()).toEqual(['r1', 'r2', 'r3']);
+  });
+
+  it('is once per Play Phase', () => {
+    const s = h.pass(h.pass(h.pass(pick(start([red('r1')], { 'seat-a:hand': [red('r1')] }), 'barbarians'))));
+    const again = { ...s, zones: s.zones.map((z) => (z.id === 'seat-a:hand' ? { ...z, cards: [red('r9')] } : z)) };
+    expect(offered(again)).toBe(false);
+  });
+
+  it('Decline after the Tool list changes nothing and does not spend the use', () => {
+    let s = h.decline(h.useSkill(start([red('r1'), red('r2')]), 'seat-a', 'element-of-surprise'));
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'r2']);
+    expect(offered(s)).toBe(true);
+    s = pick(s, 'draw-two');
+    expect(handIds(s, 'seat-a').length).toBe(2);
+    expect(offered(s)).toBe(false);
+  });
+
+  it('Draw Two takes no target: the hand is discarded and he draws 2', () => {
+    const s = pick(start([red('r1'), red('r2'), red('r3')]), 'draw-two');
+    expect(discardIds(s).sort()).toEqual(['r1', 'r2', 'r3']);
+    expect(handIds(s, 'seat-a')).toHaveLength(2);
+  });
+
+  it('Duel asks for a target, then Duel opens against it', () => {
+    let s = pick(start([red('r1'), red('r2')], { 'seat-b:hand': [card('bs', 'sha')] }), 'duel');
+    expect(s.pendingSelection?.of).toBe('seats');
+    expect(s.pendingSelection?.eligibleIds.sort()).toEqual(['seat-b', 'seat-c', 'seat-d']);
+    s = h.select(s, 'seat-b');
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+  });
+
+  it('cancelling the target pick keeps the hand and the use', () => {
+    let s = pick(start([red('r1'), red('r2')]), 'duel');
+    s = h.cancel(s);
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'r2']);
+    expect(offered(s)).toBe(true);
+  });
+
+  it('Coerce takes two picks: the weapon holder, then its victim', () => {
+    let s = pick(start([red('r1')], { 'seat-b:equip': [card('w', 'sky-scorcher', 'diamond', 12)] }), 'coerce');
+    expect(s.pendingSelection?.eligibleIds).toEqual(['seat-b']);
+    s = h.select(s, 'seat-b');
+    expect(s.pendingSelection?.eligibleIds.length).toBeGreaterThan(0);
+    s = h.select(s, s.pendingSelection!.eligibleIds[0]);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+  });
+
+  it('the Tool is red when all the cards are red, black when all black, colourless when mixed', () => {
+    expect(played(pick(start([red('r1'), red('r2')]), 'draw-two')).pop()).toMatchObject({ as: 'draw-two', colour: 'red' });
+    expect(played(pick(start([black('b1'), black('b2')]), 'draw-two')).pop()).toMatchObject({ colour: 'black' });
+    expect(played(pick(start([red('r1'), black('b1')]), 'draw-two')).pop()).toMatchObject({ colour: 'none' });
+  });
+
+  it('only the hand is used, never the equipment', () => {
+    const s = pick(start([red('r1')], { 'seat-a:equip': [card('w', 'sky-scorcher', 'diamond', 12)] }), 'draw-two');
+    expect(ids(s, 'seat-a:equip')).toEqual(['w']);
+  });
+});
+
+describe('Xun You: Wisdom and Foolishness', () => {
+  const xy = { generals: { 'seat-a': ['xun-you', 'filler-dong-zhuo'] as [string, string] } };
+  const red = (id: string) => card(id, 'shan', 'heart', 5);
+  const black = (id: string) => card(id, 'shan', 'spade', 5);
+  const dmg = (amount = 1, source: string | null = 'seat-b') => ({ kind: 'DamageEffect' as const, damage: { source: source ? { kind: 'seat' as const, seatId: source } : null, target: { kind: 'seat' as const, seatId: 'seat-a' }, amount, nature: 'normal' as const } });
+  const start = (hand: ReturnType<typeof card>[], theirs: ReturnType<typeof card>[] = [card('bh', 'sha')], top: ReturnType<typeof card>[] = [red('d1')], o = {}) =>
+    table({ 'seat-a:hand': hand, 'seat-b:hand': theirs, drawPile: top }, { ...xy, ...o });
+  const hit = (s: GameState, amount = 1, source: string | null = 'seat-b') => h.run(s, [dmg(amount, source)]);
+  const shown = (s: GameState) => s.log.filter((e) => e.kind === 'CardShownEvent').map((e) => (e.kind === 'CardShownEvent' ? e.card.instanceId : ''));
+
+  it('asks after the damage, and declining does nothing', () => {
+    let s = hit(start([red('r1')]));
+    expect(askedAbout(s)).toBe('wisdom-and-foolishness');
+    s = h.decline(s);
+    expect(handIds(s, 'seat-a')).toEqual(['r1']);
+    expect(handIds(s, 'seat-b')).toEqual(['bh']);
+  });
+
+  it('all the cards the same colour: he draws, shows his whole hand, and the source discards a card of its choice', () => {
+    let s = h.use(hit(start([red('r1'), red('r2')])));
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'r2', 'd1']);
+    expect(shown(s)).toEqual(['r1', 'r2', 'd1']);
+    expect(s.pendingSelection?.seatId).toBe('seat-b');
+    s = h.select(s, 'bh');
+    expect(handIds(s, 'seat-b')).toEqual([]);
+    expect(ids(s, 'discardPile')).toEqual(['bh']);
+  });
+
+  it('mixed colours: no discard', () => {
+    const s = h.use(hit(start([red('r1'), black('b1')])));
+    expect(shown(s)).toHaveLength(3);
+    expect(s.pendingSelection).toBeUndefined();
+    expect(handIds(s, 'seat-b')).toEqual(['bh']);
+  });
+
+  it('a hand drawn from nothing is one card, so the colour matches and the source discards', () => {
+    const s = h.use(hit(start([])));
+    expect(handIds(s, 'seat-a')).toEqual(['d1']);
+    expect(s.pendingSelection?.seatId).toBe('seat-b');
+  });
+
+  it('with no source (Lightning) nobody discards; he still draws and shows', () => {
+    const s = h.use(hit(start([red('r1')]), 1, null));
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'd1']);
+    expect(shown(s)).toHaveLength(2);
+    expect(s.pendingSelection).toBeUndefined();
+    expect(handIds(s, 'seat-b')).toEqual(['bh']);
+  });
+
+  it('a source with no hand cards has nothing to discard', () => {
+    const s = h.use(hit(start([red('r1')], [])));
+    expect(s.pendingSelection).toBeUndefined();
+  });
+
+  it('is asked once for several points of damage from one action', () => {
+    let s = h.use(hit(start([red('r1')]), 2));
+    s = h.select(s, 'bh');
+    expect(askedAbout(s)).toBeNull();
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'd1']);
+  });
+
+  it('is not asked once he is eliminated, but is asked while he is in the Brink of Death', () => {
+    const dying = hit(start([red('r1')], [card('bh', 'sha')], [red('d1')], { hp: { 'seat-a': 1 } }));
+    expect(askedAbout(dying)).toBe('wisdom-and-foolishness');
+    const gone = { ...start([red('r1')]), seats: start([red('r1')]).seats.map((x) => (x.id === 'seat-a' ? { ...x, eliminated: true } : x)) };
+    expect(askedAbout(h.run(gone, [dmg()]))).toBeNull();
   });
 });

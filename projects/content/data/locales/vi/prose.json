@@ -133,6 +133,7 @@
   },
   "choicePrompt": {
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
+    "element-of-surprise": "Chọn một cẩm nang để dùng bằng toàn bộ bài trên tay",
     "brilliant-scheme": "Tấn công người chơi đã chọn, hoặc rút 1 lá bài",
     "upheaval": "Chọn một người chơi để đánh Sát vào, hoặc bỏ qua",
     "collapse": "Chọn cách Collapse gây tổn hại cho bạn",
@@ -147,6 +148,8 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "element-of-surprise/target": { "prompt": "Chọn mục tiêu", "confirm": "Chọn" },
+    "wisdom-and-foolishness/discarded": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
     "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
     "compete-user": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "compete-target": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },

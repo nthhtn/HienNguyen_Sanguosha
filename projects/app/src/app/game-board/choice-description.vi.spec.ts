@@ -158,3 +158,12 @@ describe('Trident Glaive’s seat pick in Vietnamese', () => {
     expect(describeChoice(state(glaive), 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ prompt: 'Chọn một người chơi', confirmLabel: 'Chọn' });
   });
 });
+
+describe('Element of Surprise Tool options in Vietnamese', () => {
+  it('shows a Tool option by the card name in the viewer language, and the prompt', () => {
+    expect(choiceOptionLabel({ kind: 'label', text: 'Duel' }, players, undefined, makeTranslator(vi, 'vi'), 'tool/duel')).toBe('Quyết Đấu');
+    expect(choiceOptionLabel({ kind: 'label', text: 'Duel' }, players, undefined, makeTranslator(vi, 'en'), 'tool/duel')).toBe('Duel');
+    const labels: ChoiceOption[] = [{ id: 'tool/duel', shows: { kind: 'label', text: 'Duel' }, effects: [] }];
+    expect(describeChoice(state(skill('element-of-surprise', 'pick', undefined, labels)), 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ prompt: 'Chọn một cẩm nang để dùng bằng toàn bộ bài trên tay' });
+  });
+});
