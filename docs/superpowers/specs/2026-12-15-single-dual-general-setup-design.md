@@ -118,3 +118,4 @@ Date: 2026-12-15. Branch: `claude/god-generals-expansions-03239f`. Status: Imple
 - **Layout:** The mode radios sit one per line on both screens.
 - **Expansion group:** The add-on checkboxes sit under an "Expansion" ("Mở rộng") label on both screens, shown only when the mode has any.
 - **No Identity hint:** The line "Only the Lord's role is public, and the Lord chooses a General first." was removed from the offline Setup.
+- **No explanatory lines:** The developer will not use them again, so these lines and their messages are gone from the offline Setup, the create-room and play-vs-bots dialogs and the lobby: the three "how it works" bullets, the subtitle ("Guozhan · you against computer opponents"), "You take the first seat…", "Each seat chooses from {n} Generals." and "The first seat to reveal a General draws 2 cards."

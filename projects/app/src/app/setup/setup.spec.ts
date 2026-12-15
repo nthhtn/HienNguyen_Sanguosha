@@ -125,17 +125,6 @@ describe('Setup', () => {
       expect(labels).toEqual(Array.from({ length: gameService.maxSeats - 1 }, (_, i) => String(i + 2)));
     });
 
-    it('shows how many Generals each seat is dealt, which changes at 9 seats', async () => {
-      const { fixture, el } = await create();
-      const hint = () => el.querySelector('.generals-dealt')!.textContent!.trim();
-      fixture.componentInstance.seatCount.set(8);
-      fixture.detectChanges();
-      expect(hint()).toBe('Each seat chooses from 7 Generals.');
-      fixture.componentInstance.seatCount.set(9);
-      fixture.detectChanges();
-      expect(hint()).toBe('Each seat chooses from 5 Generals.');
-    });
-
     it('starts a game with the seat count picked on the toggles', async () => {
       const { fixture, el, gameService } = await create();
       const three = [...el.querySelectorAll('mat-button-toggle button')].find((b) => b.textContent!.trim() === '3') as HTMLButtonElement;
@@ -233,7 +222,7 @@ describe('Setup', () => {
     it('has no mode toggle and starts a game against bots', async () => {
       const { fixture, el, gameService } = await create();
       expect(el.querySelector('.mode')).toBeNull();
-      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('Guozhan · you against computer opponents');
+      expect(el.querySelector('mat-card-subtitle')).toBeNull();
       const fields = el.querySelectorAll('input.name');
       expect(fields).toHaveLength(1);
       const field = fields[0] as HTMLInputElement;
@@ -266,10 +255,12 @@ describe('Setup', () => {
       expect(gameService.state()!.players.map((p) => p.name)).toEqual(['Hing', expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /), expect.stringMatching(/^\[Bot\] /)]);
     });
 
-    it('describes play against bots in the card header and how-it-works lines', async () => {
+    it('has no subtitle and no explanatory lines', async () => {
       const { el } = await create();
-      expect(el.querySelector('mat-card-subtitle')!.textContent).toContain('you against computer opponents');
-      expect(el.querySelector('.how')!.textContent).toContain('Bots play their own turns');
+      for (const selector of ['mat-card-subtitle', '.how', '.mode-hint', '.generals-dealt', '.rule-hint', '.identity-hint']) expect(el.querySelector(selector)).toBeNull();
+      expect(el.textContent).not.toContain('Each seat');
+      expect(el.textContent).not.toContain('The first seat');
+      expect(el.textContent).not.toContain('You take the first seat');
     });
   });
   describe('Identity', () => {
@@ -337,15 +328,9 @@ describe('Setup', () => {
 
     it('the Guozhan-only rows are hidden for Identity', async () => {
       const { fixture, el } = await create(true);
-      expect(el.querySelector('.generals-dealt')).not.toBeNull();
       expect(el.querySelector('.first-reveal')).not.toBeNull();
       choose(fixture, el, 'Identity');
-      expect(el.querySelector('.generals-dealt')).toBeNull();
       expect(el.querySelector('.first-reveal')).toBeNull();
-      expect(el.querySelector('.rule-hint')).toBeNull();
-      expect(el.querySelector('.identity-hint')).toBeNull();
-      expect(el.textContent).not.toContain("Only the Lord's role is public");
-      expect(el.querySelector('.how')!.textContent).not.toContain('kingdom');
     });
 
     it('never starts with an invalid seat count after the deck changes', async () => {

@@ -138,10 +138,8 @@ describe('CreateRoomDialog', () => {
 
   it('hides the Guozhan-only rows for Identity', async () => {
     const { fixture, el } = await create(true);
-    expect(el.querySelector('.generals-dealt')).not.toBeNull();
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
-    expect(el.querySelector('.generals-dealt')).toBeNull();
     expect(el.querySelector('.first-reveal')).toBeNull();
   });
 });

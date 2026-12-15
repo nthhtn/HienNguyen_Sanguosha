@@ -5,7 +5,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, deckIdOf, FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS } from 'content';
 import { DISPLAY_NAME_MAX } from 'protocol';
 import type { SeatLimits } from 'protocol';
 import { errorMsg } from '../auth/auth.service';
@@ -48,9 +48,7 @@ export interface CreateRoomDialogData {
         </div>
         <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
         @if (guozhan()) {
-          <p class="hint generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
           <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
-          <p class="hint">{{ 'setup.firstReveal.hint' | t }}</p>
         }
         @if (error()) {
           <p class="error" role="alert">{{ error() | tm }}</p>
@@ -85,7 +83,6 @@ export class CreateRoomDialog {
   // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
   protected readonly limits = computed(() => this.offers().find((offer) => offer.id === this.modeId())?.seatLimits ?? this.data.seatLimits);
   protected readonly seatOptions = computed(() => Array.from({ length: this.limits().max - this.limits().min + 1 }, (_, i) => this.limits().min + i));
-  protected readonly generalsDealt = computed(() => generalsPerSeat(this.seatCount(), deckIdOf(this.packId())));
 
   readonly displayName = signal(this.data.displayName);
   readonly seatCount = signal(Math.min(Math.max(4, this.data.seatLimits.min), this.data.seatLimits.max));

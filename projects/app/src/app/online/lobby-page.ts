@@ -7,11 +7,9 @@ import { MatButtonToggleGroup, MatButtonToggleModule } from '@angular/material/b
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
-import { FIRST_REVEAL_MIN_SEATS, generalsPerSeat } from 'content';
-import { deckIdOf } from 'content';
+import { FIRST_REVEAL_MIN_SEATS } from 'content';
 import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
-import type { DeckId } from 'content';
 import { ModePicker } from './mode-picker';
 import { roomModeLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
@@ -124,9 +122,6 @@ import { SocketService } from './socket.service';
                   } @else {
                     <p class="rules-summary">{{ rulesSummary() }}</p>
                   }
-                  @if (room.modeId === 'guozhan') {
-                    <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsPerSeat(room.seatCount, deckOf(room)) } }}</p>
-                  }
                 </section>
                 <section class="players">
                   <h3>{{ 'lobby.players' | t }}</h3>
@@ -206,7 +201,6 @@ export class LobbyPage {
   // replay, and the panel only renders once the room is known.
   protected readonly chat = inject(ChatService);
   protected readonly game = inject(RemoteGameService);
-  protected readonly generalsPerSeat = generalsPerSeat;
   protected readonly firstRevealMinSeats = FIRST_REVEAL_MIN_SEATS;
   private readonly seats = viewChild(MatButtonToggleGroup);
   private readonly modePicker = viewChild(ModePicker);
@@ -250,7 +244,6 @@ export class LobbyPage {
   }
 
   // The room's deck, from its first content pack (the hint of how many Generals a Guozhan seat is dealt).
-  protected readonly deckOf = (room: RoomSnapshot): DeckId => deckIdOf(room.contentPackIds[0]);
 
   protected setSeats(seatCount: number): void {
     const room = this.lobby.room();
