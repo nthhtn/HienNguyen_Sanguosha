@@ -31,7 +31,7 @@ import { roomPackLabel } from '../online/room-labels';
           <mat-card-title>{{ 'app.title' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <div class="field">
+          <div class="field seats-field">
             <span class="label" id="seat-label">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
               class="seats"
@@ -119,6 +119,8 @@ import { roomPackLabel } from '../online/room-labels';
     mat-card-header { padding-top: 20px; }
     mat-card-title { font: var(--mat-sys-headline-medium) !important; }
     .field { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .seats-field { display: block; }
+    .seats-field .label { display: block; margin-bottom: 4px; }
     .label { font: var(--mat-sys-title-small); min-width: 48px; }
     .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 12px; }
     .expansion { margin-bottom: 12px; }

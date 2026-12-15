@@ -30,7 +30,7 @@ export interface PlayVsBotsDialogData {
         <p class="in-progress">{{ 'rooms.inProgress' | t }}</p>
       } @else {
         <form id="play-vs-bots-form" (submit)="$event.preventDefault(); submit()">
-          <div class="field">
+          <div class="field seats-field">
             <span class="label" id="play-vs-bots-seats">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
               class="seats"
@@ -67,6 +67,8 @@ export interface PlayVsBotsDialogData {
   styles: `
     .field { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .label { font: var(--mat-sys-title-small); }
+    .seats-field { display: block; }
+    .seats-field .label { display: block; margin-bottom: 4px; }
     .hint { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .error { margin: 0 0 12px; color: var(--mat-sys-error); font: var(--mat-sys-body-medium); }
   `,
