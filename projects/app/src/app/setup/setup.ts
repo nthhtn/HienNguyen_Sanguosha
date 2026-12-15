@@ -58,7 +58,7 @@ import { roomPackLabel } from '../online/room-labels';
 
           <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
           @if (addOnChoices().length > 0) {
-            <div class="field expansion">
+            <div class="expansion">
               <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
               <div class="boxes" role="group" aria-labelledby="expansion-label">
                 @for (pack of addOnChoices(); track pack.id) {
@@ -138,6 +138,8 @@ import { roomPackLabel } from '../online/room-labels';
     .label { font: var(--mat-sys-title-small); min-width: 48px; }
     .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 12px; }
     .generals-dealt { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    .expansion { margin-bottom: 12px; }
+    .expansion .label { display: block; margin-bottom: 4px; }
     .boxes { display: flex; flex-wrap: wrap; gap: 0 16px; }
     .rule-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .mode-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
