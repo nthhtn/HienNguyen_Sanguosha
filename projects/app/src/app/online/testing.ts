@@ -28,6 +28,7 @@ export const ROOM: RoomSnapshot = {
 export const MODE_OFFERS: ModeOffer[] = [
   {
     id: 'guozhan',
+    style: 'dual',
     packs: [
       { id: 'kingdomWars', developmentOnly: false },
       { id: 'identity', developmentOnly: true },
@@ -36,7 +37,7 @@ export const MODE_OFFERS: ModeOffer[] = [
     developmentOnly: false,
     seatLimits: { min: 2, max: 8 },
   },
-  { id: 'identity', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
+  { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
 ];
 
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
