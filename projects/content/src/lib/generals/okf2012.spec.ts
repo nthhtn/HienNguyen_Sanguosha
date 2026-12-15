@@ -357,3 +357,64 @@ describe('Wang Yi: Secret Plan', () => {
     expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
   });
 });
+
+describe('Ma Dai: Sneak Attack', () => {
+  const md = { generals: { 'seat-a': ['ma-dai', 'filler-dong-zhuo'] as [string, string] } };
+  const heart = card('jh', 'sha', 'heart', 9);
+  const spade = card('js', 'sha', 'spade', 9);
+  const filler = card('x', 'shan', 'diamond', 3);
+  // seat-a plays s1 at `target`; the Shan window passes, then the damage is about to land.
+  const hit = (judge: ReturnType<typeof card>, target = 'seat-b', o: Parameters<typeof table>[1] = md, cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    h.pass(h.play(table({ 'seat-a:hand': [card('s1', 'sha')], drawPile: [judge, filler, filler], ...cards }, o), 's1', target));
+  const seatOf = (s: GameState, id: string) => s.seats.find((x) => x.id === id)!;
+
+  it('is asked when his Sha would damage a seat at distance 1', () => {
+    expect(askedAbout(hit(spade))).toBe('sneak-attack');
+  });
+
+  it('not a heart: no damage, the target loses 1 HP (it was above its new maximum) and 1 max HP', () => {
+    const s = h.use(hit(spade));
+    expect(seatOf(s, 'seat-b')).toMatchObject({ combinedHp: 3, maxCombinedHp: 3 });
+    expect(s.log.some((e) => e.kind === 'DamageDealtEvent')).toBe(false);
+    expect(s.log.filter((e) => e.kind === 'HpLostEvent')).toHaveLength(1);
+  });
+
+  it('not a heart on a wounded target: only the maximum drops', () => {
+    const s = h.use(hit(spade, 'seat-b', { ...md, hp: { 'seat-b': 2 } }));
+    expect(seatOf(s, 'seat-b')).toMatchObject({ combinedHp: 2, maxCombinedHp: 3 });
+    expect(s.log.some((e) => e.kind === 'HpLostEvent')).toBe(false);
+  });
+
+  it('a heart: the damage goes ahead and the maximum stays', () => {
+    const s = h.use(hit(heart));
+    expect(seatOf(s, 'seat-b')).toMatchObject({ combinedHp: 3, maxCombinedHp: 4 });
+    expect(s.log.some((e) => e.kind === 'DamageDealtEvent')).toBe(true);
+  });
+
+  it('declining lets the damage go ahead and he is not asked again', () => {
+    const s = h.decline(hit(spade));
+    expect(askedAbout(s)).toBeNull();
+    expect(seatOf(s, 'seat-b')).toMatchObject({ combinedHp: 3, maxCombinedHp: 4 });
+  });
+
+  it('Horsemanship brings a seat at distance 2 to distance 1: asked; one at distance 3 is not', () => {
+    expect(askedAbout(hit(spade, 'seat-c'))).toBe('sneak-attack');
+    const six = { ...md, seats: 6 };
+    const far = hit(spade, 'seat-d', six, { 'seat-a:equip': [card('w', 'sky-scorcher', 'diamond', 12)] });
+    expect(askedAbout(far)).toBeNull();
+    expect(seatOf(far, 'seat-d').combinedHp).toBe(3);
+  });
+
+  it('a target with 1 maximum HP is eliminated by the cut, with no HP-loss step', () => {
+    const s = h.use(hit(spade, 'seat-b', { ...md, hp: { 'seat-b': 1 }, maxHp: { 'seat-b': 1 } }));
+    expect(seatOf(s, 'seat-b').eliminated).toBe(true);
+    expect(s.log.some((e) => e.kind === 'HpLostEvent')).toBe(false);
+  });
+
+  it('is not asked for damage that is not from his Sha (a Duel)', () => {
+    let s = h.play(table({ 'seat-a:hand': [card('du', 'duel', 'spade', 1)], drawPile: [spade, filler] }, md), 'du', 'seat-b');
+    s = h.pass(s);
+    expect(askedAbout(s)).toBeNull();
+    expect(seatOf(s, 'seat-b').combinedHp).toBe(3);
+  });
+});

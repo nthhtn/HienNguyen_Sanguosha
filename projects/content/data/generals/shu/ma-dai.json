@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Ma Dai",
+  "nameZh": "马岱",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Sneak Attack",
+      "nameZh": "潜袭",
+      "text": "Whenever he damages someone at distance 1 with an attack, he can flip a judgment card. If it is not a heart, the target's maximum health is reduced by 1 rather than being damaged."
+    },
+    {
+      "name": "Horsemanship",
+      "nameZh": "马术",
+      "text": "He always has a -1 bonus, increasing his attack range by 1."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-15",
+    "genderFrom": "developer (2026-12-15)",
+    "statsFrom": "developer (2026-12-15): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-ma-dai"
+  },
+  "title": "Takes Charge in Danger",
+  "titleZh": "临危受命"
+}

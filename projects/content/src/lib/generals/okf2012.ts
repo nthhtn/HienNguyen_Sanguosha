@@ -1,11 +1,12 @@
 import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
 import { drawPileTop } from 'engine';
 import type { GeneralSkillSet } from './types';
+import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
 import { ask, choiceOf, discardMoves, draw, handZoneId, isHurt, isLiving, lastDrawnBy, on, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { SHA_FLAGS, handOf } from '../shared/queries';
-import { colourFor } from '../shared/suits';
+import { SHA_FLAGS, handOf, seatDistance } from '../shared/queries';
+import { colourFor, suitOf } from '../shared/suits';
 
 // The OKF 2012 Generals' skills (OKF 2012 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the OKF 2011 ones do.
@@ -181,4 +182,38 @@ export const secretPlan: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }];
+// Sneak Attack (Ma Dai, may): before the damage of his own Sha lands on a seat at distance 1 (his modifiers count, so
+// Horsemanship reaches distance 2), he may judge. Not a heart: no damage; the target loses 1 HP first when it is above its
+// new maximum (unless that maximum is 0), then 1 maximum HP (0 eliminates it at once). A heart: the damage goes ahead. The
+// damage rides in the judgment's data; `acted` keeps the re-sent damage from asking again. Not chain damage, not a Duel.
+type DamageStep = Extract<Effect, { kind: 'DamageEffect' }>;
+export const sneakAttackOutcome = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'cut' | 'damage' =>
+  suitOf(state, seatId, judged, registry) === 'heart' ? 'damage' : 'cut';
+export const sneakAttack: SkillDefinition = {
+  id: 'sneak-attack',
+  triggers: [
+    on<DamageStep>('before:DamageEffect', {
+      condition: (state, { damage, acted }, owner, registry) =>
+        !(acted ?? []).includes(abilityKey(owner)) &&
+        damage.source?.kind === 'seat' && damage.source.seatId === owner.seatId &&
+        damage.target.kind === 'seat' && isLiving(state, damage.target.seatId) && damage.target.seatId !== owner.seatId &&
+        damage.amount > 0 && !damage.chained && damage.cause?.card?.as === 'sha' &&
+        seatDistance(state, owner.seatId, damage.target.seatId, registry) <= 1,
+      effect: (_state, step, owner): Effect[] => [
+        ask(owner, [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner }, data: { damage: step.damage } }], [{ ...step, acted: [...(step.acted ?? []), abilityKey(owner)] }], (step.damage.target as { seatId: string }).seatId),
+      ],
+    }),
+  ],
+  onJudged: (state, { owner, judged, done, data }, registry) => {
+    const damage = data?.['damage'] as DamageStep['damage'];
+    if (sneakAttackOutcome(state, owner.seatId, judged, registry) === 'damage') return [done, { kind: 'DamageEffect', damage, acted: [abilityKey(owner)] }];
+    const targetId = (damage.target as { seatId: string }).seatId;
+    const target = state.seats.find((x) => x.id === targetId);
+    if (!target || target.eliminated) return [done];
+    const newMax = target.maxCombinedHp - 1;
+    const loses: Effect[] = newMax > 0 && target.combinedHp > newMax ? [{ kind: 'LoseHpEffect', seatId: targetId, amount: 1, abilityId: owner.skillId }] : [];
+    return [done, used(owner, 'cut', targetId), ...loses, { kind: 'ReduceMaxHpEffect', seatId: targetId, amount: 1 }];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }];

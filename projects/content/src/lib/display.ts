@@ -236,6 +236,7 @@ const ABILITY_HINTS: Record<string, string> = {
   takeover: 'Let {target} Compete with you; if you win, you keep both cards',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
   chastity: 'Flip a second judgment card; it replaces the first',
+  'sneak-attack': 'Judge: unless it is a heart, the target loses 1 max HP instead of taking damage',
   'secret-plan': 'Judge: on black, draw as many cards as HP lost and give them all to one seat',
 };
 
@@ -479,6 +480,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
   'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
   'secret-plan': { black: '{owner} draws cards and gives them to one seat', red: 'No cards are drawn' },
+  'sneak-attack': { cut: '{source} loses 1 max HP instead of taking damage', damage: 'The damage goes ahead' },
   lament: {
     heal: '{seat} heals 1 HP',
     draw: '{seat} draws 2 cards',
@@ -508,6 +510,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'military-farm': 'Anything but a heart is stashed as a Farm.',
   'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
   'secret-plan': 'A black card draws as many cards as HP lost, then all go to one seat.',
+  'sneak-attack': "Anything but a heart cuts the target's max HP by 1 instead of dealing damage.",
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 

@@ -44,7 +44,7 @@ export const OKF_2011_GENERAL_IDS: readonly string[] = ['cao-zhi', 'yu-jin', 'zh
 
 // The OKF 2012 Generals of the same add-on pack, one at a time. A General reworked in 2012 ships as a variant with its
 // own id and keeps the 2011 one (developer's decision, 2026-12-15).
-export const OKF_2012_GENERAL_IDS: readonly string[] = ['cao-zhang', 'xun-you', 'wang-yi'];
+export const OKF_2012_GENERAL_IDS: readonly string[] = ['cao-zhang', 'xun-you', 'wang-yi', 'ma-dai'];
 
 // Every OKF General of every year: what the pack adds to the Identity pool.
 export const OKF_GENERAL_IDS: readonly string[] = [...OKF_2011_GENERAL_IDS, ...OKF_2012_GENERAL_IDS];

@@ -77,4 +77,21 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(plan).toBe(true);
     expect(chastity).toBe(true);
   }, 1800000);
+
+  it('rule-based bots: Ma Dai, once chosen, fires Sneak Attack with no invariant broken', () => {
+    const failures: string[] = [];
+    let cut = false;
+    for (let seed = 1; seed <= 1500 && !cut; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 31 + 7, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'ma-dai' && firedSkills(finalState, seat.id).has('sneak-attack')) cut = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(cut).toBe(true);
+  }, 1800000);
 });

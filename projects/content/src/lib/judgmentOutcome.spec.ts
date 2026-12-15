@@ -339,6 +339,7 @@ describe('every judging reader has outcome text', () => {
     'military-farm': ['farm', 'discard'],
     'violent-tyrant': ['heal', 'nothing'],
     'secret-plan': ['black', 'red'],
+    'sneak-attack': ['cut', 'damage'],
     lament: ['heal', 'draw', 'discard2', 'discard1', 'face-down', 'face-up', 'none'],
   };
   const names = { seat: 'A', owner: 'B', source: 'C' };
@@ -414,6 +415,8 @@ describe('how a judgment outcome is presented', () => {
     ['violent-tyrant', 'nothing', 'bad', none],
     ['secret-plan', 'black', 'good', none],
     ['secret-plan', 'red', 'bad', none],
+    ['sneak-attack', 'cut', 'bad', none],
+    ['sneak-attack', 'damage', 'neutral', none],
   ];
 
   it.each(rows)('%s / %s is %s for the affected seat', (readerId, key, verdict, effect) => {

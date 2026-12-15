@@ -433,6 +433,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-ma-chao",
     "width": 661
   },
+  "ma-dai": {
+    "crawledAt": "2026-12-15",
+    "height": 519,
+    "localPath": "generals/cards/shu/ma-dai",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-ma-dai",
+    "width": 354
+  },
   "ma-su": {
     "crawledAt": "2026-12-13",
     "height": 990,

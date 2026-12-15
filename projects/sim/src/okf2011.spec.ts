@@ -44,7 +44,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let unfeeling = false;
     let mourning = false;
-    for (let seed = 1; seed <= 200 && !(unfeeling && mourning); seed++) {
+    for (let seed = 1; seed <= 1000 && !(unfeeling && mourning); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 19 + 7, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
