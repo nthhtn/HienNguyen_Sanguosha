@@ -6,7 +6,7 @@ import { firedSkills } from './forcedPairing';
 
 const registry = buildContentRegistry();
 const ctx = { registry, mode: identityMode };
-const rules = { addOnPackIds: [], deck: 'identity', judgmentNotice: true, logPasses: true };
+const rules = { addOnPackIds: ['god'], deck: 'identity', judgmentNotice: true, logPasses: true };
 const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 
 describe('simulated Identity games with the God Generals', () => {

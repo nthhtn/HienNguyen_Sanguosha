@@ -1,6 +1,6 @@
 # Single General and Dual General setup — design
 
-Date: 2026-12-15. Branch: `claude/god-generals-expansions-03239f`. Status: Approved by the developer in conversation; awaiting a written-doc read.
+Date: 2026-12-15. Branch: `claude/god-generals-expansions-03239f`. Status: Implemented on branch `claude/single-dual-general-setup` (plan: `docs/superpowers/plans/2026-12-15-single-dual-general-setup.md`).
 
 ## Intent
 

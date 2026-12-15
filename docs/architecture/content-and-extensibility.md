@@ -249,6 +249,9 @@ keeps three ideas apart, plus two notes:
   - **Tagging.** A General of an add-on pack has `pack: 'okf'` and a release `year` in its data file; an untagged General is a base Identity General.
   - **Choosing.** `GameRules.addOnPackIds` lists the enabled add-ons; `identityPool(registry, addOnPackIds)` and the seat limits read it, and a game without it deals the base pool, so stored games keep their pool.
   - **Acceptance.** Identity accepts `okf`; Guozhan does not (`checkRoomSetup` answers `pack_not_accepted`); `okf` is development only (`production: false`) until the developer says otherwise.
+  - **God Generals pack.** `god` is a second add-on of the `identity` deck, development only. The eight God Generals carry `pack: 'god'`, so they are out of the base pool until it is ticked.
+  - **Who is dealt them.** `identityPool` never holds a `god` General; `godGenerals(registry, addOnPackIds)` lists them when the pack is ticked. The Traitor is dealt first (`laterDeal.priority`, 5 candidates at random from the pool plus them); nobody else sees one.
+  - **Mode style.** Each mode registration has `style: 'single' | 'dual'` (`identity` is Single General, `guozhan` is Dual General), carried in `ModeOffer.style`. The setup screens badge each mode with it (`app-mode-style-badge`) and show one legend (`app-mode-style-legend`). A new Single General mode is one registry entry.
 - **Variant.** A rule option inside one mode, such as Double General for Identity, which the optional Deputy already allows.
 - **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
 - **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
