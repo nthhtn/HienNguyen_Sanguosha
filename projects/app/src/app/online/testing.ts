@@ -137,3 +137,10 @@ export function gameUpdates(started?: boolean): [GameUpdate, GameUpdate] | [Game
   const both = resolve(next, getLegalActions(next, 'seat-1', registry)[0], ctx).state;
   return [first, second, update(both, 2, 0, []), 1_000_000];
 }
+
+// A mode radio's own words, without its Single General / Dual General badge.
+export const modeLabelOf = (radio: Element): string => {
+  const copy = radio.cloneNode(true) as Element;
+  copy.querySelectorAll('app-mode-style-badge').forEach((badge) => badge.remove());
+  return copy.textContent!.trim();
+};
