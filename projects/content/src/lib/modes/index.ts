@@ -16,5 +16,5 @@ export function modeForDeck(deck: string | undefined): GameModeDefinition {
   return deck === 'identity' ? identityMode : guozhanMode;
 }
 
-export { PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, seatLimitsFor } from './registry';
-export type { ContentPackRegistration, ModeRegistration, SetupCheck } from './registry';
+export { PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor } from './registry';
+export type { ContentPackRegistration, ModeRegistration, ModeStyle, SetupCheck } from './registry';

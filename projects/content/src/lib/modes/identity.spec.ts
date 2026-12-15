@@ -130,7 +130,7 @@ describe('Identity mode setup', () => {
 
   it('deals Zuo Ci like any other General: nothing is excluded', () => {
     expect([...IDENTITY_EXCLUDED_GENERAL_IDS]).toEqual([]);
-    expect(identityPool(registry)).toHaveLength(65);
+    expect(identityPool(registry)).toHaveLength(57);
     expect(identityPool(registry)).toContain('zuo-ci');
   });
 
@@ -175,7 +175,7 @@ describe('Identity mode setup', () => {
   });
 
   it('identityMaxSeats is 8 for the real pool and lower for a short one', () => {
-    expect(generalPool(registry, 'identity').length).toBe(65);
+    expect(generalPool(registry, 'identity').length).toBe(57);
     expect(identityMaxSeats(registry)).toBe(8);
     expect(identityMode.maxSeats!(registry)).toBe(8);
     // 3 each for the rest, from the pool less the Lord's pick: 20 Generals seat 7.

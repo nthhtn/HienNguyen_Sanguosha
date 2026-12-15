@@ -3,6 +3,7 @@
   "maxHp": 5,
   "name": "God Lu Bu",
   "nameZh": "神吕布",
+  "pack": "god",
   "skills": [
     {
       "name": "Violence",

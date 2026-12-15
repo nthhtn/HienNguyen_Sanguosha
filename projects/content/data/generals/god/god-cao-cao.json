@@ -3,6 +3,7 @@
   "maxHp": 3,
   "name": "God Cao Cao",
   "nameZh": "神曹操",
+  "pack": "god",
   "skills": [
     {
       "name": "Tribute",

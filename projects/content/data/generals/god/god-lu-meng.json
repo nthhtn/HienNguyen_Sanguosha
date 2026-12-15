@@ -3,6 +3,7 @@
   "maxHp": 3,
   "name": "God Lu Meng",
   "nameZh": "神吕蒙",
+  "pack": "god",
   "skills": [
     {
       "name": "Study",

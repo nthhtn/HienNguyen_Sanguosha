@@ -3,6 +3,7 @@
   "maxHp": 4,
   "name": "God Zhou Yu",
   "nameZh": "神周瑜",
+  "pack": "god",
   "skills": [
     {
       "name": "Qin Music",

@@ -3,6 +3,7 @@
   "maxHp": 3,
   "name": "God Zhuge Liang",
   "nameZh": "神诸葛亮",
+  "pack": "god",
   "skills": [
     {
       "name": "Seven Stars",
