@@ -57,12 +57,17 @@ import { roomPackLabel } from '../online/room-labels';
           </div>
 
           <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
-          @for (pack of addOnChoices(); track pack.id) {
-            <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+          @if (addOnChoices().length > 0) {
+            <div class="field expansion">
+              <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
+              <div class="boxes" role="group" aria-labelledby="expansion-label">
+                @for (pack of addOnChoices(); track pack.id) {
+                  <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
+                }
+              </div>
+            </div>
           }
-          @if (identity()) {
-            <p class="identity-hint">{{ 'setup.identity.hint' | t }}</p>
-          } @else {
+          @if (!identity()) {
             <p class="generals-dealt">{{ 'setup.generalsDealt.hint' | t: { n: generalsDealt() } }}</p>
 
             <div class="field">
@@ -133,7 +138,7 @@ import { roomPackLabel } from '../online/room-labels';
     .label { font: var(--mat-sys-title-small); min-width: 48px; }
     .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 12px; }
     .generals-dealt { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-    .identity-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    .boxes { display: flex; flex-wrap: wrap; gap: 0 16px; }
     .rule-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .mode-hint { margin: -12px 0 16px; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
     .start { padding: 0 24px; }

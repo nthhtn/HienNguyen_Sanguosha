@@ -116,3 +116,5 @@ Date: 2026-12-15. Branch: `claude/god-generals-expansions-03239f`. Status: Imple
 - **No deck hint:** The line "Which card distribution the game is dealt from." was removed from the offline Setup.
 - **Label:** The offline Setup's "Deck" label is now "Mode" ("Chế độ").
 - **Layout:** The mode radios sit one per line on both screens.
+- **Expansion group:** The add-on checkboxes sit under an "Expansion" ("Mở rộng") label on both screens, shown only when the mode has any.
+- **No Identity hint:** The line "Only the Lord's role is public, and the Lord chooses a General first." was removed from the offline Setup.

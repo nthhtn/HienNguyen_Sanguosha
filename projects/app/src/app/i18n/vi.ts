@@ -911,7 +911,7 @@ export const vi: Messages = {
   'setup.how.win': 'Thế lực cuối cùng còn trụ lại sẽ thắng.',
   'setup.how.identity.groups': 'Mỗi người chơi chọn một Tướng.',
   'setup.how.identity.win': 'Bên nào hoàn thành mục tiêu của mình sẽ thắng.',
-  'setup.identity.hint': 'Chỉ vai của Chủ công được công khai, và Chủ công chọn Tướng trước.',
+  'setup.expansion': 'Mở rộng',
   'setup.mode.bots': 'Chơi với máy',
   'setup.hint.bots': 'Bạn là Người chơi 0, mọi Người chơi khác là đối thủ máy.',
   'setup.seats': 'Số người chơi',

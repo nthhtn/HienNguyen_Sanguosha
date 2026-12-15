@@ -254,6 +254,7 @@ describe('ModePicker style badges', () => {
     radio(1).click();
     fixture.detectChanges();
     expect(boxes(el)).toEqual(['OKF', 'God Generals']);
+    expect(el.querySelector('.boxes')!.previousElementSibling!.textContent!.trim()).toBe('Expansion');
     (el.querySelectorAll('mat-checkbox.add-on')[1].querySelector('input') as HTMLInputElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.addOnPackIds()).toEqual(['god']);

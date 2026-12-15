@@ -50,11 +50,12 @@ describe('Setup in Vietnamese', () => {
     expect(text(el.querySelector('mat-card-title'))).toBe('Tam quốc sát');
   });
 
-  it('the Identity hint and bullets in Vietnamese', () => {
+  it('the Identity bullets and the Expansion group in Vietnamese', () => {
     const { fixture, el } = render();
     fixture.componentInstance.deck.set('identity');
     fixture.detectChanges();
-    expect(text(el.querySelector('.identity-hint'))).toBe('Chỉ vai của Chủ công được công khai, và Chủ công chọn Tướng trước.');
+    expect(text(el.querySelector('.expansion .label'))).toBe('Mở rộng');
+    expect(text(el)).not.toContain('Chỉ vai của Chủ công được công khai');
     expect(text(el.querySelector('.how'))).toContain('Mỗi người chơi chọn một Tướng.');
     expect(text(el.querySelector('.how'))).toContain('Bên nào hoàn thành mục tiêu của mình sẽ thắng.');
   });

@@ -339,12 +339,12 @@ describe('Setup', () => {
       const { fixture, el } = await create(true);
       expect(el.querySelector('.generals-dealt')).not.toBeNull();
       expect(el.querySelector('.first-reveal')).not.toBeNull();
-      expect(el.querySelector('.identity-hint')).toBeNull();
       choose(fixture, el, 'Identity');
       expect(el.querySelector('.generals-dealt')).toBeNull();
       expect(el.querySelector('.first-reveal')).toBeNull();
       expect(el.querySelector('.rule-hint')).toBeNull();
-      expect(el.querySelector('.identity-hint')!.textContent!.trim()).toBe("Only the Lord's role is public, and the Lord chooses a General first.");
+      expect(el.querySelector('.identity-hint')).toBeNull();
+      expect(el.textContent).not.toContain("Only the Lord's role is public");
       expect(el.querySelector('.how')!.textContent).not.toContain('kingdom');
     });
 
@@ -382,6 +382,14 @@ describe('Setup', () => {
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
     });
 
+    it('groups the add-on checkboxes under Expansion, shown only when the mode has any', async () => {
+      const { fixture, el } = await create(true);
+      expect(el.querySelector('.expansion')).toBeNull();
+      choose(fixture, el, 'Identity');
+      expect(el.querySelector('.expansion .label')!.textContent!.trim()).toBe('Expansion');
+      expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(2);
+    });
+
     it('badges each deck with its style, with no legend or hint under the radios', async () => {
       const { el } = await create(true);
       const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
@@ -408,7 +416,6 @@ describe('Setup', () => {
       const { fixture, el } = await create(false);
       expect(radio(el, 'Identity').disabled).toBe(true);
       expect(seatLabels(el)).toEqual(range(2, TestBed.inject(GameService).maxSeats));
-      expect(el.querySelector('.identity-hint')).toBeNull();
       fixture.detectChanges();
     });
   });

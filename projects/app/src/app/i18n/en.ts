@@ -912,7 +912,7 @@ export const en = {
   'setup.how.win': 'The last kingdom standing wins.',
   'setup.how.identity.groups': 'Each seat chooses one General.',
   'setup.how.identity.win': 'Each side wins by reaching its own goal.',
-  'setup.identity.hint': "Only the Lord's role is public, and the Lord chooses a General first.",
+  'setup.expansion': 'Expansion',
   'setup.mode.bots': 'Play vs Bots',
   'setup.hint.bots': 'You take the first seat; every other seat is a computer opponent.',
   'setup.seats': 'Seats',
