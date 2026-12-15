@@ -85,8 +85,9 @@ export interface GeneralSelectionState {
   hpBonus?: Record<string, number>;
   // Set by a mode: the other seats' candidates are dealt only once `firstSeatId` has chosen. `pool` is the shuffled
   // Generals to deal from (the first seat's own pick is left out), `perSeat` the candidates each seat in `seatIds`
-  // gets, in order. Secret until dealt: redaction drops it.
-  laterDeal?: { seatIds: string[]; pool: string[]; perSeat: number };
+  // gets, in order. `priority`: one seat dealt before `seatIds`, from its own shuffled `pool` (a mode gives that seat
+  // Generals the others never see); what it is dealt is left out of the shared pool. Secret until dealt: redaction drops it.
+  laterDeal?: { seatIds: string[]; pool: string[]; perSeat: number; priority?: { seatId: string; pool: string[]; perSeat: number } };
 }
 
 export interface CardZoneRef {
