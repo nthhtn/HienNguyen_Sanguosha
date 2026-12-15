@@ -32,6 +32,7 @@ export interface CreateRoomDialogData {
           <mat-label>{{ 'auth.yourName' | t }}</mat-label>
           <input matInput class="name" autocomplete="nickname" [maxLength]="nameMax" [value]="displayName()" (input)="displayName.set($any($event.target).value)" />
         </mat-form-field>
+        <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
         <div class="field seats-field">
           <span class="label" id="create-room-seats">{{ 'setup.seats' | t }}</span>
           <mat-button-toggle-group
@@ -46,7 +47,6 @@ export interface CreateRoomDialogData {
             }
           </mat-button-toggle-group>
         </div>
-        <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
         @if (guozhan()) {
           <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
         }

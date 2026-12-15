@@ -154,6 +154,13 @@ describe('PlayVsBotsDialog', () => {
     expect(seatLabels(el)).toEqual(['2', '3', '4', '5', '6', '7', '8']);
   });
 
+  it('lists the Mode picker above Seats', async () => {
+    const { el } = await create(true);
+    const picker = el.querySelector('app-mode-picker')!;
+    const seats = el.querySelector('.seats-field')!;
+    expect(picker.compareDocumentPosition(seats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('hides the Guozhan-only rows for Identity', async () => {
     const { fixture, el } = await create(null, true);
     expect(el.querySelector('.first-reveal')).not.toBeNull();

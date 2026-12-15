@@ -89,6 +89,16 @@ import { SocketService } from './socket.service';
                 <section class="rules">
                   <h3>{{ 'lobby.rules' | t }}</h3>
                   @if (lobby.isHost()) {
+                    <app-mode-picker
+                      [offers]="rooms.modes()"
+                      [modeId]="room.modeId"
+                      [packId]="room.contentPackIds[0]"
+                      [addOnPackIds]="room.contentPackIds.slice(1)"
+                      [keepCurrent]="true"
+                      [disabled]="!lobby.canAct()"
+                      (picked)="setSetup($event)"
+                      (addOnsPicked)="setAddOns($event)"
+                    />
                     <div class="field">
                       <span class="label" id="lobby-seats">{{ 'setup.seats' | t }}</span>
                       <mat-button-toggle-group
@@ -104,16 +114,6 @@ import { SocketService } from './socket.service';
                         }
                       </mat-button-toggle-group>
                     </div>
-                    <app-mode-picker
-                      [offers]="rooms.modes()"
-                      [modeId]="room.modeId"
-                      [packId]="room.contentPackIds[0]"
-                      [addOnPackIds]="room.contentPackIds.slice(1)"
-                      [keepCurrent]="true"
-                      [disabled]="!lobby.canAct()"
-                      (picked)="setSetup($event)"
-                      (addOnsPicked)="setAddOns($event)"
-                    />
                     @if (room.modeId === 'guozhan') {
                       <mat-checkbox class="first-reveal" [disabled]="true" [checked]="room.seatCount >= firstRevealMinSeats">
                         {{ 'setup.firstReveal' | t }}

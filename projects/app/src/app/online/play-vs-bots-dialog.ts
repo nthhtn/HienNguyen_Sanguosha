@@ -30,6 +30,7 @@ export interface PlayVsBotsDialogData {
         <p class="in-progress">{{ 'rooms.inProgress' | t }}</p>
       } @else {
         <form id="play-vs-bots-form" (submit)="$event.preventDefault(); submit()">
+          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
           <div class="field seats-field">
             <span class="label" id="play-vs-bots-seats">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
@@ -44,7 +45,6 @@ export interface PlayVsBotsDialogData {
               }
             </mat-button-toggle-group>
           </div>
-          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
           @if (guozhan()) {
             <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
           }
