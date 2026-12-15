@@ -9,7 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, modeForDeck, PACKS } from 'content';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, generalsPerSeat, identityMode, MODE_REGISTRATIONS, modeForDeck, PACKS } from 'content';
 import type { DeckId } from 'content';
 import { DeckPicker } from '../deck-picker';
 import { FEATURE_FLAGS } from '../feature-flags';
@@ -150,8 +150,8 @@ export class Setup {
   readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
   protected readonly identity = computed(() => modeForDeck(this.deck()) === identityMode);
   private readonly i18n = inject(I18n);
-  // The add-on packs of the chosen deck (this screen is development only, so none is hidden), and the ones ticked.
-  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck()));
+  // The add-on packs of the chosen deck that its mode accepts (this screen is development only, so none is hidden), and the ones ticked.
+  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck() && MODE_REGISTRATIONS[modeForDeck(this.deck()).id].packIds.includes(pack.id)));
   protected readonly addOnPackIds = signal<string[]>([]);
   // The seat range of the chosen deck: Guozhan 2 to its cap, Identity 4 to what its pool can deal.
   private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck(), this.activeAddOns()) }));

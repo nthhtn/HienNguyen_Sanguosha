@@ -8,6 +8,13 @@ import { identityMaxSeats } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { isIdentityState } from '../identity-state';
 
+// The words of an element without its icons (an icon's name is its text).
+const words = (el: Element): string => {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll('mat-icon').forEach((icon) => icon.remove());
+  return copy.textContent!.replace(/\s+/g, ' ').trim();
+};
+
 describe('Setup', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => {
@@ -141,7 +148,7 @@ describe('Setup', () => {
     describe('deck', () => {
       const clickIdentity = (fixture: { detectChanges(): void }, el: HTMLElement) => {
         const radios = [...el.querySelectorAll('.deck mat-radio-button')];
-        (radios.find((r) => r.textContent!.trim() === 'Identity')!.querySelector('input') as HTMLInputElement).click();
+        (radios.find((r) => words(r).startsWith('Identity'))!.querySelector('input') as HTMLInputElement).click();
         fixture.detectChanges();
       };
       const pickSeats = (fixture: { detectChanges(): void }, el: HTMLElement, n: number) => {
@@ -153,7 +160,7 @@ describe('Setup', () => {
         const { fixture, el } = await create();
         for (const n of [2, 4, 5]) {
           pickSeats(fixture, el, n);
-          expect([...el.querySelectorAll('.deck mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Kingdom Wars', 'Identity']);
+          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
         }
       });
 
@@ -276,7 +283,7 @@ describe('Setup', () => {
       return { fixture, el: fixture.nativeElement as HTMLElement, gameService: TestBed.inject(GameService) };
     }
     const radio = (el: HTMLElement, label: string) =>
-      [...el.querySelectorAll('.deck mat-radio-button')].find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement;
+      [...el.querySelectorAll('.deck mat-radio-button')].find((r) => words(r).startsWith(label))!.querySelector('input') as HTMLInputElement;
     const choose = (fixture: { detectChanges(): void }, el: HTMLElement, label: string) => {
       radio(el, label).click();
       fixture.detectChanges();
@@ -354,12 +361,32 @@ describe('Setup', () => {
       expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
       choose(fixture, el, 'Identity');
       const box = el.querySelector('mat-checkbox.add-on')!;
-      expect(box.textContent!.trim()).toBe('OKF');
+      expect([...el.querySelectorAll('mat-checkbox.add-on')].map((b) => b.textContent!.trim())).toEqual(['OKF', 'God Generals']);
       (box.querySelector('input') as HTMLInputElement).click();
       fixture.detectChanges();
       (el.querySelector('button.start') as HTMLButtonElement).click();
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['okf'] });
       expect(isIdentityState(gameService.state()!)).toBe(true);
+    });
+
+    it('a ticked God Generals box is stored in the game rules, and a deck change drops it', async () => {
+      const { fixture, el, gameService } = await create(true);
+      choose(fixture, el, 'Identity');
+      const god = [...el.querySelectorAll('mat-checkbox.add-on')].find((b) => b.textContent!.trim() === 'God Generals')!;
+      (god.querySelector('input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      choose(fixture, el, 'Kingdom Wars');
+      expect(el.querySelector('mat-checkbox.add-on')).toBeNull();
+      choose(fixture, el, 'Identity');
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
+    });
+
+    it('badges each deck with its style and explains the badges', async () => {
+      const { el } = await create(true);
+      const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
+      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
+      expect(el.querySelector('app-mode-style-legend')!.textContent).toContain('One General per player');
     });
 
     it('an unticked OKF leaves the game rules without add-on packs, and Kingdom Wars hides the box', async () => {
