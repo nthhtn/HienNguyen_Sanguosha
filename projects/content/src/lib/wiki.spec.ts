@@ -3,7 +3,7 @@ import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
 import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
 import { libraryAddOnPackIds } from './modes/registry';
-import { OKF_2011_GENERAL_IDS } from './generals';
+import { OKF_GENERAL_IDS } from './generals';
 
 describe('wikiGenerals', () => {
   // The God Generals are an add-on, so the full list is asked for with the pack.
@@ -399,11 +399,11 @@ describe('add-on Generals in the Wiki', () => {
   });
 
   it('the real Wiki lists the 57 base Generals with no add-on, the OKF Generals too with okf, and the eight God Generals with god', () => {
-    const okf = 57 + OKF_2011_GENERAL_IDS.length;
+    const okf = 57 + OKF_GENERAL_IDS.length;
     expect(wikiGenerals()).toHaveLength(57);
     expect(wikiGenerals(['god'])).toHaveLength(65);
     expect(wikiGenerals().filter((g) => g.kingdom === 'God')).toEqual([]);
-    for (const id of OKF_2011_GENERAL_IDS) expect(wikiGenerals().map((g) => g.id)).not.toContain(id);
+    for (const id of OKF_GENERAL_IDS) expect(wikiGenerals().map((g) => g.id)).not.toContain(id);
     expect(wikiGenerals(['okf'])).toHaveLength(okf);
     expect(wikiGenerals(['okf']).find((g) => g.id === 'cao-zhi')).toMatchObject({ kingdom: 'Wei', maxHp: 3, pack: 'okf' });
     expect(wikiGenerals(['okf']).find((g) => g.id === 'yu-jin')).toMatchObject({ kingdom: 'Wei', maxHp: 4, pack: 'okf' });
@@ -414,6 +414,8 @@ describe('add-on Generals in the Wiki', () => {
     const wei = wikiGenerals(['okf']).filter((g) => g.kingdom === 'Wei');
     expect(wei.find((g) => g.id === 'cao-zhi')!.expansion).toBe('OKF2011');
     const firstOkf = wei.findIndex((g) => g.expansion === 'OKF2011');
-    expect(wei.slice(firstOkf).every((g) => g.expansion === 'OKF2011')).toBe(true);
+    expect(wei.slice(firstOkf).every((g) => g.expansion.startsWith('OKF'))).toBe(true);
+    expect(wei.find((g) => g.id === 'cao-zhang')!.expansion).toBe('OKF2012');
+    expect(wei.findIndex((g) => g.expansion === 'OKF2012')).toBeGreaterThan(wei.map((g) => g.expansion).lastIndexOf('OKF2011'));
   });
 });

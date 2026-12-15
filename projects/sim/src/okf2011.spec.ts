@@ -1,5 +1,5 @@
 import { createGame } from 'engine';
-import { OKF_2011_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
+import { OKF_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
 import { runGame } from './runGame';
 import { checkInvariants, checkRestingState } from './invariants';
 import { firedSkills } from './forcedPairing';
@@ -12,8 +12,8 @@ const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('the pool grows by the OKF Generals only when the pack is on', () => {
     expect(identityPool(registry)).toHaveLength(57);
-    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_2011_GENERAL_IDS.length);
-    for (const id of OKF_2011_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
+    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_GENERAL_IDS.length);
+    for (const id of OKF_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
   });
 
   it('8 seats, rule-based bots: games finish with no invariant broken, and Cao Zhi, once chosen, fires Fallen Bloom', () => {
@@ -242,7 +242,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('without the pack no game ever deals an OKF General', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const state = createGame(identityMode, registry, seatIds(8), seed);
-      for (const id of OKF_2011_GENERAL_IDS) expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain(id);
+      for (const id of OKF_GENERAL_IDS) expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain(id);
     }
   });
 });

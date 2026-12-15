@@ -94,6 +94,8 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
     name,
     category: 'basic',
     ...(nature ? { playsAs: 'sha', nature } : {}),
+    // A seat that may not answer with a Sha this turn (Galloping General, option 1) cannot, however the Sha is made.
+    answerCondition: (state, _pending, seatId) => !shaFlag(state, seatId, SHA_FLAGS.noAnswer),
     legalPlayTargets: (state, ctx, registry) => {
       return shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry)).map((seatId) => [{ kind: 'seat' as const, seatId }]);
     },

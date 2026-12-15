@@ -413,6 +413,12 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (foes.length === 0) return 'decline';
       return choice.options.find((o) => o.id === 'whirlwind-attack')?.id ?? choice.options.find((o) => o.id === 'whirlwind-damage')?.id ?? 'decline';
     }
+    // Galloping General: 2 or more Sha and a foe out of reach, the fewer-card option; no Sha at all, the extra card; else decline.
+    case 'galloping-general': {
+      const shas = handCards(view, me).filter((c) => isShaCard(registry, c.definitionId)).length;
+      if (shas >= 2 && farFoes(view, me).length > 0) return 'galloping-less';
+      return shas === 0 ? 'galloping-more' : 'decline';
+    }
     // Recommendation: the seat that draws is an ally, else the first seat offered.
     case 'recommendation':
       return (ally ?? harmless)?.id ?? null;

@@ -1010,5 +1010,15 @@
         "text": "Nếu Thần Tư Mã Ý giết một người chơi khác, ông có thể chơi một lượt ngay sau lượt hiện tại."
       }
     }
+  },
+  "cao-zhang": {
+    "name": "Tào Chương",
+    "title": "Hoàng tu nhi",
+    "skills": {
+      "galloping-general": {
+        "name": "Tương trì",
+        "text": "Trong giai đoạn rút bài, Tào Chương có thể chọn một trong hai: rút thêm 1 lá bài, nhưng không thể dùng Sát trong lượt này; hoặc rút ít hơn 1 lá bài, được dùng thêm 1 Sát trong lượt, và Sát của ông không bị giới hạn khoảng cách."
+      }
+    }
   }
 }

@@ -25,6 +25,8 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'move-card': { key: 'choice.label.moveToEquipment', params: () => ({}) },
   'discard-card': { key: 'choice.label.discardIt', params: () => ({}) },
   'scheme-draw': { key: 'choice.label.draw1Card', params: () => ({}) },
+  'galloping-more': { key: 'choice.label.gallopingMore', params: () => ({}) },
+  'galloping-less': { key: 'choice.label.gallopingLess', params: () => ({}) },
   'whirlwind-attack': { key: 'choice.label.whirlwindAttack', params: () => ({}) },
   'whirlwind-damage': { key: 'choice.label.whirlwindDamage', params: () => ({}) },
 };
