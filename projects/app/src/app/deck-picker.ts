@@ -5,7 +5,6 @@ import type { DeckId, ModeStyle } from 'content';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
 import { ModeStyleBadge } from './mode-style-badge';
-import { ModeStyleLegend } from './mode-style-legend';
 
 // The decks the host can pick, in the order shown. A new deck is one line here
 // plus its catalog keys (and the engine's own list of decks). `identityOnly`:
@@ -23,7 +22,7 @@ let nextId = 0;
 // to do with it.
 @Component({
   selector: 'app-deck-picker',
-  imports: [MatRadioModule, ModeStyleBadge, ModeStyleLegend, TPipe],
+  imports: [MatRadioModule, ModeStyleBadge, TPipe],
   template: `
     <div class="deck">
       <span class="label" [id]="labelId">{{ 'setup.deck' | t }}</span>
@@ -32,15 +31,12 @@ let nextId = 0;
           <mat-radio-button [value]="option.id" [disabled]="!!option.identityOnly && !includeIdentity()">{{ option.label | t }} <app-mode-style-badge [modeStyle]="option.style" /></mat-radio-button>
         }
       </mat-radio-group>
-      <app-mode-style-legend />
-      <p class="hint">{{ 'setup.deck.hint' | t }}</p>
     </div>
   `,
   styles: `
     .deck { margin-bottom: 12px; }
     .label { display: block; margin-bottom: 4px; font: var(--mat-sys-title-small); }
-    .options { display: flex; flex-wrap: wrap; gap: 0 16px; }
-    .hint { margin: 0; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    .options { display: flex; flex-direction: column; }
   `,
 })
 export class DeckPicker {

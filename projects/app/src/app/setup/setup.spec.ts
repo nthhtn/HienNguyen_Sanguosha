@@ -382,11 +382,12 @@ describe('Setup', () => {
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
     });
 
-    it('badges each deck with its style and explains the badges', async () => {
+    it('badges each deck with its style, with no legend or hint under the radios', async () => {
       const { el } = await create(true);
       const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
       expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
-      expect(el.querySelector('app-mode-style-legend')!.textContent).toContain('One General per player');
+      expect(el.querySelector('app-mode-style-legend')).toBeNull();
+      expect(el.querySelector('.deck .hint')).toBeNull();
     });
 
     it('an unticked OKF leaves the game rules without add-on packs, and Kingdom Wars hides the box', async () => {

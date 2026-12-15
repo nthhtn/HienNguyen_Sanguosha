@@ -242,10 +242,10 @@ describe('ModePicker style badges', () => {
   const badges = (el: HTMLElement) => [...el.querySelectorAll('mat-radio-group.modes app-mode-style-badge')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim());
   const boxes = (el: HTMLElement) => [...el.querySelectorAll('mat-checkbox.add-on')].map((box) => box.textContent!.trim());
 
-  it('badges each mode with the style the server offers, and explains the badges under the radios', async () => {
+  it('badges each mode with the style the server offers, with no legend', async () => {
     const { el } = await create([GUOZHAN, IDENTITY]);
     expect(badges(el)).toEqual(['groupDual General', 'personSingle General']);
-    expect(el.querySelector('app-mode-style-legend')).not.toBeNull();
+    expect(el.querySelector('app-mode-style-legend')).toBeNull();
   });
 
   it('offers God Generals beside OKF under Identity only, and drops a ticked one when the mode changes', async () => {

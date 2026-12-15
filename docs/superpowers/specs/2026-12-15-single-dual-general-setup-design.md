@@ -109,3 +109,10 @@ Date: 2026-12-15. Branch: `claude/god-generals-expansions-03239f`. Status: Imple
 - **Sub-modes:** Each of 1 vs 1, 3 vs 3 and Hulao Gate needs its own rules spec before it is registered.
 - **God Generals in other Single General modes:** The pack is offered in all `single` modes, but its deal rule is only defined for Identity. A new Single General mode must state its own God rule or not accept the `god` pack.
 - **Production:** Turning the pack on for production is a separate decision.
+
+## Changes after review
+
+- **No legend:** The developer judged the badges self-explanatory, so the legend component and its four messages were removed.
+- **No deck hint:** The line "Which card distribution the game is dealt from." was removed from the offline Setup.
+- **Label:** The offline Setup's "Deck" label is now "Mode" ("Chế độ").
+- **Layout:** The mode radios sit one per line on both screens.

@@ -6,7 +6,6 @@ import { FEATURE_FLAGS } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { ModeStyleBadge } from '../mode-style-badge';
-import { ModeStyleLegend } from '../mode-style-legend';
 import { roomModeLabel, roomPackLabel } from './room-labels';
 
 let nextId = 0;
@@ -17,7 +16,7 @@ let nextId = 0;
 // choice; the dialog decides what to do with it.
 @Component({
   selector: 'app-mode-picker',
-  imports: [MatCheckboxModule, MatRadioModule, ModeStyleBadge, ModeStyleLegend, TPipe],
+  imports: [MatCheckboxModule, MatRadioModule, ModeStyleBadge, TPipe],
   template: `
     @if (modes().length > 0) {
       <div class="picker">
@@ -30,7 +29,6 @@ let nextId = 0;
             <mat-radio-button [value]="kept" [disabled]="true">{{ label(kept) }}</mat-radio-button>
           }
         </mat-radio-group>
-        <app-mode-style-legend />
         @for (pack of addOns(); track pack.id) {
           <mat-checkbox class="add-on" [checked]="addOnPackIds().includes(pack.id)" [disabled]="disabled()" (change)="toggleAddOn(pack.id, $event.checked)">{{ packLabel(pack.id) }}</mat-checkbox>
         }
@@ -40,7 +38,7 @@ let nextId = 0;
   styles: `
     .picker { margin-bottom: 12px; }
     .label { display: block; margin-bottom: 4px; font: var(--mat-sys-title-small); }
-    .options { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 8px; }
+    .options { display: flex; flex-direction: column; margin-bottom: 8px; }
   `,
 })
 export class ModePicker {

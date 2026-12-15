@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ModeStyleBadge } from './mode-style-badge';
-import { ModeStyleLegend } from './mode-style-legend';
 
 describe('ModeStyleBadge', () => {
   const create = async (style: 'single' | 'dual') => {
@@ -23,18 +22,5 @@ describe('ModeStyleBadge', () => {
     const el = await create('dual');
     expect(el.textContent).toContain('Dual General');
     expect(el.querySelector('mat-icon')!.textContent!.trim()).toBe('group');
-  });
-});
-
-describe('ModeStyleLegend', () => {
-  it('always explains both badges', async () => {
-    await TestBed.configureTestingModule({ imports: [ModeStyleLegend] }).compileComponents();
-    const fixture = TestBed.createComponent(ModeStyleLegend);
-    fixture.detectChanges();
-    const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
-    expect(text).toContain('Single General');
-    expect(text).toContain('One General per player');
-    expect(text).toContain('Dual General');
-    expect(text).toContain('Two Generals per player, a Main and a Deputy');
   });
 });
