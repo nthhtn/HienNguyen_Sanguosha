@@ -59,6 +59,7 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
     case 'secret-plan': return colourOf(card) === 'black';
+    case 'sneak-attack': return card.suit !== 'heart'; // anything but a heart cuts the target's max HP
     case 'violent-tyrant': return card.suit === 'spade'; // a spade heals the judged seat, Dong Zhuo
     case 'fighting-soul': return ['peach', 'peach-garden'].includes(card.definitionId); // saves the judged seat
     default: return null;
@@ -114,6 +115,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'wisdom-and-foolishness': // a card for free, and the source may discard
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
+    // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
+    case 'sneak-attack':
+      return harmable(target) && target.combinedHp > 1;
     // Chastity: flip a second card only when the first is known to be bad for her.
     case 'chastity': {
       const judging = view.judgmentView;

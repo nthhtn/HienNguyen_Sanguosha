@@ -597,3 +597,13 @@ describe('Wang Yi (Chastity, Secret Plan)', () => {
     expect(picked(decide(give))).toBe('seat-b');
   });
 });
+
+describe('Ma Dai (Sneak Attack)', () => {
+  const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } as const;
+  const asked = (hp: number, targetId = 'seat-b') => asking(table({}, { generals: { 'seat-a': ['ma-dai', 'filler-dong-zhuo'] as [string, string] }, kingdoms, hp: { [targetId]: hp } }), 'sneak-attack', targetId);
+  it('uses it on a foe who would survive the damage, not on one it would kill, nor on an ally', () => {
+    expect(picked(decide(asked(4)))).toBe('use');
+    expect(picked(decide(asked(1)))).toBe('decline');
+    expect(picked(decide(asked(4, 'seat-c')))).toBe('decline');
+  });
+});

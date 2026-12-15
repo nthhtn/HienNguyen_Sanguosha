@@ -1048,5 +1048,19 @@
         "text": "Vào đầu lượt và cuối lượt của mình, nếu chưa đầy Sinh lực, Vương Dị có thể lật một lá phán xét. Nếu là màu đen, bà rút X lá bài từ chồng bài, X bằng hiệu giữa Sinh lực tối đa và Sinh lực hiện tại của bà. Sau đó bà đưa toàn bộ các lá bài này cho một người chơi bất kỳ."
       }
     }
+  },
+  "ma-dai": {
+    "name": "Mã Đại",
+    "title": "Lâm nguy thụ mệnh",
+    "skills": {
+      "sneak-attack": {
+        "name": "Tiềm tập",
+        "text": "Mỗi khi Mã Đại dùng Sát gây sát thương cho một người chơi ở khoảng cách 1, ông có thể phán xét. Nếu không phải cơ, thay vì chịu sát thương, mục tiêu bị giảm 1 Sinh lực tối đa."
+      },
+      "horsemanship": {
+        "name": "Mã thuật",
+        "text": "Mã Đại luôn có Tọa kỵ công -1, tăng tầm đánh của ông thêm 1."
+      }
+    }
   }
 }

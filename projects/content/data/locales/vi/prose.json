@@ -84,6 +84,7 @@
     "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
     "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực",
     "chastity": "Lật lá phán xét thứ hai, lá này thay lá đầu",
+    "sneak-attack": "Phán xét: không phải cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương",
     "secret-plan": "Phán xét: gặp lá đen thì rút số lá bài bằng Sinh lực đã mất rồi đưa hết cho một người chơi"
   },
   "selection": {
@@ -276,6 +277,10 @@
       "black": "{owner} rút bài và đưa cho một người chơi",
       "red": "Bà không rút thêm bài"
     },
+    "sneak-attack": {
+      "cut": "{source} giảm 1 Sinh lực tối đa thay vì chịu sát thương",
+      "damage": "Sát thương diễn ra"
+    },
     "lament": {
       "heal": "{seat} hồi 1 Sinh lực",
       "draw": "{seat} rút 2 lá bài",
@@ -303,6 +308,7 @@
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
     "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",
+    "sneak-attack": "Khác cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương.",
     "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
   }
 }
