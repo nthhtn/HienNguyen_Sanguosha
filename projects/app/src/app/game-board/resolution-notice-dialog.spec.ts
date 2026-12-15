@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import type { GameState } from 'engine';
 import type { ResolutionNoticeContent } from 'content';
-import { NOTICE_SECONDS, noticeForce, ResolutionNoticeDialog } from './resolution-notice-dialog';
+import { NOTICE_ENTRY_MS, NOTICE_SECONDS, noticeForce, ResolutionNoticeDialog } from './resolution-notice-dialog';
 
 const seat = (id: string, kingdom: string, main: string, hp = 3) => ({
   id, kingdom, combinedHp: hp, maxCombinedHp: 4,
@@ -114,7 +114,7 @@ describe('ResolutionNoticeDialog', () => {
     expect(NOTICE_SECONDS).toBe(5);
     const { fixture, el, close } = render(content());
     expect(el.querySelector('.timer .seconds')!.textContent).toBe('5s');
-    jest.advanceTimersByTime(4000);
+    jest.advanceTimersByTime(NOTICE_ENTRY_MS + 4000);
     fixture.detectChanges();
     expect(el.querySelector('.timer .seconds')!.textContent).toBe('1s');
     expect(close).not.toHaveBeenCalled();
@@ -123,10 +123,26 @@ describe('ResolutionNoticeDialog', () => {
     expect(el.querySelector('button')).toBeNull();
   });
 
+  it('does not start the clock until the popup has finished appearing', () => {
+    const { fixture, el, close } = render(content());
+    jest.advanceTimersByTime(NOTICE_ENTRY_MS - 1);
+    fixture.detectChanges();
+    expect(el.querySelector('.timer .seconds')!.textContent).toBe('5s');
+    jest.advanceTimersByTime(5000);
+    expect(close).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
   it('lasts as long as the notice asks for, when it asks for longer', () => {
     const { fixture, el, close } = render(content({ seconds: 10 }));
     expect(el.querySelector('.timer .seconds')!.textContent).toBe('10s');
-    expect(el.querySelector('.timer .fill')!.getAttribute('style')).toContain('100%');
+    const fill = el.querySelector('.timer .fill')!;
+    expect(fill.classList.contains('running')).toBe(false);
+    jest.advanceTimersByTime(NOTICE_ENTRY_MS);
+    fixture.detectChanges();
+    expect(fill.classList.contains('running')).toBe(true);
+    expect(fill.getAttribute('style')).toContain('10s');
     jest.advanceTimersByTime(9000);
     fixture.detectChanges();
     expect(el.querySelector('.timer .seconds')!.textContent).toBe('1s');
