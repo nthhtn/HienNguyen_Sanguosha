@@ -235,6 +235,8 @@ const ABILITY_HINTS: Record<string, string> = {
   rescued: 'A Peach from another Wu seat heals 2 HP instead of 1',
   takeover: 'Let {target} Compete with you; if you win, you keep both cards',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
+  chastity: 'Flip a second judgment card; it replaces the first',
+  'secret-plan': 'Judge: on black, draw as many cards as HP lost and give them all to one seat',
 };
 
 export function abilityHint(abilityId: string, locale = 'en'): string | null {
@@ -476,6 +478,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
   },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
   'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
+  'secret-plan': { black: '{owner} draws cards and gives them to one seat', red: 'No cards are drawn' },
   lament: {
     heal: '{seat} heals 1 HP',
     draw: '{seat} draws 2 cards',
@@ -504,6 +507,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
   'military-farm': 'Anything but a heart is stashed as a Farm.',
   'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
+  'secret-plan': 'A black card draws as many cards as HP lost, then all go to one seat.',
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 

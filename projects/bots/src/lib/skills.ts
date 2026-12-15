@@ -58,6 +58,7 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
     case 'iron-cavalry': return colourOf(card) === 'red';
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
+    case 'secret-plan': return colourOf(card) === 'black';
     case 'violent-tyrant': return card.suit === 'spade'; // a spade heals the judged seat, Dong Zhuo
     default: return null;
   }
@@ -110,7 +111,13 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'wine-poems': // its ask is the flip face up after damage
     case 'mourning': // cards for free, up to her lost HP
     case 'wisdom-and-foolishness': // a card for free, and the source may discard
+    case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
+    // Chastity: flip a second card only when the first is known to be bad for her.
+    case 'chastity': {
+      const judging = view.judgmentView;
+      return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
+    }
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {
       const cards = handSize(view, me);
@@ -366,6 +373,11 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const foes = others(view, me).filter((s) => !isAlly(me, s, view));
       if (foes.length === 0) return 'decline';
       return choice.options.find((o) => o.id === 'whirlwind-attack')?.id ?? choice.options.find((o) => o.id === 'whirlwind-damage')?.id ?? 'decline';
+    }
+    // Secret Plan: the cards go to the ally with the fewest hand cards, else she keeps them.
+    case 'secret-plan': {
+      const mates = seats.filter((s) => s.id !== me.id && isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return (mates[0] ?? me).id;
     }
     // Element of Surprise: the Tool that hits the most foes (or heals the most allies), else a Duel at a foe, else Draw Two.
     case 'element-of-surprise': {

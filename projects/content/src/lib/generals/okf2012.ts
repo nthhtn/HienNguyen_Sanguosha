@@ -1,7 +1,8 @@
-import type { ContentRegistry, DamageDealtEvent, Effect, GameState, SkillDefinition, Target } from 'engine';
+import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
+import { drawPileTop } from 'engine';
 import type { GeneralSkillSet } from './types';
 import type { GeneralOwner } from 'engine';
-import { ask, choiceOf, discardMoves, draw, isLiving, on, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, handZoneId, isHurt, isLiving, lastDrawnBy, on, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { SHA_FLAGS, handOf } from '../shared/queries';
 import { colourFor } from '../shared/suits';
@@ -121,4 +122,63 @@ export const wisdomAndFoolishness: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }];
+// Chastity (Wang Yi, may): before a judgment of hers takes effect she may flip the next card of the draw pile as a second
+// judgment card: it replaces the first, which is discarded. She is asked first and once per judgment, so another seat's
+// changer (Devil) may still change the new card. A mark in the judgment's own data (it travels with every replacement)
+// keeps her from being asked again, whether she used it or declined. Not offered with an empty draw pile.
+type Shown = Extract<Effect, { kind: 'JudgmentShownEffect' }>;
+export const chastity: SkillDefinition = {
+  id: 'chastity',
+  triggers: [
+    on<Shown>('before:JudgmentShownEffect', {
+      condition: (state, shown, owner) => shown.judgment.seatId === owner.seatId && !shown.judgment.data?.['chastity'] && drawPileTop(state, 1).length > 0,
+      effect: (state, shown, owner): Effect[] => {
+        const [top] = drawPileTop(state, 1);
+        const marked = { ...shown.judgment, data: { ...shown.judgment.data, chastity: true } };
+        return [
+          {
+            kind: 'AskUseEffect', owner, abilityId: owner.skillId, targetSeatId: shown.judgment.seatId, judgmentChange: true,
+            effects: [{ kind: 'ReplaceJudgmentEffect', judgment: marked, withCardInstanceId: top.instanceId, owner, abilityId: owner.skillId }],
+            otherwise: [{ ...shown, judgment: marked }],
+          },
+        ];
+      },
+    }),
+  ],
+};
+
+// Secret Plan (Wang Yi, may): at the start of her Start Phase and of her End Phase, when hurt, she judges. Black (spade or
+// club as she counts suits): she draws as many cards as HP she misses, then gives every one of them to one seat of her
+// choice (herself included). Red: nothing.
+export const secretPlanOutcome = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'black' | 'red' =>
+  colourFor(state, seatId, judged, registry) === 'black' ? 'black' : 'red';
+export const secretPlan: SkillDefinition = {
+  id: 'secret-plan',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => (event.phase === 'Start' || event.phase === 'End') && event.seatId === owner.seatId && isLiving(state, owner.seatId) && isHurt(state, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }])],
+    }),
+  ],
+  onJudged: (state, { owner, judged, done }, registry) => {
+    if (secretPlanOutcome(state, owner.seatId, judged, registry) !== 'black') return [done];
+    const seat = state.seats.find((s) => s.id === owner.seatId)!;
+    return [done, used(owner, 'black'), draw(owner.seatId, seat.maxCombinedHp - seat.combinedHp), skillStep(owner, 'give')];
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    const own = handZoneId(state, owner.seatId);
+    const held = new Set(handOf(state, owner.seatId).map((c) => c.instanceId));
+    const cards = lastDrawnBy(state, owner.seatId).filter((id) => held.has(id));
+    if (cards.length === 0) return [];
+    const seats = state.seats.filter((s) => !s.eliminated).map((s) => s.id);
+    return [
+      choiceOf(state, owner, {
+        verb: 'give',
+        options: seatOptions(seats, (id) => (id === owner.seatId ? [] : cards.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: handZoneId(state, id), onlyFrom: own })))),
+      }),
+    ];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }];

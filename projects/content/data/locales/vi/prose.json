@@ -74,7 +74,9 @@
     "exaltation": "Cho Tào Phi rút 1 lá bài",
     "rescued": "Đào của người thuộc Ngô khác hồi 2 Sinh lực thay vì 1",
     "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
-    "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực"
+    "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực",
+    "chastity": "Lật lá phán xét thứ hai, lá này thay lá đầu",
+    "secret-plan": "Phán xét: gặp lá đen thì rút số lá bài bằng Sinh lực đã mất rồi đưa hết cho một người chơi"
   },
   "selection": {
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
@@ -249,6 +251,10 @@
       "heal": "{owner} hồi 1 Sinh lực",
       "nothing": "Đổng Trác không được hồi Sinh lực"
     },
+    "secret-plan": {
+      "black": "{owner} rút bài và đưa cho một người chơi",
+      "red": "Bà không rút thêm bài"
+    },
     "lament": {
       "heal": "{seat} hồi 1 Sinh lực",
       "draw": "{seat} rút 2 lá bài",
@@ -274,6 +280,7 @@
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
+    "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",
     "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
   }
 }

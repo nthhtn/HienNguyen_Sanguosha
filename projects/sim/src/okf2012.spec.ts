@@ -55,4 +55,26 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(surprise).toBe(true);
     expect(wisdom).toBe(true);
   }, 1800000);
+
+  it('rule-based bots: Wang Yi, once chosen, fires Secret Plan and Chastity with no invariant broken', () => {
+    const failures: string[] = [];
+    let plan = false;
+    let chastity = false;
+    for (let seed = 1; seed <= 1500 && !(plan && chastity); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 29 + 3, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'wang-yi') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('secret-plan')) plan = true;
+        if (finalState.log.some((e) => e.kind === 'JudgmentChangedEvent' && e.abilityId === 'chastity')) chastity = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(plan).toBe(true);
+    expect(chastity).toBe(true);
+  }, 1800000);
 });
