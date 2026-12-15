@@ -1034,5 +1034,19 @@
         "text": "Mỗi khi Tuân Du chịu sát thương, ông có thể rút 1 lá bài rồi cho mọi người xem bài trên tay. Nếu tất cả cùng màu, nguồn sát thương phải bỏ một lá bài trên tay."
       }
     }
+  },
+  "wang-yi": {
+    "name": "Vương Dị",
+    "title": "Nữ anh hùng quyết đoán",
+    "skills": {
+      "chastity": {
+        "name": "Trinh liệt",
+        "text": "Mỗi khi Vương Dị lật một lá phán xét, bà có thể lật thêm một lá phán xét thứ hai. Lá thứ hai là lá phán xét có hiệu lực."
+      },
+      "secret-plan": {
+        "name": "Bí kế",
+        "text": "Vào đầu lượt và cuối lượt của mình, nếu chưa đầy Sinh lực, Vương Dị có thể lật một lá phán xét. Nếu là màu đen, bà rút X lá bài từ chồng bài, X bằng hiệu giữa Sinh lực tối đa và Sinh lực hiện tại của bà. Sau đó bà đưa toàn bộ các lá bài này cho một người chơi bất kỳ."
+      }
+    }
   }
 }

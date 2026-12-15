@@ -1,4 +1,5 @@
 import type { GameState } from 'engine';
+import { usedCardOf } from 'engine';
 import { card, harness, handIds, hp, ids, table, askedAbout } from './skills.testing';
 import { SHA_FLAGS, shaFlag } from '../shared/queries';
 
@@ -253,5 +254,106 @@ describe('Xun You: Wisdom and Foolishness', () => {
     expect(askedAbout(dying)).toBe('wisdom-and-foolishness');
     const gone = { ...start([red('r1')]), seats: start([red('r1')]).seats.map((x) => (x.id === 'seat-a' ? { ...x, eliminated: true } : x)) };
     expect(askedAbout(h.run(gone, [dmg()]))).toBeNull();
+  });
+});
+
+describe('Wang Yi: Chastity', () => {
+  const wy = { generals: { 'seat-a': ['wang-yi', 'filler-dong-zhuo'] as [string, string] } };
+  const capture = card('cp', 'capture', 'spade', 6);
+  const bad = card('j', 'sha', 'club', 9);
+  const good = card('k', 'sha', 'heart', 13);
+  // seat-a, or `judged`, is judged for a Capture; the draw pile holds `top` cards.
+  const judged = (top: ReturnType<typeof card>[], judgedSeat = 'seat-a', o: Parameters<typeof table>[1] = wy, cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    h.run(table({ drawPile: top, ...cards }, o), [{ kind: 'JudgeEffect', seatId: judgedSeat, reader: { kind: 'card', card: usedCardOf(capture) } }]);
+  const changed = (s: GameState) => s.log.filter((e) => e.kind === 'JudgmentChangedEvent');
+
+  it('is asked before her own judgment takes effect', () => {
+    expect(askedAbout(judged([bad, good, card('x', 'shan')]))).toBe('chastity');
+  });
+
+  it('using it discards the first card, flips the next one, and that is the judgment (a heart spares the Capture)', () => {
+    const s = h.use(judged([bad, good, card('x', 'shan')]));
+    expect(askedAbout(s)).toBeNull();
+    expect(changed(s)).toHaveLength(1);
+    expect(changed(s)[0]).toMatchObject({ judgedSeatId: 'seat-a', card: { instanceId: 'k' }, replaced: { instanceId: 'j' } });
+    expect(ids(s, 'discardPile')).toEqual(['j', 'k']);
+    expect(s.turn.flags?.['skip-play']).toBeFalsy();
+  });
+
+  it('declining lets the first card stand', () => {
+    const s = h.decline(judged([bad, good, card('x', 'shan')]));
+    expect(changed(s)).toHaveLength(0);
+    expect(ids(s, 'discardPile')).toEqual(['j']);
+  });
+
+  it('is not asked for another seat\'s judgment', () => {
+    expect(askedAbout(judged([bad, good, card('x', 'shan')], 'seat-c'))).toBeNull();
+  });
+
+  it('is not offered when no card is left to flip', () => {
+    expect(askedAbout(judged([bad]))).toBeNull();
+  });
+
+  it('a Devil holder may still change the new card; Wang Yi is not asked again', () => {
+    const o = { generals: { 'seat-a': ['wang-yi', 'filler-dong-zhuo'] as [string, string], 'seat-b': ['sima-yi', 'filler-xun-yu'] as [string, string] } };
+    let s = h.use(judged([bad, good, card('x', 'shan')], 'seat-a', o, { 'seat-b:hand': [card('h1', 'peach', 'heart', 2)] }));
+    expect(askedAbout(s)).toBe('devil');
+    s = h.select(h.use(s), 'h1');
+    expect(askedAbout(s)).toBeNull();
+    expect(changed(s)).toHaveLength(2);
+  });
+});
+
+describe('Wang Yi: Secret Plan', () => {
+  const kw = h;
+  const wy = { generals: { 'seat-a': ['wang-yi', 'filler-dong-zhuo'] as [string, string] } };
+  const black = card('j', 'sha', 'club', 9);
+  const red = card('r', 'sha', 'heart', 9);
+  const draws = [card('d1', 'shan', 'heart', 2), card('d2', 'shan', 'heart', 3), card('d3', 'shan', 'heart', 4)];
+  // Wang Yi's own turn, from the phase given, with 2 HP missing by default.
+  // 'Start': seat-d's turn ends and hers begins. 'End': her Discard Phase ends and her End Phase begins.
+  const turn = (phase: 'Start' | 'End', top: ReturnType<typeof card>[], o: Parameters<typeof table>[1] = {}) =>
+    kw.settle(table({ drawPile: [...top, ...draws] }, phase === 'Start' ? { ...wy, owner: 'seat-d', phase: 'End', hp: { 'seat-a': 2 }, ...o } : { ...wy, owner: 'seat-a', phase: 'Discard', hp: { 'seat-a': 2 }, ...o }));
+  const decline = (s: GameState) => (askedAbout(s) === 'chastity' ? kw.decline(s) : s);
+
+  it('is asked at the start of her turn when hurt, and not at full HP', () => {
+    expect(askedAbout(turn('Start', [black]))).toBe('secret-plan');
+    expect(askedAbout(turn('Start', [black], { hp: { 'seat-a': 4 } }))).toBeNull();
+  });
+
+  it('is asked at the end of her turn too', () => {
+    expect(askedAbout(turn('End', [black]))).toBe('secret-plan');
+  });
+
+  it('a black judgment: she draws as many cards as HP lost and gives them all to one seat', () => {
+    let s = decline(kw.use(turn('Start', [black])));
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-a', 'seat-b', 'seat-c', 'seat-d']);
+    s = kw.choose(s, 'seat-b');
+    expect(handIds(s, 'seat-b')).toEqual(['d1', 'd2']);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+  });
+
+  it('she may give them to herself', () => {
+    const s = kw.choose(decline(kw.use(turn('Start', [black]))), 'seat-a');
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
+  });
+
+  it('a red judgment: nothing happens', () => {
+    const s = decline(kw.use(turn('Start', [red])));
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    expect(s.pendingChoice).toBeUndefined();
+  });
+
+  it('declining does not judge', () => {
+    const s = kw.decline(turn('Start', [black]));
+    expect(s.log.some((e) => e.kind === 'JudgmentEvent')).toBe(false);
+  });
+
+  it('its own judgment can be changed by Chastity', () => {
+    let s = kw.use(turn('Start', [red, black]));
+    expect(askedAbout(s)).toBe('chastity');
+    s = kw.use(s);
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
   });
 });

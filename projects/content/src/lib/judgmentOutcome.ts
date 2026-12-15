@@ -10,6 +10,7 @@ import { lamentOutcome, militaryFarmOutcome } from './generals/mountain';
 import { ironCavalryOutcome } from './generals/shu';
 import { lightningStrikeOutcome } from './generals/wind';
 import { riverGoddessOutcome, unyieldingOutcome } from './generals/wei';
+import { secretPlanOutcome } from './generals/okf2012';
 
 // What a settled judgment will do to the table, in outcome keys that `judgmentOutcomeText`
 // (display.ts) has text for. Every decision is the reader's own: the function its `onJudged`
@@ -72,6 +73,7 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'military-farm': { farm: good(), discard: bad() },
   'violent-tyrant': { heal: good(), nothing: bad() },
   'fighting-soul': { saved: good(), dies: bad() },
+  'secret-plan': { black: good(), red: bad() },
   lament: { heal: good(), draw: good(), discard2: good(), discard1: good(), 'face-down': good(), 'face-up': good(), none: bad() },
 };
 
@@ -117,6 +119,7 @@ const READERS: Record<string, Decide> = {
   'violent-tyrant': (state, view, registry) => ({ key: violentTyrantOutcome(state, view.seatId, view.card, registry) }),
   'fighting-soul': (_state, view) => ({ key: fightingSoulOutcome(view.card) }),
   // The judged seat is the victim; the damage source rides in the judgment's data.
+  'secret-plan': (state, view, registry) => ({ key: secretPlanOutcome(state, view.seatId, view.card, registry) }),
   lament: (state, view, registry) => {
     const source = view.data?.['source'] as string | undefined;
     return { key: lamentOutcome(state, view.seatId, source, view.card, registry), source: source ?? null };

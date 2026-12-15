@@ -573,3 +573,27 @@ describe('Xun You (Element of Surprise, Wisdom and Foolishness)', () => {
     expect(picked(decide(two))).not.toBe('UseSkillAction');
   });
 });
+
+describe('Wang Yi (Chastity, Secret Plan)', () => {
+  const wy = { generals: { 'seat-a': ['wang-yi', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const judging = (card1: CardInstance): GameState => ({
+    ...asking(table({}, wy), 'chastity'),
+    judgmentView: { seatId: 'seat-a', reader: { kind: 'skill', owner: general('seat-a', 'secret-plan') }, card: card1, changes: [], settled: false, rounds: 0 },
+  });
+  it('flips a second card only when the first is bad for her', () => {
+    expect(picked(decide(judging(card('b', 'sha', 'club', 5))))).toBe('decline');
+    expect(picked(decide(judging(card('r', 'sha', 'heart', 5))))).toBe('use');
+  });
+  it('uses Secret Plan, and gives the cards to the ally with the fewest hand cards', () => {
+    expect(picked(decide(asking(table({}, wy), 'secret-plan')))).toBe('use');
+    const give: GameState = {
+      ...table({ 'seat-a:hand': [card('x', 'shan'), card('y', 'shan')], 'seat-b:hand': [card('z', 'shan')] }, wy),
+      pendingChoice: {
+        id: 'g', seatId: 'seat-a', verb: 'give',
+        reason: { kind: 'ability', owner: general('seat-a', 'secret-plan'), abilityId: 'secret-plan' },
+        options: ['seat-a', 'seat-b', 'seat-c', 'seat-d'].map((id) => ({ id, shows: { kind: 'seat' as const, seatId: id }, effects: [] })),
+      },
+    };
+    expect(picked(decide(give))).toBe('seat-b');
+  });
+});
