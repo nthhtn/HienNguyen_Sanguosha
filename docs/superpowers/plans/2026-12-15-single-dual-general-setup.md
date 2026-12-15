@@ -113,7 +113,7 @@
 - Modify: `projects/app/src/app/i18n/en.ts`, `vi.ts`, `projects/app/src/app/online/room-labels.ts` (`roomPackLabel`), `projects/app/src/styles.scss` (two color variables)
 
 **Interfaces:**
-- Produces: `<app-mode-style-badge [style]="'single' | 'dual'">` and `<app-mode-style-legend />`, both standalone; message keys `modeStyle.single` ("Single General" / "Đơn tướng"), `modeStyle.dual` ("Dual General" / "Song tướng"), `modeStyle.legend.single` ("One General per player" / "Mỗi người một Tướng"), `modeStyle.legend.dual` ("Two Generals per player, a Main and a Deputy" / "Mỗi người hai Tướng: Chủ tướng và Phó tướng"), `roomPack.god` ("God Generals" / "Thần tướng"); `roomPack.okf` Vietnamese becomes "Nhất Tướng Thành Danh"; `roomPackLabel('god')` returns `roomPack.god`.
+- Produces: `<app-mode-style-badge [modeStyle]="'single' | 'dual'">` and `<app-mode-style-legend />`, both standalone; message keys `modeStyle.single` ("Single General" / "Đơn tướng"), `modeStyle.dual` ("Dual General" / "Song tướng"), `modeStyle.legend.single` ("One General per player" / "Mỗi người một Tướng"), `modeStyle.legend.dual` ("Two Generals per player, a Main and a Deputy" / "Mỗi người hai Tướng: Chủ tướng và Phó tướng"), `roomPack.god` ("God Generals" / "Thần tướng"); `roomPack.okf` Vietnamese becomes "Nhất Tướng Thành Danh"; `roomPackLabel('god')` returns `roomPack.god`.
 - Colors: `--style-single` teal, `--style-dual` purple.
 
 - [ ] **Step 1: Write failing specs:** the badge renders the style's words and an icon (`person` for single, `group` for dual) and sets the same text as its accessible name; the legend always renders both entries; `roomPackLabel('god')` and `roomPackLabel('okf')` in English and Vietnamese.
