@@ -33,4 +33,26 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(failures).toEqual([]);
     expect(fired).toBe(true);
   }, 1200000);
+
+  it('rule-based bots: Xun You, once chosen, fires Element of Surprise and Wisdom and Foolishness with no invariant broken', () => {
+    const failures: string[] = [];
+    let surprise = false;
+    let wisdom = false;
+    for (let seed = 1; seed <= 1500 && !(surprise && wisdom); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 23 + 11, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'xun-you') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('element-of-surprise')) surprise = true;
+        if (fired.has('wisdom-and-foolishness')) wisdom = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(surprise).toBe(true);
+    expect(wisdom).toBe(true);
+  }, 1800000);
 });

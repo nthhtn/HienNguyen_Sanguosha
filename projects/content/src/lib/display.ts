@@ -323,6 +323,7 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'winning-hearts': 'Take this heart card?',
+  'element-of-surprise': 'Choose a Tool to use with your whole hand',
   'brilliant-scheme': 'Attack the named seat, or draw 1 card',
   upheaval: 'Choose a seat to play a Slash at, or pass',
   collapse: 'Choose how Collapse costs you',
@@ -355,6 +356,8 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'fierce-wind/seat': { prompt: 'Choose a Star to discard', confirm: 'Discard' },
   'heavy-fog/stars': { prompt: 'Choose the seats to shield', confirm: 'Choose' },
   'heavy-fog/fog': { prompt: 'Choose a Star to discard for each seat', confirm: 'Discard' },
+  'element-of-surprise/target': { prompt: 'Choose the targets', confirm: 'Choose' },
+  'wisdom-and-foolishness/discarded': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
   'alliance/swap': { prompt: 'Choose cards to discard for Alliance', confirm: 'Discard' },
   'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },

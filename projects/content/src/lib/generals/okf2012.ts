@@ -1,9 +1,10 @@
-import type { Effect, SkillDefinition } from 'engine';
+import type { ContentRegistry, DamageDealtEvent, Effect, GameState, SkillDefinition, Target } from 'engine';
 import type { GeneralSkillSet } from './types';
 import type { GeneralOwner } from 'engine';
-import { choiceOf, on, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, isLiving, on, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { SHA_FLAGS } from '../shared/queries';
+import { SHA_FLAGS, handOf } from '../shared/queries';
+import { colourFor } from '../shared/suits';
 
 // The OKF 2012 Generals' skills (OKF 2012 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the OKF 2011 ones do.
@@ -37,4 +38,87 @@ export const gallopingGeneral: SkillDefinition = {
   ],
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }];
+// Element of Surprise (Xun You, may, once per Play Phase): his entire hand, at least 1 card, is used as one non-delay Tool.
+// It is an active skill so the hand stays the Tool's own cards (Evil Hero can still take them): he picks the Tool, then
+// its targets, and only the last confirm moves the hand and spends the use, so backing out costs nothing. The card is
+// red or black when every card is, else colourless. The Tools are the Identity deck's non-delay ones he can play.
+const ELEMENT_TOOLS = ['barbarians', 'hail-of-arrows', 'peach-garden', 'harvest', 'draw-two', 'duel', 'break', 'steal', 'coerce'] as const;
+const elementKey = (seatId: string) => `${seatId}:element-of-surprise`;
+const seatOf = (target: Target) => (target.kind === 'seat' ? target.seatId : '');
+
+// The target lists the whole hand could be used at as `toolId` (a list of none for a Tool with no target).
+const toolLists = (state: GameState, seatId: string, toolId: string, registry: ContentRegistry): Target[][] =>
+  registry.cards.get(toolId)?.legalPlayTargets?.(state, { seatId, cardInstanceId: handOf(state, seatId)[0]?.instanceId ?? '' }, registry) ?? [];
+const usableTools = (state: GameState, seatId: string, registry: ContentRegistry) => ELEMENT_TOOLS.filter((id) => toolLists(state, seatId, id, registry).length > 0);
+
+export const elementOfSurprise: SkillDefinition = {
+  id: 'element-of-surprise',
+  active: {
+    canUse: (state, { seatId }, registry) => !state.turn.abilityUses?.[elementKey(seatId)] && handOf(state, seatId).length > 0 && usableTools(state, seatId, registry).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        options: [
+          ...usableTools(state, seatId, registry).map((id) => ({ id: `tool/${id}`, shows: { kind: 'label' as const, text: registry.cards.get(id)!.name }, effects: [skillStep(owner, 'tool', { tool: id, chosen: [] })] })),
+          { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
+        ],
+      }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const tool = step.data?.['tool'] as string;
+    const earlier = (step.data?.['chosen'] as string[] | undefined) ?? [];
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    const chosen = step.step === 'target' ? [...earlier, ...picked] : earlier;
+    if (!isLiving(state, owner.seatId) || handOf(state, owner.seatId).length === 0) return [];
+    const lists = toolLists(state, owner.seatId, tool, registry!).filter((l) => chosen.every((id, i) => seatOf(l[i]) === id));
+    const next = [...new Set(lists.filter((l) => l.length > chosen.length).map((l) => seatOf(l[chosen.length])))];
+    if (next.length > 0) {
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: next, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'target', { tool, chosen }) }, onCancel: [] })];
+    }
+    if (!lists.some((l) => l.length === chosen.length)) return [];
+    const hand = handOf(state, owner.seatId);
+    const colours = new Set(hand.map((c) => colourFor(state, owner.seatId, c, registry!)));
+    const colour = colours.size === 1 ? [...colours][0] : 'none';
+    return [
+      { kind: 'IncrementEffect', scope: 'turn', key: elementKey(owner.seatId), by: 1 },
+      used(owner, 'used'),
+      { kind: 'UseCardEffect', seatId: owner.seatId, card: { as: tool, colour, physical: hand }, targets: chosen.map((seatId): Target => ({ kind: 'seat', seatId })) },
+    ];
+  },
+};
+
+// Wisdom and Foolishness (Xun You, may): once per damage instance, he draws 1 card and shows his whole hand; if every card
+// is one colour (a lone card is), the damage source, if any seat, discards a hand card of its choice.
+export const wisdomAndFoolishness: SkillDefinition = {
+  id: 'wisdom-and-foolishness',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (_state, event, owner): Effect[] => {
+        const source = event.damage.source?.kind === 'seat' ? event.damage.source.seatId : null;
+        return [ask(owner, [used(owner, 'drew'), draw(owner.seatId, 1), skillStep(owner, 'show', { source })])];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    if (step.step === 'show') {
+      const hand = handOf(state, owner.seatId);
+      const shows = hand.map((c): Effect => ({ kind: 'ShowCardEffect', seatId: owner.seatId, cardInstanceId: c.instanceId, abilityId: owner.skillId }));
+      const source = step.data?.['source'] as string | null;
+      const same = new Set(hand.map((c) => colourFor(state, owner.seatId, c, registry!))).size === 1;
+      if (!source || !same || !isLiving(state, source) || handOf(state, source).length === 0) return shows;
+      return [
+        ...shows,
+        selectionOf(state, owner, { of: 'cards', eligibleIds: handOf(state, source).map((c) => c.instanceId), min: 1, max: 1, seatId: source, targetSeatId: owner.seatId, then: { kind: 'skill-step', step: skillStep(owner, 'discarded', { source }) } }),
+      ];
+    }
+    const cards = ((step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => handOf(state, step.data?.['source'] as string).some((c) => c.instanceId === id));
+    return cards.length === 0 ? [] : discardMoves(state, cards);
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }];

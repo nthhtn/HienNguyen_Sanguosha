@@ -1020,5 +1020,19 @@
         "text": "Trong giai đoạn rút bài, Tào Chương có thể chọn một trong hai: rút thêm 1 lá bài, nhưng không thể dùng Sát trong lượt này; hoặc rút ít hơn 1 lá bài, được dùng thêm 1 Sát trong lượt, và Sát của ông không bị giới hạn khoảng cách."
       }
     }
+  },
+  "xun-you": {
+    "name": "Tuân Du",
+    "title": "Mưu chủ của Tào Ngụy",
+    "skills": {
+      "element-of-surprise": {
+        "name": "Kỳ sách",
+        "text": "Trong giai đoạn ra bài, một lần mỗi lượt, nếu Tuân Du còn ít nhất 1 lá bài trên tay, ông có thể dùng toàn bộ bài trên tay như một lá cẩm nang không trì hoãn bất kỳ."
+      },
+      "wisdom-and-foolishness": {
+        "name": "Trí ngu",
+        "text": "Mỗi khi Tuân Du chịu sát thương, ông có thể rút 1 lá bài rồi cho mọi người xem bài trên tay. Nếu tất cả cùng màu, nguồn sát thương phải bỏ một lá bài trên tay."
+      }
+    }
   }
 }

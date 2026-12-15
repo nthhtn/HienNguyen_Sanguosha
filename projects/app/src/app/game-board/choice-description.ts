@@ -55,6 +55,11 @@ function labelOptionText(optionId: string | undefined, text: string, tr: Transla
   if (!optionId) return text;
   const look = Object.prototype.hasOwnProperty.call(LOOK_LABELS, optionId) ? LOOK_LABELS[optionId] : undefined;
   if (look && englishTranslator(look) === text) return tr(look);
+  // Xun You's Element of Surprise: a Tool by its card id, shown by the card's name in the viewer's language.
+  if (optionId.startsWith('tool/')) {
+    const toolId = optionId.slice('tool/'.length);
+    return (cardDisplayData(toolId, 'en')?.name ?? '') === text ? cardName(toolId, tr) : text;
+  }
   const form = optionId.split('/');
   if (form.length === 2) {
     // Zuo Ci's pick of a Form's skill: "Skill (General)".
