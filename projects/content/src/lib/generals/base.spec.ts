@@ -1,6 +1,6 @@
 import { generalsData } from '../../../data/generals';
 import { skillIdOf } from '../display';
-import { BASE_GENERAL_IDS, FIRE_GENERAL_IDS, FOREST_GENERAL_IDS, GENERAL_SKILLS, MOUNTAIN_GENERAL_IDS, OKF_2011_GENERAL_IDS, WIND_GENERAL_IDS } from './index';
+import { BASE_GENERAL_IDS, FIRE_GENERAL_IDS, FOREST_GENERAL_IDS, GENERAL_SKILLS, MOUNTAIN_GENERAL_IDS, OKF_GENERAL_IDS, WIND_GENERAL_IDS } from './index';
 
 describe('the base Generals', () => {
   it('define every skill in their data, in order, with matching Lord flags', () => {
@@ -13,7 +13,7 @@ describe('the base Generals', () => {
   });
 
   it('only base, Wind, Fire, Forest, Mountain and OKF 2011 Generals have skills', () => {
-    expect([...GENERAL_SKILLS.keys()].sort()).toEqual([...BASE_GENERAL_IDS, ...WIND_GENERAL_IDS, ...FIRE_GENERAL_IDS, ...FOREST_GENERAL_IDS, ...MOUNTAIN_GENERAL_IDS, ...OKF_2011_GENERAL_IDS].filter((id) => GENERAL_SKILLS.has(id)).sort());
+    expect([...GENERAL_SKILLS.keys()].sort()).toEqual([...BASE_GENERAL_IDS, ...WIND_GENERAL_IDS, ...FIRE_GENERAL_IDS, ...FOREST_GENERAL_IDS, ...MOUNTAIN_GENERAL_IDS, ...OKF_GENERAL_IDS].filter((id) => GENERAL_SKILLS.has(id)).sort());
   });
 
   it('every Wind General defines every skill in its data, in order, with matching Lord flags', () => {

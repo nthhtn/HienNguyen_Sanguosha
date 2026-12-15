@@ -526,3 +526,25 @@ describe('Cao Zhi (OKF 2011)', () => {
     expect(decide(open).kind).toBe('UseConversionAction');
   });
 });
+
+describe('Galloping General (Cao Zhang)', () => {
+  const choosing = (hand: CardInstance[], opts: Parameters<typeof table>[1] = {}): GameState => ({
+    ...table({ 'seat-a:hand': hand }, { seats: 6, ...opts }),
+    pendingChoice: {
+      id: 'g', seatId: 'seat-a', verb: 'pick',
+      reason: { kind: 'ability', owner: general('seat-a', 'galloping-general'), abilityId: 'galloping-general' },
+      options: [
+        { id: 'galloping-more', shows: { kind: 'label', text: 'more' }, effects: [] },
+        { id: 'galloping-less', shows: { kind: 'label', text: 'less' }, effects: [] },
+        { id: 'decline', shows: { kind: 'decline' }, effects: [] },
+      ],
+    },
+  });
+  it('takes the fewer-card option with 2 Sha and a foe out of reach', () => {
+    expect(picked(decide(choosing([card('s1', 'sha'), card('s2', 'sha')])))).toBe('galloping-less');
+  });
+  it('takes the extra card with no Sha, and declines with a single Sha', () => {
+    expect(picked(decide(choosing([card('x', 'shan')])))).toBe('galloping-more');
+    expect(picked(decide(choosing([card('s1', 'sha'), card('x', 'shan')])))).toBe('decline');
+  });
+});

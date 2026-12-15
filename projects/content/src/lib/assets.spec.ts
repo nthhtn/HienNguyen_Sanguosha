@@ -10,7 +10,7 @@ import { kingdomWarsGeneralIds } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
 import { ART_SET_CATALOG, ArtChoice, ArtSetCatalog } from './artSets';
 import { AMBITIONIST_ICON_URL, assetFile, SPRITE_IDS, CARD_BACK_ART_URL, kingdomBannerUrl, spriteSheet, cardArtUrl, GENERAL_PLACEHOLDER_ART_URL, generalDeathVoiceUrl, generalFaceUrl, generalSkinForce, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls, skillFileId, skillPreviewUrl } from './assets';
-import { OKF_2011_GENERAL_IDS } from './generals';
+import { OKF_GENERAL_IDS } from './generals';
 
 describe('cardArtUrl', () => {
   it('returns the /images/ URL for a crawled id', () => {
@@ -90,8 +90,8 @@ describe('generalDeathVoiceUrl', () => {
     expect(generalDeathVoiceUrl('zuo-ci')).toBeNull();
   });
 
-  it('is null for every OKF 2011 General: no recordings yet', () => {
-    for (const id of OKF_2011_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBeNull();
+  it('is null for every OKF General: no recordings yet', () => {
+    for (const id of OKF_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBeNull();
   });
 });
 
