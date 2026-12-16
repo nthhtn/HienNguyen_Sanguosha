@@ -1826,6 +1826,13 @@
       "generals/cards/wei/zhen-ji.jpg": "a1f3e7867fe29f54ed5c3fac5d3ff98b63be9fd55dc3ef517a952f2a8b32d129"
     }
   },
+  "generals/cards/wu/bu-lianshi.webp": {
+    "output": "338c38742a33e53c061360185bfd8f85f15c92a2caea349d37c5b5241c1b7ecb",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/wu/bu-lianshi.jpg": "5ec481b2e7143b00c57339d0d72b809ef3dd6dafaad6013761b97cd553c8078b"
+    }
+  },
   "generals/cards/wu/da-qiao.webp": {
     "output": "9e9ac9be05fd9c1662153fa7dd558e84e01581a790e4b3b37ed292a8e9a70cb2",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3847,6 +3854,13 @@
     "settings": "1c7461a4c91a4f32ea6a1671c900b5507ca47cb36c727098b175811ba30d5b22",
     "sources": {
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e"
+    }
+  },
+  "generals/faces/classic/wu/bulianshi.webp": {
+    "output": "bd50600000e0ca1770aac5b1b4a7139dad4e3e2cdfbdc5e2b877b3f968d367ba",
+    "settings": "841c623533a12e04ac5c5a6e28bd6e9ebe5d2d28a84091904928caf92842ed5e",
+    "sources": {
+      "generals/skins/classic/wu/bulianshi.png": "f121c670959ee824c079c6a9007128a3b37e31c828db233de0e945e25fb2e30a"
     }
   },
   "generals/faces/classic/wu/daqiao.webp": {
@@ -6188,8 +6202,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "92aaa9595bba47b18eee28b9f1c9be7bb17ff1124a2a2b1fc12905c2522a623b",
-    "settings": "93bbeb21ea733522dbe62db92a410729428e647f7b61c60b8eccbc6aedd57ef8",
+    "output": "b2f754e6ba82c8f99d13e137b392926f6d84e44365bc888c56e7903bc24b24a8",
+    "settings": "451ddaeb56b022c1cbd969cfb38838c60038305600de37d1f7901a634817958d",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6461,6 +6475,7 @@
       "generals/skins/classic/wei/zhanghe.png": "ff7637ebbb2989acb0259ae45335a064599dc9aeb036cd6225434627f3925a00",
       "generals/skins/classic/wei/zhangliao.png": "eb13219e6f14c57ba4cee6494b79baf7f7a45bacddbe4b4ce8b1f1f4aa995051",
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e",
+      "generals/skins/classic/wu/bulianshi.png": "f121c670959ee824c079c6a9007128a3b37e31c828db233de0e945e25fb2e30a",
       "generals/skins/classic/wu/daqiao.png": "3d5e9655b05b52aca6a08742e01cd58ff2aa55feadb3791d2fa9ba142d665851",
       "generals/skins/classic/wu/dingfeng.png": "7de5bb45489af8841094b9252c7b3e056c20ce8f77e821a5039f2015918f7c2d",
       "generals/skins/classic/wu/erzhang.png": "3184b3b0b56aec2a6e0ccdfc47a90f636f739f222fc0433fcfc567fb17c00906",
@@ -6598,7 +6613,7 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648"
+      "generals/skins/skins.json": "7677919204fe607f7dff172d6b932dea3c9f60cb97784b5503de68341b54d665"
     }
   },
   "generals/skins/classic/god/caocao.webp": {
@@ -7103,6 +7118,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e"
+    }
+  },
+  "generals/skins/classic/wu/bulianshi.webp": {
+    "output": "15317cc0f5a97f5f700bba4920ac3fc94848e6725a8b38d564985912dc1e77d9",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/wu/bulianshi.png": "f121c670959ee824c079c6a9007128a3b37e31c828db233de0e945e25fb2e30a"
     }
   },
   "generals/skins/classic/wu/daqiao.webp": {
@@ -8058,10 +8080,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648",
+    "output": "7677919204fe607f7dff172d6b932dea3c9f60cb97784b5503de68341b54d665",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648"
+      "generals/skins/skins.json": "7677919204fe607f7dff172d6b932dea3c9f60cb97784b5503de68341b54d665"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -8093,10 +8115,10 @@
     }
   },
   "manifest.json": {
-    "output": "56f318510b0779bdf3d091e7740fd2b16ba1d3fdd734f9e83b0c5c90a065a52e",
+    "output": "ff2b20445d9691410593d9eaa723269de184fb9c87645ee025c965e63b4d4bda",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "56f318510b0779bdf3d091e7740fd2b16ba1d3fdd734f9e83b0c5c90a065a52e"
+      "manifest.json": "ff2b20445d9691410593d9eaa723269de184fb9c87645ee025c965e63b4d4bda"
     }
   },
   "playing-cards/back.jpg": {
@@ -9073,10 +9095,10 @@
     }
   },
   "preview/index.json": {
-    "output": "d6209fb4c770d6e458f5f76e7e649ec65b71effb39de0704783e5a900ba03bee",
+    "output": "52f800ba5708eff558a3f99572b8d3321a79ca05414611a0b5e76076b9fb6fdf",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "d6209fb4c770d6e458f5f76e7e649ec65b71effb39de0704783e5a900ba03bee"
+      "preview/index.json": "52f800ba5708eff558a3f99572b8d3321a79ca05414611a0b5e76076b9fb6fdf"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -10505,6 +10527,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/zhen-ji_stunning-beauty_vi.mp4": "2ae673136a2f47405271eebb0b1f6e2ff38b1c6d4c92da0f8b99ace65b339c92"
+    }
+  },
+  "preview/wu/bu-lianshi_memory_en.mp4": {
+    "output": "6865b053e136183a5e53a556467ae1ff071ab7fcdb158e8144e1d47f42c68d70",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/bu-lianshi_memory_en.mp4": "ca1b0b35ac26203cc47f18949e16991150a3091b89ae564e92e4105e3ff6c6ae"
+    }
+  },
+  "preview/wu/bu-lianshi_memory_vi.mp4": {
+    "output": "01af4c881983914c6818f37b903a0854c743f32d4c4ccdc490baa3d17e242110",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/bu-lianshi_memory_vi.mp4": "9955dfc9167b88c022a5ae7b78c6717c6530f25499de55988192b06246d25e0f"
+    }
+  },
+  "preview/wu/bu-lianshi_pity_en.mp4": {
+    "output": "2a7d6ffd0ebb5a0a458931573c5ece2ba9de33de2f283beb108499c346de87fe",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/bu-lianshi_pity_en.mp4": "2a074892bf25777ff4f0026483a1f9c4c241f7c2d9faeaed1fd752129614ac0d"
+    }
+  },
+  "preview/wu/bu-lianshi_pity_vi.mp4": {
+    "output": "a3a636dc9be56cdb433b3c86d305a75ed111fad4355ea38b52db984407264fb9",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/bu-lianshi_pity_vi.mp4": "48c466c2a80f9feb532f5fce00fca5125ba1ae87fce5b63c964bbdb8a2751fb9"
     }
   },
   "preview/wu/da-qiao_displacement_en.mp4": {

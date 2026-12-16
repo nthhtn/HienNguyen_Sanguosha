@@ -87,45 +87,158 @@
     "paternal-souls": "Thay vì rút bài, lật 2 lá trên cùng và lấy chúng; nếu khác màu, có Bào hao và Võ thánh trong lượt này",
     "aspiration": "Lật mặt Tướng và hồi Sinh lực bằng số thế lực còn lại trong ván",
     "sneak-attack": "Phán xét: không phải cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương",
-    "secret-plan": "Phán xét: gặp lá đen thì rút số lá bài bằng Sinh lực đã mất rồi đưa hết cho một người chơi"
+    "secret-plan": "Phán xét: gặp lá đen thì rút số lá bài bằng Sinh lực đã mất rồi đưa hết cho một người chơi",
+    "pity": "Hai người chơi có số bài khác nhau: người ít bài lấy ngẫu nhiên một lá của người nhiều bài và cho xem; không phải bích thì bạn rút 1 lá",
+    "memory": "Chọn một người chơi không phải người giết bạn: người đó hồi 1 Sinh lực và rút 3 lá bài"
   },
   "selection": {
-    "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
-    "kindness": { "prompt": "Chọn các lá bài để đưa", "confirm": "Đưa" },
-    "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
-    "exposure": { "prompt": "Chọn một người chơi để hoán đổi trang bị", "confirm": "Chọn" },
-    "brilliant-scheme": { "prompt": "Chọn một lá Sát hoặc trang bị để đưa", "confirm": "Đưa" },
-    "ambush": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
-    "amend": { "prompt": "Chọn một lá bài trên tay để lật cho xem", "confirm": "Lật bài" },
-    "bestowed-rouse": { "prompt": "Chọn các lá bài vừa rút để đưa đi", "confirm": "Đưa", "cancel": "Giữ phần còn lại" },
-    "marriage": { "prompt": "Chọn 2 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
-    "green-vesicle": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
-    "dazzle": { "prompt": "Chọn một lá Cơ để đưa", "confirm": "Đưa bài" },
-    "sow-discord": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
-    "displace": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
-    "raid": { "prompt": "Chọn 1 hoặc 2 người chơi để lấy một lá bài trên tay", "confirm": "Lấy" },
-    "sow-revolt": { "prompt": "Chọn một người chơi", "confirm": "Chọn" },
-    "strike-at-the-heart": { "prompt": "Chọn người chơi để xem bài", "confirm": "Xem" },
-    "unprecedented": { "prompt": "Chọn người chơi cần vô hiệu giáp", "confirm": "Chọn" },
-    "fantasy": { "prompt": "Chọn một lá cơ để bỏ", "confirm": "Bỏ bài" },
-    "godspeed": { "prompt": "Chọn một lá bài Trang bị để bỏ", "confirm": "Bỏ bài" },
-    "refusing-death": { "prompt": "Chọn một lá Sang để bỏ", "confirm": "Bỏ bài", "cancel": "Giữ lại" },
-    "dark-magic": { "prompt": "Chọn một lá đen để thay lá phán xét", "confirm": "Thay thế" },
-    "shackle": { "prompt": "Chọn một lá chuồn để bỏ, rồi rút 1", "confirm": "Đổi lại" },
-    "assault": { "prompt": "Chọn một Vũ khí để bỏ, hoặc không chọn để mất 1 Sinh lực", "confirm": "Xác nhận" },
-    "rouse-the-tiger": { "prompt": "Chọn một người chơi có nhiều Sinh lực hơn để đấu điểm", "confirm": "Chọn" },
-    "heavens-justice": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
-    "kingdomWars:double-edged": { "prompt": "Chọn một người chơi để đấu điểm", "confirm": "Chọn" },
-    "amber-sky": { "prompt": "Chọn một Thiểm hoặc Thiểm Điện để đưa", "confirm": "Đưa" },
-    "alliance": { "prompt": "Chọn một người chơi để đổi bài trên tay", "confirm": "Chọn" },
-    "brave-spirit": { "prompt": "Chọn các lá bài để bỏ", "confirm": "Bỏ bài" },
-    "charity": { "prompt": "Chọn một nửa số bài trên tay để đưa đi", "confirm": "Đưa" },
-    "clever-change": { "prompt": "Chọn một lá bài trên tay để bỏ và bỏ qua giai đoạn", "confirm": "Bỏ bài" },
-    "pleasure": { "prompt": "Chọn một lá bài Cơ bản để bỏ, nếu không Sát không có hiệu lực", "confirm": "Bỏ bài", "cancel": "Bỏ cuộc" },
-    "decentralization": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
-    "lament": { "prompt": "Chọn các lá bài để bỏ", "confirm": "Bỏ bài" },
-    "direct-instruction": { "prompt": "Chọn một lá bài Trang bị để đặt", "confirm": "Đặt" },
-    "instigate": { "prompt": "Chọn một người chơi để đánh Sát vào bạn", "confirm": "Chọn" }
+    "reconsider": {
+      "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó",
+      "confirm": "Bỏ bài"
+    },
+    "kindness": {
+      "prompt": "Chọn các lá bài để đưa",
+      "confirm": "Đưa"
+    },
+    "recommendation": {
+      "prompt": "Chọn từ 1 đến 3 lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "exposure": {
+      "prompt": "Chọn một người chơi để hoán đổi trang bị",
+      "confirm": "Chọn"
+    },
+    "brilliant-scheme": {
+      "prompt": "Chọn một lá Sát hoặc trang bị để đưa",
+      "confirm": "Đưa"
+    },
+    "ambush": {
+      "prompt": "Chọn một người chơi để đấu điểm",
+      "confirm": "Chọn"
+    },
+    "amend": {
+      "prompt": "Chọn một lá bài trên tay để lật cho xem",
+      "confirm": "Lật bài"
+    },
+    "bestowed-rouse": {
+      "prompt": "Chọn các lá bài vừa rút để đưa đi",
+      "confirm": "Đưa",
+      "cancel": "Giữ phần còn lại"
+    },
+    "marriage": {
+      "prompt": "Chọn 2 lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "green-vesicle": {
+      "prompt": "Chọn một lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "dazzle": {
+      "prompt": "Chọn một lá Cơ để đưa",
+      "confirm": "Đưa bài"
+    },
+    "sow-discord": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "displace": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "raid": {
+      "prompt": "Chọn 1 hoặc 2 người chơi để lấy một lá bài trên tay",
+      "confirm": "Lấy"
+    },
+    "sow-revolt": {
+      "prompt": "Chọn một người chơi",
+      "confirm": "Chọn"
+    },
+    "strike-at-the-heart": {
+      "prompt": "Chọn người chơi để xem bài",
+      "confirm": "Xem"
+    },
+    "unprecedented": {
+      "prompt": "Chọn người chơi cần vô hiệu giáp",
+      "confirm": "Chọn"
+    },
+    "fantasy": {
+      "prompt": "Chọn một lá cơ để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "godspeed": {
+      "prompt": "Chọn một lá bài Trang bị để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "refusing-death": {
+      "prompt": "Chọn một lá Sang để bỏ",
+      "confirm": "Bỏ bài",
+      "cancel": "Giữ lại"
+    },
+    "dark-magic": {
+      "prompt": "Chọn một lá đen để thay lá phán xét",
+      "confirm": "Thay thế"
+    },
+    "shackle": {
+      "prompt": "Chọn một lá chuồn để bỏ, rồi rút 1",
+      "confirm": "Đổi lại"
+    },
+    "assault": {
+      "prompt": "Chọn một Vũ khí để bỏ, hoặc không chọn để mất 1 Sinh lực",
+      "confirm": "Xác nhận"
+    },
+    "rouse-the-tiger": {
+      "prompt": "Chọn một người chơi có nhiều Sinh lực hơn để đấu điểm",
+      "confirm": "Chọn"
+    },
+    "heavens-justice": {
+      "prompt": "Chọn một người chơi để đấu điểm",
+      "confirm": "Chọn"
+    },
+    "kingdomWars:double-edged": {
+      "prompt": "Chọn một người chơi để đấu điểm",
+      "confirm": "Chọn"
+    },
+    "amber-sky": {
+      "prompt": "Chọn một Thiểm hoặc Thiểm Điện để đưa",
+      "confirm": "Đưa"
+    },
+    "alliance": {
+      "prompt": "Chọn một người chơi để đổi bài trên tay",
+      "confirm": "Chọn"
+    },
+    "brave-spirit": {
+      "prompt": "Chọn các lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "charity": {
+      "prompt": "Chọn một nửa số bài trên tay để đưa đi",
+      "confirm": "Đưa"
+    },
+    "clever-change": {
+      "prompt": "Chọn một lá bài trên tay để bỏ và bỏ qua giai đoạn",
+      "confirm": "Bỏ bài"
+    },
+    "pleasure": {
+      "prompt": "Chọn một lá bài Cơ bản để bỏ, nếu không Sát không có hiệu lực",
+      "confirm": "Bỏ bài",
+      "cancel": "Bỏ cuộc"
+    },
+    "decentralization": {
+      "prompt": "Chọn một lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "lament": {
+      "prompt": "Chọn các lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "direct-instruction": {
+      "prompt": "Chọn một lá bài Trang bị để đặt",
+      "confirm": "Đặt"
+    },
+    "instigate": {
+      "prompt": "Chọn một người chơi để đánh Sát vào bạn",
+      "confirm": "Chọn"
+    }
   },
   "seatPick": {
     "whirlwind": "Chọn một người chơi làm mục tiêu",
@@ -163,28 +276,103 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
-    "divine-anger/discarded": { "prompt": "Chọn 4 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
-    "seven-stars/filed": { "prompt": "Chọn 7 lá bài để đặt úp làm Sao", "confirm": "Đặt xuống" },
-    "seven-stars/swap-stars": { "prompt": "Chọn các lá bài trên tay để đổi lấy Sao", "confirm": "Chọn" },
-    "seven-stars/swapped": { "prompt": "Chọn số Sao tương ứng để lấy vào tay", "confirm": "Đổi" },
-    "fierce-wind/seat": { "prompt": "Chọn một Sao để bỏ", "confirm": "Bỏ bài" },
-    "heavy-fog/stars": { "prompt": "Chọn những người chơi cần che chở", "confirm": "Chọn" },
-    "heavy-fog/fog": { "prompt": "Chọn một Sao để bỏ cho mỗi người chơi", "confirm": "Bỏ bài" },
-    "element-of-surprise/target": { "prompt": "Chọn mục tiêu", "confirm": "Chọn" },
-    "wisdom-and-foolishness/discarded": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
-    "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
-    "compete-user": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
-    "compete-target": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
-    "blaze-shown": { "prompt": "Chọn một lá bài trên tay để cho xem", "confirm": "Cho xem" },
-    "blaze-hit": { "prompt": "Bỏ một lá cùng chất để gây 1 sát thương", "confirm": "Bỏ bài" },
-    "kingdomWars:swift-and-deadly/discarded": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
-    "kingdomWars:dauntless/discarded": { "prompt": "Chọn một lá bài Cơ bản trên tay để bỏ", "confirm": "Bỏ bài" },
-    "kingdomWars:impetus-for-conflicts/discarded": { "prompt": "Chọn một lá Trang bị để bỏ", "confirm": "Bỏ bài" },
-    "kingdomWars:impetus-for-conflicts/chosen": { "prompt": "Chọn một người chơi đã lật ngửa cả hai Tướng", "confirm": "Chọn" },
-    "kingdomWars:dauntless/paid": { "prompt": "Chọn một lá Trang bị để bỏ, hoặc chịu 1 sát thương", "confirm": "Bỏ bài", "cancel": "Chịu sát thương" },
-    "alliance/swap": { "prompt": "Chọn các lá bài để bỏ cho Alliance", "confirm": "Bỏ bài" },
-    "draw-take": { "prompt": "Chọn tối đa 2 người chơi để lấy một lá bài trên tay", "confirm": "Lấy" },
-    "move-card": { "prompt": "Chọn một người chơi để chuyển một lá bài từ họ", "confirm": "Chọn" }
+    "divine-anger/discarded": {
+      "prompt": "Chọn 4 lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "seven-stars/filed": {
+      "prompt": "Chọn 7 lá bài để đặt úp làm Sao",
+      "confirm": "Đặt xuống"
+    },
+    "seven-stars/swap-stars": {
+      "prompt": "Chọn các lá bài trên tay để đổi lấy Sao",
+      "confirm": "Chọn"
+    },
+    "seven-stars/swapped": {
+      "prompt": "Chọn số Sao tương ứng để lấy vào tay",
+      "confirm": "Đổi"
+    },
+    "fierce-wind/seat": {
+      "prompt": "Chọn một Sao để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "heavy-fog/stars": {
+      "prompt": "Chọn những người chơi cần che chở",
+      "confirm": "Chọn"
+    },
+    "heavy-fog/fog": {
+      "prompt": "Chọn một Sao để bỏ cho mỗi người chơi",
+      "confirm": "Bỏ bài"
+    },
+    "element-of-surprise/target": {
+      "prompt": "Chọn mục tiêu",
+      "confirm": "Chọn"
+    },
+    "wisdom-and-foolishness/discarded": {
+      "prompt": "Chọn một lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "brilliant-scheme/recipient": {
+      "prompt": "Chọn một người chơi để đưa lá bài",
+      "confirm": "Đưa"
+    },
+    "compete-user": {
+      "prompt": "Chọn một lá bài trên tay để đấu điểm",
+      "confirm": "Đấu điểm"
+    },
+    "compete-target": {
+      "prompt": "Chọn một lá bài trên tay để đấu điểm",
+      "confirm": "Đấu điểm"
+    },
+    "blaze-shown": {
+      "prompt": "Chọn một lá bài trên tay để cho xem",
+      "confirm": "Cho xem"
+    },
+    "blaze-hit": {
+      "prompt": "Bỏ một lá cùng chất để gây 1 sát thương",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:swift-and-deadly/discarded": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:dauntless/discarded": {
+      "prompt": "Chọn một lá bài Cơ bản trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:impetus-for-conflicts/discarded": {
+      "prompt": "Chọn một lá Trang bị để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:impetus-for-conflicts/chosen": {
+      "prompt": "Chọn một người chơi đã lật ngửa cả hai Tướng",
+      "confirm": "Chọn"
+    },
+    "kingdomWars:dauntless/paid": {
+      "prompt": "Chọn một lá Trang bị để bỏ, hoặc chịu 1 sát thương",
+      "confirm": "Bỏ bài",
+      "cancel": "Chịu sát thương"
+    },
+    "alliance/swap": {
+      "prompt": "Chọn các lá bài để bỏ cho Alliance",
+      "confirm": "Bỏ bài"
+    },
+    "draw-take": {
+      "prompt": "Chọn tối đa 2 người chơi để lấy một lá bài trên tay",
+      "confirm": "Lấy"
+    },
+    "move-card": {
+      "prompt": "Chọn một người chơi để chuyển một lá bài từ họ",
+      "confirm": "Chọn"
+    },
+    "pity/first": {
+      "prompt": "Chọn người chơi sẽ lấy bài",
+      "confirm": "Chọn"
+    },
+    "pity/second": {
+      "prompt": "Chọn người chơi bị lấy bài",
+      "confirm": "Chọn"
+    }
   },
   "competeOutcomes": {
     "ambush": {

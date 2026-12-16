@@ -18,6 +18,7 @@
         "vi": "Các chân dung gốc, lấy từ những nguồn tham khảo mã nguồn mở."
       },
       "portraits": [
+        "bu-lianshi",
         "cai-wenji",
         "cao-cao",
         "cao-pi",
@@ -111,6 +112,7 @@
         "zuo-ci"
       ],
       "faces": [
+        "bu-lianshi",
         "cai-wenji",
         "cao-cao",
         "cao-pi",

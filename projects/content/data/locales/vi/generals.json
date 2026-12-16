@@ -1086,5 +1086,19 @@
         "text": "Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt."
       }
     }
+  },
+  "bu-lianshi": {
+    "name": "Bộ Luyện Sư",
+    "title": "Hậu không vương miện",
+    "skills": {
+      "pity": {
+        "name": "An tuất",
+        "text": "Một lần mỗi lượt, Bộ Luyện Sư có thể chọn hai người chơi khác có số bài trên tay khác nhau. Người có ít bài trên tay hơn lấy một lá bài trên tay của người có nhiều hơn và cho mọi người xem lá đó. Nếu lá đó không phải bích, Bộ Luyện Sư rút 1 lá bài."
+      },
+      "memory": {
+        "name": "Truy ức",
+        "text": "Khi Bộ Luyện Sư chết, bà có thể chọn một người chơi bất kỳ không phải người giết bà. Người đó hồi 1 Sinh lực và rút 3 lá bài."
+      }
+    }
   }
 }

@@ -1,9 +1,9 @@
-import type { CardInstance, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
+import type { CardInstance, CardsTurnedUpEvent, SeatEliminatedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
 import { EXTRA_PLAY_FLAG, drawPileTop, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
-import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, isHurt, isLiving, lastDrawnBy, on, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, lastDrawnBy, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { SHA_FLAGS, handOf, seatDistance } from '../shared/queries';
 import { colourFor, suitOf } from '../shared/suits';
@@ -284,4 +284,75 @@ export const paternalSouls: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }];
+// Pity (Bu Lianshi, may, once per turn, Play Phase): two other seats with different hand sizes; the one with fewer cards takes
+// a random hand card of the other and shows it; not a spade (as the taker counts), she draws 1. Two picks: the seat that takes,
+// then a partner of another hand size. The use is spent at the second confirm, so Cancel costs nothing.
+const pityKey = (seatId: string) => `${seatId}:pity`;
+const handSize = (state: GameState, seatId: string) => handOf(state, seatId).length;
+const pityPartners = (state: GameState, seatId: string, ownerSeatId: string) =>
+  otherLivingSeatIds(state, ownerSeatId).filter((id) => id !== seatId && handSize(state, id) !== handSize(state, seatId));
+export const pity: SkillDefinition = {
+  id: 'pity',
+  active: {
+    canUse: (state, { seatId }) => !state.turn.abilityUses?.[pityKey(seatId)] && otherLivingSeatIds(state, seatId).some((id) => pityPartners(state, id, seatId).length > 0),
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        of: 'seats', eligibleIds: otherLivingSeatIds(state, seatId).filter((id) => pityPartners(state, id, seatId).length > 0), min: 1, max: 1,
+        then: { kind: 'skill-step', step: skillStep(owner, 'first') }, onCancel: [],
+      }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const first = ((step.data?.['picked'] as string[] | undefined) ?? [])[0] ?? (step.data?.['first'] as string);
+    if (step.step === 'first') {
+      const partners = pityPartners(state, first, owner.seatId);
+      if (partners.length === 0) return [];
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: partners, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'second', { first }) }, onCancel: [] })];
+    }
+    if (step.step === 'second') {
+      const second = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      const a = step.data?.['first'] as string;
+      if (!second || !isLiving(state, a) || !isLiving(state, second) || handSize(state, a) === handSize(state, second)) return [];
+      const taker = handSize(state, a) < handSize(state, second) ? a : second;
+      const giver = taker === a ? second : a;
+      return [
+        { kind: 'IncrementEffect', scope: 'turn', key: pityKey(owner.seatId), by: 1 },
+        used(owner, 'took', taker),
+        { kind: 'MoveRandomCardEffect', fromZoneId: handZoneId(state, giver), toZoneId: handZoneId(state, taker) },
+        skillStep(owner, 'show', { taker, giver }),
+      ];
+    }
+    // 'show': the card that just moved is shown; not a spade, she draws 1.
+    const taker = step.data?.['taker'] as string;
+    const giver = step.data?.['giver'] as string;
+    const cardId = lastMoveBetween(state, handZoneId(state, giver), handZoneId(state, taker));
+    const moved = cardId ? handOf(state, taker).find((c) => c.instanceId === cardId) : undefined;
+    if (!moved) return [];
+    const show: Effect = { kind: 'ShowCardEffect', seatId: taker, cardInstanceId: moved.instanceId, abilityId: owner.skillId };
+    return suitOf(state, taker, moved, registry!) === 'spade' ? [show] : [show, draw(owner.seatId, 1)];
+  },
+};
+
+// Memory (Bu Lianshi, may, after she is out): she chooses a living seat that did not kill her; it recovers 1 HP and draws 3.
+export const memory: SkillDefinition = {
+  id: 'memory',
+  afterDeath: true,
+  triggers: [
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => !s.eliminated && s.id !== event.killerSeatId),
+      // She is out, so no ask can reach her: the choice itself carries Don't (a dead seat may answer its own skill's choice).
+      effect: (state, event, owner): Effect[] => [
+        choiceOf(state, owner, {
+          verb: 'give',
+          options: [
+            ...seatOptions(state.seats.filter((s) => !s.eliminated && s.id !== event.killerSeatId).map((s) => s.id), (id) => [used(owner, 'remembered', id), heal(id, 1), draw(id, 3)]),
+            { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
+          ],
+        }),
+      ],
+    }),
+  ],
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }];

@@ -69,6 +69,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/break",
     "width": 660
   },
+  "bu-lianshi": {
+    "crawledAt": "2026-12-16",
+    "height": 518,
+    "localPath": "generals/cards/wu/bu-lianshi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-bu-lianshi",
+    "width": 354
+  },
   "cai-wenji": {
     "crawledAt": "2026-10-02",
     "height": 978,

@@ -562,3 +562,102 @@ describe('Guan Xing and Zhang Bao: Paternal Souls', () => {
     expect(shaPlays(next, 'x1')).toEqual([]);
   });
 });
+
+describe('Bu Lianshi: Pity', () => {
+  const bl = { generals: { 'seat-a': ['bu-lianshi', 'filler-dong-zhuo'] as [string, string] } };
+  const sp = card('x', 'sha', 'spade', 5);
+  const hr = card('y', 'sha', 'heart', 5);
+  // seat-b holds 1 card, seat-c 3, seat-d 1; her own hand is empty; the draw pile holds three.
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    table({ 'seat-b:hand': [card('b1', 'shan')], 'seat-c:hand': [hr, card('c2', 'shan'), card('c3', 'shan')], 'seat-d:hand': [card('d1', 'shan')], drawPile: [card('p1', 'shan'), card('p2', 'shan'), card('p3', 'shan')], ...cards }, bl);
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'pity');
+  const pick = (s: GameState, first: string, second: string) => h.select(h.select(h.useSkill(s, 'seat-a', 'pity'), first), second);
+
+  it('is offered in her Play Phase when two other seats have different hand sizes, and not when all are equal', () => {
+    expect(offered(start())).toBe(true);
+    expect(offered(start({ 'seat-c:hand': [card('c1', 'shan')] }))).toBe(false);
+  });
+
+  it('the first pick is a seat with a partner of another size; the second, a seat of another size than the first', () => {
+    let s = h.useSkill(start(), 'seat-a', 'pity');
+    expect(s.pendingSelection?.eligibleIds.sort()).toEqual(['seat-b', 'seat-c', 'seat-d']);
+    s = h.select(s, 'seat-b');
+    expect(s.pendingSelection?.eligibleIds).toEqual(['seat-c']);
+  });
+
+  it('the seat with fewer cards takes one of the other\'s at random and shows it; not a spade, she draws 1', () => {
+    const s = pick(start({ 'seat-c:hand': [hr, card('y2', 'sha', 'diamond', 6)] }), 'seat-b', 'seat-c');
+    expect(handIds(s, 'seat-b')).toHaveLength(2);
+    expect(handIds(s, 'seat-c')).toHaveLength(1);
+    expect(s.log.filter((e) => e.kind === 'CardShownEvent')).toHaveLength(1);
+    expect(handIds(s, 'seat-a')).toEqual(['p1']);
+  });
+
+  it('a spade: no draw', () => {
+    const s = pick(start({ 'seat-c:hand': [sp, card('x2', 'sha', 'spade', 6)] }), 'seat-c', 'seat-b');
+    expect(handIds(s, 'seat-b')).toHaveLength(2);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+  });
+
+  it('order of the two picks does not matter: the seat with fewer cards takes', () => {
+    const s = pick(start({ 'seat-c:hand': [hr, card('y2', 'sha', 'diamond', 6)] }), 'seat-c', 'seat-b');
+    expect(handIds(s, 'seat-b')).toHaveLength(2);
+  });
+
+  it('a seat with no hand cards may take', () => {
+    const s = pick(start({ 'seat-b:hand': [] }), 'seat-b', 'seat-d');
+    expect(handIds(s, 'seat-b')).toEqual(['d1']);
+  });
+
+  it('is once per turn, spent at the last confirm; cancelling costs nothing', () => {
+    let s = h.cancel(h.useSkill(start(), 'seat-a', 'pity'));
+    expect(offered(s)).toBe(true);
+    s = h.cancel(h.select(h.useSkill(s, 'seat-a', 'pity'), 'seat-b'));
+    expect(offered(s)).toBe(true);
+    s = pick(s, 'seat-b', 'seat-c');
+    expect(offered(s)).toBe(false);
+  });
+});
+
+describe('Bu Lianshi: Memory', () => {
+  const kw = harness(kwMode);
+  const bl = { generals: { 'seat-a': ['bu-lianshi', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 1, 'seat-c': 2 } };
+  const kill = (o: Parameters<typeof table>[1] = bl, source: string | null = 'seat-b') =>
+    kw.run(table({ drawPile: Array.from({ length: 6 }, (_, i) => card(`p${i}`, 'shan', 'heart', 3 + i)) }, o), [
+      { kind: 'DamageEffect', damage: { source: source ? { kind: 'seat', seatId: source } : null, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } },
+    ]);
+  // Past the dying round: no one rescues her.
+  const dead = (s: GameState): GameState => {
+    let t = s;
+    for (let i = 0; i < 8 && t.pendingResponse; i++) t = kw.pass(t);
+    return t;
+  };
+
+  it('is asked when she dies, and offers every living seat but the killer', () => {
+    const s = dead(kill());
+    expect(askedAbout(s)).toBe('memory');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-c', 'seat-d', 'decline']);
+  });
+
+  it('the chosen seat recovers 1 HP and draws 3 cards', () => {
+    const s = kw.choose(dead(kill()), 'seat-c');
+    expect(hp(s, 'seat-c')).toBe(3);
+    expect(handIds(s, 'seat-c')).toHaveLength(3);
+  });
+
+  it('at full HP it only draws', () => {
+    const s = kw.choose(dead(kill()), 'seat-d');
+    expect(hp(s, 'seat-d')).toBe(4);
+    expect(handIds(s, 'seat-d')).toHaveLength(3);
+  });
+
+  it('with no killer every living seat may be chosen', () => {
+    const s = dead(kill(bl, null));
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-b', 'seat-c', 'seat-d', 'decline']);
+  });
+
+  it('declining does nothing', () => {
+    const s = kw.decline(dead(kill()));
+    expect(handIds(s, 'seat-c')).toEqual([]);
+  });
+});
