@@ -189,6 +189,8 @@ export interface AbilityModifiers {
   extraTargetsWhenLastCard?: Record<string, number>;
   // More targets for the owner's Sha, each one near the owner (Close Combat: 1). See `targetPick` in the Sha card.
   extraShaTargets?: number;
+  // More targets for the owner's Fire Attack, converted or printed (Fierce Fire: 1); read by the Fire Attack card's own target rule.
+  extraFireShaTargets?: number;
   // The wearer's Sha ignores the target's armour (Black Pommel).
   ignoresArmor?: boolean;
   // Card ids that can't target the wearer (Wood Armor: Barbarians, Hail of Arrows).

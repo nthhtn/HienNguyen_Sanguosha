@@ -5,7 +5,8 @@ import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
 import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, lastDrawnBy, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { SHA_FLAGS, handOf, seatDistance } from '../shared/queries';
+import { SHA_FLAGS, handOf, isShaCard, seatDistance } from '../shared/queries';
+import { stashMove, stashZoneOf } from '../shared/farm';
 import { colourFor, suitOf } from '../shared/suits';
 
 // The OKF 2012 Generals' skills (OKF 2012 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -355,4 +356,66 @@ export const memory: SkillDefinition = {
   ],
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }];
+// Fierce Fire (Cheng Pu): a plain Sha from his hand plays as a Fire Attack. Any Fire Attack of his may take 1 more target (the
+// modifier is read by the Fire Attack card's own target rule). If a converted Sha causes damage he loses 1 HP, once per Sha:
+// a turn flag named for the Sha's card keeps the later targets from costing him more. A printed Fire Attack costs nothing.
+export const fierceFire: SkillDefinition = {
+  id: 'fierce-fire',
+  modifiers: { extraFireShaTargets: 1 },
+  conversions: [{ id: 'fierce-fire', as: 'fire-attack', cards: 1, accepts: (c) => c.definitionId === 'sha', when: 'play' }],
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const card = event.damage.cause?.card;
+        return (
+          event.damage.source?.kind === 'seat' && event.damage.source.seatId === owner.seatId && isLiving(state, owner.seatId) &&
+          card?.via?.abilityId === owner.skillId && !state.turn.flags?.[`fierce-fire:${card.physical[0]?.instanceId}`]
+        );
+      },
+      effect: (_state, event, owner): Effect[] => [
+        { kind: 'SetTurnFlagEffect', flag: `fierce-fire:${event.damage.cause!.card!.physical[0]?.instanceId}` },
+        { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId },
+      ],
+    }),
+  ],
+};
+
+// Strong Wine (Cheng Pu, may): as his End Phase begins (after his Discard Phase), with no Alcohol Token he may put any number of
+// Sha from his hand into his stash as tokens. When any seat enters the dying round and he holds a token, he is asked before any
+// Peach: he discards 1, the dying seat recovers 1 HP as by Wine; still dying with tokens left, he is asked again.
+type DyingStep = Extract<Effect, { kind: 'DyingEffect' }>;
+const tokensOf = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
+export const strongWine: SkillDefinition = {
+  id: 'strong-wine',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner, registry) =>
+        event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && tokensOf(state, owner.seatId).length === 0 &&
+        handOf(state, owner.seatId).some((c) => isShaCard(registry!, c.definitionId)),
+      effect: (state, _event, owner, registry): Effect[] => [
+        ask(owner, [
+          selectionOf(state, owner, {
+            of: 'cards', eligibleIds: handOf(state, owner.seatId).filter((c) => isShaCard(registry!, c.definitionId)).map((c) => c.instanceId), min: 1, max: handOf(state, owner.seatId).length,
+            then: { kind: 'skill-step', step: skillStep(owner, 'set') }, onCancel: [],
+          }),
+        ]),
+      ],
+    }),
+    on<DyingStep>('before:DyingEffect', {
+      condition: (state, dying, owner) => dying.entering === true && !(dying.acted ?? []).includes(abilityKey(owner)) && isLiving(state, owner.seatId) && isLiving(state, dying.seatId) && tokensOf(state, owner.seatId).length > 0,
+      effect: (state, dying, owner): Effect[] => {
+        const passed: DyingStep = { ...dying, acted: [...(dying.acted ?? []), abilityKey(owner)] };
+        const token = tokensOf(state, owner.seatId)[0];
+        return [ask(owner, [used(owner, 'poured', dying.seatId), ...discardMoves(state, [token.instanceId]), heal(dying.seatId, 1), dying], [passed], dying.seatId)];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const picked = ((step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => handOf(state, owner.seatId).some((c) => c.instanceId === id));
+    if (picked.length === 0 || !stashZoneOf(state, owner.seatId)) return [];
+    return [used(owner, 'tokens'), ...picked.map((id) => stashMove(state, owner.seatId, id, handZoneId(state, owner.seatId)))];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }];

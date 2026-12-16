@@ -139,6 +139,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-chen-gong",
     "width": 676
   },
+  "cheng-pu": {
+    "crawledAt": "2026-12-16",
+    "height": 520,
+    "localPath": "generals/cards/wu/cheng-pu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-cheng-pu",
+    "width": 355
+  },
   "coerce": {
     "crawledAt": "2026-10-02",
     "height": 961,

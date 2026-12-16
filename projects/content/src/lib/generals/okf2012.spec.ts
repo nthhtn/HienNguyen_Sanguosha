@@ -661,3 +661,115 @@ describe('Bu Lianshi: Memory', () => {
     expect(handIds(s, 'seat-c')).toEqual([]);
   });
 });
+
+describe('Cheng Pu: Fierce Fire', () => {
+  const cp = { generals: { 'seat-a': ['cheng-pu', 'filler-dong-zhuo'] as [string, string] } };
+  const sha = (id: string) => card(id, 'sha', 'spade', 6);
+  const start = (hand: ReturnType<typeof card>[], cards: Record<string, ReturnType<typeof card>[]> = {}, o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': hand, drawPile: [card('p1', 'shan')], ...cards }, { ...cp, ...o });
+  const offered = (s: GameState, id = 'fierce-fire') => h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction' && a.via.conversionId === id);
+  // The conversion offers a pick of 1 or 2 seats (a Fire Attack takes 1 more target): submit it with the seats chosen.
+  const convertAt = (s: GameState, ...targets: string[]) => {
+    const action = h.legal(s, 'seat-a').find((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'fierce-fire');
+    if (!action || action.kind !== 'UseConversionAction') throw new Error('not offered');
+    return h.act(s, { ...action, targets: targets.map((id) => ({ kind: 'seat' as const, seatId: id })) });
+  };
+  const fire = (s: GameState, target: string, cardId: string) => h.select(convertAt(s, target), cardId);
+  const seatOf = (s: GameState, id: string) => s.seats.find((x) => x.id === id)!;
+
+  it('a plain Sha converts to a Fire Attack; a Fire or Thunder Attack does not', () => {
+    expect(offered(start([sha('s1')]))).toBe(true);
+    expect(offered(start([card('f1', 'fire-attack', 'heart', 5)]))).toBe(false);
+    expect(offered(start([card('t1', 'lightning-attack', 'club', 5)]))).toBe(false);
+  });
+
+  it('the converted Sha deals fire damage, and he loses 1 HP for causing it', () => {
+    const s = h.pass(fire(start([sha('s1')]), 'seat-b', 's1'));
+    expect(seatOf(s, 'seat-b').combinedHp).toBe(3);
+    expect(seatOf(s, 'seat-a').combinedHp).toBe(3);
+    expect(s.log.some((e) => e.kind === 'DamageDealtEvent' && e.damage.nature === 'fire')).toBe(true);
+  });
+
+  it('a Sha that is dodged costs him nothing', () => {
+    let s = fire(start([sha('s1')], { 'seat-b:hand': [card('sh', 'shan')] }), 'seat-b', 's1');
+    s = h.respond(s, 'sh');
+    expect(seatOf(s, 'seat-a').combinedHp).toBe(4);
+  });
+
+  it('a printed Fire Attack takes the extra target and costs him nothing', () => {
+    let s = start([card('f1', 'fire-attack', 'heart', 5)], {}, { seats: 6 });
+    const pick = (h.legal(s, 'seat-a').find((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'f1') as { pickTargets?: { max: number } } | undefined)?.pickTargets;
+    expect(pick?.max).toBe(2);
+    s = h.pass(h.play(s, 'f1', 'seat-b'));
+    expect(seatOf(s, 'seat-a').combinedHp).toBe(4);
+  });
+
+  it('a plain Sha may take only 1 target; the converted one may take 2', () => {
+    const six = { seats: 6 };
+    const s = start([sha('s1')], {}, six);
+    const plain = (h.legal(s, 'seat-a').find((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 's1') as { pickTargets?: { max: number } } | undefined)?.pickTargets;
+    expect(plain).toBeUndefined();
+    const conv = h.legal(s, 'seat-a').find((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'fierce-fire') as { pickTargets?: { max: number } } | undefined;
+    expect(conv).toBeDefined();
+  });
+
+  it('two targets: he loses 1 HP once for the Sha, not once per target', () => {
+    const s0 = start([sha('s1')], {}, { seats: 6 });
+    let s = h.select(convertAt(s0, 'seat-b', 'seat-f'), 's1');
+    while (s.pendingResponse) s = h.pass(s);
+    expect(seatOf(s, 'seat-b').combinedHp).toBe(3);
+    expect(seatOf(s, 'seat-f').combinedHp).toBe(3);
+    expect(seatOf(s, 'seat-a').combinedHp).toBe(3);
+  });
+});
+
+describe('Cheng Pu: Strong Wine', () => {
+  const kw = harness(kwMode);
+  const cp = { generals: { 'seat-a': ['cheng-pu', 'filler-dong-zhuo'] as [string, string] } };
+  const endOfTurn = (hand: ReturnType<typeof card>[], cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    h.settle(table({ 'seat-a:hand': hand, drawPile: [card('p1', 'shan')], ...cards }, { ...cp, owner: 'seat-a', phase: 'Discard' }));
+
+  it('is asked at the start of his End Phase with a Sha in hand and no token; the chosen Sha become tokens', () => {
+    let s = endOfTurn([card('s1', 'sha'), card('s2', 'sha', 'club'), card('x', 'shan')]);
+    expect(askedAbout(s)).toBe('strong-wine');
+    s = h.select(h.use(s), 's1', 's2');
+    expect(ids(s, 'seat-a:stash').sort()).toEqual(['s1', 's2']);
+    expect(handIds(s, 'seat-a')).toEqual(['x']);
+  });
+
+  it('is not asked with no Sha, or while he holds a token', () => {
+    expect(askedAbout(endOfTurn([card('x', 'shan')]))).toBeNull();
+    expect(askedAbout(endOfTurn([card('s1', 'sha')], { 'seat-a:stash': [card('t1', 'sha')] }))).toBe(null);
+  });
+
+  it('when any seat is on the brink of death, a token heals it by 1 HP', () => {
+    const lethal = kw.run(table({ 'seat-a:stash': [card('t1', 'sha'), card('t2', 'sha')] }, { ...cp, hp: { 'seat-b': 1 } }), [
+      { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-c' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } },
+    ]);
+    expect(askedAbout(lethal)).toBe('strong-wine');
+    const s = kw.use(lethal);
+    expect(s.seats.find((x) => x.id === 'seat-b')!.combinedHp).toBe(1);
+    expect(ids(s, 'seat-a:stash')).toEqual(['t2']);
+    expect(ids(s, 'discardPile')).toContain('t1');
+  });
+
+  it('declining lets the dying round go ahead; with no token it is not asked', () => {
+    const o = { ...cp, hp: { 'seat-b': 1 } };
+    const hit = (cards: Record<string, ReturnType<typeof card>[]>) => kw.run(table(cards, o), [
+      { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-c' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } },
+    ]);
+    expect(askedAbout(hit({}))).toBeNull();
+    expect(askedAbout(kw.decline(hit({ 'seat-a:stash': [card('t1', 'sha')] })))).toBeNull();
+  });
+
+  it('still dying after one token: he is asked again while tokens remain', () => {
+    const lethal = kw.run(table({ 'seat-a:stash': [card('t1', 'sha'), card('t2', 'sha')] }, { ...cp, hp: { 'seat-b': 1 } }), [
+      { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-c' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 3, nature: 'normal' } },
+    ]);
+    let s = kw.use(lethal);
+    expect(askedAbout(s)).toBe('strong-wine');
+    s = kw.use(s);
+    expect(s.seats.find((x) => x.id === 'seat-b')!.combinedHp).toBe(0);
+    expect(ids(s, 'seat-a:stash')).toEqual([]);
+  });
+});

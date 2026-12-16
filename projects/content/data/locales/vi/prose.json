@@ -89,7 +89,9 @@
     "sneak-attack": "Phán xét: không phải cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương",
     "secret-plan": "Phán xét: gặp lá đen thì rút số lá bài bằng Sinh lực đã mất rồi đưa hết cho một người chơi",
     "pity": "Hai người chơi có số bài khác nhau: người ít bài lấy ngẫu nhiên một lá của người nhiều bài và cho xem; không phải bích thì bạn rút 1 lá",
-    "memory": "Chọn một người chơi không phải người giết bạn: người đó hồi 1 Sinh lực và rút 3 lá bài"
+    "memory": "Chọn một người chơi không phải người giết bạn: người đó hồi 1 Sinh lực và rút 3 lá bài",
+    "fierce-fire": "Sát thường làm Sát lửa: được thêm 1 mục tiêu, nhưng nếu gây sát thương thì bạn mất 1 Sinh lực",
+    "strong-wine": "Đặt các lá Sát làm Rượu, hoặc bỏ 1 Rượu: người đang Hấp hối hồi 1 Sinh lực"
   },
   "selection": {
     "reconsider": {
@@ -238,6 +240,10 @@
     "instigate": {
       "prompt": "Chọn một người chơi để đánh Sát vào bạn",
       "confirm": "Chọn"
+    },
+    "strong-wine": {
+      "prompt": "Chọn các lá Sát để đặt làm Rượu",
+      "confirm": "Đặt làm Rượu"
     }
   },
   "seatPick": {

@@ -125,6 +125,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       const judging = view.judgmentView;
       return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
     }
+    // Strong Wine: a token for an ally or himself, never for a foe; setting tokens aside is always fine.
+    case 'strong-wine':
+      return !target || target.id === me.id || isAlly(me, target, view);
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {
       const cards = handSize(view, me);
@@ -245,6 +248,9 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'wisdom-and-foolishness':
       return [leastUseful(view, registry, eligible)[0]];
+    // Strong Wine: every spare Sha becomes a token (at least 1).
+    case 'strong-wine':
+      return eligible.length > 0 ? leastUseful(view, registry, eligible).slice(0, Math.max(1, eligible.length)) : 'cancel';
     // Pity: the seat that takes is an ally with the fewest cards (else the first seat offered); the seat it takes from is
     // the non-ally with the most.
     case 'pity': {
@@ -603,4 +609,4 @@ export function conversionSpare(view: GameState, me: Seat, action: UseConversion
 
 // The conversion abilities whose card selection the bot fills (least useful first). A variant with an Identity base is
 // covered by it; 'kingdomWars:scrutinize' has none and is listed here (the bot never starts it: it does not play Amass yet).
-export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass', 'forbid-drink', 'soul-of-the-dragon', 'war-god']);
+export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass', 'forbid-drink', 'soul-of-the-dragon', 'war-god', 'fierce-fire']);
