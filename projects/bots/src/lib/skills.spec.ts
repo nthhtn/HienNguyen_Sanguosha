@@ -648,3 +648,11 @@ describe('Bu Lianshi (Pity, Memory)', () => {
     expect(picked(decide(noAlly))).toBe('decline');
   });
 });
+
+describe('Cheng Pu (Strong Wine)', () => {
+  const cp = { generals: { 'seat-a': ['cheng-pu', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  it('pours a token for an ally or himself, not for a foe', () => {
+    expect(picked(decide(asking(table({}, cp), 'strong-wine', 'seat-b')))).toBe('use');
+    expect(picked(decide(asking(table({}, cp), 'strong-wine', 'seat-c')))).toBe('decline');
+  });
+});

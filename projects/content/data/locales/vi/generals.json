@@ -972,5 +972,19 @@
         "text": "Khi Bộ Luyện Sư chết, bà có thể chọn một người chơi bất kỳ không phải người giết bà. Người đó hồi 1 Sinh lực và rút 3 lá bài."
       }
     }
+  },
+  "cheng-pu": {
+    "name": "Trình Phổ",
+    "title": "Bề tôi ba triều",
+    "skills": {
+      "fierce-fire": {
+        "name": "Lệ hỏa",
+        "text": "Trình Phổ có thể dùng bất kỳ lá Sát nào của mình làm Sát lửa. Nếu ông gây sát thương bằng cách đó, ông mất 1 Sinh lực. Khi dùng Sát lửa, ông có thể chọn thêm 1 mục tiêu."
+      },
+      "strong-wine": {
+        "name": "Thuần lao",
+        "text": "Vào cuối lượt của mình, nếu ông không có Rượu, ông có thể đặt bao nhiêu lá Sát tùy ý lên thẻ Tướng làm Rượu. Khi bất kỳ người chơi nào Hấp hối, ông có thể bỏ 1 Rượu để người đó hồi Sinh lực như khi dùng Tửu."
+      }
+    }
   }
 }

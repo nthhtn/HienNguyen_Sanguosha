@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Cheng Pu",
+  "nameZh": "程普",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Fierce Fire",
+      "nameZh": "疠火",
+      "text": "He can use any of his Sha as a Fire Attack. If he causes damage with it, he loses 1 HP. He can target 1 additional character with a Fire Attack."
+    },
+    {
+      "name": "Strong Wine",
+      "nameZh": "醇醪",
+      "text": "At the end of his turn, if he has no Alcohol Tokens, he can put any number of Sha on his General card as Alcohol Tokens. When anyone is on the brink of death, he can discard 1 Alcohol Token to make that character heal as if using Wine."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-16",
+    "genderFrom": "developer (2026-12-16)",
+    "statsFrom": "developer (2026-12-16): Wu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-cheng-pu"
+  },
+  "title": "Loyal to Three Dynasties",
+  "titleZh": "三朝之臣"
+}

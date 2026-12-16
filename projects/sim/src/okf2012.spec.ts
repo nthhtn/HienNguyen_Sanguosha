@@ -155,4 +155,25 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(pity).toBe(true);
     expect(memory).toBe(true);
   }, 3000000);
+
+  it('rule-based bots: Cheng Pu, once chosen, fires Fierce Fire and Strong Wine with no invariant broken', () => {
+    const failures: string[] = [];
+    let fire = false;
+    let wine = false;
+    for (let seed = 1; seed <= 2500 && !(fire && wine); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 47 + 3, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'cheng-pu') continue;
+        if (finalState.log.some((e) => e.kind === 'HpLostEvent' && e.abilityId === 'fierce-fire')) fire = true;
+        if (firedSkills(finalState, seat.id).has('strong-wine')) wine = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(fire).toBe(true);
+    expect(wine).toBe(true);
+  }, 3000000);
 });
