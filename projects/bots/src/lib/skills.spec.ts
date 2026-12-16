@@ -607,3 +607,9 @@ describe('Ma Dai (Sneak Attack)', () => {
     expect(picked(decide(asked(4, 'seat-c')))).toBe('decline');
   });
 });
+
+describe('Liao Hua (Aspiration)', () => {
+  it('uses Aspiration whenever asked', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['liao-hua', 'filler-dong-zhuo'] as [string, string] } }), 'aspiration')))).toBe('use');
+  });
+});

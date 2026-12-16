@@ -49,6 +49,12 @@ export function skipFlagOf(phase: Phase): string {
   return `skip${phase}`;
 }
 
+// An extra Play Phase between Start and Judgment (Vanguard): a skill sets EXTRA_PLAY_FLAG during the Start Phase, the phase
+// after Start is then a Play Phase (IN_EXTRA_PLAY_FLAG marks it), and the phase after that one is Judgment. A turn without
+// the flag runs as it always did.
+export const EXTRA_PLAY_FLAG = 'extraPlayNext';
+export const IN_EXTRA_PLAY_FLAG = 'inExtraPlay';
+
 // The next phase, passing over any phase flagged to skip this turn (`skipped`,
 // in order). After End, the next turn's Start: a new turn has no flags.
 export function advancePhaseOrTurn(state: GameState): { phase: Phase; turn: Turn; skipped: Phase[] } {
@@ -60,6 +66,13 @@ export function advancePhaseOrTurn(state: GameState): { phase: Phase; turn: Turn
   }
   if (currentIndex === PHASE_ORDER.length - 1) {
     return { phase: PHASE_ORDER[0], turn: advanceTurn(state.turn, state.seats), skipped: [] };
+  }
+  const flags = state.turn.flags;
+  if (state.phase === 'Start' && flags?.[EXTRA_PLAY_FLAG]) {
+    return { phase: 'Play', turn: { ...state.turn, flags: { ...flags, [EXTRA_PLAY_FLAG]: false, [IN_EXTRA_PLAY_FLAG]: true } }, skipped: [] };
+  }
+  if (state.phase === 'Play' && flags?.[IN_EXTRA_PLAY_FLAG]) {
+    return { phase: 'Judgment', turn: { ...state.turn, flags: { ...flags, [IN_EXTRA_PLAY_FLAG]: false } }, skipped: [] };
   }
   const skipped: Phase[] = [];
   let next = currentIndex + 1;

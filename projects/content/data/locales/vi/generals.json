@@ -1062,5 +1062,19 @@
         "text": "Mã Đại luôn có Tọa kỵ công -1, tăng tầm đánh của ông thêm 1."
       }
     }
+  },
+  "liao-hua": {
+    "name": "Liêu Hóa",
+    "title": "Trải qua dâu bể",
+    "skills": {
+      "vanguard": {
+        "name": "Đương tiên",
+        "text": "Vào đầu lượt của mình, Liêu Hóa có thêm một giai đoạn ra bài, diễn ra trước giai đoạn phán xét và giai đoạn rút bài."
+      },
+      "aspiration": {
+        "name": "Phục lịch",
+        "text": "Kỹ năng dùng một lần: Khi Liêu Hóa ở trạng thái Hấp hối, ông có thể lật mặt Tướng của mình và hồi Sinh lực về X điểm, X là số thế lực còn người chơi trong ván."
+      }
+    }
   }
 }

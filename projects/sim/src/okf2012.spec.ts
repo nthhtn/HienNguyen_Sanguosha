@@ -94,4 +94,26 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(failures).toEqual([]);
     expect(cut).toBe(true);
   }, 1800000);
+
+  it('rule-based bots: Liao Hua, once chosen, gets his extra Play Phase, and Aspiration fires, with no invariant broken', () => {
+    const failures: string[] = [];
+    let extra = false;
+    let aspiration = false;
+    for (let seed = 1; seed <= 2000 && !(extra && aspiration); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 37 + 1, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'liao-hua') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('vanguard')) extra = true;
+        if (fired.has('aspiration')) aspiration = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(extra).toBe(true);
+    expect(aspiration).toBe(true);
+  }, 2400000);
 });

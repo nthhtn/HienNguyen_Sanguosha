@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Liao Hua",
+  "nameZh": "廖化",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Vanguard",
+      "nameZh": "当先",
+      "text": "At the beginning of his turn, he has an additional Play Phase. It comes before his Judgment Phase and Draw Phase."
+    },
+    {
+      "name": "Aspiration",
+      "nameZh": "伏枥",
+      "text": "Single-use ability: When he is on the brink of death, he can flip his General face down and return with X HP, where X is the number of Forces still represented in the game."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-16",
+    "genderFrom": "developer (2026-12-16)",
+    "statsFrom": "developer (2026-12-16): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-liao-hua"
+  },
+  "title": "Experienced in Vicissitude",
+  "titleZh": "历经沧桑"
+}

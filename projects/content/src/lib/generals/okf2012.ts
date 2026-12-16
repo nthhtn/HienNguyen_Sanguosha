@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
-import { drawPileTop } from 'engine';
+import { EXTRA_PLAY_FLAG, drawPileTop } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
@@ -216,4 +216,48 @@ export const sneakAttack: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }];
+// Vanguard (Liao Hua, compulsory): as his Start Phase begins he sets the turn marker the engine reads (phaseSequence.ts), so
+// an extra Play Phase follows Start, before Judgment and Draw. Entering each Play Phase counts Sha anew; Wine and skill uses
+// stay per turn.
+export const vanguard: SkillDefinition = {
+  id: 'vanguard',
+  compulsory: true,
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (_state, _event, owner): Effect[] => [{ kind: 'SetTurnFlagEffect', flag: EXTRA_PLAY_FLAG }, used(owner, 'extra-play')],
+    }),
+  ],
+};
+
+// Aspiration (Liao Hua, may, once per game): as his dying round starts, before any Peach, he may turn face down and return
+// with X HP, X being the number of different Forces among the living seats now, at most his maximum HP. A seat mark spends it.
+type Dying = Extract<Effect, { kind: 'DyingEffect' }>;
+const ASPIRATION_MARK = 'aspiration-used';
+export const aspiration: SkillDefinition = {
+  id: 'aspiration',
+  limited: true,
+  triggers: [
+    on<Dying>('before:DyingEffect', {
+      condition: (state, dying, owner) =>
+        dying.entering === true && dying.seatId === owner.seatId && !(dying.acted ?? []).includes(abilityKey(owner)) && !state.seats.find((s) => s.id === owner.seatId)?.marks?.[ASPIRATION_MARK],
+      effect: (_state, dying, owner): Effect[] => {
+        const passed: Dying = { ...dying, acted: [...(dying.acted ?? []), abilityKey(owner)] };
+        return [ask(owner, [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: ASPIRATION_MARK, by: 1 }, skillStep(owner, 'return')], [passed])];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const seat = state.seats.find((s) => s.id === owner.seatId)!;
+    const forces = new Set(state.seats.filter((s) => !s.eliminated).map((s) => s.kingdom)).size;
+    const to = Math.min(forces, seat.maxCombinedHp);
+    return [
+      used(owner, 'return'),
+      { kind: 'TurnFaceDownEffect', seatId: owner.seatId },
+      ...(to > seat.combinedHp ? [{ kind: 'HealEffect' as const, target: { kind: 'seat' as const, seatId: owner.seatId }, amount: to - seat.combinedHp }] : []),
+    ];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }];
