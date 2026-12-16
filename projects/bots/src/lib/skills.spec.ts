@@ -619,3 +619,32 @@ describe('Guan Xing and Zhang Bao (Paternal Souls)', () => {
     expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['guan-xing-and-zhang-bao', 'filler-dong-zhuo'] as [string, string] } }), 'paternal-souls')))).toBe('use');
   });
 });
+
+describe('Bu Lianshi (Pity, Memory)', () => {
+  const kingdoms = { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const;
+  const bl = { generals: { 'seat-a': ['bu-lianshi', 'filler-dong-zhuo'] as [string, string] }, kingdoms };
+  const selecting = (step: string, ids: string[], cards: Parameters<typeof table>[0] = {}): GameState => ({
+    ...table(cards, bl),
+    pendingSelection: {
+      id: 's', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-a', 'pity'), abilityId: 'pity' }, of: 'seats', eligibleIds: ids, min: 1, max: 1,
+      then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner: general('seat-a', 'pity'), step } } as never,
+    } as never,
+  });
+  it('Pity: the first pick is the ally with the fewest cards, the second the foe with the most', () => {
+    const cards = { 'seat-b:hand': [card('b1', 'shan')], 'seat-c:hand': [card('c1', 'shan'), card('c2', 'shan'), card('c3', 'shan')], 'seat-d:hand': [card('d1', 'shan'), card('d2', 'shan')] };
+    expect(picked(decide(selecting('first', ['seat-b', 'seat-c', 'seat-d'], cards)))).toEqual(['seat-b']);
+    expect(picked(decide(selecting('second', ['seat-c', 'seat-d'], cards)))).toEqual(['seat-c']);
+  });
+  it('Memory: gives to the hurt ally, else an ally, never to a foe', () => {
+    const choosing = (hp: number): GameState => ({
+      ...table({}, { ...bl, hp: { 'seat-b': hp } }),
+      pendingChoice: {
+        id: 'm', seatId: 'seat-a', verb: 'give', reason: { kind: 'ability', owner: general('seat-a', 'memory'), abilityId: 'memory' },
+        options: [...['seat-b', 'seat-c', 'seat-d'].map((id) => ({ id, shows: { kind: 'seat' as const, seatId: id }, effects: [] })), { id: 'decline', shows: { kind: 'decline' as const }, effects: [] }],
+      },
+    });
+    expect(picked(decide(choosing(2)))).toBe('seat-b');
+    const noAlly: GameState = { ...choosing(2), pendingChoice: { ...choosing(2).pendingChoice!, options: choosing(2).pendingChoice!.options.filter((o) => o.id !== 'seat-b') } };
+    expect(picked(decide(noAlly))).toBe('decline');
+  });
+});

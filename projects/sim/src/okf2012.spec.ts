@@ -133,4 +133,26 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(failures).toEqual([]);
     expect(fired).toBe(true);
   }, 2400000);
+
+  it('rule-based bots: Bu Lianshi, once chosen, fires Pity and Memory with no invariant broken', () => {
+    const failures: string[] = [];
+    let pity = false;
+    let memory = false;
+    for (let seed = 1; seed <= 2500 && !(pity && memory); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 43 + 5, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'bu-lianshi') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('pity')) pity = true;
+        if (finalState.log.some((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'memory')) memory = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(pity).toBe(true);
+    expect(memory).toBe(true);
+  }, 3000000);
 });

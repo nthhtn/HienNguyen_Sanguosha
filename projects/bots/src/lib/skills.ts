@@ -231,6 +231,17 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'wisdom-and-foolishness':
       return [leastUseful(view, registry, eligible)[0]];
+    // Pity: the seat that takes is an ally with the fewest cards (else the first seat offered); the seat it takes from is
+    // the non-ally with the most.
+    case 'pity': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      if (selection.then.kind === 'skill-step' && selection.then.step.step === 'first') {
+        const ally = seats.filter((s) => isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b))[0];
+        return [(ally ?? seats[0]).id];
+      }
+      const foe = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) - handSize(view, a))[0];
+      return [(foe ?? seats[0]).id];
+    }
     // Brilliant Scheme: a spare Sha or weak equipment card goes to an ally; nothing spare, nothing given.
     case 'brilliant-scheme': {
       if (selection.of === 'seats') {
@@ -380,6 +391,11 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (foes.length === 0) return 'decline';
       return choice.options.find((o) => o.id === 'whirlwind-attack')?.id ?? choice.options.find((o) => o.id === 'whirlwind-damage')?.id ?? 'decline';
     }
+    // Memory: the hurt ally first, else any ally; with no ally, don't give anything to a foe.
+    case 'memory': {
+      const mates = seats.filter((s) => s.id !== me.id && isAlly(me, s, view)).sort((a, b) => Number(hurt(b)) - Number(hurt(a)));
+      return mates[0]?.id ?? 'decline';
+    }
     // Secret Plan: the cards go to the ally with the fewest hand cards, else she keeps them.
     case 'secret-plan': {
       const mates = seats.filter((s) => s.id !== me.id && isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
@@ -452,6 +468,12 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const ours = living(view).filter((s) => s.id === me.id || isAlly(me, s, view));
       return missing > 0 && living(view).some((f) => !isAlly(me, f, view) && f.id !== me.id && ours.some((p) => equipCountOf(view, f.id) > equipCountOf(view, p.id) && equipCountOf(view, f.id) - equipCountOf(view, p.id) < missing));
     }
+    // Pity: an ally to receive a card and a foe holding more cards than it.
+    case 'pity': {
+      const mates = others(view, me).filter((s) => isAlly(me, s, view));
+      const foes = others(view, me).filter((s) => !isAlly(me, s, view));
+      return mates.some((m) => foes.some((f) => handSize(view, f) > handSize(view, m)));
+    }
     // Element of Surprise: a hand of 3 or more, and a foe to hit.
     case 'element-of-surprise':
       return hand.length >= 3 && others(view, me).some((s) => !isAlly(me, s, view));
@@ -477,7 +499,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'pity', 'element-of-surprise', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

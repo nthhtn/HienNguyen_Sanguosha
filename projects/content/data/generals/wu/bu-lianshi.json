@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Bu Lianshi",
+  "nameZh": "步练师",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Pity",
+      "nameZh": "安恤",
+      "text": "Once per turn, she can choose two other characters with different numbers of hand cards. The character with fewer hand cards takes a hand card from the character with more, and shows it. If it is not a spade, she draws 1 card."
+    },
+    {
+      "name": "Memory",
+      "nameZh": "追忆",
+      "text": "When she dies, she can choose any character who did not kill her. That character recovers 1 HP and draws 3 cards."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-16",
+    "genderFrom": "developer (2026-12-16)",
+    "statsFrom": "developer (2026-12-16): Wu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-bu-lianshi"
+  },
+  "title": "Uncrowned Queen",
+  "titleZh": "无冕之后"
+}

@@ -76,6 +76,8 @@
     "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
     "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực",
     "chastity": "Lật lá phán xét thứ hai, lá này thay lá đầu",
+    "pity": "Hai người chơi có số bài khác nhau: người ít bài lấy ngẫu nhiên một lá của người nhiều bài và cho xem; không phải bích thì bạn rút 1 lá",
+    "memory": "Chọn một người chơi không phải người giết bạn: người đó hồi 1 Sinh lực và rút 3 lá bài",
     "paternal-souls": "Thay vì rút bài, lật 2 lá trên cùng và lấy chúng; nếu khác màu, có Bào hao và Võ thánh trong lượt này",
     "aspiration": "Lật mặt Tướng và hồi Sinh lực bằng số thế lực còn lại trong ván",
     "sneak-attack": "Phán xét: không phải cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương",
@@ -153,6 +155,8 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "pity/first": { "prompt": "Chọn người chơi sẽ lấy bài", "confirm": "Chọn" },
+    "pity/second": { "prompt": "Chọn người chơi bị lấy bài", "confirm": "Chọn" },
     "element-of-surprise/target": { "prompt": "Chọn mục tiêu", "confirm": "Chọn" },
     "wisdom-and-foolishness/discarded": { "prompt": "Chọn một lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
     "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
