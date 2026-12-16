@@ -217,7 +217,13 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   events.push(phaseEvent);
   // The Discard Phase owes what the owner is over its limit now (discardOwed).
   const entered: GameState = { ...current, phase, turn };
-  const counted = phase === 'Discard' ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId, ctx.registry) } } : entered;
+  // Each Play Phase counts Sha anew (an extra Play Phase, Vanguard, allows a Sha of its own); Wine and skill uses stay per turn.
+  const counted =
+    phase === 'Discard'
+      ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId, ctx.registry) } }
+      : phase === 'Play' && turn.cardPlays?.['sha']
+        ? { ...entered, turn: { ...turn, cardPlays: { ...turn.cardPlays, sha: 0 } } }
+        : entered;
   return logWithTriggers(counted, events, ctx);
 }
 

@@ -236,6 +236,7 @@ const ABILITY_HINTS: Record<string, string> = {
   takeover: 'Let {target} Compete with you; if you win, you keep both cards',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
   chastity: 'Flip a second judgment card; it replaces the first',
+  aspiration: 'Flip face down and return with as much HP as there are Forces still in the game',
   'sneak-attack': 'Judge: unless it is a heart, the target loses 1 max HP instead of taking damage',
   'secret-plan': 'Judge: on black, draw as many cards as HP lost and give them all to one seat',
 };

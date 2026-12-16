@@ -1,6 +1,6 @@
 import type { GameState } from 'engine';
 import { usedCardOf } from 'engine';
-import { card, harness, handIds, hp, ids, table, askedAbout } from './skills.testing';
+import { card, harness, handIds, hp, ids, kwMode, table, askedAbout } from './skills.testing';
 import { SHA_FLAGS, shaFlag } from '../shared/queries';
 
 const h = harness();
@@ -416,5 +416,93 @@ describe('Ma Dai: Sneak Attack', () => {
     s = h.pass(s);
     expect(askedAbout(s)).toBeNull();
     expect(seatOf(s, 'seat-b').combinedHp).toBe(3);
+  });
+});
+
+describe('Liao Hua: Vanguard', () => {
+  const lh = { generals: { 'seat-a': ['liao-hua', 'filler-dong-zhuo'] as [string, string] } };
+  const pool = Array.from({ length: 8 }, (_, i) => card(`p${i}`, 'shan', 'heart', 3 + i));
+  // seat-d's turn ends; seat-a's starts and waits in its first Play Phase.
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Parameters<typeof table>[1] = {}) =>
+    h.settle(table({ drawPile: pool, ...cards }, { ...lh, owner: 'seat-d', phase: 'End', ...o }));
+  const endPhase = (s: GameState) => h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+  const phases = (s: GameState) => s.log.filter((e) => e.kind === 'PhaseChangedEvent' && e.seatId === 'seat-a').map((e) => (e.kind === 'PhaseChangedEvent' ? e.phase : ''));
+  const shaPlays = (s: GameState, id: string) => h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === id);
+
+  it('his turn opens with a Play Phase before Judgment and Draw', () => {
+    let s = start();
+    expect(s.phase).toBe('Play');
+    expect(phases(s)).toEqual(['Start', 'Play']);
+    s = endPhase(s);
+    expect(s.phase).toBe('Play');
+    expect(phases(s)).toEqual(['Start', 'Play', 'Judgment', 'Draw', 'Play']);
+  });
+
+  it('another General has no extra phase', () => {
+    const s = h.settle(table({ drawPile: pool }, { owner: 'seat-d', phase: 'End' }));
+    expect(phases(s)).toEqual(['Start', 'Judgment', 'Draw', 'Play']);
+  });
+
+  it('he may play a Sha in each Play Phase', () => {
+    let s = start({ 'seat-a:hand': [card('s1', 'sha'), card('s2', 'sha', 'club')] });
+    s = h.pass(h.play(s, 's1', 'seat-b'));
+    expect(shaPlays(s, 's2')).toEqual([]);
+    s = endPhase(s);
+    expect(shaPlays(s, 's2').length).toBeGreaterThan(0);
+    s = h.pass(h.play(s, 's2', 'seat-b'));
+    expect(hp(s, 'seat-b')).toBe(2);
+  });
+
+  it('the Wine count stays per turn: a second Wine in the second Play Phase is not allowed', () => {
+    let s = start({ 'seat-a:hand': [card('w1', 'wine', 'spade', 3), card('w2', 'wine', 'club', 3)] });
+    s = h.play(s, 'w1');
+    s = endPhase(s);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'w2')).toBe(false);
+  });
+
+  it('a Capture on him is judged after the extra phase: it skips only the normal Play Phase', () => {
+    const kw = harness(kwMode);
+    let s = kw.settle(table({ 'seat-a:judgment': [card('cp', 'capture', 'spade', 6)], drawPile: [card('j', 'sha', 'club', 9), ...pool] }, { ...lh, owner: 'seat-d', phase: 'End' }));
+    expect(s.phase).toBe('Play');
+    s = kw.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(phases(s)).toEqual(['Start', 'Play', 'Judgment', 'Draw', 'Discard', 'End']);
+  });
+});
+
+describe('Liao Hua: Aspiration', () => {
+  // Dying rounds are the mode's: Guozhan's triggers stand in for them.
+  const kw = harness(kwMode);
+  const lh = { generals: { 'seat-a': ['liao-hua', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 1 }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Wei' } as const };
+  const lethal = (s: GameState) => kw.run(s, [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+  const seatA = (s: GameState) => s.seats.find((x) => x.id === 'seat-a')!;
+
+  it('is asked as his dying round starts', () => {
+    expect(askedAbout(lethal(table({}, lh)))).toBe('aspiration');
+  });
+
+  it('using it: he turns face down and returns with as much HP as there are Forces (3 here), not dying', () => {
+    const s = kw.use(lethal(table({}, lh)));
+    expect(seatA(s)).toMatchObject({ combinedHp: 3, faceDown: true });
+    expect(s.pendingResponse).toBeNull();
+    expect(s.log.some((e) => e.kind === 'SeatDyingEvent' && e.seatId === 'seat-a')).toBe(false);
+  });
+
+  it('X counts only the Forces still alive, and is capped at his maximum HP', () => {
+    const fewer = kw.use(lethal(table({}, { ...lh, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Wei', 'seat-d': 'Wei' } })));
+    expect(seatA(fewer).combinedHp).toBe(2);
+    const capped = kw.use(lethal(table({}, { ...lh, maxHp: { 'seat-a': 2 } })));
+    expect(seatA(capped).combinedHp).toBe(2);
+  });
+
+  it('declining lets the dying round go ahead and does not spend it', () => {
+    const s = kw.decline(lethal(table({}, lh)));
+    expect(seatA(s).faceDown).toBeFalsy();
+    expect(s.pendingResponse?.respondingSeatId ?? s.log.some((e) => e.kind === 'SeatDyingEvent')).toBeTruthy();
+  });
+
+  it('is once per game', () => {
+    const used = kw.use(lethal(table({}, lh)));
+    const again = { ...used, seats: used.seats.map((x) => (x.id === 'seat-a' ? { ...x, combinedHp: 1, faceDown: undefined } : x)) } as GameState;
+    expect(askedAbout(lethal(again))).toBeNull();
   });
 });

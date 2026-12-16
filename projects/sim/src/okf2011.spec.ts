@@ -162,7 +162,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let exposure = false;
     let amend = false;
-    for (let seed = 1; seed <= 600 && !(exposure && amend); seed++) {
+    for (let seed = 1; seed <= 2000 && !(exposure && amend); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 41 + 19, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);

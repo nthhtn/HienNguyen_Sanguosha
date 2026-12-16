@@ -1,4 +1,4 @@
-import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, PHASE_ORDER, skipFlagOf } from './phaseSequence';
+import { advancePhaseOrTurn, discardOwed, EXTRA_PLAY_FLAG, IN_EXTRA_PLAY_FLAG, phaseWaitsForPlayer, PHASE_ORDER, skipFlagOf } from './phaseSequence';
 import type { ContentRegistry } from '../registry/types';
 
 const registry = { cards: new Map(), generals: new Map() } as unknown as ContentRegistry;
@@ -140,5 +140,29 @@ describe('discardOwed', () => {
     const skipping = { ...base, turn: { ...base.turn, flags: { [skipFlagOf('Discard')]: true } } };
     expect(discardOwed(skipping, 'a', registry)).toBe(0);
     expect(phaseWaitsForPlayer(skipping, registry)).toBe(false);
+  });
+});
+
+describe('an extra Play Phase after Start (Vanguard)', () => {
+  const seats = [seat('seat-a', 0), seat('seat-b', 1)];
+  const turn = (flags?: Record<string, boolean>) => ({ turnNumber: 1, ownerSeatId: 'seat-a', extraTurnStack: [], ...(flags ? { flags } : {}) });
+
+  it('with the marker set, Start is followed by a Play Phase, then Judgment, Draw, Play, Discard', () => {
+    const first = advancePhaseOrTurn(state('Start', turn({ [EXTRA_PLAY_FLAG]: true }), seats));
+    expect(first.phase).toBe('Play');
+    expect(first.skipped).toEqual([]);
+    expect(first.turn.flags).toMatchObject({ [EXTRA_PLAY_FLAG]: false, [IN_EXTRA_PLAY_FLAG]: true });
+    const second = advancePhaseOrTurn(state('Play', first.turn, seats));
+    expect(second.phase).toBe('Judgment');
+    expect(second.turn.flags?.[IN_EXTRA_PLAY_FLAG]).toBe(false);
+    const third = advancePhaseOrTurn(state('Judgment', second.turn, seats));
+    expect(third.phase).toBe('Draw');
+    expect(advancePhaseOrTurn(state('Draw', third.turn, seats)).phase).toBe('Play');
+    expect(advancePhaseOrTurn(state('Play', second.turn, seats)).phase).toBe('Discard');
+  });
+
+  it('a turn without the marker runs as before', () => {
+    expect(advancePhaseOrTurn(state('Start', turn(), seats)).phase).toBe('Judgment');
+    expect(advancePhaseOrTurn(state('Play', turn(), seats)).phase).toBe('Discard');
   });
 });
