@@ -18,7 +18,7 @@ Rules for the Identity General Guan Xing and Zhang Bao (pack `okf`, year 2012), 
 |---|---|
 | Name | Quan Hưng & Trương Bao |
 | Title | Hổ tử nhà tướng |
-| Paternal Souls | **Phụ hồn:** Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu hai lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt. |
+| Paternal Souls | **Phụ hồn:** Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt. |
 
 English wording for the data file:
 
