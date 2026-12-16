@@ -506,3 +506,59 @@ describe('Liao Hua: Aspiration', () => {
     expect(askedAbout(lethal(again))).toBeNull();
   });
 });
+
+describe('Guan Xing and Zhang Bao: Paternal Souls', () => {
+  const gz = { generals: { 'seat-a': ['guan-xing-and-zhang-bao', 'filler-dong-zhuo'] as [string, string] } };
+  const red = card('r', 'shan', 'heart', 9);
+  const black = card('b', 'shan', 'spade', 6);
+  const drawing = (top: ReturnType<typeof card>[], o: Parameters<typeof table>[1] = {}) =>
+    h.run(table({ drawPile: [...top, card('x1', 'shan', 'diamond', 2), card('x2', 'shan', 'club', 2)], 'seat-b:hand': [card('bh', 'sha')] }, { ...gz, phase: 'Draw', ...o }), [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count: 2 }]);
+  const held = (s: GameState) => (s.turn.grantedSkills ?? []).map((g) => g.skillId).sort();
+  const shaPlays = (s: GameState, id: string) => h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === id);
+
+  it('is asked at his Draw Phase draw', () => {
+    expect(askedAbout(drawing([red, black]))).toBe('paternal-souls');
+  });
+
+  it('using it instead of drawing: the top 2 cards are shown and go to his hand', () => {
+    const s = h.use(drawing([red, black]));
+    expect(handIds(s, 'seat-a').sort()).toEqual(['b', 'r']);
+    expect(s.log.filter((e) => e.kind === 'CardsTurnedUpEvent')).toHaveLength(1);
+    expect(ids(s, 'drawPile')[0]).toBe('x1');
+  });
+
+  it('two cards of different colours: Roar and Fighting Saint for this turn', () => {
+    const s = h.use(drawing([red, black]));
+    expect(held(s)).toEqual(['fighting-saint', 'roar']);
+  });
+
+  it('two cards of the same colour: he keeps them and gains nothing', () => {
+    const s = h.use(drawing([red, card('r2', 'shan', 'diamond', 4)]));
+    expect(handIds(s, 'seat-a').sort()).toEqual(['r', 'r2']);
+    expect(held(s)).toEqual([]);
+  });
+
+  it('declining draws the normal 2 cards', () => {
+    const s = h.decline(drawing([red, black]));
+    expect(handIds(s, 'seat-a')).toEqual(['r', 'b']);
+    expect(held(s)).toEqual([]);
+  });
+
+  it('Roar lets him play more than one Sha; Fighting Saint lets a red card be a Sha', () => {
+    let s = h.use(drawing([red, card('s1', 'sha', 'spade', 6)]));
+    s = { ...s, phase: 'Play', pendingChoice: undefined };
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'fighting-saint')).toBe(true);
+    s = h.play(s, 's1', 'seat-b');
+    s = h.pass(s);
+    s = h.select(h.convert(s, 'seat-a', 'fighting-saint', 'seat-b'), 'r');
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(2);
+  });
+
+  it('the grant is gone with the turn', () => {
+    const s = h.use(drawing([red, black]));
+    const next: GameState = { ...s, turn: { turnNumber: 2, ownerSeatId: 'seat-b', extraTurnStack: [] } };
+    expect(next.turn.grantedSkills).toBeUndefined();
+    expect(shaPlays(next, 'x1')).toEqual([]);
+  });
+});

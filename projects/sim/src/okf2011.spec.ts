@@ -20,7 +20,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let sawCaoZhi = false;
     let bloom = false;
-    for (let seed = 1; seed <= 120 && !(sawCaoZhi && bloom); seed++) {
+    for (let seed = 1; seed <= 1000 && !(sawCaoZhi && bloom); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const resting = new Set<string>();
       const { finalState } = runGame(initial, ctx, seed * 11 + 3, 30000, 'rule-based', (s) => checkRestingState(s).forEach((v) => resting.add(v)));

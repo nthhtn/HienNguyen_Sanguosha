@@ -48,6 +48,8 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
   }
   // Skills gained for good, then the chosen spare General's skill.
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId), true);
+  // Skills granted for this turn only.
+  for (const g of state.turn.grantedSkills ?? []) if (g.seatId === seatId) add(g.slot, findSkill(registry, g.skillId), true);
   if (seat.forms?.chosen) {
     const { generalId, skillId } = seat.forms.chosen;
     add(seat.forms.slot, registry.generals.get(generalId)?.skills.find((s) => s.id === skillId), true);
@@ -101,6 +103,7 @@ export function skillOf(state: GameState, owner: GeneralOwner, registry: Content
   if (own || !seat) return own;
   // A skill the General gained, or borrowed from the Form chosen by its slot.
   if (seat.gainedSkills?.some((g) => g.slot === owner.slot && g.skillId === owner.skillId)) return findSkill(registry, owner.skillId);
+  if (state.turn.grantedSkills?.some((g) => g.seatId === owner.seatId && g.slot === owner.slot && g.skillId === owner.skillId)) return findSkill(registry, owner.skillId);
   const chosen = seat.forms?.slot === owner.slot ? seat.forms.chosen : undefined;
   return chosen && chosen.skillId === owner.skillId ? registry.generals.get(chosen.generalId)?.skills.find((s) => s.id === owner.skillId) : undefined;
 }
