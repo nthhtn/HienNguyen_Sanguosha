@@ -1076,5 +1076,15 @@
         "text": "Kỹ năng dùng một lần: Khi Liêu Hóa ở trạng thái Hấp hối, ông có thể lật mặt Tướng của mình và hồi Sinh lực về X điểm, X là số thế lực còn người chơi trong ván."
       }
     }
+  },
+  "guan-xing-and-zhang-bao": {
+    "name": "Quan Hưng & Trương Bao",
+    "title": "Hổ tử nhà tướng",
+    "skills": {
+      "paternal-souls": {
+        "name": "Phụ hồn",
+        "text": "Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu hai lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt."
+      }
+    }
   }
 }

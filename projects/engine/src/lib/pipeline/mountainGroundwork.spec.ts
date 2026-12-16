@@ -81,6 +81,24 @@ describe('gained skills', () => {
   });
 });
 
+describe('skills granted for the turn', () => {
+  it('GrantTurnSkillEffect adds the skill for this turn only, once, and logs it', () => {
+    let s = run(table(), { kind: 'GrantTurnSkillEffect', seatId: 'a', slot: 'main', skillId: 'quiet' });
+    s = run(s, { kind: 'GrantTurnSkillEffect', seatId: 'a', slot: 'main', skillId: 'quiet' });
+    expect(s.turn.grantedSkills).toEqual([{ seatId: 'a', slot: 'main', skillId: 'quiet' }]);
+    expect(ids(s, 'a')).toEqual(['main:plain', 'deputy:plain', 'main:quiet']);
+    expect(ids(s, 'b')).toEqual(['main:plain', 'deputy:plain']);
+    expect(s.log.filter((e) => e.kind === 'SkillGainedEvent')).toHaveLength(1);
+    expect(skillOf(s, { kind: 'general', seatId: 'a', slot: 'main', skillId: 'quiet' }, registry)).toBe(quiet);
+  });
+
+  it('the grant is gone when the next turn begins', () => {
+    const s = run(table(), { kind: 'GrantTurnSkillEffect', seatId: 'a', slot: 'main', skillId: 'quiet' });
+    const next = advancePhaseOrTurn({ ...s, phase: 'End' });
+    expect(next.turn.grantedSkills).toBeUndefined();
+  });
+});
+
 describe('skillOf', () => {
   it('finds a gained skill and the chosen Form’s skill for their owners, not only a General’s own', () => {
     const gained = withSeat(table(), 'a', { gainedSkills: [{ slot: 'main', skillId: 'quiet' }] });

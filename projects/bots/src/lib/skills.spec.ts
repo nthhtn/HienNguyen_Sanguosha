@@ -613,3 +613,9 @@ describe('Liao Hua (Aspiration)', () => {
     expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['liao-hua', 'filler-dong-zhuo'] as [string, string] } }), 'aspiration')))).toBe('use');
   });
 });
+
+describe('Guan Xing and Zhang Bao (Paternal Souls)', () => {
+  it('uses Paternal Souls whenever asked', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['guan-xing-and-zhang-bao', 'filler-dong-zhuo'] as [string, string] } }), 'paternal-souls')))).toBe('use');
+  });
+});

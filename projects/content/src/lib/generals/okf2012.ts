@@ -1,9 +1,9 @@
-import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
-import { EXTRA_PLAY_FLAG, drawPileTop } from 'engine';
+import type { CardInstance, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
+import { EXTRA_PLAY_FLAG, drawPileTop, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
-import { ask, choiceOf, discardMoves, draw, handZoneId, isHurt, isLiving, lastDrawnBy, on, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, isHurt, isLiving, lastDrawnBy, on, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { SHA_FLAGS, handOf, seatDistance } from '../shared/queries';
 import { colourFor, suitOf } from '../shared/suits';
@@ -260,4 +260,28 @@ export const aspiration: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }];
+// Paternal Souls (Guan Xing and Zhang Bao, may): instead of drawing, they turn up the top 2 cards for everyone and keep both.
+// Two cards of different colours (as they count suits) give them Roar and Fighting Saint, the existing skills, until the turn
+// ends (a turn-long grant, `GrantTurnSkillEffect`). The cards are not judgments, so no changer sees them.
+export const paternalSouls: SkillDefinition = {
+  id: 'paternal-souls',
+  triggers: [
+    atDrawPhase({
+      condition: (_state, draw) => draw.count > 0,
+      use: (_state, _passed, owner) => [{ kind: 'RevealToProcessingEffect', count: 2 }, skillStep(owner, 'take')],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const processing = requireZoneOfKind(state.zones, 'processing');
+    const turnedUp = [...state.log].reverse().find((e): e is CardsTurnedUpEvent => e.kind === 'CardsTurnedUpEvent');
+    const here = new Set(processing.cards.map((c) => c.instanceId));
+    const cards = (turnedUp?.cards ?? []).filter((c) => here.has(c.instanceId));
+    const take = cards.map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: handZoneId(state, owner.seatId), onlyFrom: processing.id }));
+    const differ = cards.length === 2 && new Set(cards.map((c) => colourFor(state, owner.seatId, c, registry!))).size === 2;
+    const grant: Effect[] = differ ? ['roar', 'fighting-saint'].map((skillId): Effect => ({ kind: 'GrantTurnSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId })) : [];
+    return [used(owner, differ ? 'granted' : 'kept'), ...take, ...grant];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }];

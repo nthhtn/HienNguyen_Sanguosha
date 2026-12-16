@@ -43,6 +43,9 @@ export interface Turn {
   // After an extra turn (GrantExtraTurnEffect): the seat whose turn it was
   // granted from. The normal order resumes after it, not after the extra seat.
   resumeAfterSeatId?: string;
+  // Skills granted until the end of this turn (Paternal Souls): the General in `slot` holds `skillId` too. A new turn is
+  // built without the field, so a grant clears itself.
+  grantedSkills?: { seatId: string; slot: 'main' | 'deputy'; skillId: string }[];
   // As a human's turn begins while they hold a hidden General: the turn waits
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.

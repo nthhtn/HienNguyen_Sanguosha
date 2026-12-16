@@ -1539,6 +1539,13 @@
       "generals/cards/shu/gan-furen.jpg": "46ebf052178de08a0509310f9e94a90953ff5d6c763da655126e6a0b8edb3d26"
     }
   },
+  "generals/cards/shu/guan-xing-and-zhang-bao.webp": {
+    "output": "330ab2cf216bab24eca1ca7d643bfde40906b174cd6013ade201f14095abef35",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/shu/guan-xing-and-zhang-bao.jpg": "fff25e0051b4f38778f440990c66f0b3e7927bd65e48c75e13181e4101da88e7"
+    }
+  },
   "generals/cards/shu/guan-yu.webp": {
     "output": "968e02769d54e5aa65e5ce211cb49c9842174264e7080616c26c4ecb4dc5d402",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3546,6 +3553,13 @@
     "settings": "5e6b026f2e341d3812abe51747a1ab21e307d9cb7bad8fc94b55634f87d80866",
     "sources": {
       "generals/skins/classic/shu/ganfuren.png": "2fe7128d8404bcb7e2054d5bea60a0b50ff748e0e401401d56dec8eeecd9c385"
+    }
+  },
+  "generals/faces/classic/shu/guanxingzhangbao.webp": {
+    "output": "cb04b82f9cd24af122405a02d957e30537e260e8ceb5ec9f21a0089e74e7ae5f",
+    "settings": "6ede040e5b8ea98cec67b1cddaef3caea95acae95aa288d3aa47ac0782ebf3bc",
+    "sources": {
+      "generals/skins/classic/shu/guanxingzhangbao.png": "8872df64c0a4c990b44a33c506b34c5b9ace1727a4c1201aecdae654bf19d447"
     }
   },
   "generals/faces/classic/shu/guanyu.webp": {
@@ -6174,8 +6188,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "64951bff857a1321d9a70fab7451e2dcfb06c44cfe1a20b47c6f1eb46008c47a",
-    "settings": "df128017c7cbc01527b5c0a020a34a62868b15139950a9a63ca931a13548e0ce",
+    "output": "92aaa9595bba47b18eee28b9f1c9be7bb17ff1124a2a2b1fc12905c2522a623b",
+    "settings": "93bbeb21ea733522dbe62db92a410729428e647f7b61c60b8eccbc6aedd57ef8",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6405,6 +6419,7 @@
       "generals/skins/classic/qun/zuoci.png": "23ac17ca09a13c9e35343150f517cccbfe6bd86276e167551b37b12e71f39452",
       "generals/skins/classic/shu/fazheng.png": "fdff295712ffe180c82b4100d4c41d6e9b9d2a2c3f427deb45b8b56eaa632a1b",
       "generals/skins/classic/shu/ganfuren.png": "2fe7128d8404bcb7e2054d5bea60a0b50ff748e0e401401d56dec8eeecd9c385",
+      "generals/skins/classic/shu/guanxingzhangbao.png": "8872df64c0a4c990b44a33c506b34c5b9ace1727a4c1201aecdae654bf19d447",
       "generals/skins/classic/shu/guanyu.png": "92e2c76663063f64b494c1fa265ddc99fb32196365c54f0c1965d4af3983d8f8",
       "generals/skins/classic/shu/huangyueying.png": "efd962083c4cb1ce48ee2dd232dafd0c7ae7aec6b869b93b395056b3b680f49d",
       "generals/skins/classic/shu/huangzhong.png": "872bf118c360c12401a665b23c5b0f83e0afb2e6973c55b70a1c0b531f712a1e",
@@ -6583,7 +6598,7 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "4cf327c470fe3547b6d9c2f22c66d275717c1c10a3f7226b37db5d5fc4ceb3c9"
+      "generals/skins/skins.json": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648"
     }
   },
   "generals/skins/classic/god/caocao.webp": {
@@ -6794,6 +6809,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/shu/ganfuren.png": "2fe7128d8404bcb7e2054d5bea60a0b50ff748e0e401401d56dec8eeecd9c385"
+    }
+  },
+  "generals/skins/classic/shu/guanxingzhangbao.webp": {
+    "output": "702d07ae64e7bd72544ceb9fd0461bfe8ebcb65cf577d25000729d6dda947b70",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/shu/guanxingzhangbao.png": "8872df64c0a4c990b44a33c506b34c5b9ace1727a4c1201aecdae654bf19d447"
     }
   },
   "generals/skins/classic/shu/guanyu.webp": {
@@ -8036,10 +8058,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "4cf327c470fe3547b6d9c2f22c66d275717c1c10a3f7226b37db5d5fc4ceb3c9",
+    "output": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "4cf327c470fe3547b6d9c2f22c66d275717c1c10a3f7226b37db5d5fc4ceb3c9"
+      "generals/skins/skins.json": "32a89d1f78c02f85d2466323bb22e51c2d7c7d1dd908bfc0062705d709407648"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -8071,10 +8093,10 @@
     }
   },
   "manifest.json": {
-    "output": "6d6443fd922134a4f84935fd5bfd500be1d49e3fe682a8dc0ec9441a4c849bc3",
+    "output": "56f318510b0779bdf3d091e7740fd2b16ba1d3fdd734f9e83b0c5c90a065a52e",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "6d6443fd922134a4f84935fd5bfd500be1d49e3fe682a8dc0ec9441a4c849bc3"
+      "manifest.json": "56f318510b0779bdf3d091e7740fd2b16ba1d3fdd734f9e83b0c5c90a065a52e"
     }
   },
   "playing-cards/back.jpg": {
@@ -9051,10 +9073,10 @@
     }
   },
   "preview/index.json": {
-    "output": "a4b27c5ae591bfcce58a454b956aa7551e076bbad0e88805a0a8999d442fa70a",
+    "output": "d6209fb4c770d6e458f5f76e7e649ec65b71effb39de0704783e5a900ba03bee",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "a4b27c5ae591bfcce58a454b956aa7551e076bbad0e88805a0a8999d442fa70a"
+      "preview/index.json": "d6209fb4c770d6e458f5f76e7e649ec65b71effb39de0704783e5a900ba03bee"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9601,6 +9623,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/gan-fu-ren_prudence_vi.mp4": "60924b005ccabba25b1eeb4c2565b461e72560c5c79f0a88211498763bc57b17"
+    }
+  },
+  "preview/shu/guan-xing-and-zhang-bao_paternal-souls_en.mp4": {
+    "output": "3d9ac319f3cab0863c986c7044df4785e8fac6947e2ecfd1daab4c3ef35b6c16",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/guan-xing-and-zhang-bao_paternal-souls_en.mp4": "f0f83ecc96e92b7fbf1f41a940e15ecc8f111ad23d16970204fad1a6afcd6cbb"
+    }
+  },
+  "preview/shu/guan-xing-and-zhang-bao_paternal-souls_vi.mp4": {
+    "output": "9b5b9a7b3b6d3defa690cfe4a3f35a7aafe80f9efd7bfc7afd4fa62dba3c5072",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/guan-xing-and-zhang-bao_paternal-souls_vi.mp4": "4e2d796c58b9d53094694af6b246180b3e9e7759bd5fe74935305047b4217d08"
     }
   },
   "preview/shu/guan-yu_warrior-saint_en.mp4": {

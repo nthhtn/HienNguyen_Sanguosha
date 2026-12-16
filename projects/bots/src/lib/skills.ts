@@ -113,6 +113,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'wine-poems': // its ask is the flip face up after damage
     case 'mourning': // cards for free, up to her lost HP
     case 'wisdom-and-foolishness': // a card for free, and the source may discard
+    case 'paternal-souls': // 2 cards for free, and a chance at Roar and Fighting Saint
     case 'aspiration': // it saves him from the Brink of Death, once
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;

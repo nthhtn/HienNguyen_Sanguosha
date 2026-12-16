@@ -47,6 +47,8 @@ export type Effect =
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
   | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
+  // As GainSkillEffect, but only until the end of the current turn.
+  | { kind: 'GrantTurnSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // The seat loses every skill for the rest of the game.
   // No `slot`: the whole seat (Heartbroken). A `slot`: only that General's skills (Kingdom Wars Sorrow).
   | { kind: 'SilenceSeatEffect'; seatId: string; slot?: 'main' | 'deputy' }
@@ -266,6 +268,14 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
+    case 'GrantTurnSkillEffect': {
+      const held = state.turn.grantedSkills ?? [];
+      if (!state.seats.some((s) => s.id === effect.seatId)) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (held.some((g) => g.seatId === effect.seatId && g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
+      const turn = { ...state.turn, grantedSkills: [...held, { seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId }] };
+      const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId };
+      return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }
     case 'SilenceSeatEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
