@@ -426,6 +426,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-liu-bei",
     "width": 663
   },
+  "liu-biao": {
+    "crawledAt": "2026-12-17",
+    "height": 520,
+    "localPath": "generals/cards/qun/liu-biao",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-liu-biao",
+    "width": 355
+  },
   "liu-shan": {
     "crawledAt": "2026-10-07",
     "height": 978,

@@ -1,5 +1,5 @@
 import type { CardInstance, CardsTurnedUpEvent, SeatEliminatedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
-import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
+import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind, skipFlagOf } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
@@ -522,4 +522,26 @@ export const reliantOnValor: SkillDefinition = {
   ],
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }, { id: 'hua-xiong', skills: [reliantOnValor] }];
+// Self Defense (Liu Biao, may): at his Draw Phase draw, when hurt, he draws X more cards, X being the HP he has lost, and then his
+// Play Phase is skipped this turn (the skip flag is set first, so a draw-replacing skill sees it, as Bare the Chest does).
+export const selfDefense: SkillDefinition = {
+  id: 'self-defense',
+  triggers: [
+    atDrawPhase({
+      condition: (state, draw, owner) => draw.count > 0 && isHurt(state, owner.seatId),
+      use: (state, passed, owner) => {
+        const seat = state.seats.find((s) => s.id === owner.seatId)!;
+        return [{ kind: 'SetTurnFlagEffect', flag: skipFlagOf('Play') }, used(owner, 'drew-more'), { ...passed, count: passed.count + seat.maxCombinedHp - seat.combinedHp }];
+      },
+    }),
+  ],
+};
+
+// Imperial Clan (Liu Biao, compulsory): his hand limit rises by the number of different Forces among the living seats.
+export const imperialClan: SkillDefinition = {
+  id: 'imperial-clan',
+  compulsory: true,
+  modifiers: { handLimitBonus: (state) => new Set(state.seats.filter((s) => !s.eliminated).map((s) => s.kingdom)).size },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }, { id: 'hua-xiong', skills: [reliantOnValor] }, { id: 'liu-biao', skills: [selfDefense, imperialClan] }];

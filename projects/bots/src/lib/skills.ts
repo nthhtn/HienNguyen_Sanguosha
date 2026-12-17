@@ -125,6 +125,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
     }
     // Strong Wine: a token for an ally or himself, never for a foe; setting tokens aside is always fine.
+    // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
+    case 'self-defense':
+      return me.maxCombinedHp - me.combinedHp >= 2;
     case 'strong-wine':
       return !target || target.id === me.id || isAlly(me, target, view);
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).

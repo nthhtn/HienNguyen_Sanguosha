@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Liu Biao",
+  "nameZh": "刘表",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Self Defense",
+      "nameZh": "自守",
+      "text": "During his Draw Phase, if he is hurt, he can draw X additional cards, X being the difference between his current and maximum HP. He then skips his Play Phase."
+    },
+    {
+      "name": "Imperial Clan",
+      "nameZh": "宗室",
+      "text": "Compulsory. His hand limit is increased by the number of Forces represented by the living characters."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-17",
+    "genderFrom": "developer (2026-12-17)",
+    "statsFrom": "developer (2026-12-17): Qun, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-liu-biao"
+  },
+  "title": "Across from Jiang Nan",
+  "titleZh": "跨蹈江南"
+}

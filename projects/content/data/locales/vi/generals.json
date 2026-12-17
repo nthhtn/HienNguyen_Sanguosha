@@ -1010,5 +1010,19 @@
         "text": "Kỹ năng bắt buộc. Mỗi khi Hoa Hùng chịu sát thương từ một lá Sát đỏ hoặc một lá Sát có Tửu, ông giảm 1 Sinh lực tối đa."
       }
     }
+  },
+  "liu-biao": {
+    "name": "Lưu Biểu",
+    "title": "Sải bước Giang Nam",
+    "skills": {
+      "self-defense": {
+        "name": "Tự thủ",
+        "text": "Trong giai đoạn rút bài, nếu Lưu Biểu đã mất Sinh lực, ông có thể rút thêm X lá bài, X là số Sinh lực ông đã mất, rồi bỏ qua giai đoạn ra bài."
+      },
+      "imperial-clan": {
+        "name": "Tông thất",
+        "text": "Kỹ năng bắt buộc. Giới hạn bài trên tay của Lưu Biểu được cộng thêm số thế lực còn người chơi trong ván."
+      }
+    }
   }
 }

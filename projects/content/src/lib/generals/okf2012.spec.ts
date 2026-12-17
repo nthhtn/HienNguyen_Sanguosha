@@ -1,5 +1,5 @@
 import type { GameState } from 'engine';
-import { usedCardOf } from 'engine';
+import { handLimit, usedCardOf } from 'engine';
 import { card, harness, handIds, hp, ids, kwMode, table, askedAbout } from './skills.testing';
 import { SHA_FLAGS, shaFlag } from '../shared/queries';
 
@@ -911,5 +911,45 @@ describe('Hua Xiong: Reliant on Valor', () => {
   it('with 1 max HP the cost takes him out at once', () => {
     const s = hit(card('s1', 'sha', 'heart', 5), { hp: { 'seat-b': 2 }, maxHp: { 'seat-b': 1 } });
     expect(seatB(s).eliminated).toBe(true);
+  });
+});
+
+describe('Liu Biao: Self Defense', () => {
+  const lb = { generals: { 'seat-a': ['liu-biao', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 } };
+  const pool = Array.from({ length: 8 }, (_, i) => card(`p${i}`, 'shan', 'heart', 3 + i));
+  const drawing = (o: Parameters<typeof table>[1] = {}) => h.run(table({ drawPile: pool }, { ...lb, phase: 'Draw', ...o }), [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count: 2 }]);
+
+  it('is asked at his Draw Phase draw when hurt, and not at full HP', () => {
+    expect(askedAbout(drawing())).toBe('self-defense');
+    expect(askedAbout(drawing({ hp: { 'seat-a': 4 } }))).toBeNull();
+  });
+
+  it('using it draws the 2 normal cards plus as many as HP lost, and skips his Play Phase', () => {
+    const s = h.use(drawing());
+    expect(handIds(s, 'seat-a')).toHaveLength(4);
+    expect(s.log.some((e) => e.kind === 'PhaseSkippedEvent' && e.seatId === 'seat-a' && e.phase === 'Play')).toBe(true);
+  });
+
+  it('declining draws the 2 cards and keeps the Play Phase', () => {
+    const s = h.decline(drawing());
+    expect(handIds(s, 'seat-a')).toHaveLength(2);
+    expect(s.log.some((e) => e.kind === 'PhaseSkippedEvent' && e.phase === 'Play')).toBe(false);
+  });
+});
+
+describe('Liu Biao: Imperial Clan', () => {
+  const lb = (kingdoms: Record<string, 'Wei' | 'Shu' | 'Wu' | 'Qun'>, o: Parameters<typeof table>[1] = {}) =>
+    table({}, { generals: { 'seat-a': ['liu-biao', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 }, kingdoms, ...o });
+  const limitOf = (s: GameState) => handLimit(s, 'seat-a', h.ctx.registry);
+
+  it('his hand limit is his HP plus the number of different Forces among the living seats', () => {
+    expect(limitOf(lb({ 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Wu' }))).toBe(2 + 4);
+    expect(limitOf(lb({ 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Wei', 'seat-d': 'Wei' }))).toBe(2 + 2);
+  });
+
+  it('a Force that has died out no longer counts', () => {
+    const s = lb({ 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Wu' });
+    const out: GameState = { ...s, seats: s.seats.map((x) => (x.id === 'seat-d' ? { ...x, eliminated: true } : x)) };
+    expect(limitOf(out)).toBe(2 + 3);
   });
 });
