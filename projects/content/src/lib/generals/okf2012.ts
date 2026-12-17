@@ -3,11 +3,12 @@ import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind, s
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
-import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, lastDrawnBy, ownCards, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, skillDamage, lastDrawnBy, ownCards, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { SHA_FLAGS, attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf } from '../shared/farm';
+import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
 import { colourFor, suitOf } from '../shared/suits';
 
 // The OKF 2012 Generals' skills (OKF 2012 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -544,4 +545,91 @@ export const imperialClan: SkillDefinition = {
   modifiers: { handLimitBonus: (state) => new Set(state.seats.filter((s) => !s.eliminated).map((s) => s.kingdom)).size },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }, { id: 'hua-xiong', skills: [reliantOnValor] }, { id: 'liu-biao', skills: [selfDefense, imperialClan] }];
+// ── Zhong Hui ──────────────────────────────────────────────────────────
+
+// Plotting for Power (Zhong Hui, may, per point of damage): he draws 1 card, then sets 1 hand card aside as a Rite (face up in
+// his stash here: only hands and the draw pile are hidden). The set-aside is not optional once he draws. Each point of one
+// damage is asked in turn; each Rite raises his hand limit by 1. The Rites are not hand cards and never count for dying.
+export const ritesOf = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
+export const plottingForPower: SkillDefinition = {
+  id: 'plotting-for-power',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && event.damage.amount > 0 && isLiving(state, owner.seatId),
+      effect: (_state, event, owner): Effect[] => [ask(owner, [draw(owner.seatId, 1), skillStep(owner, 'pick', { left: event.damage.amount })])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const left = (step.data?.['left'] as number) ?? 1;
+    if (step.step === 'pick') {
+      const hand = handOf(state, owner.seatId);
+      if (hand.length === 0 || !stashZoneOf(state, owner.seatId)) return [];
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'set', { left }) } })];
+    }
+    // 'set': the picked card becomes a Rite; the next point of the damage asks again.
+    const picked = ((step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => handOf(state, owner.seatId).some((c) => c.instanceId === id));
+    if (picked.length === 0) return [];
+    const next: Effect[] = left > 1 && isLiving(state, owner.seatId) ? [ask(owner, [draw(owner.seatId, 1), skillStep(owner, 'pick', { left: left - 1 })])] : [];
+    return [used(owner, 'plotted'), stashMove(state, owner.seatId, picked[0], handZoneId(state, owner.seatId)), ...next];
+  },
+  modifiers: { handLimitBonus: (state, seatId) => ritesOf(state, seatId).length },
+};
+
+// Insurrection (Zhong Hui, compulsory awakening): at the start of his turn with 3 or more Rites he recovers 1 HP (only if hurt)
+// or draws 2, then loses 1 max HP. From then on Rejection can be used.
+export const insurrection: SkillDefinition = {
+  id: 'insurrection',
+  compulsory: true,
+  awakening: true,
+  triggers: [
+    awakeningAtTurnStart({
+      skillId: 'insurrection',
+      condition: (state, owner) => ritesOf(state, owner.seatId).length >= 3,
+      effects: (state, owner): Effect[] => {
+        const after: Effect[] = [{ kind: 'ReduceMaxHpEffect', seatId: owner.seatId, amount: 1 }];
+        return isHurt(state, owner.seatId)
+          ? [choiceOf(state, owner, { verb: 'pick', options: [
+              { id: 'recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [heal(owner.seatId, 1), ...after] },
+              { id: 'draw', shows: { kind: 'label', text: 'Draw 2 Cards' }, effects: [draw(owner.seatId, 2), ...after] },
+            ] })]
+          : [draw(owner.seatId, 2), ...after];
+      },
+    }),
+  ],
+};
+
+// Rejection (Zhong Hui, may, once per turn, Play Phase, after Insurrection): he discards 1 Rite and picks any living seat (he may
+// pick himself); it draws 2, then takes 1 damage from him if it holds more hand cards than he does. Rites are identical, so the
+// first is the one discarded; the use is spent at the seat pick, so Cancel costs nothing.
+const rejectionKey = (seatId: string) => `${seatId}:rejection`;
+export const rejection: SkillDefinition = {
+  id: 'rejection',
+  active: {
+    canUse: (state, { seatId }) => isAwakened(state, seatId, 'insurrection') && ritesOf(state, seatId).length > 0 && !state.turn.abilityUses?.[rejectionKey(seatId)],
+    start: (state, { owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter((s) => !s.eliminated).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'draw') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'draw') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      const rite = ritesOf(state, owner.seatId)[0];
+      if (!target || !rite || !isLiving(state, target)) return [];
+      return [
+        { kind: 'IncrementEffect', scope: 'turn', key: rejectionKey(owner.seatId), by: 1 },
+        used(owner, 'rejected', target),
+        ...discardMoves(state, [rite.instanceId]),
+        draw(target, 2),
+        skillStep(owner, 'compare', { target }),
+      ];
+    }
+    // 'compare'
+    const target = step.data?.['target'] as string;
+    if (!isLiving(state, target) || target === owner.seatId || !isLiving(state, owner.seatId)) return [];
+    return handOf(state, target).length > handOf(state, owner.seatId).length ? [skillDamage(owner, target, 1)] : [];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }, { id: 'hua-xiong', skills: [reliantOnValor] }, { id: 'liu-biao', skills: [selfDefense, imperialClan] }, { id: 'zhong-hui', skills: [plottingForPower, insurrection, rejection] }];

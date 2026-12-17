@@ -1784,6 +1784,13 @@
       "generals/cards/wei/zhen-ji.jpg": "a1f3e7867fe29f54ed5c3fac5d3ff98b63be9fd55dc3ef517a952f2a8b32d129"
     }
   },
+  "generals/cards/wei/zhong-hui.webp": {
+    "output": "6e88029667910d9c69c72c6eb34aa127188abe8ae06bff50a5940cd2832e1954",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/wei/zhong-hui.jpg": "1872cb76445772206df8cc0c98445a2dcfe028746ca289278c9adfaeab77039b"
+    }
+  },
   "generals/cards/wu/bu-lianshi.webp": {
     "output": "338c38742a33e53c061360185bfd8f85f15c92a2caea349d37c5b5241c1b7ecb",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3784,6 +3791,13 @@
     "settings": "1c7461a4c91a4f32ea6a1671c900b5507ca47cb36c727098b175811ba30d5b22",
     "sources": {
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e"
+    }
+  },
+  "generals/faces/classic/wei/zhonghui.webp": {
+    "output": "3c3e2939034a0454ce10317288585936f86594e575d6e162ca58b6259110b102",
+    "settings": "fe9777651bbd77f300f9769e90c32d693444e5c396f7fd5ab014a3271c3c2579",
+    "sources": {
+      "generals/skins/classic/wei/zhonghui.png": "ace295a3935f517e318a27813418e1425e1e575722eebe4dadd39434a247b2de"
     }
   },
   "generals/faces/classic/wu/bulianshi.webp": {
@@ -6146,8 +6160,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "4d5442b11c27a178a4895cbc3e760814c637f5c35a80ecae3a46bdf47c0e920a",
-    "settings": "7497f58bb4819f0125c791c93551c8f7a9e8705f0a6523df2f56683c280baf2f",
+    "output": "e1679cffbfedf4d5a0538d32ee5df0d1fbefd65e8c23eff2848996fc06532ddd",
+    "settings": "09730bf79d5c0c4073360741d9722f658f8f5438c3b64e2ea942ee2287c46422",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6413,6 +6427,7 @@
       "generals/skins/classic/wei/zhanghe.png": "ff7637ebbb2989acb0259ae45335a064599dc9aeb036cd6225434627f3925a00",
       "generals/skins/classic/wei/zhangliao.png": "eb13219e6f14c57ba4cee6494b79baf7f7a45bacddbe4b4ce8b1f1f4aa995051",
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e",
+      "generals/skins/classic/wei/zhonghui.png": "ace295a3935f517e318a27813418e1425e1e575722eebe4dadd39434a247b2de",
       "generals/skins/classic/wu/bulianshi.png": "f121c670959ee824c079c6a9007128a3b37e31c828db233de0e945e25fb2e30a",
       "generals/skins/classic/wu/chengpu.png": "09190e3fedaf89d70fd84d9e94da1f616db26ce18d983a3db76febebfccd21e3",
       "generals/skins/classic/wu/daqiao.png": "3d5e9655b05b52aca6a08742e01cd58ff2aa55feadb3791d2fa9ba142d665851",
@@ -6553,7 +6568,7 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "e5ecd35c2aaa153a6a715b56a967dee77f76608e82ff7268ba4220163be3f2f7"
+      "generals/skins/skins.json": "02b5cd8ec5c872299fe72c3882ab7e870d5ea4b3bdf9879bd5984f122beb2622"
     }
   },
   "generals/skins/classic/qun/caiwenji.webp": {
@@ -7016,6 +7031,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/wei/zhenji.png": "59922171a8e2bddc592140e00cc9ca1a14c1d4d11946c7692b9f8974613c273e"
+    }
+  },
+  "generals/skins/classic/wei/zhonghui.webp": {
+    "output": "4784f89c4c6f16e0923f31a18de3b0d93ad6f780f76033f81d6a4bc86e31a446",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/wei/zhonghui.png": "ace295a3935f517e318a27813418e1425e1e575722eebe4dadd39434a247b2de"
     }
   },
   "generals/skins/classic/wu/bulianshi.webp": {
@@ -7992,10 +8014,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "e5ecd35c2aaa153a6a715b56a967dee77f76608e82ff7268ba4220163be3f2f7",
+    "output": "02b5cd8ec5c872299fe72c3882ab7e870d5ea4b3bdf9879bd5984f122beb2622",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "e5ecd35c2aaa153a6a715b56a967dee77f76608e82ff7268ba4220163be3f2f7"
+      "generals/skins/skins.json": "02b5cd8ec5c872299fe72c3882ab7e870d5ea4b3bdf9879bd5984f122beb2622"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -8027,10 +8049,10 @@
     }
   },
   "manifest.json": {
-    "output": "e7d224817aa54292ab4c4fce0e7a9aaf2a7054102b75ac6641284ba4b870b851",
+    "output": "ac417d238cb15b3c6b8e9f9618aaaa9d0a70d70c75b0df4bcef9c0c1338e6717",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "e7d224817aa54292ab4c4fce0e7a9aaf2a7054102b75ac6641284ba4b870b851"
+      "manifest.json": "ac417d238cb15b3c6b8e9f9618aaaa9d0a70d70c75b0df4bcef9c0c1338e6717"
     }
   },
   "playing-cards/back.jpg": {
@@ -8727,10 +8749,10 @@
     }
   },
   "preview/index.json": {
-    "output": "1370a95d7d16d44f66678222d5c7c558f8e26fe6bb87a53f539297e6af647f16",
+    "output": "b5ded90acea4a1aff710e316709e90e6665c4f2613dadc67bfa38bac6f4b2843",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "1370a95d7d16d44f66678222d5c7c558f8e26fe6bb87a53f539297e6af647f16"
+      "preview/index.json": "b5ded90acea4a1aff710e316709e90e6665c4f2613dadc67bfa38bac6f4b2843"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -10201,6 +10223,48 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/zhen-ji_stunning-beauty_vi.mp4": "2ae673136a2f47405271eebb0b1f6e2ff38b1c6d4c92da0f8b99ace65b339c92"
+    }
+  },
+  "preview/wei/zhong-hui_insurrection_en.mp4": {
+    "output": "0ff94749bd12618a97607d78333355523d849f3e44162182f9a46e1cad0b1a63",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_insurrection_en.mp4": "9a89daa6b5962839dd6fb1cef49c0f370f3d89feb11929cbedfe17519c020cec"
+    }
+  },
+  "preview/wei/zhong-hui_insurrection_vi.mp4": {
+    "output": "e628b078b6c9706daa29404126142c824ac5ded5e7a8982852a01ba7f8f475f9",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_insurrection_vi.mp4": "8470449c5ba9e278b5c8ab0dc5c7ec4351ba7bac294984fd11a772a020723472"
+    }
+  },
+  "preview/wei/zhong-hui_plotting-for-power_en.mp4": {
+    "output": "700873ccbe15a581eddbbf602f5a4c36b183454df58dd9a9ea6676babff58ab7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_plotting-for-power_en.mp4": "04ba8f97757a6659752909a87bac95d4f573e82e8a5c9d17fd895276296b29f7"
+    }
+  },
+  "preview/wei/zhong-hui_plotting-for-power_vi.mp4": {
+    "output": "5720213f05f65c87aa86e5da6faca2f5e74f2ae6cb3fa7ad20a33c5c18e2d9ac",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_plotting-for-power_vi.mp4": "e7097aa938c66dfe70c2db252ef4fb8c6cc5fd0e9e0b8f539dab9e449f61a5d3"
+    }
+  },
+  "preview/wei/zhong-hui_rejection_en.mp4": {
+    "output": "9910ed811b407cecf37182009b370ff3a749d79a33f02927251ef803b31bf9ef",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_rejection_en.mp4": "658e32ea0bb4a2e8562612478508e61fd0d7022a1c1d268be5294e6afdaad53c"
+    }
+  },
+  "preview/wei/zhong-hui_rejection_vi.mp4": {
+    "output": "78435592159f4d75de6b653e1131b01c4aea098a17c3b263f77b4831d044f0af",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/zhong-hui_rejection_vi.mp4": "2206a0ad6c4f033ba302581e92c3a2b296e43d50eb7691c277f138f2aa459f4f"
     }
   },
   "preview/wu/bu-lianshi_memory_en.mp4": {
