@@ -17,7 +17,7 @@ Rules for the Identity General Wang Yi (pack `okf`, year 2012). Written for the 
 | Item | Vietnamese |
 |---|---|
 | Name | Vương Dị |
-| Title | Nữ anh hùng quyết đoán |
+| Title | Nữ lưu quyết đoán |
 | Chastity | **Trinh liệt:** Mỗi khi Vương Dị lật một lá phán xét, bà có thể lật thêm một lá phán xét thứ hai. Lá thứ hai là lá phán xét có hiệu lực. |
 | Secret Plan | **Bí kế:** Vào đầu lượt và cuối lượt của mình, nếu chưa đầy Sinh lực, Vương Dị có thể lật một lá phán xét. Nếu là màu đen, bà rút X lá bài từ chồng bài, X bằng hiệu giữa Sinh lực tối đa và Sinh lực hiện tại của bà. Sau đó bà đưa toàn bộ các lá bài này cho một người chơi bất kỳ. |
 

@@ -16,7 +16,7 @@ Rules for the Identity General Bu Lianshi (pack `okf`, year 2012). Written for t
 | Item | Vietnamese |
 |---|---|
 | Name | Bộ Luyện Sư |
-| Title | Hậu không vương miện |
+| Title | Hoàng hậu không ngai |
 | Pity | **An tuất:** Một lần mỗi lượt, Bộ Luyện Sư có thể chọn hai người chơi khác có số bài trên tay khác nhau. Người có ít bài trên tay hơn lấy một lá bài trên tay của người có nhiều hơn và cho mọi người xem lá đó. Nếu lá đó không phải bích, Bộ Luyện Sư rút 1 lá bài. |
 | Memory | **Truy ức:** Khi Bộ Luyện Sư chết, bà có thể chọn một người chơi bất kỳ không phải người giết bà. Người đó hồi 1 Sinh lực và rút 3 lá bài. |
 

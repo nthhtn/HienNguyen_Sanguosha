@@ -833,7 +833,7 @@
   },
   "xu-sheng": {
     "name": "Từ Thịnh",
-    "title": "Cánh tay sắt của Giang Đông",
+    "title": "Cánh tay sắt Giang Đông",
     "skills": {
       "broken-arms": {
         "name": "Phá quân",
@@ -843,7 +843,7 @@
   },
   "wu-guotai": {
     "name": "Ngô Quốc Thái",
-    "title": "Vũ liệt hoàng hậu",
+    "title": "Vũ Liệt hoàng hậu",
     "skills": {
       "exposure": {
         "name": "Cam lộ",
@@ -1023,7 +1023,7 @@
   },
   "xun-you": {
     "name": "Tuân Du",
-    "title": "Mưu chủ của Tào Ngụy",
+    "title": "Mưu sĩ Tào Ngụy",
     "skills": {
       "element-of-surprise": {
         "name": "Kỳ sách",
@@ -1037,7 +1037,7 @@
   },
   "wang-yi": {
     "name": "Vương Dị",
-    "title": "Nữ anh hùng quyết đoán",
+    "title": "Nữ lưu quyết đoán",
     "skills": {
       "chastity": {
         "name": "Trinh liệt",
@@ -1065,7 +1065,7 @@
   },
   "liao-hua": {
     "name": "Liêu Hóa",
-    "title": "Trải qua dâu bể",
+    "title": "Dạn dày sương gió",
     "skills": {
       "vanguard": {
         "name": "Đương tiên",
@@ -1089,7 +1089,7 @@
   },
   "bu-lianshi": {
     "name": "Bộ Luyện Sư",
-    "title": "Hậu không vương miện",
+    "title": "Hoàng hậu không ngai",
     "skills": {
       "pity": {
         "name": "An tuất",
@@ -1155,7 +1155,7 @@
   },
   "zhong-hui": {
     "name": "Chung Hội",
-    "title": "Kẻ dã tâm ngạo mạn",
+    "title": "Kiệt ngạo dã tâm",
     "skills": {
       "plotting-for-power": {
         "name": "Quyền kế",

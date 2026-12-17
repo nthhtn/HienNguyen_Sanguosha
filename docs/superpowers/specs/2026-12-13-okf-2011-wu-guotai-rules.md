@@ -16,7 +16,7 @@ Rules for the Identity General Wu Guotai (pack `okf`, year 2011). Written for th
 | Item | Vietnamese |
 |---|---|
 | Name | Ngô Quốc Thái |
-| Title | Vũ liệt hoàng hậu |
+| Title | Vũ Liệt hoàng hậu |
 | Exposure | **Cam lộ:** Trong giai đoạn ra bài, mỗi lượt một lần, Ngô Quốc Thái có thể chọn hai người chơi và hoán đổi toàn bộ trang bị của họ. Chênh lệch số lá trang bị phải nhỏ hơn số Sinh lực bà đã mất. |
 | Amend | **Bổ ích:** Khi một người chơi hấp hối, Ngô Quốc Thái có thể lật cho xem một lá bài trên tay của người đó (ngẫu nhiên, hoặc do bà tự chọn nếu là chính bà). Nếu không phải lá Cơ bản, lá đó bị bỏ và người đó hồi 1 Sinh lực. Nếu không, người đó giữ lá bài. |
 

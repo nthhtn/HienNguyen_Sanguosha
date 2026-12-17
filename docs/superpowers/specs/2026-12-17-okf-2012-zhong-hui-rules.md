@@ -17,7 +17,7 @@ Rules for the Identity General Zhong Hui (pack `okf`, year 2012; designed for 20
 | Item | Vietnamese |
 |---|---|
 | Name | Chung Hội |
-| Title | Kẻ dã tâm ngạo mạn |
+| Title | Kiệt ngạo dã tâm |
 | Plotting for Power | **Quyền kế:** Với mỗi 1 sát thương Chung Hội chịu, ông có thể rút 1 lá bài rồi đặt úp 1 lá bài trên tay cạnh thẻ Tướng, gọi là "Quyền". Giới hạn bài trên tay của ông được cộng thêm 1 cho mỗi "Quyền". |
 | Insurrection | **Tự lập:** Giác tỉnh kỹ. Khi Chung Hội bắt đầu lượt với 3 "Quyền" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng "Bài dị". |
 | Rejection | **Bài dị:** Một lần mỗi lượt, Chung Hội có thể bỏ 1 "Quyền" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ. |

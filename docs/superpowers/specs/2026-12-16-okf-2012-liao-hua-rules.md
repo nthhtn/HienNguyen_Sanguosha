@@ -16,7 +16,7 @@ Rules for the Identity General Liao Hua (pack `okf`, year 2012). Written for the
 | Item | Vietnamese |
 |---|---|
 | Name | Liêu Hóa |
-| Title | Trải qua dâu bể |
+| Title | Dạn dày sương gió |
 | Vanguard | **Đương tiên:** Vào đầu lượt của mình, Liêu Hóa có thêm một giai đoạn ra bài, diễn ra trước giai đoạn phán xét và giai đoạn rút bài. |
 | Aspiration | **Phục lịch:** Kỹ năng dùng một lần: Khi Liêu Hóa ở trạng thái Hấp hối, ông có thể lật mặt Tướng của mình và hồi Sinh lực về X điểm, X là số thế lực còn người chơi trong ván. |
 

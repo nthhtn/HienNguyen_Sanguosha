@@ -16,7 +16,7 @@ Rules for the Identity General Xun You (pack `okf`, year 2012). Written for the 
 | Item | Vietnamese |
 |---|---|
 | Name | Tuân Du |
-| Title | Mưu chủ của Tào Ngụy |
+| Title | Mưu sĩ Tào Ngụy |
 | Element of Surprise | **Kỳ sách:** Trong giai đoạn ra bài, một lần mỗi lượt, nếu Tuân Du còn ít nhất 1 lá bài trên tay, ông có thể dùng toàn bộ bài trên tay như một lá cẩm nang không trì hoãn bất kỳ. |
 | Wisdom and Foolishness | **Trí ngu:** Mỗi khi Tuân Du chịu sát thương, ông có thể rút 1 lá bài rồi cho mọi người xem bài trên tay. Nếu tất cả cùng màu, nguồn sát thương phải bỏ một lá bài trên tay. |
 
