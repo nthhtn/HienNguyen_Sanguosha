@@ -76,6 +76,8 @@
     "takeover": "Cho {target} đấu điểm với bạn; nếu bạn thắng, bạn giữ cả hai lá bài",
     "violent-tyrant": "Cho Đổng Trác phán xét: gặp lá Bích thì ông hồi 1 Sinh lực",
     "chastity": "Lật lá phán xét thứ hai, lá này thay lá đầu",
+    "horsebow": "Bỏ 1 lá bài: Sát của bạn tới mọi khoảng cách trong lượt; nếu là trang bị, bạn còn bỏ 1 lá của người chơi khác",
+    "relief": "Một lần mỗi ván: chọn một người chơi; ai có người đó trong tầm bỏ 1 lá vũ khí hoặc cho người đó rút 1 lá bài",
     "fierce-fire": "Sát thường làm Sát lửa: được thêm 1 mục tiêu, nhưng nếu gây sát thương thì bạn mất 1 Sinh lực",
     "strong-wine": "Đặt các lá Sát làm Rượu, hoặc bỏ 1 Rượu: người đang Hấp hối hồi 1 Sinh lực",
     "pity": "Hai người chơi có số bài khác nhau: người ít bài lấy ngẫu nhiên một lá của người nhiều bài và cho xem; không phải bích thì bạn rút 1 lá",
@@ -89,6 +91,8 @@
     "reconsider": { "prompt": "Chọn các lá bài để bỏ, rồi rút bằng số đó", "confirm": "Bỏ bài" },
     "kindness": { "prompt": "Chọn các lá bài để đưa", "confirm": "Đưa" },
     "recommendation": { "prompt": "Chọn từ 1 đến 3 lá bài để bỏ", "confirm": "Bỏ bài" },
+    "horsebow": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
+    "relief": { "prompt": "Chọn người chơi", "confirm": "Chọn" },
     "strong-wine": { "prompt": "Chọn các lá Sát để đặt làm Rượu", "confirm": "Đặt làm Rượu" },
     "exposure": { "prompt": "Chọn một người chơi để hoán đổi trang bị", "confirm": "Chọn" },
     "brilliant-scheme": { "prompt": "Chọn một lá Sát hoặc trang bị để đưa", "confirm": "Đưa" },
@@ -143,6 +147,7 @@
   },
   "choicePrompt": {
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
+    "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài",
     "element-of-surprise": "Chọn một cẩm nang để dùng bằng toàn bộ bài trên tay",
     "brilliant-scheme": "Tấn công người chơi đã chọn, hoặc rút 1 lá bài",
     "upheaval": "Chọn một người chơi để đánh Sát vào, hoặc bỏ qua",
@@ -158,6 +163,7 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "horsebow/bonus": { "prompt": "Chọn người chơi để bỏ bài của họ", "confirm": "Chọn" },
     "pity/first": { "prompt": "Chọn người chơi sẽ lấy bài", "confirm": "Chọn" },
     "pity/second": { "prompt": "Chọn người chơi bị lấy bài", "confirm": "Chọn" },
     "element-of-surprise/target": { "prompt": "Chọn mục tiêu", "confirm": "Chọn" },

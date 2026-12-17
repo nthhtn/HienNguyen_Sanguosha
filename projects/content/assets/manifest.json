@@ -314,6 +314,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/hail-of-arrows",
     "width": 665
   },
+  "han-dang": {
+    "crawledAt": "2026-12-17",
+    "height": 520,
+    "localPath": "generals/cards/wu/han-dang",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-han-dang",
+    "width": 355
+  },
   "harvest": {
     "crawledAt": "2026-10-02",
     "height": 982,

@@ -656,3 +656,19 @@ describe('Cheng Pu (Strong Wine)', () => {
     expect(picked(decide(asking(table({}, cp), 'strong-wine', 'seat-c')))).toBe('decline');
   });
 });
+
+describe('Han Dang (Horsebow, Relief)', () => {
+  const kingdoms = { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const;
+  const hd = { generals: { 'seat-a': ['han-dang', 'filler-dong-zhuo'] as [string, string] }, kingdoms };
+  const reliefChoice = (targetId: string): GameState => ({
+    ...table({}, hd),
+    pendingChoice: {
+      id: 'r', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', 'relief'), abilityId: 'relief', targetSeatId: targetId },
+      options: [{ id: 'w1', shows: { kind: 'label', text: 'W' }, effects: [] }, { id: 'relief-draw', shows: { kind: 'label', text: 'D' }, effects: [] }],
+    },
+  });
+  it('Relief: lets an ally draw, discards a Weapon against a foe', () => {
+    expect(picked(decide(reliefChoice('seat-b')))).toBe('relief-draw');
+    expect(picked(decide(reliefChoice('seat-c')))).toBe('w1');
+  });
+});

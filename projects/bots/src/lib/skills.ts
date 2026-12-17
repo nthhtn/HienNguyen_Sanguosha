@@ -237,6 +237,19 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Strong Wine: every spare Sha becomes a token (at least 1).
     case 'strong-wine':
       return eligible.length > 0 ? leastUseful(view, registry, eligible).slice(0, Math.max(1, eligible.length)) : 'cancel';
+    // Horsebow: the least useful card to discard; for the bonus the foe with the most cards.
+    case 'horsebow': {
+      if (selection.of === 'cards') return [leastUseful(view, registry, eligible)[0]];
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foe = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) - handSize(view, a))[0];
+      return foe ? [foe.id] : 'cancel';
+    }
+    // Relief: the hurt ally or himself that the most foes have in range.
+    case 'relief': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const mine = seats.filter((s) => (s.id === me.id || isAlly(me, s, view)) && hurt(s));
+      return [(mine[0] ?? seats[0]).id];
+    }
     // Pity: the seat that takes is an ally with the fewest cards (else the first seat offered); the seat it takes from is
     // the non-ally with the most.
     case 'pity': {
@@ -397,6 +410,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (foes.length === 0) return 'decline';
       return choice.options.find((o) => o.id === 'whirlwind-attack')?.id ?? choice.options.find((o) => o.id === 'whirlwind-damage')?.id ?? 'decline';
     }
+    // Relief: for a foe-chosen... the answer by whose seat the draw helps: an ally draws; a foe discards a Weapon when it has one.
+    case 'relief': {
+      const target = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const weapon = choice.options.find((o) => o.id !== 'relief-draw');
+      if (target && (target.id === me.id || isAlly(me, target, view))) return 'relief-draw';
+      return weapon?.id ?? 'relief-draw';
+    }
     // Memory: the hurt ally first, else any ally; with no ally, don't give anything to a foe.
     case 'memory': {
       const mates = seats.filter((s) => s.id !== me.id && isAlly(me, s, view)).sort((a, b) => Number(hurt(b)) - Number(hurt(a)));
@@ -474,6 +494,12 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const ours = living(view).filter((s) => s.id === me.id || isAlly(me, s, view));
       return missing > 0 && living(view).some((f) => !isAlly(me, f, view) && f.id !== me.id && ours.some((p) => equipCountOf(view, f.id) > equipCountOf(view, p.id) && equipCountOf(view, f.id) - equipCountOf(view, p.id) < missing));
     }
+    // Horsebow: a spare card to discard, and a foe to reach or a foe's card to take (any spare card with a foe out of reach).
+    case 'horsebow':
+      return hand.some((c) => keepRank(view, registry, c.instanceId) < 3) && others(view, me).some((s) => !isAlly(me, s, view));
+    // Relief: once per game, for a hurt ally (or himself) that a foe has in range.
+    case 'relief':
+      return living(view).some((a) => (a.id === me.id || isAlly(me, a, view)) && hurt(a) && living(view).filter((f) => f.id !== a.id && !isAlly(me, f, view) && ringDistance(view, f, a) <= 1).length >= 1);
     // Pity: an ally to receive a card and a foe holding more cards than it.
     case 'pity': {
       const mates = others(view, me).filter((s) => isAlly(me, s, view));
@@ -505,7 +531,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['sow-revolt', 'sow-discord', 'dazzle', 'pity', 'element-of-surprise', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['sow-revolt', 'sow-discord', 'dazzle', 'horsebow', 'relief', 'pity', 'element-of-surprise', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it
