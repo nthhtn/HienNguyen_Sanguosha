@@ -351,7 +351,7 @@ export class GeneralSelection {
         display,
         kingdom: definition?.kingdom ?? 'hidden',
         maxHp: (definition?.maxHp ?? 0) + (oneGeneral ? this.hpBonus() : 0),
-        role: oneGeneral || index === -1 ? null : index === 0 ? 'Main' : 'Deputy',
+        role: index === -1 ? null : oneGeneral || index === 0 ? 'Main' : 'Deputy',
         selected: index !== -1,
         enabled: oneGeneral ? actions.some((a) => a.mainId === id) : this.isSelectable(id, selected, actions),
         disabledReason,

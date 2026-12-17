@@ -244,7 +244,11 @@ describe('GeneralSelection with one-General actions', () => {
     expect(el.querySelector('.slot-name')!.textContent).toContain('Pick a General');
     click('q1');
     expect(card('q1').classList).toContain('selected');
+    expect(card('q1').querySelector('.role-chip')!.textContent!.trim()).toBe('Main');
+    expect(card('w2').querySelector('.role-chip')).toBeNull();
+    click('q1');
     expect(card('q1').querySelector('.role-chip')).toBeNull();
+    click('q1');
     expect(el.querySelector('.slot-name')!.textContent).toContain('Q1');
     expect(el.querySelector('.summary')!.textContent!.trim()).toBe('HP 5');
     expect(el.querySelector('.summary')!.textContent).not.toContain('Kingdom');
