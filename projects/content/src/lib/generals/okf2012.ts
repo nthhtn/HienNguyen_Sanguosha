@@ -504,4 +504,22 @@ export const relief: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }];
+// Reliant on Valor (Hua Xiong, compulsory): whenever damage is dealt to him by a Sha that is red or was boosted by Wine (chained
+// pass-along included, since the cause travels with it), once per damage instance, his maximum HP drops by 1 (HP is capped at the
+// new maximum; 0 puts him out at once). `cause.wine` is set by the Sha card when Wine added its extra damage.
+export const reliantOnValor: SkillDefinition = {
+  id: 'reliant-on-valor',
+  compulsory: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner, registry) => {
+        const { target, cause } = event.damage;
+        if (target.kind !== 'seat' || target.seatId !== owner.seatId || !isLiving(state, owner.seatId) || !cause?.card) return false;
+        return isShaCard(registry!, cause.card.as) && (cause.card.colour === 'red' || !!cause.wine);
+      },
+      effect: (_state, _event, owner): Effect[] => [used(owner, 'reduced'), { kind: 'ReduceMaxHpEffect', seatId: owner.seatId, amount: 1 }],
+    }),
+  ],
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }, { id: 'hua-xiong', skills: [reliantOnValor] }];

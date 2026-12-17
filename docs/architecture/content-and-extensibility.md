@@ -258,6 +258,7 @@ keeps three ideas apart, plus two notes:
 
 ### Engine hooks added for OKF 2012
 
+- **`Damage.cause.wine`.** Set by the Sha card when Wine added its extra damage, so a skill can tell a Wine Sha from other extra damage (Reliant on Valor).
 - **`AbilityModifiers.extraFireShaTargets`.** More targets for the owner's Fire Attack, converted or printed (Fierce Fire: 1), read by the Fire Attack card's own target rule. A Sha converted into a Fire Attack now deals fire damage (`ELEMENTAL_NATURE` in `cards/sha.ts`).
 - **Skills granted for a turn.** `Turn.grantedSkills` and `GrantTurnSkillEffect`: the General in a slot holds a skill until the end of the turn. `skillsInPlay`, `heldSkills` and `skillOf` read it like skills gained for good, and a new turn is built without it, so it clears itself (Paternal Souls grants Roar and Fighting Saint).
 - **Extra Play Phase.** `EXTRA_PLAY_FLAG` and `IN_EXTRA_PLAY_FLAG` (`rules/phaseSequence.ts`): a skill sets the first turn flag during the Start Phase and `advancePhaseOrTurn` then runs Start, Play, Judgment, Draw, Play. Entering any Play Phase resets only the Sha count (`cardPlays.sha`); Wine and skill uses stay per turn (Vanguard).

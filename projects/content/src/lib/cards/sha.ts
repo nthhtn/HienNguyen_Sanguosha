@@ -52,7 +52,7 @@ function damageOf(step: CardStep): Effect {
       target: step.target,
       amount: 1 + (shaData(step).extra ?? 0),
       nature: step.card.nature ?? ELEMENTAL_NATURE[step.card.as] ?? 'normal',
-      cause: { ...(first ? { cardInstanceId: first } : {}), card: step.card, aimedAt: step.target.seatId },
+      cause: { ...(first ? { cardInstanceId: first } : {}), card: step.card, aimedAt: step.target.seatId, ...((shaData(step).extra ?? 0) > 0 ? { wine: true as const } : {}) },
     },
   };
 }

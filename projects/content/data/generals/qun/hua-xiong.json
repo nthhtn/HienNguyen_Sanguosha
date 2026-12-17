@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 6,
+  "name": "Hua Xiong",
+  "nameZh": "华雄",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Reliant on Valor",
+      "nameZh": "恃勇",
+      "text": "Compulsory. Whenever he is damaged by a red Sha or by a Sha with Wine, he must reduce his maximum HP by 1."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-17",
+    "genderFrom": "developer (2026-12-17)",
+    "statsFrom": "developer (2026-12-17): Qun, 6 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-hua-xiong"
+  },
+  "title": "Devil General",
+  "titleZh": "魔将"
+}
