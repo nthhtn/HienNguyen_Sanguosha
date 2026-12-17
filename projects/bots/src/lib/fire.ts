@@ -88,7 +88,14 @@ export function wantsFire(view: GameState, me: Seat, choice: PendingChoice, rank
     case 'nirvana':
     case 'eight-arrays':
     case 'eternal-loyalty':
+    case 'qin-music':
       return true;
+    // The Stars: never exchanged, no wind; fog only when hurt.
+    case 'seven-stars':
+    case 'fierce-wind':
+      return false;
+    case 'heavy-fog':
+      return me.combinedHp <= 2;
     case 'sudden-attack':
       return !!target && mayHarm(view, me, target, rank);
     case 'dueling-heroes':

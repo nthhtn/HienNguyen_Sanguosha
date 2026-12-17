@@ -3,13 +3,18 @@ import { skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
 
+// The turn flag that switches off `seatId`'s Armor for the rest of the turn.
+export const ARMOR_OFF = (seatId: string) => `armor-off:${seatId}`;
+
 // Every ability active for a seat: its revealed Generals' skills (a hidden
 // General's modifiers don't apply), then the cards it wears. Queries read
 // modifiers through this, never by card or skill id.
 export function activeAbilities(state: GameState, seatId: string, registry: ContentRegistry): Abilities[] {
   const skills = skillsInPlay(state, seatId, registry).filter((s) => !s.needsReveal).map((s) => s.skill);
   const seat = state.seats.find((s) => s.id === seatId);
-  const worn = seat ? (state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? []) : [];
+  // An Armor turned off for the turn (Unprecedented) has no abilities.
+  const armorOff = !!state.turn.flags?.[ARMOR_OFF(seatId)];
+  const worn = seat ? (state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? []).filter((c) => !(armorOff && registry.cards.get(c.definitionId)?.equipSlot === 'armor')) : [];
   return [
     ...skills,
     ...worn.flatMap((card) => {
@@ -58,7 +63,7 @@ export function untargetableBy(state: GameState, seatId: string, cardId: string,
 // time in a Duel with it. Two with Matchless; two for a Sha against (or by) a
 // female with Garden of Lust (`versus` is the other seat); else one.
 export function answersNeededAgainst(state: GameState, seatId: string, registry: ContentRegistry, versus?: string): 1 | 2 {
-  if (activeAbilities(state, seatId, registry).some((a) => a.modifiers?.doubleAnswers)) return 2;
+  if (activeAbilities(state, seatId, registry).some((a) => a.modifiers?.doubleAnswers || a.modifiers?.doubleAnswersWhen?.(state, seatId))) return 2;
   if (!versus) return 1;
   const garden = (holder: string, other: string) =>
     seatGender(state, other, registry) === 'female' && activeAbilities(state, holder, registry).some((a) => a.modifiers?.doubleAnswersWithFemale);
@@ -74,7 +79,7 @@ export function rangeBonusFor(state: GameState, seatId: string, cardId: string, 
 // dying seat may use Peach), else null.
 export function peachLockedTo(state: GameState, registry: ContentRegistry): string | null {
   const owner = state.turn.ownerSeatId;
-  return activeAbilities(state, owner, registry).some((a) => a.modifiers?.peachOnlyOwnerAndDying) ? owner : null;
+  return activeAbilities(state, owner, registry).some((a) => a.modifiers?.peachOnlyOwnerAndDying || a.modifiers?.peachOnlyOwnerAndDyingWhen?.(state, owner)) ? owner : null;
 }
 
 // Whether `seatId`'s Tools ignore distance (Wondrous Talent).

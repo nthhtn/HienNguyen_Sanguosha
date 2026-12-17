@@ -8,6 +8,14 @@
     "longbow": "Bỏ một Tọa kỵ của {target}",
     "evil-hero": "Lấy lá bài đã gây sát thương cho bạn vào tay",
     "feedback": "Lấy một lá bài của {target}",
+    "fierce-wind": "Bỏ một Sao: một người chơi nhận thêm 1 sát thương lửa đến lượt kế tiếp của bạn",
+    "heavy-fog": "Bỏ một Sao cho mỗi người chơi: họ chỉ nhận sát thương sét đến lượt kế tiếp của bạn",
+    "seven-stars": "Đổi bài trên tay lấy Sao",
+    "breaking-links": "Chơi thêm một lượt ngay sau lượt này",
+    "complete-kill-turn": "Bỏ một dấu Nhẫn: chỉ bạn và người hấp hối được dùng Đào trong lượt này",
+    "qin-music": "Khiến mọi người chơi hồi hoặc mất 1 Sinh lực",
+    "study": "Lật năm lá trên cùng và lấy mỗi chất một lá",
+    "tribute": "Lấy một lá bài của mỗi người chơi khác, rồi lật Tướng của bạn",
     "unyielding": "Phán xét: nếu không phải lá cơ, {target} bỏ 2 lá bài trên tay hoặc chịu 1 sát thương",
     "bestowed-rouse": "Rút 2 lá bài, rồi đưa bất kỳ lá nào trong số đó cho người khác",
     "heavens-envy": "Lấy lá phán xét vào tay",
@@ -92,6 +100,8 @@
     "displace": { "prompt": "Chọn một lá bài để bỏ", "confirm": "Bỏ bài" },
     "raid": { "prompt": "Chọn 1 hoặc 2 người chơi để lấy một lá bài trên tay", "confirm": "Lấy" },
     "sow-revolt": { "prompt": "Chọn một người chơi", "confirm": "Chọn" },
+    "strike-at-the-heart": { "prompt": "Chọn người chơi để xem bài", "confirm": "Xem" },
+    "unprecedented": { "prompt": "Chọn người chơi cần vô hiệu giáp", "confirm": "Chọn" },
     "fantasy": { "prompt": "Chọn một lá cơ để bỏ", "confirm": "Bỏ bài" },
     "godspeed": { "prompt": "Chọn một lá bài Trang bị để bỏ", "confirm": "Bỏ bài" },
     "refusing-death": { "prompt": "Chọn một lá Sang để bỏ", "confirm": "Bỏ bài", "cancel": "Giữ lại" },
@@ -147,6 +157,13 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại"
   },
   "stepSelection": {
+    "divine-anger/discarded": { "prompt": "Chọn 4 lá bài trên tay để bỏ", "confirm": "Bỏ bài" },
+    "seven-stars/filed": { "prompt": "Chọn 7 lá bài để đặt úp làm Sao", "confirm": "Đặt xuống" },
+    "seven-stars/swap-stars": { "prompt": "Chọn các lá bài trên tay để đổi lấy Sao", "confirm": "Chọn" },
+    "seven-stars/swapped": { "prompt": "Chọn số Sao tương ứng để lấy vào tay", "confirm": "Đổi" },
+    "fierce-wind/seat": { "prompt": "Chọn một Sao để bỏ", "confirm": "Bỏ bài" },
+    "heavy-fog/stars": { "prompt": "Chọn những người chơi cần che chở", "confirm": "Chọn" },
+    "heavy-fog/fog": { "prompt": "Chọn một Sao để bỏ cho mỗi người chơi", "confirm": "Bỏ bài" },
     "brilliant-scheme/recipient": { "prompt": "Chọn một người chơi để đưa lá bài", "confirm": "Đưa" },
     "compete-user": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
     "compete-target": { "prompt": "Chọn một lá bài trên tay để đấu điểm", "confirm": "Đấu điểm" },
@@ -242,6 +259,10 @@
       "farm": "{owner} cất lá bài làm Điền",
       "discard": "Lá bài bị bỏ"
     },
+    "fighting-soul": {
+      "saved": "Đào hoặc Đào Viên Kết Nghĩa: {seat} sống sót",
+      "dies": "{seat} chết ngay lập tức"
+    },
     "violent-tyrant": {
       "heal": "{owner} hồi 1 Sinh lực",
       "nothing": "Đổng Trác không được hồi Sinh lực"
@@ -271,6 +292,7 @@
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
+    "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
   }
 }

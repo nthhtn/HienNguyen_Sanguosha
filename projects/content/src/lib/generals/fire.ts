@@ -1,5 +1,5 @@
-import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, SkillDefinition } from 'engine';
-import { requireZoneOfKind } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
+import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { competeStart, competeStep } from '../shared/compete';
@@ -9,7 +9,7 @@ import { seatCardOptions } from '../shared/choices';
 import { SHA_FLAGS } from '../shared/shaRules';
 import { horsemanship } from './shu';
 import { eightTrigramsJudged, eightTrigramsTrigger } from '../cards/equipment/eight-trigrams';
-import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, hpOf, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 
 // The Fire Generals' skills (stage 9 spec, "Rule text"). Every skill acts for
 // the `owner` the engine passes in: the same General can sit at two seats in
@@ -315,6 +315,259 @@ export const bloodline: SkillDefinition = {
   modifiers: { handLimitBonus: (state, seatId) => 2 * otherLivingSeatIds(state, seatId).length },
 };
 
+// ── God Zhou Yu: Qin Music, Searing Flame ───────────────────────────────────
+
+// How many cards `seatId` discarded from its hand in its latest Discard Phase, read from the log.
+export function discardedInDiscardPhase(state: GameState, seatId: string): number {
+  const hand = state.seats.find((s) => s.id === seatId)?.hand.zoneId;
+  const discardPile = requireZoneOfKind(state.zones, 'discardPile').id;
+  let count = 0;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i];
+    if (e.kind === 'PhaseChangedEvent' && (e as PhaseChangedEvent).phase === 'Discard' && (e as PhaseChangedEvent).seatId === seatId) return count;
+    // The Discard Phase was skipped: this turn's log reaches back to its Play Phase (or an earlier turn) with no Discard Phase.
+    if (e.kind === 'TurnAdvancedEvent' || (e.kind === 'PhaseChangedEvent' && (e as PhaseChangedEvent).phase === 'Play' && (e as PhaseChangedEvent).seatId === seatId)) return 0;
+    if (e.kind === 'CardMovedEvent' && (e as CardMovedEvent).fromZoneId === hand && (e as CardMovedEvent).toZoneId === discardPile) count += 1;
+  }
+  return count;
+}
+
+// Qin Music (may): at the end of your Discard Phase, if you discarded 2 or more cards in it, every living seat, you included,
+// recovers 1 HP or every one loses 1 HP, as you choose.
+export const qinMusic: SkillDefinition = {
+  id: 'qin-music',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'End' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && isLiving(state, owner.seatId) && discardedInDiscardPhase(state, owner.seatId) >= 2,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'pick')])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const order = livingSeatOrderFrom(state, owner.seatId);
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        options: [
+          {
+            id: 'recover',
+            shows: { kind: 'label', text: 'Everyone Recovers 1 HP' },
+            effects: [used(owner, 'recovered'), ...order.filter((id) => isHurt(state, id)).map((id): Effect => ({ kind: 'HealEffect', target: { kind: 'seat', seatId: id }, amount: 1 }))],
+          },
+          {
+            id: 'lose',
+            shows: { kind: 'label', text: 'Everyone Loses 1 HP' },
+            effects: [used(owner, 'lost'), ...order.map((id): Effect => ({ kind: 'LoseHpEffect', seatId: id, amount: 1, abilityId: owner.skillId }))],
+          },
+        ],
+      }),
+    ];
+  },
+};
+
+const FLAME_MARK = 'searing-flame-used';
+const SUIT_ORDER: CardInstance['suit'][] = ['spade', 'heart', 'club', 'diamond'];
+
+// The cards of `seatId`'s hand and equipment area, with each one's suit as the seat reads it.
+const flameCards = (state: GameState, seatId: string, registry: ContentRegistry) =>
+  ownCards(state, seatId, true).map((card) => ({ card, suit: suitOf(state, seatId, card, registry) }));
+// Whether the seat holds a card of every suit, to pay for a stacked flame.
+const canPayFlame = (state: GameState, seatId: string, registry: ContentRegistry) => {
+  const suits = new Set(flameCards(state, seatId, registry).map((c) => c.suit));
+  return SUIT_ORDER.every((s) => suits.has(s));
+};
+
+// Searing Flame (active, once per game): distribute up to 3 units of fire damage among the living seats. If a seat gets 2 or
+// more, first discard one card of each suit and lose 3 HP (he can stack only while he can pay), then the flame is dealt.
+export const searingFlame: SkillDefinition = {
+  id: 'searing-flame',
+  limited: true,
+  active: {
+    canUse: (state, { seatId }) => !state.seats.find((s) => s.id === seatId)?.marks?.[FLAME_MARK],
+    start: (_state, { seatId, owner }) => [{ kind: 'IncrementEffect', scope: 'seat', seatId, key: FLAME_MARK, by: 1 }, skillStep(owner, 'give', { alloc: {}, left: 3 })],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const data = step.data ?? {};
+    const alloc = (data['alloc'] as Record<string, number> | undefined) ?? {};
+    const total = Object.values(alloc).reduce((a, b) => a + b, 0);
+    switch (step.step) {
+      case 'give': {
+        const left = (data['left'] as number | undefined) ?? 0;
+        if (left <= 0) return [skillStep(owner, 'pay', { alloc })];
+        const payable = canPayFlame(state, owner.seatId, registry);
+        const options = livingSeatOrderFrom(state, owner.seatId)
+          .filter((id) => !alloc[id] || payable)
+          .map((id) => ({ id, shows: { kind: 'seat' as const, seatId: id }, effects: [skillStep(owner, 'give', { alloc: { ...alloc, [id]: (alloc[id] ?? 0) + 1 }, left: left - 1 })] }));
+        const done = total > 0 ? [{ id: 'done', shows: { kind: 'label' as const, text: 'Done' }, effects: [skillStep(owner, 'pay', { alloc })] }] : [];
+        return [choiceOf(state, owner, { verb: 'pick', options: [...options, ...done] })];
+      }
+      case 'pay': {
+        if (!Object.values(alloc).some((n) => n >= 2)) return [skillStep(owner, 'deal', { alloc })];
+        const queue = (data['queue'] as CardInstance['suit'][] | undefined) ?? SUIT_ORDER;
+        if (queue.length === 0) return [{ kind: 'LoseHpEffect', seatId: owner.seatId, amount: 3, abilityId: owner.skillId }, skillStep(owner, 'deal', { alloc })];
+        const ofSuit = flameCards(state, owner.seatId, registry).filter((c) => c.suit === queue[0]).map((c) => c.card);
+        const next = skillStep(owner, 'pay', { alloc, queue: queue.slice(1) });
+        if (ofSuit.length <= 1) return [...discardMoves(state, ofSuit.map((c) => c.instanceId)), next];
+        return [choiceOf(state, owner, { verb: 'discard', options: ofSuit.map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [...discardMoves(state, [c.instanceId]), next] })) })];
+      }
+      default: {
+        if (!isLiving(state, owner.seatId)) return [];
+        const flame = (id: string): Effect => {
+          const hit = skillDamage(owner, id);
+          return hit.kind === 'DamageEffect' ? { ...hit, damage: { ...hit.damage, nature: 'fire' } } : hit;
+        };
+        return [used(owner, 'dealt'), ...livingSeatOrderFrom(state, owner.seatId).flatMap((id) => Array.from({ length: alloc[id] ?? 0 }, () => flame(id)))];
+      }
+    }
+  },
+};
+
+// ── God Zhuge Liang: Seven Stars, Fierce Wind, Heavy Fog ────────────────────
+
+type StarDamage = Extract<Effect, { kind: 'DamageEffect' }>;
+
+// The cards in `seatId`'s secret Stars zone.
+const starsOf = (state: GameState, seatId: string): CardInstance[] => {
+  const zoneId = state.seats.find((s) => s.id === seatId)?.stars?.zoneId;
+  return state.zones.find((z) => z.id === zoneId)?.cards ?? [];
+};
+const starsZoneId = (state: GameState, seatId: string) => state.seats.find((s) => s.id === seatId)!.stars!.zoneId;
+const markOf = (state: GameState, seatId: string, key: string) => state.seats.find((s) => s.id === seatId)?.marks?.[key] ?? 0;
+
+// Seven Stars: as the game begins (the first Start Phase), draw 7 and file 7 of your cards face down as Stars (only you see them). After your
+// Draw Phase you may exchange any number of hand cards for as many Stars.
+export const sevenStars: SkillDefinition = {
+  id: 'seven-stars',
+  triggers: [
+    // The beginning of the game: the first Start Phase, before any seat acts. (Filing while Generals are still being chosen would block the other seats' choices.)
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && isLiving(state, owner.seatId) && starsOf(state, owner.seatId).length === 0 && !markOf(state, owner.seatId, 'stars-filed'),
+      effect: (_state, _event, owner) => [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: 'stars-filed', by: 1 }, draw(owner.seatId, 7), skillStep(owner, 'file')],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'Play' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && isLiving(state, owner.seatId) && starsOf(state, owner.seatId).length > 0 && handOf(state, owner.seatId).length > 0,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'swap-hand')])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const data = step.data ?? {};
+    const hand = handOf(state, owner.seatId);
+    const stars = starsOf(state, owner.seatId);
+    switch (step.step) {
+      case 'file': {
+        const need = Math.min(7, hand.length);
+        if (need === 0) return [];
+        return [selectionOf(state, owner, { of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: need, max: need, then: { kind: 'skill-step', step: skillStep(owner, 'filed') } })];
+      }
+      case 'filed':
+        return [...picked(step).map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: starsZoneId(state, owner.seatId), onlyFrom: handZoneId(state, owner.seatId) })), used(owner, 'filed')];
+      case 'swap-hand':
+        return [selectionOf(state, owner, { of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: 1, max: Math.min(hand.length, stars.length), then: { kind: 'skill-step', step: skillStep(owner, 'swap-stars') }, onCancel: [] })];
+      case 'swap-stars': {
+        const mine = picked(step);
+        return [selectionOf(state, owner, { of: 'cards', eligibleIds: stars.map((c) => c.instanceId), min: mine.length, max: mine.length, then: { kind: 'skill-step', step: skillStep(owner, 'swapped', { mine }) }, onCancel: [] })];
+      }
+      default: {
+        const mine = (data['mine'] as string[] | undefined) ?? [];
+        return [
+          used(owner, 'swapped'),
+          ...mine.map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: starsZoneId(state, owner.seatId), onlyFrom: handZoneId(state, owner.seatId) })),
+          ...picked(step).map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: handZoneId(state, owner.seatId), onlyFrom: starsZoneId(state, owner.seatId) })),
+        ];
+      }
+    }
+  },
+};
+
+const WIND_KEY = (ownerSeatId: string) => `fierce-wind:${ownerSeatId}`;
+const FOG_KEY = (ownerSeatId: string) => `heavy-fog:${ownerSeatId}`;
+
+// Removes `key`'s mark from every seat that has it.
+const clearMarks = (state: GameState, key: string): Effect[] =>
+  state.seats.filter((s) => (s.marks?.[key] ?? 0) > 0).map((s): Effect => ({ kind: 'IncrementEffect', scope: 'seat', seatId: s.id, key, by: -(s.marks?.[key] ?? 0) }));
+
+const atEndOfTurn = (state: GameState, event: PhaseChangedEvent, owner: GeneralOwner) =>
+  event.phase === 'End' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && isLiving(state, owner.seatId) && starsOf(state, owner.seatId).length > 0;
+
+// Fierce Wind (may): at the end of your turn, discard 1 Star and choose a seat: every fire damage it takes is 1 more until the
+// start of your next turn.
+export const fierceWind: SkillDefinition = {
+  id: 'fierce-wind',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: atEndOfTurn,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'star')])],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && state.seats.some((s) => (s.marks?.[WIND_KEY(owner.seatId)] ?? 0) > 0),
+      effect: (state, _event, owner) => clearMarks(state, WIND_KEY(owner.seatId)),
+    }),
+    on<StarDamage>('before:DamageEffect', {
+      condition: (state, step, owner) =>
+        !(step.acted ?? []).includes(abilityKey(owner)) && step.damage.nature === 'fire' && step.damage.target.kind === 'seat' && markOf(state, step.damage.target.seatId, WIND_KEY(owner.seatId)) > 0,
+      effect: (_state, step, owner) => [
+        {
+          ...step,
+          damage: { ...step.damage, amount: step.damage.amount + 1, ...(step.damage.base !== undefined ? { base: step.damage.base + 1 } : {}) },
+          acted: [...(step.acted ?? []), abilityKey(owner)],
+        },
+      ],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const stars = starsOf(state, owner.seatId);
+    if (step.step === 'star') {
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: stars.map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'seat') }, onCancel: [] })];
+    }
+    const star = picked(step)[0];
+    if (step.step === 'seat') {
+      return [choiceOf(state, owner, { verb: 'pick', options: seatOptions(livingSeatOrderFrom(state, owner.seatId), (id) => [skillStep(owner, 'mark', { star, target: id })]) })];
+    }
+    const target = step.data?.['target'] as string;
+    const starId = step.data?.['star'] as string;
+    return [used(owner, 'marked', target), ...discardMoves(state, [starId]), { kind: 'IncrementEffect', scope: 'seat', seatId: target, key: WIND_KEY(owner.seatId), by: 1 }];
+  },
+};
+
+// Heavy Fog (may): at the end of your turn, discard 1 Star for each seat you choose: they take no damage but lightning damage until
+// the start of your next turn.
+export const heavyFog: SkillDefinition = {
+  id: 'heavy-fog',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: atEndOfTurn,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'seats')])],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && state.seats.some((s) => (s.marks?.[FOG_KEY(owner.seatId)] ?? 0) > 0),
+      effect: (state, _event, owner) => clearMarks(state, FOG_KEY(owner.seatId)),
+    }),
+    on<StarDamage>('before:DamageEffect', {
+      condition: (state, step, owner) =>
+        step.damage.nature !== 'thunder' && step.damage.target.kind === 'seat' && markOf(state, step.damage.target.seatId, FOG_KEY(owner.seatId)) > 0,
+      effect: (_state, step, owner) => [used(owner, 'fogged', step.damage.target.kind === 'seat' ? step.damage.target.seatId : undefined)],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const stars = starsOf(state, owner.seatId);
+    if (step.step === 'seats') {
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: livingSeatOrderFrom(state, owner.seatId), min: 1, max: Math.min(stars.length, livingSeatOrderFrom(state, owner.seatId).length), then: { kind: 'skill-step', step: skillStep(owner, 'stars') }, onCancel: [] })];
+    }
+    if (step.step === 'stars') {
+      const seats = picked(step);
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: stars.map((c) => c.instanceId), min: seats.length, max: seats.length, then: { kind: 'skill-step', step: skillStep(owner, 'fog', { seats }) }, onCancel: [] })];
+    }
+    const seats = (step.data?.['seats'] as string[] | undefined) ?? [];
+    return [...seats.map((id): Effect => used(owner, 'fogged', id)), ...discardMoves(state, picked(step)), ...seats.map((id): Effect => ({ kind: 'IncrementEffect', scope: 'seat', seatId: id, key: FOG_KEY(owner.seatId), by: 1 }))];
+  },
+};
+
 export const FIRE_GENERALS: GeneralSkillSet[] = [
   { id: 'dian-wei', skills: [assault] },
   { id: 'xun-yu', skills: [rouseTheTiger, eternalLoyalty] },
@@ -324,4 +577,6 @@ export const FIRE_GENERALS: GeneralSkillSet[] = [
   { id: 'pang-de', skills: [horsemanship, suddenAttack] },
   { id: 'yan-liang-and-wen-chou', skills: [duelingHeroes] },
   { id: 'yuan-shao', skills: [randomStrike, bloodline] },
+  { id: 'god-zhou-yu', skills: [qinMusic, searingFlame] },
+  { id: 'god-zhuge-liang', skills: [sevenStars, fierceWind, heavyFog] },
 ];

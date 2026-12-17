@@ -57,7 +57,7 @@ export function generalSkinUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
   return skin ? `/images/${assetFile(skinFile(resolveArtSet(id, choice), skin))}` : cardArtUrl(id);
 }
 
-export type GeneralForce = 'Wei' | 'Shu' | 'Wu' | 'Qun';
+export type GeneralForce = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God';
 
 // The force a General's skin is filed under (the folder before the slash in skins.json), which is also where its death
 // voice lives; null for a General with no skin.
@@ -81,7 +81,7 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 // Generals whose skin has no death voice file yet.
 // The OKF 2011 Generals have a skin but no recording yet (developer, 2026-12-13): they play their Kingdom's cry.
 const NO_DEATH_VOICE = new Set([
-  'zuo-ci',
+  'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
   'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun',
 ]);
 

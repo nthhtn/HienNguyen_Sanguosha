@@ -16,7 +16,7 @@ export function isFaceUpZoneKind(kind: CardZone['kind']): boolean {
 
 function redactZone(zone: CardZone, viewerSeatId: string, shown: ReadonlySet<string>): CardZone {
   const isViewersOwnHand = zone.kind === 'hand' && zone.ownerSeatId === viewerSeatId;
-  const shouldMask = !isFaceUpZoneKind(zone.kind) && !isViewersOwnHand;
+  const shouldMask = (!isFaceUpZoneKind(zone.kind) && !isViewersOwnHand) || (!!zone.secret && zone.ownerSeatId !== viewerSeatId);
   if (!shouldMask) return zone;
   return { ...zone, cards: zone.cards.map((c) => (shown.has(c.instanceId) ? c : maskCard(c))) };
 }
@@ -31,7 +31,7 @@ function shownToViewer(state: GameState, viewerSeatId: string): ReadonlySet<stri
 function hiddenInstanceIds(state: GameState, viewerSeatId: string, shown: ReadonlySet<string>): ReadonlySet<string> {
   return new Set(
     state.zones
-      .filter((z) => !isFaceUpZoneKind(z.kind) && !(z.kind === 'hand' && z.ownerSeatId === viewerSeatId))
+      .filter((z) => (!isFaceUpZoneKind(z.kind) && !(z.kind === 'hand' && z.ownerSeatId === viewerSeatId)) || (!!z.secret && z.ownerSeatId !== viewerSeatId))
       .flatMap((z) => z.cards.map((c) => c.instanceId))
       .filter((id) => !shown.has(id))
   );

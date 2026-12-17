@@ -1,16 +1,18 @@
-import type { CardInstance, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
-import { abilityUseKey, requireZoneOfKind } from 'engine';
+import type { CardInstance, CardPlayedEvent, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import { abilityUseKey, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { cancelsCardsOnOwner } from '../shared/cancel';
+import { ARMOR_OFF } from '../shared/abilities';
+import { isRecast } from '../cards/chains';
 import { competeStart, competeStep } from '../shared/compete';
 import { colourFor, suitOf } from '../shared/suits';
 import { abilityKey } from '../shared/steps';
 import { seatForce } from '../shared/force';
 import { seatCardOptions } from '../shared/choices';
 import { shaAt } from '../cards/sha';
-import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 
 // The Forest Generals' skills (stage 10 spec, "Rule text"). Every skill acts
 // for the `owner` the engine passes in: the same General can sit at two seats
@@ -587,6 +589,149 @@ export const makeUpheaval = (nearestOnly: boolean): SkillDefinition => ({
 
 export const upheaval: SkillDefinition = makeUpheaval(false);
 
+// ── God Cao Cao: Tribute, Flying Shadow ─────────────────────────────────────
+
+const damagedSeat = (event: DamageDealtEvent) => (event.damage.target.kind === 'seat' ? event.damage.target.seatId : null);
+
+// Tribute (may): for each unit of damage you take, you may take one card from each other seat that has any, in seat order
+// from you (a hand card at random, or a worn or Judgment card you pick), then turn your seat face down, or face up if it is.
+export const tribute: SkillDefinition = {
+  id: 'tribute',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => damagedSeat(event) === owner.seatId && event.damage.amount > 0 && isLiving(state, owner.seatId),
+      effect: (_state, event, owner) => Array.from({ length: event.damage.amount }, () => ask(owner, [skillStep(owner, 'take')])),
+    }),
+  ],
+  // One step per seat: `queue` holds the seats still to take from (absent: all the other living seats, in order).
+  onStep: (state, step) => {
+    const { owner } = step;
+    const queue = (step.data?.['queue'] as string[] | undefined) ?? livingSeatOrderFrom(state, owner.seatId).filter((id) => id !== owner.seatId);
+    const turn = (): Effect[] => [{ kind: state.seats.find((s) => s.id === owner.seatId)?.faceDown ? 'TurnFaceUpEffect' : 'TurnFaceDownEffect', seatId: owner.seatId }];
+    for (let i = 0; i < queue.length; i++) {
+      const seatId = queue[i];
+      const options = isLiving(state, seatId) ? seatCardOptions(state, seatId, handZoneId(state, owner.seatId)) : [];
+      if (options.length === 0) continue;
+      const next = skillStep(owner, 'take', { queue: queue.slice(i + 1) });
+      if (options.length === 1 && options[0].id === 'hand') return [...options[0].effects, next];
+      return [choiceOf(state, owner, { verb: 'take', options: options.map((o) => ({ ...o, effects: [...o.effects, next] })), targetSeatId: seatId })];
+    }
+    return [used(owner, 'turned'), ...turn()];
+  },
+};
+
+// Flying Shadow (compulsory): the other seats' distance to you is 1 more, as a defensive horse gives.
+export const flyingShadow: SkillDefinition = { id: 'flying-shadow', compulsory: true, modifiers: { distanceToMe: 1 } };
+
+// ── God Lu Bu: Violence, No Planning, Unprecedented, Divine Anger ────────────
+
+const RAGE = 'rage';
+const rageOf = (state: GameState, seatId: string) => state.seats.find((s) => s.id === seatId)?.marks?.[RAGE] ?? 0;
+const addRage = (seatId: string, by: number): Effect => ({ kind: 'IncrementEffect', scope: 'seat', seatId, key: RAGE, by });
+const UNPRECEDENTED = (seatId: string) => `unprecedented:${seatId}`;
+
+// Violence (compulsory): 2 Rage Tokens as the game begins (the first Start Phase), and 1 more for each unit of damage you deal or take.
+export const violence: SkillDefinition = {
+  id: 'violence',
+  compulsory: true,
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && isLiving(state, owner.seatId) && !state.seats.find((s) => s.id === owner.seatId)?.marks?.['rage-started'],
+      effect: (_state, _event, owner) => [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: 'rage-started', by: 1 }, addRage(owner.seatId, 2), used(owner, 'rage')],
+    }),
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const dealt = event.damage.source?.kind === 'seat' && event.damage.source.seatId === owner.seatId;
+        const taken = event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId;
+        return event.damage.amount > 0 && (dealt || taken) && isLiving(state, owner.seatId);
+      },
+      effect: (_state, event, owner) => {
+        const dealt = event.damage.source?.kind === 'seat' && event.damage.source.seatId === owner.seatId ? 1 : 0;
+        const taken = event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId ? 1 : 0;
+        return [addRage(owner.seatId, event.damage.amount * (dealt + taken))];
+      },
+    }),
+  ],
+};
+
+// No Planning (compulsory): when you use a non-delayed Tool, discard 1 Rage Token or lose 1 HP (with no token, the HP).
+export const noPlanning: SkillDefinition = {
+  id: 'no-planning',
+  compulsory: true,
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        const definition = registry.cards.get(event.card.as);
+        return event.seatId === owner.seatId && definition?.category === 'tool' && !definition.delayed && !isRecast(event) && isLiving(state, owner.seatId);
+      },
+      effect: (state, _event, owner) => {
+        const lose: Effect = { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId };
+        if (rageOf(state, owner.seatId) === 0) return [lose];
+        return [
+          choiceOf(state, owner, {
+            verb: 'pick',
+            options: [
+              { id: 'discard', shows: { kind: 'label', text: 'Discard a Rage Token' }, effects: [used(owner, 'paid'), addRage(owner.seatId, -1)] },
+              { id: 'lose', shows: { kind: 'label', text: 'Lose 1 HP' }, effects: [lose] },
+            ],
+          }),
+        ];
+      },
+    }),
+  ],
+};
+
+// Unprecedented (active, any number of times): spend 2 Rage Tokens and choose a seat: its Armor has no effect for the rest of the
+// turn, and you have Matchless until it ends.
+export const unprecedented: SkillDefinition = {
+  id: 'unprecedented',
+  modifiers: { doubleAnswersWhen: (state, seatId) => !!state.turn.flags?.[UNPRECEDENTED(seatId)] },
+  active: {
+    canUse: (state, { seatId }) => rageOf(state, seatId) >= 2 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'go') }, onCancel: [] }),
+    ],
+  },
+  onStep: (_state, step) => {
+    const { owner } = step;
+    const target = picked(step)[0];
+    if (!target) return [];
+    return [used(owner, 'unleashed', target), addRage(owner.seatId, -2), { kind: 'SetTurnFlagEffect', flag: ARMOR_OFF(target) }, { kind: 'SetTurnFlagEffect', flag: UNPRECEDENTED(owner.seatId) }];
+  },
+};
+
+// Divine Anger (active, once per turn): discard 6 Rage Tokens. In seat order, each other seat takes 1 damage, loses all its equipment and
+// discards 4 hand cards (all it has if fewer); then you turn your seat over.
+export const divineAnger: SkillDefinition = {
+  id: 'divine-anger',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => rageOf(state, seatId) >= 6 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (_state, { owner }) => [addRage(owner.seatId, -6), skillStep(owner, 'blast')],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    const data = step.data ?? {};
+    const queue = (data['queue'] as string[] | undefined) ?? otherLivingSeatIds(state, owner.seatId);
+    const finish = (): Effect[] => [{ kind: state.seats.find((s) => s.id === owner.seatId)?.faceDown ? 'TurnFaceUpEffect' : 'TurnFaceDownEffect', seatId: owner.seatId }];
+    if (step.step === 'strip') {
+      const target = data['target'] as string;
+      const rest = (data['queue'] as string[]) ?? [];
+      const next = skillStep(owner, 'blast', { queue: rest });
+      if (!isLiving(state, target)) return [next];
+      const hand = handOf(state, target);
+      const equipDiscard: Effect = { kind: 'DiscardZoneEffect', zoneId: equipZoneId(state, target) };
+      if (hand.length <= 4) return [equipDiscard, ...discardMoves(state, hand.map((c) => c.instanceId)), next];
+      return [equipDiscard, selectionOf(state, owner, { seatId: target, of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: 4, max: 4, then: { kind: 'skill-step', step: skillStep(owner, 'discarded', { queue: rest }) } })];
+    }
+    if (step.step === 'discarded') return [...discardMoves(state, picked(step)), skillStep(owner, 'blast', { queue: (data['queue'] as string[]) ?? [] })];
+    const [target, ...rest] = queue;
+    if (target === undefined) return [used(owner, 'blasted'), ...finish()];
+    if (!isLiving(state, target)) return [skillStep(owner, 'blast', { queue: rest })];
+    return [skillDamage(owner, target, 1), skillStep(owner, 'strip', { target, queue: rest })];
+  },
+};
+
 export const FOREST_GENERALS: GeneralSkillSet[] = [
   { id: 'xu-huang', skills: [blockade] },
   { id: 'cao-pi', skills: [unnaturalDeath, exile, exaltation] },
@@ -596,4 +741,6 @@ export const FOREST_GENERALS: GeneralSkillSet[] = [
   { id: 'lu-su', skills: [charity, alliance] },
   { id: 'dong-zhuo', skills: [wine, gardenOfLust, collapse, violentTyrant] },
   { id: 'jia-xu', skills: [completeKill, upheaval, curtain] },
+  { id: 'god-cao-cao', skills: [tribute, flyingShadow] },
+  { id: 'god-lu-bu', skills: [violence, noPlanning, unprecedented, divineAnger] },
 ];

@@ -87,7 +87,7 @@ export interface WikiCard {
   deck: DeckId;
 }
 
-const KINGDOM_ORDER: readonly WikiGeneral['kingdom'][] = ['Wei', 'Shu', 'Wu', 'Qun'];
+const KINGDOM_ORDER: readonly WikiGeneral['kingdom'][] = ['Wei', 'Shu', 'Wu', 'Qun', 'God'];
 const SUBTYPE_ORDER: readonly NonNullable<WikiCard['subtype']>[] = ['weapon', 'armor', 'horse', 'treasure'];
 
 // Each kingdom's Lords (a General with a Lord skill, whether or not it is used
@@ -225,12 +225,14 @@ export function splitIntoTabs<T>(entries: T[], rules: TabRule<T>[]): WikiTab<T>[
 }
 
 export function generalTabs(generals: WikiGeneral[]): WikiTab<WikiGeneral>[] {
+  // The God tab exists only when God Generals are shown (they are an opt-in add-on pack).
   return splitIntoTabs(generals, [
     { key: 'wei', label: 'Wei', holds: (g) => g.kingdom === 'Wei' },
     { key: 'shu', label: 'Shu', holds: (g) => g.kingdom === 'Shu' },
     { key: 'wu', label: 'Wu', holds: (g) => g.kingdom === 'Wu' },
     { key: 'qun', label: 'Qun', holds: (g) => g.kingdom === 'Qun' },
-  ]);
+    { key: 'god', label: 'God', holds: (g) => g.kingdom === 'God' },
+  ]).filter((tab) => tab.key !== 'god' || tab.entries.length > 0);
 }
 
 export function basicTabs(cards: WikiCard[]): WikiTab<WikiCard>[] {

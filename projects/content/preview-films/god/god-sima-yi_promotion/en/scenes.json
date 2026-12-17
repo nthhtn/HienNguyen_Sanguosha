@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "god",
+  "palettes": {
+    "main": "#c9a227",
+    "ground": "#2A2410",
+    "second": "#F4EDD0",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2A2410",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "God Sima Yi: Promotion",
+      "dur": 8.4,
+      "desc": "With more than 3 Endurance Tokens at the start of his turn, God Sima Yi loses 1 Max HP and can pay a token to use Devil, Exile, Complete Kill, Reconsider or Gathering Wisdom."
+    }
+  ]
+}

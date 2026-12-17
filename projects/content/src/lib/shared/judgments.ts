@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, Effect, GameState, GeneralOwner } from 'engine';
-import { livingSeatOrderFrom, skillsInPlay } from 'engine';
+import { livingSeatOrderFrom, skillAffordable, skillsInPlay } from 'engine';
 import { handOf } from './queries';
 import { ownCards, selectionOf } from './skills';
 import { colourFor } from './suits';
@@ -31,7 +31,7 @@ export function changerOrder(state: GameState, shown: Shown): string[] {
 // a hand card to change with, and hasn't had its say.
 function maySay(state: GameState, shown: Shown, seatId: string, registry: ContentRegistry): boolean {
   if ((shown.acted ?? []).includes(seatId)) return false;
-  return skillsInPlay(state, seatId, registry).some((s) => (JUDGMENT_CHANGERS.get(s.skill.id)?.(state, seatId, registry).length ?? 0) > 0);
+  return skillsInPlay(state, seatId, registry).some((s) => skillAffordable(state, s.owner) && (JUDGMENT_CHANGERS.get(s.skill.id)?.(state, seatId, registry).length ?? 0) > 0);
 }
 
 // Whether `owner`'s seat is the next to say whether it changes the judgment.

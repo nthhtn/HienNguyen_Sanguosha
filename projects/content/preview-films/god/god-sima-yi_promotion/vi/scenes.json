@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "god",
+  "palettes": {
+    "main": "#c9a227",
+    "ground": "#2A2410",
+    "second": "#F4EDD0",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2A2410",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Thần Tư Mã Ý: Bái ấn",
+      "dur": 8.4,
+      "desc": "Có hơn 3 dấu Nhẫn vào đầu lượt, Thần Tư Mã Ý giảm 1 Sinh lực tối đa và có thể bỏ một dấu để dùng Quỷ tài, Phóng trục, Hoàn sát, Chế hành hoặc Tập trí."
+    }
+  ]
+}

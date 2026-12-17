@@ -44,8 +44,11 @@ export function generalPool(registry: ContentRegistry, deck: DeckId, addOnPackId
     .sort();
 }
 
+// The pool a Guozhan table deals from: the deck's, less the God Generals, who have no Kingdom to pair under and play in Identity only.
+const guozhanPool = (registry: ContentRegistry, deck: DeckId): string[] => generalPool(registry, deck).filter((id) => registry.generals.get(id)?.kingdom !== 'God');
+
 export function guozhanMaxSeats(registry: ContentRegistry, deck: DeckId = DEFAULT_DECK_ID): number {
-  const poolSize = generalPool(registry, deck).length;
+  const poolSize = guozhanPool(registry, deck).length;
   // The deal is not monotonic (a 9th seat gets fewer Generals each than an 8th), so take the largest table that fits.
   const cap = deck === 'identity' ? MAX_IDENTITY_SEATS : MAX_GUOZHAN_SEATS;
   for (let seats = cap; seats > 2; seats--) {
@@ -193,7 +196,7 @@ export const guozhanMode: GameModeDefinition = {
 
   setup: (seatIds, registry, rng, rules) => {
     const deck = deckFor(rules?.deck);
-    const poolIds = generalPool(registry, deck.id);
+    const poolIds = guozhanPool(registry, deck.id);
     const limit = guozhanMaxSeats(registry, deck.id);
     if (seatIds.length < 2 || seatIds.length > limit) {
       throw new Error(
@@ -212,7 +215,7 @@ export const guozhanMode: GameModeDefinition = {
       combinedHp: 0,
       maxCombinedHp: 0,
       hand: { zoneId: `${id}:hand` },
-      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` },
+      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
       eliminated: false,
     }));
 
@@ -227,6 +230,7 @@ export const guozhanMode: GameModeDefinition = {
         { id: s.judgment.zoneId, kind: 'judgment' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
+        { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
       ]),
     ];
     let currentRng = afterShuffle;

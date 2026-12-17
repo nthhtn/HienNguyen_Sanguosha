@@ -49,7 +49,8 @@ export function seatDistance(state: GameState, fromSeatId: string, toSeatId: str
     (sum, a) => sum + (a.modifiers?.distanceToOthers ?? 0) + (a.modifiers?.distanceToOthersFrom?.(state, fromSeatId) ?? 0),
     0
   );
-  return Math.max(1, base + defensive - offensive + skills);
+  const toMe = activeAbilities(state, toSeatId, registry).reduce((sum, a) => sum + (a.modifiers?.distanceToMe ?? 0), 0);
+  return Math.max(1, base + defensive - offensive + skills + toMe);
 }
 
 // How far the seat can attack: its weapon's reach, or 1 unarmed.

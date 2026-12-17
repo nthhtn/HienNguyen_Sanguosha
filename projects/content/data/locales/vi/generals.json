@@ -882,5 +882,133 @@
         "text": "Mọi lá Tửu của Cao Thuận đều được coi là Sát, và ông không thể dùng chúng như Tửu."
       }
     }
+  },
+  "god-zhao-yun": {
+    "name": "Thần Triệu Vân",
+    "title": "Long lực chi thần",
+    "skills": {
+      "impasse": {
+        "name": "Tuyệt cảnh",
+        "text": "Trong giai đoạn rút bài, Thần Triệu Vân rút thêm X lá bài, X là Sinh lực đã mất của ông. Giới hạn bài của ông tăng thêm hai."
+      },
+      "soul-of-the-dragon": {
+        "name": "Long hồn",
+        "text": "Thần Triệu Vân có thể dùng X lá bài cùng chất, X là Sinh lực còn lại của ông (ít nhất là một), như sau: ♥ là Đào, ♦ là Hỏa Sát, ♣ là Thiểm, ♠ là Vô Giải Khả Kích."
+      }
+    }
+  },
+  "god-cao-cao": {
+    "name": "Thần Tào Tháo",
+    "title": "Tuyệt thế anh hùng",
+    "skills": {
+      "tribute": {
+        "name": "Quy tâm",
+        "text": "Với mỗi điểm sát thương Thần Tào Tháo phải chịu, ông có thể lấy một lá bài của mỗi người chơi khác còn bài. Sau đó ông lật Tướng của mình."
+      },
+      "flying-shadow": {
+        "name": "Phi ảnh",
+        "text": "Thần Tào Tháo luôn có thêm một Ngựa +1."
+      }
+    }
+  },
+  "god-lu-meng": {
+    "name": "Thần Lã Mông",
+    "title": "Thánh quang quốc sĩ",
+    "skills": {
+      "study": {
+        "name": "Thiệp liệp",
+        "text": "Trong giai đoạn rút bài, Thần Lã Mông có thể bỏ việc rút bài để lật năm lá trên cùng của chồng bài rút và lấy vào tay mỗi chất một lá. Các lá còn lại bị bỏ."
+      },
+      "strike-at-the-heart": {
+        "name": "Công tâm",
+        "text": "Mỗi lượt một lần, Thần Lã Mông có thể xem bài trên tay của một người chơi khác. Ông có thể chọn một lá ♥ trong đó và lật ra. Sau đó ông bỏ lá đó, hoặc đặt nó lên đầu chồng bài rút."
+      }
+    }
+  },
+  "god-zhou-yu": {
+    "name": "Thần Chu Du",
+    "title": "Xích Bích hỏa thần",
+    "skills": {
+      "qin-music": {
+        "name": "Cầm âm",
+        "text": "Khi Thần Chu Du bỏ từ hai lá bài trở lên, ông có thể khiến mọi người chơi hồi hoặc mất một Sinh lực."
+      },
+      "searing-flame": {
+        "name": "Nghiệp viêm",
+        "text": "Một lần mỗi ván, Thần Chu Du có thể chia tối đa ba điểm sát thương lửa.\nNếu có người chơi nhận nhiều hơn một điểm, Thần Chu Du phải bỏ mỗi chất một lá bài và mất ba Sinh lực."
+      }
+    }
+  },
+  "god-zhuge-liang": {
+    "name": "Thần Gia Cát Lượng",
+    "title": "Xích Bích thuật sư",
+    "skills": {
+      "seven-stars": {
+        "name": "Thất tinh",
+        "text": "Vào đầu ván, Thần Gia Cát Lượng rút thêm bảy lá bài. Ông chọn bảy lá bài của mình và đặt úp xuống, gọi là Sao.\nSau giai đoạn rút bài, ông có thể đổi số lá bài trên tay bất kỳ lấy cùng số Sao."
+      },
+      "fierce-wind": {
+        "name": "Cuồng phong",
+        "text": "Vào cuối lượt của mình, Thần Gia Cát Lượng có thể chọn một người chơi và bỏ một Sao. Mỗi lần người chơi đó nhận sát thương lửa, sát thương tăng thêm một.\nHiệu ứng kéo dài đến đầu lượt kế tiếp của ông."
+      },
+      "heavy-fog": {
+        "name": "Đại vụ",
+        "text": "Vào cuối lượt của mình, Thần Gia Cát Lượng có thể chọn số người chơi bất kỳ và bỏ một Sao cho mỗi người. Những người này miễn nhiễm mọi sát thương trừ sát thương sét.\nHiệu ứng kéo dài đến đầu lượt kế tiếp của ông."
+      }
+    }
+  },
+  "god-guan-yu": {
+    "name": "Thần Quan Vũ",
+    "title": "Quỷ thần tái lâm",
+    "skills": {
+      "war-god": {
+        "name": "Võ thần",
+        "text": "Mọi lá ♥ trên tay Thần Quan Vũ được coi là Sát. Mỗi khi ông dùng một Sát như vậy, ông không bị giới hạn tầm đánh."
+      },
+      "fighting-soul": {
+        "name": "Võ hồn",
+        "text": "Với mỗi điểm sát thương Thần Quan Vũ phải chịu, nguồn gây sát thương nhận một dấu Ác mộng.\nKhi Thần Quan Vũ chết, người chơi có nhiều dấu Ác mộng nhất phải lật một phán xét. Nếu không phải Đào hoặc Đào Viên Kết Nghĩa, người đó chết ngay lập tức."
+      }
+    }
+  },
+  "god-lu-bu": {
+    "name": "Thần Lữ Bố",
+    "title": "Tu La chi đạo",
+    "skills": {
+      "violence": {
+        "name": "Cuồng bạo",
+        "text": "Vào đầu ván, Thần Lữ Bố nhận hai dấu Bạo nộ.\nVới mỗi điểm sát thương ông gây ra hoặc phải chịu, ông nhận thêm một dấu Bạo nộ."
+      },
+      "no-planning": {
+        "name": "Vô mưu",
+        "text": "Khi Thần Lữ Bố dùng một Cẩm nang không trì hoãn, ông phải bỏ một dấu Bạo nộ hoặc mất một Sinh lực."
+      },
+      "unprecedented": {
+        "name": "Vô tiền",
+        "text": "Trong lượt của mình, Thần Lữ Bố có thể dùng hai dấu Bạo nộ và chọn một người chơi.\nCho đến hết lượt, giáp của người đó bị vô hiệu, và ông có \"Vô song\" cho đến hết lượt."
+      },
+      "divine-anger": {
+        "name": "Thần phẫn",
+        "text": "Mỗi lượt một lần, Thần Lữ Bố có thể bỏ sáu dấu Bạo nộ để gây một sát thương cho mỗi người chơi khác, bỏ toàn bộ trang bị của họ và buộc họ bỏ bốn lá bài trên tay.\nSau đó ông lật Tướng của mình."
+      }
+    }
+  },
+  "god-sima-yi": {
+    "name": "Thần Tư Mã Ý",
+    "title": "Tấn quốc chi tổ",
+    "skills": {
+      "command-to-endure": {
+        "name": "Nhẫn giới",
+        "text": "Thần Tư Mã Ý nhận một dấu Nhẫn cho mỗi điểm sát thương ông phải chịu và mỗi lá bài ông bỏ trong giai đoạn bỏ bài."
+      },
+      "promotion": {
+        "name": "Bái ấn",
+        "text": "Kỹ năng thức tỉnh: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: \"Quỷ tài\", \"Phóng trục\", \"Hoàn sát\", \"Chế hành\" và \"Tập trí\" khi phù hợp."
+      },
+      "breaking-links": {
+        "name": "Liên phá",
+        "text": "Nếu Thần Tư Mã Ý giết một người chơi khác, ông có thể chơi một lượt ngay sau lượt hiện tại."
+      }
+    }
   }
 }

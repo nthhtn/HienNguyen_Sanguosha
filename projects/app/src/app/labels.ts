@@ -84,9 +84,9 @@ export function generalDisplayName(generalDefinitionId: string, tr: Translator =
 
 // The force colour a seat is shown in: its kingdom once known, else 'none'
 // (hidden, or a seat that belongs to no force).
-export type Force = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'Ambitionist' | 'none';
+export type Force = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God' | 'Ambitionist' | 'none';
 export function forceOf(kingdom: Kingdom | undefined): Force {
-  return kingdom === 'Wei' || kingdom === 'Shu' || kingdom === 'Wu' || kingdom === 'Qun' ? kingdom : 'none';
+  return kingdom === 'Wei' || kingdom === 'Shu' || kingdom === 'Wu' || kingdom === 'Qun' || kingdom === 'God' ? kingdom : 'none';
 }
 
 // A seat's force colour: an Ambitionist plays for no Kingdom and has its own (purple). While none of its Generals is
@@ -103,6 +103,7 @@ const KINGDOM_KEYS = {
   Shu: 'label.kingdom.Shu',
   Wu: 'label.kingdom.Wu',
   Qun: 'label.kingdom.Qun',
+  God: 'label.kingdom.God',
 } as const satisfies Record<Kingdom, MessageKey>;
 
 // A kingdom outside the five known (data cast) is shown as it is.
@@ -199,7 +200,7 @@ export function conversionLabel(
   if (owner.kind === 'equipment') {
     const worn = findCardInstance(state, owner.cardInstanceId);
     const conversion = worn && registry.cards.get(worn.definitionId)?.abilities?.conversions?.find((c) => c.id === action.via.conversionId);
-    if (conversion) base = tr('label.useCardsAs', { count: conversion.cards, card: cardName(conversion.as) });
+    if (conversion) base = tr('label.useCardsAs', { count: typeof conversion.cards === 'function' ? conversion.cards(state, owner.seatId) : conversion.cards, card: cardName(conversion.as) });
   } else {
     const generalId = state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId;
     const skill = (generalId ? registry.generals.get(generalId)?.skills.find((s) => s.id === owner.skillId) : undefined) ?? findSkill(registry, owner.skillId);

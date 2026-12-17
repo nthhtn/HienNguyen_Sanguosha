@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 5,
+  "name": "God Guan Yu",
+  "nameZh": "神关羽",
+  "pack": "god",
+  "skills": [
+    {
+      "name": "War God",
+      "nameZh": "武神",
+      "text": "Every heart card in Guan Yu's hand is treated as an Attack. Whenever Guan Yu uses one of these Attacks, there are no range restrictions."
+    },
+    {
+      "name": "Fighting Soul",
+      "nameZh": "武魂",
+      "text": "For every unit of damage Guan Yu takes, the source of the damage receives a Nightmare Token.\nWhen Guan Yu dies, the player with the most Nightmare Tokens must flip a judgment card. If it is not a Peach or Peach Garden, the target immediately dies."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Wind",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-guan-yu"
+  },
+  "title": "Return of the God's Spirit",
+  "titleZh": "鬼神再临"
+}

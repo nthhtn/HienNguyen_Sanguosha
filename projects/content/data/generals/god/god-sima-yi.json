@@ -1,0 +1,34 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "God Sima Yi",
+  "nameZh": "神司马懿",
+  "pack": "god",
+  "skills": [
+    {
+      "name": "Command to Endure",
+      "nameZh": "忍诫",
+      "text": "Sima Yi gains an Endurance Token for each unit of damage he receives and each card he discards during his discard phase."
+    },
+    {
+      "name": "Promotion",
+      "nameZh": "拜印",
+      "text": "Awakened Ability: If Sima Yi has more than three Endurance Tokens at the beginning of his turn, he must reduce his maximum health level by one. He then permanently acquires the ability to discard an Endurance Token to use any of these abilities when applicable: \"Devil,\" \"Exile,\" \"Complete Kill,\" \"Reconsider,\" and \"Gathering Wisdom.\""
+    },
+    {
+      "name": "Breaking Links",
+      "nameZh": "连破",
+      "text": "If Sima Yi kills another player, he can take a turn after the current one."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Mountain",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-sima-yi"
+  },
+  "title": "Supreme Ancestor of Jin",
+  "titleZh": "晋国之祖"
+}

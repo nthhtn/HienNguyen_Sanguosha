@@ -17,7 +17,7 @@ import { OnlineGame } from './online-game';
 import { RemoteGameService } from './remote-game.service';
 import { RoomsService } from './rooms.service';
 import { SocketStatus } from './socket.service';
-import { LAST_GAME, MODE_OFFERS, ROOM } from './testing';
+import { LAST_GAME, MODE_OFFERS, ROOM, modeLabelOf } from './testing';
 import { msg, type Msg } from '../i18n/msg';
 
 const MIXED: RoomSnapshot = {
@@ -182,7 +182,7 @@ describe('LobbyPage', () => {
     expect(lobby.setRules).not.toHaveBeenCalled();
   });
 
-  const modeRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.modes mat-radio-button')].find((r) => r.textContent?.trim() === label)!;
+  const modeRadio = (el: HTMLElement, label: string) => [...el.querySelectorAll('.modes mat-radio-button')].find((r) => modeLabelOf(r) === label)!;
 
   it('gives the host a mode choice and no pack choice', async () => {
     lobby.room.set({ ...MIXED, rules: { firstRevealDraw: true } });
@@ -270,14 +270,14 @@ describe('LobbyPage', () => {
     lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
     const { el } = await render(false);
     const radios = [...el.querySelectorAll('.modes mat-radio-button')];
-    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect(radios.map(modeLabelOf)).toEqual(['Guozhan', 'Identity']);
     expect(radios.map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true]);
     expect(radios.map((r) => (r.querySelector('input') as HTMLInputElement).disabled)).toEqual([false, true]);
   });
 
   it('offers only Guozhan with the flag off', async () => {
     const { el } = await render(false);
-    expect([...el.querySelectorAll('.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan']);
+    expect([...el.querySelectorAll('.modes mat-radio-button')].map(modeLabelOf)).toEqual(['Guozhan']);
   });
 
   it('offers seat counts from the member count up to the limit', async () => {

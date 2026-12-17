@@ -2350,5 +2350,53 @@
     48,
     200,
     200
+  ],
+  "classic/god/zhaoyun": [
+    78,
+    40,
+    140,
+    140
+  ],
+  "classic/god/guanyu": [
+    115,
+    0,
+    130,
+    130
+  ],
+  "classic/god/lumeng": [
+    90,
+    5,
+    140,
+    140
+  ],
+  "classic/god/zhouyu": [
+    70,
+    0,
+    140,
+    140
+  ],
+  "classic/god/zhugeliang": [
+    65,
+    115,
+    130,
+    130
+  ],
+  "classic/god/caocao": [
+    120,
+    65,
+    130,
+    130
+  ],
+  "classic/god/lubu": [
+    58,
+    25,
+    150,
+    150
+  ],
+  "classic/god/simayi": [
+    70,
+    25,
+    140,
+    140
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "god",
+  "palettes": {
+    "main": "#c9a227",
+    "ground": "#2A2410",
+    "second": "#F4EDD0",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2A2410",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "God Zhou Yu: Searing Flame",
+      "dur": 8.4,
+      "desc": "Once per game, God Zhou Yu deals up to 3 units of fire damage; stacking 2 on one seat costs one card of each suit and 3 HP."
+    }
+  ]
+}

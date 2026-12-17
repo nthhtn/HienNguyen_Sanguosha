@@ -27,7 +27,7 @@ export interface PlayOptionsContext {
   cardInstanceId: string;
   // Set when asked for a conversion: how many cards it takes, and whether only
   // from the hand.
-  via?: { cards: number; fromHandOnly: boolean };
+  via?: { cards: number; fromHandOnly: boolean; ignoresRange?: true };
 }
 
 // A card's targets picked in one go: between `min` and `max` of `eligibleIds`
@@ -197,6 +197,10 @@ export interface AbilityModifiers {
   cannotUseAsSelf?: string[];
   // Added to the owner's distance to every other seat (Horsemanship: -1); never below 1.
   distanceToOthers?: number;
+  // Cards of a suit that can't be used as themselves, only as the named card (War God: hearts are Sha). A card that already plays as it is left alone.
+  suitsOnlyAs?: Partial<Record<CardInstance['suit'], string>>;
+  // Added to every other seat's distance to the owner, from the seat's view (Flying Shadow: +1, as a defensive horse).
+  distanceToMe?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
   attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
   // The owner's Tools ignore distance (Wondrous Talent: Steal, Starvation).
@@ -205,6 +209,8 @@ export interface AbilityModifiers {
   untargetableWithEmptyHandBy?: string[];
   // The owner's Sha needs two Shan, and in a Duel with it the other seat plays two Sha each time (Matchless).
   doubleAnswers?: boolean;
+  // Matchless while the game says so (Unprecedented: for the rest of a turn), read with `doubleAnswers`.
+  doubleAnswersWhen?(state: GameState, seatId: string): boolean;
   // Added to the owner's distance to every other seat, from the state (Farms:
   // -1 each). Added with `distanceToOthers`; the distance never goes below 1.
   distanceToOthersFrom?(state: GameState, seatId: string): number;
@@ -219,6 +225,8 @@ export interface AbilityModifiers {
   untargetableByBlackTools?: boolean;
   // In the turn owner's turn, only the owner and the dying seat may use Peach (Complete Kill).
   peachOnlyOwnerAndDying?: boolean;
+  // The same while the game says so (a Complete Kill paid for by the turn).
+  peachOnlyOwnerAndDyingWhen?(state: GameState, seatId: string): boolean;
   // The owner's Sha needs two Shan against a female, and a female's Sha at the owner needs two (Garden of Lust).
   doubleAnswersWithFemale?: boolean;
 }
@@ -231,8 +239,8 @@ export interface Conversion {
   // The card the picked cards count as.
   as: string;
   // How many cards it takes. 0: no card is used; the owner pays `cost` instead (Wine Poems) and the card made has no
-  // physical card.
-  cards: 0 | 1 | 2;
+  // physical card. Or a count read from the game when the conversion is used (Soul of the Dragon: the seat's HP).
+  cards: 0 | 1 | 2 | ((state: GameState, seatId: string) => number);
   // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
   payable?(state: GameState, seatId: string): boolean;
   // What paying costs, resolved ahead of the card made (a conversion of no cards only).
@@ -252,6 +260,8 @@ export interface Conversion {
   deferred?: true;
   // Its cards must share a suit (Random Strike).
   sameSuit?: true;
+  // The Sha it makes has no attack-range limit (War God). The one-Sha-per-turn limit still applies.
+  ignoresRange?: true;
 }
 
 // What a card does while worn.

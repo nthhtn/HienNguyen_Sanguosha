@@ -5,7 +5,7 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { PlayVsBotsDialog, PlayVsBotsDialogData } from './play-vs-bots-dialog';
 import { RoomsService } from './rooms.service';
-import { MODE_OFFERS } from './testing';
+import { MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('PlayVsBotsDialog', () => {
   const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn(), modes: () => MODE_OFFERS };
@@ -35,7 +35,7 @@ describe('PlayVsBotsDialog', () => {
 
   const radios = (el: HTMLElement, group: 'modes' | 'packs') => [...el.querySelectorAll(`.${group} mat-radio-button`)];
   const click = (fixture: { detectChanges(): void }, el: HTMLElement, group: 'modes' | 'packs', label: string) => {
-    (radios(el, group).find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement).click();
+    (radios(el, group).find((r) => modeLabelOf(r) === label)!.querySelector('input') as HTMLInputElement).click();
     fixture.detectChanges();
   };
   const seatLabels = (el: HTMLElement) => [...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim());
@@ -109,7 +109,7 @@ describe('PlayVsBotsDialog', () => {
 
   it('offers only Guozhan with the flag off: no Identity mode and no pack choice', async () => {
     const { el } = await create();
-    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan']);
+    expect(radios(el, 'modes').map(modeLabelOf)).toEqual(['Guozhan']);
     expect(radios(el, 'packs')).toEqual([]);
   });
 
@@ -136,7 +136,7 @@ describe('PlayVsBotsDialog', () => {
   it('with the flag on, Identity sends modeId identity and contentPackIds ["identity"] and no firstRevealDraw', async () => {
     rooms.createSolo.mockResolvedValue('r-solo');
     const { fixture, component, el } = await create(null, true);
-    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect(radios(el, 'modes').map(modeLabelOf)).toEqual(['Guozhan', 'Identity']);
     click(fixture, el, 'modes', 'Identity');
     component.seatCount.set(6);
     await component.submit();
@@ -154,12 +154,17 @@ describe('PlayVsBotsDialog', () => {
     expect(seatLabels(el)).toEqual(['2', '3', '4', '5', '6', '7', '8']);
   });
 
+  it('lists the Mode picker above Seats', async () => {
+    const { el } = await create(null, true);
+    const picker = el.querySelector('app-mode-picker')!;
+    const seats = el.querySelector('.seats-field')!;
+    expect(picker.compareDocumentPosition(seats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('hides the Guozhan-only rows for Identity', async () => {
     const { fixture, el } = await create(null, true);
-    expect(el.querySelector('.generals-dealt')).not.toBeNull();
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
-    expect(el.querySelector('.generals-dealt')).toBeNull();
     expect(el.querySelector('.first-reveal')).toBeNull();
   });
 });

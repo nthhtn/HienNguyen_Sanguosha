@@ -1,0 +1,39 @@
+{
+  "gender": "male",
+  "maxHp": 5,
+  "name": "God Lu Bu",
+  "nameZh": "神吕布",
+  "pack": "god",
+  "skills": [
+    {
+      "name": "Violence",
+      "nameZh": "狂暴",
+      "text": "At the beginning of the game, Lu Bu gains two Rage Tokens.\nFor each unit of damage he causes or receives, he acquires another Rage Token."
+    },
+    {
+      "name": "No Planning",
+      "nameZh": "无谋",
+      "text": "When Lu Bu uses a non-delay tool, he must discard one Rage Token or lose one health."
+    },
+    {
+      "name": "Unprecedented",
+      "nameZh": "无前",
+      "text": "During his turn, Lu Bu can spend two Rage Tokens and select a player.\nFor the rest of the turn, that player's armor is ignored, and Lu Bu gains \"Matchless\" for the remainder of the turn."
+    },
+    {
+      "name": "Divine Anger",
+      "nameZh": "神愤",
+      "text": "Once per turn, Lu Bu can discard six Rage Tokens to deal one unit of damage to each other player, discard all other players' equipment, and force them to discard four hand cards.\nLu Bu then flips his character card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Forest",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-lu-bu"
+  },
+  "title": "Way of Asura",
+  "titleZh": "修罗之道"
+}

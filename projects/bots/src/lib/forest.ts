@@ -27,6 +27,7 @@ export function wantsForest(view: GameState, me: Seat, choice: PendingChoice): b
     case 'unnatural-death':
     case 'brave-spirit':
     case 'exile':
+    case 'tribute':
       return true;
     case 'resurgence':
       return me.maxCombinedHp - me.combinedHp >= 2;

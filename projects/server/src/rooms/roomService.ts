@@ -200,6 +200,7 @@ export class RoomService {
       .filter((mode) => mode.production || !this.production)
       .map((mode) => ({
         id: mode.id,
+        style: mode.style,
         packs: mode.packIds
           .map((id) => PACKS[id])
           .filter((pack) => pack.production || !this.production)

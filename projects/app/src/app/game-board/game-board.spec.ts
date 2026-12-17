@@ -10,6 +10,7 @@ import { By } from '@angular/platform-browser';
 import { I18n } from '../i18n/i18n.service';
 import { DecisionDock } from './decision-dock';
 import { AskDialog } from './ask-dialog';
+import { NOTICE_ENTRY_MS, NOTICE_SECONDS } from './resolution-notice-dialog';
 import { JudgmentDialog } from './judgment-dialog';
 import { askToChange, askToContinue, settleJudgment } from '../settled-judgment.testing';
 import { cardIdDisplayName, generalDisplayName, roleDisplayName, seatName } from '../labels';
@@ -747,7 +748,8 @@ describe('GameBoard in vs-bots mode', () => {
       expect(el.querySelector('app-general-selection h2')!.textContent).toBe(`Choose a General for ${nameOf('seat-0')}`);
       expect(el.querySelector('app-general-selection .slot.deputy')).toBeNull();
       expect(el.querySelector('app-general-selection .lord-pick')).toBeNull();
-      expect(el.textContent).not.toContain(lordGeneralName());
+      // No candidate is the Lord's pick, by name: a God General's name holds the plain name, and skill texts name other Generals.
+      expect([...el.querySelectorAll('app-general-selection .name')].map((n) => n.textContent!.trim())).not.toContain(lordGeneralName());
     });
 
     it('shows a loading card, not an empty picker, while the human has no Generals dealt in the view yet', () => {
@@ -1028,7 +1030,8 @@ describe('GameBoard event sounds', () => {
       await append(blaze());
       await run(1000);
       expect(popups()).toHaveLength(1);
-      await run(4500);
+      // The clock starts once the popup has appeared (NOTICE_ENTRY_MS), then runs the 5 seconds.
+      await run(NOTICE_ENTRY_MS + NOTICE_SECONDS * 1000);
       expect(popups()).toHaveLength(0);
       expect(fixture.debugElement.injector.get(PlaybackDirector).notices()).toEqual([]);
       expect(fixture.debugElement.injector.get(PlaybackDirector).idle()).toBe(true);

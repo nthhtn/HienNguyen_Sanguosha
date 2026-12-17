@@ -95,20 +95,20 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
     category: 'basic',
     ...(nature ? { playsAs: 'sha', nature } : {}),
     legalPlayTargets: (state, ctx, registry) => {
-      return shaTargetIds(state, ctx.seatId, registry).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry)).map((seatId) => [{ kind: 'seat' as const, seatId }]);
+      return shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry)).map((seatId) => [{ kind: 'seat' as const, seatId }]);
     },
     // Several targets at once (stage 9 spec, "Several equal targets"): Sky
     // Scorcher's +2 when it is the user's last hand card (for a conversion: hand
     // cards alone, and all of them), +1 after a won Heaven's Justice. Null when
     // only one target is allowed.
     targetPick: (state, ctx, registry) => {
-      const reachable = shaTargetIds(state, ctx.seatId, registry).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry));
+      const reachable = shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry));
       if (reachable.length === 0 || (!shaPlayable(state, ctx.seatId, registry) && reachable.length <= 1)) return null;
       const hand = handOf(state, ctx.seatId);
       const lastCard = ctx.via ? ctx.via.fromHandOnly && hand.length === ctx.via.cards : hand.length === 1 && hand[0].instanceId === ctx.cardInstanceId;
       const scorcher = lastCard ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenLastCard?.['sha'] ?? 0)) : 0;
       const extra = shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0;
-      const eligibleIds = shaPlayable(state, ctx.seatId, registry) ? shaTargetIds(state, ctx.seatId, registry) : reachable;
+      const eligibleIds = shaPlayable(state, ctx.seatId, registry) ? shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange) : reachable;
       // Extra targets that must be near the user (Close Combat) come on top: the first target, and those the
       // other bonuses add, may be anywhere in range, so at most 1 + those may be far ones.
       const near = Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraShaTargets ?? 0));

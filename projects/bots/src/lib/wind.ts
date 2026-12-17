@@ -33,6 +33,7 @@ export function wantsWind(view: GameState, me: Seat, choice: PendingChoice, regi
       return !!target && mayHarm(view, me, target, rank);
     case 'refusing-death':
     case 'lightning-strike':
+    case 'study':
       return true;
     case 'fantasy': {
       const damage = declined(choice);

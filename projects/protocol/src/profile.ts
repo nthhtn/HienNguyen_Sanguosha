@@ -2,7 +2,7 @@
 export type ProfileMode = 'all' | 'solo' | 'online';
 
 // A seat's Force: its printed Kingdom, or 'ambitionist' when it played alone.
-export type Force = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'ambitionist';
+export type Force = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God' | 'ambitionist';
 
 // `winRate` is wins over wins plus losses; null when there is neither.
 export interface WinLoss {

@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "God Lu Meng",
+  "nameZh": "神吕蒙",
+  "pack": "god",
+  "skills": [
+    {
+      "name": "Study",
+      "nameZh": "涉猎",
+      "text": "During his drawing phase, Lu Meng can forgo drawing to flip over the top five cards of the deck and place one card from each suit into his hand. The rest are discarded."
+    },
+    {
+      "name": "Strike at the Heart",
+      "nameZh": "攻心",
+      "text": "Once per turn, Lu Meng can look at another player's hand. He can choose a heart card from their hand and display it. Lu Meng then either discards that card or puts it on the top of the deck."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-14",
+    "expansion": "Wind",
+    "genderFrom": "dev",
+    "statsFrom": "dev (Max HP confirmed 2026-12-14)",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-lu-meng"
+  },
+  "title": "Enlightened Knight of the Country",
+  "titleZh": "圣光之国士"
+}

@@ -1,4 +1,5 @@
-import type { AbilityUsedEvent, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, HealEvent, PendingResponse, PhaseChangedEvent, SkillDefinition, Target, UsedCard } from 'engine';
+import type { AbilityUsedEvent, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, HealEvent, PendingResponse, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, Target, UsedCard } from 'engine';
+import { livingSeatOrderFrom } from 'engine';
 import { drawPileTop, endFlagOf, getLegalActions, pileZoneOf, requireZoneOfKind, skipFlagOf, usedCardFrom } from 'engine';
 import { suitOf } from '../shared/suits';
 import { blackCards, judgmentChangeAsk, nextToChange } from '../shared/judgments';
@@ -6,7 +7,7 @@ import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, playsAsOf, seatDistance } from '../shared/queries';
 import { untargetableBy } from '../shared/abilities';
 import { abilityKey, actedOn, askAtStep, atStep } from '../shared/steps';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLiving, on, otherLivingSeatIds, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLiving, on, otherLivingSeatIds, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 
 // The Wind Generals' skills (stage 8 spec, "Rule text"). Every skill acts for
 // the `owner` the engine passes in: the same General can sit at two seats in
@@ -402,6 +403,151 @@ export const bewilder: SkillDefinition = {
   },
 };
 
+// ── God Lu Meng: Study, Strike at the Heart ─────────────────────────────────
+
+const STUDY_SUITS: CardInstance['suit'][] = ['spade', 'heart', 'club', 'diamond'];
+
+// Study (may): in your Draw Phase, instead of drawing, flip the top 5 cards of the Draw Pile. You pick one card of each suit among
+// them into your hand (a suit with one card is taken as it is); the rest are discarded.
+export const study: SkillDefinition = {
+  id: 'study',
+  triggers: [
+    atDrawPhase({
+      condition: (_state, draw) => draw.count > 0,
+      use: (_state, _passed, owner) => [{ kind: 'RevealToProcessingEffect', count: 5 }, skillStep(owner, 'pick')],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const processing = requireZoneOfKind(state.zones, 'processing');
+    const turnedUp = [...state.log].reverse().find((e): e is CardsTurnedUpEvent => e.kind === 'CardsTurnedUpEvent');
+    const here = new Set(processing.cards.map((c) => c.instanceId));
+    const revealed = (turnedUp?.cards ?? []).filter((c) => here.has(c.instanceId));
+    const queue = (step.data?.['queue'] as CardInstance['suit'][] | undefined) ?? STUDY_SUITS.filter((s) => revealed.some((c) => c.suit === s));
+    const toHand = (c: CardInstance): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: handZoneId(state, owner.seatId), onlyFrom: processing.id });
+    for (let i = 0; i < queue.length; i++) {
+      const ofSuit = revealed.filter((c) => c.suit === queue[i]);
+      if (ofSuit.length === 0) continue;
+      const next = skillStep(owner, 'pick', { queue: queue.slice(i + 1) });
+      if (ofSuit.length === 1) return [toHand(ofSuit[0]), next];
+      return [choiceOf(state, owner, { verb: 'take', options: ofSuit.map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [toHand(c), next] })) })];
+    }
+    return [used(owner, 'studied'), ...discardMoves(state, revealed.map((c) => c.instanceId))];
+  },
+};
+
+// Strike at the Heart (active, once per turn): choose another seat with hand cards. You see its whole hand and may pick a heart card
+// from it, which is shown to all; you then discard it or put it on top of the Draw Pile. With no heart, you only look.
+export const strikeAtTheHeart: SkillDefinition = {
+  id: 'strike-at-the-heart',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => otherLivingSeatIds(state, seatId).some((id) => handOf(state, id).length > 0),
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        of: 'seats',
+        eligibleIds: otherLivingSeatIds(state, seatId).filter((id) => handOf(state, id).length > 0),
+        min: 1,
+        max: 1,
+        then: { kind: 'skill-step', step: skillStep(owner, 'look') },
+        onCancel: [],
+      }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'look') {
+      const target = ((step.data?.['picked'] as string[]) ?? [])[0];
+      if (!target || !isLiving(state, target)) return [];
+      const heartOptions = handOf(state, target).map((c) => {
+        const heart = suitOf(state, target, c, registry) === 'heart';
+        return {
+          id: c.instanceId,
+          shows: { kind: 'card' as const, card: c },
+          ...(heart ? {} : { disabled: true as const }),
+          effects: heart ? [{ kind: 'ShowCardEffect' as const, seatId: target, cardInstanceId: c.instanceId }, skillStep(owner, 'then', { target, card: c.instanceId })] : [],
+        };
+      });
+      const done = { id: 'done', shows: { kind: 'label' as const, text: 'Done' }, effects: [used(owner, 'looked', target)] };
+      return [choiceOf(state, owner, { verb: 'pick', options: [...heartOptions, done], targetSeatId: target, secret: true })];
+    }
+    const target = step.data?.['target'] as string;
+    const cardId = step.data?.['card'] as string;
+    const held = handOf(state, target).some((c) => c.instanceId === cardId);
+    if (!held) return [];
+    const drawPileId = requireZoneOfKind(state.zones, 'drawPile').id;
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        targetSeatId: target,
+        options: [
+          { id: 'discard', shows: { kind: 'label', text: 'Discard It' }, effects: [used(owner, 'discarded', target, cardId), ...discardMoves(state, [cardId])] },
+          { id: 'top', shows: { kind: 'label', text: 'Put It on the Draw Pile' }, effects: [used(owner, 'topped', target, cardId), { kind: 'MoveCardEffect', cardInstanceId: cardId, toZoneId: drawPileId, toTop: true }] },
+        ],
+      }),
+    ];
+  },
+};
+
+// ── God Guan Yu: War God, Fighting Soul ─────────────────────────────────────
+
+// War God (compulsory): every heart card in your hand is a Sha, and can't be used as itself. A Sha made from one has no range limit.
+export const warGod: SkillDefinition = {
+  id: 'war-god',
+  compulsory: true,
+  modifiers: { suitsOnlyAs: { heart: 'sha' } },
+  conversions: [
+    {
+      id: 'war-god',
+      as: 'sha',
+      cards: 1,
+      when: 'both',
+      ignoresRange: true,
+      accepts: (card, state, seatId, registry) => suitOf(state, seatId, card, registry) === 'heart',
+    },
+  ],
+};
+
+const NIGHTMARE = 'nightmare';
+const nightmaresOf = (state: GameState, seatId: string) => state.seats.find((s) => s.id === seatId)?.marks?.[NIGHTMARE] ?? 0;
+
+// Whether a Fighting Soul judgment card saves its seat: a Peach or a Peach Garden.
+export const fightingSoulOutcome = (judged: CardInstance): 'saved' | 'dies' => (['peach', 'peach-garden'].includes(judged.definitionId) ? 'saved' : 'dies');
+
+// Fighting Soul (compulsory): damage to you gives its source a Nightmare Token for each unit. When you die, the living seat with the most
+// tokens (you choose among a tie) flips a judgment: unless it is a Peach or Peach Garden, that seat dies at once.
+export const fightingSoul: SkillDefinition = {
+  id: 'fighting-soul',
+  compulsory: true,
+  afterDeath: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const source = event.damage.source;
+        return event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && event.damage.amount > 0 && !!source && source.kind === 'seat' && source.seatId !== owner.seatId && isLiving(state, source.seatId);
+      },
+      effect: (_state, event, owner) => {
+        const source = (event.damage.source as { seatId: string }).seatId;
+        return [used(owner, 'marked', source), { kind: 'IncrementEffect', scope: 'seat', seatId: source, key: NIGHTMARE, by: event.damage.amount }];
+      },
+    }),
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => !s.eliminated && nightmaresOf(state, s.id) > 0),
+      effect: (state, _event, owner) => {
+        const living = livingSeatOrderFrom(state, owner.seatId).filter((id) => id !== owner.seatId);
+        const most = Math.max(0, ...living.map((id) => nightmaresOf(state, id)));
+        const leaders = living.filter((id) => nightmaresOf(state, id) === most);
+        const judge = (seatId: string): Effect => ({ kind: 'JudgeEffect', seatId, reader: { kind: 'skill', owner } });
+        if (leaders.length === 1) return [judge(leaders[0])];
+        return [choiceOf(state, owner, { verb: 'pick', options: seatOptions(leaders, (id) => [judge(id)]) })];
+      },
+    }),
+  ],
+  // The judgment closes as usual; unless it is a Peach or Peach Garden, the judged seat dies at once (no dying round).
+  onJudged: (_state, { owner, seatId, judged, done }) =>
+    fightingSoulOutcome(judged) === 'dies' ? [used(owner, 'struck', seatId), { kind: 'EliminateSeatEffect', seatId }, done] : [done],
+};
+
 export const WIND_GENERALS: GeneralSkillSet[] = [
   { id: 'cao-ren', skills: [entrench] },
   { id: 'xiahou-yuan', skills: [godspeed] },
@@ -411,4 +557,6 @@ export const WIND_GENERALS: GeneralSkillSet[] = [
   { id: 'zhou-tai', skills: [refusingDeath] },
   { id: 'zhang-jiao', skills: [lightningStrike, darkMagic, amberSky] },
   { id: 'yu-ji', skills: [bewilder] },
+  { id: 'god-lu-meng', skills: [study, strikeAtTheHeart] },
+  { id: 'god-guan-yu', skills: [warGod, fightingSoul] },
 ];

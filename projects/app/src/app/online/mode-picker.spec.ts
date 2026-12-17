@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import type { ModeOffer } from 'protocol';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { ModePicker } from './mode-picker';
+import { modeLabelOf } from './testing';
 
 const GUOZHAN: ModeOffer = {
   id: 'guozhan',
+  style: 'dual',
   packs: [
     { id: 'kingdomWars', developmentOnly: false },
     { id: 'identity', developmentOnly: true },
@@ -15,6 +17,7 @@ const GUOZHAN: ModeOffer = {
 };
 const IDENTITY: ModeOffer = {
   id: 'identity',
+  style: 'single',
   packs: [{ id: 'identity', developmentOnly: true }],
   defaultPackId: 'identity',
   developmentOnly: true,
@@ -33,7 +36,7 @@ describe('ModePicker', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   };
   const group = (el: HTMLElement, name: string) => [...el.querySelectorAll(`mat-radio-group.${name} mat-radio-button`)];
-  const texts = (radios: Element[]) => radios.map((r) => r.textContent!.trim());
+  const texts = (radios: Element[]) => radios.map(modeLabelOf);
   const input = (radio: Element) => radio.querySelector('input') as HTMLInputElement;
 
   it('lists Guozhan and, with the flag on, Identity', async () => {
@@ -185,7 +188,7 @@ describe('ModePicker add-on packs', () => {
     modeRadio(el, 1).click();
     fixture.detectChanges();
     expect(boxes(el).map((box) => box.textContent!.trim())).toEqual(['OKF']);
-    expect([...el.querySelectorAll('mat-radio-group.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect([...el.querySelectorAll('mat-radio-group.modes mat-radio-button')].map(modeLabelOf)).toEqual(['Guozhan', 'Identity']);
   });
 
   it('ticking the box sets addOnPackIds and reports it, and unticking clears it', async () => {
@@ -223,3 +226,49 @@ describe('ModePicker add-on packs', () => {
     expect(fixture.componentInstance.addOnPackIds()).toEqual([]);
   });
 });
+
+describe('ModePicker style badges', () => {
+  const GOD_IDENTITY: ModeOffer = { ...IDENTITY, packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }] };
+  const create = async (offers: ModeOffer[]) => {
+    await TestBed.configureTestingModule({
+      imports: [ModePicker],
+      providers: [{ provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), identity: true } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ModePicker);
+    fixture.componentRef.setInput('offers', offers);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  };
+  const badges = (el: HTMLElement) => [...el.querySelectorAll('mat-radio-group.modes app-mode-style-badge')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim());
+  const boxes = (el: HTMLElement) => [...el.querySelectorAll('mat-checkbox.add-on')].map((box) => box.textContent!.trim());
+
+  it('badges each mode with the style the server offers, with no legend', async () => {
+    const { el } = await create([GUOZHAN, IDENTITY]);
+    expect(badges(el)).toEqual(['groupDual General', 'personSingle General']);
+    expect(el.querySelector('app-mode-style-legend')).toBeNull();
+  });
+
+  it('offers God Generals beside OKF under Identity only, and drops a ticked one when the mode changes', async () => {
+    const { fixture, el } = await create([GUOZHAN, GOD_IDENTITY]);
+    const radio = (i: number) => el.querySelectorAll('mat-radio-group.modes input')[i] as HTMLInputElement;
+    radio(1).click();
+    fixture.detectChanges();
+    expect(boxes(el)).toEqual(['OKF', 'God Generals']);
+    expect(el.querySelector('.boxes')!.previousElementSibling!.textContent!.trim()).toBe('Expansion');
+    (el.querySelectorAll('mat-checkbox.add-on')[1].querySelector('input') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.addOnPackIds()).toEqual(['god']);
+    radio(0).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.addOnPackIds()).toEqual([]);
+    expect(boxes(el)).toEqual([]);
+  });
+
+  it('shows no God Generals box when the server does not offer the pack', async () => {
+    const { fixture, el } = await create([GUOZHAN, IDENTITY]);
+    (el.querySelectorAll('mat-radio-group.modes input')[1] as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(boxes(el)).toEqual([]);
+  });
+});
+

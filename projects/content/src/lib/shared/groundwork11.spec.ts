@@ -88,7 +88,7 @@ describe('Guozhan setup', () => {
     const dealt = Object.values(game.generalSelection!.candidates).flat();
     // (a General that deals spare Generals is never one of them)
     // (add-on pack Generals are not in a game that switched none on)
-    const undealt = [...real.generals.keys()].filter((id) => !id.startsWith('kingdomWars:') && !real.generals.get(id)!.pack && !dealt.includes(id) && !real.generals.get(id)!.skills.some((s) => s.spareGenerals)).sort();
+    const undealt = [...real.generals.keys()].filter((id) => !id.startsWith('kingdomWars:') && !real.generals.get(id)!.pack && real.generals.get(id)!.kingdom !== 'God' && !dealt.includes(id) && !real.generals.get(id)!.skills.some((s) => s.spareGenerals)).sort();
     expect([...game.spareGenerals!].sort()).toEqual(undealt);
     expect(new Set(game.spareGenerals).size).toBe(game.spareGenerals!.length);
   });

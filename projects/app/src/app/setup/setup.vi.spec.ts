@@ -22,10 +22,8 @@ describe('Setup in Vietnamese', () => {
   it('the title, the explanation, the toggles and the start button', () => {
     const { el } = render();
     expect(text(el.querySelector('mat-card-title'))).toBe('Tam quốc sát');
-    expect(text(el.querySelector('mat-card-subtitle'))).toBe('Bạn đấu với đối thủ máy');
-    expect(text(el.querySelector('.how'))).toContain('Mỗi người chơi chọn hai Tướng úp cùng thế lực.');
-    expect(text(el.querySelector('.how'))).toContain('Máy tự chơi lượt của mình.');
-    expect(text(el.querySelector('.mode-hint'))).toBe('Bạn là Người chơi 0, mọi Người chơi khác là đối thủ máy.');
+    expect(el.querySelector('mat-card-subtitle')).toBeNull();
+    expect(el.querySelector('.how')).toBeNull();
     expect(text(el.querySelector('#seat-label'))).toBe('Số người chơi');
     expect(text(el.querySelector('mat-form-field mat-label'))).toBe('Tên của bạn');
     expect((el.querySelector('input.name') as HTMLInputElement).placeholder).toBe('Người chơi 0');
@@ -37,7 +35,7 @@ describe('Setup in Vietnamese', () => {
     fixture.componentInstance.seatCount.set(6);
     fixture.detectChanges();
     expect(text(el.querySelector('.first-reveal'))).toBe('Thưởng lật đầu tiên');
-    expect(text(el.querySelector('.rule-hint'))).toBe('Người chơi đầu tiên lật Tướng được rút 2 lá bài.');
+    expect(el.querySelector('.rule-hint')).toBeNull();
   });
 
   it('re-renders in Vietnamese when the language is switched on the open page', async () => {
@@ -50,12 +48,11 @@ describe('Setup in Vietnamese', () => {
     expect(text(el.querySelector('mat-card-title'))).toBe('Tam quốc sát');
   });
 
-  it('the Identity hint and bullets in Vietnamese', () => {
+  it('the Expansion group in Vietnamese', () => {
     const { fixture, el } = render();
     fixture.componentInstance.deck.set('identity');
     fixture.detectChanges();
-    expect(text(el.querySelector('.identity-hint'))).toBe('Chỉ vai của Chủ công được công khai, và Chủ công chọn Tướng trước.');
-    expect(text(el.querySelector('.how'))).toContain('Mỗi người chơi chọn một Tướng.');
-    expect(text(el.querySelector('.how'))).toContain('Bên nào hoàn thành mục tiêu của mình sẽ thắng.');
+    expect(text(el.querySelector('.expansion .label'))).toBe('Mở rộng');
+    expect(text(el)).not.toContain('Chỉ vai của Chủ công được công khai');
   });
 });

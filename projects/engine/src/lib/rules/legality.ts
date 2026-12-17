@@ -2,7 +2,7 @@ import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, Pen
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
 import { ContentRegistry, Conversion, PlayOptionsContext, SkillDefinition, TargetPick } from '../registry/types';
-import { abilityUseKeyFor, skillsInPlay } from '../skills/generalSkills';
+import { abilityUseKeyFor, skillAffordable, skillsInPlay } from '../skills/generalSkills';
 import { sameValue } from './offered';
 import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } from './activeSeat';
 import { awaitsAcknowledgement } from './judgmentWait';
@@ -23,6 +23,20 @@ function chooseOptions(choice: PendingChoice, seatId: string): Action[] {
 function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry {
   if (!registry) throw new Error('getLegalActions needs the content registry during the Discard Phase');
   return registry;
+}
+
+// Whether one of the seat's abilities bars `card` from being used as itself: its suit (as the seat reads it) is one the seat may only
+// use as another card (War God's hearts), and it does not already play as that card.
+export function cardBarredAsSelf(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
+  const skills = skillsInPlay(state, seatId, registry).map(({ skill }) => skill);
+  for (const skill of skills) {
+    const only = skill.modifiers?.suitsOnlyAs;
+    if (!only) continue;
+    const suit = skills.reduce<CardInstance['suit']>((s, k) => k.modifiers?.suitAs?.[card.suit] ?? s, card.suit);
+    const as = only[suit];
+    if (as && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== as) return true;
+  }
+  return false;
 }
 
 export function getLegalActions(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
@@ -82,7 +96,7 @@ export function getLegalActions(state: GameState, seatId: string, registry?: Con
     if (pending.allowedActionKinds.includes('RespondAction')) {
       const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
       for (const card of handZone?.cards ?? []) {
-        if ((!pending.allowedCardIds || answersAs(card.definitionId, pending.allowedCardIds, registry)) && answerConditionMet(state, pending, seatId, card.definitionId, registry)) {
+        if ((!pending.allowedCardIds || answersAs(card.definitionId, pending.allowedCardIds, registry)) && answerConditionMet(state, pending, seatId, card.definitionId, registry) && !(registry && cardBarredAsSelf(state, seatId, card, registry))) {
           actions.push({
             kind: 'RespondAction',
             seatId,
@@ -112,6 +126,7 @@ export function getLegalActions(state: GameState, seatId: string, registry?: Con
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
   const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
   for (const card of handZone?.cards ?? []) {
+    if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
     // Several targets allowed now: one template carrying the pick, and the
     // card's no-target play beside it when it has one (Chains' Recast).
     const pick = targetPickFor(state, seatId, card.instanceId, card.definitionId, registry);
@@ -140,7 +155,7 @@ export function activeSkillActions(state: GameState, seatId: string, registry: C
     const active = skill.active;
     if (!active) return false;
     const uses = state.turn.abilityUses?.[abilityUseKeyFor(owner, seatId)] ?? 0;
-    return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && active.canUse(state, { seatId, owner }, registry);
+    return (active.usesPerTurn === undefined || uses < active.usesPerTurn) && skillAffordable(state, owner) && active.canUse(state, { seatId, owner }, registry);
   };
   const own = skillsInPlay(state, seatId, registry).filter((s) => !s.skill.active?.forOthers && usable(s));
   // Other seats' skills they hold for others (a Lord skill is in play only while its holder is the Lord).
@@ -217,8 +232,13 @@ export function targetsAllowed(
 }
 
 // What a conversion tells a card's targetPick about the cards it takes.
-export function conversionVia(conversion: Conversion): NonNullable<PlayOptionsContext['via']> {
-  return { cards: conversion.cards, fromHandOnly: conversion.from === undefined || conversion.from === 'hand' };
+export function conversionVia(conversion: Conversion, state: GameState, seatId: string): NonNullable<PlayOptionsContext['via']> {
+  return { cards: cardsNeeded(conversion, state, seatId), fromHandOnly: conversion.from === undefined || conversion.from === 'hand', ...(conversion.ignoresRange ? { ignoresRange: true as const } : {}) };
+}
+
+// How many cards `seatId` must give for `conversion` now.
+export function cardsNeeded(conversion: Conversion, state: GameState, seatId: string): number {
+  return typeof conversion.cards === 'function' ? conversion.cards(state, seatId) : conversion.cards;
 }
 
 type UseConversion = Extract<Action, { kind: 'UseConversionAction' }>;
@@ -270,14 +290,14 @@ export function conversionCards(state: GameState, seatId: string, conversion: Co
   const accepted = conversion.accepts ? pool.filter((c) => conversion.accepts!(c, state, seatId, registry)) : pool;
   if (!conversion.sameSuit) return accepted;
   // Same suit: only suits with enough accepted cards (the printed suit).
-  return accepted.filter((c) => accepted.filter((o) => o.suit === c.suit).length >= conversion.cards);
+  return accepted.filter((c) => accepted.filter((o) => o.suit === c.suit).length >= cardsNeeded(conversion, state, seatId));
 }
 
 // The cards `seatId` may use for `conversion` in a play at `targets`: those
 // whose leaving still leaves the targets legal (a worn horse or Crossbow the
 // play needs can't be the card used).
 export function playConversionCards(state: GameState, seatId: string, conversion: Conversion, targets: Target[], registry: ContentRegistry): CardInstance[] {
-  const via = conversionVia(conversion);
+  const via = conversionVia(conversion, state, seatId);
   const pick = targetPickFor(state, seatId, '', conversion.as, registry, via);
   const wornIds = new Set(state.zones.find((z) => z.id === state.seats.find((s) => s.id === seatId)?.equipped.zoneId)?.cards.map((c) => c.instanceId) ?? []);
   return conversionCards(state, seatId, conversion, registry).filter((card) => {
@@ -294,7 +314,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
 function usableNow(state: GameState, seatId: string, owned: OwnedConversion, registry: ContentRegistry): boolean {
   if (owned.conversion.outsideOwnTurnOnly && state.turn.ownerSeatId === seatId) return false;
   if (owned.conversion.payable && !owned.conversion.payable(state, seatId)) return false;
-  return conversionCards(state, seatId, owned.conversion, registry).length >= owned.conversion.cards;
+  return conversionCards(state, seatId, owned.conversion, registry).length >= cardsNeeded(owned.conversion, state, seatId);
 }
 
 // The conversions `seatId` could answer with, in a window that allows
@@ -335,17 +355,17 @@ export function conversionActions(state: GameState, seatId: string, registry: Co
   return conversionsOf(state, seatId, registry)
     .filter((o) => o.conversion.when !== 'respond' && usableNow(state, seatId, o, registry))
     .flatMap((o): UseConversion[] => {
-      const enoughAt = (targets: Target[]) => playConversionCards(state, seatId, o.conversion, targets, registry).length >= o.conversion.cards;
+      const enoughAt = (targets: Target[]) => playConversionCards(state, seatId, o.conversion, targets, registry).length >= cardsNeeded(o.conversion, state, seatId);
       // Several targets allowed now: one template carrying the pick.
-      const pick = targetPickFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion));
+      const pick = targetPickFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId));
       if (pick) {
         const any = pick.eligibleIds.some((id) => enoughAt([{ kind: 'seat', seatId: id }]));
         const template: UseConversion[] = any ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [], pickTargets: pick }] : [];
         // Beside the pick, the card's no-target use when it offers one.
-        const untargeted: UseConversion[] = untargetedAllowed(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion)) && enoughAt([]) ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [] }] : [];
+        const untargeted: UseConversion[] = untargetedAllowed(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId)) && enoughAt([]) ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [] }] : [];
         return [...template, ...untargeted];
       }
-      return legalTargetListsFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion))
+      return legalTargetListsFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId))
         .filter(enoughAt)
         .map((targets): UseConversion => ({ kind: 'UseConversionAction', seatId, via: via(o), targets }));
     });

@@ -7,6 +7,7 @@ import { EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
+import { skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 
 export type Effect =
@@ -35,7 +36,8 @@ export type Effect =
   // reader already moved on).
   // `countsAs`: the card counts as that card where it lands (a Tool placed
   // through a conversion).
-  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string }
+  // `toTop`: the card goes on top of the destination (the Draw Pile's next card), not under it.
+  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
   // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
@@ -43,7 +45,8 @@ export type Effect =
   // Makes the seat's role public and logs it (the Lord's, when the game starts). A seat with no role, or out, is left alone.
   | { kind: 'RevealRoleEffect'; seatId: string }
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
-  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
+  // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
+  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
   // The seat loses every skill for the rest of the game.
   // No `slot`: the whole seat (Heartbroken). A `slot`: only that General's skills (Kingdom Wars Sorrow).
   | { kind: 'SilenceSeatEffect'; seatId: string; slot?: 'main' | 'deputy' }
@@ -240,8 +243,9 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'MoveCardEffect': {
       const origin = state.zones.find((z) => z.cards.some((c) => c.instanceId === effect.cardInstanceId));
       if (effect.onlyFrom && origin?.id !== effect.onlyFrom) return { state, events: [] };
-      const moved = moveCard(state.zones, effect.cardInstanceId, effect.toZoneId);
-      const card = moved.find((z) => z.id === effect.toZoneId)!.cards.at(-1)!;
+      const placed = moveCard(state.zones, effect.cardInstanceId, effect.toZoneId);
+      const card = placed.find((z) => z.id === effect.toZoneId)!.cards.at(-1)!;
+      const moved = effect.toTop ? placed.map((z) => (z.id === effect.toZoneId ? { ...z, cards: [card, ...z.cards.slice(0, -1)] } : z)) : placed;
       const zones = recordCountsAs(moved, origin!.id, effect.toZoneId, card, effect.countsAs);
       const destination = zones.find((z) => z.id === effect.toZoneId)!;
       const event: EngineEvent = {
@@ -259,7 +263,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const held = seat.gainedSkills ?? [];
       if (held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
-      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId }] } : s));
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
@@ -392,7 +396,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         reason: { kind: 'ability', owner: effect.owner, abilityId: effect.abilityId, ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}) },
         verb: 'use',
         options: [
-          { id: 'use', shows: { kind: 'use', ...(hidden ? { reveals: hidden } : {}) }, effects: [...reveal, ...effect.effects] },
+          { id: 'use', shows: { kind: 'use', ...(hidden ? { reveals: hidden } : {}) }, effects: [...reveal, ...skillTokenPayment(state, effect.owner), ...effect.effects] },
           { id: 'decline', shows: { kind: 'decline' }, effects: effect.otherwise ?? [] },
         ],
         ...(effect.judgmentChange ? { judgmentChange: true as const } : {}),

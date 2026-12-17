@@ -1,9 +1,10 @@
 import type { CardInstance, CardUse, CardMovedEvent, CardZone, ContentRegistry, Effect, GameEvent, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard, DamageDealtEvent, GeneralRevealedEvent, SeatEliminatedEvent } from 'engine';
 import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
 import type { GeneralSkillSet } from './types';
+import { discardedInDiscardPhase as discardCountInPhase } from './fire';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
-import { CardStep, actedOn, atStep } from '../shared/steps';
+import { CardStep, abilityKey, actedOn, atStep } from '../shared/steps';
 import { shaAt } from '../cards/sha';
 import { seatCardOptions } from '../shared/choices';
 import { equipSlotOf } from '../cards/equipment';
@@ -745,6 +746,123 @@ export const newLife: SkillDefinition = {
   ],
 };
 
+// ── God Zhao Yun: Impasse, Soul of the Dragon ───────────────────────────────
+
+type DrawPhaseStep = Extract<Effect, { kind: 'DrawPhaseEffect' }>;
+
+// HP the seat has lost: its maximum less its current HP.
+const lostHp = (state: GameState, seatId: string): number => {
+  const seat = seatOf(state, seatId);
+  return seat ? Math.max(0, seat.maxCombinedHp - seat.combinedHp) : 0;
+};
+
+// Impasse (compulsory): in your Draw Phase you draw X more cards, X the HP you have lost; and
+// your hand limit is 2 higher.
+export const impasse: SkillDefinition = {
+  id: 'impasse',
+  compulsory: true,
+  modifiers: { handLimitBonus: () => 2 },
+  triggers: [
+    on<DrawPhaseStep>('before:DrawPhaseEffect', {
+      condition: (state, draw, owner) => draw.seatId === owner.seatId && !(draw.acted ?? []).includes(abilityKey(owner)) && lostHp(state, owner.seatId) > 0,
+      effect: (state, draw, owner) => [{ ...draw, count: draw.count + lostHp(state, owner.seatId), acted: [...(draw.acted ?? []), abilityKey(owner)] }],
+    }),
+  ],
+};
+
+// Soul of the Dragon (may): X hand cards of one suit, X your current HP (at least 1), count as a
+// card by their suit: hearts Peach, diamonds Fire Attack, clubs Shan, spades Wuxie.
+const soulCards = (state: GameState, seatId: string): number => Math.max(1, hpOf(state, seatId));
+const soulOf = (id: string, as: string, suit: CardInstance['suit'], when: 'play' | 'respond' | 'both'): NonNullable<SkillDefinition['conversions']>[number] => ({
+  id,
+  as,
+  cards: soulCards,
+  when,
+  accepts: (card, state, seatId, registry) => suitOf(state, seatId, card, registry) === suit,
+});
+
+export const soulOfTheDragon: SkillDefinition = {
+  id: 'soul-of-the-dragon',
+  conversions: [
+    soulOf('soul-peach', 'peach', 'heart', 'both'),
+    soulOf('soul-fire-attack', 'fire-attack', 'diamond', 'both'),
+    soulOf('soul-shan', 'shan', 'club', 'respond'),
+    soulOf('soul-wuxie', 'wuxie', 'spade', 'respond'),
+  ],
+};
+
+// ── God Sima Yi: Command to Endure, Promotion, Breaking Links ───────────────
+
+const ENDURANCE = 'endurance';
+const endureOf = (state: GameState, seatId: string) => seatOf(state, seatId)?.marks?.[ENDURANCE] ?? 0;
+const addEndure = (seatId: string, by: number): Effect => ({ kind: 'IncrementEffect', scope: 'seat', seatId, key: ENDURANCE, by });
+
+// Command to Endure (compulsory): 1 Endurance Token for each unit of damage you take, and for each hand card you discard in your
+// Discard Phase because of the hand limit.
+export const commandToEndure: SkillDefinition = {
+  id: 'command-to-endure',
+  compulsory: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && event.damage.amount > 0 && isLiving(state, owner.seatId),
+      effect: (_state, event, owner) => [addEndure(owner.seatId, event.damage.amount)],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'End' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && isLiving(state, owner.seatId) && discardCountInPhase(state, owner.seatId) > 0,
+      effect: (state, _event, owner) => [addEndure(owner.seatId, discardCountInPhase(state, owner.seatId))],
+    }),
+  ],
+};
+
+// Promotion (awakening): at the start of your turn with 4 or more Endurance Tokens, reduce your Max HP by 1. For good, you may pay
+// 1 token for each use of Devil, Exile, Reconsider or Gathering Wisdom (gained with a cost); Complete Kill is sold by the turn
+// (completeKillTurn).
+export const promotion: SkillDefinition = {
+  id: 'promotion',
+  compulsory: true,
+  awakening: true,
+  triggers: [
+    awakeningAtTurnStart({
+      skillId: 'promotion',
+      condition: (state, owner) => endureOf(state, owner.seatId) > 3,
+      effects: (_state, owner) => [
+        { kind: 'ReduceMaxHpEffect', seatId: owner.seatId, amount: 1 },
+        ...['devil', 'exile', 'reconsider', 'gathering-wisdom'].map((skillId): Effect => ({ kind: 'GainSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId, payToken: ENDURANCE })),
+      ],
+    }),
+  ],
+};
+
+const COMPLETE_KILL_FLAG = (seatId: string) => `complete-kill:${seatId}`;
+
+// Complete Kill by the turn (may, once awakened): at the start of your turn, pay 1 token to have it until the turn ends: only you and
+// the dying seat can use Peach.
+export const completeKillTurn: SkillDefinition = {
+  id: 'complete-kill-turn',
+  modifiers: { peachOnlyOwnerAndDyingWhen: (state, seatId) => !!state.turn.flags?.[COMPLETE_KILL_FLAG(seatId)] },
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && isAwakened(state, owner.seatId, 'promotion') && endureOf(state, owner.seatId) >= 1,
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'locked'), addEndure(owner.seatId, -1), { kind: 'SetTurnFlagEffect', flag: COMPLETE_KILL_FLAG(owner.seatId) }])],
+    }),
+  ],
+};
+
+// Breaking Links (may): when you kill another seat, you may take a turn right after the current one.
+export const breakingLinks: SkillDefinition = {
+  id: 'breaking-links',
+  triggers: [
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => event.killerSeatId === owner.seatId && event.seatId !== owner.seatId && isLiving(state, owner.seatId),
+      effect: (state, _event, owner) => [ask(owner, [used(owner, 'extra-turn'), { kind: 'GrantExtraTurnEffect', seatId: owner.seatId, resumeAfterSeatId: state.turn.ownerSeatId }])],
+    }),
+  ],
+};
+
+// Skills with no entry in a General's data: part of another skill's rules (Complete Kill by the turn is Promotion's).
+export const INTERNAL_SKILL_IDS: ReadonlySet<string> = new Set(['complete-kill-turn']);
+
 export const MOUNTAIN_GENERALS: GeneralSkillSet[] = [
   { id: 'zhang-he', skills: [cleverChange] },
   { id: 'deng-ai', skills: [militaryFarm, strategicPass] },
@@ -754,4 +872,6 @@ export const MOUNTAIN_GENERALS: GeneralSkillSet[] = [
   { id: 'zhang-zhao-and-zhang-hong', skills: [directInstruction, stubborn] },
   { id: 'cai-wenji', skills: [lament, heartbroken] },
   { id: 'zuo-ci', skills: [incarnation, newLife] },
+  { id: 'god-zhao-yun', skills: [impasse, soulOfTheDragon] },
+  { id: 'god-sima-yi', skills: [commandToEndure, promotion, breakingLinks, completeKillTurn] },
 ];

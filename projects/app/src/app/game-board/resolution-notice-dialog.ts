@@ -18,6 +18,11 @@ import { SeatPortrait } from './seat-portrait';
 // (`ResolutionNoticeContent.seconds`). There is no button and no skip.
 export const NOTICE_SECONDS = 5;
 
+// The countdown starts once the popup has finished appearing: Material's open animation (about 150 ms) plus the
+// staggered reveal of the steps and the outcome (the last starts at 0.8 s and runs 0.35 s). Starting it earlier
+// ate into the time the player has to read.
+export const NOTICE_ENTRY_MS = 1300;
+
 export interface ResolutionNoticeDialogData {
   content: ResolutionNoticeContent;
   // The public state: names, Generals, force and HP are read from it.
@@ -115,7 +120,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     </mat-dialog-content>
     <div class="timer" role="timer" [attr.aria-label]="'countdown.aria' | t: { n: seconds() }">
       <span class="seconds">{{ seconds() }}s</span>
-      <span class="bar"><span class="fill" [style.width.%]="(seconds() / total) * 100"></span></span>
+      <span class="bar"><span class="fill" [class.running]="running()" [style.animation-duration.s]="total"></span></span>
     </div>
   `,
   styles: `
@@ -128,6 +133,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     .side[data-force='Shu'] { --force: var(--force-shu); --force-text: var(--force-shu); }
     .side[data-force='Wu'] { --force: var(--force-wu); --force-text: var(--force-wu); }
     .side[data-force='Qun'] { --force: var(--force-qun); --force-text: var(--force-qun); }
+    .side[data-force='God'] { --force: var(--force-god); --force-text: var(--force-god-text); }
     .side[data-force='Ambitionist'] { --force: var(--force-ambitionist); --force-text: var(--force-ambitionist); }
     .name { font: var(--mat-sys-title-small); color: var(--force-text, inherit); max-width: 140px; overflow-wrap: anywhere; text-align: center; }
     .seat-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
@@ -136,6 +142,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     .seat-card[data-force='Shu'] { --force-text: var(--force-shu); }
     .seat-card[data-force='Wu'] { --force-text: var(--force-wu); }
     .seat-card[data-force='Qun'] { --force-text: var(--force-qun); }
+    .seat-card[data-force='God'] { --force-text: var(--force-god-text); }
     .seat-card[data-force='Ambitionist'] { --force-text: var(--force-ambitionist); }
     .seat-card > .name { font: var(--mat-sys-title-small); font-weight: 700; color: inherit; overflow-wrap: anywhere; }
     .seat-card > .generals { font: var(--mat-sys-label-large); color: var(--force-text); line-height: 1.2; overflow-wrap: anywhere; }
@@ -175,8 +182,11 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
     :host-context([data-layout='compact']) .timer { padding: 4px 12px 8px; }
     .seconds { min-width: 3ch; font-variant-numeric: tabular-nums; }
     .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--mat-sys-surface-container-highest); overflow: hidden; }
-    .fill { display: block; height: 100%; background: var(--force); transition: width 1s linear; }
-    @media (prefers-reduced-motion: reduce) { .rise, .later { animation: none; } .fill { transition-duration: 0s; } }
+    /* The bar drains over the whole countdown in one linear run, so it empties at the moment the popup closes. */
+    .fill { display: block; width: 100%; height: 100%; background: var(--force); transform-origin: left; animation: drain linear forwards paused; }
+    .fill.running { animation-play-state: running; }
+    @keyframes drain { to { transform: scaleX(0); } }
+    @media (prefers-reduced-motion: reduce) { .rise, .later { animation: none; } }
   `,
 })
 export class ResolutionNoticeDialog {
@@ -186,16 +196,22 @@ export class ResolutionNoticeDialog {
   protected readonly cardBackUrl = CARD_BACK_ART_URL;
   protected readonly total = this.data.content.seconds ?? NOTICE_SECONDS;
   protected readonly seconds = signal(this.total);
+  // The popup has finished appearing: the label counts down and the bar drains together.
+  protected readonly running = signal(false);
 
   constructor() {
-    const interval = setInterval(() => {
-      this.seconds.update((s) => s - 1);
-      if (this.seconds() <= 0) {
-        clearInterval(interval);
-        this.dialogRef.close();
-      }
-    }, 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(interval));
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let closer: ReturnType<typeof setTimeout> | undefined;
+    const start = setTimeout(() => {
+      this.running.set(true);
+      interval = setInterval(() => this.seconds.update((s) => Math.max(0, s - 1)), 1000);
+      closer = setTimeout(() => this.dialogRef.close(), this.total * 1000);
+    }, NOTICE_ENTRY_MS);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(start);
+      clearTimeout(closer);
+      clearInterval(interval);
+    });
   }
 
   // A param named `…Seat` holds a seat id, one named `card` or `…Card` a card id and `skill` a skill id: each is shown by name.

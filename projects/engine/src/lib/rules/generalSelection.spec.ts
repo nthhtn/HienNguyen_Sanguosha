@@ -235,3 +235,42 @@ describe('one-General selection (generalsPerSeat 1)', () => {
     expect(() => resolve(oneState('seat-1'), chooseOne('seat-0', 'w1'), ctx)).toThrow();
   });
 });
+
+describe('a later deal with a priority seat', () => {
+  const chooseOne = (seatId: string, mainId: string): Action => ({ kind: 'ChooseGeneralsAction', seatId, mainId });
+  function dealState(): GameState {
+    const base = selectingState();
+    return {
+      ...base,
+      seats: [unchosenSeat('seat-0', 0), unchosenSeat('seat-1', 1), unchosenSeat('seat-2', 2)],
+      turn: { turnNumber: 1, ownerSeatId: 'seat-0', extraTurnStack: [] },
+      generalSelection: {
+        candidates: { 'seat-0': ['w1', 's1', 'q1'], 'seat-1': [], 'seat-2': [] },
+        generalsPerSeat: 1,
+        firstSeatId: 'seat-0',
+        laterDeal: {
+          seatIds: ['seat-2'],
+          pool: ['w1', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'],
+          perSeat: 2,
+          priority: { seatId: 'seat-1', pool: ['g1', 'p2', 'w1', 'g2', 'p4', 'p5'], perSeat: 3 },
+        },
+      },
+    };
+  }
+
+  it('deals the priority seat first from its own pool, then the rest from what is left', () => {
+    const next = resolve(dealState(), chooseOne('seat-0', 'w1'), ctx).state;
+    // The first seat's pick is left out of both pools; seat-1 takes the first three of its pool.
+    expect(next.generalSelection?.candidates['seat-1']).toEqual(['g1', 'p2', 'g2']);
+    // seat-2 deals from the shared pool, less the pick and less what seat-1 was dealt (p2).
+    expect(next.generalSelection?.candidates['seat-2']).toEqual(['p1', 'p3']);
+  });
+
+  it('never deals a General twice or deals the first seat\'s pick again', () => {
+    const next = resolve(dealState(), chooseOne('seat-0', 'w1'), ctx).state;
+    const all = Object.values(next.generalSelection!.candidates).flat();
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).not.toContain('w1');
+  });
+});
+

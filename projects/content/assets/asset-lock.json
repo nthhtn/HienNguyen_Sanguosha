@@ -1322,6 +1322,62 @@
       "effects/stills/slash.png": "d3dbdb6351df610f85fab4bc7f4e5bf8ccac16c710e61676c06c1b0148f4060f"
     }
   },
+  "generals/cards/god/god-cao-cao.webp": {
+    "output": "30bab043d49f92a8085f72e6a0f9d36866dc329aaf66d39dee810b0b3835b5c9",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-cao-cao.jpg": "69cab1a41ec4f0b21d46686c7ec310f7451a497f7b723024e91afa5a05c6f2e7"
+    }
+  },
+  "generals/cards/god/god-guan-yu.webp": {
+    "output": "c8af3ce35f45b9b23d5d901b5b368a3718f1520dbb32766e7fd171e5ec5a4058",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-guan-yu.jpg": "c41bc7c515eb8d35e92945a7c7e2ec2b39c030fe17c0704b9f2e537a68405467"
+    }
+  },
+  "generals/cards/god/god-lu-bu.webp": {
+    "output": "56982679bcce2f5d35014c944355f8c04c7d388768c09326f2ae7fabb33e24dc",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-lu-bu.jpg": "7baa44c9c4826c5807618c43d9e322760723930a422d2645b2298e24e6c22411"
+    }
+  },
+  "generals/cards/god/god-lu-meng.webp": {
+    "output": "f8c5a2c9b54d1560aaa8798a8f0767f51f72a2abaa534572da591359c5eb32da",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-lu-meng.jpg": "782c5a841e1747db5493b1a7e3ccabebd7c0b3e8a14df1b28c16100b47b580eb"
+    }
+  },
+  "generals/cards/god/god-sima-yi.webp": {
+    "output": "58b2206d05a2b33cd1dfcf04a916435a2901bfc2acd4edf3999a05503af91805",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-sima-yi.jpg": "17a4caa08a2ce025d399c655fc43396d9a40045c43ef6e80bab1e49dd997be0a"
+    }
+  },
+  "generals/cards/god/god-zhao-yun.webp": {
+    "output": "7d5b4b4a822870ee8bd7913d87266847be3819591b17c345e592637877e38d8d",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-zhao-yun.jpg": "5158b178e0eac68625b591592ef3bc338c1ab9ecc9f3e6f666d367438436898a"
+    }
+  },
+  "generals/cards/god/god-zhou-yu.webp": {
+    "output": "5874ce8c84bb415dfb973617d28060c48a9f0ce74c98d89fc3a08d76611cb7f6",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-zhou-yu.jpg": "1e28d782e1f321ea33336f5cbfe07140bc1f138a595e79ef9c1ab4e5d4530159"
+    }
+  },
+  "generals/cards/god/god-zhuge-liang.webp": {
+    "output": "acef61ee0860efea7fd76452cfe52ca4f477a88062ac685b690c539c21548e99",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/god/god-zhuge-liang.jpg": "a649232e9a8a2a0890f143295f986c88881e66ce29eb3a1194b5acc7710de64d"
+    }
+  },
   "generals/cards/qun/cai-wenji.webp": {
     "output": "166c6993c0ee0933b72e085385e41b2cf1cb402930b4ea024f0baba9959c94fc",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3245,6 +3301,62 @@
     "settings": "6530be1c898f0ebb56fb6fb9b92aa67ac76da25c993cd1686f1d3230ef5444af",
     "sources": {
       "generals/skins/alternate3/wu/zhouyu.png": "142f9e39c9d59e7bbfcbe8ef4fbf24c1b4b869d1f64c0b6c477ada02f70665ad"
+    }
+  },
+  "generals/faces/classic/god/caocao.webp": {
+    "output": "02013683bebbae5f3654b0dbf33425536611d80b068a415de959c3fd0d1dc561",
+    "settings": "a7a269d33adab096b9c8b2556e997fdc4c76c29d8afd84eeb93391abef1b75b3",
+    "sources": {
+      "generals/skins/classic/god/caocao.png": "311109a6b37a3b759e755ec3d5f14db91879d2b43a2e5a69851d912f2bec875f"
+    }
+  },
+  "generals/faces/classic/god/guanyu.webp": {
+    "output": "a767b01e807050a2d542b27955d8c1c4c3597df358d2a293620dbabbf3c07d15",
+    "settings": "876b69b8a8705a01de6d54a227f91272e3ca0e7439d594de51d6443ea5432648",
+    "sources": {
+      "generals/skins/classic/god/guanyu.png": "1770b77517d6550615619914176ffa74d669fff72809ebf96a22f0b328ceceec"
+    }
+  },
+  "generals/faces/classic/god/lubu.webp": {
+    "output": "6febf2448e6b93d2e307185b3f4a17158ff85d823060a46d1b992bac10f68a2b",
+    "settings": "d55aa656c4f35658662cb7211e3f77ffdf9a6455a0777a4b2a9ae44eb28accb4",
+    "sources": {
+      "generals/skins/classic/god/lubu.png": "4f87d7a4680ebe68bdce1e44ef173f0b4b00f81af79457df1d52b94a77554a57"
+    }
+  },
+  "generals/faces/classic/god/lumeng.webp": {
+    "output": "1a7566e1fec020d605635f1d592d0eb129f8fef8e505f01b60072621b31b3870",
+    "settings": "b75fb72a8dc03f049fa84ca70dd023c5b4c646f23e88960de4266556487400c7",
+    "sources": {
+      "generals/skins/classic/god/lumeng.png": "311a287322c242b9cf5f966cd798905d9af93740cac5ba20972fd04cbceb2e54"
+    }
+  },
+  "generals/faces/classic/god/simayi.webp": {
+    "output": "a10b3a3f61748a2d717dea065f9bd09ca334aab0c7d78a5cf599df16ce055361",
+    "settings": "369e11a229d79ed07b079ff9e8601ad0b5f935fc11c15433a7feadbbcd969662",
+    "sources": {
+      "generals/skins/classic/god/simayi.png": "09e68a3f4d1f3e9d1f641c77ccb5d70173639b81fecfcc94acd10df841554891"
+    }
+  },
+  "generals/faces/classic/god/zhaoyun.webp": {
+    "output": "bf87cba8566adcfbc8ddb2de79c16ebfad5505391d38d00da109378747b4ff88",
+    "settings": "6b8160a805acfff44229a86709ea6a6234e560130d5bc9afa3858c8a5be67527",
+    "sources": {
+      "generals/skins/classic/god/zhaoyun.png": "98f04eee4b3ec56a637f5b5b3dcf5cb65e72c04974ffabb3055bbbad84256fc3"
+    }
+  },
+  "generals/faces/classic/god/zhouyu.webp": {
+    "output": "7f34e21bff24a509e3b9045d51dbac7215f88b94ec783477cfb9d95e7663cbb4",
+    "settings": "9ba0b8864f697aaa61cbfb2ebd696a24e64fca1801e697c1c96ff14cc21b3728",
+    "sources": {
+      "generals/skins/classic/god/zhouyu.png": "4f698aa6d32e43f4a00e5e19f9fcc630a0c462dad57950a2e7d3aedf2545aa54"
+    }
+  },
+  "generals/faces/classic/god/zhugeliang.webp": {
+    "output": "42dcb987f3bae5fbb7d705df6c36dbee69d79548c29d0d58ae66aae485bab2af",
+    "settings": "faba5d762c26c8f30b9b4196edb691ef55790caa4c22202aa960e174880897ac",
+    "sources": {
+      "generals/skins/classic/god/zhugeliang.png": "e380c84af7938fd7cc760e69d73cee52e3e3affa0e44e336a6b966303ca91511"
     }
   },
   "generals/faces/classic/qun/caiwenji.webp": {
@@ -5992,8 +6104,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "ee1c7afa66f18296d2e4a979e60846f77984fa408b9358248f778d7b40826d26",
-    "settings": "7e0724c6609ad62153df5a357f253a23bfff0839174477a90591ba609e1e49f0",
+    "output": "7de85c0e8ae120a199df098c90c7190f22758098a8ae1e672888c0ff12a7b03a",
+    "settings": "27e9cd7b8d6951999682ed389b653741e7ecb30733b0268b038b0d38dedec0f1",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6193,6 +6305,14 @@
       "generals/skins/alternate3/wu/xiaoqiao.png": "1a3a05a86527c79a71809587eb279f936161a3ae693799989be857eadab19375",
       "generals/skins/alternate3/wu/zhoutai.png": "d990b2ac4fd7303a90cf4d1624d95409f5c996429c12c9f04da1c283daf2d3ab",
       "generals/skins/alternate3/wu/zhouyu.png": "142f9e39c9d59e7bbfcbe8ef4fbf24c1b4b869d1f64c0b6c477ada02f70665ad",
+      "generals/skins/classic/god/caocao.png": "311109a6b37a3b759e755ec3d5f14db91879d2b43a2e5a69851d912f2bec875f",
+      "generals/skins/classic/god/guanyu.png": "1770b77517d6550615619914176ffa74d669fff72809ebf96a22f0b328ceceec",
+      "generals/skins/classic/god/lubu.png": "4f87d7a4680ebe68bdce1e44ef173f0b4b00f81af79457df1d52b94a77554a57",
+      "generals/skins/classic/god/lumeng.png": "311a287322c242b9cf5f966cd798905d9af93740cac5ba20972fd04cbceb2e54",
+      "generals/skins/classic/god/simayi.png": "09e68a3f4d1f3e9d1f641c77ccb5d70173639b81fecfcc94acd10df841554891",
+      "generals/skins/classic/god/zhaoyun.png": "98f04eee4b3ec56a637f5b5b3dcf5cb65e72c04974ffabb3055bbbad84256fc3",
+      "generals/skins/classic/god/zhouyu.png": "4f698aa6d32e43f4a00e5e19f9fcc630a0c462dad57950a2e7d3aedf2545aa54",
+      "generals/skins/classic/god/zhugeliang.png": "e380c84af7938fd7cc760e69d73cee52e3e3affa0e44e336a6b966303ca91511",
       "generals/skins/classic/qun/caiwenji.png": "01cd16ace6c354a120336e5d72a50abbb03bf0fb0939a0060053103bc62fc08a",
       "generals/skins/classic/qun/chengong.png": "3e06f8ca8d5e7f0eafe9acb8967758ffe8e562fcd9c68eb93d050e7b74d90f2a",
       "generals/skins/classic/qun/diaochan.png": "33e79257697749c0eabb9ddf08f323ff591fecde0aec54197bc6d631ee8fa0e5",
@@ -6388,7 +6508,63 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "8c1b03f493faf8b3fdc15cb5c15d20a9bf3e31809ec4c7435336074803d8b248"
+      "generals/skins/skins.json": "ea3a0c1db6b3ad698deeafabdffe41011827b92a0365f991a4fd5b3cb1fe8666"
+    }
+  },
+  "generals/skins/classic/god/caocao.webp": {
+    "output": "e0e5fd5a454736be2c5c21a59ae8decb8b4abeb1dd4171656e0885271d59f0b6",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/caocao.png": "311109a6b37a3b759e755ec3d5f14db91879d2b43a2e5a69851d912f2bec875f"
+    }
+  },
+  "generals/skins/classic/god/guanyu.webp": {
+    "output": "812cf2824bf50cbb12564071b77e61ec46bcddfc38b7d2b11fe4ddd2965caf15",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/guanyu.png": "1770b77517d6550615619914176ffa74d669fff72809ebf96a22f0b328ceceec"
+    }
+  },
+  "generals/skins/classic/god/lubu.webp": {
+    "output": "f986689e3ce735d43f4419111b1aeb76ac95570609c4263b01644d8875aab978",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/lubu.png": "4f87d7a4680ebe68bdce1e44ef173f0b4b00f81af79457df1d52b94a77554a57"
+    }
+  },
+  "generals/skins/classic/god/lumeng.webp": {
+    "output": "5f651a966445daf9e89fb728df34391e47c0261da1bf4fb0c14f14c3b35898f2",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/lumeng.png": "311a287322c242b9cf5f966cd798905d9af93740cac5ba20972fd04cbceb2e54"
+    }
+  },
+  "generals/skins/classic/god/simayi.webp": {
+    "output": "363fc21647f55af7ed27231cdbd7392615e780729bafe0585f426ea774707b2b",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/simayi.png": "09e68a3f4d1f3e9d1f641c77ccb5d70173639b81fecfcc94acd10df841554891"
+    }
+  },
+  "generals/skins/classic/god/zhaoyun.webp": {
+    "output": "2bd2301423f9f54c14ba5e675cb603f57c014c120ed467d0376923e9b280788d",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/zhaoyun.png": "98f04eee4b3ec56a637f5b5b3dcf5cb65e72c04974ffabb3055bbbad84256fc3"
+    }
+  },
+  "generals/skins/classic/god/zhouyu.webp": {
+    "output": "452c6534358f9a04abedd4fc9b984b98188c7664c15771a205bb1192b0a6fba2",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/zhouyu.png": "4f698aa6d32e43f4a00e5e19f9fcc630a0c462dad57950a2e7d3aedf2545aa54"
+    }
+  },
+  "generals/skins/classic/god/zhugeliang.webp": {
+    "output": "b9c993f1ad8cd973ac28479a5c075aa87dea3d114dfbdc69fd079947c7ea929c",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/god/zhugeliang.png": "e380c84af7938fd7cc760e69d73cee52e3e3affa0e44e336a6b966303ca91511"
     }
   },
   "generals/skins/classic/qun/caiwenji.webp": {
@@ -7750,10 +7926,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "8c1b03f493faf8b3fdc15cb5c15d20a9bf3e31809ec4c7435336074803d8b248",
+    "output": "ea3a0c1db6b3ad698deeafabdffe41011827b92a0365f991a4fd5b3cb1fe8666",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "8c1b03f493faf8b3fdc15cb5c15d20a9bf3e31809ec4c7435336074803d8b248"
+      "generals/skins/skins.json": "ea3a0c1db6b3ad698deeafabdffe41011827b92a0365f991a4fd5b3cb1fe8666"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -7785,10 +7961,10 @@
     }
   },
   "manifest.json": {
-    "output": "e9bc77c2f809b607b923bae29fa6cfcc5fa1ad0b05add386d87425e94fc14f38",
+    "output": "9b943b6eb1ef1e08ca78ee13dfd7d006f65a46c2ca279b69a68b7aaead949216",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "e9bc77c2f809b607b923bae29fa6cfcc5fa1ad0b05add386d87425e94fc14f38"
+      "manifest.json": "9b943b6eb1ef1e08ca78ee13dfd7d006f65a46c2ca279b69a68b7aaead949216"
     }
   },
   "playing-cards/back.jpg": {
@@ -8484,11 +8660,291 @@
       "playing-cards/full/tool/wuxie.jpg": "b4ed913d29b6078d8eda00003585d4448c52a0472ffd1b2513975f2bc1d6e63f"
     }
   },
+  "preview/god/god-cao-cao_flying-shadow_en.mp4": {
+    "output": "4d7cb208927023cff858d291d589833e54cffa7a679164c33f60e76f8d860c5a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-cao-cao_flying-shadow_en.mp4": "95d5f90683707721177f27c8698ca4123e1234ca1d123f180cb968403cdfcf53"
+    }
+  },
+  "preview/god/god-cao-cao_flying-shadow_vi.mp4": {
+    "output": "63e466ab2168b2bf436ea9490fd7b905b40df97afa62eba0241300ee0db4b0f7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-cao-cao_flying-shadow_vi.mp4": "080d1f8c8346fc412ce7fdb58226a808a82073515a40bf1d1b9adecade23bba3"
+    }
+  },
+  "preview/god/god-cao-cao_tribute_en.mp4": {
+    "output": "7adef5900de036185c52d042a9220579deb83b5c115317a9fe6d1fb61b8c13ab",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-cao-cao_tribute_en.mp4": "3a80a086b26bcae380dd2f8e8d445cd2455a36364be914e90594130fcad39f9d"
+    }
+  },
+  "preview/god/god-cao-cao_tribute_vi.mp4": {
+    "output": "c7a062ec5b6d329642edc7e6fe98784ada0caf64a7aefe374111fbe62776e73d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-cao-cao_tribute_vi.mp4": "66fb6a3cfc28e32967e0f8a519ca439b3d359fc4128de3c4fc2f95ed615cd388"
+    }
+  },
+  "preview/god/god-guan-yu_fighting-soul_en.mp4": {
+    "output": "976da1721c6e54518df082015ac57a91f54ad2589b4a1f996e24b69cac9b6e0b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-guan-yu_fighting-soul_en.mp4": "05d2d76005d2d01157f49e10c47669e9962e67896476fc3232c2651c7ab61435"
+    }
+  },
+  "preview/god/god-guan-yu_fighting-soul_vi.mp4": {
+    "output": "3607387d3f762edf82299c4f44f5f81d16421b6fc0e00c0292c563072ce3f499",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-guan-yu_fighting-soul_vi.mp4": "358b13b1fc339467ce3bf517f1aecb4271abc104391d461d52b356c7d6fe24e0"
+    }
+  },
+  "preview/god/god-guan-yu_war-god_en.mp4": {
+    "output": "6a569804df0b300cefbe5bf6fa0f840469884f66635089ed03afaa20073865c8",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-guan-yu_war-god_en.mp4": "01e42ef32cfcf0570d8ac50b19fb189ac8f5e7ed82c9450d70532ea9add66316"
+    }
+  },
+  "preview/god/god-guan-yu_war-god_vi.mp4": {
+    "output": "6bd35d7bf56d9298cb01b90d427ff747abef33c6fabee426422ca875b3936727",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-guan-yu_war-god_vi.mp4": "f7f63e37ddcc829018e5f0ef0d3ddb7561eb28a052e75acd93cd30949f4dedf3"
+    }
+  },
+  "preview/god/god-lu-bu_divine-anger_en.mp4": {
+    "output": "bbe290e170617528004bfd01749c95e03f19c4e3d3165d35d0bdcd8079608686",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_divine-anger_en.mp4": "02b78fe3bb20a3314350f8f5faccf31b709ef85c75443bb5974df73a402cdfae"
+    }
+  },
+  "preview/god/god-lu-bu_divine-anger_vi.mp4": {
+    "output": "87ba1967144555ab06c8ce40b796ee3784cfcfba68a47bc79ef9056883f0deca",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_divine-anger_vi.mp4": "1758e46974095e3fc2a4d36d0f91f723ae169663174ef7b52c5e11171cc23514"
+    }
+  },
+  "preview/god/god-lu-bu_no-planning_en.mp4": {
+    "output": "56cb6c3b0bf4bc63cfc8878a01ddb47e8f2a49c1d0939e5519b51593bef74d08",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_no-planning_en.mp4": "4c12898dacb814ec86dc91557e24dc3b9a4223589d5feb41a0213591e9c68ce7"
+    }
+  },
+  "preview/god/god-lu-bu_no-planning_vi.mp4": {
+    "output": "c19ca603e7cad65bec5ae3a068797d77427f60e870a668c118603554b9ca7e69",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_no-planning_vi.mp4": "5a6bb7e0361186aa50c523fdbdc1064ae2ef5c252ab95f92d6dc8eff8c1d0f96"
+    }
+  },
+  "preview/god/god-lu-bu_unprecedented_en.mp4": {
+    "output": "47190a2a63f260094c0638bd24800d31357d1da0a80cf01810be0e3cd6d23949",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_unprecedented_en.mp4": "958e7f1fa79f760618563e988dbdab8a87a2881608e5b6d9138ff81b6017fe8a"
+    }
+  },
+  "preview/god/god-lu-bu_unprecedented_vi.mp4": {
+    "output": "8ccb18cc7c1a4c53f88a8e3c7d4c9dfc8a1ee3d6bb08d6a989fdd799306a4bf7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_unprecedented_vi.mp4": "7e241d86d9f715d8a405a45898926e538d1a3c33d5c2dca98d23cc51f6b3792b"
+    }
+  },
+  "preview/god/god-lu-bu_violence_en.mp4": {
+    "output": "a8acc0137367045962448e34370f430e76fc0f1c38249f5ed200169637600020",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_violence_en.mp4": "6af3efde8895e372478faa82f5e4f144b6bcc176639eb52a7081cd82150fd0b2"
+    }
+  },
+  "preview/god/god-lu-bu_violence_vi.mp4": {
+    "output": "4883d31be51e168d358a1680cdce189aaa48b1b6edf27d188e96538ea9448622",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-bu_violence_vi.mp4": "11fbd97f2bac954e4e89f3fd278ba7a08a8e23273b1db25ab111ea88f706b228"
+    }
+  },
+  "preview/god/god-lu-meng_strike-at-the-heart_en.mp4": {
+    "output": "ef665e2519c6fbd0e532a600b2fd6362664ae65af23be3967c449b42e33648b6",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-meng_strike-at-the-heart_en.mp4": "8892b1fe322340489bcfe4d18f1908ae33cf23be6cdcd296f87713a1a516993e"
+    }
+  },
+  "preview/god/god-lu-meng_strike-at-the-heart_vi.mp4": {
+    "output": "ad81bc680d6fa915b2ba27282f2dbdba4bdda6ce66e5188b2a4b16c1547d2ba6",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-meng_strike-at-the-heart_vi.mp4": "60f9ee7a8308f7473e09bf5482cda718af91a62c2bb92d6e773904a6f56c4f4c"
+    }
+  },
+  "preview/god/god-lu-meng_study_en.mp4": {
+    "output": "95d7d8a182737cfb46c57cfce0c0652c1c2677ed771de8d61820f441b824758c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-meng_study_en.mp4": "0857ea7c8ee97b0e3679d8f791bb20e295be3f78c0f5a8d7443ed0fa86c9c42d"
+    }
+  },
+  "preview/god/god-lu-meng_study_vi.mp4": {
+    "output": "330779b54e2abe08944868fe414ab9096f0d36066f9fe546ea9069d1c4828492",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-lu-meng_study_vi.mp4": "746fb6d2037decaf01b457c2a57550fd9fda3e00ff99b90f0c311c91d587352f"
+    }
+  },
+  "preview/god/god-sima-yi_breaking-links_en.mp4": {
+    "output": "c1941a9ded8cb00862b15ed7bb96c174fec9ee17e96294b35186be8fb89edbf4",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_breaking-links_en.mp4": "f3e79eae6a3a4a33284b446c67514d759ed1e8ec67f6b6d46a66cada1c3357eb"
+    }
+  },
+  "preview/god/god-sima-yi_breaking-links_vi.mp4": {
+    "output": "9a09177de5d1bec5fb8ae82765a41673ec0e758460cd0af029a8a73d44efff4a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_breaking-links_vi.mp4": "7b56d83fe5e00d4761f4f36dc5ac551a0b232474cebc3ca45e00459d84195e7e"
+    }
+  },
+  "preview/god/god-sima-yi_command-to-endure_en.mp4": {
+    "output": "42db8b6aaaec48c9d4e202524fc938ee0310e5618cba17f44195cd40ec2b510a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_command-to-endure_en.mp4": "deee0a002a1926b1932227bf7457d6d84c150fe19ccf6fe1b871cf50aafe7d4d"
+    }
+  },
+  "preview/god/god-sima-yi_command-to-endure_vi.mp4": {
+    "output": "9d6dd59291bdfdbcabd7f4c67e321c619618cdf0ab7ca55f1af281a92ffc4905",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_command-to-endure_vi.mp4": "783f5548de5ddc327f9611d9224ab4802ef074cb810a62f7cc55852c3a67d8e2"
+    }
+  },
+  "preview/god/god-sima-yi_promotion_en.mp4": {
+    "output": "8ad7247425a26ab2da8a514b1d3da69975e4450540af4ec75e238c2b06ad2e27",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_promotion_en.mp4": "0002bf0576434dc9afdd2e803e128b6e3b1928364d2af0c1729b1ea46a5a028e"
+    }
+  },
+  "preview/god/god-sima-yi_promotion_vi.mp4": {
+    "output": "b7f103dbb966adb3d1c1c4269ef580dfe86e05a71c30dec264b7586c09d362b4",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-sima-yi_promotion_vi.mp4": "43303365448a82bb84519dc0c00cdc8a59a75a7945c212b623aaa45499d51763"
+    }
+  },
+  "preview/god/god-zhao-yun_impasse_en.mp4": {
+    "output": "4abb49acdca1cc09ccba63c68b9fbe5bcb76c6f41df53ddfc6790e8f34f899f7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhao-yun_impasse_en.mp4": "67fb480a4e402837853d9d8fea383d831c3bd747a65b182e0688ff314fbf31aa"
+    }
+  },
+  "preview/god/god-zhao-yun_impasse_vi.mp4": {
+    "output": "712a67560e7c7ccea83ee9deeb59a9128818386859c955854032e734e907992a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhao-yun_impasse_vi.mp4": "bd927c7c6ba041eb1b774eadcb2303393d195ce537031fa2ec4e65a232775458"
+    }
+  },
+  "preview/god/god-zhao-yun_soul-of-the-dragon_en.mp4": {
+    "output": "7eec5ff27c38acc90d8c0cb637efef73ae5035192ccdf878550a726e69e2ba99",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhao-yun_soul-of-the-dragon_en.mp4": "db6e06811ba2ff87db556735875683e1817e3e7428302f0a0cff0bc8c2dc7451"
+    }
+  },
+  "preview/god/god-zhao-yun_soul-of-the-dragon_vi.mp4": {
+    "output": "8baff0f7dea0b9336d07ba02939f69e550f02e5439a2a39abe0596c44d38736d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhao-yun_soul-of-the-dragon_vi.mp4": "203c77ac494d6891589233a4b7613911380f13911b5dde9231c0f6d442505407"
+    }
+  },
+  "preview/god/god-zhou-yu_qin-music_en.mp4": {
+    "output": "4b4000f318288f2c39144252b8353ebad9c41838248f96c9a5a78ad371e69a2b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhou-yu_qin-music_en.mp4": "5cf83f85c455b68c93d0e974501f53dcf21e3533d55f38515570c7a8fe12a69d"
+    }
+  },
+  "preview/god/god-zhou-yu_qin-music_vi.mp4": {
+    "output": "a0fe49d2c57c8fb243c135a6b522ecbb1a1b2f62ca5efecc574576eb6f7f8a22",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhou-yu_qin-music_vi.mp4": "c800e6bc0a4414e0c4b758730fff5d40181a9100dae276ecd97824748ba13a91"
+    }
+  },
+  "preview/god/god-zhou-yu_searing-flame_en.mp4": {
+    "output": "9a98c3a702fa423d3452616e813f0c8e647bf4de68bd5ab0d038819e30581408",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhou-yu_searing-flame_en.mp4": "0eaf4fd7cb9d1bf721b22552afa540085ad018a903fa63f7a08f86ebefc7e2a2"
+    }
+  },
+  "preview/god/god-zhou-yu_searing-flame_vi.mp4": {
+    "output": "e67a0853119d016b44d6bce168f4cfa1305d22538b7cf486573a5979bbd41e53",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhou-yu_searing-flame_vi.mp4": "5a104d0ca424269767853bda1fd52c9f16036bee8796e09dbe73870339b40c87"
+    }
+  },
+  "preview/god/god-zhuge-liang_fierce-wind_en.mp4": {
+    "output": "28f177e33586626398322f1d47c10ce050b7bc6005576a4566d9aa083e4307d5",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_fierce-wind_en.mp4": "9b939a2ab683264a45d7815a90f040cb9a54043993b74d0eb409ba2aa2b601fe"
+    }
+  },
+  "preview/god/god-zhuge-liang_fierce-wind_vi.mp4": {
+    "output": "f37d5c6cc2fb12607f255b4fb80ddfc64abf94837be92906f1d97f2508a03e79",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_fierce-wind_vi.mp4": "6068681f5dad3fe11dcbe175531b7ba439144f81d77e88433a6033e8588ec202"
+    }
+  },
+  "preview/god/god-zhuge-liang_heavy-fog_en.mp4": {
+    "output": "1d3f25578fbbbdec14e5a756e1da63878e519cac07233fbef24e5eee49a7f1e7",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_heavy-fog_en.mp4": "58e93a5821b99f2094579f62d472112c4021da919ea455a6b793f03436e94e44"
+    }
+  },
+  "preview/god/god-zhuge-liang_heavy-fog_vi.mp4": {
+    "output": "9764a123a80e32d43e841377be2f3b5b93fb2da6ac9abf9dbc502da20fcd89f3",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_heavy-fog_vi.mp4": "e45aa2b8a619926add3a848fc52433490da3a9f75c55e48ce2cdbb1672bf0c8b"
+    }
+  },
+  "preview/god/god-zhuge-liang_seven-stars_en.mp4": {
+    "output": "c31b118b7b7001caf5c0377b2399eef3760067c56222d71ecaf129e4abc97910",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_seven-stars_en.mp4": "ac4d802ddf4689973683df7d6849fec5b8738aefc8fd589734de125860b795a1"
+    }
+  },
+  "preview/god/god-zhuge-liang_seven-stars_vi.mp4": {
+    "output": "f615a94c8a71a59d8fb241ee5eee3f5197f0a2329a40d90a34af20e065a1e68c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/god/god-zhuge-liang_seven-stars_vi.mp4": "ca918258cd9a2bfe2c12f308f684b339e1f999a3fa7ebab7f8c5146a7691b8ad"
+    }
+  },
   "preview/index.json": {
-    "output": "1840f202da42246697b0ce5c3b15d609054f1832f5724f7482550272db2e859d",
+    "output": "aea13f4d84886d7ef937b1910043098e4a01ff3fbf6fd0f53395e9482d504496",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "1840f202da42246697b0ce5c3b15d609054f1832f5724f7482550272db2e859d"
+      "preview/index.json": "aea13f4d84886d7ef937b1910043098e4a01ff3fbf6fd0f53395e9482d504496"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {

@@ -45,7 +45,7 @@ describe('Wiki pages', () => {
     expect(router.url).toBe(path);
   });
 
-  it('a production build leaves the development-only OKF Generals out of the Generals page', async () => {
+  it('a production build leaves the development-only OKF and God Generals out of the Generals page', async () => {
     const { el } = await open('/wiki/identity/generals', true);
     expect(el().querySelector('.summary')!.textContent).toMatch(/57 generals/);
     expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
@@ -55,10 +55,10 @@ describe('Wiki pages', () => {
   it('shows Generals in Wei, Shu, Wu and Qun tabs, opening on Wei', async () => {
     const { el } = await open('/wiki/generals');
     expect(el().querySelector('h2')!.textContent).toBe('Generals');
-    expect(el().querySelector('.summary')!.textContent).toMatch(new RegExp(`${57 + okf.length} generals · \\d+ with skills in the game`));
+    expect(el().querySelector('.summary')!.textContent).toMatch(new RegExp(`${65 + okf.length} generals · \\d+ with skills in the game`));
     // A development build also lists the OKF Generals; a production build holds them back until the pack is production.
     const wei = 15 + okf.filter((g) => g.kingdom === 'Wei').length;
-    expect(tabLabels(el())).toEqual([`Wei (${wei})`, `Shu (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Wu (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Qun (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`]);
+    expect(tabLabels(el())).toEqual([`Wei (${wei})`, `Shu (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Wu (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Qun (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`, 'God (8)']);
     expect(selectedTab(el())).toBe(`Wei (${wei})`);
     expect(el().querySelectorAll('app-wiki-general-entry')).toHaveLength(wei);
   });

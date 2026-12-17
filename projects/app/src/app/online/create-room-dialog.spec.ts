@@ -4,7 +4,7 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { CreateRoomDialog } from './create-room-dialog';
 import { RoomsService } from './rooms.service';
-import { MODE_OFFERS } from './testing';
+import { MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('CreateRoomDialog', () => {
   const rooms = { create: jest.fn(), modes: () => MODE_OFFERS };
@@ -28,7 +28,7 @@ describe('CreateRoomDialog', () => {
 
   const radios = (el: HTMLElement, group: 'modes' | 'packs') => [...el.querySelectorAll(`.${group} mat-radio-button`)];
   const click = (fixture: { detectChanges(): void }, el: HTMLElement, group: 'modes' | 'packs', label: string) => {
-    (radios(el, group).find((r) => r.textContent!.trim() === label)!.querySelector('input') as HTMLInputElement).click();
+    (radios(el, group).find((r) => modeLabelOf(r) === label)!.querySelector('input') as HTMLInputElement).click();
     fixture.detectChanges();
   };
   const seatLabels = (el: HTMLElement) => [...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim());
@@ -82,7 +82,7 @@ describe('CreateRoomDialog', () => {
 
   it('offers only Guozhan with the flag off: no Identity mode and no pack choice', async () => {
     const { el } = await create(false);
-    expect(radios(el, 'modes').map((r) => r.textContent!.trim())).toEqual(['Guozhan']);
+    expect(radios(el, 'modes').map(modeLabelOf)).toEqual(['Guozhan']);
     expect(radios(el, 'packs')).toEqual([]);
   });
 
@@ -100,7 +100,7 @@ describe('CreateRoomDialog', () => {
     const { el } = await create(true);
     expect(el.querySelector('.packs')).toBeNull();
     expect(el.textContent).not.toContain('Content Pack');
-    expect([...el.querySelectorAll('.modes mat-radio-button')].map((r) => r.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect([...el.querySelectorAll('.modes mat-radio-button')].map(modeLabelOf)).toEqual(['Guozhan', 'Identity']);
   });
 
   it('ticking OKF under Identity sends it after the base pack, and Guozhan never sends it', async () => {
@@ -136,12 +136,17 @@ describe('CreateRoomDialog', () => {
     expect(seatLabels(el)).toEqual(['2', '3', '4', '5', '6', '7', '8']);
   });
 
+  it('lists the Mode picker above Seats', async () => {
+    const { el } = await create(true);
+    const picker = el.querySelector('app-mode-picker')!;
+    const seats = el.querySelector('.seats-field')!;
+    expect(picker.compareDocumentPosition(seats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('hides the Guozhan-only rows for Identity', async () => {
     const { fixture, el } = await create(true);
-    expect(el.querySelector('.generals-dealt')).not.toBeNull();
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
-    expect(el.querySelector('.generals-dealt')).toBeNull();
     expect(el.querySelector('.first-reveal')).toBeNull();
   });
 });

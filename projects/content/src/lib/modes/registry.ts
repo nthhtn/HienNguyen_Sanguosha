@@ -12,8 +12,12 @@ export interface ContentPackRegistration {
 }
 
 // A game mode: the packs it accepts, its seat limits and whether production servers accept it.
+export type ModeStyle = 'single' | 'dual';
+
 export interface ModeRegistration {
   id: string;
+  // Single General (one General per player) or Dual General (a Main and a Deputy): the setup screens badge each mode with it.
+  style: ModeStyle;
   mode: GameModeDefinition;
   packIds: readonly string[];
   defaultPackId: string;
@@ -27,11 +31,14 @@ export const PACKS: Record<string, ContentPackRegistration> = {
   identity: { id: 'identity', deckId: 'identity', production: true },
   // The OKF (OverKnight Fame) Generals, an add-on of the Identity deck. Development only until the developer says otherwise.
   okf: { id: 'okf', deckId: 'identity', production: false, addOn: true },
+  // The eight God Generals, an opt-in add-on of the Identity deck: the Traitor alone is dealt them. Development only.
+  god: { id: 'god', deckId: 'identity', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
   guozhan: {
     id: 'guozhan',
+    style: 'dual',
     mode: guozhanMode,
     packIds: ['kingdomWars', 'identity'],
     defaultPackId: 'kingdomWars',
@@ -41,14 +48,21 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
   },
   identity: {
     id: 'identity',
+    style: 'single',
     mode: identityMode,
-    packIds: ['identity', 'okf'],
+    packIds: ['identity', 'okf', 'god'],
     defaultPackId: 'identity',
     production: true,
     minSeats: 4,
     maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
   },
 };
+
+export function modeStyleOf(modeId: string): ModeStyle {
+  const mode = Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId] : undefined;
+  if (!mode) throw new Error(`Unknown mode "${modeId}"`);
+  return mode.style;
+}
 
 export type SetupCheck = { ok: true } | { ok: false; reason: 'unknown_mode' | 'unknown_pack' | 'pack_not_accepted' | 'development_only' };
 

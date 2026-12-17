@@ -6,7 +6,7 @@ import { ProfileGameRow } from '../persistence/records';
 const FORM_LENGTH = 10;
 const TOP_GENERALS = 10;
 // Forces with the same number of games list in this order.
-const FORCE_ORDER: Force[] = ['Wei', 'Shu', 'Wu', 'Qun', 'ambitionist'];
+const FORCE_ORDER: Force[] = ['Wei', 'Shu', 'Wu', 'Qun', 'God', 'ambitionist'];
 
 // True when the seat won, false when it lost, null when the game gave it neither.
 export function seatOutcome(result: GameResult | null, seatId: string): boolean | null {

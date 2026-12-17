@@ -86,7 +86,7 @@ describe('RoomsService', () => {
 
   it("keeps the server's mode offers, and none before the first list", async () => {
     expect(rooms.modes()).toEqual([]);
-    const modes = [{ id: 'guozhan', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: { min: 2, max: 8 } }];
+    const modes = [{ id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: { min: 2, max: 8 } }];
     const done = rooms.refresh();
     http.expectOne('/api/rooms').flush({ ...LIST, modes });
     await done;

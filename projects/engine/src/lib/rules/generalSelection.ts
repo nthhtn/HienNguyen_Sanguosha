@@ -123,7 +123,10 @@ function applyOneGeneralChoice(
   const later = selection.laterDeal && action.seatId === selection.firstSeatId ? selection.laterDeal : null;
   let spareGenerals = state.spareGenerals;
   if (later) {
-    const rest = later.pool.filter((id) => id !== action.mainId);
+    // The priority seat is dealt first, from its own pool; the rest are dealt from what it left.
+    const priorityDealt = later.priority ? later.priority.pool.filter((id) => id !== action.mainId).slice(0, later.priority.perSeat) : [];
+    if (later.priority) remaining[later.priority.seatId] = priorityDealt;
+    const rest = later.pool.filter((id) => id !== action.mainId && !priorityDealt.includes(id));
     later.seatIds.forEach((seatId, index) => {
       remaining[seatId] = rest.slice(index * later.perSeat, (index + 1) * later.perSeat);
     });
