@@ -6,11 +6,12 @@ import { TPipe } from './i18n/t.pipe';
 // The badge for each skill trait.
 const TRAIT_KEYS: Record<SkillTrait, MessageKey> = {
   locked: 'wiki.trait.locked',
+  awakened: 'wiki.trait.awakened',
   limited: 'wiki.trait.limited',
   oncePerTurn: 'wiki.trait.oncePerTurn',
 };
 
-// The badges next to a skill's name: Locked, Limited and Once Per Turn, as the game's code gives them.
+// The badges next to a skill's name: Locked, Awakened Ability, Limited and Once Per Turn, as the game's code gives them.
 @Component({
   selector: 'app-skill-traits',
   imports: [TPipe],

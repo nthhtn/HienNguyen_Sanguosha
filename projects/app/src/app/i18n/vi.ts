@@ -944,6 +944,7 @@ export const vi: Messages = {
   'wiki.extraCopies': '+{n}:',
   'wiki.noPrintings': 'Chưa ghi nhận bản in',
   'wiki.trait.locked': 'Tỏa định kỹ',
+  'wiki.trait.awakened': 'Giác tỉnh kỹ',
   'wiki.trait.limited': 'Hạn định kỹ',
   'wiki.trait.oncePerTurn': 'Mỗi lượt một lần',
   'wiki.skillsInGame': 'Kỹ năng đã có trong trò chơi',

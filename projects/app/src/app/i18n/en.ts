@@ -945,6 +945,7 @@ export const en = {
   'wiki.extraCopies': '+{n}:',
   'wiki.noPrintings': 'Printings not recorded',
   'wiki.trait.locked': 'Locked',
+  'wiki.trait.awakened': 'Awakened Ability',
   'wiki.trait.limited': 'Limited',
   'wiki.trait.oncePerTurn': 'Once Per Turn',
   'wiki.skillsInGame': 'Skills in game',
