@@ -32,7 +32,7 @@ Rules for the Identity General God Sima Yi (pack `mountain`). Written for the `a
 
 ## Promotion (拜印)
 
-- **Wording.** "Awakening: If Sima Yi has more than three Endurance Tokens at the beginning of his turn, he must reduce his maximum health level by one. He then permanently acquires the ability to discard an Endurance Token to use any of these abilities when applicable: 'Devil,' 'Exile,' 'Complete Kill,' 'Reconsider,' and 'Gathering Wisdom.'"
+- **Wording.** "Awakened Ability: If Sima Yi has more than three Endurance Tokens at the beginning of his turn, he must reduce his maximum health level by one. He then permanently acquires the ability to discard an Endurance Token to use any of these abilities when applicable: 'Devil,' 'Exile,' 'Complete Kill,' 'Reconsider,' and 'Gathering Wisdom.'"
 - **Table.** An awakening skill (`awakeningAtTurnStart`): compulsory, once per game. Condition: 4 or more Endurance Tokens at the start of his own turn.
 - **Awakening.** He reduces his Max HP by 1 (the awakening happens even if it would leave him at HP above the new maximum, which is then lowered too). The tokens are kept.
 - **The five skills (developer's answer: existing skills, 1 token per use).**

@@ -25,7 +25,7 @@ Rules for the Identity General Zhong Hui (pack `okf`, year 2012; designed for 20
 English wording for the data file:
 
 - **Plotting for Power.** "For each 1 point of damage he takes, he can draw 1 card and then set 1 hand card face down beside his General card. These are called Rites. His hand limit is increased by 1 for each Rite."
-- **Insurrection.** "Awakening. When he begins his turn with 3 or more Rites, he must either recover 1 HP or draw 2 cards. He then reduces his maximum HP by 1 and gains Rejection."
+- **Insurrection.** "Awakened Ability: When he begins his turn with 3 or more Rites, he must either recover 1 HP or draw 2 cards. He then reduces his maximum HP by 1 and gains Rejection."
 - **Rejection.** "Once per turn, he can discard 1 Rite and choose any character to draw 2 cards. If that character then has more hand cards than he does, he deals 1 damage to that character."
 
 New prompts and texts, also drafts for approval:
@@ -56,7 +56,7 @@ New prompts and texts, also drafts for approval:
 
 ## Insurrection (自立)
 
-- **Wording.** "Awakening: When Zhong Hui begins his turn with three or more Rites, he must either recover one health or draw two cards. He then decreases his maximum health by one and gains the ability 'Rejection.'"
+- **Wording.** "Awakened Ability: When Zhong Hui begins his turn with three or more Rites, he must either recover one health or draw two cards. He then decreases his maximum health by one and gains the ability 'Rejection.'"
 - **Table.** Compulsory awakening at the start of his turn (`awakeningAtTurnStart`, as Strategic Pass and Follow the Master are), once; condition: 3 or more Rites.
 - **Effect, in order.**
   1. He chooses: recover 1 HP (only offered when he is hurt) or draw 2 cards. At full HP he draws 2.
