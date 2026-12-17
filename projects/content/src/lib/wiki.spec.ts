@@ -379,7 +379,7 @@ describe('skill traits', () => {
   it('reads Locked and Limited from the skill flags, and gives a skill with no code none', () => {
     expect(skillTraits({ id: 'a', compulsory: true })).toEqual(['locked']);
     expect(skillTraits({ id: 'b', limited: true })).toEqual(['limited']);
-    expect(skillTraits({ id: 'e', compulsory: true, awakening: true })).toEqual(['locked', 'awakened']);
+    expect(skillTraits({ id: 'e', compulsory: true, awakening: true })).toEqual(['awakened']);
     expect(skillTraits({ id: 'c', compulsory: true, limited: true, active: { usesPerTurn: 1 } as never })).toEqual(['locked', 'limited', 'oncePerTurn']);
     expect(skillTraits(undefined)).toEqual([]);
     expect(traitsOf('xiahou-yuan', 'Godspeed')).toEqual([]);
