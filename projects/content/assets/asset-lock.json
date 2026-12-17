@@ -1448,6 +1448,13 @@
       "generals/cards/qun/kong-rong.jpg": "ec1124d1c0e42016c787bfe291cad3a79cfba11b8972e1c7507045a6cd2c0caa"
     }
   },
+  "generals/cards/qun/liu-biao.webp": {
+    "output": "b80aae30f41df2804c56132c2cc348021ee8cc59329e1a335d73b73646c30f4f",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/qun/liu-biao.jpg": "40d5afcc9e408cfd2420d0b788a404ddc84d24d3d4ec6b54f863ad0e117a9df6"
+    }
+  },
   "generals/cards/qun/lu-bu.webp": {
     "output": "ed9f57d42b49a60f58002f46a9c963fc94682942e6f1db75c2cc8fd631e3f766",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3497,6 +3504,13 @@
     "settings": "5d9281ec84a528712d2b62d8f8fcf9c1b06dd0c87777fda52160c3c604c3f9f8",
     "sources": {
       "generals/skins/classic/qun/kongrong.png": "16fb048c84610a9b8c6d26601f8227bd404b788e5f7a6b907e873711197fbf42"
+    }
+  },
+  "generals/faces/classic/qun/liubiao.webp": {
+    "output": "0d06ac919317f68a505bc2fb1e0e7041097280b8664e2d22186e1cb5f0a6f933",
+    "settings": "b1817da8b66216bc6e39e9dd448e635b4847907584f11e8676fdea8f57c47f1f",
+    "sources": {
+      "generals/skins/classic/qun/liubiao.png": "9db88a6f859a96f0d27996a29030bcc7b0a3e1f842ebf4b6923362a63af13ebe"
     }
   },
   "generals/faces/classic/qun/lubu.webp": {
@@ -6244,8 +6258,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "618f70071dbc3bf77dacded81c5afd13de40fd08b638523c1c0197ccb65bfdba",
-    "settings": "e41d83dc1a937ac84ca81a22c40e606a3f53624d36117c4a66826f0cf37004fd",
+    "output": "d0dbfdde85fa25cd29329de7628fdeacad29b67c80fca561fb5d854aa1877087",
+    "settings": "916a2d3a6ff636a8bab1a9008fb2d8d19e5cad1e490affa25859960135de3766",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6463,6 +6477,7 @@
       "generals/skins/classic/qun/jiaxu.png": "ca5a83599ea3a3fe62be70915b8de888c8ba0aaa5d3ae3d7b9d11cdc7632024c",
       "generals/skins/classic/qun/jiling.png": "5d9fde040d304152c31a457cc3426620331371cf0976ffd49d430131dd416f13",
       "generals/skins/classic/qun/kongrong.png": "16fb048c84610a9b8c6d26601f8227bd404b788e5f7a6b907e873711197fbf42",
+      "generals/skins/classic/qun/liubiao.png": "9db88a6f859a96f0d27996a29030bcc7b0a3e1f842ebf4b6923362a63af13ebe",
       "generals/skins/classic/qun/lubu.png": "4a07d16a87a3dd3f69705a4c47b875113f979fb009642eda1a0ef06cd0ae38ee",
       "generals/skins/classic/qun/mateng.png": "5df50683706ee64404a99a23b9caa8200f93c4d4cf563aa22806ec6aa72f7570",
       "generals/skins/classic/qun/panfeng.png": "98f33103712ccd258ca3a9b0322bd1c3e74c128d8366157b5bcd8c8bec0aa384",
@@ -6658,7 +6673,7 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "abc45464671e16f893ea92f335b1a5c3702ecfb9cd02bbc7b9cb00883cbe5d0a"
+      "generals/skins/skins.json": "9ff0fe6ceb86a3e1a07e9170f8ea0615c907511be523d4499e4ba31a53fc4618"
     }
   },
   "generals/skins/classic/god/caocao.webp": {
@@ -6785,6 +6800,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/qun/kongrong.png": "16fb048c84610a9b8c6d26601f8227bd404b788e5f7a6b907e873711197fbf42"
+    }
+  },
+  "generals/skins/classic/qun/liubiao.webp": {
+    "output": "f8c0dcce353dfcc4a780da668e333e7418eacc437379a6eb586d0d7f31961563",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/qun/liubiao.png": "9db88a6f859a96f0d27996a29030bcc7b0a3e1f842ebf4b6923362a63af13ebe"
     }
   },
   "generals/skins/classic/qun/lubu.webp": {
@@ -8146,10 +8168,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "abc45464671e16f893ea92f335b1a5c3702ecfb9cd02bbc7b9cb00883cbe5d0a",
+    "output": "9ff0fe6ceb86a3e1a07e9170f8ea0615c907511be523d4499e4ba31a53fc4618",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "abc45464671e16f893ea92f335b1a5c3702ecfb9cd02bbc7b9cb00883cbe5d0a"
+      "generals/skins/skins.json": "9ff0fe6ceb86a3e1a07e9170f8ea0615c907511be523d4499e4ba31a53fc4618"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -8181,10 +8203,10 @@
     }
   },
   "manifest.json": {
-    "output": "02146dccf407e5603ae397b09e23f05ab4ddd63167b89f0650723c4a5ee2e720",
+    "output": "276e6be09614bd66cb065c461d057611d04ea85a361e036546834ace11ec2324",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "02146dccf407e5603ae397b09e23f05ab4ddd63167b89f0650723c4a5ee2e720"
+      "manifest.json": "276e6be09614bd66cb065c461d057611d04ea85a361e036546834ace11ec2324"
     }
   },
   "playing-cards/back.jpg": {
@@ -9161,10 +9183,10 @@
     }
   },
   "preview/index.json": {
-    "output": "3aab6cf52b75d891042ea428155d0d54c784b34cb0640087644cca43ca8870b1",
+    "output": "70bf2b002cef44df8b58a32954bf198d6a7636ff2d444df93784c03d94cb1bb0",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "3aab6cf52b75d891042ea428155d0d54c784b34cb0640087644cca43ca8870b1"
+      "preview/index.json": "70bf2b002cef44df8b58a32954bf198d6a7636ff2d444df93784c03d94cb1bb0"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9417,6 +9439,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/kong-rong_comity_vi.mp4": "ee92c20b46f675e769a8083aeb5d346e73e0647d3db5340030b5143f5ec18e6f"
+    }
+  },
+  "preview/qun/liu-biao_imperial-clan_en.mp4": {
+    "output": "1ab6f663d5b78b6751e54ba6ff5c61eae0674566e9ab5d4a178c9dd15ff6fe3a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/liu-biao_imperial-clan_en.mp4": "9dd21339dde6b0492835b71308b0db868e363435591acc28f534456d293a40c2"
+    }
+  },
+  "preview/qun/liu-biao_imperial-clan_vi.mp4": {
+    "output": "c485220c32a59602bde43d47986d72ef72d454be0196fbff994b2c9e28b7be7e",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/liu-biao_imperial-clan_vi.mp4": "e487adfba924e9d65669e34f944d6fb520aad848d417b80c3ebab7d232cca14c"
+    }
+  },
+  "preview/qun/liu-biao_self-defense_en.mp4": {
+    "output": "6164828e92f4f7aca5708203aefe8d98290813519effa0899ba381628d1533af",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/liu-biao_self-defense_en.mp4": "3f0ba7bd173a64fc4676f3e9239af669ae1c869b4fece2a8ceab6d1fc928070f"
+    }
+  },
+  "preview/qun/liu-biao_self-defense_vi.mp4": {
+    "output": "bc340f4e0202120a8bf6f176b1a84b8448dc479ddc2a74d451b3b375951c3a4e",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/liu-biao_self-defense_vi.mp4": "5e2165f9c58a77da363af21bf878070b5b0f299333462205a5d92489d7b68ee5"
     }
   },
   "preview/qun/lu-bu_without-equal_en.mp4": {

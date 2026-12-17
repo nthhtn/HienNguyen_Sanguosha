@@ -94,7 +94,8 @@
     "strong-wine": "Đặt các lá Sát làm Rượu, hoặc bỏ 1 Rượu: người đang Hấp hối hồi 1 Sinh lực",
     "horsebow": "Bỏ 1 lá bài: Sát của bạn tới mọi khoảng cách trong lượt; nếu là trang bị, bạn còn bỏ 1 lá của người chơi khác",
     "relief": "Một lần mỗi ván: chọn một người chơi; ai có người đó trong tầm bỏ 1 lá vũ khí hoặc cho người đó rút 1 lá bài",
-    "reliant-on-valor": "Chịu sát thương từ Sát đỏ hoặc Sát có Tửu: giảm 1 Sinh lực tối đa"
+    "reliant-on-valor": "Chịu sát thương từ Sát đỏ hoặc Sát có Tửu: giảm 1 Sinh lực tối đa",
+    "self-defense": "Rút thêm số lá bằng Sinh lực đã mất, rồi bỏ qua giai đoạn ra bài"
   },
   "selection": {
     "reconsider": {

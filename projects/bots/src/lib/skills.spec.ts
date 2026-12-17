@@ -672,3 +672,11 @@ describe('Han Dang (Horsebow, Relief)', () => {
     expect(picked(decide(reliefChoice('seat-c')))).toBe('w1');
   });
 });
+
+describe('Liu Biao (Self Defense)', () => {
+  const lb = (hp: number) => asking(table({}, { generals: { 'seat-a': ['liu-biao', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': hp } }), 'self-defense');
+  it('uses it with 2 or more HP lost, keeps the Play Phase with 1', () => {
+    expect(picked(decide(lb(2)))).toBe('use');
+    expect(picked(decide(lb(3)))).toBe('decline');
+  });
+});

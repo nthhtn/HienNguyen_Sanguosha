@@ -244,6 +244,7 @@ const ABILITY_HINTS: Record<string, string> = {
   takeover: 'Let {target} Compete with you; if you win, you keep both cards',
   'violent-tyrant': 'Let Dong Zhuo flip a Judgment card: on a spade he heals 1 HP',
   chastity: 'Flip a second judgment card; it replaces the first',
+  'self-defense': 'Draw as many extra cards as HP lost, then skip your Play Phase',
   'reliant-on-valor': 'Damaged by a red Sha or a Sha with Wine: lose 1 max HP',
   horsebow: 'Discard 1 card: your Sha reaches any distance this turn; an Equipment card also lets you discard 1 card of another seat',
   relief: 'Once per game: choose a seat; each seat with it in range discards 1 Weapon or lets it draw 1 card',
