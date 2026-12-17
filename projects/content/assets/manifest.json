@@ -342,6 +342,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-hua-tuo",
     "width": 659
   },
+  "hua-xiong": {
+    "crawledAt": "2026-12-17",
+    "height": 520,
+    "localPath": "generals/cards/qun/hua-xiong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-hua-xiong",
+    "width": 355
+  },
   "huang-gai": {
     "crawledAt": "2026-09-24",
     "height": 981,

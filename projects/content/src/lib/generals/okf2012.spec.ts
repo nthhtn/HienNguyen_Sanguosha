@@ -865,3 +865,51 @@ describe('Han Dang: Relief', () => {
     expect(s.pendingSelection?.eligibleIds).toContain('seat-a');
   });
 });
+
+describe('Hua Xiong: Reliant on Valor', () => {
+  const hx = { generals: { 'seat-b': ['hua-xiong', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-b': 6 }, maxHp: { 'seat-b': 6 } };
+  const hit = (shaCard: ReturnType<typeof card>, o: Parameters<typeof table>[1] = {}) =>
+    h.pass(h.play(table({ 'seat-a:hand': [shaCard], drawPile: [card('p1', 'shan')] }, { ...hx, ...o }), shaCard.instanceId, 'seat-b'));
+  const seatB = (s: GameState) => s.seats.find((x) => x.id === 'seat-b')!;
+
+  it('a red Sha that damages him costs 1 max HP; his HP is capped at the new maximum', () => {
+    const s = hit(card('s1', 'sha', 'heart', 5));
+    expect(seatB(s)).toMatchObject({ combinedHp: 5, maxCombinedHp: 5 });
+  });
+
+  it('a black Sha without Wine costs nothing', () => {
+    const s = hit(card('s1', 'sha', 'spade', 5));
+    expect(seatB(s)).toMatchObject({ combinedHp: 5, maxCombinedHp: 6 });
+  });
+
+  it('a black Sha with Wine deals 2 and costs 1 max HP', () => {
+    const s = hit(card('s1', 'sha', 'spade', 5), { flags: { wine: true } });
+    expect(seatB(s)).toMatchObject({ combinedHp: 4, maxCombinedHp: 5 });
+  });
+
+  it('a red Sha with Wine costs 1 max HP only, once', () => {
+    const s = hit(card('s1', 'sha', 'diamond', 5), { flags: { wine: true } });
+    expect(seatB(s)).toMatchObject({ combinedHp: 4, maxCombinedHp: 5 });
+  });
+
+  it('a Sha that is dodged costs nothing', () => {
+    const s = h.respond(h.play(table({ 'seat-a:hand': [card('s1', 'sha', 'heart', 5)], 'seat-b:hand': [card('sh', 'shan')] }, hx), 's1', 'seat-b'), 'sh');
+    expect(seatB(s)).toMatchObject({ combinedHp: 6, maxCombinedHp: 6 });
+  });
+
+  it('damage that is not from a red or Wine Sha costs nothing (a Duel, a skill)', () => {
+    const s = h.run(table({}, hx), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } }]);
+    expect(seatB(s)).toMatchObject({ combinedHp: 5, maxCombinedHp: 6 });
+  });
+
+  it('damage passed along a chain from a red Sha counts', () => {
+    const cause = { card: { as: 'sha', colour: 'red' as const, physical: [card('s1', 'sha', 'heart', 5)] } };
+    const s = h.run(table({}, hx), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'fire', chained: true, cause } }]);
+    expect(seatB(s).maxCombinedHp).toBe(5);
+  });
+
+  it('with 1 max HP the cost takes him out at once', () => {
+    const s = hit(card('s1', 'sha', 'heart', 5), { hp: { 'seat-b': 2 }, maxHp: { 'seat-b': 1 } });
+    expect(seatB(s).eliminated).toBe(true);
+  });
+});

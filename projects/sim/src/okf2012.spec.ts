@@ -198,4 +198,21 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(horsebow).toBe(true);
     expect(relief).toBe(true);
   }, 3000000);
+
+  it('rule-based bots: Hua Xiong, once chosen, loses maximum HP to red and Wine Sha with no invariant broken', () => {
+    const failures: string[] = [];
+    let reduced = false;
+    for (let seed = 1; seed <= 1500 && !reduced; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 59 + 1, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'hua-xiong' && firedSkills(finalState, seat.id).has('reliant-on-valor')) reduced = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(reduced).toBe(true);
+  }, 2400000);
 });
