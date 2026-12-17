@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Guan Xing and Zhang Bao",
+  "nameZh": "关兴 & 张苞",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Paternal Souls",
+      "nameZh": "父魂",
+      "text": "They can skip their Draw Phase to flip over the top 2 cards of the draw pile and keep them. If the 2 cards are not the same color, they gain Roar and Fighting Saint for the rest of their turn."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-16",
+    "genderFrom": "developer (2026-12-16)",
+    "statsFrom": "developer (2026-12-16): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-guan-xing-and-zhang-bao"
+  },
+  "title": "General Family's Tiger Sons",
+  "titleZh": "将门虎子"
+}

@@ -1,4 +1,12 @@
 {
+  "bu-lianshi_memory": [
+    "en",
+    "vi"
+  ],
+  "bu-lianshi_pity": [
+    "en",
+    "vi"
+  ],
   "cai-wenji_dirge": [
     "en",
     "vi"
@@ -31,6 +39,10 @@
     "en",
     "vi"
   ],
+  "cao-zhang_galloping-general": [
+    "en",
+    "vi"
+  ],
   "cao-zhi_fallen-bloom": [
     "en",
     "vi"
@@ -44,6 +56,14 @@
     "vi"
   ],
   "chen-gong_delayed-wisdom": [
+    "en",
+    "vi"
+  ],
+  "cheng-pu_fierce-fire": [
+    "en",
+    "vi"
+  ],
+  "cheng-pu_strong-wine": [
     "en",
     "vi"
   ],
@@ -199,6 +219,10 @@
     "en",
     "vi"
   ],
+  "guan-xing-and-zhang-bao_paternal-souls": [
+    "en",
+    "vi"
+  ],
   "guan-yu_warrior-saint": [
     "en",
     "vi"
@@ -211,11 +235,23 @@
     "en",
     "vi"
   ],
+  "han-dang_horsebow": [
+    "en",
+    "vi"
+  ],
+  "han-dang_relief": [
+    "en",
+    "vi"
+  ],
   "hua-tuo_first-aid": [
     "en",
     "vi"
   ],
   "hua-tuo_green-salve": [
+    "en",
+    "vi"
+  ],
+  "hua-xiong_reliant-on-valor": [
     "en",
     "vi"
   ],
@@ -259,6 +295,14 @@
     "en",
     "vi"
   ],
+  "liao-hua_aspiration": [
+    "en",
+    "vi"
+  ],
+  "liao-hua_vanguard": [
+    "en",
+    "vi"
+  ],
   "ling-tong_whirlwind": [
     "en",
     "vi"
@@ -268,6 +312,14 @@
     "vi"
   ],
   "liu-bei_fierce-general": [
+    "en",
+    "vi"
+  ],
+  "liu-biao_imperial-clan": [
+    "en",
+    "vi"
+  ],
+  "liu-biao_self-defense": [
     "en",
     "vi"
   ],
@@ -312,6 +364,14 @@
     "vi"
   ],
   "ma-chao_iron-calvary": [
+    "en",
+    "vi"
+  ],
+  "ma-dai_horsemanship": [
+    "en",
+    "vi"
+  ],
+  "ma-dai_sneak-attack": [
     "en",
     "vi"
   ],
@@ -403,6 +463,14 @@
     "en",
     "vi"
   ],
+  "wang-yi_chastity": [
+    "en",
+    "vi"
+  ],
+  "wang-yi_secret-plan": [
+    "en",
+    "vi"
+  ],
   "wei-yan_insanity-streak": [
     "en",
     "vi"
@@ -448,6 +516,14 @@
     "vi"
   ],
   "xu-shu_speechless": [
+    "en",
+    "vi"
+  ],
+  "xun-you_element-of-surprise": [
+    "en",
+    "vi"
+  ],
+  "xun-you_wisdom-and-foolishness": [
     "en",
     "vi"
   ],
@@ -524,6 +600,18 @@
     "vi"
   ],
   "zhen-ji_stunning-beauty": [
+    "en",
+    "vi"
+  ],
+  "zhong-hui_insurrection": [
+    "en",
+    "vi"
+  ],
+  "zhong-hui_plotting-for-power": [
+    "en",
+    "vi"
+  ],
+  "zhong-hui_rejection": [
     "en",
     "vi"
   ],

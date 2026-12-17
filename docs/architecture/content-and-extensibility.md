@@ -256,6 +256,15 @@ keeps three ideas apart, plus two notes:
 - **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
 - **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
 
+### Engine hooks added for OKF 2012
+
+- **`Damage.cause.wine`.** Set by the Sha card when Wine added its extra damage, so a skill can tell a Wine Sha from other extra damage (Reliant on Valor).
+- **`AbilityModifiers.extraFireShaTargets`.** More targets for the owner's Fire Attack, converted or printed (Fierce Fire: 1), read by the Fire Attack card's own target rule. A Sha converted into a Fire Attack now deals fire damage (`ELEMENTAL_NATURE` in `cards/sha.ts`).
+- **Skills granted for a turn.** `Turn.grantedSkills` and `GrantTurnSkillEffect`: the General in a slot holds a skill until the end of the turn. `skillsInPlay`, `heldSkills` and `skillOf` read it like skills gained for good, and a new turn is built without it, so it clears itself (Paternal Souls grants Roar and Fighting Saint).
+- **Extra Play Phase.** `EXTRA_PLAY_FLAG` and `IN_EXTRA_PLAY_FLAG` (`rules/phaseSequence.ts`): a skill sets the first turn flag during the Start Phase and `advancePhaseOrTurn` then runs Start, Play, Judgment, Draw, Play. Entering any Play Phase resets only the Sha count (`cardPlays.sha`); Wine and skill uses stay per turn (Vanguard).
+- **No hook for Element of Surprise.** It is an active skill that moves the whole hand into a `UseCardEffect`, so the cards stay the Tool's own. Its once-per-turn count is a turn counter spent at the last confirm, not `usesPerTurn`, so backing out of the Tool or target picks costs nothing.
+- **`SHA_FLAGS.noAnswer`.** A turn flag: the turn owner may not answer a window with a Sha. The Sha card's own `answerCondition` reads it, so a Duel, Barbarians or Coerce answer is refused however the Sha is made (Galloping General, option 1).
+
 ### Engine hooks added for OKF 2011
 
 Small optional fields, each absent unless a skill sets it, so stored games hash as before:
@@ -301,7 +310,7 @@ skip the spec.
    `ABILITY_HINTS` line for an ask, selection prompts (`stepSelectionText` looks up
    `<skillId>/<step>` before a step name shared by several skills), and a
    `COMPETE_OUTCOMES` entry for a skill that competes.
-4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: `OKF_2011_GENERAL_IDS`, with `pack` and `year` in its data file and its skills in `okf2011.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
+4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: `OKF_2011_GENERAL_IDS` or `OKF_2012_GENERAL_IDS`, which `OKF_GENERAL_IDS` joins, with `pack` and `year` in its data file and its skills in `okf2011.ts` or `okf2012.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
 5. Add its Vietnamese draft to `data/locales/vi/generals.json` and any new
    prose to `prose.json`.
 6. Extend that pack's simulator spec so a seeded game fires the skill (see

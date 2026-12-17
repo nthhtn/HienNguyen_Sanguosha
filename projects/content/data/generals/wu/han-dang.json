@@ -1,0 +1,30 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Han Dang",
+  "nameZh": "韩当",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Horsebow",
+      "nameZh": "弓骑",
+      "text": "Once per Play Phase, he can discard 1 card, and his attack range is unlimited until the end of the turn. If the card he discarded is an Equipment card, he can discard 1 card of another character."
+    },
+    {
+      "name": "Relief",
+      "nameZh": "解烦",
+      "text": "Single-use ability. During his Play Phase, he can choose a character. Every character with that character in their attack range must in turn choose: discard 1 Weapon card, or let that character draw 1 card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-17",
+    "genderFrom": "developer (2026-12-17)",
+    "statsFrom": "developer (2026-12-17): Wu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh), art only",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-han-dang",
+    "wordingFrom": "developer (2026-12-17): the 2012 original, translated from Baidu Baike (三国杀一将成名扩充包); the English page shows the 2013 rework"
+  },
+  "title": "Marquis of the Stone City",
+  "titleZh": "石城侯"
+}

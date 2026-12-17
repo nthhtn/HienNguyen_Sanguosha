@@ -2,6 +2,18 @@ import caoCaoWei from './wei/cao-cao.json';
 import caoPiWei from './wei/cao-pi.json';
 import caoRenWei from './wei/cao-ren.json';
 import caoZhiWei from './wei/cao-zhi.json';
+import caoZhangWei from './wei/cao-zhang.json';
+import xunYouWei from './wei/xun-you.json';
+import wangYiWei from './wei/wang-yi.json';
+import maDaiShu from './shu/ma-dai.json';
+import liaoHuaShu from './shu/liao-hua.json';
+import guanXingZhangBaoShu from './shu/guan-xing-and-zhang-bao.json';
+import buLianshiWu from './wu/bu-lianshi.json';
+import chengPuWu from './wu/cheng-pu.json';
+import hanDangWu from './wu/han-dang.json';
+import huaXiongQun from './qun/hua-xiong.json';
+import liuBiaoQun from './qun/liu-biao.json';
+import zhongHuiWei from './wei/zhong-hui.json';
 import dengAiWei from './wei/deng-ai.json';
 import dianWeiWei from './wei/dian-wei.json';
 import guoJiaWei from './wei/guo-jia.json';
@@ -106,6 +118,18 @@ export const generalsData: Record<string, GeneralData> = {
   'cao-pi': { ...(caoPiWei as GeneralFileData), kingdom: 'Wei' },
   'cao-ren': { ...(caoRenWei as GeneralFileData), kingdom: 'Wei' },
   'cao-zhi': { ...(caoZhiWei as GeneralFileData), kingdom: 'Wei' },
+  'cao-zhang': { ...(caoZhangWei as GeneralFileData), kingdom: 'Wei' },
+  'xun-you': { ...(xunYouWei as GeneralFileData), kingdom: 'Wei' },
+  'wang-yi': { ...(wangYiWei as GeneralFileData), kingdom: 'Wei' },
+  'ma-dai': { ...(maDaiShu as GeneralFileData), kingdom: 'Shu' },
+  'liao-hua': { ...(liaoHuaShu as GeneralFileData), kingdom: 'Shu' },
+  'guan-xing-and-zhang-bao': { ...(guanXingZhangBaoShu as GeneralFileData), kingdom: 'Shu' },
+  'bu-lianshi': { ...(buLianshiWu as GeneralFileData), kingdom: 'Wu' },
+  'cheng-pu': { ...(chengPuWu as GeneralFileData), kingdom: 'Wu' },
+  'han-dang': { ...(hanDangWu as GeneralFileData), kingdom: 'Wu' },
+  'hua-xiong': { ...(huaXiongQun as GeneralFileData), kingdom: 'Qun' },
+  'liu-biao': { ...(liuBiaoQun as GeneralFileData), kingdom: 'Qun' },
+  'zhong-hui': { ...(zhongHuiWei as GeneralFileData), kingdom: 'Wei' },
   'yu-jin': { ...(yuJinWei as GeneralFileData), kingdom: 'Wei' },
   'zhang-chunhua': { ...(zhangChunhuaWei as GeneralFileData), kingdom: 'Wei' },
   'fa-zheng': { ...(faZhengShu as GeneralFileData), kingdom: 'Shu' },

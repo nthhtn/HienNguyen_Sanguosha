@@ -233,7 +233,7 @@
       },
       "follow-the-master": {
         "name": "Chí kế",
-        "text": "Kỹ năng thức tỉnh: Khi bắt đầu lượt của Khương Duy mà ông không có bài trên tay, ông phải hồi một Sinh lực hoặc rút hai lá bài. Sau đó ông giảm Sinh lực tối đa đi một và vĩnh viễn có kỹ năng Quan tinh."
+        "text": "Giác tỉnh kỹ: Khi bắt đầu lượt của Khương Duy mà ông không có bài trên tay, ông phải hồi một Sinh lực hoặc rút hai lá bài. Sau đó ông giảm Sinh lực tối đa đi một và vĩnh viễn có kỹ năng Quan tinh."
       }
     }
   },
@@ -421,7 +421,7 @@
       },
       "strategic-pass": {
         "name": "Tạc hiểm",
-        "text": "Kỹ năng thức tỉnh: Khi bắt đầu lượt của Đặng Ngải mà ông có từ ba Điền trở lên, ông phải giảm Sinh lực tối đa đi một. Sau đó ông vĩnh viễn có khả năng dùng Điền làm Thuận Thủ Khiên Dương."
+        "text": "Giác tỉnh kỹ: Khi bắt đầu lượt của Đặng Ngải mà ông có từ ba Điền trở lên, ông phải giảm Sinh lực tối đa đi một. Sau đó ông vĩnh viễn có khả năng dùng Điền làm Thuận Thủ Khiên Dương."
       }
     }
   },
@@ -833,7 +833,7 @@
   },
   "xu-sheng": {
     "name": "Từ Thịnh",
-    "title": "Cánh tay sắt của Giang Đông",
+    "title": "Cánh tay sắt Giang Đông",
     "skills": {
       "broken-arms": {
         "name": "Phá quân",
@@ -843,7 +843,7 @@
   },
   "wu-guotai": {
     "name": "Ngô Quốc Thái",
-    "title": "Vũ liệt hoàng hậu",
+    "title": "Vũ Liệt hoàng hậu",
     "skills": {
       "exposure": {
         "name": "Cam lộ",
@@ -1003,11 +1003,171 @@
       },
       "promotion": {
         "name": "Bái ấn",
-        "text": "Kỹ năng thức tỉnh: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: \"Quỷ tài\", \"Phóng trục\", \"Hoàn sát\", \"Chế hành\" và \"Tập trí\" khi phù hợp."
+        "text": "Giác tỉnh kỹ: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: \"Quỷ tài\", \"Phóng trục\", \"Hoàn sát\", \"Chế hành\" và \"Tập trí\" khi phù hợp."
       },
       "breaking-links": {
         "name": "Liên phá",
         "text": "Nếu Thần Tư Mã Ý giết một người chơi khác, ông có thể chơi một lượt ngay sau lượt hiện tại."
+      }
+    }
+  },
+  "cao-zhang": {
+    "name": "Tào Chương",
+    "title": "Hoàng tu nhi",
+    "skills": {
+      "galloping-general": {
+        "name": "Tương trì",
+        "text": "Trong giai đoạn rút bài, Tào Chương có thể chọn một trong hai: rút thêm 1 lá bài, nhưng không thể dùng Sát trong lượt này; hoặc rút ít hơn 1 lá bài, được dùng thêm 1 Sát trong lượt, và Sát của ông không bị giới hạn khoảng cách."
+      }
+    }
+  },
+  "xun-you": {
+    "name": "Tuân Du",
+    "title": "Mưu sĩ Tào Ngụy",
+    "skills": {
+      "element-of-surprise": {
+        "name": "Kỳ sách",
+        "text": "Trong giai đoạn ra bài, một lần mỗi lượt, nếu Tuân Du còn ít nhất 1 lá bài trên tay, ông có thể dùng toàn bộ bài trên tay như một lá cẩm nang không trì hoãn bất kỳ."
+      },
+      "wisdom-and-foolishness": {
+        "name": "Trí ngu",
+        "text": "Mỗi khi Tuân Du chịu sát thương, ông có thể rút 1 lá bài rồi cho mọi người xem bài trên tay. Nếu tất cả cùng màu, nguồn sát thương phải bỏ một lá bài trên tay."
+      }
+    }
+  },
+  "wang-yi": {
+    "name": "Vương Dị",
+    "title": "Nữ lưu quyết đoán",
+    "skills": {
+      "chastity": {
+        "name": "Trinh liệt",
+        "text": "Mỗi khi Vương Dị lật một lá phán xét, bà có thể lật thêm một lá phán xét thứ hai. Lá thứ hai là lá phán xét có hiệu lực."
+      },
+      "secret-plan": {
+        "name": "Bí kế",
+        "text": "Vào đầu lượt và cuối lượt của mình, nếu chưa đầy Sinh lực, Vương Dị có thể lật một lá phán xét. Nếu là màu đen, bà rút X lá bài từ chồng bài, X bằng hiệu giữa Sinh lực tối đa và Sinh lực hiện tại của bà. Sau đó bà đưa toàn bộ các lá bài này cho một người chơi bất kỳ."
+      }
+    }
+  },
+  "ma-dai": {
+    "name": "Mã Đại",
+    "title": "Lâm nguy thụ mệnh",
+    "skills": {
+      "sneak-attack": {
+        "name": "Tiềm tập",
+        "text": "Mỗi khi Mã Đại dùng Sát gây sát thương cho một người chơi ở khoảng cách 1, ông có thể phán xét. Nếu không phải cơ, thay vì chịu sát thương, mục tiêu bị giảm 1 Sinh lực tối đa."
+      },
+      "horsemanship": {
+        "name": "Mã thuật",
+        "text": "Mã Đại luôn có Tọa kỵ công -1, tăng tầm đánh của ông thêm 1."
+      }
+    }
+  },
+  "liao-hua": {
+    "name": "Liêu Hóa",
+    "title": "Dạn dày sương gió",
+    "skills": {
+      "vanguard": {
+        "name": "Đương tiên",
+        "text": "Vào đầu lượt của mình, Liêu Hóa có thêm một giai đoạn ra bài, diễn ra trước giai đoạn phán xét và giai đoạn rút bài."
+      },
+      "aspiration": {
+        "name": "Phục lịch",
+        "text": "Kỹ năng dùng một lần: Khi Liêu Hóa ở trạng thái Hấp hối, ông có thể lật mặt Tướng của mình và hồi Sinh lực về X điểm, X là số thế lực còn người chơi trong ván."
+      }
+    }
+  },
+  "guan-xing-and-zhang-bao": {
+    "name": "Quan Hưng & Trương Bao",
+    "title": "Hổ tử nhà tướng",
+    "skills": {
+      "paternal-souls": {
+        "name": "Phụ hồn",
+        "text": "Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt."
+      }
+    }
+  },
+  "bu-lianshi": {
+    "name": "Bộ Luyện Sư",
+    "title": "Hoàng hậu không ngai",
+    "skills": {
+      "pity": {
+        "name": "An tuất",
+        "text": "Một lần mỗi lượt, Bộ Luyện Sư có thể chọn hai người chơi khác có số bài trên tay khác nhau. Người có ít bài trên tay hơn lấy một lá bài trên tay của người có nhiều hơn và cho mọi người xem lá đó. Nếu lá đó không phải bích, Bộ Luyện Sư rút 1 lá bài."
+      },
+      "memory": {
+        "name": "Truy ức",
+        "text": "Khi Bộ Luyện Sư chết, bà có thể chọn một người chơi bất kỳ không phải người giết bà. Người đó hồi 1 Sinh lực và rút 3 lá bài."
+      }
+    }
+  },
+  "cheng-pu": {
+    "name": "Trình Phổ",
+    "title": "Bề tôi ba triều",
+    "skills": {
+      "fierce-fire": {
+        "name": "Lệ hỏa",
+        "text": "Trình Phổ có thể dùng bất kỳ lá Sát nào của mình làm Sát lửa. Nếu ông gây sát thương bằng cách đó, ông mất 1 Sinh lực. Khi dùng Sát lửa, ông có thể chọn thêm 1 mục tiêu."
+      },
+      "strong-wine": {
+        "name": "Thuần lao",
+        "text": "Vào cuối lượt của mình, nếu ông không có Rượu, ông có thể đặt bao nhiêu lá Sát tùy ý lên thẻ Tướng làm Rượu. Khi bất kỳ người chơi nào Hấp hối, ông có thể bỏ 1 Rượu để người đó hồi Sinh lực như khi dùng Tửu."
+      }
+    }
+  },
+  "han-dang": {
+    "name": "Hàn Đương",
+    "title": "Thạch Thành hầu",
+    "skills": {
+      "horsebow": {
+        "name": "Cung kỵ",
+        "text": "Trong giai đoạn ra bài, một lần mỗi lượt, Hàn Đương có thể bỏ 1 lá bài; tầm đánh của ông là vô hạn cho đến hết lượt. Nếu lá bài bỏ là trang bị, ông có thể bỏ 1 lá bài của một người chơi khác."
+      },
+      "relief": {
+        "name": "Giải phiền",
+        "text": "Kỹ năng dùng một lần. Trong giai đoạn ra bài, Hàn Đương có thể chọn một người chơi. Mọi người chơi có người đó trong tầm đánh lần lượt phải chọn: bỏ 1 lá vũ khí, hoặc cho người đó rút 1 lá bài."
+      }
+    }
+  },
+  "hua-xiong": {
+    "name": "Hoa Hùng",
+    "title": "Ma tướng",
+    "skills": {
+      "reliant-on-valor": {
+        "name": "Thị dũng",
+        "text": "Kỹ năng bắt buộc. Mỗi khi Hoa Hùng chịu sát thương từ một lá Sát đỏ hoặc một lá Sát có Tửu, ông giảm 1 Sinh lực tối đa."
+      }
+    }
+  },
+  "liu-biao": {
+    "name": "Lưu Biểu",
+    "title": "Sải bước Giang Nam",
+    "skills": {
+      "self-defense": {
+        "name": "Tự thủ",
+        "text": "Trong giai đoạn rút bài, nếu Lưu Biểu đã mất Sinh lực, ông có thể rút thêm X lá bài, X là số Sinh lực ông đã mất, rồi bỏ qua giai đoạn ra bài."
+      },
+      "imperial-clan": {
+        "name": "Tông thất",
+        "text": "Kỹ năng bắt buộc. Giới hạn bài trên tay của Lưu Biểu được cộng thêm số thế lực còn người chơi trong ván."
+      }
+    }
+  },
+  "zhong-hui": {
+    "name": "Chung Hội",
+    "title": "Kiệt ngạo dã tâm",
+    "skills": {
+      "plotting-for-power": {
+        "name": "Quyền kế",
+        "text": "Với mỗi 1 sát thương Chung Hội chịu, ông có thể rút 1 lá bài rồi đặt úp 1 lá bài trên tay cạnh thẻ Tướng, gọi là \"Quyền\". Giới hạn bài trên tay của ông được cộng thêm 1 cho mỗi \"Quyền\"."
+      },
+      "insurrection": {
+        "name": "Tự lập",
+        "text": "Giác tỉnh kỹ. Khi Chung Hội bắt đầu lượt với 3 \"Quyền\" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng \"Bài dị\"."
+      },
+      "rejection": {
+        "name": "Bài dị",
+        "text": "Một lần mỗi lượt, Chung Hội có thể bỏ 1 \"Quyền\" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ."
       }
     }
   }

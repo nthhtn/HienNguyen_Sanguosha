@@ -16,7 +16,7 @@ Rules for the Identity General Xu Sheng (pack `okf`, year 2011). Written for the
 | Item | Vietnamese |
 |---|---|
 | Name | Từ Thịnh |
-| Title | Cánh tay sắt của Giang Đông |
+| Title | Cánh tay sắt Giang Đông |
 | Broken Arms | **Phá quân:** Khi Sát của Từ Thịnh gây sát thương cho một người chơi, ông có thể bắt người đó lật mặt, và người đó rút số lá bài bằng Sinh lực còn lại của họ sau sát thương, tối đa 5. |
 
 English wording for the data file:

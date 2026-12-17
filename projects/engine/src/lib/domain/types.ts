@@ -43,6 +43,9 @@ export interface Turn {
   // After an extra turn (GrantExtraTurnEffect): the seat whose turn it was
   // granted from. The normal order resumes after it, not after the extra seat.
   resumeAfterSeatId?: string;
+  // Skills granted until the end of this turn (Paternal Souls): the General in `slot` holds `skillId` too. A new turn is
+  // built without the field, so a grant clears itself.
+  grantedSkills?: { seatId: string; slot: 'main' | 'deputy'; skillId: string }[];
   // As a human's turn begins while they hold a hidden General: the turn waits
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.
@@ -425,7 +428,8 @@ export interface Damage {
   // physical cards); `cardInstanceId` is its first physical card, if any;
   // `aimedAt` is the seat a Sha was aimed at (it stays when the damage reaches
   // another seat, through a chain or a redirect).
-  cause?: { cardInstanceId?: string; card?: UsedCard; skillId?: string; aimedAt?: string };
+  // `wine`: the Sha was boosted by Wine (Reliant on Valor reads it).
+  cause?: { cardInstanceId?: string; card?: UsedCard; skillId?: string; aimedAt?: string; wine?: true };
   // The amount when the damage was created, before the target's own armour and
   // skills changed it: what a chain passes on. Stamped on fire and thunder
   // damage as it starts to resolve, when absent.

@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Wang Yi",
+  "nameZh": "王異",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Chastity",
+      "nameZh": "贞烈",
+      "text": "Whenever she flips a judgment card, she can choose to flip a second judgment card. The second flipped card is the judgment that goes into effect."
+    },
+    {
+      "name": "Secret Plan",
+      "nameZh": "秘计",
+      "text": "At the beginning and end of her turn, if she is not at full health, she can flip a judgment card. If it is black, she draws X cards from the deck, X being the difference between her current and maximum health. She then gives these cards to any character."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-15",
+    "genderFrom": "developer (2026-12-15)",
+    "statsFrom": "developer (2026-12-15): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-wang-yi"
+  },
+  "title": "Commanding Heroine",
+  "titleZh": "快意的巾帼"
+}

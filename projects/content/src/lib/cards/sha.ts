@@ -40,6 +40,9 @@ export function shaAt(state: GameState, card: UsedCard, userSeatId: string, targ
     .map((target) => cardStep(SHA_AIMED_STEP, card, userSeatId, target, { extra }));
 }
 
+// The nature of the elemental Sha cards by id: a card converted into one (Fierce Fire) carries no `nature` of its own.
+const ELEMENTAL_NATURE: Record<string, 'fire' | 'thunder'> = { 'fire-attack': 'fire', 'lightning-attack': 'thunder' };
+
 function damageOf(step: CardStep): Effect {
   const first = step.card.physical[0]?.instanceId;
   return {
@@ -48,8 +51,8 @@ function damageOf(step: CardStep): Effect {
       source: { kind: 'seat', seatId: step.userSeatId },
       target: step.target,
       amount: 1 + (shaData(step).extra ?? 0),
-      nature: step.card.nature ?? 'normal',
-      cause: { ...(first ? { cardInstanceId: first } : {}), card: step.card, aimedAt: step.target.seatId },
+      nature: step.card.nature ?? ELEMENTAL_NATURE[step.card.as] ?? 'normal',
+      cause: { ...(first ? { cardInstanceId: first } : {}), card: step.card, aimedAt: step.target.seatId, ...((shaData(step).extra ?? 0) > 0 ? { wine: true as const } : {}) },
     },
   };
 }
@@ -94,6 +97,8 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
     name,
     category: 'basic',
     ...(nature ? { playsAs: 'sha', nature } : {}),
+    // A seat that may not answer with a Sha this turn (Galloping General, option 1) cannot, however the Sha is made.
+    answerCondition: (state, _pending, seatId) => !shaFlag(state, seatId, SHA_FLAGS.noAnswer),
     legalPlayTargets: (state, ctx, registry) => {
       return shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange).filter((id) => shaPlayableAt(state, ctx.seatId, id, registry)).map((seatId) => [{ kind: 'seat' as const, seatId }]);
     },
@@ -112,7 +117,9 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       // Extra targets that must be near the user (Close Combat) come on top: the first target, and those the
       // other bonuses add, may be anywhere in range, so at most 1 + those may be far ones.
       const near = Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraShaTargets ?? 0));
-      const anywhere = 1 + scorcher + extra;
+      // A Fire Attack may take more (Fierce Fire): the first target and these may be anywhere in range.
+      const fireExtra = nature === 'fire' ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraFireShaTargets ?? 0)) : 0;
+      const anywhere = 1 + scorcher + extra + fireExtra;
       const max = Math.min(anywhere + near, eligibleIds.length);
       // A "near" seat is within physical distance 1 AND within attack range, even when range is lifted for this Sha (Heaven's Justice).
       const range = attackRange(state, ctx.seatId, registry);

@@ -70,6 +70,8 @@ export const SHA_FLAGS = {
   anyDistance: 'sha-any-distance',
   extraTarget: 'sha-extra-target',
   none: 'sha-none',
+  // No Sha may answer a window this turn (Galloping General, option 1); `none` bars only playing one.
+  noAnswer: 'sha-no-answer',
 } as const;
 
 // Ambush: after a won Compete the turn owner's Sha at that opponent ignore its armor and distance and are not counted

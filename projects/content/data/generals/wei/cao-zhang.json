@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Cao Zhang",
+  "nameZh": "曹彰",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Galloping General",
+      "nameZh": "将驰",
+      "text": "During his Draw Phase, he can select one of the following options: draw 1 extra card, but he cannot play Sha during this turn; or draw 1 fewer card, and he can use Sha 1 additional time during his turn. Additionally, his Sha have no range restrictions."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-15",
+    "genderFrom": "developer (2026-12-15)",
+    "statsFrom": "developer (2026-12-15): Wei, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-cao-zhang"
+  },
+  "title": "Yellowed Bearded Man",
+  "titleZh": "黄须儿"
+}

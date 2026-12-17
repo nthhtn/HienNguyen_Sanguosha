@@ -1,5 +1,5 @@
 import { createGame } from 'engine';
-import { OKF_2011_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
+import { OKF_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
 import { runGame } from './runGame';
 import { checkInvariants, checkRestingState } from './invariants';
 import { firedSkills } from './forcedPairing';
@@ -12,15 +12,15 @@ const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('the pool grows by the OKF Generals only when the pack is on', () => {
     expect(identityPool(registry)).toHaveLength(57);
-    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_2011_GENERAL_IDS.length);
-    for (const id of OKF_2011_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
+    expect(identityPool(registry, ['okf'])).toHaveLength(57 + OKF_GENERAL_IDS.length);
+    for (const id of OKF_GENERAL_IDS) expect(identityPool(registry, ['okf'])).toContain(id);
   });
 
   it('8 seats, rule-based bots: games finish with no invariant broken, and Cao Zhi, once chosen, fires Fallen Bloom', () => {
     const failures: string[] = [];
     let sawCaoZhi = false;
     let bloom = false;
-    for (let seed = 1; seed <= 120 && !(sawCaoZhi && bloom); seed++) {
+    for (let seed = 1; seed <= 1000 && !(sawCaoZhi && bloom); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const resting = new Set<string>();
       const { finalState } = runGame(initial, ctx, seed * 11 + 3, 30000, 'rule-based', (s) => checkRestingState(s).forEach((v) => resting.add(v)));
@@ -44,7 +44,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let unfeeling = false;
     let mourning = false;
-    for (let seed = 1; seed <= 600 && !(unfeeling && mourning); seed++) {
+    for (let seed = 1; seed <= 1000 && !(unfeeling && mourning); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 19 + 7, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
@@ -162,7 +162,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let exposure = false;
     let amend = false;
-    for (let seed = 1; seed <= 600 && !(exposure && amend); seed++) {
+    for (let seed = 1; seed <= 2000 && !(exposure && amend); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 41 + 19, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
@@ -242,7 +242,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
   it('without the pack no game ever deals an OKF General', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const state = createGame(identityMode, registry, seatIds(8), seed);
-      for (const id of OKF_2011_GENERAL_IDS) expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain(id);
+      for (const id of OKF_GENERAL_IDS) expect(Object.values(state.generalSelection!.candidates).flat()).not.toContain(id);
     }
   });
 });

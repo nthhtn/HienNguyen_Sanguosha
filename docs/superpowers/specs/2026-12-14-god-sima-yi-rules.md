@@ -18,7 +18,7 @@ Rules for the Identity General God Sima Yi (pack `mountain`). Written for the `a
 | Name | Thần Tư Mã Ý |
 | Title | Tấn quốc chi tổ (draft) |
 | Command to Endure | **Nhẫn giới:** Thần Tư Mã Ý nhận một dấu Nhẫn cho mỗi điểm sát thương ông phải chịu và mỗi lá bài ông bỏ trong giai đoạn bỏ bài. |
-| Promotion | **Bái ấn:** Kỹ năng thức tỉnh: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: "Quỷ tài", "Phóng trục", "Hoàn sát", "Chế hành" và "Tập trí" khi phù hợp. |
+| Promotion | **Bái ấn:** Giác tỉnh kỹ: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: "Quỷ tài", "Phóng trục", "Hoàn sát", "Chế hành" và "Tập trí" khi phù hợp. |
 | Breaking Links | **Liên phá:** Nếu Thần Tư Mã Ý giết một người chơi khác, ông có thể chơi một lượt ngay sau lượt hiện tại. |
 
 ## Command to Endure (忍诫)

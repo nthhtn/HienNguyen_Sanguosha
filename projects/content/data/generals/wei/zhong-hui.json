@@ -1,0 +1,34 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Zhong Hui",
+  "nameZh": "钟会",
+  "pack": "okf",
+  "year": 2012,
+  "skills": [
+    {
+      "name": "Plotting for Power",
+      "nameZh": "权计",
+      "text": "For each 1 point of damage he takes, he can draw 1 card and then set 1 hand card face down beside his General card. These are called Rites. His hand limit is increased by 1 for each Rite."
+    },
+    {
+      "name": "Insurrection",
+      "nameZh": "自立",
+      "text": "Awakened Ability: When he begins his turn with 3 or more Rites, he must either recover 1 HP or draw 2 cards. He then reduces his maximum HP by 1 and gains Rejection."
+    },
+    {
+      "name": "Rejection",
+      "nameZh": "排异",
+      "text": "Once per turn, he can discard 1 Rite and choose any character to draw 2 cards. If that character then has more hand cards than he does, he deals 1 damage to that character."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-17",
+    "genderFrom": "developer (2026-12-17)",
+    "statsFrom": "developer (2026-12-17): Wei, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-zhong-hui"
+  },
+  "title": "With Unruly Ambition",
+  "titleZh": "桀骜的野心家"
+}

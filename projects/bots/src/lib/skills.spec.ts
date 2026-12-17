@@ -5,7 +5,7 @@ import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
 describe('may-skills the bot always uses', () => {
-  it.each(['evil-hero', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology', 'fallen-bloom', 'wine-poems', 'mourning'])('%s', (skillId) => {
+  it.each(['evil-hero', 'plotting-for-power', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology', 'fallen-bloom', 'wine-poems', 'mourning'])('%s', (skillId) => {
     expect(picked(decide(asking(table(), skillId)))).toBe('use');
   });
 
@@ -524,5 +524,159 @@ describe('Cao Zhi (OKF 2011)', () => {
     const options = getLegalActions(open, 'seat-a', registry);
     expect(options.some((a) => a.kind === 'UseConversionAction')).toBe(true);
     expect(decide(open).kind).toBe('UseConversionAction');
+  });
+});
+
+describe('Galloping General (Cao Zhang)', () => {
+  const choosing = (hand: CardInstance[], opts: Parameters<typeof table>[1] = {}): GameState => ({
+    ...table({ 'seat-a:hand': hand }, { seats: 6, ...opts }),
+    pendingChoice: {
+      id: 'g', seatId: 'seat-a', verb: 'pick',
+      reason: { kind: 'ability', owner: general('seat-a', 'galloping-general'), abilityId: 'galloping-general' },
+      options: [
+        { id: 'galloping-more', shows: { kind: 'label', text: 'more' }, effects: [] },
+        { id: 'galloping-less', shows: { kind: 'label', text: 'less' }, effects: [] },
+        { id: 'decline', shows: { kind: 'decline' }, effects: [] },
+      ],
+    },
+  });
+  it('takes the fewer-card option with 2 Sha and a foe out of reach', () => {
+    expect(picked(decide(choosing([card('s1', 'sha'), card('s2', 'sha')])))).toBe('galloping-less');
+  });
+  it('takes the extra card with no Sha, and declines with a single Sha', () => {
+    expect(picked(decide(choosing([card('x', 'shan')])))).toBe('galloping-more');
+    expect(picked(decide(choosing([card('s1', 'sha'), card('x', 'shan')])))).toBe('decline');
+  });
+});
+
+describe('Xun You (Element of Surprise, Wisdom and Foolishness)', () => {
+  const xy = { generals: { 'seat-a': ['xun-you', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const toolChoice = (ids: string[]): GameState => ({
+    ...table({}, xy),
+    pendingChoice: {
+      id: 't', seatId: 'seat-a', verb: 'pick',
+      reason: { kind: 'ability', owner: general('seat-a', 'element-of-surprise'), abilityId: 'element-of-surprise' },
+      options: [...ids.map((id) => ({ id: `tool/${id}`, shows: { kind: 'label' as const, text: id }, effects: [] })), { id: 'decline', shows: { kind: 'decline' as const }, effects: [] }],
+    },
+  });
+  it('uses Wisdom and Foolishness whenever asked', () => {
+    expect(picked(decide(asking(table({}, xy), 'wisdom-and-foolishness')))).toBe('use');
+  });
+  it('picks Barbarians against many foes, else Draw Two', () => {
+    expect(picked(decide(toolChoice(['barbarians', 'duel', 'draw-two'])))).toBe('tool/barbarians');
+    expect(picked(decide(toolChoice(['draw-two'])))).toBe('tool/draw-two');
+  });
+  it('starts the skill only with 3 or more hand cards', () => {
+    const three = table({ 'seat-a:hand': [card('a', 'shan'), card('b', 'shan'), card('c', 'shan')] }, xy);
+    const two = table({ 'seat-a:hand': [card('a', 'shan'), card('b', 'shan')] }, xy);
+    expect(picked(decide(three))).toBe('UseSkillAction');
+    expect(picked(decide(two))).not.toBe('UseSkillAction');
+  });
+});
+
+describe('Wang Yi (Chastity, Secret Plan)', () => {
+  const wy = { generals: { 'seat-a': ['wang-yi', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const judging = (card1: CardInstance): GameState => ({
+    ...asking(table({}, wy), 'chastity'),
+    judgmentView: { seatId: 'seat-a', reader: { kind: 'skill', owner: general('seat-a', 'secret-plan') }, card: card1, changes: [], settled: false, rounds: 0 },
+  });
+  it('flips a second card only when the first is bad for her', () => {
+    expect(picked(decide(judging(card('b', 'sha', 'club', 5))))).toBe('decline');
+    expect(picked(decide(judging(card('r', 'sha', 'heart', 5))))).toBe('use');
+  });
+  it('uses Secret Plan, and gives the cards to the ally with the fewest hand cards', () => {
+    expect(picked(decide(asking(table({}, wy), 'secret-plan')))).toBe('use');
+    const give: GameState = {
+      ...table({ 'seat-a:hand': [card('x', 'shan'), card('y', 'shan')], 'seat-b:hand': [card('z', 'shan')] }, wy),
+      pendingChoice: {
+        id: 'g', seatId: 'seat-a', verb: 'give',
+        reason: { kind: 'ability', owner: general('seat-a', 'secret-plan'), abilityId: 'secret-plan' },
+        options: ['seat-a', 'seat-b', 'seat-c', 'seat-d'].map((id) => ({ id, shows: { kind: 'seat' as const, seatId: id }, effects: [] })),
+      },
+    };
+    expect(picked(decide(give))).toBe('seat-b');
+  });
+});
+
+describe('Ma Dai (Sneak Attack)', () => {
+  const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } as const;
+  const asked = (hp: number, targetId = 'seat-b') => asking(table({}, { generals: { 'seat-a': ['ma-dai', 'filler-dong-zhuo'] as [string, string] }, kingdoms, hp: { [targetId]: hp } }), 'sneak-attack', targetId);
+  it('uses it on a foe who would survive the damage, not on one it would kill, nor on an ally', () => {
+    expect(picked(decide(asked(4)))).toBe('use');
+    expect(picked(decide(asked(1)))).toBe('decline');
+    expect(picked(decide(asked(4, 'seat-c')))).toBe('decline');
+  });
+});
+
+describe('Liao Hua (Aspiration)', () => {
+  it('uses Aspiration whenever asked', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['liao-hua', 'filler-dong-zhuo'] as [string, string] } }), 'aspiration')))).toBe('use');
+  });
+});
+
+describe('Guan Xing and Zhang Bao (Paternal Souls)', () => {
+  it('uses Paternal Souls whenever asked', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': ['guan-xing-and-zhang-bao', 'filler-dong-zhuo'] as [string, string] } }), 'paternal-souls')))).toBe('use');
+  });
+});
+
+describe('Bu Lianshi (Pity, Memory)', () => {
+  const kingdoms = { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const;
+  const bl = { generals: { 'seat-a': ['bu-lianshi', 'filler-dong-zhuo'] as [string, string] }, kingdoms };
+  const selecting = (step: string, ids: string[], cards: Parameters<typeof table>[0] = {}): GameState => ({
+    ...table(cards, bl),
+    pendingSelection: {
+      id: 's', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-a', 'pity'), abilityId: 'pity' }, of: 'seats', eligibleIds: ids, min: 1, max: 1,
+      then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner: general('seat-a', 'pity'), step } } as never,
+    } as never,
+  });
+  it('Pity: the first pick is the ally with the fewest cards, the second the foe with the most', () => {
+    const cards = { 'seat-b:hand': [card('b1', 'shan')], 'seat-c:hand': [card('c1', 'shan'), card('c2', 'shan'), card('c3', 'shan')], 'seat-d:hand': [card('d1', 'shan'), card('d2', 'shan')] };
+    expect(picked(decide(selecting('first', ['seat-b', 'seat-c', 'seat-d'], cards)))).toEqual(['seat-b']);
+    expect(picked(decide(selecting('second', ['seat-c', 'seat-d'], cards)))).toEqual(['seat-c']);
+  });
+  it('Memory: gives to the hurt ally, else an ally, never to a foe', () => {
+    const choosing = (hp: number): GameState => ({
+      ...table({}, { ...bl, hp: { 'seat-b': hp } }),
+      pendingChoice: {
+        id: 'm', seatId: 'seat-a', verb: 'give', reason: { kind: 'ability', owner: general('seat-a', 'memory'), abilityId: 'memory' },
+        options: [...['seat-b', 'seat-c', 'seat-d'].map((id) => ({ id, shows: { kind: 'seat' as const, seatId: id }, effects: [] })), { id: 'decline', shows: { kind: 'decline' as const }, effects: [] }],
+      },
+    });
+    expect(picked(decide(choosing(2)))).toBe('seat-b');
+    const noAlly: GameState = { ...choosing(2), pendingChoice: { ...choosing(2).pendingChoice!, options: choosing(2).pendingChoice!.options.filter((o) => o.id !== 'seat-b') } };
+    expect(picked(decide(noAlly))).toBe('decline');
+  });
+});
+
+describe('Cheng Pu (Strong Wine)', () => {
+  const cp = { generals: { 'seat-a': ['cheng-pu', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  it('pours a token for an ally or himself, not for a foe', () => {
+    expect(picked(decide(asking(table({}, cp), 'strong-wine', 'seat-b')))).toBe('use');
+    expect(picked(decide(asking(table({}, cp), 'strong-wine', 'seat-c')))).toBe('decline');
+  });
+});
+
+describe('Han Dang (Horsebow, Relief)', () => {
+  const kingdoms = { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const;
+  const hd = { generals: { 'seat-a': ['han-dang', 'filler-dong-zhuo'] as [string, string] }, kingdoms };
+  const reliefChoice = (targetId: string): GameState => ({
+    ...table({}, hd),
+    pendingChoice: {
+      id: 'r', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', 'relief'), abilityId: 'relief', targetSeatId: targetId },
+      options: [{ id: 'w1', shows: { kind: 'label', text: 'W' }, effects: [] }, { id: 'relief-draw', shows: { kind: 'label', text: 'D' }, effects: [] }],
+    },
+  });
+  it('Relief: lets an ally draw, discards a Weapon against a foe', () => {
+    expect(picked(decide(reliefChoice('seat-b')))).toBe('relief-draw');
+    expect(picked(decide(reliefChoice('seat-c')))).toBe('w1');
+  });
+});
+
+describe('Liu Biao (Self Defense)', () => {
+  const lb = (hp: number) => asking(table({}, { generals: { 'seat-a': ['liu-biao', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': hp } }), 'self-defense');
+  it('uses it with 2 or more HP lost, keeps the Play Phase with 1', () => {
+    expect(picked(decide(lb(2)))).toBe('use');
+    expect(picked(decide(lb(3)))).toBe('decline');
   });
 });

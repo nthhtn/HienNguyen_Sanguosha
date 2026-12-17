@@ -1,5 +1,5 @@
 import { generalsData } from '../../data/generals';
-import { GENERAL_SKILLS, OKF_2011_GENERAL_IDS } from './generals';
+import { GENERAL_SKILLS, OKF_GENERAL_IDS } from './generals';
 import { lookupGeneral } from 'engine';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { readyKingdomWarsSkills } from './kingdomWarsSkills';
@@ -24,7 +24,7 @@ describe('buildContentRegistry', () => {
 
   it('builds every data-driven general: 25 Base, 32 from the expansions (Forest Dong Zhuo replaces the placeholder), and the OKF 2011 Generals so far', () => {
     const registry = buildContentRegistry();
-    expect(identityGenerals().length).toBe(65 + OKF_2011_GENERAL_IDS.length);
+    expect(identityGenerals().length).toBe(65 + OKF_GENERAL_IDS.length);
     expect(registry.generals.has('cao-cao')).toBe(true);
     expect(registry.generals.has('dong-zhuo')).toBe(true);
   });
@@ -76,7 +76,7 @@ describe('buildContentRegistry', () => {
     it('registers all 60 under the kingdomWars: prefix, beside the Identity ids (65 base, plus the OKF 2011 Generals so far)', () => {
       expect(kingdomWarsGenerals().length).toBe(60);
       expect(kingdomWarsGenerals().map((g) => g.id).sort()).toEqual(kingdomWarsGeneralRecords().map((r) => kingdomWarsGeneralId(r.id)).sort());
-      expect(registry.generals.size).toBe(60 + 65 + OKF_2011_GENERAL_IDS.length);
+      expect(registry.generals.size).toBe(60 + 65 + OKF_GENERAL_IDS.length);
     });
 
     it('takes kingdom, HP and gender from the record', () => {

@@ -10,6 +10,7 @@ import { lamentOutcome, militaryFarmOutcome } from './generals/mountain';
 import { ironCavalryOutcome } from './generals/shu';
 import { lightningStrikeOutcome } from './generals/wind';
 import { riverGoddessOutcome, unyieldingOutcome } from './generals/wei';
+import { secretPlanOutcome, sneakAttackOutcome } from './generals/okf2012';
 
 // What a settled judgment will do to the table, in outcome keys that `judgmentOutcomeText`
 // (display.ts) has text for. Every decision is the reader's own: the function its `onJudged`
@@ -72,6 +73,9 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'military-farm': { farm: good(), discard: bad() },
   'violent-tyrant': { heal: good(), nothing: bad() },
   'fighting-soul': { saved: good(), dies: bad() },
+  'secret-plan': { black: good(), red: bad() },
+  // The target is the seat affected: its max HP is cut, or the damage simply goes ahead.
+  'sneak-attack': { cut: bad(), damage: neutral },
   lament: { heal: good(), draw: good(), discard2: good(), discard1: good(), 'face-down': good(), 'face-up': good(), none: bad() },
 };
 
@@ -117,6 +121,12 @@ const READERS: Record<string, Decide> = {
   'violent-tyrant': (state, view, registry) => ({ key: violentTyrantOutcome(state, view.seatId, view.card, registry) }),
   'fighting-soul': (_state, view) => ({ key: fightingSoulOutcome(view.card) }),
   // The judged seat is the victim; the damage source rides in the judgment's data.
+  'secret-plan': (state, view, registry) => ({ key: secretPlanOutcome(state, view.seatId, view.card, registry) }),
+  // The judged seat is Ma Dai; the target of his Sha rides in the judgment's data.
+  'sneak-attack': (state, view, registry) => {
+    const target = (view.data?.['damage'] as { target?: { seatId?: string } } | undefined)?.target?.seatId ?? null;
+    return { key: sneakAttackOutcome(state, view.seatId, view.card, registry), source: target };
+  },
   lament: (state, view, registry) => {
     const source = view.data?.['source'] as string | undefined;
     return { key: lamentOutcome(state, view.seatId, source, view.card, registry), source: source ?? null };
@@ -127,6 +137,7 @@ const READERS: Record<string, Decide> = {
 const AFFECTED: Record<string, (view: JudgmentView, decision: Decision) => string | undefined> = {
   'iron-cavalry': (view) => (view.data?.['step'] as { target?: { seatId?: string } } | undefined)?.target?.seatId,
   unyielding: (_view, decision) => decision.source ?? undefined,
+  'sneak-attack': (_view, decision) => decision.source ?? undefined,
 };
 
 // The ids of every reader with an outcome (for the coverage spec).

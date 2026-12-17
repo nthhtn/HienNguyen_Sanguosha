@@ -394,6 +394,14 @@ function decide(
     const wineVia = legal.find((a): a is UseConversion => a.kind === 'UseConversionAction' && !a.pendingResponseId && a.targets.length === 0 && conversionAs(a, view, registry) === 'wine' && conversionSpare(view, self, a, registry));
     if (wineVia && wineOk) return take(wineVia);
     // Whenever the engine offers a Sha (Crossbow lifts the limit); the safety cap still ends the turn.
+    // Fierce Fire: a plain Sha as a Fire Attack (1 more target), at the weakest non-ally, while the HP loss is affordable.
+    const [fireVia] = legal
+      .filter((a): a is UseConversion => a.kind === 'UseConversionAction' && !a.pendingResponseId && a.targets.length >= 1 && conversionAs(a, view, registry) === 'fire-attack')
+      .map((a) => ({ a, target: view.seats.find((s) => s.id === a.targets[0].seatId) }))
+      .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && !t.target.eliminated && attackable(view, self, t.target, rank))
+      .sort((x, y) => rank(view, self, y.target) - rank(view, self, x.target) || x.target.index - y.target.index)
+      .map((t) => t.a);
+    if (fireVia && self.combinedHp > 1 && conversionSpare(view, self, fireVia, registry)) return take(fireVia, 1);
     const [sha] = shaPlays;
     if (sha) return take(sha, 1);
     // A conversion into a Sha (Serpent Spear, Fighting Saint…): with no real Sha, at the weakest non-ally.
