@@ -19,7 +19,7 @@ Rules for the Identity General Zhong Hui (pack `okf`, year 2012; designed for 20
 | Name | Chung Hội |
 | Title | Kẻ dã tâm ngạo mạn |
 | Plotting for Power | **Quyền kế:** Với mỗi 1 sát thương Chung Hội chịu, ông có thể rút 1 lá bài rồi đặt úp 1 lá bài trên tay cạnh thẻ Tướng, gọi là "Quyền". Giới hạn bài trên tay của ông được cộng thêm 1 cho mỗi "Quyền". |
-| Insurrection | **Tự lập:** Kỹ năng thức tỉnh. Khi Chung Hội bắt đầu lượt với 3 "Quyền" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng "Bài dị". |
+| Insurrection | **Tự lập:** Giác tỉnh kỹ. Khi Chung Hội bắt đầu lượt với 3 "Quyền" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng "Bài dị". |
 | Rejection | **Bài dị:** Một lần mỗi lượt, Chung Hội có thể bỏ 1 "Quyền" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ. |
 
 English wording for the data file:
@@ -56,7 +56,7 @@ New prompts and texts, also drafts for approval:
 
 ## Insurrection (自立)
 
-- **Wording.** "Awakened Ability: When Zhong Hui begins his turn with three or more Rites, he must either recover one health or draw two cards. He then decreases his maximum health by one and gains the ability 'Rejection.'"
+- **Wording.** "Awakening: When Zhong Hui begins his turn with three or more Rites, he must either recover one health or draw two cards. He then decreases his maximum health by one and gains the ability 'Rejection.'"
 - **Table.** Compulsory awakening at the start of his turn (`awakeningAtTurnStart`, as Strategic Pass and Follow the Master are), once; condition: 3 or more Rites.
 - **Effect, in order.**
   1. He chooses: recover 1 HP (only offered when he is hurt) or draw 2 cards. At full HP he draws 2.

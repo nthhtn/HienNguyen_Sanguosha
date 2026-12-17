@@ -18,7 +18,7 @@ Rules for the Identity General God Sima Yi (pack `mountain`). Written for the `a
 | Name | Thần Tư Mã Ý |
 | Title | Tấn quốc chi tổ (draft) |
 | Command to Endure | **Nhẫn giới:** Thần Tư Mã Ý nhận một dấu Nhẫn cho mỗi điểm sát thương ông phải chịu và mỗi lá bài ông bỏ trong giai đoạn bỏ bài. |
-| Promotion | **Bái ấn:** Kỹ năng thức tỉnh: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: "Quỷ tài", "Phóng trục", "Hoàn sát", "Chế hành" và "Tập trí" khi phù hợp. |
+| Promotion | **Bái ấn:** Giác tỉnh kỹ: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: "Quỷ tài", "Phóng trục", "Hoàn sát", "Chế hành" và "Tập trí" khi phù hợp. |
 | Breaking Links | **Liên phá:** Nếu Thần Tư Mã Ý giết một người chơi khác, ông có thể chơi một lượt ngay sau lượt hiện tại. |
 
 ## Command to Endure (忍诫)
@@ -32,7 +32,7 @@ Rules for the Identity General God Sima Yi (pack `mountain`). Written for the `a
 
 ## Promotion (拜印)
 
-- **Wording.** "Awakened Ability: If Sima Yi has more than three Endurance Tokens at the beginning of his turn, he must reduce his maximum health level by one. He then permanently acquires the ability to discard an Endurance Token to use any of these abilities when applicable: 'Devil,' 'Exile,' 'Complete Kill,' 'Reconsider,' and 'Gathering Wisdom.'"
+- **Wording.** "Awakening: If Sima Yi has more than three Endurance Tokens at the beginning of his turn, he must reduce his maximum health level by one. He then permanently acquires the ability to discard an Endurance Token to use any of these abilities when applicable: 'Devil,' 'Exile,' 'Complete Kill,' 'Reconsider,' and 'Gathering Wisdom.'"
 - **Table.** An awakening skill (`awakeningAtTurnStart`): compulsory, once per game. Condition: 4 or more Endurance Tokens at the start of his own turn.
 - **Awakening.** He reduces his Max HP by 1 (the awakening happens even if it would leave him at HP above the new maximum, which is then lowered too). The tokens are kept.
 - **The five skills (developer's answer: existing skills, 1 token per use).**

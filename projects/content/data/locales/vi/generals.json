@@ -233,7 +233,7 @@
       },
       "follow-the-master": {
         "name": "Chí kế",
-        "text": "Kỹ năng thức tỉnh: Khi bắt đầu lượt của Khương Duy mà ông không có bài trên tay, ông phải hồi một Sinh lực hoặc rút hai lá bài. Sau đó ông giảm Sinh lực tối đa đi một và vĩnh viễn có kỹ năng Quan tinh."
+        "text": "Giác tỉnh kỹ: Khi bắt đầu lượt của Khương Duy mà ông không có bài trên tay, ông phải hồi một Sinh lực hoặc rút hai lá bài. Sau đó ông giảm Sinh lực tối đa đi một và vĩnh viễn có kỹ năng Quan tinh."
       }
     }
   },
@@ -421,7 +421,7 @@
       },
       "strategic-pass": {
         "name": "Tạc hiểm",
-        "text": "Kỹ năng thức tỉnh: Khi bắt đầu lượt của Đặng Ngải mà ông có từ ba Điền trở lên, ông phải giảm Sinh lực tối đa đi một. Sau đó ông vĩnh viễn có khả năng dùng Điền làm Thuận Thủ Khiên Dương."
+        "text": "Giác tỉnh kỹ: Khi bắt đầu lượt của Đặng Ngải mà ông có từ ba Điền trở lên, ông phải giảm Sinh lực tối đa đi một. Sau đó ông vĩnh viễn có khả năng dùng Điền làm Thuận Thủ Khiên Dương."
       }
     }
   },
@@ -1003,7 +1003,7 @@
       },
       "promotion": {
         "name": "Bái ấn",
-        "text": "Kỹ năng thức tỉnh: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: \"Quỷ tài\", \"Phóng trục\", \"Hoàn sát\", \"Chế hành\" và \"Tập trí\" khi phù hợp."
+        "text": "Giác tỉnh kỹ: Nếu vào đầu lượt, Thần Tư Mã Ý có nhiều hơn ba dấu Nhẫn, ông phải giảm một Sinh lực tối đa. Sau đó ông vĩnh viễn có thể bỏ một dấu Nhẫn để dùng một trong các kỹ năng: \"Quỷ tài\", \"Phóng trục\", \"Hoàn sát\", \"Chế hành\" và \"Tập trí\" khi phù hợp."
       },
       "breaking-links": {
         "name": "Liên phá",
@@ -1163,7 +1163,7 @@
       },
       "insurrection": {
         "name": "Tự lập",
-        "text": "Kỹ năng thức tỉnh. Khi Chung Hội bắt đầu lượt với 3 \"Quyền\" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng \"Bài dị\"."
+        "text": "Giác tỉnh kỹ. Khi Chung Hội bắt đầu lượt với 3 \"Quyền\" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng \"Bài dị\"."
       },
       "rejection": {
         "name": "Bài dị",
