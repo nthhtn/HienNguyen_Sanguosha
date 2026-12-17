@@ -953,3 +953,123 @@ describe('Liu Biao: Imperial Clan', () => {
     expect(limitOf(out)).toBe(2 + 3);
   });
 });
+
+describe('Zhong Hui: Plotting for Power, Insurrection, Rejection', () => {
+  const zh = { generals: { 'seat-a': ['zhong-hui', 'filler-dong-zhuo'] as [string, string] } };
+  const rites = (n: number, prefix = 'r') => Array.from({ length: n }, (_, i) => card(`${prefix}${i}`, 'shan', 'heart', 5 + i));
+  const hit = (amount: number, cards: Record<string, ReturnType<typeof card>[]> = {}, o = {}) =>
+    h.run(table({ drawPile: pile(6), 'seat-a:hand': [card('x', 'sha'), card('y', 'shan')], ...cards }, { ...zh, ...o }), [
+      { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount, nature: 'normal' } },
+    ]);
+
+  describe('Plotting for Power', () => {
+    it('is asked after damage; using it draws 1 card then he sets 1 hand card aside as a Rite', () => {
+      let s = hit(1);
+      expect(askedAbout(s)).toBe('plotting-for-power');
+      s = h.use(s);
+      expect(handIds(s, 'seat-a')).toHaveLength(3);
+      expect(s.pendingSelection?.eligibleIds.sort()).toEqual(handIds(s, 'seat-a').sort());
+      expect(s.pendingSelection?.onCancel).toBeUndefined();
+      s = h.select(s, 'x');
+      expect(ids(s, 'seat-a:stash')).toEqual(['x']);
+      expect(handIds(s, 'seat-a')).toHaveLength(2);
+    });
+
+    it('declining leaves the hand and stash alone', () => {
+      const s = h.decline(hit(1));
+      expect(handIds(s, 'seat-a')).toEqual(['x', 'y']);
+      expect(ids(s, 'seat-a:stash')).toEqual([]);
+    });
+
+    it('is asked once per point of damage, each draw followed by its set-aside', () => {
+      let s = h.select(h.use(hit(2)), 'x');
+      expect(askedAbout(s)).toBe('plotting-for-power');
+      s = h.select(h.use(s), 'y');
+      expect(ids(s, 'seat-a:stash').sort()).toEqual(['x', 'y']);
+      expect(handIds(s, 'seat-a')).toHaveLength(2);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('he may use it for one point and decline the next', () => {
+      const s = h.decline(h.select(h.use(hit(2)), 'x'));
+      expect(ids(s, 'seat-a:stash')).toEqual(['x']);
+    });
+
+    it('each Rite raises his hand limit by 1', () => {
+      const base = h.settle(table({ 'seat-a:hand': [] }, { ...zh }));
+      const withRites = h.settle(table({ 'seat-a:hand': [], 'seat-a:stash': rites(2) }, { ...zh }));
+      expect(handLimit(withRites, 'seat-a', h.ctx.registry)).toBe(handLimit(base, 'seat-a', h.ctx.registry) + 2);
+    });
+  });
+
+  describe('Insurrection', () => {
+    const turnStart = (rite: number, o = {}) =>
+      h.settle(table({ 'seat-a:hand': [], 'seat-a:stash': rites(rite), drawPile: pile(6) }, { ...zh, owner: 'seat-d', phase: 'End', hp: { 'seat-a': 3 }, ...o }));
+
+    it('with 3 Rites at the start of his turn: recover 1 HP or draw 2, then max HP -1', () => {
+      let s = turnStart(3);
+      expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['recover', 'draw']);
+      s = h.choose(s, 'recover');
+      expect(s.seats[0]).toMatchObject({ combinedHp: 3, maxCombinedHp: 3 });
+      expect(s.seats[0].marks?.['awakened:insurrection']).toBe(1);
+    });
+
+    it('the draw option draws 2', () => {
+      const s = h.choose(turnStart(3), 'draw');
+      expect(handIds(s, 'seat-a').length).toBeGreaterThanOrEqual(2);
+      expect(s.seats[0].maxCombinedHp).toBe(3);
+    });
+
+    it('at full HP he just draws 2 and loses 1 max HP', () => {
+      const s = turnStart(3, { hp: { 'seat-a': 4 } });
+      expect(s.pendingChoice).toBeUndefined();
+      expect(s.seats[0].maxCombinedHp).toBe(3);
+      expect(s.seats[0].marks?.['awakened:insurrection']).toBe(1);
+    });
+
+    it('with fewer than 3 Rites he does not awaken', () => {
+      const s = turnStart(2);
+      expect(s.seats[0].maxCombinedHp).toBe(4);
+      expect(s.seats[0].marks?.['awakened:insurrection']).toBeUndefined();
+    });
+  });
+
+  describe('Rejection', () => {
+    const awake = (o: Record<string, ReturnType<typeof card>[]> = {}, asleep = false) => {
+      const base = table({ 'seat-a:stash': rites(2), 'seat-a:hand': [card('x', 'shan')], 'seat-b:hand': [card('b1', 'shan')], drawPile: pile(6), ...o }, { ...zh, phase: 'Play', owner: 'seat-a' });
+      return asleep ? base : { ...base, seats: base.seats.map((x) => (x.id === 'seat-a' ? { ...x, marks: { 'awakened:insurrection': 1 } } : x)) };
+    };
+    const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'rejection');
+    const run = (s: GameState, target: string) => h.select(h.useSkill(s, 'seat-a', 'rejection'), target);
+
+    it('is not offered before Insurrection, without a Rite, or after use this turn', () => {
+      expect(offered(awake({}, true))).toBe(false);
+      expect(offered(awake({ 'seat-a:stash': [] }))).toBe(false);
+      expect(offered(awake())).toBe(true);
+      expect(offered(run(awake(), 'seat-b'))).toBe(false);
+    });
+
+    it('discards 1 Rite and the chosen seat draws 2', () => {
+      const s = run(awake(), 'seat-b');
+      expect(ids(s, 'seat-a:stash')).toHaveLength(1);
+      expect(ids(s, 'discardPile')).toHaveLength(1);
+      expect(handIds(s, 'seat-b')).toHaveLength(3);
+    });
+
+    it('deals 1 damage when the seat then has more hand cards than he does', () => {
+      const s = run(awake(), 'seat-b');
+      expect(s.seats.find((x) => x.id === 'seat-b')!.combinedHp).toBe(3);
+    });
+
+    it('deals no damage when the seat does not exceed his hand', () => {
+      const s = run(awake({ 'seat-a:hand': [card('x1', 'shan'), card('x2', 'shan'), card('x3', 'shan')] }), 'seat-b');
+      expect(s.seats.find((x) => x.id === 'seat-b')!.combinedHp).toBe(4);
+    });
+
+    it('he may choose himself: draws 2, no damage to himself', () => {
+      const s = run(awake(), 'seat-a');
+      expect(handIds(s, 'seat-a')).toHaveLength(3);
+      expect(s.seats.find((x) => x.id === 'seat-a')!.combinedHp).toBe(4);
+    });
+  });
+});

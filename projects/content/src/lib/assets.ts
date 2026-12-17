@@ -83,7 +83,7 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 const NO_DEATH_VOICE = new Set([
   'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
   'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun',
-  'cao-zhang', 'xun-you', 'wang-yi', 'ma-dai', 'liao-hua', 'guan-xing-and-zhang-bao', 'bu-lianshi', 'cheng-pu', 'han-dang', 'hua-xiong', 'liu-biao',
+  'cao-zhang', 'xun-you', 'wang-yi', 'ma-dai', 'liao-hua', 'guan-xing-and-zhang-bao', 'bu-lianshi', 'cheng-pu', 'han-dang', 'hua-xiong', 'liu-biao', 'zhong-hui',
 ]);
 
 // A General's death voice: /audio/death/generals/<skin>.ogg, named like the skin by its pinyin and

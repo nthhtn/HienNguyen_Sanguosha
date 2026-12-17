@@ -95,7 +95,10 @@
     "horsebow": "Bỏ 1 lá bài: Sát của bạn tới mọi khoảng cách trong lượt; nếu là trang bị, bạn còn bỏ 1 lá của người chơi khác",
     "relief": "Một lần mỗi ván: chọn một người chơi; ai có người đó trong tầm bỏ 1 lá vũ khí hoặc cho người đó rút 1 lá bài",
     "reliant-on-valor": "Chịu sát thương từ Sát đỏ hoặc Sát có Tửu: giảm 1 Sinh lực tối đa",
-    "self-defense": "Rút thêm số lá bằng Sinh lực đã mất, rồi bỏ qua giai đoạn ra bài"
+    "self-defense": "Rút thêm số lá bằng Sinh lực đã mất, rồi bỏ qua giai đoạn ra bài",
+    "plotting-for-power": "Rút 1 lá bài, rồi đặt 1 lá trên tay làm Quyền",
+    "insurrection": "Hồi 1 Sinh lực hoặc rút 2 lá bài, rồi giảm 1 Sinh lực tối đa và có Bài dị",
+    "rejection": "Bỏ 1 Quyền: một người chơi rút 2 lá bài, nếu có nhiều bài hơn bạn thì chịu 1 sát thương"
   },
   "selection": {
     "reconsider": {
@@ -256,6 +259,14 @@
     "relief": {
       "prompt": "Chọn người chơi",
       "confirm": "Chọn"
+    },
+    "plotting-for-power": {
+      "prompt": "Chọn một lá bài trên tay để đặt làm Quyền",
+      "confirm": "Đặt làm Quyền"
+    },
+    "rejection": {
+      "prompt": "Chọn một người chơi để rút 2 lá bài",
+      "confirm": "Chọn"
     }
   },
   "seatPick": {
@@ -292,7 +303,8 @@
     "kingdomWars:bequeathed-strategy": "Chọn một lá bài để đưa trước; lá còn lại được đưa sau",
     "kingdomWars:sorrow": "Chọn Tướng của {target} sẽ mất kỹ năng",
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại",
-    "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài"
+    "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài",
+    "insurrection": "Chọn cách Tự lập giúp bạn"
   },
   "stepSelection": {
     "divine-anger/discarded": {

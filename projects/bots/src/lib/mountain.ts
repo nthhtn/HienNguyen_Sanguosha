@@ -114,6 +114,7 @@ export function mountainChoice(view: GameState, me: Seat, choice: PendingChoice,
       const count = (slot: string) => (killer ? skillsInPlay(view, killer, registry, true).filter((x) => x.owner.slot === slot).length : 0);
       return choice.options.reduce<string | null>((best, o) => (best === null || count(o.id) > count(best) ? o.id : best), null);
     }
+    case 'insurrection':
     case 'follow-the-master':
       return choice.options.some((o) => o.id === 'recover') ? 'recover' : null;
     case 'incarnation': {

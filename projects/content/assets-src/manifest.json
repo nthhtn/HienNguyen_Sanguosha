@@ -909,6 +909,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-zhen-ji",
     "width": 660
   },
+  "zhong-hui": {
+    "crawledAt": "2026-12-17",
+    "height": 651,
+    "localPath": "generals/cards/wei/zhong-hui",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-zhong-hui",
+    "width": 445
+  },
   "zhou-tai": {
     "crawledAt": "2026-10-02",
     "height": 977,

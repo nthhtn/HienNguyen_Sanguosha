@@ -1152,5 +1152,23 @@
         "text": "Kỹ năng bắt buộc. Giới hạn bài trên tay của Lưu Biểu được cộng thêm số thế lực còn người chơi trong ván."
       }
     }
+  },
+  "zhong-hui": {
+    "name": "Chung Hội",
+    "title": "Kẻ dã tâm ngạo mạn",
+    "skills": {
+      "plotting-for-power": {
+        "name": "Quyền kế",
+        "text": "Với mỗi 1 sát thương Chung Hội chịu, ông có thể rút 1 lá bài rồi đặt úp 1 lá bài trên tay cạnh thẻ Tướng, gọi là \"Quyền\". Giới hạn bài trên tay của ông được cộng thêm 1 cho mỗi \"Quyền\"."
+      },
+      "insurrection": {
+        "name": "Tự lập",
+        "text": "Kỹ năng thức tỉnh. Khi Chung Hội bắt đầu lượt với 3 \"Quyền\" trở lên, ông phải chọn: hồi 1 Sinh lực hoặc rút 2 lá bài. Sau đó ông giảm 1 Sinh lực tối đa và có kỹ năng \"Bài dị\"."
+      },
+      "rejection": {
+        "name": "Bài dị",
+        "text": "Một lần mỗi lượt, Chung Hội có thể bỏ 1 \"Quyền\" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ."
+      }
+    }
   }
 }

@@ -5,7 +5,7 @@ import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
 describe('may-skills the bot always uses', () => {
-  it.each(['evil-hero', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology', 'fallen-bloom', 'wine-poems', 'mourning'])('%s', (skillId) => {
+  it.each(['evil-hero', 'plotting-for-power', 'feedback', 'heavens-envy', 'bestowed-rouse', 'gathering-wisdom', 'brave-gesture', 'self-restraint', 'river-goddess', 'kingdomWars:goddess-luo', 'iron-cavalry', 'astrology', 'fallen-bloom', 'wine-poems', 'mourning'])('%s', (skillId) => {
     expect(picked(decide(asking(table(), skillId)))).toBe('use');
   });
 
