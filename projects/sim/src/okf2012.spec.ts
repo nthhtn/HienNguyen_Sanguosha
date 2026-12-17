@@ -176,4 +176,26 @@ describe('simulated Identity games with the OKF 2012 Generals', () => {
     expect(fire).toBe(true);
     expect(wine).toBe(true);
   }, 3000000);
+
+  it('rule-based bots: Han Dang, once chosen, fires Horsebow and Relief with no invariant broken', () => {
+    const failures: string[] = [];
+    let horsebow = false;
+    let relief = false;
+    for (let seed = 1; seed <= 2500 && !(horsebow && relief); seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 53 + 7, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'han-dang') continue;
+        const fired = firedSkills(finalState, seat.id);
+        if (fired.has('horsebow')) horsebow = true;
+        if (fired.has('relief')) relief = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(horsebow).toBe(true);
+    expect(relief).toBe(true);
+  }, 3000000);
 });

@@ -773,3 +773,95 @@ describe('Cheng Pu: Strong Wine', () => {
     expect(ids(s, 'seat-a:stash')).toEqual([]);
   });
 });
+
+describe('Han Dang: Horsebow', () => {
+  const hd = { generals: { 'seat-a': ['han-dang', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (hand: ReturnType<typeof card>[], cards: Record<string, ReturnType<typeof card>[]> = {}, o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': hand, drawPile: [card('p1', 'shan')], ...cards }, { ...hd, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'horsebow');
+  const use = (s: GameState, cardId: string) => h.select(h.useSkill(s, 'seat-a', 'horsebow'), cardId);
+  const sword = card('w1', 'sky-scorcher', 'diamond', 12);
+  const shaTargets = (s: GameState, id: string) =>
+    h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === id).flatMap((a) => (a.kind === 'PlayCardAction' ? a.targets.map((t) => (t.kind === 'seat' ? t.seatId : '')) : []));
+
+  it('is offered with a card, and once per Play Phase', () => {
+    expect(offered(start([card('x', 'shan')]))).toBe(true);
+    expect(offered(start([]))).toBe(false);
+    const s = use(start([card('x', 'shan'), card('s1', 'sha')]), 'x');
+    expect(offered(s)).toBe(false);
+  });
+
+  it('the discarded card goes to the discard pile and his Sha reaches any seat this turn', () => {
+    const six = { seats: 6 };
+    const before = start([card('x', 'shan'), card('s1', 'sha')], {}, six);
+    expect(shaTargets(before, 's1')).not.toContain('seat-d');
+    const s = use(before, 'x');
+    expect(ids(s, 'discardPile')).toEqual(['x']);
+    expect(shaTargets(s, 's1')).toContain('seat-d');
+  });
+
+  it('he may discard an equipped card of his own', () => {
+    const s = h.select(h.useSkill(start([card('x', 'shan')], { 'seat-a:equip': [sword] }), 'seat-a', 'horsebow'), 'w1');
+    expect(ids(s, 'discardPile')).toEqual(['w1']);
+  });
+
+  it('an Equipment card discarded lets him discard a card of another seat, or decline', () => {
+    let s = use(start([sword], { 'seat-b:hand': [card('bh', 'shan')] }), 'w1');
+    expect(s.pendingSelection?.of).toBe('seats');
+    expect(s.pendingSelection?.eligibleIds).toEqual(['seat-b']);
+    s = h.select(s, 'seat-b');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(expect.arrayContaining(['hand']));
+    s = h.choose(s, 'hand');
+    expect(ids(s, 'discardPile').sort()).toEqual(['bh', 'w1']);
+    const declined = h.cancel(use(start([sword], { 'seat-b:hand': [card('bh', 'shan')] }), 'w1'));
+    expect(ids(declined, 'discardPile')).toEqual(['w1']);
+  });
+
+  it('a card that is not Equipment gives no bonus discard', () => {
+    const s = use(start([card('x', 'shan')], { 'seat-b:hand': [card('bh', 'shan')] }), 'x');
+    expect(s.pendingSelection).toBeUndefined();
+    expect(handIds(s, 'seat-b')).toEqual(['bh']);
+  });
+});
+
+describe('Han Dang: Relief', () => {
+  const hd = { generals: { 'seat-a': ['han-dang', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: Parameters<typeof table>[1] = {}) =>
+    table({ drawPile: [card('p1', 'shan'), card('p2', 'shan'), card('p3', 'shan')], ...cards }, { ...hd, seats: 5, ...o });
+  const offered = (s: GameState) => h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'relief');
+  const spear = (id: string) => card(id, 'serpent-spear', 'spade', 12);
+
+  it('is offered in his Play Phase', () => {
+    expect(offered(start())).toBe(true);
+  });
+
+  it('the seats that have the chosen seat in range choose in turn: a Weapon is discarded or the seat draws', () => {
+    // seat-b is chosen; seat-c (next to it) holds a Weapon, seat-a (Han Dang) is next to it with none.
+    let s = h.select(h.useSkill(start({ 'seat-c:hand': [spear('w1')] }), 'seat-a', 'relief'), 'seat-b');
+    // In seat order from seat-a: seat-a (range 1, seat-b at distance 1) chooses first, with no Weapon: it must let seat-b draw.
+    expect(s.pendingChoice).toBeDefined();
+    expect(s.pendingChoice!.seatId === 'seat-a' || s.pendingChoice!.seatId === 'seat-c').toBe(true);
+    for (let i = 0; i < 8 && s.pendingChoice; i++) {
+      const opts = s.pendingChoice.options.map((o) => o.id);
+      s = h.choose(s, opts.includes('w1') ? 'w1' : opts.find((o) => o !== 'decline') ?? opts[0]);
+    }
+    expect(ids(s, 'discardPile')).toContain('w1');
+    expect(handIds(s, 'seat-b').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('is once per game', () => {
+    let s = h.select(h.useSkill(start(), 'seat-a', 'relief'), 'seat-b');
+    for (let i = 0; i < 8 && (s.pendingChoice || s.pendingSelection); i++) s = s.pendingChoice ? h.choose(s, s.pendingChoice.options[0].id) : h.cancel(s);
+    expect(offered(s)).toBe(false);
+  });
+
+  it('cancelling the pick spends nothing', () => {
+    const s = h.cancel(h.useSkill(start(), 'seat-a', 'relief'));
+    expect(offered(s)).toBe(true);
+  });
+
+  it('the chosen seat may be Han Dang himself', () => {
+    const s = h.useSkill(start(), 'seat-a', 'relief');
+    expect(s.pendingSelection?.eligibleIds).toContain('seat-a');
+  });
+});

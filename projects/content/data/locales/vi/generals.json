@@ -1114,5 +1114,19 @@
         "text": "Vào cuối lượt của mình, nếu ông không có Rượu, ông có thể đặt bao nhiêu lá Sát tùy ý lên thẻ Tướng làm Rượu. Khi bất kỳ người chơi nào Hấp hối, ông có thể bỏ 1 Rượu để người đó hồi Sinh lực như khi dùng Tửu."
       }
     }
+  },
+  "han-dang": {
+    "name": "Hàn Đương",
+    "title": "Thạch Thành hầu",
+    "skills": {
+      "horsebow": {
+        "name": "Cung kỵ",
+        "text": "Trong giai đoạn ra bài, một lần mỗi lượt, Hàn Đương có thể bỏ 1 lá bài; tầm đánh của ông là vô hạn cho đến hết lượt. Nếu lá bài bỏ là trang bị, ông có thể bỏ 1 lá bài của một người chơi khác."
+      },
+      "relief": {
+        "name": "Giải phiền",
+        "text": "Kỹ năng dùng một lần. Trong giai đoạn ra bài, Hàn Đương có thể chọn một người chơi. Mọi người chơi có người đó trong tầm đánh lần lượt phải chọn: bỏ 1 lá vũ khí, hoặc cho người đó rút 1 lá bài."
+      }
+    }
   }
 }

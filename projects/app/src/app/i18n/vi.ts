@@ -44,6 +44,7 @@ export const vi: Messages = {
   'choice.label.discardIt': 'Bỏ lá đó',
   'choice.label.draw1Card': 'Rút 1 lá bài',
   'choice.label.whirlwindAttack': 'Tấn công một người chơi',
+  'choice.label.reliefDraw': 'Cho người đó rút 1 lá bài',
   'choice.label.gallopingMore': 'Rút thêm 1 lá bài, không dùng Sát trong lượt',
   'choice.label.gallopingLess': 'Rút ít hơn 1 lá bài, thêm 1 Sát, không giới hạn khoảng cách',
   'choice.label.whirlwindDamage': 'Gây 1 sát thương',

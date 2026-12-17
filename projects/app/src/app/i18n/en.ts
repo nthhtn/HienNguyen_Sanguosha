@@ -45,6 +45,7 @@ export const en = {
   'choice.label.discardIt': 'Discard It',
   'choice.label.draw1Card': 'Draw 1 Card',
   'choice.label.whirlwindAttack': 'Attack Someone',
+  'choice.label.reliefDraw': 'Let That Seat Draw 1 Card',
   'choice.label.gallopingMore': 'Draw 1 More Card, No Sha',
   'choice.label.gallopingLess': 'Draw 1 Fewer Card, Extra Sha',
   'choice.label.whirlwindDamage': 'Deal 1 Damage',

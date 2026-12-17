@@ -1,11 +1,12 @@
 import type { CardInstance, CardsTurnedUpEvent, SeatEliminatedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
-import { EXTRA_PLAY_FLAG, drawPileTop, requireZoneOfKind } from 'engine';
+import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
-import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, lastDrawnBy, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, lastDrawnBy, ownCards, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { SHA_FLAGS, handOf, isShaCard, seatDistance } from '../shared/queries';
+import { SHA_FLAGS, attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
+import { seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf } from '../shared/farm';
 import { colourFor, suitOf } from '../shared/suits';
 
@@ -418,4 +419,89 @@ export const strongWine: SkillDefinition = {
   },
 };
 
-export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }];
+// Horsebow (Han Dang, 2012 version, may, once per Play Phase): he discards 1 card of his own (hand or worn) and his Sha reach any
+// seat this turn (the Sha any-distance flag, as Heaven's Justice sets it; attack range itself is unchanged). If the card was
+// Equipment he may then discard 1 card of another seat: a seat pick (Cancel skips it), then a hand card at random or a worn one.
+const horsebowKey = (seatId: string) => `${seatId}:horsebow`;
+const seatsWithCards = (state: GameState, ownerSeatId: string) => otherLivingSeatIds(state, ownerSeatId).filter((id) => seatCardOptions(state, id, '', { judgment: false }).length > 0);
+export const horsebow: SkillDefinition = {
+  id: 'horsebow',
+  active: {
+    canUse: (state, { seatId }) => !state.turn.abilityUses?.[horsebowKey(seatId)] && ownCards(state, seatId, true).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'cards', eligibleIds: ownCards(state, seatId, true).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'discarded') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'discarded') {
+      const id = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      const card = ownCards(state, owner.seatId, true).find((c) => c.instanceId === id);
+      if (!card) return [];
+      const equipment = registry!.cards.get(card.definitionId)?.category === 'equipment';
+      const bonus = equipment && seatsWithCards(state, owner.seatId).length > 0;
+      return [
+        { kind: 'IncrementEffect', scope: 'turn', key: horsebowKey(owner.seatId), by: 1 },
+        used(owner, 'discarded'),
+        ...discardMoves(state, [id]),
+        { kind: 'SetTurnFlagEffect', flag: SHA_FLAGS.anyDistance },
+        ...(bonus ? [selectionOf(state, owner, { of: 'seats', eligibleIds: seatsWithCards(state, owner.seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'bonus') }, onCancel: [] })] : []),
+      ];
+    }
+    const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    if (!target || !isLiving(state, target)) return [];
+    const options = seatCardOptions(state, target, requireZoneOfKind(state.zones, 'discardPile').id, { judgment: false });
+    return options.length === 0 ? [] : [choiceOf(state, owner, { verb: 'discard', targetSeatId: target, options })];
+  },
+};
+
+// Relief (Han Dang, 2012 version, may, once per game): he picks a seat (himself too); every living seat whose attack range holds
+// it (himself included) chooses in turn from him: discard 1 Weapon (hand or worn) or let the seat draw 1. A seat with no Weapon
+// can only let it draw.
+const RELIEF_MARK = 'relief-used';
+const reliefInRange = (state: GameState, seatId: string, targetId: string, registry: ContentRegistry) =>
+  seatId !== targetId && isLiving(state, seatId) && seatDistance(state, seatId, targetId, registry) <= attackRange(state, seatId, registry);
+const reliefSeats = (state: GameState, ownerSeatId: string, targetId: string, registry: ContentRegistry) => livingSeatOrderFrom(state, ownerSeatId).filter((id) => reliefInRange(state, id, targetId, registry));
+const weaponsOf = (state: GameState, seatId: string, registry: ContentRegistry): CardInstance[] => [...handOf(state, seatId), ...ownCards(state, seatId, true)].filter((c, i, all) => all.findIndex((o) => o.instanceId === c.instanceId) === i && registry.cards.get(c.definitionId)?.equipSlot === 'weapon');
+export const relief: SkillDefinition = {
+  id: 'relief',
+  limited: true,
+  active: {
+    canUse: (state, { seatId }, registry) =>
+      !state.seats.find((x) => x.id === seatId)?.marks?.[RELIEF_MARK] && state.seats.some((x) => !x.eliminated && reliefSeats(state, seatId, x.id, registry).length > 0),
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, {
+        of: 'seats', eligibleIds: state.seats.filter((x) => !x.eliminated && reliefSeats(state, seatId, x.id, registry).length > 0).map((x) => x.id), min: 1, max: 1,
+        then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [],
+      }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'chosen') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      if (!target || !isLiving(state, target)) return [];
+      return [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: RELIEF_MARK, by: 1 }, used(owner, 'chose', target), skillStep(owner, 'ask', { target, queue: reliefSeats(state, owner.seatId, target, registry!) })];
+    }
+    const target = step.data?.['target'] as string;
+    const queue = (step.data?.['queue'] as string[] | undefined) ?? [];
+    const [who, ...rest] = queue;
+    if (!who || !isLiving(state, target)) return [];
+    const next = rest.length > 0 ? [skillStep(owner, 'ask', { target, queue: rest })] : [];
+    if (!isLiving(state, who)) return next;
+    const weapons = weaponsOf(state, who, registry!);
+    const drawIt: Effect[] = [used(owner, 'drew', target), draw(target, 1), ...next];
+    if (weapons.length === 0) return drawIt;
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick', seatId: who, targetSeatId: target,
+        options: [
+          ...weapons.map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [used(owner, 'discarded', who), ...discardMoves(state, [card.instanceId]), ...next] })),
+          { id: 'relief-draw', shows: { kind: 'label' as const, text: 'Let That Seat Draw 1 Card' }, effects: drawIt },
+        ],
+      }),
+    ];
+  },
+};
+
+export const OKF_2012_GENERALS: GeneralSkillSet[] = [{ id: 'cao-zhang', skills: [gallopingGeneral] }, { id: 'xun-you', skills: [elementOfSurprise, wisdomAndFoolishness] }, { id: 'wang-yi', skills: [chastity, secretPlan] }, { id: 'ma-dai', skills: [sneakAttack, horsemanship] }, { id: 'liao-hua', skills: [vanguard, aspiration] }, { id: 'guan-xing-and-zhang-bao', skills: [paternalSouls] }, { id: 'bu-lianshi', skills: [pity, memory] }, { id: 'cheng-pu', skills: [fierceFire, strongWine] }, { id: 'han-dang', skills: [horsebow, relief] }];

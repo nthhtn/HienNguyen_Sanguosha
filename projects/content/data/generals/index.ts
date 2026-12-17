@@ -10,6 +10,7 @@ import liaoHuaShu from './shu/liao-hua.json';
 import guanXingZhangBaoShu from './shu/guan-xing-and-zhang-bao.json';
 import buLianshiWu from './wu/bu-lianshi.json';
 import chengPuWu from './wu/cheng-pu.json';
+import hanDangWu from './wu/han-dang.json';
 import dengAiWei from './wei/deng-ai.json';
 import dianWeiWei from './wei/dian-wei.json';
 import guoJiaWei from './wei/guo-jia.json';
@@ -122,6 +123,7 @@ export const generalsData: Record<string, GeneralData> = {
   'guan-xing-and-zhang-bao': { ...(guanXingZhangBaoShu as GeneralFileData), kingdom: 'Shu' },
   'bu-lianshi': { ...(buLianshiWu as GeneralFileData), kingdom: 'Wu' },
   'cheng-pu': { ...(chengPuWu as GeneralFileData), kingdom: 'Wu' },
+  'han-dang': { ...(hanDangWu as GeneralFileData), kingdom: 'Wu' },
   'yu-jin': { ...(yuJinWei as GeneralFileData), kingdom: 'Wei' },
   'zhang-chunhua': { ...(zhangChunhuaWei as GeneralFileData), kingdom: 'Wei' },
   'fa-zheng': { ...(faZhengShu as GeneralFileData), kingdom: 'Shu' },
