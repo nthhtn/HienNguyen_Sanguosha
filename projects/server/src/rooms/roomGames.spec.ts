@@ -96,6 +96,31 @@ describe('RoomService games', () => {
     expect(a.connection.room!.rules).toEqual({});
   });
 
+  it('starts a Landlord room with the host as Landlord, and stores the seat but not the choice', async () => {
+    const { repos, rooms, registered, guest, connect, start } = await setup();
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 3, rules: { landlord: 'host' }, modeId: 'landlord', displayName: 'Ann' });
+    await rooms.join(await guest('Bo'), roomId, 'Bo');
+    await rooms.join(await guest('Cy'), roomId, 'Cy');
+    const a = await connect(annUser, roomId);
+    await start(a, roomId);
+    const hostSeat = a.connection.room!.members.find((m) => m.playerId === a.playerId)!.seatId!;
+    const [game] = await repos.games.listRunning();
+    expect(game.rules.landlordSeatId).toBe(hostSeat);
+    expect(game.rules).not.toHaveProperty('landlord');
+    expect(a.connection.game!.view.seats.find((s) => s.id === hostSeat)?.role).toBe('landlord');
+  });
+
+  it('a Landlord room set to random stores no Landlord seat, and changing to Identity drops the choice', async () => {
+    const { rooms, registered, connect, command } = await setup();
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 3, rules: { landlord: 'random' }, modeId: 'landlord', displayName: 'Ann' });
+    const a = await connect(annUser, roomId);
+    expect(a.connection.room!.rules).toEqual({ landlord: 'random' });
+    await command(a, roomId, { type: 'lobby.setRules', seatCount: 4, rules: { landlord: 'host' }, modeId: 'identity' });
+    expect(a.connection.room!.rules).toEqual({});
+  });
+
   it('deals a started game from the pack the room chose', async () => {
     const { repos, rooms, registered, guest, connect, start } = await setup();
     const annUser = await registered('Ann');

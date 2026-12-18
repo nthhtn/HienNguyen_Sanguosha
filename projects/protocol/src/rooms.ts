@@ -10,6 +10,10 @@ export type MemberKind = 'human' | 'bot';
 export type CreateRoomBody = Static<typeof CreateRoomBodySchema>;
 // The rules a host can change, as the server takes them.
 export type RoomRules = Static<typeof RoomRulesSchema>;
+// Who plays the Landlord in a Landlord room: the host, or a seat drawn at random.
+export type LandlordChoice = NonNullable<RoomRules['landlord']>;
+// The rules a room record keeps: the engine's, plus the Landlord choice the server turns into `landlordSeatId` at game start.
+export type RoomStoredRules = GameRules & { landlord?: LandlordChoice };
 export type JoinRoomBody = Static<typeof JoinRoomBodySchema>;
 
 // How many seats a room may have. The server decides; clients only offer it.
@@ -51,7 +55,7 @@ export interface RoomSnapshot {
   status: RoomStatus;
   seatCount: number;
   // The engine rules without the deck: the room's content packs decide the cards.
-  rules: Omit<GameRules, 'deck'>;
+  rules: Omit<RoomStoredRules, 'deck'>;
   modeId: string;
   contentPackIds: string[];
   hostPlayerId: string | null;

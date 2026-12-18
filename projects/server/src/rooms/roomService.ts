@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { ruleBasedPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
 import { botNameDisplay, buildContentRegistry, drawBotNameIds, MODE_REGISTRATIONS, PACKS, seatLimitsFor } from 'content';
-import type { Action, ContentRegistry, EngineContext, GameResult, GameState } from 'engine';
+import type { Action, ContentRegistry, EngineContext, GameResult, GameRules, GameState } from 'engine';
 import { botName, finalSeatViews, normalizeDisplayName } from 'protocol';
 import type { CreateRoomBody, FinalSeatView, GameOutcome, ModeOffer, RoomCommand, RoomLeftReason, RoomList, RoomSnapshot, SeatLimits, ServerMessage, SoloRoomBody } from 'protocol';
 import { drawSeats, engineContext, gameModeId, openingState, replay } from '../game/engineGame';
@@ -16,7 +16,7 @@ import { RoomError } from './errors';
 import { ChatService } from './chatService';
 import { memberFrom, Room, RoomMember } from './room';
 import { SerialQueue } from './serialQueue';
-import { DEFAULT_MODE_ID, requireAvailable, roomSetupOf, RoomSetup, rulesForSetup, validateSetup } from './setup';
+import { DEFAULT_MODE_ID, landlordSeatFor, requireAvailable, roomSetupOf, RoomSetup, rulesForSetup, validateSetup } from './setup';
 
 // A host away this long in the lobby hands the role on (spec "Host rules").
 export const HOST_AWAY_MS = 60_000;
@@ -479,7 +479,10 @@ export class RoomService {
     );
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
-    const rules = { ...room.record.rules, judgmentNotice: true, logPasses: true, partnerReward: true };
+    // The Landlord choice is a room setting: the game stores the seat it came to, so a replay deals the same.
+    const { landlord, ...roomRules } = room.record.rules;
+    const landlordSeatId = landlordSeatFor(landlord, seats, room.record.hostPlayerId, room.host?.kind === 'human');
+    const rules: GameRules = { ...roomRules, ...(landlordSeatId === undefined ? {} : { landlordSeatId }), judgmentNotice: true, logPasses: true, partnerReward: true };
     const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {
       const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, ...setup, now: at });
