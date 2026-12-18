@@ -1,0 +1,36 @@
+import { createGame } from 'engine';
+import { OKF_2013_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
+import { runGame } from './runGame';
+import { checkInvariants } from './invariants';
+import { firedSkills } from './forcedPairing';
+
+const registry = buildContentRegistry();
+const ctx = { registry, mode: identityMode };
+const rules = { addOnPackIds: ['okf'], deck: 'identity', judgmentNotice: true, logPasses: true };
+const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
+
+describe('simulated Identity games with the OKF 2013 Generals', () => {
+  it('the OKF 2013 Generals join the pool only with okf ticked', () => {
+    for (const id of OKF_2013_GENERAL_IDS) {
+      expect(identityPool(registry, ['okf'])).toContain(id);
+      expect(identityPool(registry, [])).not.toContain(id);
+    }
+  });
+
+  it('rule-based bots: Cao Chong, once chosen, fires Weigh the Elephant with no invariant broken', () => {
+    const failures: string[] = [];
+    let fired = false;
+    for (let seed = 1; seed <= 1500 && !fired; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 71 + 3, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'cao-chong' && firedSkills(finalState, seat.id).has('weigh-the-elephant')) fired = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(fired).toBe(true);
+  }, 2400000);
+});

@@ -1170,5 +1170,19 @@
         "text": "Một lần mỗi lượt, Chung Hội có thể bỏ 1 \"Quyền\" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ."
       }
     }
+  },
+  "cao-chong": {
+    "name": "Tào Xung",
+    "title": "Thần đồng nhân ái",
+    "skills": {
+      "weigh-the-elephant": {
+        "name": "Xưng tượng",
+        "text": "Mỗi khi Tào Xung nhận sát thương, ông có thể lật 4 lá bài trên cùng của chồng bài rút, rồi chọn một tổ hợp bất kỳ trong số đó sao cho tổng điểm nhỏ hơn 13. Ông nhận các lá đã chọn vào bài trên tay, các lá còn lại bị bỏ."
+      },
+      "benevolence": {
+        "name": "Nhân tâm",
+        "text": "Khi một người chơi khác hấp hối, nếu Tào Xung còn ít nhất 1 lá bài trên tay, ông có thể đưa toàn bộ bài trên tay cho người đó. Nếu làm vậy, ông lật mặt và người đó hồi 1 Sinh lực."
+      }
+    }
   }
 }

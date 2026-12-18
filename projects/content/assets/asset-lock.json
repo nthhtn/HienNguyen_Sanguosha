@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "08a3e4385a2607baa8d4e93d64078f3e90656a4512cf39fc24d62300ae00e819",
+    "output": "671a7bfa41072066815617fec996b23f51b85a7659a9cd77903cde6218d8a033",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "08a3e4385a2607baa8d4e93d64078f3e90656a4512cf39fc24d62300ae00e819"
+      "preview/index.json": "671a7bfa41072066815617fec996b23f51b85a7659a9cd77903cde6218d8a033"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -10259,6 +10259,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/cao-cao_villainous-hero_vi.mp4": "475496a8d072e475abe484baff9ec57a9ae5cd83e1c58649ac818a269ae3d120"
+    }
+  },
+  "preview/wei/cao-chong_benevolence_en.mp4": {
+    "output": "ede1babb06af61018c5baffc3a98a5897ad0f0b7d4bded745e753e12b4fcc51a",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-chong_benevolence_en.mp4": "9646918a63b13aa6df8cfeefb55284f0293ee5a154aaaeb876711876fb4c3815"
+    }
+  },
+  "preview/wei/cao-chong_benevolence_vi.mp4": {
+    "output": "78c2ecb621cfae7d55b4bc76f2bffda94be24c2c52340281caf9cbe46298d8e9",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-chong_benevolence_vi.mp4": "c0f76c10e093d82f590f2cbfdb9c309a935d7efc4e25e9634cc21daed297796b"
+    }
+  },
+  "preview/wei/cao-chong_weigh-the-elephant_en.mp4": {
+    "output": "fda60d01b2c60f1fb53786bfb1040986b0cc642da4b34cbddd20f258d9520b49",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-chong_weigh-the-elephant_en.mp4": "16a5508e0b12a9b580d5da656717540f63d0e2bd9e17030c13595368713d2271"
+    }
+  },
+  "preview/wei/cao-chong_weigh-the-elephant_vi.mp4": {
+    "output": "b6e2372a827f84465b55541c46c39619a1f4e79ce56d4d817918fb264263f85e",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/cao-chong_weigh-the-elephant_vi.mp4": "bf905e520d9a6fb3c9c7c2420e842a7977620b780de38ffac4b7277e615094d2"
     }
   },
   "preview/wei/cao-pi_banish_en.mp4": {

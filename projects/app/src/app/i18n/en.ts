@@ -976,6 +976,7 @@ export const en = {
   'wiki.pack.Mountain': 'Mountain',
   'wiki.pack.OKF2011': 'OKF2011',
   'wiki.pack.OKF2012': 'OKF2012',
+  'wiki.pack.OKF2013': 'OKF2013',
   'wiki.tab.weapons': 'Weapons',
   'wiki.tab.armors': 'Armors',
   'wiki.tab.defensive-mount': 'Defensive Mount',

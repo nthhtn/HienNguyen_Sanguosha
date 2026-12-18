@@ -418,5 +418,7 @@ describe('add-on Generals in the Wiki', () => {
     expect(wei.slice(firstOkf).every((g) => g.expansion.startsWith('OKF'))).toBe(true);
     expect(wei.find((g) => g.id === 'cao-zhang')!.expansion).toBe('OKF2012');
     expect(wei.findIndex((g) => g.expansion === 'OKF2012')).toBeGreaterThan(wei.map((g) => g.expansion).lastIndexOf('OKF2011'));
+    expect(wei.find((g) => g.id === 'cao-chong')!.expansion).toBe('OKF2013');
+    expect(wei.findIndex((g) => g.expansion === 'OKF2013')).toBeGreaterThan(wei.map((g) => g.expansion).lastIndexOf('OKF2012'));
   });
 });

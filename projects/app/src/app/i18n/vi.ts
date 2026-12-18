@@ -975,6 +975,7 @@ export const vi: Messages = {
   'wiki.pack.Mountain': 'Sơn',
   'wiki.pack.OKF2011': 'OKF2011',
   'wiki.pack.OKF2012': 'OKF2012',
+  'wiki.pack.OKF2013': 'OKF2013',
   'wiki.tab.weapons': 'Vũ khí',
   'wiki.tab.armors': 'Giáp',
   'wiki.tab.defensive-mount': 'Tọa kỵ thủ',

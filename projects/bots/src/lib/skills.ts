@@ -115,6 +115,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'wisdom-and-foolishness': // a card for free, and the source may discard
     case 'paternal-souls': // 2 cards for free, and a chance at Roar and Fighting Saint
     case 'aspiration': // it saves him from the Brink of Death, once
+    case 'weigh-the-elephant': // free cards after damage
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
@@ -130,6 +131,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
     case 'self-defense':
       return me.maxCombinedHp - me.combinedHp >= 2;
+    // Benevolence: only for an ally on the Brink of Death (it costs his hand and a turn); never for a foe.
+    case 'benevolence':
+      return !!target && target.id !== me.id && isAlly(me, target, view);
     case 'strong-wine':
       return !target || target.id === me.id || isAlly(me, target, view);
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
@@ -378,6 +382,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
       return harmless?.id ?? null;
+    // Weigh the Elephant: the most valuable card that still fits under 13, then Done.
+    case 'weigh-the-elephant': {
+      const fitting = choice.options.filter((o) => o.shows.kind === 'card' && !o.disabled);
+      if (fitting.length === 0) return 'done';
+      const worth = (id: string) => keepRank(view, registry, id);
+      return fitting.reduce((best, o) => (worth(o.id) > worth(best.id) ? o : best)).id;
+    }
     // Winning Hearts: every heart is worth taking.
     case 'winning-hearts':
       return 'take';

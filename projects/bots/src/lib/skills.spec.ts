@@ -680,3 +680,39 @@ describe('Liu Biao (Self Defense)', () => {
     expect(picked(decide(lb(3)))).toBe('decline');
   });
 });
+
+describe('Cao Chong (Weigh the Elephant, Benevolence)', () => {
+  const cc = { generals: { 'seat-a': ['cao-chong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('Weigh the Elephant: always used', () => {
+    expect(picked(decide(asking(table({}, cc), 'weigh-the-elephant')))).toBe('use');
+  });
+
+  it('Weigh the Elephant: takes the most valuable card that fits, then Done', () => {
+    // The revealed cards sit in the public processing zone, where the bot can read what they are.
+    const base = table({}, cc);
+    const choice: GameState = {
+      ...base,
+      zones: base.zones.map((z) => (z.kind === 'processing' ? { ...z, cards: [card('s', 'shan', 'spade', 2), card('p', 'peach', 'heart', 4)] } : z)),
+      pendingChoice: {
+        id: 'w', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', 'weigh-the-elephant'), abilityId: 'weigh-the-elephant' },
+        options: [
+          { id: 's', shows: { kind: 'card', card: card('s', 'shan', 'spade', 2) }, effects: [] },
+          { id: 'p', shows: { kind: 'card', card: card('p', 'peach', 'heart', 4) }, effects: [] },
+          { id: 'x', shows: { kind: 'card', card: card('x', 'sha', 'club', 12) }, disabled: true, effects: [] },
+          { id: 'done', shows: { kind: 'label', text: 'Done' }, effects: [] },
+        ],
+      },
+    };
+    expect(picked(decide(choice))).toBe('p');
+    const noneFit: GameState = { ...choice, pendingChoice: { ...choice.pendingChoice!, options: choice.pendingChoice!.options.filter((o) => o.id === 'x' || o.id === 'done') } };
+    expect(picked(decide(noneFit))).toBe('done');
+  });
+
+  it('Benevolence: saves an ally on the Brink of Death, never a foe', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'shan')] }, cc), 'benevolence');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('decline');
+  });
+});

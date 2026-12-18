@@ -259,6 +259,8 @@ const ABILITY_HINTS: Record<string, string> = {
   aspiration: 'Flip face down and return with as much HP as there are Forces still in the game',
   'sneak-attack': 'Judge: unless it is a heart, the target loses 1 max HP instead of taking damage',
   'secret-plan': 'Judge: on black, draw as many cards as HP lost and give them all to one seat',
+  'weigh-the-elephant': 'Reveal 4 cards, keep any whose ranks sum below 13',
+  benevolence: 'Give your whole hand to a dying seat, turn over, it recovers 1 HP',
 };
 
 export function abilityHint(abilityId: string, locale = 'en'): string | null {
