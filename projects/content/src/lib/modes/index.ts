@@ -24,5 +24,7 @@ export function modeIdOfState(state: Pick<GameState, 'seats'>): 'guozhan' | 'ide
   return state.seats.some((s) => s.role !== undefined) ? 'identity' : 'guozhan';
 }
 
-export { PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor } from './registry';
+export { PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor, sidesOf } from './registry';
+export { arrivalSide, dealSides, sidesBalanced } from './sides';
+export type { ModeSide, ModeSides } from './sides';
 export type { ContentPackRegistration, ModeRegistration, ModeStyle, SetupCheck } from './registry';

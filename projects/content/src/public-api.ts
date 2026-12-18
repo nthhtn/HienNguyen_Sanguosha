@@ -7,10 +7,10 @@ export { identityMode, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL
 export { IDENTITY_MIN_SEATS, IDENTITY_MAX_SEATS, roleSet, dealRoles, identityResult } from './lib/modes/identityRules';
 export type { IdentityRole } from './lib/modes/identityRules';
 export { landlordMode, LANDLORD_SKILL_IDS } from './lib/modes/landlord';
-export { LANDLORD_SEATS, landlordResult } from './lib/modes/landlordRules';
+export { LANDLORD_SEATS, LANDLORD_SIDES, landlordResult } from './lib/modes/landlordRules';
 export type { LandlordRole } from './lib/modes/landlordRules';
-export { MODES, modeIdOfState, modeById, modeForDeck, PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor } from './lib/modes';
-export type { ContentPackRegistration, ModeRegistration, ModeStyle, SetupCheck } from './lib/modes';
+export { MODES, modeIdOfState, modeById, modeForDeck, PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor, sidesOf, arrivalSide, dealSides, sidesBalanced } from './lib/modes';
+export type { ContentPackRegistration, ModeRegistration, ModeSide, ModeSides, ModeStyle, SetupCheck } from './lib/modes';
 export * from './lib/decks';
 export * from './lib/artSets';
 export * from './lib/assets';

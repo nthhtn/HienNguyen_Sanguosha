@@ -5,6 +5,12 @@ export type LandlordRole = 'landlord' | 'peasant';
 // The Landlord mode seats exactly one Landlord and two Peasants.
 export const LANDLORD_SEATS = 3;
 
+// The Landlord mode's lobby sides, in order: one Landlord, then two Peasants.
+export const LANDLORD_SIDES = [
+  { id: 'landlord', count: 1 },
+  { id: 'peasant', count: 2 },
+] as const satisfies readonly { id: LandlordRole; count: number }[];
+
 // The Landlord's death is checked first: then both Peasants win, even one that is out. The Landlord wins once both Peasants are out.
 export function landlordResult(state: GameState): GameResult | null {
   const alive = state.seats.filter((s) => !s.eliminated);
