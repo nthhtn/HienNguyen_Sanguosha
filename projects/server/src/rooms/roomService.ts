@@ -481,7 +481,10 @@ export class RoomService {
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
     // The Landlord choice is a room setting: the game stores the seat it came to, so a replay deals the same.
     const { landlord, ...roomRules } = room.record.rules;
-    const landlordSeatId = landlordSeatFor(landlord, seats, room.record.hostPlayerId, room.host?.kind === 'human');
+    // No game runs before start, so botControlled is always false: "playing" means the host is a human.
+    // A solo room has no host; its one human is who "Host" means.
+    const host = room.record.visibility === 'solo' ? room.humans()[0] : room.host;
+    const landlordSeatId = landlordSeatFor(landlord, seats, host?.id ?? null, host?.kind === 'human');
     const rules: GameRules = { ...roomRules, ...(landlordSeatId === undefined ? {} : { landlordSeatId }), judgmentNotice: true, logPasses: true, partnerReward: true };
     const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {

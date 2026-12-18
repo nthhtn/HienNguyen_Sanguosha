@@ -71,6 +71,18 @@ describe('solo rooms', () => {
     expect(game.seats.find((s) => s.kind === 'human')!.botNameId).toBeUndefined();
   });
 
+  it('a solo Landlord room seats the human as Landlord by default, and leaves the seat to the engine for random', async () => {
+    const { rooms, guest, gameOf } = await setup();
+    const gus = await guest('Gus');
+    const id = await rooms.createSolo(gus, { seatCount: 3, rules: {}, modeId: 'landlord' });
+    const gusSeat = rooms.snapshot(gus, id).members.find((m) => m.kind === 'human')!.seatId;
+    expect((await gameOf(id)).rules.landlordSeatId).toBe(gusSeat);
+    const id2 = await rooms.createSolo(gus, { seatCount: 3, rules: { landlord: 'random' }, modeId: 'landlord', replace: true });
+    const game2 = await gameOf(id2);
+    expect(game2.rules).not.toHaveProperty('landlordSeatId');
+    expect(game2.rules).not.toHaveProperty('landlord');
+  });
+
   it('refuses a second solo game while one runs, and replaces it when asked', async () => {
     const { rooms, repos, registered, connect, gameOf } = await setup();
     const ann = await registered('Ann');
