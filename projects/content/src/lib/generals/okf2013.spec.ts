@@ -326,3 +326,73 @@ describe('Guan Ping: Dragon Roar', () => {
     expect(handIds(s, 'seat-b')).toHaveLength(2);
   });
 });
+
+describe('Liu Feng: Fallen Heir', () => {
+  const lf = { generals: { 'seat-a': ['liu-feng', 'filler-dong-zhuo'] as [string, string] }, owner: 'seat-d', phase: 'Play' as const };
+  const hands = { 'seat-b:hand': [card('b1', 'shan', 'heart', 2), card('b2', 'sha', 'spade', 9)], 'seat-b:equip': [card('bw', 'zhuge-crossbow', 'club', 1)], 'seat-c:hand': [card('c1', 'peach', 'heart', 4)] };
+  // seat-d ends its turn: seat-a's Start Phase begins.
+  const started = (cards: Record<string, ReturnType<typeof card>[]> = hands) => h.act(table(cards, lf), { kind: 'EndPhaseAction', seatId: 'seat-d' });
+  const stash = (s: GameState) => ids(s, 'seat-a:stash');
+
+  it('is asked at the start of his Start Phase when another seat holds a card', () => {
+    expect(askedAbout(started())).toBe('fallen-heir');
+    expect(askedAbout(started({}))).toBeNull();
+  });
+
+  it('takes 1 card from each of up to 2 seats: a worn card he picks, a hand card at random', () => {
+    let s = h.select(h.use(started()), 'seat-b', 'seat-c');
+    expect(s.pendingChoice!.options.map((o) => o.id).sort()).toEqual(['bw', 'hand']);
+    s = h.choose(s, 'bw');
+    expect(stash(s)).toEqual(['bw']);
+    s = h.choose(s, 'hand');
+    expect(stash(s).sort()).toEqual(['bw', 'c1']);
+    expect(handIds(s, 'seat-c')).toEqual([]);
+  });
+
+  it('declining takes nothing', () => {
+    expect(stash(h.decline(started()))).toEqual([]);
+  });
+});
+
+describe('Liu Feng: the Betrayal attack', () => {
+  const lf = { generals: { 'seat-a': ['liu-feng', 'filler-dong-zhuo'] as [string, string] }, owner: 'seat-b' };
+  const base = (cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    table({ 'seat-a:stash': [card('n1', 'shan', 'heart', 2), card('n2', 'sha', 'spade', 9), card('n3', 'peach', 'heart', 4)], drawPile: Array.from({ length: 8 }, (_, i) => card(`p${i}`, 'shan', 'club', 2)), ...cards }, lf);
+  const offered = (s: GameState, seat = 'seat-b') => h.legal(s, seat).some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'fallen-heir');
+
+  it('is offered to another seat in its Play Phase with 2 Betrayals, never to him', () => {
+    expect(offered(base())).toBe(true);
+    expect(offered({ ...base(), turn: { ...base().turn, ownerSeatId: 'seat-a' } } as GameState, 'seat-a')).toBe(false);
+  });
+
+  it('is not offered with fewer than 2 Betrayals', () => {
+    expect(offered(base({ 'seat-a:stash': [card('n1', 'shan', 'heart', 2)] }))).toBe(false);
+  });
+
+  it('is not offered out of attack range', () => {
+    const far = table({ 'seat-a:stash': [card('n1', 'shan', 'heart', 2), card('n2', 'sha', 'spade', 9)] }, { ...lf, owner: 'seat-c' });
+    expect(offered(far, 'seat-c')).toBe(false);
+  });
+
+  it('discards the 2 picked Betrayals and uses a Sha on him, counted toward the Sha limit', () => {
+    let s = h.useSkill(base(), 'seat-b', 'fallen-heir');
+    s = h.select(s, 'n1', 'n2');
+    expect(ids(s, 'seat-a:stash')).toEqual(['n3']);
+    expect(ids(s, 'discardPile').sort()).toEqual(['n1', 'n2']);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-a');
+    expect(s.turn.cardPlays?.['sha']).toBe(1);
+    const hit = h.pass(s);
+    expect(hp(hit, 'seat-a')).toBe(3);
+  });
+
+  it('a counted Sha uses up the allowance: a second attack is not offered', () => {
+    let s = h.select(h.useSkill(base({ 'seat-a:stash': [card('n1', 'shan', 'heart', 2), card('n2', 'sha', 'spade', 9), card('n3', 'peach', 'heart', 4), card('n4', 'shan', 'club', 3)] }), 'seat-b', 'fallen-heir'), 'n1', 'n2');
+    s = h.pass(s);
+    expect(offered(s)).toBe(false);
+  });
+
+  it('his Betrayals go to the Discard Pile when he is eliminated', () => {
+    const s = h.run(base(), [{ kind: 'EliminateSeatEffect', seatId: 'seat-a' } as never]);
+    expect(ids(s, 'seat-a:stash')).toEqual([]);
+  });
+});

@@ -1,9 +1,12 @@
-import type { ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { AMBUSH_PLAYS, handOf, isShaCard } from '../shared/queries';
+import { AMBUSH_PLAYS, attackRange, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
+import { stashZoneOf } from '../shared/farm';
+import { seatCardOptions } from '../shared/choices';
+import { untargetableBy } from '../shared/abilities';
 
 // The OKF 2013 Generals' skills (OKF 2013 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the OKF 2011 and 2012 ones do.
@@ -244,4 +247,72 @@ export const dragonRoar: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }];
+// Fallen Heir (Liu Feng, may). At the start of his Start Phase he picks up to 2 other seats holding a card and takes 1 card from
+// each (a hand card at random, or a worn card he picks) into his stash, face up, as Betrayals (never his pile: a seat with
+// cards in its pile does not die at 0 HP). Another seat may, in its own Play Phase, discard 2 of his Betrayals (it picks which)
+// and use a Sha on him: no physical card, at normal attack range, counted toward its Sha limit (the active part is
+// `forOthers`, as Amber Sky). He never uses the Betrayals; they go to the Discard Pile when he is eliminated.
+const BETRAYAL_SHA: UsedCard = { as: 'sha', colour: 'none', physical: [] };
+const betrayals = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
+const betrayalTargets = (state: GameState, userSeatId: string, ownerSeatId: string, registry: ContentRegistry) =>
+  isLiving(state, ownerSeatId) && isLiving(state, userSeatId) && seatDistance(state, userSeatId, ownerSeatId, registry) <= attackRange(state, userSeatId, registry) && !untargetableBy(state, ownerSeatId, 'sha', registry);
+export const fallenHeir: SkillDefinition = {
+  id: 'fallen-heir',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'Start' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && !!stashZoneOf(state, owner.seatId)
+        && otherLivingSeatIds(state, owner.seatId).some((id) => ownCards(state, id, true).length > 0),
+      effect: (state, _event, owner) => [
+        ask(owner, [
+          selectionOf(state, owner, {
+            of: 'seats', eligibleIds: otherLivingSeatIds(state, owner.seatId).filter((id) => ownCards(state, id, true).length > 0), min: 1, max: 2,
+            then: { kind: 'skill-step', step: skillStep(owner, 'take') }, onCancel: [],
+          }),
+        ]),
+      ],
+    }),
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && betrayals(state, owner.seatId).length > 0,
+      effect: (state, _event, owner) => discardMoves(state, betrayals(state, owner.seatId).map((c) => c.instanceId)),
+    }),
+  ],
+  afterDeath: true,
+  // 'take': one chosen seat at a time; the card he picks goes to his stash.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'attack') {
+      const user = step.data?.['user'] as string;
+      const picked = ((step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => betrayals(state, owner.seatId).some((c) => c.instanceId === id));
+      if (picked.length < 2 || !betrayalTargets(state, user, owner.seatId, registry!)) return [];
+      return [
+        used(owner, 'attacked', user),
+        ...discardMoves(state, picked),
+        { kind: 'UseCardEffect', seatId: user, card: BETRAYAL_SHA, targets: [{ kind: 'seat', seatId: owner.seatId }], counted: true },
+      ];
+    }
+    const queue = ((step.data?.['queue'] as string[] | undefined) ?? (step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => isLiving(state, id));
+    const stash = stashZoneOf(state, owner.seatId);
+    if (!stash || !isLiving(state, owner.seatId)) return [];
+    for (let i = 0; i < queue.length; i++) {
+      const options = seatCardOptions(state, queue[i], stash.id, { judgment: false });
+      if (options.length === 0) continue;
+      const next = skillStep(owner, 'take', { queue: queue.slice(i + 1) });
+      return [choiceOf(state, owner, { verb: 'take', targetSeatId: queue[i], options: options.map((o) => ({ ...o, effects: [...o.effects, next] })) })];
+    }
+    return [used(owner, 'took')];
+  },
+  active: {
+    forOthers: true,
+    canUse: (state, { seatId, owner }, registry) =>
+      seatId !== owner.seatId && betrayals(state, owner.seatId).length >= 2 && betrayalTargets(state, seatId, owner.seatId, registry) && shaPlaysCounted(state) < shaLimit(state, seatId, registry),
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        seatId, targetSeatId: owner.seatId, of: 'cards', eligibleIds: betrayals(state, owner.seatId).map((c) => c.instanceId), min: 2, max: 2,
+        then: { kind: 'skill-step', step: skillStep(owner, 'attack', { user: seatId }) }, onCancel: [],
+      }),
+    ],
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }];

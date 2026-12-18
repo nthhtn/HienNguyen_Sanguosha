@@ -86,4 +86,21 @@ describe('simulated Identity games with the OKF 2013 Generals', () => {
     expect(failures).toEqual([]);
     expect(fired).toBe(true);
   }, 2400000);
+
+  it('rule-based bots: Liu Feng, once chosen, takes Betrayals with no invariant broken', () => {
+    const failures: string[] = [];
+    let fired = false;
+    for (let seed = 1; seed <= 2000 && !fired; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 89 + 13, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId === 'liu-feng' && firedSkills(finalState, seat.id).has('fallen-heir')) fired = true;
+      }
+    }
+    expect(failures).toEqual([]);
+    expect(fired).toBe(true);
+  }, 2400000);
 });

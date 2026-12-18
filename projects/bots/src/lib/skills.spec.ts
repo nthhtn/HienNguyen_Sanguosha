@@ -768,3 +768,11 @@ describe('Guan Ping (Dragon Roar)', () => {
     expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
   });
 });
+
+describe('Liu Feng (Fallen Heir)', () => {
+  const lf = { generals: { 'seat-a': ['liu-feng', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+
+  it('is used at the start of his turn', () => {
+    expect(picked(decide(asking(table({}, lf), 'fallen-heir')))).toBe('use');
+  });
+});

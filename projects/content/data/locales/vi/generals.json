@@ -1218,5 +1218,15 @@
         "text": "Mỗi khi một người chơi dùng Sát trong giai đoạn ra bài của mình, Quan Bình có thể bỏ một lá bài bất kỳ để người chơi đó được dùng thêm 1 lá Sát trong lượt. Nếu lá Sát đó màu đỏ, Quan Bình rút 1 lá bài."
       }
     }
+  },
+  "liu-feng": {
+    "name": "Lưu Phong",
+    "title": "Hổ nhục đi đến cái chết",
+    "skills": {
+      "fallen-heir": {
+        "name": "Hãm tự",
+        "text": "Khi lượt của Lưu Phong bắt đầu, ông có thể chọn tối đa 2 người chơi khác, lấy từ mỗi người 1 lá bài và đặt lên thẻ Tướng của mình, gọi là \"Nghịch\". Người chơi khác có thể bỏ 2 lá \"Nghịch\" để dùng Sát vào Lưu Phong."
+      }
+    }
   }
 }

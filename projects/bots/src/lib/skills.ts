@@ -117,6 +117,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'aspiration': // it saves him from the Brink of Death, once
     case 'weigh-the-elephant': // free cards after damage
     case 'refined-strategy': // 2 free cards, only offered when the count is met
+    case 'fallen-heir': // free cards from foes (the seats are picked next, foes only)
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
@@ -198,6 +199,16 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Strategy's show and discard are the least useful card offered.
     case 'dragon-roar':
       return leastUseful(view, registry, eligible).slice(0, 1);
+    // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
+    // it values least (they are the foe's, so any 2).
+    case 'fallen-heir': {
+      if (selection.of === 'seats') {
+        const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+        const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) + equipCountOf(view, b.id) - (handSize(view, a) + equipCountOf(view, a.id)));
+        return foes.length > 0 ? foes.slice(0, 2).map((s) => s.id) : 'cancel';
+      }
+      return eligible.slice(0, 2);
+    }
     case 'corporal-punishment':
     case 'defense-strategy': {
       if (selection.of === 'seats') {
@@ -625,6 +636,12 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     case 'rejection': {
       const mine = handSize(view, me);
       return others(view, me).some((s) => (!isAlly(me, s, view) && handSize(view, s) + 2 > mine) || (isAlly(me, s, view) && handSize(view, s) < 3)) || mine < 2;
+    }
+    // Fallen Heir (the attack other seats make on him): when he is a foe within reach, the Sha is offered only then; spend 2
+    // Betrayals when he is hurt or weak.
+    case 'fallen-heir': {
+      const heir = others(view, me).find((s) => s.generals?.main.generalDefinitionId === 'liu-feng' && !isAlly(me, s, view));
+      return !!heir && heir.combinedHp <= 2;
     }
     // Corporal Punishment: a foe holding cards, and a card to spare.
     case 'corporal-punishment':
