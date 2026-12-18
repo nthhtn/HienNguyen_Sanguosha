@@ -509,14 +509,18 @@ describe('GameService in Landlord mode', () => {
     expect(state.rules).toEqual({ deck: 'identity', landlordSeatId: 'seat-0', judgmentNotice: true, logPasses: true });
   });
 
-  it('startFromState resolves a Landlord state under the Landlord mode', () => {
+  it('startFromState resolves a Landlord state under the Landlord mode: the Landlord gains Soar and Domineer and 1 max HP on choosing', () => {
     service.startGame(3, 1, [], { deck: 'identity', landlordSeatId: 'seat-0' }, 'landlord');
     service.startFromState(service.state()!);
     expect(service.lastError()).toBeNull();
-    const legal = service.legalActions();
-    expect(legal.length).toBeGreaterThan(0);
-    service.submit(legal[0]);
+    const choose = service.legalActions().find((a) => a.kind === 'ChooseGeneralsAction')!;
+    service.submit(choose);
     expect(service.lastError()).toBeNull();
+    const seat = service.state()!.seats.find((s) => s.id === 'seat-0')!;
+    const printed = service.registry.generals.get(seat.generals!.main.generalDefinitionId)!.maxHp;
+    // Only the Landlord mode grants these (Identity's Lord bonus is not +1 at 3 seats and grants no skills).
+    expect(seat.gainedSkills).toEqual(expect.arrayContaining([{ slot: 'main', skillId: 'soar' }, { slot: 'main', skillId: 'domineer' }]));
+    expect(seat.maxCombinedHp).toBe(printed + 1);
   });
 });
 
