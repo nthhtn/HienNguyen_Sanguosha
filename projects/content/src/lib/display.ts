@@ -436,6 +436,17 @@ const MODE_SKILL_NAMES: Record<string, string> = {
   domineer: 'Domineer',
 };
 
+// The effect text of those skills, as a General's printed skill text reads.
+const MODE_SKILL_TEXTS: Record<string, string> = {
+  soar: 'At the start of your Judgment Phase, you may discard 2 hand cards to discard 1 card from your judgment area.',
+  domineer: 'Compulsory. At the start of your Prepare Phase, draw 1 card. In your Play Phase, you may use 1 extra Sha.',
+};
+
+// The effect text of a mode's own skill, in a language; null for a skill that is not one.
+export function modeSkillText(abilityId: string, locale = 'en'): string | null {
+  return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
+}
+
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 // The name of an ability, for any text: a worn card's name, else a skill's
@@ -594,6 +605,7 @@ export const ENGLISH_PROSE = {
   judgmentOutcomes: JUDGMENT_OUTCOMES,
   judgmentRules: JUDGMENT_RULES,
   modeSkillNames: MODE_SKILL_NAMES,
+  modeSkillTexts: MODE_SKILL_TEXTS,
 };
 
 // One language's prose, shaped like the English tables above.
@@ -612,6 +624,7 @@ interface Prose {
   judgmentOutcomes: Record<string, Record<string, string>>;
   judgmentRules: Record<string, string>;
   modeSkillNames: Record<string, string>;
+  modeSkillTexts: Record<string, string>;
 }
 
 // Languages other than English that have prose; any other locale reads English.

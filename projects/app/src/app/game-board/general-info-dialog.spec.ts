@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { I18n } from '../i18n/i18n.service';
 import { GeneralInfoDialog } from './general-info-dialog';
 
 // Every Kingdom Wars skill is registered after slice 4, so the registry has no General left that reads "not in the game yet":
@@ -16,10 +17,10 @@ jest.mock('content', () => {
 });
 
 
-function render(generalDefinitionId: string): HTMLElement {
+function render(generalDefinitionId: string, gainedSkillIds?: string[]): HTMLElement {
   TestBed.configureTestingModule({
     imports: [GeneralInfoDialog],
-    providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId } }],
+    providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId, gainedSkillIds } }],
   });
   const fixture = TestBed.createComponent(GeneralInfoDialog);
   fixture.detectChanges();
@@ -27,6 +28,8 @@ function render(generalDefinitionId: string): HTMLElement {
 }
 
 describe('GeneralInfoDialog', () => {
+  afterEach(() => localStorage.clear());
+
   it('shows the General’s name, title, art and each skill with its text', () => {
     const el = render('guan-yu');
     expect(el.querySelector('h2')!.textContent).toContain('Guan Yu');
@@ -46,6 +49,30 @@ describe('GeneralInfoDialog', () => {
 
   it('shows no badge on a skill with no trait', () => {
     expect(render('guan-yu').querySelector('.trait')).toBeNull();
+  });
+
+  it('shows a Landlord seat’s gained skills, Soar and Domineer, after the printed ones, with their effect text', () => {
+    const el = render('cao-cao', ['soar', 'domineer']);
+    const rows = [...el.querySelectorAll('.skills li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows).toHaveLength(4);
+    expect(rows[2]).toContain('Soar');
+    expect(rows[2]).toContain('At the start of your Judgment Phase, you may discard 2 hand cards to discard 1 card from your judgment area.');
+    expect(rows[3]).toContain('Domineer');
+    expect(rows[3]).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card. In your Play Phase, you may use 1 extra Sha.');
+    // Domineer is compulsory, so it carries the Locked badge like any printed compulsory skill.
+    expect([...el.querySelectorAll('.skills li')[3].querySelectorAll('.trait')].map((b) => b.textContent!.trim())).toEqual(['Locked']);
+  });
+
+  it('shows them in Vietnamese', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId: 'cao-cao', gainedSkillIds: ['soar', 'domineer'] } }] });
+    await TestBed.inject(I18n).setLocale('vi');
+    const fixture = TestBed.createComponent(GeneralInfoDialog);
+    fixture.detectChanges();
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.skills li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows[2]).toContain('Phi dương');
+    expect(rows[2]).toContain('Đầu giai đoạn phán xét, có thể bỏ 2 lá bài trên tay để bỏ 1 lá trong khu phán xét của mình.');
+    expect(rows[3]).toContain('Bạt hỗ');
+    expect(rows[3]).toContain('Tỏa định. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát.');
   });
 
   it('falls back to a readable name and an empty-state line for an unknown General', () => {

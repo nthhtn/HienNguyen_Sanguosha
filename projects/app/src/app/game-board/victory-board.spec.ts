@@ -229,6 +229,35 @@ describe('VictoryBoard', () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
+  describe('a Landlord result', () => {
+    const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
+      seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,
+    });
+    const table = (fallen: readonly number[]) => [roleSeat(0, 'peasant', 'liu-bei', fallen.includes(0)), roleSeat(1, 'landlord', 'cao-cao', fallen.includes(1)), roleSeat(2, 'peasant', 'guan-yu', fallen.includes(2))];
+    const landlordWin = result({ winningSide: 'landlord', winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0', 'seat-2'] });
+    const peasantWin = result({ winningSide: 'peasant', winningSeatIds: ['seat-0', 'seat-2'], losingSeatIds: ['seat-1'] });
+
+    it('headlines the winning side with a sub line and marks its column', () => {
+      const landlord = render(table([0, 2]), landlordWin).el;
+      expect(text(landlord.querySelector('.headline'))).toBe('Landlord wins');
+      expect(text(landlord.querySelector('.sub'))).not.toBe('');
+      expect(Array.from(landlord.querySelectorAll('section.col .title')).map(text)).toEqual(['Landlord Side', 'Peasants']);
+      expect(Array.from(landlord.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Landlord Side']);
+      const peasants = render(table([1]), peasantWin).el;
+      expect(text(peasants.querySelector('.headline'))).toBe('Peasants win');
+      expect(text(peasants.querySelector('.sub'))).not.toBe('');
+      expect(Array.from(peasants.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Peasants']);
+    });
+
+    it('speaks Vietnamese', async () => {
+      await TestBed.inject(I18n).setLocale('vi');
+      expect(text(render(table([0, 2]), landlordWin).el.querySelector('.headline'))).toBe('Địa chủ thắng');
+      const peasants = render(table([1]), peasantWin).el;
+      expect(text(peasants.querySelector('.headline'))).toBe('Nông dân thắng');
+      expect(Array.from(peasants.querySelectorAll('section.col .title')).map(text)).toEqual(['Phe Địa chủ', 'Nông dân']);
+    });
+  });
+
   describe('an Identity result', () => {
     const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
       seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,

@@ -28,6 +28,17 @@ describe('RoleBadge', () => {
     expect(text(render('traitor').querySelector('.role-name'))).toBe('Traitor');
   });
 
+  it('the Landlord has the crown mark and the Peasant its own border, so the roles differ by more than colour', () => {
+    const landlord = render('landlord');
+    expect(landlord.querySelector('.role-badge')!.getAttribute('data-role')).toBe('landlord');
+    expect(text(landlord.querySelector('.role-name'))).toBe('Landlord');
+    expect(landlord.querySelector('.lord-mark')).not.toBeNull();
+    const peasant = render('peasant');
+    expect(peasant.querySelector('.role-badge')!.getAttribute('data-role')).toBe('peasant');
+    expect(text(peasant.querySelector('.role-name'))).toBe('Peasant');
+    expect(peasant.querySelector('.lord-mark')).toBeNull();
+  });
+
   it('the badge renders nothing without a role', () => {
     const el = render(undefined);
     expect(el.querySelector('.role-badge')).toBeNull();

@@ -1,6 +1,7 @@
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
-import { generalTextData, type GeneralDisplayData } from './display';
+import { abilityName, generalTextData, modeSkillText, type GeneralDisplayData } from './display';
+import { LANDLORD_SKILLS } from './modes/landlordSkills';
 import { GENERAL_SKILLS } from './generals';
 import { generalsData } from '../../data/generals';
 import { skillIdOf } from './skillId';
@@ -21,4 +22,12 @@ export function generalDisplayData(id: string, locale = 'en'): GeneralDisplayDat
   const record = kingdomWarsGeneralRecords().find((g) => g.id === baseGeneralId(id));
   if (!record) return null;
   return { ...text, skills: text.skills.map((s, i) => ({ ...s, inGame: kingdomWarsSkillFor(record, record.skills[i]) !== undefined, traits: skillTraits(kingdomWarsSkillFor(record, record.skills[i])) })) };
+}
+
+// A skill no General prints, gained in a mode (the Landlord's Soar and Domineer), as a General's skill line:
+// its name, effect text and badges. null for any other skill.
+export function modeSkillDisplayData(skillId: string, locale = 'en'): GeneralDisplayData['skills'][number] | null {
+  const text = modeSkillText(skillId, locale);
+  if (text === null) return null;
+  return { name: abilityName(skillId, locale), text, traits: skillTraits(LANDLORD_SKILLS.find((s) => s.id === skillId)) };
 }
