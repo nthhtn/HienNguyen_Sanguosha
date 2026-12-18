@@ -1184,5 +1184,15 @@
         "text": "Khi một người chơi khác hấp hối, nếu Tào Xung còn ít nhất 1 lá bài trên tay, ông có thể đưa toàn bộ bài trên tay cho người đó. Nếu làm vậy, ông lật mặt và người đó hồi 1 Sinh lực."
       }
     }
+  },
+  "guo-huai": {
+    "name": "Quách Hoài",
+    "title": "Trấn giữ Tần Ung",
+    "skills": {
+      "refined-strategy": {
+        "name": "Tinh sách",
+        "text": "Khi giai đoạn bỏ bài của Quách Hoài bắt đầu, nếu trong lượt này ông đã dùng ít nhất X lá bài, ông có thể rút 2 lá bài. X là Sinh lực hiện có của ông khi giai đoạn bỏ bài bắt đầu."
+      }
+    }
   }
 }

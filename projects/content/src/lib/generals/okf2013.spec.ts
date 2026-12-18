@@ -129,3 +129,42 @@ describe('Cao Chong: Benevolence', () => {
     expect(faceDown(s, 'seat-a')).toBe(false);
   });
 });
+
+describe('Guo Huai: Refined Strategy', () => {
+  const gh = { generals: { 'seat-a': ['guo-huai', 'filler-dong-zhuo'] as [string, string] } };
+  const tools = (n: number) => Array.from({ length: n }, (_, i) => card(`t${i}`, 'draw-two', 'heart', 3 + i));
+  // He plays `n` Draw Two in his Play Phase at `hpA` HP, then ends the phase: the Discard Phase starts.
+  const endOfPlay = (n: number, hpA: number) => {
+    let s = table({ 'seat-a:hand': tools(n), drawPile: Array.from({ length: 20 }, (_, i) => card(`p${i}`, 'shan', 'club', 2)) }, { ...gh, hp: { 'seat-a': hpA } });
+    for (let i = 0; i < n; i++) s = h.play(s, `t${i}`);
+    return h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+  };
+
+  it('is asked at the start of his Discard Phase when he used at least X cards (X is his HP)', () => {
+    expect(askedAbout(endOfPlay(2, 2))).toBe('refined-strategy');
+    expect(askedAbout(endOfPlay(3, 2))).toBe('refined-strategy');
+  });
+
+  it('is not asked with fewer cards used than his HP', () => {
+    expect(askedAbout(endOfPlay(1, 2))).toBeNull();
+  });
+
+  it('using it draws 2 cards', () => {
+    const before = handIds(endOfPlay(2, 2), 'seat-a').length;
+    const s = h.use(endOfPlay(2, 2));
+    expect(handIds(s, 'seat-a')).toHaveLength(before + 2);
+  });
+
+  it('declining draws nothing', () => {
+    const before = handIds(endOfPlay(2, 2), 'seat-a').length;
+    const s = h.decline(endOfPlay(2, 2));
+    expect(handIds(s, 'seat-a')).toHaveLength(before);
+  });
+
+  it('is not asked in another seat\'s Discard Phase', () => {
+    let s = table({ 'seat-b:hand': tools(2) }, { ...gh, owner: 'seat-b', hp: { 'seat-a': 1 } });
+    for (let i = 0; i < 2; i++) s = h.play(s, `t${i}`);
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-b' });
+    expect(askedAbout(s)).toBeNull();
+  });
+});

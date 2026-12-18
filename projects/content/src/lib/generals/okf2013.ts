@@ -1,7 +1,7 @@
-import type { CardInstance, CardsTurnedUpEvent, DamageDealtEvent, Effect, SkillDefinition } from 'engine';
+import type { GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, handZoneId, heal, isLiving, on, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { handOf } from '../shared/queries';
 
@@ -75,4 +75,30 @@ export const benevolence: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }];
+// Refined Strategy (Guo Huai, may, once per turn): at the start of his Discard Phase, if he has used at least X cards this turn,
+// X being his HP now, he may draw 2. Every card he played this turn counts, responses too (a converted card once): his
+// `CardPlayedEvent`s in the log since the Start Phase of this turn.
+const cardsUsedThisTurn = (state: GameState, seatId: string): number => {
+  let count = 0;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i];
+    if (e.kind === 'PhaseChangedEvent' && e.phase === 'Start' && e.seatId === seatId) break;
+    if (e.kind === 'CardPlayedEvent' && (e as CardPlayedEvent).seatId === seatId) count++;
+  }
+  return count;
+};
+export const refinedStrategy: SkillDefinition = {
+  id: 'refined-strategy',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => {
+        if (event.phase !== 'Discard' || event.seatId !== owner.seatId || !isLiving(state, owner.seatId)) return false;
+        const hp = state.seats.find((s) => s.id === owner.seatId)!.combinedHp;
+        return cardsUsedThisTurn(state, owner.seatId) >= Math.max(1, hp);
+      },
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'drew'), draw(owner.seatId, 2)])],
+    }),
+  ],
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }];

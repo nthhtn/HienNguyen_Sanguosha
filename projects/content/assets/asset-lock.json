@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "671a7bfa41072066815617fec996b23f51b85a7659a9cd77903cde6218d8a033",
+    "output": "cd61df8b8f13ca590a14328fcb6bf29f45b5abc9cf26a685a343f10e3d4f6915",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "671a7bfa41072066815617fec996b23f51b85a7659a9cd77903cde6218d8a033"
+      "preview/index.json": "cd61df8b8f13ca590a14328fcb6bf29f45b5abc9cf26a685a343f10e3d4f6915"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -10399,6 +10399,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/dian-wei_ferocious-assault_vi.mp4": "40343b11beff3cba60076208ab0951ffbbc218e211d55cdaea1c05ef6eeb7357"
+    }
+  },
+  "preview/wei/guo-huai_refined-strategy_en.mp4": {
+    "output": "484cdaf6cf0bb918ba266318ccc433db9ee1c6c2bbc7ddf5e93ea1e7d082dae9",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/guo-huai_refined-strategy_en.mp4": "fdde5ceaf3b69408dc8535ae447a4076a9c31fdb2f3dc0a98a14d29a3702cd98"
+    }
+  },
+  "preview/wei/guo-huai_refined-strategy_vi.mp4": {
+    "output": "afb7ed1d29f8163c19004bee7d11b04a0855903b7d981ccb955a020eff1f672c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/guo-huai_refined-strategy_vi.mp4": "5683745fb5225270a2200736b0b6553c0eb5ad4646d82b8ad95d99690d153245"
     }
   },
   "preview/wei/guo-jia_bequeathed-strategy_en.mp4": {

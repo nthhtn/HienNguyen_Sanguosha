@@ -716,3 +716,10 @@ describe('Cao Chong (Weigh the Elephant, Benevolence)', () => {
     expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('decline');
   });
 });
+
+describe('Guo Huai (Refined Strategy)', () => {
+  it('uses it whenever offered', () => {
+    const gh = { generals: { 'seat-a': ['guo-huai', 'filler-dong-zhuo'] as [string, string] } };
+    expect(picked(decide(asking(table({}, gh), 'refined-strategy')))).toBe('use');
+  });
+});

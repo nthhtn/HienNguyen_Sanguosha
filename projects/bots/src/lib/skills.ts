@@ -116,6 +116,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'paternal-souls': // 2 cards for free, and a chance at Roar and Fighting Saint
     case 'aspiration': // it saves him from the Brink of Death, once
     case 'weigh-the-elephant': // free cards after damage
+    case 'refined-strategy': // 2 free cards, only offered when the count is met
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
