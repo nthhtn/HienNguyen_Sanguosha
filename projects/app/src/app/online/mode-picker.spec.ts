@@ -297,19 +297,19 @@ describe('ModePicker style badges', () => {
       expect(choices(el).map(modeLabelOf)).toEqual(['You', 'Random']);
     });
 
-    it('reports the pick with the choice, and a change of the choice with the mode and pack', async () => {
+    it('reports the pick with the choice, and a change of the choice on its own', async () => {
       const { fixture, el } = await create([GUOZHAN, LANDLORD_OFFER]);
       const picks: unknown[] = [];
+      const choicesMade: unknown[] = [];
       fixture.componentInstance.picked.subscribe((pick) => picks.push(pick));
+      fixture.componentInstance.landlordPicked.subscribe((choice) => choicesMade.push(choice));
       input(group(el, 'modes')[1]).click();
       fixture.detectChanges();
       input(choices(el)[1]).click();
       fixture.detectChanges();
       expect(fixture.componentInstance.landlord()).toBe('random');
-      expect(picks).toEqual([
-        { modeId: 'landlord', packId: 'identity', landlord: 'host' },
-        { modeId: 'landlord', packId: 'identity', landlord: 'random' },
-      ]);
+      expect(picks).toEqual([{ modeId: 'landlord', packId: 'identity', landlord: 'host' }]);
+      expect(choicesMade).toEqual(['random']);
     });
   });
 });

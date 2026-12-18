@@ -190,8 +190,9 @@ export class GameService {
     return state ? redactStateForSeat(state, HUMAN_SEAT_ID) : null;
   });
 
+  // The mode is explicit, so a call can never start Guozhan by default.
   // `names[i]` names seat i; a blank or missing name keeps the default ("Seat i"). Every seat but Seat 0 is a bot.
-  startGame(seatCount: number, seed?: number, names: string[] = [], rules?: GameRules, modeId = 'guozhan'): void {
+  startGame(seatCount: number, seed: number | undefined, names: string[], rules: GameRules | undefined, modeId: string): void {
     this.reset();
     const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
     const rngSeed = seed ?? Math.floor(Math.random() * 2 ** 31);

@@ -41,7 +41,7 @@ export const MODE_OFFERS: ModeOffer[] = [
 ];
 
 // The development-only Landlord mode, as the server offers it: three seats, no add-ons.
-export const LANDLORD_OFFER: ModeOffer = { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } };
+export const LANDLORD_OFFER: ModeOffer = { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } };
 
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
   const seatId = room.members.find((m) => m.playerId === playerId)?.seatId ?? null;

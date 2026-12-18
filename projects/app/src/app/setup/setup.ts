@@ -150,7 +150,7 @@ export class Setup {
   protected readonly deck = computed(() => PACKS[MODE_REGISTRATIONS[this.modeId()].defaultPackId].deckId);
   protected readonly dual = computed(() => MODE_REGISTRATIONS[this.modeId()].style === 'dual');
   protected readonly landlordMode = computed(() => this.modeId() === 'landlord');
-  // Who is the Landlord: the human ("you") or a seat the server draws ("random"). Presentation state, turned into a rule on Start.
+  // Who is the Landlord: the human ("you") or a seat the game seed draws ("random"). Presentation state, turned into a rule on Start.
   readonly landlordChoice = signal<'you' | 'random'>('you');
   private readonly i18n = inject(I18n);
   // The add-on packs of the chosen deck that its mode accepts (this screen is development only, so none is hidden), and the ones ticked.

@@ -67,7 +67,7 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
 }
 
 // The delayed Tools the bot saves itself or an ally from.
-const SAVES_FROM = new Set(['lightning', 'capture', 'starvation']);
+const SAVES_FROM = new Set(['lightning', 'capture']);
 
 // The hand card Devil replaces `judgment`'s card with, or null: only when it
 // saves the bot or an ally from Lightning, Capture or Starvation, or hurts a
@@ -369,12 +369,12 @@ function leastShownSuit(view: GameState, seatId: string): CardInstance['suit'] {
 
 // The option to pick in a skill's choice of a seat, suit or label (or who gets
 // given cards); null when it isn't one the bot knows.
-// Delayed Tools Soar rids the Landlord of, worst first (Capture is the Indulgence).
-const SOAR_WORST = ['lightning', 'capture'];
+// Delayed Tools Soar rids the Landlord of, worst first (Capture is the Indulgence, Starvation the Supply Shortage).
+const SOAR_WORST = ['lightning', 'capture', 'starvation'];
 
 const judgmentCardsOf = (view: GameState, me: Seat): CardInstance[] => view.zones.find((z) => z.id === me.judgment.zoneId)?.cards ?? [];
 
-// Soar's judgment card to discard: Lightning, then Capture (Indulgence), then any other delayed Tool.
+// Soar's judgment card to discard: Lightning, then Capture (Indulgence), then Starvation, then any other delayed Tool.
 function soarCard(choice: PendingChoice): string | null {
   const rank = (id: string) => (SOAR_WORST.indexOf(id) === -1 ? SOAR_WORST.length : SOAR_WORST.indexOf(id));
   const cards = choice.options.flatMap((o) => (o.shows.kind === 'card' ? [{ id: o.id, def: o.shows.card.definitionId }] : []));

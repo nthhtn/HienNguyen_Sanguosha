@@ -1,6 +1,6 @@
 # Landlord mode — design
 
-Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Approved by the developer on 2026-12-18.
+Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Implemented on branch `claude/single-general-play-modes-357743`.
 
 ## Intent
 
@@ -110,7 +110,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: App
 ### Engine and protocol
 
 - **`GameRules.landlordSeatId?: string`:** The seat that plays the Landlord. Absent means random. Only the Landlord mode reads it.
-- **Room setting:** The room gains the Landlord choice (`'host' | 'random'`), sent in create-room and play-vs-bots requests and shown in `RoomSnapshot`. The server turns it into `landlordSeatId` once seats are drawn. `checkRoomSetup` refuses the setting for other modes.
+- **Room setting:** The room gains the Landlord choice (`'host' | 'random'`), sent in create-room and play-vs-bots requests and shown in `RoomSnapshot`. The server turns it into `landlordSeatId` once seats are drawn. The server drops the setting for other modes (`rulesForSetup`).
 
 ### Bots
 
@@ -138,3 +138,11 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: App
 
 - **Hulao Gate:** Its own design next.
 - **Production:** Turning the mode on for production is a separate decision.
+
+## Changes during the build
+
+- **Soar timing:** Soar asks at the end of the Prepare Phase, because the judgments are queued on entering the Judgment Phase.
+- **Headlines:** The victory headlines are Title Case, to match Identity.
+- **Rules page:** The Landlord rules page sits under the Identity rules pages.
+- **Vietnamese:** The Vietnamese rules page uses "Chủ công".
+- **Lobby guests:** Guests see the Landlord choice in the rules summary line.

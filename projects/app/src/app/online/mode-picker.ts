@@ -67,6 +67,8 @@ export class ModePicker {
   readonly picked = output<{ modeId: string; packId: string; landlord?: LandlordChoice }>();
   // Who is the Landlord, when the mode is Landlord: the room's host or a random seat. A choice of the person, like the mode.
   readonly landlord = model<LandlordChoice>('host');
+  // The person's own change of that choice. It leaves the mode and packs alone, so a parent keeps the add-ons already ticked.
+  readonly landlordPicked = output<LandlordChoice>();
   // The solo dialog calls the host "You", since the one human is the host.
   readonly soloHost = input(false);
   // The add-on packs ticked (a room's `contentPackIds` after its base pack), and the person's own tick or untick of one.
@@ -131,7 +133,7 @@ export class ModePicker {
 
   protected chooseLandlord(choice: LandlordChoice): void {
     this.landlord.set(choice);
-    this.picked.emit({ modeId: this.modeId(), packId: this.packId(), landlord: choice });
+    this.landlordPicked.emit(choice);
   }
 
   protected packLabel(packId: string): string {

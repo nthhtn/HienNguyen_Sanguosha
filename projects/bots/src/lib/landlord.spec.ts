@@ -110,4 +110,14 @@ describe('Soar', () => {
     const without = { ...s, pendingChoice: { ...choice, options: choice.options.slice(0, 2) } };
     expect(picked(decide(without))).toBe('j2');
   });
+
+  it('is used holding Starvation, and discards it before an unknown card', () => {
+    expect(picked(decide(soarAsk(game({ hand: junk, judgment: [card('j1', 'starvation')] }))))).toBe('use');
+    const cards = [card('j1', 'wuxie'), card('j2', 'starvation')];
+    const choice: PendingChoice = {
+      id: 'c', seatId: 'seat-a', verb: 'discard', reason: { kind: 'ability', owner: general('seat-a', 'soar'), abilityId: 'soar' },
+      options: cards.map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [] })),
+    };
+    expect(picked(decide({ ...game(), pendingChoice: choice }))).toBe('j2');
+  });
 });

@@ -43,7 +43,7 @@ describe('GameBoard in Vietnamese', () => {
 
   it('the error banner says something went wrong in Vietnamese and keeps the engine text as the detail', async () => {
     const gameService = TestBed.inject(GameService);
-    gameService.startGame(gameService.maxSeats + 1, 1);
+    gameService.startGame(gameService.maxSeats + 1, 1, [], undefined, 'guozhan');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;

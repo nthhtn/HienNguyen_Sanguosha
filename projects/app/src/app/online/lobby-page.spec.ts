@@ -454,6 +454,19 @@ describe('LobbyPage', () => {
       expect(lobby.setRules).toHaveBeenCalledWith(3, { landlord: 'random' }, { modeId: 'landlord', contentPackIds: ['identity'] });
     });
 
+    it('changing the choice keeps the add-on packs ticked in the room', async () => {
+      lobby.room.set({ ...LANDLORD_ROOM, contentPackIds: ['identity', 'okf'] });
+      const { el, harness } = await render();
+      (choice(el, 'Random').querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+      expect(lobby.setRules).toHaveBeenCalledWith(3, { landlord: 'random' }, { modeId: 'landlord', contentPackIds: ['identity', 'okf'] });
+      lobby.room.set({ ...LANDLORD_ROOM, contentPackIds: ['identity', 'okf'], rules: { landlord: 'random' } });
+      harness.detectChanges();
+      (choice(el, 'Host').querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+      expect(lobby.setRules).toHaveBeenLastCalledWith(3, { landlord: 'host' }, { modeId: 'landlord', contentPackIds: ['identity', 'okf'] });
+    });
+
     it('switching to Landlord sends the choice, and away from it drops the choice', async () => {
       const { el, harness } = await render();
       (modeRadio(el, 'Landlord').querySelector('input') as HTMLInputElement).click();

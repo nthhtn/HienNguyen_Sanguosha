@@ -98,6 +98,7 @@ import { SocketService } from './socket.service';
                       [keepCurrent]="true"
                       [disabled]="!lobby.canAct()"
                       (picked)="setSetup($event)"
+                      (landlordPicked)="setLandlord($event)"
                       (addOnsPicked)="setAddOns($event)"
                     />
                     <div class="field">
@@ -261,6 +262,13 @@ export class LobbyPage {
     // The Landlord choice belongs to the Landlord mode: another mode drops it.
     const { landlord: _dropped, ...rules } = this.rulesOf(room);
     void this.lobby.setRules(seatCount, pick.landlord ? { ...rules, landlord: pick.landlord } : rules, { modeId: pick.modeId, contentPackIds: [pick.packId] }).then((ok) => ok || this.restoreControls());
+  }
+
+  // The host changed who the Landlord is: the mode, the packs and the seat count stay as the room has them.
+  protected setLandlord(choice: LandlordChoice): void {
+    const room = this.lobby.room();
+    if (!room) return;
+    void this.lobby.setRules(room.seatCount, { ...this.rulesOf(room), landlord: choice }, { modeId: room.modeId, contentPackIds: room.contentPackIds }).then((ok) => ok || this.restoreControls());
   }
 
   // The host ticked or unticked an add-on pack: the base pack stays first, the add-ons follow it.

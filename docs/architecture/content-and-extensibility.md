@@ -235,6 +235,8 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
 - **Shared triggers.** The Draw Phase, Judgment Phase, dying round and elimination triggers both modes use live in
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
 - **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
+- **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills`, `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
+- **Mode of a state.** `modeIdOfState` reads the mode of a saved game from its seats' roles (Landlord roles, other roles for Identity, none for Guozhan), so a restored game picks its own mode.
 
 ### Modes, content packs and variants
 
