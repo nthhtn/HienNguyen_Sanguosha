@@ -71,16 +71,33 @@ describe('solo rooms', () => {
     expect(game.seats.find((s) => s.kind === 'human')!.botNameId).toBeUndefined();
   });
 
-  it('a solo Landlord room seats the human as Landlord by default, and leaves the seat to the engine for random', async () => {
-    const { rooms, guest, gameOf } = await setup();
+  it('a solo Landlord room waits in the lobby with sides dealt, and the player picks the Landlord', async () => {
+    const { rooms, guest, connect, gameOf } = await setup();
     const gus = await guest('Gus');
     const id = await rooms.createSolo(gus, { seatCount: 3, rules: {}, modeId: 'landlord' });
-    const gusSeat = rooms.snapshot(gus, id).members.find((m) => m.kind === 'human')!.seatId;
-    expect((await gameOf(id)).rules.landlordSeatId).toBe(gusSeat);
-    const id2 = await rooms.createSolo(gus, { seatCount: 3, rules: { landlord: 'random' }, modeId: 'landlord', replace: true });
-    const game2 = await gameOf(id2);
-    expect(game2.rules).not.toHaveProperty('landlordSeatId');
-    expect(game2.rules).not.toHaveProperty('landlord');
+    const room = rooms.snapshot(gus, id);
+    expect(room).toMatchObject({ visibility: 'solo', status: 'lobby', hostPlayerId: null });
+    expect(room.members.map((m) => [m.kind, m.side])).toEqual([
+      ['human', 'landlord'],
+      ['bot', 'peasant'],
+      ['bot', 'peasant'],
+    ]);
+    const { playerId } = await connect(gus, id);
+    const bot1 = room.members[1].playerId;
+    await rooms.command(gus, id, playerId, { type: 'lobby.setSide', playerId: bot1, side: 'landlord' });
+    await rooms.command(gus, id, playerId, { type: 'lobby.setSide', playerId, side: 'peasant' });
+    await rooms.command(gus, id, playerId, { type: 'lobby.start' });
+    const bot1Seat = rooms.snapshot(gus, id).members.find((m) => m.playerId === bot1)!.seatId;
+    const game = await gameOf(id);
+    expect(game.rules.landlordSeatId).toBe(bot1Seat);
+    expect(game.rules).not.toHaveProperty('landlord');
+  });
+
+  it('a solo Identity room still starts at once', async () => {
+    const { rooms, guest } = await setup();
+    const gus = await guest('Gus');
+    const id = await rooms.createSolo(gus, { seatCount: 4, rules: {}, modeId: 'identity' });
+    expect(rooms.snapshot(gus, id).status).toBe('playing');
   });
 
   it('refuses a second solo game while one runs, and replaces it when asked', async () => {

@@ -1,11 +1,10 @@
 import { addOnPackIdsOf, checkRoomSetup, deckForPacks, deckIdOf, DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, MODE_REGISTRATIONS } from 'content';
 import type { GameRules } from 'engine';
-import type { LandlordChoice, RoomStoredRules } from 'protocol';
-import type { GameSeat, RoomRecord } from '../persistence/records';
+import type { RoomStoredRules } from 'protocol';
+import type { RoomRecord } from '../persistence/records';
 import { RoomError } from './errors';
 
 export const DEFAULT_MODE_ID = 'guozhan';
-const LANDLORD_MODE_ID = 'landlord';
 
 // What a room plays: its game mode and the content packs it deals from.
 export interface RoomSetup {
@@ -50,26 +49,18 @@ export function requireAvailable(setup: RoomSetup, production: boolean): void {
   }
 }
 
-// The rules the room keeps. Unknown keys never get stored. Only a Landlord room keeps
-// the `landlord` choice (default Host), which startGame turns into `landlordSeatId`. In Guozhan,
+// The rules the room keeps. Unknown keys never get stored, a Landlord choice included: the members' lobby
+// sides decide the Landlord, and startGame turns them into `landlordSeatId`. In Guozhan,
 // First Reveal Bonus is not a choice: it is on from the seat count where it
 // applies and absent below it, whatever was asked; other modes never set it.
 // The deck comes from the packs, and the default deck is stored as no deck. The add-on packs are stored as
 // `addOnPackIds` (never taken from the client's rules), so the game deals the pool it was set up with.
-export function rulesForSetup(setup: RoomSetup, rules: GameRules & { landlord?: LandlordChoice }, seatCount: number): RoomStoredRules {
+export function rulesForSetup(setup: RoomSetup, rules: GameRules, seatCount: number): RoomStoredRules {
   const deck = deckForPacks(setup.contentPackIds);
   const addOns = addOnPackIdsOf(setup.contentPackIds);
   return {
     ...(setup.modeId !== DEFAULT_MODE_ID || seatCount < FIRST_REVEAL_MIN_SEATS ? {} : { firstRevealDraw: true }),
     ...(deck === DEFAULT_DECK_ID ? {} : { deck }),
     ...(addOns.length ? { addOnPackIds: addOns } : {}),
-    ...(setup.modeId === LANDLORD_MODE_ID ? { landlord: rules.landlord ?? 'host' } : {}),
   };
-}
-
-// The seat that plays the Landlord: the host's seat for "Host" when the host is
-// a human playing; otherwise undefined, and the engine draws one from the game seed.
-export function landlordSeatFor(choice: LandlordChoice | undefined, seats: readonly GameSeat[], hostPlayerId: string | null, hostIsPlaying: boolean): string | undefined {
-  if (choice !== 'host' || hostPlayerId === null || !hostIsPlaying) return undefined;
-  return seats.find((seat) => seat.roomPlayerId === hostPlayerId)?.seatId;
 }

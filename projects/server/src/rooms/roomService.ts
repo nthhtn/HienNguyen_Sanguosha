@@ -1,14 +1,14 @@
 import { randomInt } from 'node:crypto';
 import { ruleBasedPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
-import { botNameDisplay, buildContentRegistry, drawBotNameIds, MODE_REGISTRATIONS, PACKS, seatLimitsFor } from 'content';
+import { arrivalSide, botNameDisplay, buildContentRegistry, dealSides, drawBotNameIds, MODE_REGISTRATIONS, PACKS, seatLimitsFor, sidesBalanced, sidesOf } from 'content';
 import type { Action, ContentRegistry, EngineContext, GameResult, GameRules, GameState } from 'engine';
 import { botName, finalSeatViews, normalizeDisplayName } from 'protocol';
 import type { CreateRoomBody, FinalSeatView, GameOutcome, ModeOffer, RoomCommand, RoomLeftReason, RoomList, RoomSnapshot, SeatLimits, ServerMessage, SoloRoomBody } from 'protocol';
 import { drawSeats, engineContext, gameModeId, openingState, replay } from '../game/engineGame';
 import { BOT_DELAY_MS, GameRunner, RunnerHost, TAKEOVER_AWAY_MS } from '../game/gameRunner';
 import { realScheduler, Scheduler } from '../game/scheduler';
-import { GameRecord, RoomPlayerRecord, UserRecord } from '../persistence/records';
+import { GameRecord, GameSeat, RoomPlayerRecord, UserRecord } from '../persistence/records';
 import { NameTakenError, Repositories } from '../persistence/repositories';
 import { toRoomListItem, toRoomSnapshot } from '../views/room';
 import { buildSeatResults } from '../profile/seatResults';
@@ -16,7 +16,7 @@ import { RoomError } from './errors';
 import { ChatService } from './chatService';
 import { memberFrom, Room, RoomMember } from './room';
 import { SerialQueue } from './serialQueue';
-import { DEFAULT_MODE_ID, landlordSeatFor, requireAvailable, roomSetupOf, RoomSetup, rulesForSetup, validateSetup } from './setup';
+import { DEFAULT_MODE_ID, requireAvailable, roomSetupOf, RoomSetup, rulesForSetup, validateSetup } from './setup';
 
 // A host away this long in the lobby hands the role on (spec "Host rules").
 export const HOST_AWAY_MS = 60_000;
@@ -96,6 +96,12 @@ function requireName(raw: string): string {
 // A bot's stored name: its English name behind the "[Bot] " prefix every language shows.
 function botDisplayName(botNameId: string): string {
   return botName(botNameDisplay(botNameId, 'en') ?? botNameId);
+}
+
+// The side a new member gets in a room of this mode, given the members' sides; null when the mode has no sides.
+function arrivalFor(modeId: string, current: readonly (string | null)[]): string | null {
+  const sides = sidesOf(modeId);
+  return sides ? arrivalSide(sides.list, current) : null;
 }
 
 // Every live room, held in memory. Each room's inputs run one at a time on
@@ -230,7 +236,7 @@ export class RoomService {
       const rules = rulesForSetup(setup, body.rules, body.seatCount);
       const { room, host } = await this.repos.transaction(async (tx) => {
         const created = await tx.rooms.create({ visibility: 'open', seatCount: body.seatCount, rules, ...setup, now: at });
-        const player = await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, now: at });
+        const player = await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, side: arrivalFor(setup.modeId, []), now: at });
         await tx.rooms.update(created.id, { hostPlayerId: player.id }, at);
         return { room: { ...created, hostPlayerId: player.id }, host: player };
       });
@@ -252,7 +258,7 @@ export class RoomService {
         const name = requireName(displayName);
         if (room.nameTaken(name)) throw new RoomError('name_taken');
         const now = this.now();
-        const player = await this.addPlayer({ roomId, userId: user.id, kind: 'human', displayName: name, now: new Date(now) });
+        const player = await this.addPlayer({ roomId, userId: user.id, kind: 'human', displayName: name, side: this.arrivalIn(room), now: new Date(now) });
         room.members.push(memberFrom(player, user.kind === 'registered', now));
         this.touched(entry, now);
       })
@@ -260,7 +266,8 @@ export class RoomService {
   }
 
   // Play vs Bots (spec "Solo rooms"): an unlisted room with the user and
-  // bots, whose game starts at once. One per user. A solo room with no
+  // bots, whose game starts at once. A mode with lobby sides waits in the
+  // lobby instead, for the player to pick sides and start. One per user. A solo room with no
   // running game is replaced without asking; a running one only with
   // `replace`, which ends its game unfinished.
   createSolo(user: UserRecord, body: SoloRoomBody): Promise<string> {
@@ -279,15 +286,16 @@ export class RoomService {
       const rules = rulesForSetup(setup, body.rules, body.seatCount);
       const { room, players } = await this.repos.transaction(async (tx) => {
         const created = await tx.rooms.create({ visibility: 'solo', seatCount: body.seatCount, rules, ...setup, now: new Date(now) });
-        const added = [await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, now: new Date(now) })];
+        const added = [await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, side: arrivalFor(setup.modeId, []), now: new Date(now) })];
         for (const [i, botNameId] of drawBotNameIds(body.seatCount - 1, [], this.random).entries()) {
-          added.push(await tx.rooms.addPlayer({ roomId: created.id, userId: null, kind: 'bot', displayName: botDisplayName(botNameId), botNameId, now: new Date(now + i + 1) }));
+          const side = arrivalFor(setup.modeId, added.map((p) => p.side));
+          added.push(await tx.rooms.addPlayer({ roomId: created.id, userId: null, kind: 'bot', displayName: botDisplayName(botNameId), botNameId, side, now: new Date(now + i + 1) }));
         }
         return { room: created, players: added };
       });
       const members = players.map((player) => memberFrom(player, player.kind === 'human' && user.kind === 'registered', now));
       const entry = this.track(new Room(room, members, now));
-      await entry.queue.run(() => this.startGame(entry));
+      if (!sidesOf(setup.modeId)) await entry.queue.run(() => this.startGame(entry));
       return room.id;
     });
   }
@@ -358,9 +366,9 @@ export class RoomService {
         case 'lobby.makeHost':
           return this.makeHost(entry, actor, command.playerId);
         case 'lobby.setSide':
+          return this.setSide(entry, actor, command.playerId, command.side);
         case 'lobby.shuffleSides':
-          // Task 3 replaces this with the real behaviour.
-          throw new RoomError('invalid_message');
+          return this.shuffleSides(entry, actor);
         case 'lobby.start':
           return this.start(entry, actor);
         case 'room.leave':
@@ -410,7 +418,7 @@ export class RoomService {
     if (room.isFull()) throw new RoomError('room_full');
     const now = this.now();
     const [botNameId] = drawBotNameIds(1, room.botNameIds(), this.random);
-    const bot = await this.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: botDisplayName(botNameId), botNameId, now: new Date(now) });
+    const bot = await this.addPlayer({ roomId: room.id, userId: null, kind: 'bot', displayName: botDisplayName(botNameId), botNameId, side: this.arrivalIn(room), now: new Date(now) });
     room.members.push(memberFrom(bot, false, now));
     this.touched(entry, now);
   }
@@ -438,9 +446,63 @@ export class RoomService {
     this.requireSeatCount(seatCount, entry.room.members.length, setup);
     const now = this.now();
     const rules = rulesForSetup(setup, command.rules, seatCount);
+    const oldModeId = roomSetupOf(entry.room.record).modeId;
     await this.repos.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
     entry.room.record = { ...entry.room.record, seatCount, rules, ...setup, updatedAt: new Date(now) };
+    // A new mode deals its sides afresh in join order (none when it has no sides); the same mode keeps them.
+    if (setup.modeId !== oldModeId) {
+      const sides = sidesOf(setup.modeId);
+      await this.assignSides(entry.room.members, sides ? dealSides(sides.list, entry.room.members.length) : entry.room.members.map(() => null));
+    }
     this.touched(entry, now);
+  }
+
+  // Moves a member to a lobby side. Each person moves only themselves; the host (in a solo room, its one human)
+  // also moves bots.
+  private async setSide(entry: LiveRoom, actor: RoomMember, playerId: string, side: string): Promise<void> {
+    const { room } = entry;
+    if (room.record.status !== 'lobby') throw new RoomError('in_progress');
+    const target = room.member(playerId);
+    if (!target) throw new RoomError('not_found');
+    if (target.id !== actor.id && !(target.kind === 'bot' && this.isLobbyHost(entry, actor))) throw new RoomError('not_host');
+    const sides = sidesOf(roomSetupOf(room.record).modeId);
+    if (!sides?.list.some((s) => s.id === side)) throw new RoomError('invalid_side');
+    await this.assignSides([target], [side]);
+    this.touched(entry, this.now());
+  }
+
+  // The host deals the sides again: the members in a random order, each given the arrival rule's side.
+  private async shuffleSides(entry: LiveRoom, actor: RoomMember): Promise<void> {
+    const { room } = entry;
+    if (room.record.status !== 'lobby') throw new RoomError('in_progress');
+    if (!this.isLobbyHost(entry, actor)) throw new RoomError('not_host');
+    const sides = sidesOf(roomSetupOf(room.record).modeId);
+    if (!sides) throw new RoomError('invalid_side');
+    const order = [...room.members];
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(this.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    await this.assignSides(order, dealSides(sides.list, order.length));
+    this.touched(entry, this.now());
+  }
+
+  // Stores each member's new side, then sets it in memory.
+  private async assignSides(members: readonly RoomMember[], sides: readonly (string | null)[]): Promise<void> {
+    await this.repos.transaction(async (tx) => {
+      for (const [i, member] of members.entries()) await tx.rooms.setSide(member.id, sides[i]);
+    });
+    for (const [i, member] of members.entries()) member.side = sides[i];
+  }
+
+  // Who may move bots and shuffle: the host of an open room, or the one human of a solo room.
+  private isLobbyHost(entry: LiveRoom, actor: RoomMember): boolean {
+    return entry.room.record.visibility === 'solo' ? actor.kind === 'human' : entry.room.record.hostPlayerId === actor.id;
+  }
+
+  // The side a new member of this room gets, or null when its mode has no sides.
+  private arrivalIn(room: Room): string | null {
+    return arrivalFor(roomSetupOf(room.record).modeId, room.members.map((m) => m.side));
   }
 
   private async makeHost(entry: LiveRoom, actor: RoomMember, playerId: string): Promise<void> {
@@ -461,8 +523,10 @@ export class RoomService {
     if (solo ? actor.kind !== 'human' : room.record.hostPlayerId !== actor.id) throw new RoomError('not_host');
     if (room.record.status !== 'lobby') throw new RoomError('in_progress');
     if (room.members.length !== room.record.seatCount) throw new RoomError('not_full');
-    // A room stored before a restart may hold a setup this server no longer hosts.
     const setup: RoomSetup = roomSetupOf(room.record);
+    const sides = sidesOf(setup.modeId);
+    if (sides && !sidesBalanced(sides.list, room.members.map((m) => m.side))) throw new RoomError('sides_unbalanced');
+    // A room stored before a restart may hold a setup this server no longer hosts.
     requireAvailable(setup, this.production);
     this.requireSeatCount(room.record.seatCount, room.members.length, setup);
     await this.startGame(entry);
@@ -483,13 +547,12 @@ export class RoomService {
     );
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
-    // The Landlord choice is a room setting: the game stores the seat it came to, so a replay deals the same.
-    const { landlord, ...roomRules } = room.record.rules;
-    // No game runs before start, so botControlled is always false: "playing" means the host is a human.
-    // A solo room has no host; its one human is who "Host" means.
-    const host = room.record.visibility === 'solo' ? room.humans()[0] : room.host;
-    const landlordSeatId = landlordSeatFor(landlord, seats, host?.id ?? null, host?.kind === 'human');
-    const rules: GameRules = { ...roomRules, ...(landlordSeatId === undefined ? {} : { landlordSeatId }), judgmentNotice: true, logPasses: true, partnerReward: true };
+    // A mode with lobby sides turns each side's seats into rules (Landlord: `landlordSeatId`); the game stores them, so a replay deals the same.
+    // A Landlord choice stored before sides is dropped.
+    const { landlord: _oldChoice, ...roomRules } = room.record.rules;
+    const sides = sidesOf(setup.modeId);
+    const sideRules = sides ? sides.rules(this.seatsBySide(sides.list, seats, room.members)) : {};
+    const rules: GameRules = { ...roomRules, ...sideRules, judgmentNotice: true, logPasses: true, partnerReward: true };
     const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {
       const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, ...setup, now: at });
@@ -502,6 +565,16 @@ export class RoomService {
     this.run(entry, game, state, 0);
     this.broadcast(entry);
     this.publishGame(entry, 0);
+  }
+
+  // Each side's seat ids, in seat order, from the members' lobby sides.
+  private seatsBySide(list: readonly { id: string }[], seats: readonly GameSeat[], members: readonly RoomMember[]): Record<string, string[]> {
+    const bySide: Record<string, string[]> = Object.fromEntries(list.map((side) => [side.id, []]));
+    for (const seat of seats) {
+      const side = members.find((m) => m.id === seat.roomPlayerId)?.side;
+      if (side && Object.hasOwn(bySide, side)) bySide[side].push(seat.seatId);
+    }
+    return bySide;
   }
 
   // Puts a runner on the room and sets its first clock or bot move.
@@ -755,7 +828,7 @@ export class RoomService {
     connection.close();
   }
 
-  private async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; now: Date }): Promise<RoomPlayerRecord> {
+  private async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; side: string | null; now: Date }): Promise<RoomPlayerRecord> {
     try {
       return await this.repos.rooms.addPlayer(input);
     } catch (err) {

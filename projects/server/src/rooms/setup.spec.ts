@@ -1,6 +1,5 @@
 import type { GameRules } from 'engine';
-import type { GameSeat } from '../persistence/records';
-import { landlordSeatFor, roomSetupOf, rulesForSetup, validateSetup } from './setup';
+import { roomSetupOf, rulesForSetup, validateSetup } from './setup';
 import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
 const code = (code: string) => expect.objectContaining({ code });
@@ -76,36 +75,10 @@ describe('room setup', () => {
     expect(thrown(() => validateSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'okf'] }, false))).toEqual(code('invalid_content_pack'));
   });
 
-  describe('Landlord choice', () => {
+  it('rulesForSetup never stores a Landlord choice, in any mode', () => {
     const landlord = { modeId: 'landlord', contentPackIds: ['identity'] };
-
-    it('rulesForSetup keeps the choice for a Landlord setup and defaults it to host', () => {
-      expect(rulesForSetup(landlord, { landlord: 'random' }, 3)).toEqual({ deck: 'identity', landlord: 'random' });
-      expect(rulesForSetup(landlord, { landlord: 'host' }, 3)).toEqual({ deck: 'identity', landlord: 'host' });
-      expect(rulesForSetup(landlord, {}, 3)).toEqual({ deck: 'identity', landlord: 'host' });
-    });
-
-    it('rulesForSetup drops the choice for Identity and Guozhan', () => {
-      expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, { landlord: 'host' }, 5)).toEqual({ deck: 'identity' });
-      expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, { landlord: 'host' }, 4)).toEqual({});
-    });
-
-    const seats: GameSeat[] = [
-      { seatId: 'seat-0', roomPlayerId: 'p-bot', name: 'Bot', kind: 'bot' },
-      { seatId: 'seat-1', roomPlayerId: 'p-host', name: 'Ann', kind: 'human' },
-      { seatId: 'seat-2', roomPlayerId: 'p-bo', name: 'Bo', kind: 'human' },
-    ];
-
-    it('landlordSeatFor gives the host seat for host, and nothing for random', () => {
-      expect(landlordSeatFor('host', seats, 'p-host', true)).toBe('seat-1');
-      expect(landlordSeatFor('random', seats, 'p-host', true)).toBeUndefined();
-      expect(landlordSeatFor(undefined, seats, 'p-host', true)).toBeUndefined();
-    });
-
-    it('landlordSeatFor falls back to nothing when the host is not playing', () => {
-      expect(landlordSeatFor('host', seats, null, true)).toBeUndefined();
-      expect(landlordSeatFor('host', seats, 'p-host', false)).toBeUndefined();
-      expect(landlordSeatFor('host', seats, 'p-gone', true)).toBeUndefined();
-    });
+    expect(rulesForSetup(landlord, { landlord: 'random' } as GameRules, 3)).toEqual({ deck: 'identity' });
+    expect(rulesForSetup(landlord, {}, 3)).toEqual({ deck: 'identity' });
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, { landlord: 'host' } as GameRules, 5)).toEqual({ deck: 'identity' });
   });
 });
