@@ -63,7 +63,7 @@ describe('RoomService', () => {
         modeId: 'guozhan',
         contentPackIds: ['kingdomWars'],
         hostPlayerId: snapshot.members[0].playerId,
-        members: [{ playerId: expect.any(String), name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: false, botControlled: false }],
+        members: [{ playerId: expect.any(String), name: 'Ann', kind: 'human', side: null, seatId: null, isRegistered: true, connected: false, botControlled: false }],
         lastGame: null,
         seatLimits: LIMITS,
       });
@@ -523,6 +523,7 @@ describe('RoomService', () => {
       const failing = (rooms: Repositories['rooms']): Repositories['rooms'] => ({
         create: (input) => rooms.create(input),
         addPlayer: (input) => rooms.addPlayer(input),
+        setSide: (playerId, side) => rooms.setSide(playerId, side),
         markLeft: (playerId, at) => rooms.markLeft(playerId, at),
         listLive: () => rooms.listLive(),
         update: async (roomId, changes, at) => {

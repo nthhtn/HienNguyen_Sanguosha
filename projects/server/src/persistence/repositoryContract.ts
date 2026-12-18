@@ -346,7 +346,7 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
       const ann = await registered();
       const host = await addHuman(room.id, ann.id, 'Ann', minutes(1));
       const bot = await addBot(room.id, 'Bot 1', minutes(2));
-      expect(host).toEqual({ id: expect.any(String), roomId: room.id, userId: ann.id, kind: 'human', displayName: 'Ann', botNameId: null, joinedAt: minutes(1), leftAt: null });
+      expect(host).toEqual({ id: expect.any(String), roomId: room.id, userId: ann.id, kind: 'human', displayName: 'Ann', botNameId: null, side: null, joinedAt: minutes(1), leftAt: null });
       expect(bot).toMatchObject({ userId: null, kind: 'bot', displayName: 'Bot 1' });
       expect((await live(room.id))?.players).toEqual([host, bot]);
     });
@@ -358,6 +358,18 @@ export function describeRepositoryContract(open: () => Promise<RepositoryHarness
       expect(bot).toMatchObject({ displayName: '[Bot] Zhou Cang', botNameId: 'zhou-cang' });
       expect(human.botNameId).toBeNull();
       expect((await live(room.id))?.players).toEqual([bot, human]);
+    });
+
+    it("stores a member's side, changes it with setSide, and a member added without one has none", async () => {
+      const room = await newRoom();
+      const landlord = await repos().rooms.addPlayer({ roomId: room.id, userId: (await registered()).id, kind: 'human', displayName: 'Ann', side: 'landlord', now: minutes(1) });
+      const plain = await addBot(room.id, 'Bot 1', minutes(2));
+      expect(landlord.side).toBe('landlord');
+      expect(plain.side).toBeNull();
+      await repos().rooms.setSide(landlord.id, 'peasant');
+      expect((await live(room.id))?.players.map((p) => p.side)).toEqual(['peasant', null]);
+      await repos().rooms.setSide(landlord.id, null);
+      expect((await live(room.id))?.players.map((p) => p.side)).toEqual([null, null]);
     });
 
     it('updates the status, seat count, rules and host, and the update time', async () => {

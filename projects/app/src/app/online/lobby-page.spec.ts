@@ -24,10 +24,10 @@ const MIXED: RoomSnapshot = {
   ...ROOM,
   seatCount: 5,
   members: [
-    { playerId: 'p-ann', name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: true, botControlled: false },
-    { playerId: 'p-bo', name: 'Bo', kind: 'human', seatId: null, isRegistered: true, connected: false, botControlled: false },
-    { playerId: 'p-gus', name: 'Gus', kind: 'human', seatId: null, isRegistered: false, connected: true, botControlled: false },
-    { playerId: 'p-bot', name: 'Bot 1', kind: 'bot', seatId: null, isRegistered: false, connected: true, botControlled: false },
+    { playerId: 'p-ann', name: 'Ann', kind: 'human', side: null, seatId: null, isRegistered: true, connected: true, botControlled: false },
+    { playerId: 'p-bo', name: 'Bo', kind: 'human', side: null, seatId: null, isRegistered: true, connected: false, botControlled: false },
+    { playerId: 'p-gus', name: 'Gus', kind: 'human', side: null, seatId: null, isRegistered: false, connected: true, botControlled: false },
+    { playerId: 'p-bot', name: 'Bot 1', kind: 'bot', side: null, seatId: null, isRegistered: false, connected: true, botControlled: false },
   ],
 };
 
@@ -109,7 +109,7 @@ describe('LobbyPage', () => {
   });
 
   it('shows a bot with a name id as [Bot] plus its name in the viewer’s language, with no Bot badge', async () => {
-    lobby.room.set({ ...MIXED, members: [...MIXED.members, { playerId: 'p-zc', name: '[Bot] Zhou Cang', botNameId: 'zhou-cang', kind: 'bot', seatId: null, isRegistered: false, connected: true, botControlled: false }] });
+    lobby.room.set({ ...MIXED, members: [...MIXED.members, { playerId: 'p-zc', name: '[Bot] Zhou Cang', botNameId: 'zhou-cang', kind: 'bot', side: null, seatId: null, isRegistered: false, connected: true, botControlled: false }] });
     const { member, badges } = await render();
     expect(badges('[Bot] Zhou Cang')).toEqual([]);
     expect(member('[Bot] Zhou Cang').querySelector('mat-icon')?.textContent?.trim()).toBe('smart_toy');

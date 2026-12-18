@@ -36,7 +36,9 @@ export type ErrorCode =
   | 'registered_only'
   | 'unknown_mode'
   | 'invalid_content_pack'
-  | 'mode_not_available';
+  | 'mode_not_available'
+  | 'invalid_side'
+  | 'sides_unbalanced';
 
 // Every error the server sends: a stable code for code, a message for people.
 export interface ErrorBody {
@@ -81,4 +83,6 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   unknown_mode: "That game mode isn't available",
   invalid_content_pack: "That content pack doesn't fit this mode",
   mode_not_available: "This game mode isn't available on this server",
+  invalid_side: "That side doesn't exist in this mode",
+  sides_unbalanced: 'Every side needs its full number of players to start',
 };

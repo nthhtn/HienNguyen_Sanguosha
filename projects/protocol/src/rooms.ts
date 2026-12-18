@@ -40,6 +40,8 @@ export interface RoomMemberView {
   // A bot's name id: clients show its name in their own language. Absent for a person and for old bots.
   botNameId?: string;
   kind: MemberKind;
+  // The member's lobby side (a mode's side id); null when the mode has none.
+  side: string | null;
   // The seat this member plays in the running game; null in the lobby.
   seatId: string | null;
   isRegistered: boolean;

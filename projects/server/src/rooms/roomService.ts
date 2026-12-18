@@ -357,6 +357,10 @@ export class RoomService {
           return this.setRules(entry, actor, command);
         case 'lobby.makeHost':
           return this.makeHost(entry, actor, command.playerId);
+        case 'lobby.setSide':
+        case 'lobby.shuffleSides':
+          // Task 3 replaces this with the real behaviour.
+          throw new RoomError('invalid_message');
         case 'lobby.start':
           return this.start(entry, actor);
         case 'room.leave':

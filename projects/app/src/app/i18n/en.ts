@@ -947,6 +947,8 @@ export const en = {
   'modeStyle.dual': 'Dual General',
   'error.unknown_mode': "That game mode isn't available",
   'error.invalid_content_pack': "That content pack doesn't fit this mode",
+  'error.invalid_side': "That side doesn't exist in this mode",
+  'error.sides_unbalanced': 'Every side needs its full number of players to start',
   'error.mode_not_available': "This game mode isn't available on this server",
   'setup.deck': 'Mode',
   'setup.deck.identity': 'Identity',

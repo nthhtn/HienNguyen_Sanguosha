@@ -59,6 +59,8 @@ export interface RoomPlayerRecord {
   displayName: string;
   // A bot's name id; null for a person and for a bot added before bot names.
   botNameId: string | null;
+  // The member's lobby side (a mode's side id); null when the mode has none.
+  side: string | null;
   joinedAt: Date;
   leftAt: Date | null;
 }

@@ -946,6 +946,8 @@ export const vi: Messages = {
   'modeStyle.dual': 'Song tướng',
   'error.unknown_mode': 'Chế độ chơi này không tồn tại',
   'error.invalid_content_pack': 'Các bộ nội dung này không phù hợp với chế độ chơi',
+  'error.invalid_side': 'Phe này không tồn tại trong chế độ chơi này',
+  'error.sides_unbalanced': 'Mỗi phe cần đủ số người chơi để bắt đầu',
   'error.mode_not_available': 'Máy chủ này chưa có chế độ chơi này',
   'setup.deck': 'Chế độ',
   'setup.deck.identity': 'Vương triều chiến',

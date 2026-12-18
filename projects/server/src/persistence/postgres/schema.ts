@@ -69,6 +69,7 @@ export interface RoomPlayersTable {
   kind: 'human' | 'bot';
   display_name: string;
   bot_name_id: string | null;
+  side: string | null;
   joined_at: Timestamp;
   left_at: NullableTimestamp;
 }
