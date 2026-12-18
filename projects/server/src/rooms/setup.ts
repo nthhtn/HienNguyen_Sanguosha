@@ -1,5 +1,4 @@
 import { addOnPackIdsOf, checkRoomSetup, deckForPacks, deckIdOf, DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, MODE_REGISTRATIONS } from 'content';
-import type { GameRules } from 'engine';
 import type { RoomStoredRules } from 'protocol';
 import type { RoomRecord } from '../persistence/records';
 import { RoomError } from './errors';
@@ -49,13 +48,13 @@ export function requireAvailable(setup: RoomSetup, production: boolean): void {
   }
 }
 
-// The rules the room keeps. Unknown keys never get stored, a Landlord choice included: the members' lobby
-// sides decide the Landlord, and startGame turns them into `landlordSeatId`. In Guozhan,
+// The rules the room keeps: only what is derived here, never what a client sent (the Landlord comes from the
+// members' lobby sides, and startGame turns them into `landlordSeatId`). In Guozhan,
 // First Reveal Bonus is not a choice: it is on from the seat count where it
 // applies and absent below it, whatever was asked; other modes never set it.
 // The deck comes from the packs, and the default deck is stored as no deck. The add-on packs are stored as
 // `addOnPackIds` (never taken from the client's rules), so the game deals the pool it was set up with.
-export function rulesForSetup(setup: RoomSetup, rules: GameRules, seatCount: number): RoomStoredRules {
+export function rulesForSetup(setup: RoomSetup, seatCount: number): RoomStoredRules {
   const deck = deckForPacks(setup.contentPackIds);
   const addOns = addOnPackIdsOf(setup.contentPackIds);
   return {

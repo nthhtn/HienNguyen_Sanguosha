@@ -8,7 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { FIRST_REVEAL_MIN_SEATS } from 'content';
-import type { LandlordChoice, RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
+import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
 import { ModePicker } from './mode-picker';
 import { roomModeLabel } from './room-labels';
@@ -94,11 +94,9 @@ import { SocketService } from './socket.service';
                       [modeId]="room.modeId"
                       [packId]="room.contentPackIds[0]"
                       [addOnPackIds]="room.contentPackIds.slice(1)"
-                      [landlord]="room.rules.landlord ?? 'host'"
                       [keepCurrent]="true"
                       [disabled]="!lobby.canAct()"
                       (picked)="setSetup($event)"
-                      (landlordPicked)="setLandlord($event)"
                       (addOnsPicked)="setAddOns($event)"
                     />
                     <div class="field">
@@ -234,8 +232,7 @@ export class LobbyPage {
     const room = this.lobby.room();
     if (!room) return '';
     const setup = this.i18n.t('lobby.setupSummary', { mode: roomModeLabel(room.modeId, this.i18n.translator) });
-    const choice = room.modeId === 'landlord' ? ` · ${this.i18n.t('setup.landlord')}: ${this.i18n.t(room.rules.landlord === 'random' ? 'setup.landlord.random' : 'setup.landlord.host')}` : '';
-    const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${setup}${choice}`;
+    const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${setup}`;
     if (room.modeId !== 'guozhan' || room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
     return this.i18n.t('lobby.rulesSummary', { seats, state: this.i18n.t(room.rules.firstRevealDraw ? 'lobby.on' : 'lobby.off') });
   });
@@ -254,21 +251,12 @@ export class LobbyPage {
   }
 
   // The host picked a mode and a pack: one change to the room, with the seat count moved into the new mode's limits.
-  protected setSetup(pick: { modeId: string; packId: string; landlord?: LandlordChoice }): void {
+  protected setSetup(pick: { modeId: string; packId: string }): void {
     const room = this.lobby.room();
     if (!room) return;
     const limits = this.rooms.modes().find((offer) => offer.id === pick.modeId)?.seatLimits ?? room.seatLimits;
     const seatCount = Math.min(Math.max(room.seatCount, limits.min), limits.max);
-    // The Landlord choice belongs to the Landlord mode: another mode drops it.
-    const { landlord: _dropped, ...rules } = this.rulesOf(room);
-    void this.lobby.setRules(seatCount, pick.landlord ? { ...rules, landlord: pick.landlord } : rules, { modeId: pick.modeId, contentPackIds: [pick.packId] }).then((ok) => ok || this.restoreControls());
-  }
-
-  // The host changed who the Landlord is: the mode, the packs and the seat count stay as the room has them.
-  protected setLandlord(choice: LandlordChoice): void {
-    const room = this.lobby.room();
-    if (!room) return;
-    void this.lobby.setRules(room.seatCount, { ...this.rulesOf(room), landlord: choice }, { modeId: room.modeId, contentPackIds: room.contentPackIds }).then((ok) => ok || this.restoreControls());
+    void this.lobby.setRules(seatCount, this.rulesOf(room), { modeId: pick.modeId, contentPackIds: [pick.packId] }).then((ok) => ok || this.restoreControls());
   }
 
   // The host ticked or unticked an add-on pack: the base pack stays first, the add-ons follow it.
@@ -280,8 +268,8 @@ export class LobbyPage {
 
   // The rules the host can change, in the shape the server takes them.
   private rulesOf(room: RoomSnapshot): RoomRules {
-    const { firstRevealDraw, landlord } = room.rules;
-    return { ...(firstRevealDraw === undefined ? {} : { firstRevealDraw }), ...(landlord === undefined ? {} : { landlord }) };
+    const { firstRevealDraw } = room.rules;
+    return firstRevealDraw === undefined ? {} : { firstRevealDraw };
   }
 
   // A refused change leaves the snapshot as it was, so the bindings never
@@ -295,6 +283,5 @@ export class LobbyPage {
     picker?.modeId.set(room.modeId);
     picker?.packId.set(room.contentPackIds[0] ?? '');
     picker?.addOnPackIds.set(room.contentPackIds.slice(1));
-    picker?.landlord.set(room.rules.landlord ?? 'host');
   }
 }

@@ -169,32 +169,19 @@ describe('PlayVsBotsDialog', () => {
   });
 
   describe('Landlord', () => {
-    const choices = (el: HTMLElement) => [...el.querySelectorAll('.landlord-choice mat-radio-button')];
     afterEach(() => {
       rooms.modes = () => MODE_OFFERS;
     });
 
-    it('labels the host "You", sends the choice, and fixes the seats at 3', async () => {
+    it('shows no Landlord choice, sends no rule, and fixes the seats at 3', async () => {
       rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
       rooms.createSolo.mockResolvedValue('r-new');
       const { fixture, component, el } = await create(null, true);
       click(fixture, el, 'modes', 'Landlord');
-      expect(choices(el).map(modeLabelOf)).toEqual(['You', 'Random']);
+      expect(el.querySelector('.landlord-choice')).toBeNull();
       expect([...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(['3']);
-      (choices(el)[1].querySelector('input') as HTMLInputElement).click();
-      fixture.detectChanges();
       await component.submit();
-      expect(rooms.createSolo).toHaveBeenCalledWith(expect.objectContaining({ seatCount: 3, modeId: 'landlord', rules: { landlord: 'random' } }));
-    });
-
-    it('sends no landlord choice for other modes', async () => {
-      rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
-      rooms.createSolo.mockResolvedValue('r-new');
-      const { fixture, component, el } = await create(null, true);
-      click(fixture, el, 'modes', 'Landlord');
-      click(fixture, el, 'modes', 'Identity');
-      await component.submit();
-      expect(rooms.createSolo.mock.calls[0][0].rules).not.toHaveProperty('landlord');
+      expect(rooms.createSolo).toHaveBeenCalledWith(expect.objectContaining({ seatCount: 3, modeId: 'landlord', rules: {} }));
     });
   });
 });

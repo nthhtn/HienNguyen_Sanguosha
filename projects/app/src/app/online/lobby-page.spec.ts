@@ -437,53 +437,31 @@ describe('LobbyPage', () => {
     expect(el.querySelector('app-board-chat')).toBeNull();
   });
 
-  describe('Landlord choice', () => {
-    const LANDLORD_ROOM: RoomSnapshot = { ...ROOM, seatCount: 3, modeId: 'landlord', contentPackIds: ['identity'], rules: { landlord: 'host' }, seatLimits: { min: 3, max: 3 } };
-    const choice = (el: HTMLElement, label: string) => [...el.querySelectorAll('.landlord-choice mat-radio-button')].find((r) => modeLabelOf(r) === label) as HTMLElement;
+  describe('Landlord', () => {
+    const LANDLORD_ROOM: RoomSnapshot = { ...ROOM, seatCount: 3, modeId: 'landlord', contentPackIds: ['identity'], rules: {}, seatLimits: { min: 3, max: 3 } };
 
     beforeEach(() => {
       offers = [...MODE_OFFERS, LANDLORD_OFFER];
     });
 
-    it('the host picks Random and the lobby sends rules.landlord', async () => {
+    it('the host sees no Landlord choice', async () => {
       lobby.room.set(LANDLORD_ROOM);
-      const { el, harness } = await render();
-      expect(choice(el, 'Host').querySelector('input')?.checked).toBe(true);
-      (choice(el, 'Random').querySelector('input') as HTMLInputElement).click();
-      harness.detectChanges();
-      expect(lobby.setRules).toHaveBeenCalledWith(3, { landlord: 'random' }, { modeId: 'landlord', contentPackIds: ['identity'] });
+      const { el } = await render();
+      expect(el.querySelector('.landlord-choice')).toBeNull();
     });
 
-    it('changing the choice keeps the add-on packs ticked in the room', async () => {
-      lobby.room.set({ ...LANDLORD_ROOM, contentPackIds: ['identity', 'okf'] });
-      const { el, harness } = await render();
-      (choice(el, 'Random').querySelector('input') as HTMLInputElement).click();
-      harness.detectChanges();
-      expect(lobby.setRules).toHaveBeenCalledWith(3, { landlord: 'random' }, { modeId: 'landlord', contentPackIds: ['identity', 'okf'] });
-      lobby.room.set({ ...LANDLORD_ROOM, contentPackIds: ['identity', 'okf'], rules: { landlord: 'random' } });
-      harness.detectChanges();
-      (choice(el, 'Host').querySelector('input') as HTMLInputElement).click();
-      harness.detectChanges();
-      expect(lobby.setRules).toHaveBeenLastCalledWith(3, { landlord: 'host' }, { modeId: 'landlord', contentPackIds: ['identity', 'okf'] });
-    });
-
-    it('switching to Landlord sends the choice, and away from it drops the choice', async () => {
+    it('switching to Landlord sends no landlord rule', async () => {
       const { el, harness } = await render();
       (modeRadio(el, 'Landlord').querySelector('input') as HTMLInputElement).click();
       harness.detectChanges();
-      expect(lobby.setRules).toHaveBeenLastCalledWith(3, { firstRevealDraw: true, landlord: 'host' }, { modeId: 'landlord', contentPackIds: ['identity'] });
-      lobby.room.set(LANDLORD_ROOM);
-      harness.detectChanges();
-      (modeRadio(el, 'Identity').querySelector('input') as HTMLInputElement).click();
-      harness.detectChanges();
-      expect(lobby.setRules).toHaveBeenLastCalledWith(4, {}, { modeId: 'identity', contentPackIds: ['identity'] });
+      expect(lobby.setRules).toHaveBeenLastCalledWith(3, { firstRevealDraw: true }, { modeId: 'landlord', contentPackIds: ['identity'] });
     });
 
-    it('shows a guest the choice', async () => {
+    it('a guest summary has no Landlord part', async () => {
       lobby.you.set('p-bo');
-      lobby.room.set({ ...LANDLORD_ROOM, rules: { landlord: 'random' } });
+      lobby.room.set(LANDLORD_ROOM);
       const { el } = await render();
-      expect(el.querySelector('.rules-summary')?.textContent?.trim()).toContain('Landlord: Random');
+      expect(el.querySelector('.rules-summary')?.textContent).not.toContain('Landlord:');
       expect(el.querySelector('.landlord-choice')).toBeNull();
     });
   });

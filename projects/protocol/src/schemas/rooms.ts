@@ -8,11 +8,7 @@ const DisplayName = Type.String({ maxLength: DISPLAY_NAME_MAX * 4 });
 export const SeatCountSchema = Type.Integer({ minimum: 0, maximum: 100 });
 // The engine's GameRules. Unknown keys never reach the store: the socket
 // refuses them, and Fastify strips them from HTTP bodies.
-// `landlord` is the Landlord mode's choice: the host plays the Landlord, or the engine picks at random.
-export const RoomRulesSchema = Type.Object(
-  { firstRevealDraw: Type.Optional(Type.Boolean()), landlord: Type.Optional(Type.Union([Type.Literal('host'), Type.Literal('random')])) },
-  { additionalProperties: false }
-);
+export const RoomRulesSchema = Type.Object({ firstRevealDraw: Type.Optional(Type.Boolean()) }, { additionalProperties: false });
 // A game mode or content pack id: letters, digits and hyphens. The server checks it against its registries.
 const ContentId = '^[a-zA-Z][a-zA-Z0-9-]*$';
 export const ModeIdSchema = Type.String({ minLength: 1, maxLength: 40, pattern: ContentId });

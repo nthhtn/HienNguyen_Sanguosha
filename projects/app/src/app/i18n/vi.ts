@@ -955,7 +955,6 @@ export const vi: Messages = {
   'setup.mode.landlord': 'Đấu địa chủ',
   'setup.landlord': 'Địa chủ',
   'setup.landlord.you': 'Bạn',
-  'setup.landlord.host': 'Chủ phòng',
   'setup.landlord.random': 'Ngẫu nhiên',
   'setup.name.you': 'Tên của bạn',
   'setup.start': 'Bắt đầu ván chơi',

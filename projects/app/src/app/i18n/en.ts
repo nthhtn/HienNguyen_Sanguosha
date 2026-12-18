@@ -956,7 +956,6 @@ export const en = {
   'setup.mode.landlord': 'Landlord',
   'setup.landlord': 'Landlord',
   'setup.landlord.you': 'You',
-  'setup.landlord.host': 'Host',
   'setup.landlord.random': 'Random',
   'setup.name.you': 'Your Name',
   'setup.start': 'Start Game',

@@ -233,7 +233,7 @@ export class RoomService {
       this.requireNoOtherRoom(user.id, null);
       const now = this.now();
       const at = new Date(now);
-      const rules = rulesForSetup(setup, body.rules, body.seatCount);
+      const rules = rulesForSetup(setup, body.seatCount);
       const { room, host } = await this.repos.transaction(async (tx) => {
         const created = await tx.rooms.create({ visibility: 'open', seatCount: body.seatCount, rules, ...setup, now: at });
         const player = await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, side: arrivalFor(setup.modeId, []), now: at });
@@ -283,7 +283,7 @@ export class RoomService {
         });
       }
       const now = this.now();
-      const rules = rulesForSetup(setup, body.rules, body.seatCount);
+      const rules = rulesForSetup(setup, body.seatCount);
       const { room, players } = await this.repos.transaction(async (tx) => {
         const created = await tx.rooms.create({ visibility: 'solo', seatCount: body.seatCount, rules, ...setup, now: new Date(now) });
         const added = [await tx.rooms.addPlayer({ roomId: created.id, userId: user.id, kind: 'human', displayName: name, side: arrivalFor(setup.modeId, []), now: new Date(now) })];
@@ -445,7 +445,7 @@ export class RoomService {
     const setup = validateSetup(command, this.production);
     this.requireSeatCount(seatCount, entry.room.members.length, setup);
     const now = this.now();
-    const rules = rulesForSetup(setup, command.rules, seatCount);
+    const rules = rulesForSetup(setup, seatCount);
     const oldModeId = roomSetupOf(entry.room.record).modeId;
     await this.repos.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
     entry.room.record = { ...entry.room.record, seatCount, rules, ...setup, updatedAt: new Date(now) };
@@ -548,11 +548,9 @@ export class RoomService {
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
     // A mode with lobby sides turns each side's seats into rules (Landlord: `landlordSeatId`); the game stores them, so a replay deals the same.
-    // A Landlord choice stored before sides is dropped.
-    const { landlord: _oldChoice, ...roomRules } = room.record.rules;
     const sides = sidesOf(setup.modeId);
     const sideRules = sides ? sides.rules(this.seatsBySide(sides.list, seats, room.members)) : {};
-    const rules: GameRules = { ...roomRules, ...sideRules, judgmentNotice: true, logPasses: true, partnerReward: true };
+    const rules: GameRules = { ...room.record.rules, ...sideRules, judgmentNotice: true, logPasses: true, partnerReward: true };
     const state = openingState(this.ctxFor(setup.modeId), seed, seats, rules);
     const game = await this.repos.transaction(async (tx) => {
       const created = await tx.games.create({ roomId: room.id, seed, seats, rules, buildId: this.buildId, ...setup, now: at });
