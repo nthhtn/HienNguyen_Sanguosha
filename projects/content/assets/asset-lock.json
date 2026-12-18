@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "6f70dffb9b980af2d767393c72de5a8cfd42653961e4551c621f2dc2432a8529",
+    "output": "ae053b2b0bec7827a3bed2a602765dc09e97ea74a717d4a93f857bccf60d3ab3",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "6f70dffb9b980af2d767393c72de5a8cfd42653961e4551c621f2dc2432a8529"
+      "preview/index.json": "ae053b2b0bec7827a3bed2a602765dc09e97ea74a717d4a93f857bccf60d3ab3"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9797,6 +9797,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/gan-fu-ren_prudence_vi.mp4": "60924b005ccabba25b1eeb4c2565b461e72560c5c79f0a88211498763bc57b17"
+    }
+  },
+  "preview/shu/guan-ping_dragon-roar_en.mp4": {
+    "output": "7c31897215263a2e87fe5e03256c0cb47f9d066cce15a2bf648d7aade9e7114b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/guan-ping_dragon-roar_en.mp4": "bf7909c526705c89126339ebab6177c18dfe9b3b4340d3cc3f30cea2170175de"
+    }
+  },
+  "preview/shu/guan-ping_dragon-roar_vi.mp4": {
+    "output": "984dc09cb031109a16e37275b6888cd3346b0cabd8f3c4438720cb351a732c69",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/guan-ping_dragon-roar_vi.mp4": "39c57b7bfe3dc04e9a8d700275dc8b87076cfd5e90e3b4d0fad7a50370fe7bf5"
     }
   },
   "preview/shu/guan-xing-and-zhang-bao_paternal-souls_en.mp4": {

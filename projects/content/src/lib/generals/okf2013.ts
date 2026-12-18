@@ -3,7 +3,7 @@ import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { handOf } from '../shared/queries';
+import { AMBUSH_PLAYS, handOf, isShaCard } from '../shared/queries';
 
 // The OKF 2013 Generals' skills (OKF 2013 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the OKF 2011 and 2012 ones do.
@@ -216,4 +216,32 @@ export const defenseStrategy: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }];
+// Dragon Roar (Guan Ping, may): after a seat plays a Sha in its own Play Phase (not as an answer), he may discard any 1 card, hand
+// or equipment; that seat may use 1 more Sha this turn, and if the Sha was red as its user used it, he draws 1. The extra Sha is made
+// by not counting the triggering Sha toward the limit, with Ambush's uncounted-plays tally (AMBUSH_PLAYS), so uses stack.
+export const dragonRoar: SkillDefinition = {
+  id: 'dragon-roar',
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) =>
+        !event.inResponseTo && state.phase === 'Play' && state.turn.ownerSeatId === event.seatId && isShaCard(registry, event.card.as) && isLiving(state, owner.seatId) && ownCards(state, owner.seatId, true).length > 0,
+      effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'discard', { user: event.seatId, red: event.card.colour === 'red' })], [], event.seatId)],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const user = step.data?.['user'] as string;
+    const red = step.data?.['red'] === true;
+    const cards = ownCards(state, owner.seatId, true);
+    if (cards.length === 0 || !isLiving(state, owner.seatId)) return [];
+    return [
+      selectionOf(state, owner, {
+        of: 'cards', eligibleIds: cards.map((c) => c.instanceId), min: 1, max: 1, targetSeatId: user,
+        then: { kind: 'discard', then: [used(owner, red ? 'red' : 'extra', user), { kind: 'IncrementEffect', scope: 'turn', key: AMBUSH_PLAYS, by: 1 }, ...(red ? [draw(owner.seatId, 1)] : [])] },
+        onCancel: [],
+      }),
+    ];
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }];

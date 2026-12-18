@@ -132,6 +132,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
     case 'self-defense':
       return me.maxCombinedHp - me.combinedHp >= 2;
+    // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
+    case 'dragon-roar':
+      return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Defense Strategy: against a non-ally source (it costs a card of ours to show, none is lost).
     case 'defense-strategy':
       return !!target && target.id !== me.id && !isAlly(me, target, view);
@@ -193,6 +196,8 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
   switch (baseSkillId(selection.reason.abilityId)) {
     // Corporal Punishment: a foe with the most cards, then the one least useful hand card; the target's discard and Defense
     // Strategy's show and discard are the least useful card offered.
+    case 'dragon-roar':
+      return leastUseful(view, registry, eligible).slice(0, 1);
     case 'corporal-punishment':
     case 'defense-strategy': {
       if (selection.of === 'seats') {

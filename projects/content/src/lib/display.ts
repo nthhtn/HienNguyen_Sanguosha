@@ -262,6 +262,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'weigh-the-elephant': 'Reveal 4 cards, keep any whose ranks sum below 13',
   benevolence: 'Give your whole hand to a dying seat, turn over, it recovers 1 HP',
   'refined-strategy': 'Draw 2 cards if you used at least as many cards this turn as your HP',
+  'dragon-roar': 'Discard 1 card: the Sha\'s user may use 1 more Sha; if it is red, draw 1 card',
   'corporal-punishment': 'Discard cards: another seat discards a card of another type, or turns over and draws as many',
   'defense-strategy': 'Show a hand card: the damage source discards a card of another type, or you recover 1 HP',
 };

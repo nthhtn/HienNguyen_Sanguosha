@@ -751,3 +751,20 @@ describe('Man Chong (Corporal Punishment, Defense Strategy)', () => {
     expect(picked(decide(corporal))).toBe('corporal-flip');
   });
 });
+
+describe('Guan Ping (Dragon Roar)', () => {
+  const gp = { generals: { 'seat-a': ['guan-ping', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('uses it for himself or an ally with a spare card, never for a foe', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'break', 'club', 3)] }, gp), 'dragon-roar');
+    expect(picked(decide(withTarget(ask, 'seat-a')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('decline');
+  });
+
+  it('keeps a Peach rather than spend it', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('p', 'peach', 'heart', 3)] }, gp), 'dragon-roar');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+});

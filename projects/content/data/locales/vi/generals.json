@@ -1208,5 +1208,15 @@
         "text": "Khi Mãn Sủng nhận sát thương, ông có thể cho xem 1 lá bài trên tay. Nguồn gây sát thương phải bỏ một lá bài thuộc loại khác, nếu không Mãn Sủng hồi 1 Sinh lực."
       }
     }
+  },
+  "guan-ping": {
+    "name": "Quan Bình",
+    "title": "Trung thần hiếu tử",
+    "skills": {
+      "dragon-roar": {
+        "name": "Long ngâm",
+        "text": "Mỗi khi một người chơi dùng Sát trong giai đoạn ra bài của mình, Quan Bình có thể bỏ một lá bài bất kỳ để người chơi đó được dùng thêm 1 lá Sát trong lượt. Nếu lá Sát đó màu đỏ, Quan Bình rút 1 lá bài."
+      }
+    }
   }
 }

@@ -285,3 +285,44 @@ describe('Man Chong: Defense Strategy', () => {
     expect(s.pendingChoice).toBeFalsy();
   });
 });
+
+describe('Guan Ping: Dragon Roar', () => {
+  const gp = { generals: { 'seat-a': ['filler-dong-zhuo', 'filler-dong-zhuo'] as [string, string], 'seat-b': ['guan-ping', 'filler-dong-zhuo'] as [string, string] } };
+  const shas = [card('s1', 'sha', 'heart', 5), card('s2', 'sha', 'spade', 6), card('s3', 'sha', 'diamond', 7)];
+  const start = (hands: Record<string, ReturnType<typeof card>[]> = {}) =>
+    table({ 'seat-a:hand': shas, 'seat-b:hand': [card('g1', 'draw-two', 'club', 2), card('g2', 'shan', 'club', 3)], drawPile: Array.from({ length: 10 }, (_, i) => card(`p${i}`, 'shan', 'club', 2)), ...hands }, { ...gp, seats: 4 });
+  const pile10 = Array.from({ length: 10 }, (_, i) => card(`q${i}`, 'shan', 'club', 2));
+  const shaPlays = (s: GameState) => h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction' && shas.some((c) => c.instanceId === a.cardInstanceId));
+  // seat-a plays a Sha at seat-c; seat-c passes (takes the hit).
+  const play = (s: GameState, id: string) => h.play(s, id, 'seat-d');
+
+  it('is asked after another seat plays a Sha in its own Play Phase', () => {
+    expect(askedAbout(play(start(), 's1'))).toBe('dragon-roar');
+  });
+
+  it('is not asked when he has no card at all', () => {
+    expect(askedAbout(play(start({ 'seat-b:hand': [] }), 's1'))).toBeNull();
+  });
+
+  it('discarding a card lets the user play another Sha (the limit is otherwise 1)', () => {
+    // Without Guan Ping at the table the second Sha is not offered.
+    const plain = h.pass(h.play(table({ 'seat-a:hand': shas, drawPile: pile10 }, {}), 's1', 'seat-d'));
+    expect(shaPlays(plain)).toHaveLength(0);
+    let s = h.use(play(start(), 's1'));
+    s = h.select(s, 'g2');
+    s = h.pass(s);
+    expect(shaPlays(s).length).toBeGreaterThan(0);
+  });
+
+  it('a red Sha draws 1 card for Guan Ping, a black one does not', () => {
+    const red = h.select(h.use(play(start(), 's1')), 'g2');
+    expect(handIds(red, 'seat-b')).toHaveLength(2);
+    const black = h.select(h.use(play(start(), 's2')), 'g2');
+    expect(handIds(black, 'seat-b')).toHaveLength(1);
+  });
+
+  it('declining discards nothing', () => {
+    const s = h.decline(play(start(), 's1'));
+    expect(handIds(s, 'seat-b')).toHaveLength(2);
+  });
+});
