@@ -396,3 +396,85 @@ describe('Liu Feng: the Betrayal attack', () => {
     expect(ids(s, 'seat-a:stash')).toEqual([]);
   });
 });
+
+describe('Jian Yong: Persuade and Ignore Formalities', () => {
+  const jy = { generals: { 'seat-a': ['jian-yong', 'filler-dong-zhuo'] as [string, string] }, phase: 'Draw' as const };
+  const pile = Array.from({ length: 10 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
+  const mine = (rank: number) => [card('a1', 'draw-two', 'spade', rank), card('sh1', 'sha', 'heart', 5), card('sh2', 'sha', 'club', 6)];
+  const theirs = (rank: number) => ({ 'seat-b:hand': [card('b1', 'shan', 'heart', rank)] });
+  const playPhase = (mineRank: number, theirRank: number) =>
+    h.run(table({ 'seat-a:hand': mine(mineRank), ...theirs(theirRank), drawPile: pile }, jy), [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count: 0 }]);
+  // Persuade, competing with seat-b: Jian Yong shows a1, seat-b shows b1; then Ignore Formalities' ask (declined here).
+  const competed = (mineRank: number, theirRank: number, keep?: boolean) => {
+    let s = h.select(h.use(playPhase(mineRank, theirRank)), 'seat-b');
+    s = h.select(s, 'a1');
+    s = h.select(s, 'b1');
+    if (keep !== undefined) s = keep ? h.use(s) : h.decline(s);
+    return s;
+  };
+  const flags = (s: GameState) => Object.keys(s.turn.flags ?? {});
+
+  it('is asked as his Play Phase begins, and declining does nothing', () => {
+    const s = playPhase(9, 3);
+    expect(askedAbout(s)).toBe('persuade');
+    expect(flags(h.decline(s))).toEqual([]);
+  });
+
+  it('a win lets the next card with chosen targets add or remove 1 target', () => {
+    const s = competed(12, 3, false);
+    expect(flags(s)).toContain('rewrite-card-targets');
+    const played = h.play(s, 'sh1', 'seat-b');
+    expect(askedAbout(played)).toBe('persuade');
+    expect(played.pendingChoice!.options.map((o) => o.id)).toEqual(['persuade-add', 'decline']);
+  });
+
+  it('adding a target: the Sha resolves at both seats (any distance)', () => {
+    const played = h.play(competed(12, 3, false), 'sh1', 'seat-b');
+    let s = h.choose(played, 'persuade-add');
+    expect(s.pendingSelection!.eligibleIds.sort()).toEqual(['seat-c', 'seat-d']);
+    s = h.select(s, 'seat-c');
+    const aimed = [s.pendingResponse?.respondingSeatId];
+    expect(aimed).toContain('seat-b');
+    s = h.pass(s);
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(hp(s, 'seat-c')).toBe(3);
+  });
+
+  it('declining keeps the targets, and the flag is spent either way', () => {
+    const played = h.play(competed(12, 3, false), 'sh1', 'seat-b');
+    const s = h.decline(played);
+    expect(flags(s)).not.toContain('rewrite-card-targets');
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+  });
+
+  it('a loss bars Tools for the turn, but not a Sha', () => {
+    const s = competed(2, 9, false);
+    expect(flags(s)).toContain('no-tools');
+    const legal = h.legal(s, 'seat-a').filter((a) => a.kind === 'PlayCardAction').map((a) => (a as { cardInstanceId: string }).cardInstanceId);
+    expect(legal).not.toContain('a1');
+    expect(legal).toContain('sh1');
+  });
+
+  it('a tie loses', () => {
+    expect(flags(competed(5, 5, false))).toContain('no-tools');
+  });
+
+  it('Ignore Formalities: he may keep the loser\'s card; the winner\'s is discarded', () => {
+    const s = competed(12, 3, true);
+    expect(handIds(s, 'seat-a')).toContain('b1');
+    expect(ids(s, 'discardPile')).toContain('a1');
+    expect(ids(s, 'discardPile')).not.toContain('b1');
+  });
+
+  it('Ignore Formalities: when he loses, keeping the loser\'s card returns his own', () => {
+    const s = competed(2, 9, true);
+    expect(handIds(s, 'seat-a')).toContain('a1');
+    expect(ids(s, 'discardPile')).toContain('b1');
+  });
+
+  it('declining Ignore Formalities discards both cards as always', () => {
+    const s = competed(12, 3, false);
+    expect(ids(s, 'discardPile').sort()).toEqual(['a1', 'b1']);
+  });
+});

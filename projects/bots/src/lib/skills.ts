@@ -4,7 +4,7 @@ import { cardsNeeded, colourOf, conversionCards, conversionsOf, sameAbilityOwner
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { wantsWind, windChoice, windSelection } from './wind';
-import { fireChoice, wantsFire, wantsFireActive } from './fire';
+import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
 import { forestChoice, forestSelection, wantsForest, wantsForestActive } from './forest';
 import { mountainChoice, mountainSelection, wantsMountain, wantsMountainActive } from './mountain';
 
@@ -118,6 +118,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'weigh-the-elephant': // free cards after damage
     case 'refined-strategy': // 2 free cards, only offered when the count is met
     case 'fallen-heir': // free cards from foes (the seats are picked next, foes only)
+    case 'ignore-formalities': // keeping the loser's card is free
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
@@ -133,6 +134,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
     case 'self-defense':
       return me.maxCombinedHp - me.combinedHp >= 2;
+    // Persuade: with a card of 9 or more to compete with, and a foe holding cards.
+    case 'persuade':
+      return handCards(view, me).some((c) => c.rank >= 9) && others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0);
     // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
     case 'dragon-roar':
       return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -197,6 +201,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
   switch (baseSkillId(selection.reason.abilityId)) {
     // Corporal Punishment: a foe with the most cards, then the one least useful hand card; the target's discard and Defense
     // Strategy's show and discard are the least useful card offered.
+    // Persuade: compete with the foe holding the fewest cards (the likeliest low card); the cards of the compete itself follow
+    // the shared compete policy.
+    case 'persuade': {
+      if (selection.of !== 'seats') return fireSelection(view, me, selection, registry, rank);
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
     case 'dragon-roar':
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals

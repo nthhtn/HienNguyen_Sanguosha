@@ -95,6 +95,11 @@ export type Effect =
   // Sets a flag of the current turn (e.g. skipFlagOf('Play')), or clears it
   // with `value: false`. Flags end with the turn.
   | { kind: 'SetTurnFlagEffect'; flag: string; value?: boolean }
+  // While the REWRITE_TARGETS_FLAG turn flag is set, the turn owner's next card with chosen targets does not resolve
+  // when it is played: this effect, queued after the card's own triggers, does. A trigger may call SetCardTargetsEffect first
+  // to change the targets it resolves at (Persuade).
+  | { kind: 'PlayCardEffectsEffect'; seatId: string; card: UsedCard; targets: Target[]; free?: boolean }
+  | { kind: 'SetCardTargetsEffect'; targets: Target[] }
   // Judgment, step 1: turn the top card up for `seatId`, for `reader` (which
   // receives `data`). Nothing left to judge with: `otherwise` goes ahead.
   | { kind: 'JudgeEffect'; seatId: string; reader: JudgmentReader; data?: Record<string, unknown>; otherwise?: Effect[] }
@@ -361,6 +366,10 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const { flags: _old, ...turn } = state.turn;
       return { state: { ...state, turn: Object.keys(flags).length > 0 ? { ...turn, flags } : turn }, events: [] };
     }
+    case 'SetCardTargetsEffect':
+      return { state: { ...state, turn: { ...state.turn, cardTargets: effect.targets } }, events: [] };
+    case 'PlayCardEffectsEffect':
+      throw new Error(`${effect.kind} needs the registry: resolve it through the pipeline`);
     case 'DyingEffect':
       return applyDying(state, effect);
     case 'OpenArrangementEffect':

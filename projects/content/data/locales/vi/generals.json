@@ -1228,5 +1228,19 @@
         "text": "Khi lượt của Lưu Phong bắt đầu, ông có thể chọn tối đa 2 người chơi khác, lấy từ mỗi người 1 lá bài và đặt lên thẻ Tướng của mình, gọi là \"Nghịch\". Người chơi khác có thể bỏ 2 lá \"Nghịch\" để dùng Sát vào Lưu Phong."
       }
     }
+  },
+  "jian-yong": {
+    "name": "Giản Ung",
+    "title": "Ung dung bàn luận như gió",
+    "skills": {
+      "persuade": {
+        "name": "Xảo thuyết",
+        "text": "Khi giai đoạn ra bài của Giản Ung bắt đầu, ông có thể đấu điểm với một người chơi khác. Nếu thắng, ông có thể tăng hoặc giảm 1 số mục tiêu của lá bài Cơ bản hoặc Tool không trì hoãn kế tiếp ông dùng trong lượt này. Mục tiêu thêm không bị giới hạn khoảng cách. Nếu thua, ông không thể dùng Tool trong phần còn lại của lượt."
+      },
+      "ignore-formalities": {
+        "name": "Túng thích",
+        "text": "Mỗi khi Giản Ung đấu điểm, ông có thể lấy lá bài đấu điểm của người thua."
+      }
+    }
   }
 }

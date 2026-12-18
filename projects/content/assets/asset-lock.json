@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "b632304a3f19e4dd92e8fdc9adc1b4725f1261d002bceed8d1126b0d555ab2e7",
+    "output": "afab7b843d0ec8740b649d39a286329ff13ac423f314928ba309888ad87004d4",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "b632304a3f19e4dd92e8fdc9adc1b4725f1261d002bceed8d1126b0d555ab2e7"
+      "preview/index.json": "afab7b843d0ec8740b649d39a286329ff13ac423f314928ba309888ad87004d4"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9881,6 +9881,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/shu/huang-zhong_fearsome-archer_vi.mp4": "e25cf769dcb254242e72d632e200035fa76528bcf89e9ed67241757c95ce0023"
+    }
+  },
+  "preview/shu/jian-yong_ignore-formalities_en.mp4": {
+    "output": "50e617b113f40701909a8c5c54e8edc0474ce8acbd31e6fabbd17b908c7df1c9",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/jian-yong_ignore-formalities_en.mp4": "39aecf4e326baea4716ac1594a68ececaccde0dae41ec00619bc36794211633c"
+    }
+  },
+  "preview/shu/jian-yong_ignore-formalities_vi.mp4": {
+    "output": "9276a465802871170878ac7b6d248a9f4aa0652ef68a85e3faa7f4d60b4ea3bb",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/jian-yong_ignore-formalities_vi.mp4": "2f23d88d7d93d9fd966ae946b1612f0f0cf373820ecd98c4c2cfc4bbee9ac3f9"
+    }
+  },
+  "preview/shu/jian-yong_persuade_en.mp4": {
+    "output": "607d0bf0c075191e24de492fc6b9393df71aa23c3db2b1dfc145d0b29e2e0d71",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/jian-yong_persuade_en.mp4": "7700e71bc7fe640c2c0f204b9413a8a9278bfbbb41d2d76b6be1252ab75bd628"
+    }
+  },
+  "preview/shu/jian-yong_persuade_vi.mp4": {
+    "output": "022c2aaffed2f86c03e5f51cede7e7948add3063a4f82231c4ad3d82b3aadf18",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/shu/jian-yong_persuade_vi.mp4": "cc85f9118ad46c51e22b16adcb984a7ad0024d579a3a5f949cec8fb7d7c5dc08"
     }
   },
   "preview/shu/liao-hua_aspiration_en.mp4": {

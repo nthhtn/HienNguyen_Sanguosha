@@ -49,6 +49,8 @@ export const en = {
   'choice.label.gallopingMore': 'Draw 1 More Card, No Sha',
   'choice.label.gallopingLess': 'Draw 1 Fewer Card, Extra Sha',
   'choice.label.whirlwindDamage': 'Deal 1 Damage',
+  'choice.label.addTarget': 'Add 1 Target',
+  'choice.label.removeTarget': 'Remove 1 Target',
   'choice.label.discardOtherType': 'Discard 1 Card of Another Type',
   'choice.label.corporalFlip': 'Turn Over and Draw {n} Cards',
   'choice.label.defenseRecover': 'Let Man Chong Recover 1 HP',

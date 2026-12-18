@@ -48,6 +48,8 @@ export const vi: Messages = {
   'choice.label.gallopingMore': 'Rút thêm 1 lá bài, không dùng Sát trong lượt',
   'choice.label.gallopingLess': 'Rút ít hơn 1 lá bài, thêm 1 Sát, không giới hạn khoảng cách',
   'choice.label.whirlwindDamage': 'Gây 1 sát thương',
+  'choice.label.addTarget': 'Thêm 1 mục tiêu',
+  'choice.label.removeTarget': 'Bớt 1 mục tiêu',
   'choice.label.discardOtherType': 'Bỏ 1 lá bài khác loại',
   'choice.label.corporalFlip': 'Lật mặt và rút {n} lá bài',
   'choice.label.defenseRecover': 'Để Mãn Sủng hồi 1 Sinh lực',

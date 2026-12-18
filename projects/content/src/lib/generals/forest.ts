@@ -279,8 +279,8 @@ export const makeIntenseEdge = (requireTarget = false): SkillDefinition => ({
       },
     }),
   ],
-  onStep: (state, step) => {
-    const competing = competeStep(state, step);
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     const { owner } = step;
     const target = step.data?.['target'] as string;

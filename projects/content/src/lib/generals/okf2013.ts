@@ -1,5 +1,6 @@
-import type { UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { requireZoneOfKind } from 'engine';
+import type { Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
+import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
@@ -315,4 +316,68 @@ export const fallenHeir: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }];
+// Persuade (Jian Yong, may, at the start of his Play Phase): he competes with another seat. Win: the next Basic or non-delay Tool
+// card with chosen targets that he uses this turn may take 1 target more (any seat, no range limit) or 1 target fewer (the
+// rewrite is a trigger on that card's play, after which it resolves at the new targets; the engine holds the card back with
+// REWRITE_TARGETS_FLAG). Lose (a tie loses): he cannot use a Tool for the rest of the turn (NO_TOOLS_FLAG).
+const persuadable = (state: GameState, seatId: string) => otherLivingSeatIds(state, seatId).filter((id) => handOf(state, id).length > 0);
+const seatTargets = (targets: { kind: string }[]): string[] => (targets.every((t) => t.kind === 'seat') ? (targets as { kind: 'seat'; seatId: string }[]).map((t) => t.seatId) : []);
+export const persuade: SkillDefinition = {
+  id: 'persuade',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && handOf(state, owner.seatId).length > 0 && persuadable(state, owner.seatId).length > 0,
+      effect: (state, _event, owner) => [
+        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: persuadable(state, owner.seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [] })]),
+      ],
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        const definition = registry.cards.get(event.card.as);
+        return (
+          event.seatId === owner.seatId && !event.inResponseTo && state.turn.ownerSeatId === owner.seatId && !!state.turn.flags?.[REWRITE_TARGETS_FLAG] && isLiving(state, owner.seatId) &&
+          event.targets.length > 0 && seatTargets(event.targets).length === event.targets.length &&
+          (definition?.category === 'basic' || (definition?.category === 'tool' && !definition.delayed))
+        );
+      },
+      effect: (state, event, owner, registry) => {
+        const current = seatTargets(event.targets);
+        const more = state.seats.filter((s) => !s.eliminated && s.id !== event.seatId && !current.includes(s.id) && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
+        const data = { targets: event.targets, card: event.card.as };
+        return [
+          { kind: 'SetTurnFlagEffect', flag: REWRITE_TARGETS_FLAG, value: false },
+          choiceOf(state, owner, {
+            verb: 'pick',
+            options: [
+              ...(more.length > 0
+                ? [{ id: 'persuade-add', shows: { kind: 'label' as const, text: 'Add 1 Target' }, effects: [selectionOf(state, owner, { of: 'seats', eligibleIds: more, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'add', data) }, onCancel: [] })] }]
+                : []),
+              ...(current.length >= 2
+                ? [{ id: 'persuade-remove', shows: { kind: 'label' as const, text: 'Remove 1 Target' }, effects: [selectionOf(state, owner, { of: 'seats', eligibleIds: current, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'remove', data) }, onCancel: [] })] }]
+                : []),
+              { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
+            ],
+          }),
+        ];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
+    if (competing) return competing;
+    const { owner } = step;
+    const picked = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    if (step.step === 'chosen') return picked ? competeStart(state, owner, picked, 'result') : [];
+    if (step.step === 'result') return [{ kind: 'SetTurnFlagEffect', flag: step.data?.['won'] ? REWRITE_TARGETS_FLAG : NO_TOOLS_FLAG }];
+    const targets = step.data?.['targets'] as Target[];
+    if (!picked || !targets) return [];
+    if (step.step === 'add') return [used(owner, 'added', picked), { kind: 'SetCardTargetsEffect', targets: [...targets, { kind: 'seat', seatId: picked }] }];
+    return [used(owner, 'removed', picked), { kind: 'SetCardTargetsEffect', targets: targets.filter((t) => !(t.kind === 'seat' && t.seatId === picked)) }];
+  },
+};
+
+// Ignore Formalities (Jian Yong, may): whenever he competes, as the user or the target, he may keep the loser's competition card
+// instead of it being discarded. The shared compete code asks him (COMPETE_KEEPER_SKILL), so the skill itself has no rule.
+export const ignoreFormalities: SkillDefinition = { id: 'ignore-formalities' };
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }];

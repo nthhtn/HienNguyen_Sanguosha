@@ -776,3 +776,16 @@ describe('Liu Feng (Fallen Heir)', () => {
     expect(picked(decide(asking(table({}, lf), 'fallen-heir')))).toBe('use');
   });
 });
+
+describe('Jian Yong (Persuade, Ignore Formalities)', () => {
+  const jy = { generals: { 'seat-a': ['jian-yong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+
+  it('Persuade: with a high card and a foe holding cards', () => {
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 11)], 'seat-c:hand': [card('c', 'shan', 'club', 2)] }, jy), 'persuade')))).toBe('use');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 4)], 'seat-c:hand': [card('c', 'shan', 'club', 2)] }, jy), 'persuade')))).toBe('decline');
+  });
+
+  it('Ignore Formalities: always kept', () => {
+    expect(picked(decide(asking(table({}, jy), 'ignore-formalities')))).toBe('use');
+  });
+});
