@@ -1,8 +1,7 @@
-import type { CardZone, Effect, GameModeDefinition, GameState, GeneralsChosenEvent, Seat, SkillTrigger } from 'engine';
-import { buildDeck, drawTop, shuffle } from 'engine';
-import { deckFor } from '../decks';
-import { buildDeckSpec } from './guozhan';
+import type { Effect, GameModeDefinition, GameState, GeneralsChosenEvent, SkillTrigger } from 'engine';
+import { shuffle } from 'engine';
 import { identityPool } from './identity';
+import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
 import { landlordResult, LANDLORD_SEATS } from './landlordRules';
 
@@ -63,45 +62,12 @@ export const landlordMode: GameModeDefinition = {
     candidates[landlordSeatId] = dealt.slice(0, LANDLORD_CANDIDATES);
     const laterDeal = { seatIds: peasants, pool: later, perSeat: PEASANT_CANDIDATES };
 
-    // Every role is public from the start. The General, kingdom and HP are set when each seat chooses.
-    const seats: Seat[] = seatIds.map((id, index) => ({
-      id,
-      index,
-      kingdom: 'hidden',
-      generals: null,
-      combinedHp: 0,
-      maxCombinedHp: 0,
-      hand: { zoneId: `${id}:hand` },
-      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
-      eliminated: false,
-      role: id === landlordSeatId ? 'landlord' : 'peasant',
-      roleRevealed: true as const,
-    }));
-
-    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deckFor('identity')), afterDeal);
-    let zones: CardZone[] = [
-      { id: 'drawPile', kind: 'drawPile' as const, cards },
-      { id: 'discardPile', kind: 'discardPile' as const, cards: [] },
-      { id: 'processing', kind: 'processing' as const, cards: [] },
-      ...seats.flatMap((s) => [
-        { id: s.hand.zoneId, kind: 'hand' as const, ownerSeatId: s.id, cards: [] },
-        { id: s.equipped.zoneId, kind: 'equip' as const, ownerSeatId: s.id, cards: [] },
-        { id: s.judgment.zoneId, kind: 'judgment' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
-      ]),
-    ];
-    let currentRng = afterShuffle;
-    for (const s of seats) {
-      const drawResult = drawTop(zones, 'drawPile', s.hand.zoneId, 4, currentRng);
-      zones = drawResult.zones;
-      currentRng = drawResult.rng;
-    }
+    // Every role is public from the start.
+    const { seats, players, zones, rng: currentRng } = roleModeTable(seatIds, registry, afterDeal, (id) => ({ role: id === landlordSeatId ? 'landlord' : 'peasant', revealed: true }));
 
     const state: GameState = {
       seats,
-      players: seatIds.map((id, index) => ({ id: `player-${id}`, seatId: id, kind: 'bot' as const, name: `Seat ${index}` })),
+      players,
       // The Landlord takes the first turn.
       turn: { turnNumber: 1, ownerSeatId: landlordSeatId, extraTurnStack: [] },
       phase: 'GeneralSelection',
