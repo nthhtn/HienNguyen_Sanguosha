@@ -178,6 +178,12 @@ function decide(
       const pick = choiceActions.find((a) => a.optionId === 'recover') ?? choiceActions.find((a) => a.optionId === 'draw');
       if (pick) return take(pick);
     }
+    // The Peasant reward: recover at 2 HP or less, else draw.
+    if (choiceNow.reason.kind === 'peasant-reward') {
+      const want = me.combinedHp <= 2 ? 'recover' : 'draw';
+      const pick = choiceActions.find((a) => a.optionId === want) ?? choiceActions[0];
+      if (pick) return take(pick);
+    }
     if (choiceNow.reason.kind === 'ability' && choiceNow.verb === 'use') {
       const abilityId = choiceNow.reason.abilityId;
       const ruleWants = ruleFor(features, abilityId)?.wantsToUse?.(ruleContext(me), choiceNow);
@@ -191,7 +197,7 @@ function decide(
       if (pick) return take(pick);
     }
     // A skill's pick of a seat, a suit or a label, or who gets given cards.
-    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give')) {
+    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && baseSkillId(choiceNow.reason.abilityId) === 'soar'))) {
       const abilityId = choiceNow.reason.abilityId;
       const optionId = ruleFor(features, abilityId)?.choose?.(ruleContext(me), choiceNow) ?? (ruled(abilityId) ? null : skillChoice(view, me, choiceNow, registry, legacyRank));
       return take(choiceActions.find((a) => a.optionId === optionId) ?? choiceActions[0]);
