@@ -1,5 +1,5 @@
-import { getSeatDistance } from './queries';
-import type { GameState, Seat } from 'engine';
+import { getSeatDistance, shaLimit } from './queries';
+import type { ContentRegistry, GameState, Seat } from 'engine';
 
 function seat(id: string, index: number, eliminated = false): Seat {
   return {
@@ -42,5 +42,27 @@ describe('getSeatDistance', () => {
   it('returns Infinity, rather than throwing, for an unknown seat id', () => {
     const state = stateWith([seat('seat-a', 0), seat('seat-b', 1)]);
     expect(getSeatDistance(state, 'seat-a', 'ghost-seat')).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe('shaLimit extraShaPlays', () => {
+  const registry: ContentRegistry = {
+    cards: new Map([['crossbow', { id: 'crossbow', name: 'Crossbow', category: 'equipment', equipSlot: 'weapon', abilities: { modifiers: { shaLimit: Infinity } }, play: () => [] }]]) as ContentRegistry['cards'],
+    generals: new Map([['g1', { id: 'g1', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'extra', modifiers: { extraShaPlays: 1 } }] }]]),
+  };
+  function table(withCrossbow: boolean): GameState {
+    const s = seat('a', 0);
+    s.generals = { main: { generalDefinitionId: 'g1', revealed: true }, deputy: { generalDefinitionId: 'g1', revealed: false } };
+    const state = stateWith([s]);
+    state.zones = [
+      { id: 'a:hand', kind: 'hand', ownerSeatId: 'a', cards: [] },
+      { id: 'a:equip', kind: 'equip', ownerSeatId: 'a', cards: withCrossbow ? [{ id: 'c1', definitionId: 'crossbow' } as never] : [] },
+    ];
+    return state;
+  }
+
+  it('adds extraShaPlays on top of the highest shaLimit', () => {
+    expect(shaLimit(table(false), 'a', registry)).toBe(2);
+    expect(shaLimit(table(true), 'a', registry)).toBe(Infinity);
   });
 });
