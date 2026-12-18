@@ -6,7 +6,8 @@ import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmen
 import { landlordResult, LANDLORD_SEATS } from './landlordRules';
 
 // The skills the Landlord gains once its General is chosen (their definitions are in the registry's `skills`).
-export const LANDLORD_SKILL_IDS = ['soar', 'domineer'] as const;
+// Domineer comes first: its Prepare Phase draw resolves before Soar checks the hand (landlordSkills.ts).
+export const LANDLORD_SKILL_IDS = ['domineer', 'soar'] as const;
 
 // Candidates: the Landlord is dealt 5, each Peasant 3 once the Landlord has chosen.
 const LANDLORD_CANDIDATES = 5;
@@ -14,7 +15,7 @@ const PEASANT_CANDIDATES = 3;
 // The Landlord's extra max HP (and HP).
 const LANDLORD_HP_BONUS = 1;
 
-// When the Landlord's General is chosen: +1 max HP and HP, then Soar and Domineer on the Main General.
+// When the Landlord's General is chosen: +1 max HP and HP, then Domineer and Soar on the Main General.
 const landlordBonusTrigger: SkillTrigger = {
   point: 'after:GeneralsChosenEvent',
   condition: (state, subject) => state.seats.find((s) => s.id === (subject as GeneralsChosenEvent).seatId)?.role === 'landlord',

@@ -70,6 +70,7 @@
     "brave-spirit": "Một người chơi bạn chọn rút bài rồi bỏ bài",
     "charity": "Rút thêm 2 lá bài; nếu hơn 5 lá, đưa một nửa cho người chơi có ít bài nhất",
     "clever-change": "Bỏ một lá bài trên tay để bỏ qua giai đoạn này",
+    "soar": "Bỏ 2 lá bài trên tay để bỏ 1 lá bài trong khu phán xét",
     "military-farm": "Phán xét: lá không phải cơ trở thành Điền dưới Tướng của bạn",
     "decentralization": "Bỏ qua giai đoạn ra bài; cuối lượt của bạn, một người chơi khác có thêm một lượt",
     "stubborn": "Trả lại một trong các lá bài đã bỏ và lấy phần còn lại",
@@ -227,6 +228,10 @@
       "prompt": "Chọn một lá bài trên tay để bỏ và bỏ qua giai đoạn",
       "confirm": "Bỏ bài"
     },
+    "soar": {
+      "prompt": "Chọn 2 lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
     "pleasure": {
       "prompt": "Chọn một lá bài Cơ bản để bỏ, nếu không Sát không có hiệu lực",
       "confirm": "Bỏ bài",
@@ -296,6 +301,7 @@
     "collapse": "Chọn cách Collapse gây tổn hại cho bạn",
     "brave-spirit": "Chọn cách {target} rút bài và bỏ bài",
     "clever-change": "Chọn một lá bài để chuyển",
+    "soar": "Chọn một lá bài trong khu phán xét để bỏ",
     "follow-the-master": "Chọn cách Follow the Master giúp bạn",
     "incarnation": "Chọn một kỹ năng Hóa thân",
     "stubborn": "Chọn một lá bài để trả lại; bạn lấy các lá còn lại",
@@ -535,5 +541,9 @@
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",
     "sneak-attack": "Khác cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương.",
     "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
+  },
+  "modeSkillNames": {
+    "soar": "Phi dương",
+    "domineer": "Bạt hỗ"
   }
 }

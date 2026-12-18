@@ -1,5 +1,5 @@
 import { createGame, resolve, getActingSeatIds, getLegalActions, skillsInPlay } from 'engine';
-import type { ContentRegistry, GameState, SkillDefinition } from 'engine';
+import type { GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { identityPool } from './identity';
 import { landlordMode, LANDLORD_SKILL_IDS } from './landlord';
@@ -7,9 +7,7 @@ import { landlordResult, LANDLORD_SEATS } from './landlordRules';
 import { modeIdOfState } from './index';
 
 const seatsOf = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
-const base = buildContentRegistry();
-// Soar and Domineer come in a later task: two bare definitions stand in for them.
-const registry: ContentRegistry = { ...base, skills: new Map<string, SkillDefinition>([['soar', { id: 'soar' }], ['domineer', { id: 'domineer' }]]) };
+const registry = buildContentRegistry();
 const landlordOf = (state: GameState) => state.seats.find((s) => s.role === 'landlord')!;
 
 const pick = (state: GameState, seatId: string, mainId?: string) => {
@@ -26,7 +24,7 @@ describe('Landlord mode setup', () => {
     expect(landlordMode.id).toBe('landlord');
     expect(LANDLORD_SEATS).toBe(3);
     expect(landlordMode.maxSeats!(registry)).toBe(3);
-    expect([...LANDLORD_SKILL_IDS]).toEqual(['soar', 'domineer']);
+    expect([...LANDLORD_SKILL_IDS]).toEqual(['domineer', 'soar']);
   });
 
   it('refuses any seat count but 3', () => {
