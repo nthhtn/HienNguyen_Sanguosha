@@ -1,7 +1,7 @@
-import type { GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { handOf } from '../shared/queries';
 
@@ -101,4 +101,119 @@ export const refinedStrategy: SkillDefinition = {
   ],
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }];
+// Corporal Punishment (Man Chong, may, once per turn, Play Phase): he picks another seat, then discards at least 1 hand card
+// (X is how many). That seat chooses: discard a hand card whose type (Basic, Tool, Equipment) differs from every type he
+// discarded, or turn over and draw X cards. The discard option is offered only when it holds such a card. A turn mark spends
+// the use when the discard is confirmed, so Cancel costs nothing.
+const corporalKey = (seatId: string) => `${seatId}:corporal-punishment`;
+const categoryOf = (card: CardInstance, registry: ContentRegistry) => registry.cards.get(card.definitionId)?.category;
+const turnOver = (state: GameState, seatId: string): Effect => (state.seats.find((s) => s.id === seatId)?.faceDown ? { kind: 'TurnFaceUpEffect', seatId } : { kind: 'TurnFaceDownEffect', seatId });
+export const corporalPunishment: SkillDefinition = {
+  id: 'corporal-punishment',
+  active: {
+    canUse: (state, { seatId }) => !state.turn.abilityUses?.[corporalKey(seatId)] && handOf(state, seatId).length > 0 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'cards') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'cards') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      const hand = handOf(state, owner.seatId);
+      if (!target || !isLiving(state, target) || hand.length === 0) return [];
+      return [
+        selectionOf(state, owner, {
+          of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: 1, max: hand.length, targetSeatId: target,
+          then: { kind: 'skill-step', step: skillStep(owner, 'discard', { target }) }, onCancel: [],
+        }),
+      ];
+    }
+    if (step.step === 'discard') {
+      const target = step.data?.['target'] as string;
+      const hand = new Map(handOf(state, owner.seatId).map((c) => [c.instanceId, c]));
+      const picked = ((step.data?.['picked'] as string[] | undefined) ?? []).filter((id) => hand.has(id));
+      if (picked.length === 0 || !isLiving(state, target)) return [];
+      const types = [...new Set(picked.map((id) => categoryOf(hand.get(id)!, registry!)).filter((t): t is NonNullable<typeof t> => !!t))];
+      return [
+        { kind: 'IncrementEffect', scope: 'turn', key: corporalKey(owner.seatId), by: 1 },
+        used(owner, 'discarded', target),
+        ...discardMoves(state, picked),
+        skillStep(owner, 'respond', { target, types, count: picked.length }),
+      ];
+    }
+    // 'respond': the target's choice.
+    const target = step.data?.['target'] as string;
+    const types = step.data?.['types'] as string[];
+    const count = step.data?.['count'] as number;
+    if (!isLiving(state, target)) return [];
+    const flip: Effect[] = [turnOver(state, target), draw(target, count)];
+    const fresh = handOf(state, target).filter((c) => !types.includes(categoryOf(c, registry!) ?? ''));
+    if (fresh.length === 0) return [used(owner, 'failed', target), ...flip];
+    return [
+      choiceOf(state, owner, {
+        seatId: target, targetSeatId: target, verb: 'pick',
+        options: [
+          {
+            id: 'corporal-discard', shows: { kind: 'label', text: 'Discard 1 Card of Another Type' },
+            effects: [selectionOf(state, owner, { seatId: target, targetSeatId: target, of: 'cards', eligibleIds: fresh.map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'discard' } })],
+          },
+          { id: 'corporal-flip', shows: { kind: 'label', text: `Turn Over and Draw ${count} Cards` }, effects: [used(owner, 'flipped', target), ...flip] },
+        ],
+      }),
+    ];
+  },
+};
+
+// Defense Strategy (Man Chong, may): after he is damaged by another living seat, if he holds a hand card he may show 1 of them.
+// The damage source chooses: discard 1 card of another type from hand or equipment, or let Man Chong recover 1 HP. With no such
+// card it only recovers. Damage with no source, or his own, does not trigger it.
+export const defenseStrategy: SkillDefinition = {
+  id: 'defense-strategy',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const source = event.damage.source;
+        return event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && isLiving(state, owner.seatId) && handOf(state, owner.seatId).length > 0
+          && source?.kind === 'seat' && source.seatId !== owner.seatId && isLiving(state, source.seatId);
+      },
+      effect: (_state, event, owner) => {
+        const source = (event.damage.source as { seatId: string }).seatId;
+        return [ask(owner, [skillStep(owner, 'show', { source })], [], source)];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const source = step.data?.['source'] as string;
+    if (step.step === 'show') {
+      const hand = handOf(state, owner.seatId);
+      if (hand.length === 0) return [];
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: hand.map((c) => c.instanceId), min: 1, max: 1, targetSeatId: source, then: { kind: 'skill-step', step: skillStep(owner, 'decide', { source }) }, onCancel: [] })];
+    }
+    // 'decide': the shown card, then the source's choice.
+    const shownId = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    const shown = handOf(state, owner.seatId).find((c) => c.instanceId === shownId);
+    if (!shown) return [];
+    const type = categoryOf(shown, registry!);
+    const recover: Effect[] = isLiving(state, owner.seatId) ? [heal(owner.seatId, 1)] : [];
+    const reveal: Effect = { kind: 'ShowCardEffect', seatId: owner.seatId, cardInstanceId: shown.instanceId, abilityId: owner.skillId };
+    const fresh = isLiving(state, source) ? ownCards(state, source, true).filter((c) => categoryOf(c, registry!) !== type) : [];
+    if (fresh.length === 0) return [reveal, used(owner, 'recovered', source), ...recover];
+    return [
+      reveal,
+      choiceOf(state, owner, {
+        seatId: source, targetSeatId: source, verb: 'pick',
+        options: [
+          {
+            id: 'defense-discard', shows: { kind: 'label', text: 'Discard 1 Card of Another Type' },
+            effects: [selectionOf(state, owner, { seatId: source, targetSeatId: source, of: 'cards', eligibleIds: fresh.map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'discard' } })],
+          },
+          { id: 'defense-recover', shows: { kind: 'label', text: 'Let Man Chong Recover 1 HP' }, effects: [used(owner, 'recovered', source), ...recover] },
+        ],
+      }),
+    ];
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }];

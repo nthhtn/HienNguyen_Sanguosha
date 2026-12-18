@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Man Chong",
+  "nameZh": "满宠",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Corporal Punishment",
+      "nameZh": "峻刑",
+      "text": "Once per turn, Man Chong may select another character and discard any number of hand cards. The target must discard a hand card of a different type than the cards Man Chong discarded. If they fail to do so, they flip their character card and draw X cards, where X is the number of cards discarded by Man Chong."
+    },
+    {
+      "name": "Defense Strategy",
+      "nameZh": "御策",
+      "text": "When Man Chong is damaged, he may reveal 1 of his hand cards. The source of the damage must discard a card of a different type, or Man Chong recovers 1 unit of health."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-man-chong"
+  },
+  "title": "Political and Military Strategist",
+  "titleZh": "政法兵谋"
+}

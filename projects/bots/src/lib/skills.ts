@@ -132,6 +132,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
     case 'self-defense':
       return me.maxCombinedHp - me.combinedHp >= 2;
+    // Defense Strategy: against a non-ally source (it costs a card of ours to show, none is lost).
+    case 'defense-strategy':
+      return !!target && target.id !== me.id && !isAlly(me, target, view);
     // Benevolence: only for an ally on the Brink of Death (it costs his hand and a turn); never for a foe.
     case 'benevolence':
       return !!target && target.id !== me.id && isAlly(me, target, view);
@@ -188,6 +191,17 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
   const eligible = selection.eligibleIds;
   const hand = new Set(handCards(view, me).map((c) => c.instanceId));
   switch (baseSkillId(selection.reason.abilityId)) {
+    // Corporal Punishment: a foe with the most cards, then the one least useful hand card; the target's discard and Defense
+    // Strategy's show and discard are the least useful card offered.
+    case 'corporal-punishment':
+    case 'defense-strategy': {
+      if (selection.of === 'seats') {
+        const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+        const foes = seats.filter((s) => !isAlly(me, s, view));
+        return [[...(foes.length > 0 ? foes : seats)].sort((a, b) => handSize(view, b) - handSize(view, a))[0].id];
+      }
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    }
     // Unprecedented: the foe wearing the most equipment. Divine Anger: the 4 least useful cards to discard.
     case 'unprecedented': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
@@ -383,6 +397,14 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
       return harmless?.id ?? null;
+    // Corporal Punishment: the target discards a spare card of another type, else turns over. Defense Strategy: the source
+    // discards a spare card of another type, else lets him recover.
+    case 'corporal-punishment':
+    case 'defense-strategy': {
+      const discard = choice.options.find((o) => o.id.endsWith('-discard'));
+      const spareOther = ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 2);
+      return discard && spareOther ? discard.id : (choice.options.find((o) => !o.id.endsWith('-discard'))?.id ?? null);
+    }
     // Weigh the Elephant: the most valuable card that still fits under 13, then Done.
     case 'weigh-the-elephant': {
       const fitting = choice.options.filter((o) => o.shows.kind === 'card' && !o.disabled);
@@ -599,6 +621,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const mine = handSize(view, me);
       return others(view, me).some((s) => (!isAlly(me, s, view) && handSize(view, s) + 2 > mine) || (isAlly(me, s, view) && handSize(view, s) < 3)) || mine < 2;
     }
+    // Corporal Punishment: a foe holding cards, and a card to spare.
+    case 'corporal-punishment':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 2);
     // Pity: an ally to receive a card and a foe holding more cards than it.
     case 'pity': {
       const mates = others(view, me).filter((s) => isAlly(me, s, view));
@@ -630,7 +655,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

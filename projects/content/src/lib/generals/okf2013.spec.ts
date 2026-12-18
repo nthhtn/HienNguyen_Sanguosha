@@ -168,3 +168,120 @@ describe('Guo Huai: Refined Strategy', () => {
     expect(askedAbout(s)).toBeNull();
   });
 });
+
+describe('Man Chong: Corporal Punishment', () => {
+  const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] } };
+  const mine = [card('m1', 'sha', 'spade', 5), card('m2', 'sha', 'club', 6), card('m3', 'draw-two', 'heart', 3)];
+  const theirs = [card('b1', 'shan', 'heart', 2), card('b2', 'draw-two', 'heart', 4), card('b3', 'zhuge-crossbow', 'club', 1)];
+  const pile = Array.from({ length: 10 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
+  const start = (cards: Record<string, ReturnType<typeof card>[]> = {}) => table({ 'seat-a:hand': mine, 'seat-b:hand': theirs, drawPile: pile, ...cards }, mc);
+  // He picks seat-b then the cards `discard`.
+  const used = (discard: string[], cards: Record<string, ReturnType<typeof card>[]> = {}) => {
+    let s = h.useSkill(start(cards), 'seat-a', 'corporal-punishment');
+    s = h.select(s, 'seat-b');
+    return h.select(s, ...discard);
+  };
+
+  it('is offered with a hand card and another seat, once per turn', () => {
+    const s = start();
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'corporal-punishment')).toBe(true);
+    const again = used(['m1']);
+    const next = h.choose(again, 'corporal-flip');
+    expect(h.legal(next, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'corporal-punishment')).toBe(false);
+  });
+
+  it('is not offered with an empty hand', () => {
+    expect(h.legal(table({ 'seat-b:hand': theirs }, mc), 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'corporal-punishment')).toBe(false);
+  });
+
+  it('discards his cards and lets the target choose: another type, or turn over and draw X', () => {
+    const s = used(['m1', 'm2']);
+    expect(ids(s, 'discardPile').sort()).toEqual(['m1', 'm2']);
+    expect(s.pendingChoice!.seatId).toBe('seat-b');
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['corporal-discard', 'corporal-flip']);
+    expect(s.pendingChoice!.options[1].shows).toEqual({ kind: 'label', text: 'Turn Over and Draw 2 Cards' });
+  });
+
+  it('choosing to discard offers only cards of another type than every type he discarded', () => {
+    const s = h.choose(used(['m1', 'm2']), 'corporal-discard');
+    // He discarded Basic cards; Shan is Basic, so the Tool and the Equipment card are eligible.
+    expect(s.pendingSelection!.eligibleIds.sort()).toEqual(['b2', 'b3']);
+    const after = h.select(s, 'b2');
+    expect(handIds(after, 'seat-b')).toHaveLength(2);
+    expect(after.seats.find((x) => x.id === 'seat-b')!.faceDown).toBeFalsy();
+  });
+
+  it('choosing to flip turns the target over and draws X cards', () => {
+    const s = h.choose(used(['m1', 'm2']), 'corporal-flip');
+    expect(s.seats.find((x) => x.id === 'seat-b')!.faceDown).toBe(true);
+    expect(handIds(s, 'seat-b')).toHaveLength(5);
+  });
+
+  it('with no card of another type the target has no choice: it turns over and draws', () => {
+    const s = used(['m1'], { 'seat-b:hand': [card('b1', 'shan', 'heart', 2)] });
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.seats.find((x) => x.id === 'seat-b')!.faceDown).toBe(true);
+    expect(handIds(s, 'seat-b')).toHaveLength(2);
+  });
+
+  it('discarding all three types leaves nothing that differs', () => {
+    const s = used(['m1', 'm3'], { 'seat-a:hand': [...mine, card('m4', 'zhuge-crossbow', 'club', 2)] });
+    expect(s.pendingChoice).toBeTruthy();
+  });
+
+  it('a face-down target turns face up (turn-over toggles)', () => {
+    const base = start();
+    const down = { ...base, seats: base.seats.map((x) => (x.id === 'seat-b' ? { ...x, faceDown: true as const } : x)) } as GameState;
+    let s = h.useSkill(down, 'seat-a', 'corporal-punishment');
+    s = h.select(h.select(s, 'seat-b'), 'm1', 'm2');
+    s = h.choose(s, 'corporal-flip');
+    expect(s.seats.find((x) => x.id === 'seat-b')!.faceDown).toBeFalsy();
+  });
+});
+
+describe('Man Chong: Defense Strategy', () => {
+  const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 } };
+  const cards = { 'seat-a:hand': [card('m1', 'sha', 'spade', 5)], 'seat-b:hand': [card('b1', 'draw-two', 'heart', 4)], 'seat-b:equip': [card('b2', 'zhuge-crossbow', 'club', 1)] };
+  const damaged = (o: Record<string, ReturnType<typeof card>[]> = cards) => h.run(table(o, mc), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+
+  it('is asked after damage from another seat when he holds a hand card', () => {
+    expect(askedAbout(damaged())).toBe('defense-strategy');
+  });
+
+  it('is not asked with an empty hand, with no source, or from his own damage', () => {
+    expect(askedAbout(damaged({ 'seat-b:hand': cards['seat-b:hand'] }))).toBeNull();
+    const none = h.run(table(cards, mc), [{ kind: 'DamageEffect', damage: { source: null, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(askedAbout(none)).toBeNull();
+    const own = h.run(table(cards, mc), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(askedAbout(own)).toBeNull();
+  });
+
+  it('shows a hand card, then the source chooses: discard another type (hand or equipment) or let him recover', () => {
+    const s = h.select(h.use(damaged()), 'm1');
+    expect(s.pendingChoice!.seatId).toBe('seat-b');
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['defense-discard', 'defense-recover']);
+    // The shown card is a Basic: the Tool in hand and the Equipment card both differ.
+    const discard = h.choose(s, 'defense-discard');
+    expect(discard.pendingSelection!.eligibleIds.sort()).toEqual(['b1', 'b2']);
+    const after = h.select(discard, 'b2');
+    expect(ids(after, 'seat-b:equip')).toEqual([]);
+    expect(hp(after, 'seat-a')).toBe(1);
+  });
+
+  it('letting him recover heals 1 HP', () => {
+    const s = h.choose(h.select(h.use(damaged()), 'm1'), 'defense-recover');
+    expect(hp(s, 'seat-a')).toBe(2);
+  });
+
+  it('with no card of another type the source cannot discard: he recovers', () => {
+    const s = h.select(h.use(damaged({ 'seat-a:hand': [card('m1', 'sha', 'spade', 5)], 'seat-b:hand': [card('b1', 'shan', 'heart', 2)] })), 'm1');
+    expect(s.pendingChoice).toBeFalsy();
+    expect(hp(s, 'seat-a')).toBe(2);
+  });
+
+  it('declining shows nothing', () => {
+    const s = h.decline(damaged());
+    expect(hp(s, 'seat-a')).toBe(1);
+    expect(s.pendingChoice).toBeFalsy();
+  });
+});

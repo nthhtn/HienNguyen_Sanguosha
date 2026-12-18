@@ -723,3 +723,31 @@ describe('Guo Huai (Refined Strategy)', () => {
     expect(picked(decide(asking(table({}, gh), 'refined-strategy')))).toBe('use');
   });
 });
+
+describe('Man Chong (Corporal Punishment, Defense Strategy)', () => {
+  const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('Defense Strategy: asks against a foe, not an ally', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'shan')] }, mc), 'defense-strategy');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+
+  const choiceOf = (abilityId: string, ids: [string, string], cards: Record<string, CardInstance[]>): GameState => ({
+    ...table(cards, mc),
+    pendingChoice: {
+      id: 'c', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-b', abilityId), abilityId },
+      options: ids.map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] })),
+    },
+  });
+
+  it('the one who must decide discards a spare card of another type, else gives way', () => {
+    const spare = choiceOf('defense-strategy', ['defense-discard', 'defense-recover'], { 'seat-a:hand': [card('s1', 'break', 'club', 2)] });
+    expect(picked(decide(spare))).toBe('defense-discard');
+    const valuable = choiceOf('defense-strategy', ['defense-discard', 'defense-recover'], { 'seat-a:hand': [card('p1', 'peach', 'heart', 2)] });
+    expect(picked(decide(valuable))).toBe('defense-recover');
+    const corporal = choiceOf('corporal-punishment', ['corporal-discard', 'corporal-flip'], { 'seat-a:hand': [card('p1', 'peach', 'heart', 2)] });
+    expect(picked(decide(corporal))).toBe('corporal-flip');
+  });
+});

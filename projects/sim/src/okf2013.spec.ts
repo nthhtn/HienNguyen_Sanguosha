@@ -50,4 +50,23 @@ describe('simulated Identity games with the OKF 2013 Generals', () => {
     expect(failures).toEqual([]);
     expect(fired).toBe(true);
   }, 2400000);
+
+  it('rule-based bots: Man Chong, once chosen, fires Corporal Punishment and Defense Strategy with no invariant broken', () => {
+    const failures: string[] = [];
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 3000 && seen.size < 2; seed++) {
+      const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+      const { finalState } = runGame(initial, ctx, seed * 79 + 7, 30000, 'rule-based');
+      const violations = checkInvariants(finalState, registry);
+      if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+      if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+      for (const seat of finalState.seats) {
+        if (seat.generals?.main.generalDefinitionId !== 'man-chong') continue;
+        const fired = firedSkills(finalState, seat.id);
+        for (const id of ['corporal-punishment', 'defense-strategy']) if (fired.has(id)) seen.add(id);
+      }
+    }
+    expect(failures).toEqual([]);
+    expect([...seen].sort()).toEqual(['corporal-punishment', 'defense-strategy']);
+  }, 2400000);
 });

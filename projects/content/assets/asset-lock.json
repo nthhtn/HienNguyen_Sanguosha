@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "cd61df8b8f13ca590a14328fcb6bf29f45b5abc9cf26a685a343f10e3d4f6915",
+    "output": "6f70dffb9b980af2d767393c72de5a8cfd42653961e4551c621f2dc2432a8529",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "cd61df8b8f13ca590a14328fcb6bf29f45b5abc9cf26a685a343f10e3d4f6915"
+      "preview/index.json": "6f70dffb9b980af2d767393c72de5a8cfd42653961e4551c621f2dc2432a8529"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -10441,6 +10441,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wei/guo-jia_envy-of-heaven_vi.mp4": "e15f53807015731a7369c81e981561b7152aba5820cfea53f4d76fc304e18131"
+    }
+  },
+  "preview/wei/man-chong_corporal-punishment_en.mp4": {
+    "output": "226931ccfc57f9e5e2c1d2a587325a3f0c5b6b1a4deb365553606c6355652451",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/man-chong_corporal-punishment_en.mp4": "778276021c8111f0f94ab4929831f6a29c6386a1024e0472f365c8d0f6d819da"
+    }
+  },
+  "preview/wei/man-chong_corporal-punishment_vi.mp4": {
+    "output": "f34170cac5015ecb9864db54506863eca4b5827cf4221fc4240506a18c9cc681",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/man-chong_corporal-punishment_vi.mp4": "02a186da9cb59da024e8e2d7b077d0665e0ef9bd5958518a7877a31c68b6876f"
+    }
+  },
+  "preview/wei/man-chong_defense-strategy_en.mp4": {
+    "output": "9465247f01d733ce100779506f979970c5b1f58bcc00782e18a4bf25837b2865",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/man-chong_defense-strategy_en.mp4": "74e63b150bc83116c2ec7fc19b2546d144ee546f177f601867a919bd7818bf87"
+    }
+  },
+  "preview/wei/man-chong_defense-strategy_vi.mp4": {
+    "output": "7ea6324147e99f7347e9802e8dc03702176d810bab74510bb318efb72aef2853",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wei/man-chong_defense-strategy_vi.mp4": "f30c25d6badf117e770de01de4e5c037d41109bca6c67bc979ae9b60c120542c"
     }
   },
   "preview/wei/sima-yi_demonic-talent_en.mp4": {

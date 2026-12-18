@@ -1194,5 +1194,19 @@
         "text": "Khi giai đoạn bỏ bài của Quách Hoài bắt đầu, nếu trong lượt này ông đã dùng ít nhất X lá bài, ông có thể rút 2 lá bài. X là Sinh lực hiện có của ông khi giai đoạn bỏ bài bắt đầu."
       }
     }
+  },
+  "man-chong": {
+    "name": "Mãn Sủng",
+    "title": "Mưu sĩ chính trị và quân sự",
+    "skills": {
+      "corporal-punishment": {
+        "name": "Tuấn hình",
+        "text": "Một lần mỗi lượt, Mãn Sủng có thể chọn một người chơi khác và bỏ bất kỳ số lá bài trên tay nào. Người đó phải bỏ một lá bài trên tay thuộc loại khác với mọi lá Mãn Sủng đã bỏ. Nếu không làm được, người đó lật mặt và rút X lá bài, X là số lá Mãn Sủng đã bỏ."
+      },
+      "defense-strategy": {
+        "name": "Ngự sách",
+        "text": "Khi Mãn Sủng nhận sát thương, ông có thể cho xem 1 lá bài trên tay. Nguồn gây sát thương phải bỏ một lá bài thuộc loại khác, nếu không Mãn Sủng hồi 1 Sinh lực."
+      }
+    }
   }
 }
