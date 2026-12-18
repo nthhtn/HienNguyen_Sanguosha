@@ -864,7 +864,7 @@ export const en = {
   'rules.identity.landlord.rule1': 'Three players: 1 Landlord against 2 Peasants. Every role is public.',
   'rules.identity.landlord.rule2': 'The Landlord gets +1 maximum HP and +1 HP, and goes first. Turns go counter-clockwise, as in the other modes.',
   'rules.identity.landlord.rule3': 'The Landlord has 2 extra skills: Soar and Domineer (below).',
-  'rules.identity.landlord.rule4': 'When a Peasant dies, the other Peasant chooses: Draw 2 cards, or heal 1 HP.',
+  'rules.identity.landlord.rule4': 'When a Peasant is eliminated, the other Peasant chooses: draw 2 cards, or recover 1 HP.',
   'rules.identity.landlord.rule5': 'Killing gives no reward or penalty, unlike Identity. Lord skills have no effect.',
   'rules.identity.landlord.rule6': 'The Landlord wins when both Peasants are dead. The Peasants win when the Landlord dies, even if a Peasant has already died.',
   'rules.identity.landlord.skillsHead': 'The Landlord\'s Skills',
