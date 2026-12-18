@@ -72,7 +72,7 @@ describe('GeneralInfoDialog', () => {
     expect(rows[2]).toContain('Phi dương');
     expect(rows[2]).toContain('Đầu giai đoạn phán xét, có thể bỏ 2 lá bài trên tay để bỏ 1 lá trong khu phán xét của mình.');
     expect(rows[3]).toContain('Bạt hỗ');
-    expect(rows[3]).toContain('Tỏa định. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát.');
+    expect(rows[3]).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát.');
   });
 
   it('falls back to a readable name and an empty-state line for an unknown General', () => {

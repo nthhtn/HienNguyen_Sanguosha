@@ -239,12 +239,12 @@ describe('VictoryBoard', () => {
 
     it('headlines the winning side with a sub line and marks its column', () => {
       const landlord = render(table([0, 2]), landlordWin).el;
-      expect(text(landlord.querySelector('.headline'))).toBe('Landlord wins');
+      expect(text(landlord.querySelector('.headline'))).toBe('The Landlord Wins');
       expect(text(landlord.querySelector('.sub'))).not.toBe('');
       expect(Array.from(landlord.querySelectorAll('section.col .title')).map(text)).toEqual(['Landlord Side', 'Peasants']);
       expect(Array.from(landlord.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Landlord Side']);
       const peasants = render(table([1]), peasantWin).el;
-      expect(text(peasants.querySelector('.headline'))).toBe('Peasants win');
+      expect(text(peasants.querySelector('.headline'))).toBe('The Peasants Win');
       expect(text(peasants.querySelector('.sub'))).not.toBe('');
       expect(Array.from(peasants.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Peasants']);
     });
