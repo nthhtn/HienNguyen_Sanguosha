@@ -67,7 +67,7 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
 }
 
 // The delayed Tools the bot saves itself or an ally from.
-const SAVES_FROM = new Set(['lightning', 'capture']);
+const SAVES_FROM = new Set(['lightning', 'capture', 'starvation']);
 
 // The hand card Devil replaces `judgment`'s card with, or null: only when it
 // saves the bot or an ally from Lightning, Capture or Starvation, or hurts a
