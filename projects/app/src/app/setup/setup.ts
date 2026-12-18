@@ -9,8 +9,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, identityMode, MODE_REGISTRATIONS, modeForDeck, PACKS } from 'content';
-import type { DeckId } from 'content';
+import { MatRadioModule } from '@angular/material/radio';
+import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS, MODE_REGISTRATIONS, PACKS } from 'content';
 import { DeckPicker } from '../deck-picker';
 import { FEATURE_FLAGS } from '../feature-flags';
 import { GameService } from '../game.service';
@@ -20,7 +20,7 @@ import { roomPackLabel } from '../online/room-labels';
 
 @Component({
   selector: 'app-setup',
-  imports: [MatButtonModule, MatCheckboxModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, DeckPicker, SmallScreenNotice, TPipe],
+  imports: [MatButtonModule, MatCheckboxModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatRadioModule, DeckPicker, SmallScreenNotice, TPipe],
   template: `
     <div class="home">
       <mat-card class="hero" appearance="raised">
@@ -31,7 +31,7 @@ import { roomPackLabel } from '../online/room-labels';
           <mat-card-title>{{ 'app.title' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <app-deck-picker [(value)]="deck" [includeIdentity]="flags.identity" />
+          <app-deck-picker [(value)]="modeId" [includeIdentity]="flags.identity" />
           @if (addOnChoices().length > 0) {
             <div class="expansion">
               <span class="label" id="expansion-label">{{ 'setup.expansion' | t }}</span>
@@ -56,7 +56,16 @@ import { roomPackLabel } from '../online/room-labels';
               }
             </mat-button-toggle-group>
           </div>
-          @if (!identity()) {
+          @if (landlordMode()) {
+            <div class="field landlord-field">
+              <span class="label" id="landlord-label">{{ 'setup.landlord' | t }}</span>
+              <mat-radio-group class="landlord-choice" aria-labelledby="landlord-label" [value]="landlordChoice()" (change)="landlordChoice.set($event.value)">
+                <mat-radio-button value="you">{{ 'setup.landlord.you' | t }}</mat-radio-button>
+                <mat-radio-button value="random">{{ 'setup.landlord.random' | t }}</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          }
+          @if (dual()) {
             <div class="field">
               <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
             </div>
@@ -136,14 +145,19 @@ export class Setup {
   protected readonly flags = inject(FEATURE_FLAGS);
 
   readonly seatCount = signal(4);
-  readonly deck = signal<DeckId>(DEFAULT_DECK_ID);
-  protected readonly identity = computed(() => modeForDeck(this.deck()) === identityMode);
+  // The chosen mode's id (guozhan, identity, landlord); the deck is its default pack's.
+  readonly modeId = signal('guozhan');
+  protected readonly deck = computed(() => PACKS[MODE_REGISTRATIONS[this.modeId()].defaultPackId].deckId);
+  protected readonly dual = computed(() => MODE_REGISTRATIONS[this.modeId()].style === 'dual');
+  protected readonly landlordMode = computed(() => this.modeId() === 'landlord');
+  // Who is the Landlord: the human ("you") or a seat the server draws ("random"). Presentation state, turned into a rule on Start.
+  readonly landlordChoice = signal<'you' | 'random'>('you');
   private readonly i18n = inject(I18n);
   // The add-on packs of the chosen deck that its mode accepts (this screen is development only, so none is hidden), and the ones ticked.
-  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck() && MODE_REGISTRATIONS[modeForDeck(this.deck()).id].packIds.includes(pack.id)));
+  protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck() && MODE_REGISTRATIONS[this.modeId()].packIds.includes(pack.id)));
   protected readonly addOnPackIds = signal<string[]>([]);
-  // The seat range of the chosen deck: Guozhan 2 to its cap, Identity 4 to what its pool can deal.
-  private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.deck()), max: this.gameService.maxSeatsFor(this.deck(), this.activeAddOns()) }));
+  // The seat range of the chosen mode: Guozhan 2 to its cap, Identity 4 to what its pool can deal, Landlord 3.
+  private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.modeId()), max: this.gameService.maxSeatsFor(this.modeId(), this.activeAddOns()) }));
   protected readonly seatOptions = computed(() => {
     const { min, max } = this.seatRange();
     return Array.from({ length: max - min + 1 }, (_, i) => i + min);
@@ -156,7 +170,7 @@ export class Setup {
   readonly name = signal('');
 
   constructor() {
-    // A deck change never leaves a seat count outside the new range; one that is still in range is kept.
+    // A mode change never leaves a seat count outside the new range; one that is still in range is kept.
     effect(() => {
       const { min, max } = this.seatRange();
       const current = untracked(() => this.seatCount());
@@ -178,10 +192,11 @@ export class Setup {
     const clamped = Math.min(max, Math.max(min, this.seatCount() || min));
     const rules = {
       ...(this.deck() !== DEFAULT_DECK_ID ? { deck: this.deck() } : {}),
-      ...(!this.identity() && clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
+      ...(this.dual() && clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
       ...(this.activeAddOns().length > 0 ? { addOnPackIds: this.activeAddOns() } : {}),
+      ...(this.landlordMode() && this.landlordChoice() === 'you' ? { landlordSeatId: 'seat-0' } : {}),
     };
-    this.gameService.startGame(clamped, undefined, [this.name()], Object.keys(rules).length > 0 ? rules : undefined);
+    this.gameService.startGame(clamped, undefined, [this.name()], Object.keys(rules).length > 0 ? rules : undefined, this.modeId());
     this.router.navigateByUrl('/game');
   }
 }

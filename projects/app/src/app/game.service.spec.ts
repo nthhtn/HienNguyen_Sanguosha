@@ -456,22 +456,22 @@ describe('GameService seat ranges and Guozhan', () => {
   });
 
   it('maxSeatsFor and minSeatsFor give 2..max for Guozhan and 4..identityMaxSeats for Identity', () => {
-    expect(service.minSeatsFor(undefined)).toBe(2);
-    expect(service.maxSeatsFor(undefined)).toBe(guozhanMaxSeats(service.registry));
-    expect(service.minSeatsFor('kingdomWars')).toBe(2);
-    expect(service.maxSeatsFor('kingdomWars')).toBe(guozhanMaxSeats(service.registry, 'kingdomWars'));
+    expect(service.minSeatsFor('guozhan')).toBe(2);
+    expect(service.maxSeatsFor('guozhan')).toBe(guozhanMaxSeats(service.registry));
     expect(service.minSeatsFor('identity')).toBe(4);
     expect(service.maxSeatsFor('identity')).toBe(identityMaxSeats(service.registry));
+    expect(service.minSeatsFor('landlord')).toBe(3);
+    expect(service.maxSeatsFor('landlord')).toBe(3);
     // The existing field stays the default deck's cap.
-    expect(service.maxSeats).toBe(service.maxSeatsFor(undefined));
+    expect(service.maxSeats).toBe(service.maxSeatsFor('guozhan'));
   });
 
   it('a seat count outside the range reports an error instead of throwing', () => {
-    expect(() => service.startGame(3, 1, [], { deck: 'identity' })).not.toThrow();
+    expect(() => service.startGame(3, 1, [], { deck: 'identity' }, 'identity')).not.toThrow();
     expect(service.state()).toBeNull();
     expect(service.lastError()?.detail).toContain('Identity needs between 4 and');
     const over = identityMaxSeats(service.registry) + 1;
-    expect(() => service.startGame(over, 1, [], { deck: 'identity' })).not.toThrow();
+    expect(() => service.startGame(over, 1, [], { deck: 'identity' }, 'identity')).not.toThrow();
     expect(service.state()).toBeNull();
     expect(service.lastError()).not.toBeNull();
     expect(() => service.startGame(1, 1)).not.toThrow();
@@ -487,6 +487,36 @@ describe('GameService seat ranges and Guozhan', () => {
     expect(state).toEqual({ ...expected, players: expected.players.map((p) => ({ ...p, kind: 'human' })) });
     expect(state.rules).toEqual({ firstRevealDraw: true, ...rules });
     expect(isIdentityState(state)).toBe(false);
+  });
+});
+
+describe('GameService in Landlord mode', () => {
+  let service: GameService;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    service = TestBed.inject(GameService);
+  });
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('startGame with the landlord mode makes the Landlord seat, with no reveal bonus or partner reward', () => {
+    service.startGame(3, 1, [], { deck: 'identity', landlordSeatId: 'seat-0', firstRevealDraw: true, partnerReward: true }, 'landlord');
+    expect(service.lastError()).toBeNull();
+    const state = service.state()!;
+    expect(state.seats.find((s) => s.id === 'seat-0')!.role).toBe('landlord');
+    expect(state.rules).toEqual({ deck: 'identity', landlordSeatId: 'seat-0', judgmentNotice: true, logPasses: true });
+  });
+
+  it('startFromState resolves a Landlord state under the Landlord mode', () => {
+    service.startGame(3, 1, [], { deck: 'identity', landlordSeatId: 'seat-0' }, 'landlord');
+    service.startFromState(service.state()!);
+    expect(service.lastError()).toBeNull();
+    const legal = service.legalActions();
+    expect(legal.length).toBeGreaterThan(0);
+    service.submit(legal[0]);
+    expect(service.lastError()).toBeNull();
   });
 });
 
@@ -514,14 +544,14 @@ describe('GameService in Identity mode', () => {
   // Starts a 5-seat vs-bots Identity game on the first seed whose Lord matches.
   function startWhere(lordIsHuman: boolean): void {
     for (let seed = 1; seed < 200; seed++) {
-      service.startGame(5, seed, [], identity);
+      service.startGame(5, seed, [], identity, 'identity');
       if ((lordOf() === 'seat-0') === lordIsHuman) return;
     }
     throw new Error('no seed found');
   }
 
   it("an Identity vs-bots game starts with roles dealt and the human's own role visible in its view", () => {
-    service.startGame(5, 3, [], identity);
+    service.startGame(5, 3, [], identity, 'identity');
     const state = service.state()!;
     expect(service.lastError()).toBeNull();
     expect(isIdentityState(state)).toBe(true);
@@ -577,7 +607,7 @@ describe('GameService in Identity mode', () => {
   });
 
   it('a vs-bots Identity game plays to a result with the human passing every optional decision', () => {
-    service.startGame(5, 2, [], identity);
+    service.startGame(5, 2, [], identity, 'identity');
     for (let step = 0; step < 200000 && !service.state()!.result; step++) {
       if (service.botThinkingSeatId()) { jest.runOnlyPendingTimers(); continue; }
       expect(service.lastError()).toBeNull();
@@ -599,7 +629,7 @@ describe('GameService in Identity mode', () => {
   });
 
   it('startFromState plays an Identity state with the Identity rules', () => {
-    service.startGame(5, 2, [], identity);
+    service.startGame(5, 2, [], identity, 'identity');
     const dealt = service.state()!;
     const allBots = { ...dealt, players: dealt.players.map((p) => ({ ...p, kind: 'bot' as const })) };
     service.startGame(4, 1);

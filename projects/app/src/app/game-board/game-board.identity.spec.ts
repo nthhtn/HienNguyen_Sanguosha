@@ -53,7 +53,7 @@ describe('GameBoard: Identity roles against bots', () => {
   // can only be Seat 0's.
   const startWithUniqueSeat0 = () => {
     for (let seed = 1; seed < 200; seed++) {
-      gameService.startGame(5, seed, [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' }, 'identity');
       if (roleOfSeat('seat-0') !== 'lord' && full().seats.filter((s) => s.role === roleOfSeat('seat-0')).length === 1) return;
     }
     throw new Error('no seed found');

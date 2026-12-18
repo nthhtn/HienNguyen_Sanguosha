@@ -719,7 +719,7 @@ describe('GameBoard in vs-bots mode', () => {
     // A 5-seat vs-bots Identity game on the first seed whose Lord is (or is not) the human.
     const startWhere = (lordIsHuman: boolean) => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, [], identity);
+        gameService.startGame(5, seed, [], identity, 'identity');
         if ((lordOf() === 'seat-0') === lordIsHuman) return;
       }
       throw new Error('no seed found');
@@ -783,7 +783,7 @@ describe('GameBoard in vs-bots mode', () => {
     };
     const startAsRebel = () => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, [], identity);
+        gameService.startGame(5, seed, [], identity, 'identity');
         if (gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role === 'rebel') return;
       }
       throw new Error('no seed found');
