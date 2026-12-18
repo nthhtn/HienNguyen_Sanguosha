@@ -22,7 +22,7 @@ export * from './lib/generalIds';
 export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,
-  cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText,
+  cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText, modeSkillText,
   reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText,
 } from './lib/display';
 export type {

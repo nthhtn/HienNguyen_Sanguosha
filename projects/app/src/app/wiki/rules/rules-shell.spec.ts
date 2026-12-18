@@ -22,13 +22,14 @@ describe('the Identity Rules shell', () => {
   };
   const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
 
-  it('lists the eight Identity topics, and the six Guozhan ones beside them', async () => {
+  it('lists the nine Identity topics, and the six Guozhan ones beside them', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     expect(hrefs(el, '.rules-index a')).toEqual([
       '/wiki/rules/identity/overview',
       '/wiki/rules/identity/setup',
       '/wiki/rules/identity/winning',
       '/wiki/rules/identity/lord-skills',
+      '/wiki/rules/identity/landlord',
       '/wiki/rules/identity/turn',
       '/wiki/rules/identity/attack',
       '/wiki/rules/identity/judgment',

@@ -75,6 +75,7 @@ export const WIKI_ROUTES: Routes = [
           { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
           { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'lord-skills', loadComponent: () => import('./rules/identity/lord-skills').then((m) => m.RulesIdentityLordSkills) },
+          { path: 'landlord', loadComponent: () => import('./rules/identity/landlord').then((m) => m.RulesIdentityLandlord) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
