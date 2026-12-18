@@ -1,6 +1,6 @@
 # Lobby Sides Design
 
-Status: Draft, awaiting approval.
+Status: Approved 2026-12-18.
 
 Players choose their side in the online lobby, in place of the Landlord setting. Landlord uses it first, and Hulao Gate will reuse it.
 
