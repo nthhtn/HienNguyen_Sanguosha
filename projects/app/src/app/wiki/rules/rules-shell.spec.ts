@@ -39,6 +39,22 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(6);
   });
 
+  it('a production build leaves out the development-only Landlord page, and sends its address to the Identity Overview', async () => {
+    const open = async (url: string) => {
+      TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), productionContent: true } }] });
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(url);
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      return { el: harness.routeNativeElement as HTMLElement, url: TestBed.inject(Router).url };
+    };
+    const { el } = await open('/wiki/rules/identity/turn');
+    expect(hrefs(el, '.rules-index a')).not.toContain('/wiki/rules/identity/landlord');
+    expect(hrefs(el, '.rules-index a')).toHaveLength(8);
+    TestBed.resetTestingModule();
+    expect((await open('/wiki/rules/identity/landlord')).url).toBe('/wiki/rules/identity/overview');
+  });
+
   it('shows a switch outside the index that marks the current mode', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     const links = [...el.querySelectorAll('.rules-mode a')] as HTMLAnchorElement[];

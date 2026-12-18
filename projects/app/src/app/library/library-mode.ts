@@ -113,3 +113,13 @@ function read(): string | null {
 // mode switch, so the switch never links to a page this guard turns away.
 export const identityRulesOffered: CanActivateFn = () =>
   inject(LibraryMode).modes.includes('identity') ? true : inject(Router).parseUrl('/wiki/rules/overview');
+
+// Whether this build offers a mode: a production build offers only the modes whose registration is production. Unlike
+// LibraryMode.modes it counts the modes the Library has no pages of its own for (Landlord's Rules page sits under Identity).
+export function modeOffered(modeId: string, productionOnly: boolean): boolean {
+  return Object.hasOwn(MODE_REGISTRATIONS, modeId) && (!productionOnly || MODE_REGISTRATIONS[modeId].production);
+}
+
+// Sends the Landlord Rules address to the Identity Overview when this build does not offer Landlord.
+export const landlordRulesOffered: CanActivateFn = () =>
+  modeOffered('landlord', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
