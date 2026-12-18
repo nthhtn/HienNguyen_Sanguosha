@@ -1,9 +1,10 @@
-import type { Effect, GameModeDefinition, GameState, GeneralsChosenEvent, SkillTrigger } from 'engine';
+import type { Effect, GameModeDefinition, GameState, GeneralsChosenEvent, SeatEliminatedEvent, SkillTrigger } from 'engine';
 import { shuffle } from 'engine';
 import { identityPool } from './identity';
 import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
 import { landlordResult, LANDLORD_SEATS } from './landlordRules';
+import { draw, heal, isHurt } from '../shared/skills';
 
 // The skills the Landlord gains once its General is chosen (their definitions are in the registry's `skills`).
 // Domineer comes first: its Prepare Phase draw resolves before Soar checks the hand (landlordSkills.ts).
@@ -27,6 +28,38 @@ const landlordBonusTrigger: SkillTrigger = {
     ];
   },
 };
+
+// A Peasant's elimination, while the game goes on, rewards the surviving Peasant: draw 2 cards, or recover 1 HP
+// (offered only when hurt; at full HP the draw is automatic). The ids and labels match the partner reward's.
+const peasantRewardTrigger: SkillTrigger = {
+  point: 'after:SeatEliminatedEvent',
+  afterSkills: true,
+  condition: (state, subject) => {
+    const victim = state.seats.find((s) => s.id === (subject as SeatEliminatedEvent).seatId);
+    return victim?.role === 'peasant' && landlordResult(state) === null && survivingPeasant(state) !== undefined;
+  },
+  effect: (state): Effect[] => {
+    const seatId = survivingPeasant(state)!.id;
+    if (!isHurt(state, seatId)) return [draw(seatId, 2)];
+    return [
+      {
+        kind: 'OpenChoiceEffect',
+        choice: {
+          id: `peasant-reward-${seatId}-${state.log.length}`,
+          seatId,
+          reason: { kind: 'peasant-reward' },
+          verb: 'pick',
+          options: [
+            { id: 'recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [heal(seatId, 1)] },
+            { id: 'draw', shows: { kind: 'label', text: 'Draw 2 Cards' }, effects: [draw(seatId, 2)] },
+          ],
+        },
+      },
+    ];
+  },
+};
+
+const survivingPeasant = (state: GameState) => state.seats.find((s) => s.role === 'peasant' && !s.eliminated);
 
 export const landlordMode: GameModeDefinition = {
   id: 'landlord',
@@ -92,6 +125,7 @@ export const landlordMode: GameModeDefinition = {
     drawPhaseTrigger,
     landlordBonusTrigger,
     spareDealTrigger,
+    peasantRewardTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
   ],
