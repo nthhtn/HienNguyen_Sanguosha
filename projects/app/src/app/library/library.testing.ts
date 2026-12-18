@@ -1,4 +1,5 @@
-import { MODE_REGISTRATIONS, PACKS } from 'content';
+import { PACKS } from 'content';
+import { LIBRARY_MODES as MODE_REGISTRATIONS } from './library-mode';
 import type { LibraryRegistry } from './library-mode';
 
 // The real registry with Identity and its pack development-only, as they were before 2026-12-11: a production build

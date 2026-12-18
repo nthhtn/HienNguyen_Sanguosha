@@ -1,6 +1,8 @@
 import type { ContentRegistry, GameModeDefinition, GameRules } from 'engine';
 import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
+import { landlordMode } from './landlord';
+import { LANDLORD_SEATS } from './landlordRules';
 
 // A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
 // the room deals from; an add-on pack (`addOn`) extends that deck with Generals and has no cards of its own.
@@ -55,6 +57,17 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     production: true,
     minSeats: 4,
     maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
+  },
+  // Three seats: one Landlord against two Peasants. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  landlord: {
+    id: 'landlord',
+    style: 'single',
+    mode: landlordMode,
+    packIds: ['identity', 'okf'],
+    defaultPackId: 'identity',
+    production: false,
+    minSeats: LANDLORD_SEATS,
+    maxSeats: () => LANDLORD_SEATS,
   },
 };
 

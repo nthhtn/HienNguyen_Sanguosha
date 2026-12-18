@@ -120,4 +120,12 @@ describe('the OKF add-on pack', () => {
     expect(seatLimitsFor('identity', registry)).toEqual({ min: 4, max: 7 });
     expect(seatLimitsFor('identity', registry, ['identity', 'okf'])).toEqual({ min: 4, max: 8 });
   });
+
+  it('Landlord is a 3 seat Single General mode that takes the Identity and OKF packs, never God, in development only', () => {
+    expect(modeStyleOf('landlord')).toBe('single');
+    expect(seatLimitsFor('landlord', buildContentRegistry())).toEqual({ min: 3, max: 3 });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+  });
 });
