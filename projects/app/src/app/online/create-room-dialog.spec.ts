@@ -4,10 +4,10 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { CreateRoomDialog } from './create-room-dialog';
 import { RoomsService } from './rooms.service';
-import { MODE_OFFERS, modeLabelOf } from './testing';
+import { LANDLORD_OFFER, MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('CreateRoomDialog', () => {
-  const rooms = { create: jest.fn(), modes: () => MODE_OFFERS };
+  const rooms = { create: jest.fn(), modes: (): typeof MODE_OFFERS => MODE_OFFERS };
   const dialogRef = { close: jest.fn() };
 
   async function create(identity = false) {
@@ -148,5 +148,35 @@ describe('CreateRoomDialog', () => {
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
     expect(el.querySelector('.first-reveal')).toBeNull();
+  });
+
+  describe('Landlord', () => {
+    const choices = (el: HTMLElement) => [...el.querySelectorAll('.landlord-choice mat-radio-button')];
+    afterEach(() => {
+      rooms.modes = () => MODE_OFFERS;
+    });
+
+    it('labels the host "Host", sends the choice, and fixes the seats at 3', async () => {
+      rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
+      rooms.create.mockResolvedValue('r-new');
+      const { fixture, component, el } = await create(true);
+      click(fixture, el, 'modes', 'Landlord');
+      expect(choices(el).map(modeLabelOf)).toEqual(['Host', 'Random']);
+      expect([...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(['3']);
+      (choices(el)[1].querySelector('input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      await component.submit();
+      expect(rooms.create).toHaveBeenCalledWith(expect.objectContaining({ seatCount: 3, modeId: 'landlord', rules: { landlord: 'random' } }));
+    });
+
+    it('sends no landlord choice for other modes', async () => {
+      rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
+      rooms.create.mockResolvedValue('r-new');
+      const { fixture, component, el } = await create(true);
+      click(fixture, el, 'modes', 'Landlord');
+      click(fixture, el, 'modes', 'Identity');
+      await component.submit();
+      expect(rooms.create.mock.calls[0][0].rules).not.toHaveProperty('landlord');
+    });
   });
 });

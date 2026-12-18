@@ -4,7 +4,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { DEFAULT_DECK_ID, FIRST_REVEAL_MIN_SEATS } from 'content';
-import type { SeatLimits } from 'protocol';
+import type { LandlordChoice, SeatLimits } from 'protocol';
 import { ApiError, errorMsg } from '../auth/auth.service';
 import { TMsgPipe, type Msg } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
@@ -30,7 +30,7 @@ export interface PlayVsBotsDialogData {
         <p class="in-progress">{{ 'rooms.inProgress' | t }}</p>
       } @else {
         <form id="play-vs-bots-form" (submit)="$event.preventDefault(); submit()">
-          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" />
+          <app-mode-picker [offers]="offers()" [(modeId)]="modeId" [(packId)]="packId" [(addOnPackIds)]="addOnPackIds" [(landlord)]="landlord" [soloHost]="true" />
           <div class="field seats-field">
             <span class="label" id="play-vs-bots-seats">{{ 'setup.seats' | t }}</span>
             <mat-button-toggle-group
@@ -82,6 +82,8 @@ export class PlayVsBotsDialog {
   readonly packId = signal<string>(DEFAULT_DECK_ID);
   // The add-on packs ticked beside the base pack.
   readonly addOnPackIds = signal<string[]>([]);
+  // Who is the Landlord (Landlord mode only).
+  readonly landlord = signal<LandlordChoice>('host');
   // The Guozhan-only rows (Generals dealt, First Reveal Bonus) show for Guozhan alone.
   protected readonly guozhan = computed(() => this.modeId() === 'guozhan');
   // The server's limits for the chosen mode; the dialog's data until a list says otherwise.
@@ -126,6 +128,7 @@ export class PlayVsBotsDialog {
         ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID ? {} : { modeId: this.modeId(), contentPackIds: [this.packId(), ...this.addOnPackIds()] }),
         rules: {
           ...(this.firstRevealDraw() ? { firstRevealDraw: true } : {}),
+          ...(this.modeId() === 'landlord' ? { landlord: this.landlord() } : {}),
         },
         ...(this.existingRoomId() ? { replace: true } : {}),
       });

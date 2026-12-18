@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, model, output } from '@angular/core';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
-import type { ModeOffer, SeatLimits } from 'protocol';
+import type { LandlordChoice, ModeOffer, SeatLimits } from 'protocol';
 import { FEATURE_FLAGS } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
@@ -29,6 +29,13 @@ let nextId = 0;
             <mat-radio-button [value]="kept" [disabled]="true">{{ label(kept) }}</mat-radio-button>
           }
         </mat-radio-group>
+        @if (modeId() === 'landlord') {
+          <span class="label" [id]="landlordLabelId">{{ 'setup.landlord' | t }}</span>
+          <mat-radio-group class="landlord-choice options" [attr.aria-labelledby]="landlordLabelId" [value]="landlord()" [disabled]="disabled()" (change)="chooseLandlord($event.value)">
+            <mat-radio-button value="host">{{ (soloHost() ? 'setup.landlord.you' : 'setup.landlord.host') | t }}</mat-radio-button>
+            <mat-radio-button value="random">{{ 'setup.landlord.random' | t }}</mat-radio-button>
+          </mat-radio-group>
+        }
         @if (addOns().length > 0) {
           <span class="label" [id]="expansionLabelId">{{ 'setup.expansion' | t }}</span>
           <div class="boxes" role="group" [attr.aria-labelledby]="expansionLabelId">
@@ -57,7 +64,11 @@ export class ModePicker {
   readonly packId = model<string>('kingdomWars');
   // What the person picked, as one change: only a click fires it, never the fallback below. A parent that
   // saves each pick (the lobby) listens here instead of to the two models, so a new mode and its pack arrive together.
-  readonly picked = output<{ modeId: string; packId: string }>();
+  readonly picked = output<{ modeId: string; packId: string; landlord?: LandlordChoice }>();
+  // Who is the Landlord, when the mode is Landlord: the room's host or a random seat. A choice of the person, like the mode.
+  readonly landlord = model<LandlordChoice>('host');
+  // The solo dialog calls the host "You", since the one human is the host.
+  readonly soloHost = input(false);
   // The add-on packs ticked (a room's `contentPackIds` after its base pack), and the person's own tick or untick of one.
   readonly addOnPackIds = model<string[]>([]);
   readonly addOnsPicked = output<string[]>();
@@ -65,6 +76,7 @@ export class ModePicker {
   private readonly identity = inject(FEATURE_FLAGS).identity;
   private readonly i18n = inject(I18n);
   protected readonly modeLabelId = `mode-label-${nextId++}`;
+  protected readonly landlordLabelId = `landlord-label-${nextId++}`;
   protected readonly expansionLabelId = `expansion-label-${nextId++}`;
 
   // The modes shown: what the server offers, development-only ones only with the flag.
@@ -113,7 +125,13 @@ export class ModePicker {
     this.modeId.set(mode.id);
     this.packId.set(mode.defaultPackId);
     this.addOnPackIds.set([]);
-    this.picked.emit({ modeId: mode.id, packId: mode.defaultPackId });
+    this.landlord.set('host');
+    this.picked.emit({ modeId: mode.id, packId: mode.defaultPackId, ...(mode.id === 'landlord' ? { landlord: 'host' as const } : {}) });
+  }
+
+  protected chooseLandlord(choice: LandlordChoice): void {
+    this.landlord.set(choice);
+    this.picked.emit({ modeId: this.modeId(), packId: this.packId(), landlord: choice });
   }
 
   protected packLabel(packId: string): string {

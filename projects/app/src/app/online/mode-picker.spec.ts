@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ModeOffer } from 'protocol';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { ModePicker } from './mode-picker';
-import { modeLabelOf } from './testing';
+import { LANDLORD_OFFER, modeLabelOf } from './testing';
 
 const GUOZHAN: ModeOffer = {
   id: 'guozhan',
@@ -270,5 +270,46 @@ describe('ModePicker style badges', () => {
     fixture.detectChanges();
     expect(boxes(el)).toEqual([]);
   });
-});
 
+  describe('Landlord choice', () => {
+    const choices = (el: HTMLElement) => [...el.querySelectorAll('.landlord-choice mat-radio-button')];
+    const group = (el: HTMLElement, name: string) => [...el.querySelectorAll(`mat-radio-group.${name} mat-radio-button`)];
+    const input = (radio: Element) => radio.querySelector('input') as HTMLInputElement;
+
+    it('shows Landlord with Host (checked) and Random for the Landlord mode, and hides it for Identity', async () => {
+      const { fixture, el } = await create([GUOZHAN, IDENTITY, LANDLORD_OFFER]);
+      expect(choices(el)).toEqual([]);
+      input(group(el, 'modes')[2]).click();
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Landlord');
+      expect(choices(el).map(modeLabelOf)).toEqual(['Host', 'Random']);
+      expect(choices(el).map((r) => input(r).checked)).toEqual([true, false]);
+      input(group(el, 'modes')[1]).click();
+      fixture.detectChanges();
+      expect(choices(el)).toEqual([]);
+    });
+
+    it('labels the host "You" for a solo room', async () => {
+      const { fixture, el } = await create([GUOZHAN, LANDLORD_OFFER]);
+      fixture.componentRef.setInput('soloHost', true);
+      fixture.componentInstance.modeId.set('landlord');
+      fixture.detectChanges();
+      expect(choices(el).map(modeLabelOf)).toEqual(['You', 'Random']);
+    });
+
+    it('reports the pick with the choice, and a change of the choice with the mode and pack', async () => {
+      const { fixture, el } = await create([GUOZHAN, LANDLORD_OFFER]);
+      const picks: unknown[] = [];
+      fixture.componentInstance.picked.subscribe((pick) => picks.push(pick));
+      input(group(el, 'modes')[1]).click();
+      fixture.detectChanges();
+      input(choices(el)[1]).click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.landlord()).toBe('random');
+      expect(picks).toEqual([
+        { modeId: 'landlord', packId: 'identity', landlord: 'host' },
+        { modeId: 'landlord', packId: 'identity', landlord: 'random' },
+      ]);
+    });
+  });
+});

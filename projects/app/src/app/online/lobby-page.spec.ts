@@ -17,7 +17,7 @@ import { OnlineGame } from './online-game';
 import { RemoteGameService } from './remote-game.service';
 import { RoomsService } from './rooms.service';
 import { SocketStatus } from './socket.service';
-import { LAST_GAME, MODE_OFFERS, ROOM, modeLabelOf } from './testing';
+import { LANDLORD_OFFER, LAST_GAME, MODE_OFFERS, ROOM, modeLabelOf } from './testing';
 import { msg, type Msg } from '../i18n/msg';
 
 const MIXED: RoomSnapshot = {
@@ -70,9 +70,10 @@ function fakeChat() {
 describe('LobbyPage', () => {
   let lobby: ReturnType<typeof fakeLobby>;
   let game: ReturnType<typeof fakeGame>;
+  let offers = MODE_OFFERS;
 
   async function render(identity = true) {
-    const rooms = { list: () => ({ rooms: [], seatLimits: { min: 2, max: 8 }, modes: MODE_OFFERS }), modes: () => MODE_OFFERS, refresh: jest.fn() };
+    const rooms = { list: () => ({ rooms: [], seatLimits: { min: 2, max: 8 }, modes: offers }), modes: () => offers, refresh: jest.fn() };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'rooms/:id', component: LobbyPage }, { path: 'rooms', children: [] }]), { provide: RoomsService, useValue: rooms }, { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(identity), identity } }],
     });
@@ -88,6 +89,7 @@ describe('LobbyPage', () => {
 
   beforeEach(() => {
     lobby = fakeLobby();
+    offers = MODE_OFFERS;
     game = fakeGame();
   });
 
@@ -433,5 +435,43 @@ describe('LobbyPage', () => {
     lobby.isSolo.set(true);
     const { el } = await render();
     expect(el.querySelector('app-board-chat')).toBeNull();
+  });
+
+  describe('Landlord choice', () => {
+    const LANDLORD_ROOM: RoomSnapshot = { ...ROOM, seatCount: 3, modeId: 'landlord', contentPackIds: ['identity'], rules: { landlord: 'host' }, seatLimits: { min: 3, max: 3 } };
+    const choice = (el: HTMLElement, label: string) => [...el.querySelectorAll('.landlord-choice mat-radio-button')].find((r) => modeLabelOf(r) === label) as HTMLElement;
+
+    beforeEach(() => {
+      offers = [...MODE_OFFERS, LANDLORD_OFFER];
+    });
+
+    it('the host picks Random and the lobby sends rules.landlord', async () => {
+      lobby.room.set(LANDLORD_ROOM);
+      const { el, harness } = await render();
+      expect(choice(el, 'Host').querySelector('input')?.checked).toBe(true);
+      (choice(el, 'Random').querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+      expect(lobby.setRules).toHaveBeenCalledWith(3, { landlord: 'random' }, { modeId: 'landlord', contentPackIds: ['identity'] });
+    });
+
+    it('switching to Landlord sends the choice, and away from it drops the choice', async () => {
+      const { el, harness } = await render();
+      (modeRadio(el, 'Landlord').querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+      expect(lobby.setRules).toHaveBeenLastCalledWith(3, { firstRevealDraw: true, landlord: 'host' }, { modeId: 'landlord', contentPackIds: ['identity'] });
+      lobby.room.set(LANDLORD_ROOM);
+      harness.detectChanges();
+      (modeRadio(el, 'Identity').querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+      expect(lobby.setRules).toHaveBeenLastCalledWith(4, {}, { modeId: 'identity', contentPackIds: ['identity'] });
+    });
+
+    it('shows a guest the choice', async () => {
+      lobby.you.set('p-bo');
+      lobby.room.set({ ...LANDLORD_ROOM, rules: { landlord: 'random' } });
+      const { el } = await render();
+      expect(el.querySelector('.rules-summary')?.textContent?.trim()).toContain('Landlord: Random');
+      expect(el.querySelector('.landlord-choice')).toBeNull();
+    });
   });
 });
