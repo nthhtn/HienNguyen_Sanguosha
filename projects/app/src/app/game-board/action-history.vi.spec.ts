@@ -98,6 +98,12 @@ describe('card plays in Vietnamese', () => {
 });
 
 describe('moves and picks in Vietnamese', () => {
+  it('the Peasant reward', () => {
+    const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'peasant-reward' }, shows: { kind: 'label', text } });
+    expect(vi_([chose('Draw 2 Cards')])).toEqual(['Người chơi 0 rút 2 lá bài nhờ thưởng Nông dân']);
+    expect(vi_([chose('Recover 1 HP')])).toEqual(['Người chơi 0 hồi 1 Sinh lực nhờ thưởng Nông dân']);
+  });
+
   it('a discard from hand, and a worn card discarded', () => {
     expect(vi_([move(sha, 'seat-0:hand', 'discardPile')])).toEqual(['Người chơi 0 bỏ Slash (7 ♠)']);
     expect(vi_([move(lion, 'seat-0:equip', 'discardPile')])).toEqual(['Silver Lion của Người chơi 0 bị bỏ']);

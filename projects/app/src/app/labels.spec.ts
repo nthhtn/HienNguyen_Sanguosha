@@ -246,4 +246,9 @@ describe('roleDisplayName', () => {
     expect(roleDisplayName('boss')).toBe('Boss');
     expect(roleDisplayName('double-agent')).toBe('Double Agent');
   });
+
+  it('names the Landlord and the Peasant', () => {
+    expect(roleDisplayName('landlord')).toBe('Landlord');
+    expect(roleDisplayName('peasant')).toBe('Peasant');
+  });
 });

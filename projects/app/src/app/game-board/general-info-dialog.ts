@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { generalDisplayData } from 'content';
+import { generalDisplayData, modeSkillDisplayData } from 'content';
 import { generalDisplayName } from '../labels';
 import { CardArt } from './card-art';
 import { I18n } from '../i18n/i18n.service';
@@ -10,6 +10,8 @@ import { SkillTraits } from '../skill-traits';
 
 export interface GeneralInfoDialogData {
   generalDefinitionId: string;
+  // Skills this seat holds on this General besides the printed ones (gained in a mode), shown after them.
+  gainedSkillIds?: readonly string[];
 }
 
 // Read-only General details (art, title, skills), opened from a seat's avatar.
@@ -24,9 +26,9 @@ export interface GeneralInfoDialogData {
         @if (display?.title; as title) {
           <div class="title">{{ title }}</div>
         }
-        @if (display?.skills?.length) {
+        @if (skills.length) {
           <ul class="skills">
-            @for (skill of display!.skills; track skill.name) {
+            @for (skill of skills; track skill.name) {
               <li [class.not-in-game]="skill.inGame === false"><strong>{{ skill.name }}</strong><app-skill-traits [traits]="skill.traits" /> {{ skill.text }}
                 @if (skill.inGame === false) { <em class="not-in-game-hint">{{ 'wiki.notInGame' | t }}</em> }</li>
             }
@@ -55,5 +57,9 @@ export class GeneralInfoDialog {
   protected readonly data = inject<GeneralInfoDialogData>(MAT_DIALOG_DATA);
   private readonly i18n = inject(I18n);
   protected readonly display = generalDisplayData(this.data.generalDefinitionId, this.i18n.locale());
+  protected readonly skills = [
+    ...(this.display?.skills ?? []),
+    ...(this.data.gainedSkillIds ?? []).flatMap((id) => modeSkillDisplayData(id, this.i18n.locale()) ?? []),
+  ];
   protected readonly name = this.display?.name ?? generalDisplayName(this.data.generalDefinitionId, this.i18n.translator);
 }

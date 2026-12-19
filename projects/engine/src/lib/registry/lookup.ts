@@ -24,5 +24,5 @@ export function findSkill(registry: ContentRegistry, skillId: string): SkillDefi
     const found = general.skills.find((s) => s.id === skillId);
     if (found) return found;
   }
-  return undefined;
+  return registry.skills?.get(skillId);
 }

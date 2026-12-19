@@ -98,6 +98,18 @@ describe('SeatAvatar', () => {
     expect(info.textContent).toContain('Fighting Saint');
   });
 
+  it('passes the seat’s gained skills on its General to the details window', async () => {
+    const fixture = TestBed.createComponent(SeatAvatar);
+    fixture.componentRef.setInput('generals', { main: { generalDefinitionId: 'cao-cao', revealed: true } });
+    fixture.componentRef.setInput('gainedSkills', [{ slot: 'main', skillId: 'soar' }, { slot: 'main', skillId: 'domineer' }]);
+    fixture.detectChanges();
+    half(fixture.nativeElement, 'main').click();
+    await new Promise((r) => setTimeout(r));
+    const info = document.querySelector('.cdk-overlay-container app-general-info-dialog')!;
+    expect(info.textContent).toContain('Soar');
+    expect(info.textContent).toContain('Domineer');
+  });
+
   it('shows skill buttons under each half; a disabled one when not offered; clicking one emits its action', () => {
     const use: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'reconsider' } };
     const skills: AvatarSkill[] = [

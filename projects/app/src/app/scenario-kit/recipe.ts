@@ -11,8 +11,7 @@ import {
   resolve,
 } from 'engine';
 import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
-import { botNameDisplay, drawBotNameIds, guozhanMode, identityMode } from 'content';
-import { isIdentityState } from '../identity-state';
+import { botNameDisplay, drawBotNameIds, guozhanMode, identityMode, modeById, modeIdOfState } from 'content';
 import { botName } from 'protocol';
 
 // Recipe helpers for dev scenarios: pure functions over a GameState that set up a situation. They edit state
@@ -77,7 +76,7 @@ function takeMove(state: GameState, registry: ContentRegistry, memories: Memorie
 }
 
 export function act(state: GameState, registry: ContentRegistry, action: Action): GameState {
-  return resolve(state, action, { registry, mode: isIdentityState(state) ? identityMode : guozhanMode }).state;
+  return resolve(state, action, { registry, mode: modeById(modeIdOfState(state)) }).state;
 }
 
 // Plays the active seat's rule-based moves until `done` holds.

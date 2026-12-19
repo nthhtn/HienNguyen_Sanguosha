@@ -4,7 +4,7 @@ import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['overview', 'setup', 'winning', 'lord-skills'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning', 'lord-skills', 'landlord'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -24,6 +24,15 @@ describe('the Identity rules pages in English', () => {
     expect(whole).toContain('3 when there are too few Generals');
     // The Lord's candidates: Lord-skill Generals whose skill is available, plus two without one.
     expect(whole).toContain('whose Lord skill is available, plus two random Generals without one');
+  });
+
+  it('Landlord: six numbered rules and the two skills with their texts', async () => {
+    const { el, text } = await readIdentityPage('landlord');
+    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
+    expect(text[0]).toBe('Landlord');
+    expect(text).toContain('Soar');
+    expect(text).toContain('Domineer');
+    expect(text.join(' ')).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');
   });
 
   it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {

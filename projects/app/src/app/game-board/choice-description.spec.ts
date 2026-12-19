@@ -235,6 +235,20 @@ describe('Ascertain’s secret look', () => {
   });
 });
 
+describe('the Peasant reward', () => {
+  const reward: PendingChoice = {
+    id: 'pr', seatId: 'seat-0', verb: 'pick', reason: { kind: 'peasant-reward' },
+    options: [
+      { id: 'recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [] },
+      { id: 'draw', shows: { kind: 'label', text: 'Draw 2 Cards' }, effects: [] },
+    ],
+  };
+
+  it('is titled Peasant Reward and asks for a reward', () => {
+    expect(describeChoice(state(reward), 'seat-0')).toEqual({ title: 'Peasant Reward', prompt: 'Your fellow Peasant has fallen: choose a reward', confirmLabel: 'Choose' });
+  });
+});
+
 describe('the Synergistic Partners reward', () => {
   const reward: PendingChoice = {
     id: 'pr', seatId: 'seat-0', verb: 'pick', reason: { kind: 'partner-reward' },

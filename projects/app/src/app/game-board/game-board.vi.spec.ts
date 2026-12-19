@@ -43,7 +43,7 @@ describe('GameBoard in Vietnamese', () => {
 
   it('the error banner says something went wrong in Vietnamese and keeps the engine text as the detail', async () => {
     const gameService = TestBed.inject(GameService);
-    gameService.startGame(gameService.maxSeats + 1, 1);
+    gameService.startGame(gameService.maxSeats + 1, 1, [], undefined, 'guozhan');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -60,7 +60,7 @@ describe('GameBoard in Vietnamese', () => {
     const gameService = TestBed.inject(GameService);
     const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
     for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
-      gameService.startGame(5, seed, [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' }, 'identity');
     }
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -77,7 +77,7 @@ describe('GameBoard in Vietnamese', () => {
     const tr = TestBed.inject(I18n).translator;
     const lordOf = () => gameService.state()!.seats.find((s) => s.role === 'lord')!.id;
     for (let seed = 1; seed < 200 && (gameService.state() === null || lordOf() === 'seat-0'); seed++) {
-      gameService.startGame(5, seed, [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' }, 'identity');
     }
     const role = roleDisplayName(gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role!, tr);
     const fixture = TestBed.createComponent(GameBoard);

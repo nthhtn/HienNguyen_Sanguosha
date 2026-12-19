@@ -4,6 +4,7 @@ import { GENERAL_SKILLS } from './generals';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId } from './generalIds';
+import { LANDLORD_SKILLS } from './modes/landlordSkills';
 import { fireAttackCard, lightningAttackCard, shaCard } from './cards/sha';
 import { shanCard } from './cards/shan';
 import { peachCard } from './cards/peach';
@@ -72,6 +73,8 @@ export function buildContentRegistry(): ContentRegistry {
   return {
     cards: new Map(cards.map((c) => [c.id, c])),
     generals: new Map(generals.map((g) => [g.id, g])),
+    // Skills no General prints, gained in a mode (the Landlord's Soar and Domineer).
+    skills: new Map(LANDLORD_SKILLS.map((s) => [s.id, s])),
   };
 }
 

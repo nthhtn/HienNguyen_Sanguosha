@@ -149,7 +149,7 @@ describe('Setup', () => {
         const { fixture, el } = await create();
         for (const n of [2, 4, 5]) {
           pickSeats(fixture, el, n);
-          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
+          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General']);
         }
       });
 
@@ -232,7 +232,7 @@ describe('Setup', () => {
       fixture.detectChanges();
       const start = jest.spyOn(gameService, 'startGame');
       (el.querySelector('button.start') as HTMLButtonElement).click();
-      expect(start).toHaveBeenCalledWith(5, undefined, ['Hing'], { firstRevealDraw: true });
+      expect(start).toHaveBeenCalledWith(5, undefined, ['Hing'], { firstRevealDraw: true }, 'guozhan');
     });
 
     it('defaults to playing against bots', async () => {
@@ -336,7 +336,7 @@ describe('Setup', () => {
     it('never starts with an invalid seat count after the deck changes', async () => {
       const { fixture, gameService } = await create(true);
       fixture.componentInstance.seatCount.set(2);
-      fixture.componentInstance.deck.set('identity');
+      fixture.componentInstance.modeId.set('identity');
       fixture.componentInstance.startGame();
       expect(gameService.state()!.seats).toHaveLength(4);
     });
@@ -384,10 +384,50 @@ describe('Setup', () => {
       expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(2);
     });
 
+    describe('Landlord', () => {
+      it('lists Landlord as a third mode, and choosing it fixes the seats at 3 and shows the Landlord field', async () => {
+        const { fixture, el } = await create(true);
+        expect([...el.querySelectorAll('.deck mat-radio-button')]).toHaveLength(3);
+        expect(el.querySelector('.landlord-field')).toBeNull();
+        choose(fixture, el, 'Landlord');
+        expect(seatLabels(el)).toEqual(['3']);
+        expect(fixture.componentInstance.seatCount()).toBe(3);
+        const choices = [...el.querySelectorAll('.landlord-field mat-radio-button')];
+        expect(choices.map(words)).toEqual(['You', 'Random']);
+        expect(choices.map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([true, false]);
+        expect(el.querySelector('.first-reveal')).toBeNull();
+      });
+
+      it('offers the OKF add-on but not God Generals', async () => {
+        const { fixture, el } = await create(true);
+        choose(fixture, el, 'Landlord');
+        expect([...el.querySelectorAll('mat-checkbox.add-on')].map((b) => b.textContent!.trim())).toEqual(['OKF']);
+      });
+
+      it('Start Game with You makes seat-0 the Landlord from the Identity deck', async () => {
+        const { fixture, el, gameService } = await create(true);
+        choose(fixture, el, 'Landlord');
+        const start = jest.spyOn(gameService, 'startGame');
+        (el.querySelector('button.start') as HTMLButtonElement).click();
+        expect(start).toHaveBeenCalledWith(3, undefined, [''], { deck: 'identity', landlordSeatId: 'seat-0' }, 'landlord');
+        expect(gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role).toBe('landlord');
+      });
+
+      it('Start Game with Random sends no landlordSeatId', async () => {
+        const { fixture, el, gameService } = await create(true);
+        choose(fixture, el, 'Landlord');
+        (el.querySelectorAll('.landlord-field mat-radio-button input')[1] as HTMLInputElement).click();
+        fixture.detectChanges();
+        const start = jest.spyOn(gameService, 'startGame');
+        (el.querySelector('button.start') as HTMLButtonElement).click();
+        expect(start).toHaveBeenCalledWith(3, undefined, [''], { deck: 'identity' }, 'landlord');
+      });
+    });
+
     it('badges each deck with its style, with no legend or hint under the radios', async () => {
       const { el } = await create(true);
       const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
-      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General']);
+      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General']);
       expect(el.querySelector('app-mode-style-legend')).toBeNull();
       expect(el.querySelector('.deck .hint')).toBeNull();
     });

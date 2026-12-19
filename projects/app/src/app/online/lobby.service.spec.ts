@@ -4,7 +4,7 @@ import type { RoomSnapshot } from 'protocol';
 import { LobbyService, NOTICE_MS } from './lobby.service';
 import { OnlineNotice } from './online-notice';
 import { SocketService, WEB_SOCKET_FACTORY } from './socket.service';
-import { FakeSocket, PLAYING, ROOM, welcome } from './testing';
+import { FakeSocket, LANDLORD_LOBBY, PLAYING, ROOM, welcome } from './testing';
 import { english } from '../i18n/msg.testing';
 
 describe('LobbyService', () => {
@@ -179,5 +179,51 @@ describe('LobbyService', () => {
     socket.serverSends(welcome(away(true), 'p-ann'));
     socket.serverSends({ type: 'room.updated', room: away(false) });
     expect(lobby.notice()).toBeNull();
+  });
+
+  describe('sides', () => {
+    const member = (id: string) => LANDLORD_LOBBY.members.find((m) => m.playerId === id)!;
+
+    it('has no sides in a mode without them, and nothing holds Start back', () => {
+      socket.serverSends(welcome(ROOM, 'p-ann'));
+      expect(lobby.sides()).toBeNull();
+      expect(lobby.sidesReady()).toBe(true);
+    });
+
+    it("reads the mode's sides and whether each has its count", () => {
+      socket.serverSends(welcome(LANDLORD_LOBBY, 'p-ann'));
+      expect(lobby.sides()).toEqual([
+        { id: 'landlord', count: 1 },
+        { id: 'peasant', count: 2 },
+      ]);
+      expect(lobby.sidesReady()).toBe(true);
+      socket.serverSends({ type: 'room.updated', room: { ...LANDLORD_LOBBY, members: LANDLORD_LOBBY.members.map((m) => ({ ...m, side: m.kind === 'bot' ? 'peasant' : 'landlord' })) } });
+      expect(lobby.sidesReady()).toBe(false);
+    });
+
+    it('lets a person move themselves, and the host move bots too', () => {
+      socket.serverSends(welcome(LANDLORD_LOBBY, 'p-ann'));
+      expect(lobby.canArrangeSides()).toBe(true);
+      expect([lobby.canMove(member('p-ann')), lobby.canMove(member('p-bo')), lobby.canMove(member('p-bot'))]).toEqual([true, false, true]);
+      socket.serverSends(welcome(LANDLORD_LOBBY, 'p-bo'));
+      expect(lobby.canArrangeSides()).toBe(false);
+      expect([lobby.canMove(member('p-ann')), lobby.canMove(member('p-bo')), lobby.canMove(member('p-bot'))]).toEqual([false, true, false]);
+    });
+
+    it("lets a solo room's player arrange the bots", () => {
+      socket.serverSends(welcome({ ...LANDLORD_LOBBY, visibility: 'solo', hostPlayerId: null }, 'p-bo'));
+      expect(lobby.canArrangeSides()).toBe(true);
+      expect(lobby.canMove(member('p-bot'))).toBe(true);
+    });
+
+    it('sends a move and a shuffle', async () => {
+      socket.serverSends(welcome(LANDLORD_LOBBY, 'p-ann'));
+      const moved = lobby.setSide('p-ann', 'peasant');
+      expect(socket.lastSent).toEqual({ type: 'lobby.setSide', playerId: 'p-ann', side: 'peasant', reqId: 'r1' });
+      socket.serverSends({ type: 'ack', reqId: 'r1' });
+      expect(await moved).toBe(true);
+      void lobby.shuffleSides();
+      expect(socket.lastSent).toEqual({ type: 'lobby.shuffleSides', reqId: 'r2' });
+    });
   });
 });

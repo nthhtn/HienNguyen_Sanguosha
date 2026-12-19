@@ -230,6 +230,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'brave-spirit': 'A seat of your choice draws and discards cards',
   charity: 'Draw 2 more cards; with more than 5, give half to the seat with the fewest',
   'clever-change': 'Discard a hand card to skip this phase',
+  soar: 'Discard 2 hand cards to discard 1 card from your judgment area',
   'military-farm': 'Judge: a card that is not a heart becomes a Farm under your General',
   decentralization: 'Skip your Play Phase; at the end of your turn another seat takes an extra turn',
   stubborn: 'Give one of the discarded cards back and take the rest',
@@ -304,6 +305,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'brave-spirit': { prompt: 'Choose cards to discard', confirm: 'Discard' },
   charity: { prompt: 'Choose half of your hand to give away', confirm: 'Give' },
   'clever-change': { prompt: 'Choose a hand card to discard to skip the phase', confirm: 'Discard' },
+  soar: { prompt: 'Choose 2 hand cards to discard', confirm: 'Discard' },
   pleasure: { prompt: 'Choose a Basic card to discard, or the Slash has no effect', confirm: 'Discard', cancel: 'Give Up' },
   decentralization: { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
   lament: { prompt: 'Choose cards to discard', confirm: 'Discard' },
@@ -351,6 +353,7 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   collapse: 'Choose how Collapse costs you',
   'brave-spirit': 'Choose how {target} draws and discards',
   'clever-change': 'Choose a card to move',
+  soar: 'Choose a card in your judgment area to discard',
   'follow-the-master': 'Choose how Follow the Master helps you',
   insurrection: 'Choose how Insurrection helps you',
   incarnation: 'Choose a Form skill',
@@ -427,6 +430,23 @@ function kingdomWarsSkillNames(locale: string): ReadonlyMap<string, string> {
   return names;
 }
 
+// The names of skills no General prints: a mode's own (the Landlord's Soar and Domineer).
+const MODE_SKILL_NAMES: Record<string, string> = {
+  soar: 'Soar',
+  domineer: 'Domineer',
+};
+
+// The effect text of those skills, as a General's printed skill text reads.
+const MODE_SKILL_TEXTS: Record<string, string> = {
+  soar: 'At the start of your Judgment Phase, you may discard 2 hand cards to discard 1 card from your judgment area.',
+  domineer: 'Compulsory. At the start of your Prepare Phase, draw 1 card. In your Play Phase, you may use 1 extra Sha.',
+};
+
+// The effect text of a mode's own skill, in a language; null for a skill that is not one.
+export function modeSkillText(abilityId: string, locale = 'en'): string | null {
+  return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
+}
+
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 // The name of an ability, for any text: a worn card's name, else a skill's
@@ -434,6 +454,8 @@ const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCa
 export function abilityName(abilityId: string, locale = 'en'): string {
   const kingdomWars = kingdomWarsSkillNames(locale).get(abilityId);
   if (kingdomWars) return kingdomWars;
+  const modeSkill = lookup(proseOf(locale)?.modeSkillNames, abilityId) ?? lookup(MODE_SKILL_NAMES, abilityId);
+  if (modeSkill) return modeSkill;
   const card = cardDisplayData(abilityId, locale);
   // A General's skill can share an id with a card (Dong Zhuo's Wine skill and the Wine card): a
   // worn card is an ability only through its Equipment, so a skill of that id wins otherwise.
@@ -582,6 +604,8 @@ export const ENGLISH_PROSE = {
   competeOutcomes: COMPETE_OUTCOMES,
   judgmentOutcomes: JUDGMENT_OUTCOMES,
   judgmentRules: JUDGMENT_RULES,
+  modeSkillNames: MODE_SKILL_NAMES,
+  modeSkillTexts: MODE_SKILL_TEXTS,
 };
 
 // One language's prose, shaped like the English tables above.
@@ -599,6 +623,8 @@ interface Prose {
   competeOutcomes: Record<string, { won: string; lost: string }>;
   judgmentOutcomes: Record<string, Record<string, string>>;
   judgmentRules: Record<string, string>;
+  modeSkillNames: Record<string, string>;
+  modeSkillTexts: Record<string, string>;
 }
 
 // Languages other than English that have prose; any other locale reads English.

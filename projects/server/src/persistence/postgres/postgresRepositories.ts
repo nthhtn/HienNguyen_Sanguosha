@@ -283,11 +283,11 @@ class PostgresRooms implements RoomRepository {
       .execute();
   }
 
-  async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; now: Date }): Promise<RoomPlayerRecord> {
+  async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; side?: string | null; now: Date }): Promise<RoomPlayerRecord> {
     try {
       const row = await this.db
         .insertInto('room_players')
-        .values({ room_id: input.roomId, user_id: input.userId, kind: input.kind, display_name: input.displayName, bot_name_id: input.botNameId ?? null, joined_at: input.now })
+        .values({ room_id: input.roomId, user_id: input.userId, kind: input.kind, display_name: input.displayName, bot_name_id: input.botNameId ?? null, side: input.side ?? null, joined_at: input.now })
         .returningAll()
         .executeTakeFirstOrThrow();
       return toRoomPlayerRecord(row);
@@ -295,6 +295,10 @@ class PostgresRooms implements RoomRepository {
       if (isUniqueViolation(err) && violatedIndex(err) === 'room_players_current_name') throw new NameTakenError();
       throw err;
     }
+  }
+
+  async setSide(playerId: string, side: string | null): Promise<void> {
+    await this.db.updateTable('room_players').set({ side }).where('id', '=', playerId).execute();
   }
 
   async markLeft(playerId: string, now: Date): Promise<void> {

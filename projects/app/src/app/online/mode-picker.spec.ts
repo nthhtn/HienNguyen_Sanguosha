@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ModeOffer } from 'protocol';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { ModePicker } from './mode-picker';
-import { modeLabelOf } from './testing';
+import { LANDLORD_OFFER, modeLabelOf } from './testing';
 
 const GUOZHAN: ModeOffer = {
   id: 'guozhan',
@@ -270,5 +270,12 @@ describe('ModePicker style badges', () => {
     fixture.detectChanges();
     expect(boxes(el)).toEqual([]);
   });
-});
 
+  it('shows no Landlord choice for the Landlord mode: the lobby sides decide it', async () => {
+    const { fixture, el } = await create([GUOZHAN, IDENTITY, LANDLORD_OFFER]);
+    (el.querySelectorAll('mat-radio-group.modes input')[2] as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Landlord');
+    expect(el.querySelector('.landlord-choice')).toBeNull();
+  });
+});

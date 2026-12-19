@@ -20,9 +20,11 @@ export interface LibraryRegistry {
   packs: Record<string, ContentPackRegistration>;
   slugs: Record<string, string>;
 }
+// The modes the Library has pages for: Landlord has none yet, so the Wiki does not offer it.
+export const LIBRARY_MODES: Record<string, ModeRegistration> = Object.fromEntries(Object.entries(MODE_REGISTRATIONS).filter(([id]) => id !== 'landlord'));
 export const LIBRARY_REGISTRY = new InjectionToken<LibraryRegistry>('LIBRARY_REGISTRY', {
   providedIn: 'root',
-  factory: () => ({ modes: MODE_REGISTRATIONS, packs: PACKS, slugs: Object.fromEntries(Object.entries(LIBRARY_PACKS).map(([id, p]) => [id, p.slug])) }),
+  factory: () => ({ modes: LIBRARY_MODES, packs: PACKS, slugs: Object.fromEntries(Object.entries(LIBRARY_PACKS).map(([id, p]) => [id, p.slug])) }),
 });
 
 // Where each mode's Rules pages live.
@@ -111,3 +113,13 @@ function read(): string | null {
 // mode switch, so the switch never links to a page this guard turns away.
 export const identityRulesOffered: CanActivateFn = () =>
   inject(LibraryMode).modes.includes('identity') ? true : inject(Router).parseUrl('/wiki/rules/overview');
+
+// Whether this build offers a mode: a production build offers only the modes whose registration is production. Unlike
+// LibraryMode.modes it counts the modes the Library has no pages of its own for (Landlord's Rules page sits under Identity).
+export function modeOffered(modeId: string, productionOnly: boolean): boolean {
+  return Object.hasOwn(MODE_REGISTRATIONS, modeId) && (!productionOnly || MODE_REGISTRATIONS[modeId].production);
+}
+
+// Sends the Landlord Rules address to the Identity Overview when this build does not offer Landlord.
+export const landlordRulesOffered: CanActivateFn = () =>
+  modeOffered('landlord', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');

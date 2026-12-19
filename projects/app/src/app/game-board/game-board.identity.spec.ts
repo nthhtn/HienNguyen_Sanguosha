@@ -53,7 +53,7 @@ describe('GameBoard: Identity roles against bots', () => {
   // can only be Seat 0's.
   const startWithUniqueSeat0 = () => {
     for (let seed = 1; seed < 200; seed++) {
-      gameService.startGame(5, seed, [], { deck: 'identity' });
+      gameService.startGame(5, seed, [], { deck: 'identity' }, 'identity');
       if (roleOfSeat('seat-0') !== 'lord' && full().seats.filter((s) => s.role === roleOfSeat('seat-0')).length === 1) return;
     }
     throw new Error('no seed found');
@@ -88,5 +88,16 @@ describe('GameBoard: Identity roles against bots', () => {
       expect(attributeText()).not.toContain(name);
       expect(history).not.toContain(name);
     }
+  });
+
+  it('Landlord: while the Landlord chooses alone, a Peasant sees the waiting line and its own role badge', async () => {
+    gameService.startGame(3, 1, [], { deck: 'identity', landlordSeatId: 'seat-1' }, 'landlord');
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(full().phase).toBe('GeneralSelection');
+    expect(document.querySelector('.waiting-line')).not.toBeNull();
+    expect(badges()).toEqual(['peasant']);
+    expect(document.querySelector('app-role-badge .role-badge')!.textContent).toContain('Your Role: Peasant');
   });
 });

@@ -1,5 +1,6 @@
 import { abilityUseKey, pickAllows } from 'engine';
 import { identityAlly, isIdentityView } from './identity';
+import { isLandlordView, landlordAlly } from './landlord';
 import type { CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
@@ -19,6 +20,7 @@ export function definitionIdOf(view: GameState, cardInstanceId: string): string 
 // In an Identity game (the bot knows its role) allies come from roles instead, and a dead seat is never one
 // (its role is public, so `identityAlly` alone could still say yes).
 export function isAlly(self: Seat, other: Seat, view: GameState): boolean {
+  if (isLandlordView(view, self)) return landlordAlly(self, other);
   if (isIdentityView(view, self)) return !other.eliminated && identityAlly(view, self, other);
   if (self.allegiance === 'ambitionist' || other.allegiance === 'ambitionist') return false;
   if (self.kingdom === 'hidden' || other.kingdom !== self.kingdom) return false;

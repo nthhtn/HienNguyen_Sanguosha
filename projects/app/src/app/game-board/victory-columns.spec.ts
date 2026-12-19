@@ -102,6 +102,26 @@ describe('victoryColumns', () => {
   });
 });
 
+describe('victoryColumns for Landlord', () => {
+  const role = (n: number, r: string, eliminated = false): FinalSeatView => ({
+    seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: `main-${n}`, deputyGeneralId: null, eliminated, role: r,
+  });
+
+  it('gives the columns LandlordSide and Peasants, the winning one marked, a fallen winner kept in its column', () => {
+    const seats = [role(0, 'peasant', true), role(1, 'landlord'), role(2, 'peasant', true)];
+    const landlord = victoryColumns(seats, result({ winningSide: 'landlord', winningSeatIds: ['seat-1'], losingSeatIds: ['seat-0', 'seat-2'] }), 'seat-0');
+    expect(groups(landlord)).toEqual(['LandlordSide', 'Peasants']);
+    expect(landlord.winningGroup).toBe('LandlordSide');
+    expect(landlord.headlineKind).toBe('side');
+    expect(landlord.winningSide).toBe('landlord');
+    expect(landlord.columns[1].members.map((m) => [m.seatId, m.role, m.you])).toEqual([['seat-0', 'peasant', true], ['seat-2', 'peasant', false]]);
+
+    const peasants = victoryColumns([role(0, 'peasant'), role(1, 'landlord', true), role(2, 'peasant', true)], result({ winningSide: 'peasant', winningSeatIds: ['seat-0', 'seat-2'], losingSeatIds: ['seat-1'] }), null);
+    expect(groups(peasants)).toEqual(['LandlordSide', 'Peasants']);
+    expect(peasants.columns.filter((c) => c.winning).map((c) => c.group)).toEqual(['Peasants']);
+  });
+});
+
 describe('victoryColumns for Identity', () => {
   const role = (n: number, r: string, eliminated = false): FinalSeatView => ({
     seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: `main-${n}`, deputyGeneralId: null, eliminated, role: r,

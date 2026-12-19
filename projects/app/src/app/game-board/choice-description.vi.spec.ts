@@ -118,6 +118,13 @@ describe('the engine’s fixed label options', () => {
   });
 });
 
+describe('the Peasant reward in Vietnamese', () => {
+  it('is titled Thưởng Nông dân', () => {
+    const reward: PendingChoice = { id: 'pr', seatId: 'seat-0', verb: 'pick', reason: { kind: 'peasant-reward' }, options: [] };
+    expect(describeChoice(state(reward), 'seat-0', tr)).toMatchObject({ title: 'Thưởng Nông dân', prompt: 'Đồng đội Nông dân đã trận vong: chọn một phần thưởng' });
+  });
+});
+
 describe('the Action History wording of a label the engine sent', () => {
   const trVi = makeTranslator(vi, 'vi');
   it('is found from the text alone', () => {

@@ -1,4 +1,3 @@
-import type { GameRules } from 'engine';
 import { roomSetupOf, rulesForSetup, validateSetup } from './setup';
 import { markIdentityDevelopmentOnly, restoreIdentityRegistration } from './testing';
 
@@ -44,29 +43,20 @@ describe('room setup', () => {
   });
 
   it('rulesForSetup sets deck identity for the Identity mode and leaves firstRevealDraw off at 8 seats', () => {
-    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, { firstRevealDraw: true }, 8)).toEqual({ deck: 'identity' });
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, 8)).toEqual({ deck: 'identity' });
   });
 
   it('rulesForSetup keeps First Reveal from 5 seats for Guozhan', () => {
     const kingdomWars = { modeId: 'guozhan', contentPackIds: ['kingdomWars'] };
-    expect(rulesForSetup(kingdomWars, { firstRevealDraw: true }, 4)).toEqual({});
-    expect(rulesForSetup(kingdomWars, { firstRevealDraw: false }, 5)).toEqual({ firstRevealDraw: true });
-    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['identity'] }, {}, 5)).toEqual({ firstRevealDraw: true, deck: 'identity' });
-    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['identity'] }, {}, 3)).toEqual({ deck: 'identity' });
-  });
-
-  it('rulesForSetup drops a deck the rules carried: the packs decide it', () => {
-    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, { deck: 'identity' }, 4)).toEqual({});
+    expect(rulesForSetup(kingdomWars, 4)).toEqual({});
+    expect(rulesForSetup(kingdomWars, 5)).toEqual({ firstRevealDraw: true });
+    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['identity'] }, 5)).toEqual({ firstRevealDraw: true, deck: 'identity' });
+    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['identity'] }, 3)).toEqual({ deck: 'identity' });
   });
 
   it('rulesForSetup stores the add-on packs of an Identity room with okf, and none without', () => {
-    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, {}, 6)).toEqual({ deck: 'identity', addOnPackIds: ['okf'] });
-    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, {}, 6)).toEqual({ deck: 'identity' });
-  });
-
-  it('rulesForSetup ignores add-on packs a client put in its rules', () => {
-    const forged = { addOnPackIds: ['okf'] } as GameRules;
-    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, forged, 6)).toEqual({ deck: 'identity' });
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, 6)).toEqual({ deck: 'identity', addOnPackIds: ['okf'] });
+    expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, 6)).toEqual({ deck: 'identity' });
   });
 
   it('validateSetup accepts okf with Identity in development and refuses it in production', () => {
