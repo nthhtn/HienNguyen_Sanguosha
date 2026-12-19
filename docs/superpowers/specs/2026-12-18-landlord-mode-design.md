@@ -50,7 +50,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 - **Order of choosing:** The Landlord chooses first, publicly, as Identity's Lord does. The Peasants then choose at the same time, from the pool less the Landlord's pick. This reuses Identity's `firstSeatId` and `laterDeal`.
 - **Offline Setup:** A "Landlord" choice with two values: "You" (the human's seat) or "Random". Default: "You".
 - **Online:** Players choose their side in the lobby, not through a room setting. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).
-- **Stored games:** The server turns the setting into `GameRules.landlordSeatId` at game start and stores it in the game's `rules`, so replays stay deterministic.
+- **Stored games:** The server turns the Landlord member's side (its drawn seat) into `GameRules.landlordSeatId` at game start and stores it in the game's `rules`, so replays stay deterministic.
 - **Lord Generals:** Dealt like any other General; their Lord skills show as inactive, as on any non-Lord seat.
 - **Production:** Development builds only at first (`production: false`), like OKF. Turning it on is the developer's call.
 

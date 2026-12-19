@@ -447,13 +447,19 @@ export class RoomService {
     const now = this.now();
     const rules = rulesForSetup(setup, seatCount);
     const oldModeId = roomSetupOf(entry.room.record).modeId;
-    await this.repos.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
-    entry.room.record = { ...entry.room.record, seatCount, rules, ...setup, updatedAt: new Date(now) };
     // A new mode deals its sides afresh in join order (none when it has no sides); the same mode keeps them.
+    let dealt: (string | null)[] | null = null;
     if (setup.modeId !== oldModeId) {
       const sides = sidesOf(setup.modeId);
-      await this.assignSides(entry.room.members, sides ? dealSides(sides.list, entry.room.members.length) : entry.room.members.map(() => null));
+      dealt = sides ? dealSides(sides.list, entry.room.members.length) : entry.room.members.map(() => null);
     }
+    // The room and the sides are stored together; memory follows only once both are stored.
+    await this.repos.transaction(async (tx) => {
+      await tx.rooms.update(entry.room.id, { seatCount, rules, ...setup }, new Date(now));
+      if (dealt) await this.storeSides(tx, entry.room.members, dealt);
+    });
+    entry.room.record = { ...entry.room.record, seatCount, rules, ...setup, updatedAt: new Date(now) };
+    if (dealt) this.applySides(entry.room.members, dealt);
     this.touched(entry, now);
   }
 
@@ -489,9 +495,15 @@ export class RoomService {
 
   // Stores each member's new side, then sets it in memory.
   private async assignSides(members: readonly RoomMember[], sides: readonly (string | null)[]): Promise<void> {
-    await this.repos.transaction(async (tx) => {
-      for (const [i, member] of members.entries()) await tx.rooms.setSide(member.id, sides[i]);
-    });
+    await this.repos.transaction((tx) => this.storeSides(tx, members, sides));
+    this.applySides(members, sides);
+  }
+
+  private async storeSides(tx: Pick<Repositories, 'rooms'>, members: readonly RoomMember[], sides: readonly (string | null)[]): Promise<void> {
+    for (const [i, member] of members.entries()) await tx.rooms.setSide(member.id, sides[i]);
+  }
+
+  private applySides(members: readonly RoomMember[], sides: readonly (string | null)[]): void {
     for (const [i, member] of members.entries()) member.side = sides[i];
   }
 

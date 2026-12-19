@@ -106,7 +106,7 @@ Players choose their side in the online lobby, in place of the Landlord setting.
   - That lobby shows the columns, the Move buttons, Shuffle Sides, Start and Leave. Add Bot does not show, because the room is already full. (My call.)
 - **Text:**
   - English labels are in Title Case. Side names: "Landlord", "Peasants". The hint is sentence case.
-  - Vietnamese is draft and sentence case: "Địa chủ", "Nông dân", "Đổi phe", "Xáo phe".
+  - Vietnamese is draft and sentence case: "Địa chủ", "Nông dân", "Chuyển sang Địa chủ" and "Chuyển sang Nông dân" (the Move labels), "Xáo phe".
 
 ## Left to the builder
 
