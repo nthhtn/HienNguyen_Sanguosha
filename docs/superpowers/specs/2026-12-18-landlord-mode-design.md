@@ -1,6 +1,6 @@
 # Landlord mode — design
 
-Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Implemented on branch `claude/single-general-play-modes-357743`.
+Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Implemented on branch `claude/single-general-play-modes-357743`. The online Landlord field was later replaced by lobby sides ([2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md)).
 
 ## Intent
 
@@ -49,7 +49,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 
 - **Order of choosing:** The Landlord chooses first, publicly, as Identity's Lord does. The Peasants then choose at the same time, from the pool less the Landlord's pick. This reuses Identity's `firstSeatId` and `laterDeal`.
 - **Offline Setup:** A "Landlord" choice with two values: "You" (the human's seat) or "Random". Default: "You".
-- **Online:** Seat order is drawn only when a game starts, so the room can't name a seat in advance. The room setting has the same two values, read as "Host" or "Random", set in the create-room and play-vs-bots dialogs and editable in the lobby through `lobby.setRules`, like the rest of the setup. "Host" means the host at game start. When the host is a bot-controlled or departed member, "Host" falls back to "Random".
+- **Online:** Players choose their side in the lobby, not through a room setting. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).
 - **Stored games:** The server turns the setting into `GameRules.landlordSeatId` at game start and stores it in the game's `rules`, so replays stay deterministic.
 - **Lord Generals:** Dealt like any other General; their Lord skills show as inactive, as on any non-Lord seat.
 - **Production:** Development builds only at first (`production: false`), like OKF. Turning it on is the developer's call.
@@ -110,7 +110,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 ### Engine and protocol
 
 - **`GameRules.landlordSeatId?: string`:** The seat that plays the Landlord. Absent means random. Only the Landlord mode reads it.
-- **Room setting:** The room gains the Landlord choice (`'host' | 'random'`), sent in create-room and play-vs-bots requests and shown in `RoomSnapshot`. The server turns it into `landlordSeatId` once seats are drawn. The server drops the setting for other modes (`rulesForSetup`).
+- **Online side choice:** The room has no Landlord setting. Members carry a side, and the server turns it into `landlordSeatId` at game start. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).
 
 ### Bots
 
@@ -121,7 +121,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 
 ### App
 
-- **Setup and mode picker:** The new mode appears from the registry. When it's chosen, a "Landlord" field ("You"/"Random" offline, "Host"/"Random" online) shows under the mode list.
+- **Setup and mode picker:** The new mode appears from the registry. When it's chosen, a "Landlord" field ("You"/"Random") shows under the mode list in offline Setup. Online, the lobby sides replace it (see [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md)).
 - **Role badges:** "Landlord" and "Peasant" badges where Identity shows its role badges.
 - **Victory window:** Names the winning side ("Landlord wins", "Peasants win").
 - **Catalog:** English and Vietnamese (draft) entries for the mode name, roles, skills, the setup field and the result lines.
@@ -145,4 +145,5 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 - **Headlines:** The victory headlines are Title Case, to match Identity.
 - **Rules page:** The Landlord rules page sits under the Identity rules pages.
 - **Vietnamese:** The Vietnamese rules page uses "Chủ công".
-- **Lobby guests:** Guests see the Landlord choice in the rules summary line.
+- **Lobby guests:** Superseded: The online Landlord setting is gone, so the rules summary line no longer shows it. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).
+- **Online Landlord setting:** Replaced by lobby sides. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).

@@ -1,6 +1,6 @@
 # Lobby Sides Design
 
-Status: Approved 2026-12-18.
+Status: Approved 2026-12-18. Implemented on branch `claude/single-general-play-modes-357743`.
 
 Players choose their side in the online lobby, in place of the Landlord setting. Landlord uses it first, and Hulao Gate will reuse it.
 

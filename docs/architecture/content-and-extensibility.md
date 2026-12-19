@@ -236,6 +236,7 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
 - **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
 - **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills`, `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
+- **Mode sides.** A mode with teams declares `ModeRegistration.sides` (`ModeSides`: a `list` of sides and `rules(seatsBySide)`), in [sides.ts](../../projects/content/src/lib/modes/sides.ts). The helpers `sidesOf`, `arrivalSide`, `dealSides` and `sidesBalanced` (with the registry) drive the online lobby: Members carry a `side`, and the server refuses Start with `sides_unbalanced` and merges `sides.rules(...)` into the game rules. Spec: [lobby sides](../superpowers/specs/2026-12-18-lobby-sides-design.md).
 - **Mode of a state.** `modeIdOfState` reads the mode of a saved game from its seats' roles (Landlord roles, other roles for Identity, none for Guozhan), so a restored game picks its own mode.
 
 ### Modes, content packs and variants
