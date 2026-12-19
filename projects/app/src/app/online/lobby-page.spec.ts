@@ -8,7 +8,8 @@ import { By } from '@angular/platform-browser';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { ChatMessage, LastGame, RoomSnapshot } from 'protocol';
+import { sidesBalanced, sidesOf } from 'content';
+import type { ChatMessage, LastGame, RoomMemberView, RoomSnapshot } from 'protocol';
 import { BoardChatState } from './board-chat-state.service';
 import { ChatService } from './chat.service';
 import { LobbyPage } from './lobby-page';
@@ -17,7 +18,7 @@ import { OnlineGame } from './online-game';
 import { RemoteGameService } from './remote-game.service';
 import { RoomsService } from './rooms.service';
 import { SocketStatus } from './socket.service';
-import { LANDLORD_OFFER, LAST_GAME, MODE_OFFERS, ROOM, modeLabelOf } from './testing';
+import { LANDLORD_LOBBY, LANDLORD_OFFER, LAST_GAME, MODE_OFFERS, ROOM, modeLabelOf } from './testing';
 import { msg, type Msg } from '../i18n/msg';
 
 const MIXED: RoomSnapshot = {
@@ -37,6 +38,9 @@ function fakeLobby() {
   const status = signal<SocketStatus>('open');
   const ended = signal<Msg | null>(null);
   const isSolo = signal(false);
+  const isHost = computed(() => room()?.hostPlayerId === you());
+  const sides = computed(() => sidesOf(room()?.modeId ?? '')?.list ?? null);
+  const canArrangeSides = computed(() => isHost() || isSolo());
   return {
     room,
     you,
@@ -46,7 +50,16 @@ function fakeLobby() {
     notice: signal<Msg | null>(null),
     error: signal<Msg | null>(null),
     waitingForHost: signal<Msg | null>(null),
-    isHost: computed(() => room()?.hostPlayerId === you()),
+    isHost,
+    sides,
+    sidesReady: computed(() => {
+      const list = sides();
+      return !list || sidesBalanced(list, room()?.members.map((m) => m.side) ?? []);
+    }),
+    canArrangeSides,
+    canMove: (member: RoomMemberView) => member.playerId === you() || (member.kind === 'bot' && canArrangeSides()),
+    setSide: jest.fn(async () => true),
+    shuffleSides: jest.fn(async () => true),
     canAct: computed(() => status() === 'open' && ended() === null),
     canStart: computed(() => room()?.status === 'lobby' && (room()?.hostPlayerId === you() || isSolo())),
     start: jest.fn(async () => true),
@@ -463,6 +476,100 @@ describe('LobbyPage', () => {
       const { el } = await render();
       expect(el.querySelector('.rules-summary')?.textContent).not.toContain('Landlord:');
       expect(el.querySelector('.landlord-choice')).toBeNull();
+    });
+
+    describe('sides', () => {
+      const column = (el: HTMLElement, i: number) => el.querySelectorAll('.side-column')[i] as HTMLElement;
+      const heading = (el: HTMLElement, i: number) => column(el, i).querySelector('h4')?.textContent?.replace(/\s+/g, ' ').trim();
+      const names = (el: HTMLElement, i: number) => [...column(el, i).querySelectorAll('li.member .name')].map((n) => n.textContent?.trim());
+      const moveOf = (row: HTMLElement) => row.querySelector('button.move') as HTMLButtonElement | null;
+      const bySide = (landlord: string[]): RoomSnapshot => ({ ...LANDLORD_LOBBY, members: LANDLORD_LOBBY.members.map((m) => ({ ...m, side: landlord.includes(m.playerId) ? 'landlord' : 'peasant' })) });
+      const solo: RoomSnapshot = {
+        ...LANDLORD_LOBBY,
+        visibility: 'solo',
+        hostPlayerId: null,
+        members: [
+          { playerId: 'p-bo', name: 'Bo', kind: 'human', side: 'landlord', seatId: null, isRegistered: true, connected: true, botControlled: false },
+          { playerId: 'p-b1', name: 'Bot 1', kind: 'bot', side: 'peasant', seatId: null, isRegistered: false, connected: true, botControlled: false },
+          { playerId: 'p-b2', name: 'Bot 2', kind: 'bot', side: 'peasant', seatId: null, isRegistered: false, connected: true, botControlled: false },
+        ],
+      };
+
+      it('shows one column per side, with its count, each member under their side', async () => {
+        lobby.room.set({ ...LANDLORD_LOBBY, members: LANDLORD_LOBBY.members.slice(0, 2) });
+        const { el } = await render();
+        expect(el.querySelectorAll('.side-column').length).toBe(2);
+        expect([heading(el, 0), heading(el, 1)]).toEqual(['Landlord 1/1', 'Peasants 1/2']);
+        expect(names(el, 0)).toEqual(['Ann']);
+        expect(names(el, 1)).toEqual(['Bo']);
+        expect(el.querySelector('.member-list')).toBeNull();
+      });
+
+      it("gives the viewer's own row a Move button to the other side", async () => {
+        lobby.room.set(LANDLORD_LOBBY);
+        const { member } = await render();
+        const move = moveOf(member('Ann'))!;
+        expect(move.textContent?.trim()).toBe('Move to Peasants');
+        move.click();
+        expect(lobby.setSide).toHaveBeenCalledWith('p-ann', 'peasant');
+      });
+
+      it('lets the host move bots, and a guest only themselves', async () => {
+        lobby.room.set(LANDLORD_LOBBY);
+        const host = await render();
+        expect(moveOf(host.member('Bot 1'))?.textContent?.trim()).toBe('Move to Landlord');
+        expect(moveOf(host.member('Bo'))).toBeNull();
+        expect(host.member('Bot 1').querySelector('button.remove')).not.toBeNull();
+        lobby.you.set('p-bo');
+        host.harness.detectChanges();
+        expect(moveOf(host.member('Bot 1'))).toBeNull();
+        expect(moveOf(host.member('Ann'))).toBeNull();
+        expect(moveOf(host.member('Bo'))?.textContent?.trim()).toBe('Move to Landlord');
+      });
+
+      it('holds Start back with a hint until each side has its number of players', async () => {
+        lobby.room.set(bySide(['p-ann', 'p-bo']));
+        const { el, harness } = await render();
+        const start = () => el.querySelector('button.start') as HTMLButtonElement;
+        expect(start().disabled).toBe(true);
+        expect(el.querySelector('.start-hint')?.textContent?.trim()).toBe('The Landlord side needs 1 player and the Peasants 2');
+        lobby.room.set(LANDLORD_LOBBY);
+        harness.detectChanges();
+        expect(start().disabled).toBe(false);
+        expect(el.querySelector('.start-hint')).toBeNull();
+      });
+
+      it('gives the host Shuffle Sides, and a guest none', async () => {
+        lobby.room.set(LANDLORD_LOBBY);
+        const { el, harness } = await render();
+        const shuffle = el.querySelector('button.shuffle-sides') as HTMLButtonElement;
+        expect(shuffle.textContent).toContain('Shuffle Sides');
+        shuffle.click();
+        expect(lobby.shuffleSides).toHaveBeenCalled();
+        lobby.you.set('p-bo');
+        harness.detectChanges();
+        expect(el.querySelector('button.shuffle-sides')).toBeNull();
+      });
+
+      it("gives a solo room's player the bots' Move buttons, Shuffle Sides and Start, but no Add Bot", async () => {
+        lobby.room.set(solo);
+        lobby.you.set('p-bo');
+        lobby.isSolo.set(true);
+        const { el, member } = await render();
+        expect(moveOf(member('Bot 1'))).not.toBeNull();
+        expect(moveOf(member('Bot 2'))).not.toBeNull();
+        expect(el.querySelector('button.shuffle-sides')).not.toBeNull();
+        expect((el.querySelector('button.start') as HTMLButtonElement).disabled).toBe(false);
+        expect(el.querySelector('button.add-bot')).toBeNull();
+      });
+
+      it('keeps the flat list in an Identity room', async () => {
+        lobby.room.set({ ...MIXED, modeId: 'identity', contentPackIds: ['identity'], rules: {} });
+        const { el } = await render();
+        expect(el.querySelector('.member-list')).not.toBeNull();
+        expect(el.querySelector('.side-column')).toBeNull();
+        expect(el.querySelector('button.shuffle-sides')).toBeNull();
+      });
     });
   });
 });

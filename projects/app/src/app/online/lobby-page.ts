@@ -1,5 +1,6 @@
 import { Layout } from '../layout.service';
 import { SmallScreenNotice } from '../small-screen-notice';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FIRST_REVEAL_MIN_SEATS } from 'content';
 import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
+import { LobbySides } from './lobby-sides';
 import { ModePicker } from './mode-picker';
 import { roomModeLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
@@ -29,7 +31,7 @@ import { SocketService } from './socket.service';
 // A room over its socket: the lobby (members, host controls, Start Game, Leave Room), the board while a game runs, and how the last game ended.
 @Component({
   selector: 'app-lobby-page',
-  imports: [ModePicker, RouterLink, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatIconModule, OnlineGame, OnlineResult, ChatPanel, BoardChat, SmallScreenNotice, TPipe, TMsgPipe],
+  imports: [ModePicker, LobbySides, NgTemplateOutlet, RouterLink, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatIconModule, OnlineGame, OnlineResult, ChatPanel, BoardChat, SmallScreenNotice, TPipe, TMsgPipe],
   providers: [SocketService, LobbyService, ChatService, BoardChatState, RemoteGameService, RemoteDecisionClock],
   styleUrl: './online-page.css',
   template: `
@@ -125,38 +127,54 @@ import { SocketService } from './socket.service';
                 </section>
                 <section class="players">
                   <h3>{{ 'lobby.players' | t }}</h3>
-                  <ul class="member-list">
-                    @for (member of room.members; track member.playerId) {
-                      <li class="member" [class.away]="member.kind === 'human' && !member.connected">
-                        <mat-icon aria-hidden="true">{{ member.kind === 'bot' ? 'smart_toy' : 'person' }}</mat-icon>
-                        <span class="name">{{ memberName(member) }}</span>
-                        @if (member.playerId === room.hostPlayerId) {
-                          <span class="badge host">{{ 'lobby.host' | t }}</span>
-                        }
-                        @if (member.playerId === lobby.you()) {
-                          <span class="badge you">{{ 'lobby.you' | t }}</span>
-                        }
-                        @if (member.kind === 'bot') {
-                          @if (!member.botNameId) {
-                            <span class="badge bot">{{ 'lobby.bot' | t }}</span>
-                          }
-                        } @else if (!member.isRegistered) {
-                          <span class="badge guest">{{ 'lobby.guest' | t }}</span>
-                        }
-                        @if (member.kind === 'human' && !member.connected) {
-                          <span class="badge away">{{ 'lobby.away' | t }}</span>
-                        }
-                        @if (lobby.isHost() && member.playerId !== lobby.you()) {
-                          @if (member.kind === 'human' && member.isRegistered) {
-                            <button mat-button type="button" class="make-host" [disabled]="!lobby.canAct()" (click)="lobby.makeHost(member.playerId)">{{ 'lobby.makeHost' | t }}</button>
-                          }
-                          <button mat-button type="button" class="remove" [disabled]="!lobby.canAct()" (click)="lobby.removePlayer(member.playerId)">{{ 'lobby.remove' | t }}</button>
-                        }
-                      </li>
+                  <ng-template #memberRow let-member>
+                    <mat-icon aria-hidden="true">{{ member.kind === 'bot' ? 'smart_toy' : 'person' }}</mat-icon>
+                    <span class="name">{{ memberName(member) }}</span>
+                    @if (member.playerId === room.hostPlayerId) {
+                      <span class="badge host">{{ 'lobby.host' | t }}</span>
                     }
-                  </ul>
+                    @if (member.playerId === lobby.you()) {
+                      <span class="badge you">{{ 'lobby.you' | t }}</span>
+                    }
+                    @if (member.kind === 'bot') {
+                      @if (!member.botNameId) {
+                        <span class="badge bot">{{ 'lobby.bot' | t }}</span>
+                      }
+                    } @else if (!member.isRegistered) {
+                      <span class="badge guest">{{ 'lobby.guest' | t }}</span>
+                    }
+                    @if (member.kind === 'human' && !member.connected) {
+                      <span class="badge away">{{ 'lobby.away' | t }}</span>
+                    }
+                    @if (lobby.isHost() && member.playerId !== lobby.you()) {
+                      @if (member.kind === 'human' && member.isRegistered) {
+                        <button mat-button type="button" class="make-host" [disabled]="!lobby.canAct()" (click)="lobby.makeHost(member.playerId)">{{ 'lobby.makeHost' | t }}</button>
+                      }
+                      <button mat-button type="button" class="remove" [disabled]="!lobby.canAct()" (click)="lobby.removePlayer(member.playerId)">{{ 'lobby.remove' | t }}</button>
+                    }
+                  </ng-template>
+                  @if (lobby.sides(); as sides) {
+                    <app-lobby-sides
+                      [sides]="sides"
+                      [members]="room.members"
+                      [row]="memberRow"
+                      [canMove]="canMove"
+                      [disabled]="!lobby.canAct()"
+                      (move)="lobby.setSide($event.playerId, $event.side)"
+                    />
+                  } @else {
+                    <ul class="member-list">
+                      @for (member of room.members; track member.playerId) {
+                        <li class="member" [class.away]="member.kind === 'human' && !member.connected">
+                          <ng-container [ngTemplateOutlet]="memberRow" [ngTemplateOutletContext]="{ $implicit: member }" />
+                        </li>
+                      }
+                    </ul>
+                  }
                   @if (lobby.canStart() && isFull() === false) {
                     <p class="hint start-hint">{{ 'lobby.fillSeats' | t }}</p>
+                  } @else if (lobby.canStart() && !lobby.sidesReady()) {
+                    <p class="hint start-hint">{{ 'lobby.sidesNeeded' | t: sideCounts() }}</p>
                   }
                 </section>
               }
@@ -176,11 +194,16 @@ import { SocketService } from './socket.service';
             } @else {
               @if (lobby.canStart()) {
                 <app-small-screen-notice />
-                <button mat-flat-button type="button" class="start" [disabled]="!layout.canPlay() || !lobby.canAct() || !isFull()" (click)="lobby.start()">
+                <button mat-flat-button type="button" class="start" [disabled]="!layout.canPlay() || !lobby.canAct() || !isFull() || !lobby.sidesReady()" (click)="lobby.start()">
                   <mat-icon>play_arrow</mat-icon> {{ 'setup.start' | t }}
                 </button>
               }
-              @if (lobby.isHost() && !waitingForGame()) {
+              @if (lobby.sides() && lobby.canArrangeSides() && !waitingForGame()) {
+                <button mat-stroked-button type="button" class="shuffle-sides" [disabled]="!lobby.canAct()" (click)="lobby.shuffleSides()">
+                  <mat-icon>shuffle</mat-icon> {{ 'lobby.shuffleSides' | t }}
+                </button>
+              }
+              @if (lobby.isHost() && !lobby.isSolo() && !waitingForGame()) {
                 <button mat-stroked-button type="button" class="add-bot" [disabled]="!lobby.canAct() || isFull()" (click)="lobby.addBot()">
                   <mat-icon>smart_toy</mat-icon> {{ 'lobby.addBot' | t }}
                 </button>
@@ -222,6 +245,11 @@ export class LobbyPage {
     const room = this.lobby.room();
     return !room || room.members.length >= room.seatCount;
   });
+
+  // Each side's count by side id, for the hint of how many players each side needs.
+  protected readonly sideCounts = computed(() => Object.fromEntries((this.lobby.sides() ?? []).map((side) => [side.id, side.count])));
+
+  protected readonly canMove = (member: RoomMemberView): boolean => this.lobby.canMove(member);
 
   // A bot's name is read in the viewer's language; this follows the language when it changes.
   protected memberName(member: RoomMemberView): string {

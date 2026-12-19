@@ -43,6 +43,21 @@ export const MODE_OFFERS: ModeOffer[] = [
 // The development-only Landlord mode, as the server offers it: three seats, no add-ons.
 export const LANDLORD_OFFER: ModeOffer = { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } };
 
+// A full Landlord room in its lobby: Ann (the host) on the Landlord side, Bo and a bot on the Peasants side.
+export const LANDLORD_LOBBY: RoomSnapshot = {
+  ...ROOM,
+  seatCount: 3,
+  rules: {},
+  modeId: 'landlord',
+  contentPackIds: ['identity'],
+  seatLimits: { min: 3, max: 3 },
+  members: [
+    { playerId: 'p-ann', name: 'Ann', kind: 'human', side: 'landlord', seatId: null, isRegistered: true, connected: true, botControlled: false },
+    { playerId: 'p-bo', name: 'Bo', kind: 'human', side: 'peasant', seatId: null, isRegistered: true, connected: true, botControlled: false },
+    { playerId: 'p-bot', name: 'Bot 1', kind: 'bot', side: 'peasant', seatId: null, isRegistered: false, connected: true, botControlled: false },
+  ],
+};
+
 export function welcome(room: RoomSnapshot = ROOM, playerId = 'p-ann', game: GameUpdate | null = null, chat: ChatMessage[] = []): ServerMessage {
   const seatId = room.members.find((m) => m.playerId === playerId)?.seatId ?? null;
   return { type: 'welcome', you: { playerId, seatId }, room, game, chat };

@@ -83,6 +83,6 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   unknown_mode: "That game mode isn't available",
   invalid_content_pack: "That content pack doesn't fit this mode",
   mode_not_available: "This game mode isn't available on this server",
-  invalid_side: "That side doesn't exist in this mode",
-  sides_unbalanced: 'Every side needs its full number of players to start',
+  invalid_side: 'That side is not in this game',
+  sides_unbalanced: 'Each side needs its number of players',
 };
