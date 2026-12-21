@@ -162,6 +162,8 @@ export type Effect =
   | { kind: 'ShowCardEffect'; seatId: string; cardInstanceId: string; abilityId?: string }
   // Chains or unchains a living seat; logs only a change.
   | { kind: 'SetChainedEffect'; seatId: string; chained: boolean }
+  // Sets max HP and HP at once, silently (no HP, Recover or max-HP events), and clears chain and face-down: a mode's reset (Hulao Gate's flip).
+  | { kind: 'ResetHpEffect'; seatId: string; maxHp: number; hp: number }
   // A chain's wave after `damage` fully resolved: the next seat of `remaining`
   // still living and chained takes `damage` again, at its base amount, marked
   // `chained` so it starts no wave of its own; then the rest follow.
@@ -506,6 +508,13 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, roleRevealed: true as const } : s));
       const event: EngineEvent = { kind: 'RoleRevealedEvent', seatId: seat.id };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
+    case 'ResetHpEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      const { chained: _chain, faceDown: _faceDown, ...cleared } = seat;
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...cleared, maxCombinedHp: effect.maxHp, combinedHp: effect.hp } : s));
+      return { state: { ...state, seats }, events: [] };
     }
     case 'SetChainedEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);

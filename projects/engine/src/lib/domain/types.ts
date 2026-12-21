@@ -473,6 +473,8 @@ export interface GameRules {
   addOnPackIds?: string[];
   // The seat that is the Landlord (read only by the Landlord mode).
   landlordSeatId?: string;
+  // The seat that is Lu Bu (read only by the Hulao Gate mode).
+  lubuSeatId?: string;
 }
 
 export interface GameState {

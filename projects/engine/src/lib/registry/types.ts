@@ -189,6 +189,8 @@ export interface AbilityModifiers {
   extraShaPlays?: number;
   // More targets, by card id, for the wearer's play of that card when it is its last hand card (Sky Scorcher: { sha: 2 }).
   extraTargetsWhenLastCard?: Record<string, number>;
+  // More targets, by card id, for the owner's play of that card while it has no weapon equipped (Hulao Gate's Lu Bu: { sha: 2 }); each must be in range.
+  extraTargetsWhenUnarmed?: Record<string, number>;
   // More targets for the owner's Sha, each one near the owner (Close Combat: 1). See `targetPick` in the Sha card.
   extraShaTargets?: number;
   // More targets for the owner's Fire Attack, converted or printed (Fierce Fire: 1); read by the Fire Attack card's own target rule.

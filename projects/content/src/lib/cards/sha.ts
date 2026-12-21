@@ -112,7 +112,10 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const hand = handOf(state, ctx.seatId);
       const lastCard = ctx.via ? ctx.via.fromHandOnly && hand.length === ctx.via.cards : hand.length === 1 && hand[0].instanceId === ctx.cardInstanceId;
       const scorcher = lastCard ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenLastCard?.['sha'] ?? 0)) : 0;
-      const extra = shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0;
+      // No weapon in the equipment zone when the Sha is declared: the unarmed bonus applies (targets stay within range below).
+      const armed = (state.zones.find((z) => z.id === state.seats.find((s) => s.id === ctx.seatId)?.equipped.zoneId)?.cards ?? []).some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'weapon');
+      const unarmed = armed ? 0 : Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenUnarmed?.['sha'] ?? 0));
+      const extra = (shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0) + unarmed;
       const eligibleIds = shaPlayable(state, ctx.seatId, registry) ? shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange) : reachable;
       // Extra targets that must be near the user (Close Combat) come on top: the first target, and those the
       // other bonuses add, may be anywhere in range, so at most 1 + those may be far ones.
