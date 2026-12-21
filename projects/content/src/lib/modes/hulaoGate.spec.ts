@@ -71,6 +71,8 @@ describe('Hulao Gate setup', () => {
     const skills = skillsInPlay(state, 'seat-0', registry).map((s) => s.skill.id);
     expect(skills).toEqual(expect.arrayContaining(['matchless', 'horsemanship']));
     expect(state.generalSelection!.candidates['seat-0']).toBeUndefined();
+    // His General is public while the Allies choose.
+    expect(state.generalSelection!.publicSeatIds).toEqual(['seat-0']);
   });
 
   it('deals each Ally 4 disjoint candidates, none banned and no God General; the Allies choose at once', () => {

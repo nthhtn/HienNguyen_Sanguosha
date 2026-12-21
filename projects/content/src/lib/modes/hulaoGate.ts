@@ -222,7 +222,8 @@ export const hulaoGateMode: GameModeDefinition = {
       log: [],
       rng: table.rng,
       result: null,
-      generalSelection: { candidates, generalsPerSeat: 1 },
+      // Lü Bu's General is fixed and public, so the Allies see it while they choose.
+      generalSelection: { candidates, generalsPerSeat: 1, publicSeatIds: [lubuSeatId] },
       ...(rules ? { rules } : {}),
     };
     return { state, rng: table.rng };

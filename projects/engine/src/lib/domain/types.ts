@@ -92,6 +92,9 @@ export interface GeneralSelectionState {
   // Set by a mode: HP a seat will get on top of its General's printed HP once seated (Identity's Lord at a big table),
   // public, so the choosing screen can show the HP the seat will really have. The mode applies it when the seat chooses.
   hpBonus?: Record<string, number>;
+  // Set by a mode: seats whose General the mode fixed (Hulao Gate's Lü Bu). It is public from the start, so a one-General
+  // selection does not mask it.
+  publicSeatIds?: string[];
   // Set by a mode: the other seats' candidates are dealt only once `firstSeatId` has chosen. `pool` is the shuffled
   // Generals to deal from (the first seat's own pick is left out), `perSeat` the candidates each seat in `seatIds`
   // gets, in order. `priority`: one seat dealt before `seatIds`, from its own shuffled `pool` (a mode gives that seat
