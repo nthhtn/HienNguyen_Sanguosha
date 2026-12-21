@@ -8,6 +8,7 @@ import {
   TriggerPoint,
 } from '../registry/types';
 import { heldSkills, skillAffordable, skillsInPlay, slotSilenced } from './generalSkills';
+import { isInPlay } from '../domain/inPlay';
 
 // A trigger paired with the General or worn card it was gathered for. `owner` is
 // undefined for mode-level triggers, which belong to the GameModeDefinition
@@ -56,9 +57,9 @@ export function gatherTriggeredSkills(
   for (const trigger of modeTriggers) if (trigger.afterSkills) candidates.push({ trigger });
 
   // Worn equipment, after every General: in seat order, then zone order. An
-  // eliminated seat's cards are out of the game.
+  // eliminated seat's cards are out of the game, and a retreating seat holds none.
   for (const seat of state.seats) {
-    if (seat.eliminated) continue;
+    if (!isInPlay(seat)) continue;
     const armorOff = !!state.turn.flags?.[`armor-off:${seat.id}`];
     const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
     for (const card of worn) {

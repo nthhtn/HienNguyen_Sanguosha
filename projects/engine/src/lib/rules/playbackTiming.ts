@@ -45,6 +45,8 @@ export const BEAT_DURATION_MS: { [K in EngineEvent['kind']]?: DurationOf<Extract
   RoleRevealedEvent: fixed(700),
   MaxHpGrantedEvent: fixed(800),
   SeatEliminatedEvent: fixed(1400),
+  SeatRetreatedEvent: fixed(1400),
+  SeatRegroupedEvent: fixed(1000),
   AbilityUsedEvent: fixed(700),
 };
 

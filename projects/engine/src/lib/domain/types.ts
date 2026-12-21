@@ -145,6 +145,10 @@ export interface Seat {
   // 'ambitionist' (a group of one). Absent until then. Public once a General is shown.
   allegiance?: 'kingdom' | 'ambitionist';
   eliminated: boolean;
+  // Out of play for a while, not out of the game (Hulao Gate's Allies, see RetreatSeatEffect): it holds no
+  // cards, can't be targeted, damaged or healed, and is left out of distance and seat counts (isInPlay).
+  // `turnsLeft`: how many of its turns are still skipped before it regroups. Absent in other modes.
+  retreat?: { turnsLeft: number };
 }
 
 export interface Player {

@@ -1,10 +1,11 @@
 import { GameState } from '../domain/types';
 import { livingSeatOrderFrom } from './seatOrder';
+import { isInPlay } from '../domain/inPlay';
 
 // Whether `seatId` is a living, chained seat.
 export function isChained(state: GameState, seatId: string): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
-  return !!seat && !seat.eliminated && !!seat.chained;
+  return !!seat && isInPlay(seat) && !!seat.chained;
 }
 
 // The other living chained seats, in turn order starting after `damagedSeatId`:

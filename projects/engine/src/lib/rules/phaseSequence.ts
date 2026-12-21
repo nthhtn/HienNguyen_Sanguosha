@@ -2,6 +2,7 @@ import { GameState, Phase, Seat, Turn } from '../domain/types';
 import { allRevealed } from '../domain/seatGenerals';
 import type { ContentRegistry } from '../registry/types';
 import { cardsOverHandLimit } from './handLimit';
+import { isInPlay } from '../domain/inPlay';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
 
@@ -22,7 +23,7 @@ export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry)
 // Bots never wait, so bot-only games run as before.
 export function startWindowOpens(state: GameState, seatId: string): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (!seat || seat.eliminated || seat.faceDown || !seat.generals) return false;
+  if (!seat || !isInPlay(seat) || seat.faceDown || !seat.generals) return false;
   if (allRevealed(seat.generals)) return false;
   return state.players.find((p) => p.seatId === seatId)?.kind === 'human';
 }

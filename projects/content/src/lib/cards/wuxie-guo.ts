@@ -1,12 +1,13 @@
 import type { CardDefinition, Effect, GameState, PendingResponse } from 'engine';
 import { exposedGroup, exposedKingdom } from '../shared/kingdom';
+import { isInPlay } from 'engine';
 
 // The seat a Wuxie check asks about, when it asks about a Tool (not a counter).
 function toolTargetSeatId(pending: PendingResponse): string | null {
   return pending.reason?.kind === 'wuxie' ? pending.reason.target.seatId : null;
 }
 
-const livingSeat = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated);
+const livingSeat = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
 
 // Wuxie Kingdom: answers a Wuxie check like a Wuxie. About a Tool on a player
 // whose General is exposed, it cancels the Tool there (the check's own cancel)

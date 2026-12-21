@@ -24,6 +24,7 @@ import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
+import { isInPlay } from '../domain/inPlay';
 
 export interface EngineContext {
   registry: ContentRegistry;
@@ -61,8 +62,8 @@ export function resolve(state: GameState, action: Action, ctx: EngineContext): R
 
 // Drains the queue, then moves the game on through every phase that needs no
 // decision, until a player must act (the Start window, Play, or Discard over the hand limit), a
-// response is pending, or the game has ended. An eliminated turn owner forfeits
-// the rest of their turn.
+// response is pending, or the game has ended. A turn owner out of play (eliminated, or gone into Retreat)
+// forfeits the rest of their turn.
 export function advanceToDecision(state: GameState, ctx: EngineContext, budget: StepBudget = { used: 0 }): ResolveResult {
   let current = state;
   let events: GameEvent[] = [];
@@ -72,12 +73,13 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
     current = drained.state;
     events = [...events, ...drained.events];
     if (current.result || current.phase === 'GeneralSelection' || decisionPending(current)) break;
-    const ownerEliminated = !!current.seats.find((s) => s.id === current.turn.ownerSeatId)?.eliminated;
-    if (!ownerEliminated && phaseWaitsForPlayer(current, ctx.registry)) break;
+    const owner = current.seats.find((s) => s.id === current.turn.ownerSeatId);
+    const ownerOut = !!owner && !isInPlay(owner);
+    if (!ownerOut && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
       throw new Error(`Phases advanced ${steps} times without reaching a player decision`);
     }
-    const from: GameState = ownerEliminated ? { ...current, phase: 'End' } : current;
+    const from: GameState = ownerOut ? { ...current, phase: 'End' } : current;
     const step = enterNextPhase(from, ctx);
     current = step.state;
     events = [...events, ...step.events];
@@ -349,7 +351,7 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot]?.revealed !== false) return false;
+  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 
@@ -583,7 +585,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       for (const target of action.targets) {
         if (target.kind === 'seat') {
           const targetSeat = state.seats.find((s) => s.id === target.seatId);
-          if (!targetSeat || targetSeat.eliminated) {
+          if (!targetSeat || !isInPlay(targetSeat)) {
             throw new Error(`Illegal target seat: ${target.seatId}`);
           }
         }

@@ -1,5 +1,5 @@
 import type { CardDefinition, CardInstance, ContentRegistry, Effect, GameState, Phase, PhaseChangedEvent, SkillTrigger } from 'engine';
-import { cardCountsAs, judgmentZoneOf, skipFlagOf, usedCardFrom, usedCardOf } from 'engine';
+import { cardCountsAs, judgmentZoneOf, skipFlagOf, usedCardFrom, usedCardOf, isInPlay } from 'engine';
 import { rangeBonusFor, toolsIgnoreDistance, untargetableBy } from './abilities';
 import { suitOf } from './suits';
 import { otherLivingSeatTargets, seatDistance } from './queries';
@@ -28,7 +28,7 @@ export const judgeTarget: NonNullable<CardDefinition['onTarget']> = (state, { to
   if (target.kind !== 'seat') return [];
   const holder = state.seats.find((s) => s.id === target.seatId);
   const held = judgmentZoneOf(state, target.seatId)?.cards.some((c) => tool.physical.some((p) => p.instanceId === c.instanceId));
-  return holder && !holder.eliminated && held ? [{ kind: 'JudgeEffect', seatId: target.seatId, reader: { kind: 'card', card: tool } }] : [];
+  return holder && isInPlay(holder) && held ? [{ kind: 'JudgeEffect', seatId: target.seatId, reader: { kind: 'card', card: tool } }] : [];
 };
 
 interface SkipPhaseToolSpec {

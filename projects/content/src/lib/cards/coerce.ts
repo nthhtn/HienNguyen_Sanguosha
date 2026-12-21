@@ -4,6 +4,7 @@ import { playColour, toolOnTargets } from '../shared/tools';
 import { untargetableBy } from '../shared/abilities';
 import { equipSlotOf } from './equipment';
 import { shaAt } from './sha';
+import { isInPlay } from 'engine';
 
 const seat = (seatId: string): Target => ({ kind: 'seat', seatId });
 
@@ -17,7 +18,7 @@ export const coerceCard: CardDefinition = {
   name: 'Coerce',
   category: 'tool',
   legalPlayTargets: (state, ctx, registry) => {
-    const living = state.seats.filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
+    const living = state.seats.filter(isInPlay).sort((a, b) => a.index - b.index);
     const wearsWeapon = (holderId: string) => {
       const holder = state.seats.find((s) => s.id === holderId)!;
       const worn = state.zones.find((z) => z.id === holder.equipped.zoneId)?.cards ?? [];
@@ -63,7 +64,7 @@ export const coerceCard: CardDefinition = {
   // The holder's Sha: a Sha at the victim, from step 1, answered like any Sha.
   onResponse: (state, { pending, seatId, card }) => {
     const victimSeatId = pending.reason?.kind === 'card-effect' ? pending.reason.victimSeatId : undefined;
-    const victim = state.seats.find((s) => s.id === victimSeatId && !s.eliminated);
+    const victim = state.seats.find((s) => s.id === victimSeatId && isInPlay(s));
     return victim ? shaAt(state, card, seatId, [seat(victim.id)]) : [];
   },
 };

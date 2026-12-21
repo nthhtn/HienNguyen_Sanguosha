@@ -1,5 +1,5 @@
 import type { CardDefinition, Effect, GameState, Target, UsedCard } from 'engine';
-import { livingSeatOrderFrom, usedCardKey } from 'engine';
+import { livingSeatOrderFrom, usedCardKey, isInPlay } from 'engine';
 import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
 import { activeAbilities } from '../shared/abilities';
@@ -76,7 +76,7 @@ function shanWindow(step: CardStep): Effect {
   };
 }
 
-const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated);
+const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
 
 // Whether `seatId` may play a Sha now: under its limit (a hidden General's Roar counts: playing the Sha
 // reveals it), and not barred this turn (a lost Heaven's Justice).

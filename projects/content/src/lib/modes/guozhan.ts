@@ -9,7 +9,7 @@ import type {
   Seat,
   RngState,
 } from 'engine';
-import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle } from 'engine';
+import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle, isInPlay } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
@@ -259,7 +259,7 @@ export const guozhanMode: GameModeDefinition = {
   },
 
   checkWinCondition: (state) => {
-    const alive = state.seats.filter((s) => !s.eliminated);
+    const alive = state.seats.filter(isInPlay);
     const losingSeatIds = state.seats.filter((s) => s.eliminated).map((s) => s.id);
     // Every seat eliminated at once (e.g. a mutual-damage effect): a draw. This
     // must produce a real GameResult — returning null here would mean "the game
@@ -301,7 +301,7 @@ export const guozhanMode: GameModeDefinition = {
       point: 'after:SeatEliminatedEvent',
       condition: (state, subject) => {
         const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
-        return !!killerSeatId && killerSeatId !== seatId && state.seats.some((s) => s.id === killerSeatId && !s.eliminated);
+        return !!killerSeatId && killerSeatId !== seatId && state.seats.some((s) => s.id === killerSeatId && isInPlay(s));
       },
       effect: (state, subject) => {
         const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
@@ -313,7 +313,7 @@ export const guozhanMode: GameModeDefinition = {
         if (isAmbitionist(state, dead)) return [{ kind: 'DrawCardsEffect', seatId: killer.id, count: AMBITIONIST_KILL_DRAW }];
         if (revealedAny && !isAmbitionist(state, killer) && killer.kingdom === dead.kingdom) return [{ kind: 'DiscardZoneEffect', zoneId: killer.hand.zoneId }];
         const exposed = (s: Seat) => !!s.generals && anyRevealed(s.generals);
-        const count = state.seats.filter((s) => s.kingdom === dead.kingdom && s.allegiance !== 'ambitionist' && (s.id === dead.id || (!s.eliminated && exposed(s)))).length;
+        const count = state.seats.filter((s) => s.kingdom === dead.kingdom && s.allegiance !== 'ambitionist' && (s.id === dead.id || (isInPlay(s) && exposed(s)))).length;
         return [{ kind: 'DrawCardsEffect', seatId: killer.id, count }];
       },
     },

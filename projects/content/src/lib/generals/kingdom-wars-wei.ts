@@ -1,5 +1,5 @@
 import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { requireZoneOfKind } from 'engine';
+import { requireZoneOfKind, isInPlay } from 'engine';
 import { makeEternalLoyalty } from './fire';
 import { riverGoddessOutcome } from './wei';
 import { stashMove, stashZoneOf } from '../shared/farm';
@@ -16,7 +16,7 @@ const topOfPile = (state: GameState, count: number) => requireZoneOfKind(state.z
 // Who gets `cardId`: each living seat; giving it queues the card's move, then `after`.
 function giveTo(state: GameState, owner: GeneralOwner, card: CardInstance, after: Effect[]): Effect {
   const cardId = card.instanceId;
-  const living = state.seats.filter((s) => !s.eliminated).map((s) => s.id);
+  const living = state.seats.filter(isInPlay).map((s) => s.id);
   return choiceOf(state, owner, {
     verb: 'pick',
     secret: true,

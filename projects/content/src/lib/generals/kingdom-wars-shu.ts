@@ -5,6 +5,7 @@ import { makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
 import { exposedKingdom, ownKingdom } from '../shared/kingdom';
 import { handOf } from '../shared/queries';
 import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
+import { isInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
 // Kingdom to draw 1 card. Only exposed seats count (a hidden seat has no Kingdom, so is never picked);
@@ -14,7 +15,7 @@ import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLiving, on, seatOption
 function kingdomMates(state: GameState, owner: GeneralOwner, registry: ContentRegistry): string[] {
   const own = ownKingdom(state, owner, registry);
   if (!own) return [];
-  return state.seats.filter((x) => x.id !== owner.seatId && !x.eliminated && exposedKingdom(state, x.id) === own).map((x) => x.id);
+  return state.seats.filter((x) => x.id !== owner.seatId && isInPlay(x) && exposedKingdom(state, x.id) === own).map((x) => x.id);
 }
 
 const prudence: SkillDefinition = {

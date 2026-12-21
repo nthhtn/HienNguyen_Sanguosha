@@ -1,5 +1,5 @@
 import type { CardInstance, CardsTurnedUpEvent, SeatEliminatedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, Target } from 'engine';
-import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind, skipFlagOf } from 'engine';
+import { EXTRA_PLAY_FLAG, drawPileTop, livingSeatOrderFrom, requireZoneOfKind, skipFlagOf, isInPlay } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
@@ -175,7 +175,7 @@ export const secretPlan: SkillDefinition = {
     const held = new Set(handOf(state, owner.seatId).map((c) => c.instanceId));
     const cards = lastDrawnBy(state, owner.seatId).filter((id) => held.has(id));
     if (cards.length === 0) return [];
-    const seats = state.seats.filter((s) => !s.eliminated).map((s) => s.id);
+    const seats = state.seats.filter(isInPlay).map((s) => s.id);
     return [
       choiceOf(state, owner, {
         verb: 'give',
@@ -212,7 +212,7 @@ export const sneakAttack: SkillDefinition = {
     if (sneakAttackOutcome(state, owner.seatId, judged, registry) === 'damage') return [done, { kind: 'DamageEffect', damage, acted: [abilityKey(owner)] }];
     const targetId = (damage.target as { seatId: string }).seatId;
     const target = state.seats.find((x) => x.id === targetId);
-    if (!target || target.eliminated) return [done];
+    if (!target || !isInPlay(target)) return [done];
     const newMax = target.maxCombinedHp - 1;
     const loses: Effect[] = newMax > 0 && target.combinedHp > newMax ? [{ kind: 'LoseHpEffect', seatId: targetId, amount: 1, abilityId: owner.skillId }] : [];
     return [done, used(owner, 'cut', targetId), ...loses, { kind: 'ReduceMaxHpEffect', seatId: targetId, amount: 1 }];
@@ -253,7 +253,7 @@ export const aspiration: SkillDefinition = {
   onStep: (state, step) => {
     const { owner } = step;
     const seat = state.seats.find((s) => s.id === owner.seatId)!;
-    const forces = new Set(state.seats.filter((s) => !s.eliminated).map((s) => s.kingdom)).size;
+    const forces = new Set(state.seats.filter(isInPlay).map((s) => s.kingdom)).size;
     const to = Math.min(forces, seat.maxCombinedHp);
     return [
       used(owner, 'return'),
@@ -343,13 +343,13 @@ export const memory: SkillDefinition = {
   afterDeath: true,
   triggers: [
     on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
-      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => !s.eliminated && s.id !== event.killerSeatId),
+      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => isInPlay(s) && s.id !== event.killerSeatId),
       // She is out, so no ask can reach her: the choice itself carries Don't (a dead seat may answer its own skill's choice).
       effect: (state, event, owner): Effect[] => [
         choiceOf(state, owner, {
           verb: 'give',
           options: [
-            ...seatOptions(state.seats.filter((s) => !s.eliminated && s.id !== event.killerSeatId).map((s) => s.id), (id) => [used(owner, 'remembered', id), heal(id, 1), draw(id, 3)]),
+            ...seatOptions(state.seats.filter((s) => isInPlay(s) && s.id !== event.killerSeatId).map((s) => s.id), (id) => [used(owner, 'remembered', id), heal(id, 1), draw(id, 3)]),
             { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
           ],
         }),
@@ -469,10 +469,10 @@ export const relief: SkillDefinition = {
   limited: true,
   active: {
     canUse: (state, { seatId }, registry) =>
-      !state.seats.find((x) => x.id === seatId)?.marks?.[RELIEF_MARK] && state.seats.some((x) => !x.eliminated && reliefSeats(state, seatId, x.id, registry).length > 0),
+      !state.seats.find((x) => x.id === seatId)?.marks?.[RELIEF_MARK] && state.seats.some((x) => isInPlay(x) && reliefSeats(state, seatId, x.id, registry).length > 0),
     start: (state, { seatId, owner }, registry) => [
       selectionOf(state, owner, {
-        of: 'seats', eligibleIds: state.seats.filter((x) => !x.eliminated && reliefSeats(state, seatId, x.id, registry).length > 0).map((x) => x.id), min: 1, max: 1,
+        of: 'seats', eligibleIds: state.seats.filter((x) => isInPlay(x) && reliefSeats(state, seatId, x.id, registry).length > 0).map((x) => x.id), min: 1, max: 1,
         then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [],
       }),
     ],
@@ -542,7 +542,7 @@ export const selfDefense: SkillDefinition = {
 export const imperialClan: SkillDefinition = {
   id: 'imperial-clan',
   compulsory: true,
-  modifiers: { handLimitBonus: (state) => new Set(state.seats.filter((s) => !s.eliminated).map((s) => s.kingdom)).size },
+  modifiers: { handLimitBonus: (state) => new Set(state.seats.filter(isInPlay).map((s) => s.kingdom)).size },
 };
 
 // ── Zhong Hui ──────────────────────────────────────────────────────────
@@ -608,7 +608,7 @@ export const rejection: SkillDefinition = {
   active: {
     canUse: (state, { seatId }) => isAwakened(state, seatId, 'insurrection') && ritesOf(state, seatId).length > 0 && !state.turn.abilityUses?.[rejectionKey(seatId)],
     start: (state, { owner }) => [
-      selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter((s) => !s.eliminated).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'draw') }, onCancel: [] }),
+      selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter(isInPlay).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'draw') }, onCancel: [] }),
     ],
   },
   onStep: (state, step) => {

@@ -9,6 +9,7 @@ import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
 import { skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
+import { isInPlay } from '../domain/inPlay';
 
 export type Effect =
   | { kind: 'DrawCardsEffect'; seatId: string; count: number }
@@ -39,6 +40,12 @@ export type Effect =
   // `toTop`: the card goes on top of the destination (the Draw Pile's next card), not under it.
   | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true }
   | { kind: 'EliminateSeatEffect'; seatId: string }
+  // Takes a seat in play out of play for a while, not out of the game (Seat.retreat): every card it holds is
+  // discarded, its chain, face-down and other statuses clear, and `turns` of its turns are skipped before it
+  // regroups. It is not eliminated: no reveal, no role made public. Logs SeatRetreatedEvent.
+  | { kind: 'RetreatSeatEffect'; seatId: string; turns: number }
+  // Brings a retreating seat back into play: HP to its max HP, the Retreat cleared, then it draws `draw` cards.
+  | { kind: 'RegroupSeatEffect'; seatId: string; draw: number }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
   // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
   | { kind: 'GrantMaxHpEffect'; seatId: string; amount: number }
@@ -167,6 +174,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'DrawCardsEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      // A retreating seat holds no cards.
+      if (seat.retreat) return { state, events: [] };
       const drawPile = requireZoneOfKind(state.zones, 'drawPile');
       const { zones, drawn, rng, reshuffled } = drawTop(state.zones, drawPile.id, seat.hand.zoneId, effect.count, state.rng);
       const events: EngineEvent[] = [
@@ -182,6 +191,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seatId = effect.damage.target.seatId;
       const seat = state.seats.find((s) => s.id === seatId);
       if (!seat) throw new Error(`Unknown seat: ${seatId}`);
+      // A retreating seat can't be damaged.
+      if (seat.retreat) return { state, events: [] };
       // Fire or thunder damage actually dealt to a chained seat unchains it.
       const unchains = !!seat.chained && effect.damage.nature !== 'normal' && effect.damage.amount > 0;
       const seats = state.seats.map((s) =>
@@ -233,7 +244,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (effect.target.kind !== 'seat') throw new Error('HealEffect currently only supports seat targets');
       const seat = state.seats.find((s) => s.id === effect.target.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.target.seatId}`);
-      if (seat.eliminated) return { state, events: [] };
+      if (!isInPlay(seat)) return { state, events: [] };
       const combinedHp = Math.min(seat.maxCombinedHp, seat.combinedHp + effect.amount);
       // Only what was actually recovered is logged; at full HP, nothing.
       const recovered = combinedHp - seat.combinedHp;
@@ -319,10 +330,25 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const events: EngineEvent[] = [...revealed, { kind: 'SeatEliminatedEvent', seatId: effect.seatId }];
       return { state: { ...state, seats, log: [...state.log, ...events] }, events };
     }
+    case 'RetreatSeatEffect':
+      return applyRetreat(state, effect);
+    case 'RegroupSeatEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (seat.eliminated || !seat.retreat) return { state, events: [] };
+      const { retreat: _over, ...back } = seat;
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...back, combinedHp: seat.maxCombinedHp } : s));
+      const event: EngineEvent = { kind: 'SeatRegroupedEvent', seatId: seat.id };
+      const regrouped: GameState = { ...state, seats, log: [...state.log, event] };
+      if (effect.draw <= 0) return { state: regrouped, events: [event] };
+      const drawn = applyEffect(regrouped, { kind: 'DrawCardsEffect', seatId: seat.id, count: effect.draw });
+      return { state: drawn.state, events: [event, ...drawn.events] };
+    }
     case 'OpenChoiceEffect': {
       // A seat eliminated after the choice was queued can't answer it (nobody could act, and the game would stall),
       // so it never opens; the one exception is a choice the dead seat's own skill asks (an afterDeath skill).
-      if (state.seats.find((s) => s.id === effect.choice.seatId)?.eliminated && !ownSkillChoice(effect.choice)) return { state, events: [] };
+      const chooser = state.seats.find((s) => s.id === effect.choice.seatId);
+      if (chooser && !isInPlay(chooser) && !ownSkillChoice(effect.choice)) return { state, events: [] };
       return { state: { ...state, pendingChoice: effect.choice }, events: [] };
     }
     case 'MoveRandomCardEffect': {
@@ -368,7 +394,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'LoseHpEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (seat.eliminated) return { state, events: [] };
+      if (!isInPlay(seat)) return { state, events: [] };
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, combinedHp: s.combinedHp - effect.amount } : s));
       const event: EngineEvent = { kind: 'HpLostEvent', seatId: seat.id, amount: effect.amount, ...(effect.abilityId ? { abilityId: effect.abilityId } : {}) };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
@@ -390,13 +416,14 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     }
     case 'OpenSelectionEffect': {
       // A seat that was eliminated after the selection was queued can't choose (nobody could act on it), so it never opens.
-      if (state.seats.find((s) => s.id === effect.selection.seatId)?.eliminated) return { state, events: [] };
+      const selector = state.seats.find((s) => s.id === effect.selection.seatId);
+      if (selector && !isInPlay(selector)) return { state, events: [] };
       return { state: { ...state, pendingSelection: effect.selection }, events: [] };
     }
     case 'AskUseEffect': {
       const owner = state.seats.find((s) => s.id === effect.owner.seatId);
       // An owner who is out can't be asked: what happens otherwise goes ahead.
-      if (!owner || owner.eliminated) return { state: queueFront(state, effect.otherwise ?? []), events: [] };
+      if (!owner || !isInPlay(owner)) return { state: queueFront(state, effect.otherwise ?? []), events: [] };
       // A hidden General's skill: Use reveals it first.
       const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false ? effect.owner.slot : null;
       const reveal: Effect[] = hidden ? [{ kind: 'RevealGeneralEffect', seatId: owner.id, slot: hidden, forAbilityId: effect.abilityId }] : [];
@@ -437,7 +464,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'TurnFaceDownEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (seat.eliminated || seat.faceDown) return { state, events: [] };
+      if (!isInPlay(seat) || seat.faceDown) return { state, events: [] };
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, faceDown: true as const } : s));
       const event: EngineEvent = { kind: 'SeatTurnedEvent', seatId: seat.id, faceDown: true };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
@@ -455,7 +482,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       // 0 max HP is immediate death: no dying round, no rescue (official rule).
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (seat.eliminated || effect.amount <= 0) return { state, events: [] };
+      if (!isInPlay(seat) || effect.amount <= 0) return { state, events: [] };
       const maxCombinedHp = Math.max(0, seat.maxCombinedHp - effect.amount);
       const combinedHp = Math.min(seat.combinedHp, maxCombinedHp);
       const out = maxCombinedHp <= 0;
@@ -471,7 +498,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'GrantMaxHpEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (seat.eliminated || effect.amount <= 0) return { state, events: [] };
+      if (!isInPlay(seat) || effect.amount <= 0) return { state, events: [] };
       const seats = state.seats.map((s) =>
         s.id === seat.id ? { ...s, maxCombinedHp: s.maxCombinedHp + effect.amount, combinedHp: s.combinedHp + effect.amount } : s
       );
@@ -488,14 +515,14 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'SetChainedEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (seat.eliminated || !!seat.chained === effect.chained) return { state, events: [] };
+      if (!isInPlay(seat) || !!seat.chained === effect.chained) return { state, events: [] };
       const seats = state.seats.map((s) => (s.id === seat.id ? (effect.chained ? { ...s, chained: true as const } : withoutChain(s, true)) : s));
       const event: EngineEvent = { kind: 'ChainToggledEvent', seatId: seat.id, chained: effect.chained };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
     case 'ChainPropagationEffect': {
       // Each seat is checked as its turn comes: one that died or was unchained meanwhile is skipped.
-      const index = effect.remaining.findIndex((id) => state.seats.some((s) => s.id === id && !s.eliminated && !!s.chained));
+      const index = effect.remaining.findIndex((id) => state.seats.some((s) => s.id === id && isInPlay(s) && !!s.chained));
       if (index === -1) return { state, events: [] };
       const rest = effect.remaining.slice(index + 1);
       const base = effect.damage.base ?? effect.damage.amount;
@@ -543,6 +570,27 @@ function eliminateIn(seats: Seat[], seatId: string): { seats: Seat[]; events: En
   return { seats: out, events };
 }
 
+// RetreatSeatEffect: the seat's statuses clear and it is marked retreating first, then every card it holds
+// goes to the discard pile, zone by zone (hand, equipment, judgment, then any pile), each move logged.
+function applyRetreat(state: GameState, effect: Extract<Effect, { kind: 'RetreatSeatEffect' }>): ApplyResult {
+  const seat = state.seats.find((s) => s.id === effect.seatId);
+  if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+  if (!isInPlay(seat)) return { state, events: [] };
+  const { chained: _chain, faceDown: _faceDown, ...cleared } = seat;
+  const seats = state.seats.map((s) => (s.id === seat.id ? { ...cleared, retreat: { turnsLeft: Math.max(0, effect.turns) } } : s));
+  const event: EngineEvent = { kind: 'SeatRetreatedEvent', seatId: seat.id };
+  let current: GameState = { ...state, seats, log: [...state.log, event] };
+  const events: EngineEvent[] = [event];
+  const zoneIds = [seat.hand, seat.equipped, seat.judgment, seat.pile, seat.stash, seat.stars].flatMap((ref) => (ref ? [ref.zoneId] : []));
+  for (const zoneId of zoneIds) {
+    if (!current.zones.some((z) => z.id === zoneId)) continue;
+    const discarded = applyEffect(current, { kind: 'DiscardZoneEffect', zoneId });
+    current = discarded.state;
+    events.push(...discarded.events);
+  }
+  return { state: current, events };
+}
+
 // `seat` unchained when `unchain` holds.
 function withoutChain(seat: Seat, unchain: boolean): Seat {
   if (!unchain || !seat.chained) return seat;
@@ -559,7 +607,7 @@ function withoutChain(seat: Seat, unchain: boolean): Seat {
 export function applyDying(state: GameState, effect: Extract<Effect, { kind: 'DyingEffect' }>, mayRescue?: (seatId: string) => boolean): ApplyResult {
   const seat = state.seats.find((s) => s.id === effect.seatId);
   if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-  if (seat.eliminated) return { state, events: [] };
+  if (!isInPlay(seat)) return { state, events: [] };
   const events: EngineEvent[] = effect.entering && seat.combinedHp <= 0 ? [{ kind: 'SeatDyingEvent', seatId: seat.id, ...(effect.killerSeatId ? { killerSeatId: effect.killerSeatId } : {}) }] : [];
   const logged = (next: GameState, more: EngineEvent[] = []): ApplyResult => ({
     state: { ...next, log: [...next.log, ...events, ...more] },
@@ -574,7 +622,7 @@ export function applyDying(state: GameState, effect: Extract<Effect, { kind: 'Dy
     const hand = s && state.zones.find((z) => z.id === s.hand.zoneId);
     return !!hand?.cards.some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
   };
-  const isLiving = (seatId: string) => !!state.seats.find((x) => x.id === seatId && !x.eliminated);
+  const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
   const index = effect.order.findIndex((id) => isLiving(id) && (id === seat.id || holdsRescue(id)));
   if (index === -1) {
     const { seats, events: revealed } = eliminateIn(state.seats, seat.id);

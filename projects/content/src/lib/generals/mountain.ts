@@ -1,5 +1,5 @@
 import type { CardInstance, CardUse, CardMovedEvent, CardZone, ContentRegistry, Effect, GameEvent, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard, DamageDealtEvent, GeneralRevealedEvent, SeatEliminatedEvent } from 'engine';
-import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf } from 'engine';
+import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf, isInPlay } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { discardedInDiscardPhase as discardCountInPhase } from './fire';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
@@ -36,7 +36,7 @@ interface Move { from: string; to: string; cardId: string }
 // seat whose slot of that kind is empty, or a delayed Tool to a seat not
 // already holding one of that name.
 function movesOf(state: GameState): Move[] {
-  const living = state.seats.filter((s) => !s.eliminated);
+  const living = state.seats.filter(isInPlay);
   const moves: Move[] = [];
   for (const from of living) {
     const worn = cardsIn(state, from.equipped.zoneId);
@@ -188,7 +188,7 @@ export const militaryFarm: SkillDefinition = {
     on<CardMovedEvent>('after:CardMovedEvent', {
       condition: (state, event, owner) => {
         const seat = seatOf(state, owner.seatId);
-        if (!seat?.stash || seat.eliminated || state.turn.ownerSeatId === owner.seatId) return false;
+        if (!seat?.stash || !isInPlay(seat) || state.turn.ownerSeatId === owner.seatId) return false;
         const own = [seat.hand.zoneId, seat.equipped.zoneId];
         return own.includes(event.fromZoneId) && !own.includes(event.toZoneId);
       },
@@ -315,8 +315,8 @@ export const seemFoolish: SkillDefinition = {
       condition: (state, event, owner) => {
         if (event.phase !== 'Start' || event.seatId !== owner.seatId || state.turn.ownerSeatId !== owner.seatId) return false;
         const me = state.seats.find((x) => x.id === owner.seatId);
-        if (!me || me.eliminated || me.marks?.[SEEM_FOOLISH_DONE]) return false;
-        return state.seats.every((x) => x.eliminated || x.combinedHp >= me.combinedHp);
+        if (!me || !isInPlay(me) || me.marks?.[SEEM_FOOLISH_DONE]) return false;
+        return state.seats.every((x) => !isInPlay(x) || x.combinedHp >= me.combinedHp);
       },
       effect: (_state, _event, owner) => [
         { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: SEEM_FOOLISH_DONE, by: 1 },

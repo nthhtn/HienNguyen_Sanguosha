@@ -2,7 +2,7 @@ import type {
   CardInstance, CardMovedEvent, CardsDrawnEvent, ChoiceOption, ClockHint, ContentRegistry, DecisionReason, Effect, GameState,
   GeneralOwner, PendingChoice, SelectionContinuation, SkillTrigger, TriggerPoint,
 } from 'engine';
-import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
+import { livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import { abilityKey } from './steps';
 import { handOf } from './queries';
 
@@ -129,8 +129,8 @@ export function seatOptions(seatIds: readonly string[], effectsFor: (seatId: str
 }
 
 export const hpOf = (state: GameState, seatId: string) => state.seats.find((s) => s.id === seatId)?.combinedHp ?? 0;
-export const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated);
-export const isHurt = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated && s.combinedHp < s.maxCombinedHp);
+export const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
+export const isHurt = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s) && s.combinedHp < s.maxCombinedHp);
 
 export function handZoneId(state: GameState, seatId: string): string {
   const seat = state.seats.find((s) => s.id === seatId);

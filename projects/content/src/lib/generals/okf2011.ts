@@ -1,5 +1,5 @@
 import type { CardInstance, CardMovedEvent, CardUse, UsedCard, ContentRegistry, DamageDealtEvent, Effect, GameState, HpLostEvent, SeatEliminatedEvent, SkillDefinition } from 'engine';
-import { drawPileTop, requireZoneOfKind } from 'engine';
+import { drawPileTop, requireZoneOfKind, isInPlay } from 'engine';
 import { abilityKey } from '../shared/steps';
 import type { GeneralSkillSet } from './types';
 import { stopsSha } from '../shared/armor';
@@ -511,7 +511,7 @@ export const brokenArms: SkillDefinition = {
     const { owner } = step;
     const target = step.data?.['target'] as string;
     const seat = state.seats.find((s) => s.id === target);
-    if (!isLiving(state, owner.seatId) || !seat || seat.eliminated || seat.combinedHp < 1) return [];
+    if (!isLiving(state, owner.seatId) || !seat || !isInPlay(seat) || seat.combinedHp < 1) return [];
     const turn: Effect = seat.faceDown ? { kind: 'TurnFaceUpEffect', seatId: target } : { kind: 'TurnFaceDownEffect', seatId: target };
     return [ask(owner, [used(owner, 'flipped', target), turn, draw(target, Math.min(BROKEN_ARMS_MAX, seat.combinedHp))], [], target)];
   },
@@ -526,8 +526,8 @@ const missingOf = (state: GameState, seatId: string) => {
   return seat ? seat.maxCombinedHp - seat.combinedHp : 0;
 };
 const swapPartners = (state: GameState, ownerSeatId: string, first: string) =>
-  state.seats.filter((s) => !s.eliminated && s.id !== first && Math.abs(equipCountOf(state, first) - equipCountOf(state, s.id)) < missingOf(state, ownerSeatId)).map((s) => s.id);
-const swappable = (state: GameState, ownerSeatId: string) => state.seats.filter((s) => !s.eliminated && swapPartners(state, ownerSeatId, s.id).length > 0).map((s) => s.id);
+  state.seats.filter((s) => isInPlay(s) && s.id !== first && Math.abs(equipCountOf(state, first) - equipCountOf(state, s.id)) < missingOf(state, ownerSeatId)).map((s) => s.id);
+const swappable = (state: GameState, ownerSeatId: string) => state.seats.filter((s) => isInPlay(s) && swapPartners(state, ownerSeatId, s.id).length > 0).map((s) => s.id);
 export const exposure: SkillDefinition = {
   id: 'exposure',
   active: {
@@ -614,7 +614,7 @@ const giveable = (state: GameState, seatId: string, registry: ContentRegistry) =
   WORN_OR_HAND(state, seatId).filter((c) => isShaCard(registry, c.definitionId) || registry.cards.get(c.definitionId)?.category === 'equipment');
 const schemeTargets = (state: GameState, receiver: string, registry: ContentRegistry) =>
   state.seats
-    .filter((s) => !s.eliminated && s.id !== receiver && seatDistance(state, receiver, s.id, registry) <= attackRange(state, receiver, registry) && !untargetableBy(state, s.id, 'sha', registry))
+    .filter((s) => isInPlay(s) && s.id !== receiver && seatDistance(state, receiver, s.id, registry) <= attackRange(state, receiver, registry) && !untargetableBy(state, s.id, 'sha', registry))
     .map((s) => s.id);
 export const brilliantScheme: SkillDefinition = {
   id: 'brilliant-scheme',

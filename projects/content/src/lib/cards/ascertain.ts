@@ -4,6 +4,7 @@ import { playColour, toolOnTargets } from '../shared/tools';
 import { untargetableBy } from '../shared/abilities';
 import { cardStep } from '../shared/steps';
 import { recastEffects } from './chains';
+import { isInPlay } from 'engine';
 
 type Look = 'main' | 'deputy' | 'hand';
 
@@ -52,7 +53,7 @@ export const ascertainCard: CardDefinition = {
   // The pick of what to look at. It names no card or General: the cards are
   // read when the look opens (the 'ascertain-look' step).
   onTarget: (state, { tool, userSeatId, target }) => {
-    const seat = state.seats.find((s) => s.id === target.seatId && !s.eliminated);
+    const seat = state.seats.find((s) => s.id === target.seatId && isInPlay(s));
     if (target.kind !== 'seat' || !seat) return [];
     const hiddenSlots = (['main', 'deputy'] as const).filter((slot) => seat.generals && !seat.generals[slot]?.revealed);
     const looks: Look[] = [...hiddenSlots, 'hand'];

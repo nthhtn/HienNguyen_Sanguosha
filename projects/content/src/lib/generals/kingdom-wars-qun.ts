@@ -1,5 +1,5 @@
 import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, UsedCard } from 'engine';
-import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced } from 'engine';
+import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
 import { seatCardOptions } from '../shared/choices';
 import { exposedGroup, exposedKingdom, exposedKingdomCounts, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
 import { abilityKey } from '../shared/steps';
@@ -183,7 +183,7 @@ const withTheTide: SkillDefinition = {
       condition: (state, dying, owner, registry) => {
         if (dying.entering !== true || dying.seatId === owner.seatId || !dying.killerSeatId || (dying.acted ?? []).includes(abilityKey(owner))) return false;
         const seat = state.seats.find((s) => s.id === dying.seatId);
-        if (!seat || seat.eliminated || seat.combinedHp > 0) return false;
+        if (!seat || !isInPlay(seat) || seat.combinedHp > 0) return false;
         const own = ownGroup(state, owner, registry);
         return !!own && isLiving(state, owner.seatId) && (dying.killerSeatId === owner.seatId || exposedGroup(state, dying.killerSeatId) === own);
       },

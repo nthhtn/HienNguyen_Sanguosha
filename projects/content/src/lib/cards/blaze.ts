@@ -1,5 +1,5 @@
 import type { CardDefinition, Effect } from 'engine';
-import { usedCardKey } from 'engine';
+import { usedCardKey, isInPlay } from 'engine';
 import { toolOnTargets } from '../shared/tools';
 import { handOf } from '../shared/queries';
 import { suitOf } from '../shared/suits';
@@ -19,7 +19,7 @@ export const blazeCard: CardDefinition = {
   legalPlayTargets: (state, ctx, registry) =>
     [...state.seats]
       .sort((a, b) => a.index - b.index)
-      .filter((s) => s.id !== ctx.seatId && !s.eliminated && handOf(state, s.id).length > 0 && !untargetableBy(state, s.id, 'blaze', registry))
+      .filter((s) => s.id !== ctx.seatId && isInPlay(s) && handOf(state, s.id).length > 0 && !untargetableBy(state, s.id, 'blaze', registry))
       .map((s) => [{ kind: 'seat' as const, seatId: s.id }]),
   play: (_state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]])),
   onTarget: (state, { tool, userSeatId, target }) => {
