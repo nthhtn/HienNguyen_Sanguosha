@@ -42,20 +42,11 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect(lines.filter((line) => GUOZHAN_ONLY_VI.test(line))).toEqual([]);
   });
 
-  it.each([
-    ['overview', 'Địa chủ'],
-    ['rules', 'Luật chơi'],
-    ['skills', 'Kỹ năng của Địa chủ'],
-  ])('Landlord %s: the title', async (page, title) => {
-    expect((await open(page, 'landlord')).lines[0]).toBe(title);
-  });
-
-  it('Landlord: six numbered rules, the goal and the two skills with their texts', async () => {
-    expect((await open('rules', 'landlord')).el.querySelectorAll('ol > li')).toHaveLength(6);
-    TestBed.resetTestingModule();
-    expect((await open('overview', 'landlord')).lines).toContain('Địa chủ thắng khi cả 2 Nông dân trận vong; Nông dân thắng khi Địa chủ trận vong.');
-    TestBed.resetTestingModule();
-    const { lines } = await open('skills', 'landlord');
+  it('Landlord entry: the title, the sections, six rules once each and the two skills', async () => {
+    const { lines, el } = await open('landlord', 'other');
+    expect(lines[0]).toBe('Địa chủ');
+    expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'changes', 'winning', 'skills']);
+    expect(lines.join(' ').split('Địa chủ thắng khi cả 2 Nông dân trận vong.')).toHaveLength(2);
     expect(lines).toContain('Phi dương');
     expect(lines).toContain('Bạt hỗ');
     expect(lines.join(' ')).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá.');

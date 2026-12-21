@@ -2,6 +2,7 @@ import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { MODE_REGISTRATIONS, PACKS } from 'content';
 import type { ContentPackRegistration, ModeRegistration } from 'content';
+import { CUSTOM_RULES_MODES, OTHER_RULES_ROOT } from '../wiki/rules/rules-pages';
 import { FEATURE_FLAGS } from '../feature-flags';
 
 // The Library's pages: Generals, the three card pages and Rules.
@@ -123,3 +124,13 @@ export function modeOffered(modeId: string, productionOnly: boolean): boolean {
 // Sends a custom mode's Rules address to the Identity Overview when this build does not offer the mode.
 export const customRulesOffered = (modeId: string): CanActivateFn => () =>
   modeOffered(modeId, inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+
+// Sends the Other Modes address to the Identity Overview when this build offers no custom mode.
+export const otherRulesOffered: CanActivateFn = () =>
+  CUSTOM_RULES_MODES.some((m) => modeOffered(m.id, inject(FEATURE_FLAGS).productionContent)) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+
+// The entry the Other Modes tab opens: the first custom mode this build offers.
+export function firstOtherRulesEntry(): string {
+  const offered = CUSTOM_RULES_MODES.find((m) => modeOffered(m.id, inject(FEATURE_FLAGS).productionContent));
+  return offered ? `${OTHER_RULES_ROOT}/${offered.slug}` : '/wiki/rules/identity/overview';
+}
