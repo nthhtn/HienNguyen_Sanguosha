@@ -292,7 +292,7 @@ describe('VictoryBoard', () => {
 
     it('speaks Vietnamese', async () => {
       await TestBed.inject(I18n).setLocale('vi');
-      expect(text(render(table(false), lubuWin).el.querySelector('.headline'))).toBe('Lữ Bố thắng');
+      expect(text(render(table(false), lubuWin).el.querySelector('.headline'))).toBe('Lã Bố thắng');
       expect(text(render(table(true), allyWin).el.querySelector('.headline'))).toBe('Liên quân thắng');
     });
   });

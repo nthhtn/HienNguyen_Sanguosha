@@ -14,15 +14,15 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 | English | Vietnamese (draft) | Id |
 |---|---|---|
 | Hulao Gate (mode) | Hổ Lao Quan | Mode `hulao-gate` |
-| Lü Bu (role, the Boss) | Lữ Bố | Role `lubu` |
+| Lü Bu (role, the Boss) | Lã Bố | Role `lubu` |
 | Vanguard | Tiên phong | Role `vanguard` |
 | Center | Trung quân | Role `center` |
 | Marshal | Đại tướng | Role `marshal` |
 | Ally (the three together, and the lobby side) | Liên quân | Side `ally` |
 | Retreat | Hưu chỉnh | Seat status `retreat` |
 | Regroup | Trùng chỉnh | Effect `RegroupSeatEffect` |
-| Matchless | Vô song | Skill `wushuang` (existing) |
-| Horsemanship | Mã thuật | Skill `mashu` (existing) |
+| Matchless | Vô song | Skill `matchless` (existing) |
+| Horsemanship | Mã thuật | Skill `horsemanship` (existing) |
 | Asura | Tu la | Skill `asura` |
 | Divine Wrath | Thần uy | Skill `divine-wrath` |
 | Divine Halberd | Thần kích | Skill `divine-halberd` |
@@ -37,7 +37,7 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 1. **Seats:** Exactly 4: Lü Bu and three Allies. Every role is public from the start.
 2. **Seating and turn order:** Lü Bu takes the first turn. Play then goes Vanguard, Center, Marshal, counter-clockwise as in the other modes, so Lü Bu sits last in the seating Vanguard → Center → Marshal → Lü Bu.
 3. **Lü Bu is fixed:** He is not chosen from candidates. First form: **Divine Lü Bu**, 8 max HP and 8 HP.
-4. **Allies choose:** Each Ally picks a General from a random set of candidates. Banned: the real Lü Bu, Zuo Ci, Yu Ji and the God Generals. Allies start at their General's normal HP.
+4. **Allies choose:** Each Ally picks a General from a random set of candidates. Banned: The real Lü Bu, Zuo Ci, Yu Ji and the God Generals. Allies start at their General's normal HP.
 5. **Starting cards:** Lü Bu draws 8. Vanguard draws 4, Center 3, Marshal 5.
 6. **Deck:** The Identity deck, with Lightning and Indulgence removed before dealing. Supply Shortage stays.
 
@@ -75,7 +75,9 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Ally roles by seat:** Allies take Vanguard, Center and Marshal in turn order after Lü Bu. The lobby side is only `ally`; the position follows the seating.
 - **Banned Generals:** The pool is Identity's less the four bans. The OKF add-on is accepted, as in Landlord, with the same bans applied; the `god` pack is not in the mode's `packIds`.
 - **Death while retreating:** A retreating Ally can't be targeted or damaged, holds no cards, takes no part in distance or "other players" counts, and can't be chosen for the death penalty.
-- **Regroup details:** The Ally returns with the same General and the same role. Chain, face-down and any other status are clear. The 4 drawn cards are the only cards held. HP is the General's max HP.
+- **Regroup details:** The Ally returns with the same General and the same role. The 4 drawn cards are the only cards held. HP is the General's max HP.
+  - **Cleared:** Retreat clears only chain and face-down.
+  - **Kept:** Marks, gained skills (`ally-reforge` included), awakening, silence and forms stay. A spent Limited skill stays spent.
 - **Retreat counter edge:** An extra turn granted to a retreating Ally is skipped without changing the counter.
 - **Both die together:** If the last living Ally and Lü Bu die from the same effect, the Allies win (Lü Bu's death is checked first, as Landlord checks the Landlord's).
 - **Retreat and Lü Bu's win:** Lü Bu wins the moment the third Ally enters Retreat, even in the middle of a turn.
@@ -154,8 +156,8 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Retreat status:** `Seat.retreat?: { turnsLeft: number }`. A retreating seat:
   - Is out of play for targeting, damage, distance, seat counts such as "all other players" and the friend and foe views.
   - Is not `eliminated`, so no elimination triggers fire for it unless the mode asks.
-- **Effects:** `RetreatSeatEffect` (discards every card, clears status, sets `turnsLeft` to the given count) and `RegroupSeatEffect` (restores max HP, clears `retreat`, draws the given count).
-- **Dying:** A mode may say what an unsaved death does. Hulao Gate's Allies retreat instead of being eliminated. The hook is generic: the mode names the effect, and the default stays elimination.
+- **Effects:** `RetreatSeatEffect` (discards every card, clears chain and face-down, sets `turnsLeft` to the given count) and `RegroupSeatEffect` (restores max HP, clears `retreat`, draws the given count).
+- **Dying:** A mode may say what an unsaved death does. Hulao Gate's Allies retreat instead of being eliminated. The hook is generic: The mode names the effect, and the default stays elimination.
 - **Turn advance:** `advanceTurn` (`phaseSequence.ts`) lets a retreating seat's turn come up: With `turnsLeft > 0` it drops the counter and moves on; at 0 the mode's Regroup trigger fires and the turn plays. The builder decides whether the counter drop lives in the engine or in a mode trigger on the turn start.
 - **Cut-short turn:** A generic way to end the current turn at once and start an extra turn that resumes after the cut-short seat, building on `GrantExtraTurnEffect` and its `resumeAfterSeatId`.
 - **Generic hooks, only if missing:** A hand-limit modifier for Divine Wrath, an extra-target count for Divine Halberd's Sha, a silent set of max HP and HP for the flip, and a deck-filter option so a mode can drop cards (Lightning, Indulgence) before dealing. The builder checks the existing skills and deck code first.
@@ -174,14 +176,14 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 
 ### Content: Skills
 
-- **Reused:** `wushuang`, `mashu`, and the Recast that reforging uses.
+- **Reused:** `matchless`, `horsemanship`, and the Recast that reforging uses.
 - **New:** `asura`, `divine-wrath`, `divine-halberd`, and the Ally reforge skill (a Play Phase skill that Recast Weapons in hand), in the content skill registry flagged so they are never dealt as part of a General. The Allies gain the reforge skill at their General choice.
 
 ### Bots
 
 - **Friend and foe:** Every role is public, so the bots see two known sides. The Landlord bot view is generalized or a sibling is added, without changing Identity's policy.
 - **Retreat:** Bots skip retreating seats as targets, count them as out when judging a win, and know a regrouping Ally returns with 4 cards.
-- **Asura, Divine Halberd and reforge:** As for Soar and Halberd today: use Asura when a harmful delayed Tool sits in the judgment area, count 3 targets when unarmed, reforge Weapons they won't equip.
+- **Asura, Divine Halberd and reforge:** As for Soar and Halberd today: Use Asura when a harmful delayed Tool sits in the judgment area, count 3 targets when unarmed, reforge Weapons they won't equip.
 - **Death penalty:** Recover 1 HP when hurt, otherwise draw 1.
 
 ### App
@@ -201,7 +203,11 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Clearing face-down:** Which existing effect turns a seat face-up.
 - **Dying and the flip:** How to run the flip after a rescue.
 - **Retreat in every consumer:** Finding each place that treats a seat as alive or dead (targeting, distance, win checks, bots, screens) and making it respect Retreat.
-- **Tests:** Engine specs for the Retreat status and the cut-short turn; mode specs for setup (seat roles, hands, deck filter, bans), both forms, the flip (each damage path, the dying case, once only, extra turn), each new skill, Retreat, Regroup, the death penalty, reforge, both win conditions and `checkRoomSetup`; a simulator run of bot-only games; component specs for the setup field, badges and the Retreat tile.
+- **Tests:**
+  - **Engine:** Specs for the Retreat status and the cut-short turn.
+  - **Mode:** Specs for setup (seat roles, hands, deck filter, bans), both forms, the flip (each damage path, the dying case, once only, extra turn), each new skill, Retreat, Regroup, the death penalty, reforge, both win conditions and `checkRoomSetup`.
+  - **Simulator:** A run of bot-only games.
+  - **Components:** Specs for the setup field, badges and the Retreat tile.
 
 ## Open items
 
@@ -220,3 +226,10 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Reset:** `ResetHpEffect` is silent.
 - **Retreat turn:** The retreating turn skip lives in `enterNextPhase`, with the decision in `retreatTurnOf`.
 - **Victory board:** It shows Retreat through `FinalSeatView.retreating`.
+- **What Regroup keeps:** Retreat clears only chain and face-down. Marks, gained skills (`ally-reforge` included), awakening, silence and forms persist, and a spent Limited skill stays spent. The "Regroup details" rule says so now; `retreat.spec.ts` pins that gained skills and marks survive Retreat and Regroup.
+- **Other seats' death listeners (known limitation):** `applyRetreat` discards inline and never eliminates, so skills of other seats that listen for an elimination do not fire on a Retreat.
+  - **Unnatural Death (Cao Pi):** It listens on `before:DiscardZoneEffect` for an eliminated seat, so a Cao Pi Ally does not take a retreating Ally's cards.
+  - **Breaking Links:** It listens on elimination too, but it is in the `god` pack, which the mode does not deal.
+  - **Ruling:** Recorded, with no engine change. See `docs/deferrals.md`, "Hulao Gate: Death listeners on other seats miss a Retreat".
+- **A chain wave and the third Retreat:** Damage resolves one seat at a time, a chain link included. If Lü Bu's chained fire damage retreats the last free Ally, Lü Bu wins at once and the rest of the wave is dropped, so a chained Lü Bu next in the wave takes no damage. `hulaoGate.spec.ts` pins it, and the rules page says so.
+- **Vietnamese spelling:** Lü Bu is "Lã Bố" in all new text, as in the existing General data.

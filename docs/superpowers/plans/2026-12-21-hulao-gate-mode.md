@@ -8,7 +8,7 @@ Note: What changed during the build is in [the design's "Changes during the buil
 
 **Architecture:**
 
-- **Engine:** Four generic additions: a `Seat.retreat` status with Retreat and Regroup effects, a mode hook for what an unsaved death does, a cut-short-turn effect, and a few small hooks (silent HP reset, unarmed extra Sha targets, deck filter).
+- **Engine:** Four generic additions: A `Seat.retreat` status with Retreat and Regroup effects, a mode hook for what an unsaved death does, a cut-short-turn effect, and a few small hooks (silent HP reset, unarmed extra Sha targets, deck filter).
 - **Content:** A `hulao-gate` mode module beside `landlord.ts` holds the roles, deal, flip, Retreat triggers and win rule. Its skills are mode skills in `ContentRegistry.skills`.
 - **Setup:** The Lü Bu seat reaches the engine as `GameRules.lubuSeatId`; online, the server turns the `lubu` lobby side into it.
 
@@ -21,13 +21,13 @@ Note: What changed during the build is in [the design's "Changes during the buil
 - **Layering:** No game rule in an Angular component; the engine never reads Hulao Gate roles or ids.
 - **No central conditional:** Hulao Gate code lives in its own files. Shared code gains generic hooks only.
 - **Stored games:** Every new `GameRules` and `Seat` field is optional; absent keeps today's behaviour. Identity, Landlord and Kingdom Wars play exactly as before.
-- **Mode id and roles:** Mode `hulao-gate`; roles `lubu`, `vanguard`, `center`, `marshal`; lobby sides `lubu` (1) and `ally` (3); skills `asura`, `divine-wrath`, `divine-halberd`, `ally-reforge`; reused skills `wushuang`, `mashu`.
+- **Mode id and roles:** Mode `hulao-gate`; roles `lubu`, `vanguard`, `center`, `marshal`; lobby sides `lubu` (1) and `ally` (3); skills `asura`, `divine-wrath`, `divine-halberd`, `ally-reforge`; reused skills `matchless`, `horsemanship` (the plan first named them `wushuang` and `mashu`).
 - **Registry entry:** `style: 'single'`, `packIds: ['identity', 'okf']`, `defaultPackId: 'identity'`, `production: false`, `minSeats: 4`, `maxSeats: 4`.
 - **Numbers:**
   - Lü Bu: 8 max HP and 8 HP; 8 opening cards; first turn. Second form: 4 max HP and 4 HP, flips at HP 4 or less, once.
   - Allies: 4 candidates each (disjoint). Opening cards: Vanguard 4, Center 3, Marshal 5.
-  - Retreat counter 2; Regroup draws 4 at full HP. Death penalty: draw 1 or recover 1 HP.
-  - Divine Wrath: draw 2 extra, hand limit +2. Divine Halberd: up to 3 Sha targets when no weapon is equipped.
+  - Retreat counter 2; Regroup draws 4 at full HP. Death penalty: Draw 1 or recover 1 HP.
+  - Divine Wrath: Draw 2 extra, hand limit +2. Divine Halberd: Up to 3 Sha targets when no weapon is equipped.
 - **Deck:** Identity deck without Lightning and Indulgence; Supply Shortage stays. Banned Generals: Lü Bu, Zuo Ci, Yu Ji and the God Generals.
 - **UI text:** English Title Case for labels, sentence case for sentences. Vietnamese is sentence case and draft (terms in the spec's table). Ids are never shown as they are.
 - **Skill rules:** Use the `add-general-skill` skill to classify Asura, Divine Wrath, Divine Halberd and `ally-reforge` before writing them. The rule text is spec rules 7 to 15.
@@ -70,7 +70,7 @@ Note: What changed during the build is in [the design's "Changes during the buil
   - `Seat.retreat?: { turnsLeft: number }`.
   - Effects `{ kind: 'RetreatSeatEffect'; seatId: string; turns: number }` and `{ kind: 'RegroupSeatEffect'; seatId: string; draw: number }`.
   - Events `SeatRetreatedEvent { seatId }` and `SeatRegroupedEvent { seatId }`.
-  - `isInPlay(seat: Seat): boolean` exported from `engine`: not eliminated and not retreating.
+  - `isInPlay(seat: Seat): boolean` exported from `engine`: Not eliminated and not retreating.
 
 - [ ] **Step 1: Write the failing tests** in `retreat.spec.ts`:
   - Retreat moves the hand, equipment and judgment cards to the discard pile, clears chain, face-down and the other statuses, sets `turnsLeft`, and leaves `eliminated` false.
@@ -78,7 +78,11 @@ Note: What changed during the build is in [the design's "Changes during the buil
   - A retreating seat is not a legal target of Sha, Duel or an area card, is skipped by "all other players" effects, and does not count in distance or the number of living seats.
   - Damage and healing effects aimed at a retreating seat do nothing.
 - [ ] **Step 2: Run** `npx jest projects/engine/src/lib/pipeline/retreat.spec.ts`. Expected: FAIL.
-- [ ] **Step 3: Audit and implement.** Run `grep -rn "eliminated" projects/engine/src projects/content/src --include=*.ts` and replace each "is this seat alive" read with `isInPlay` where it means "can be played against" (targeting, distance, `livingSeatOrderFrom`, area-card seat lists, Matchless, win helpers). Leave reads that mean "was removed from the game". Add the two effects and events, and the playback timing entries.
+- [ ] **Step 3: Audit and implement.**
+  - Run `grep -rn "eliminated" projects/engine/src projects/content/src --include=*.ts`.
+  - Replace each "is this seat alive" read with `isInPlay` where it means "can be played against" (targeting, distance, `livingSeatOrderFrom`, area-card seat lists, Matchless, win helpers).
+  - Leave reads that mean "was removed from the game".
+  - Add the two effects and events, and the playback timing entries.
 - [ ] **Step 4: Run** `npx jest projects/engine projects/content`. Expected: PASS, so Identity, Landlord and Guozhan are unchanged.
 - [ ] **Step 5: Commit** `feat(engine): add the Retreat seat status`.
 
@@ -91,8 +95,8 @@ Note: What changed during the build is in [the design's "Changes during the buil
 **Interfaces:**
 - Consumes: Task 2's `Seat.retreat`, `RegroupSeatEffect`.
 - Produces:
-  - A retreating seat's turn comes up: with `turnsLeft > 0` it drops by 1 and the turn passes silently (no phases, no turn-start or turn-end triggers); at 0 the seat's turn is built as usual and `SeatRegroupDueEvent { seatId }` fires so a mode trigger can regroup it.
-  - `{ kind: 'CutShortTurnEffect'; extraSeatId: string }`: ends the turn in progress once the current resolution finishes, then `extraSeatId` takes an extra turn, and the order resumes after the seat whose turn was cut short (same `resumeAfterSeatId` mark as `GrantExtraTurnEffect`).
+  - A retreating seat's turn comes up: With `turnsLeft > 0` it drops by 1 and the turn passes silently (no phases, no turn-start or turn-end triggers); at 0 the seat's turn is built as usual and `SeatRegroupDueEvent { seatId }` fires so a mode trigger can regroup it.
+  - `{ kind: 'CutShortTurnEffect'; extraSeatId: string }`: Ends the turn in progress once the current resolution finishes, then `extraSeatId` takes an extra turn, and the order resumes after the seat whose turn was cut short (same `resumeAfterSeatId` mark as `GrantExtraTurnEffect`).
 
 - [ ] **Step 1: Write the failing tests:**
   - A seat with `turnsLeft: 2` is skipped twice, its counter reads 1 then 0, and its third turn runs its phases.
@@ -128,9 +132,9 @@ Note: What changed during the build is in [the design's "Changes during the buil
 
 **Interfaces:**
 - Produces:
-  - `{ kind: 'ResetHpEffect'; seatId: string; maxHp: number; hp: number }`: sets both silently (no HP events, no Recover), and clears `chained` and `faceDown`.
-  - `AbilityModifiers.extraTargetsWhenUnarmed?: Record<string, number>`, read in `sha.ts` beside `extraTargetsWhenLastCard`: with no weapon equipped, the Sha may take that many extra targets, each within range.
-  - `roleModeTable(..., options?: { excludeCardIds?: string[]; openingHand?: (seatId: string) => number })`: drops the cards from the deck before the shuffle and sets each seat's opening hand count (default 4 for all).
+  - `{ kind: 'ResetHpEffect'; seatId: string; maxHp: number; hp: number }`: Sets both silently (no HP events, no Recover), and clears `chained` and `faceDown`.
+  - `AbilityModifiers.extraTargetsWhenUnarmed?: Record<string, number>`, read in `sha.ts` beside `extraTargetsWhenLastCard`: With no weapon equipped, the Sha may take that many extra targets, each within range.
+  - `roleModeTable(..., options?: { excludeCardIds?: string[]; openingHand?: (seatId: string) => number })`: Drops the cards from the deck before the shuffle and sets each seat's opening hand count (default 4 for all).
   - `GameRules.lubuSeatId?: string`, accepted by the protocol schema.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -171,11 +175,11 @@ Note: What changed during the build is in [the design's "Changes during the buil
 
 **Interfaces:**
 - Consumes: Task 5's `extraTargetsWhenUnarmed`, the existing `handLimitBonus` modifier and Recast.
-- Produces `SkillDefinition` exports `asura`, `divineWrath`, `divineHalberd`, `allyReforge`, and the existing `wushuang` and `mashu` reachable by id from the mode's grants.
-  - `asura`: after the Prepare Phase, once, optional: pick a hand card and a judgment card of the same suit; discard both. Offered only when such a pair exists. Same timing as Soar.
+- Produces `SkillDefinition` exports `asura`, `divineWrath`, `divineHalberd`, `allyReforge`, and the existing `matchless` and `horsemanship` reachable by id from the mode's grants.
+  - `asura`: After the Prepare Phase, once, optional: Pick a hand card and a judgment card of the same suit; discard both. Offered only when such a pair exists. Same timing as Soar.
   - `divineWrath` (compulsory): +2 cards at its owner's Draw Phase; `modifiers.handLimitBonus` returns 2.
   - `divineHalberd`: `modifiers.extraTargetsWhenUnarmed: { sha: 2 }`.
-  - `allyReforge`: Play Phase, any number of times: discard a Weapon from hand, draw 1 (calls the existing Recast path).
+  - `allyReforge`: Play Phase, any number of times: Discard a Weapon from hand, draw 1 (calls the existing Recast path).
 
 - [ ] **Step 1: Write the failing tests** for each skill, with the spec's values: Asura with a matching suit, with no match (nobody asked), and used once per phase; Divine Wrath draws 4 in the Draw Phase and lifts the hand limit by 2 only while held; Divine Halberd allows 3 targets unarmed and 1 armed; `allyReforge` turns a Weapon into 1 card and refuses a non-Weapon.
 - [ ] **Step 2: Run** `npx jest projects/content/src/lib/modes/hulaoGateSkills.spec.ts`. Expected: FAIL.
@@ -195,16 +199,16 @@ Note: What changed during the build is in [the design's "Changes during the buil
 - Produces:
   - `hulaoGateMode: GameModeDefinition` with `id: 'hulao-gate'`, `maxSeats: () => 4`, `onUnsavedDeath` returning Retreat for an Ally and `null` for Lü Bu.
   - Registry entry `MODE_REGISTRATIONS['hulao-gate']` with `sides: { list: HULAO_GATE_SIDES, rules: (s) => ({ lubuSeatId: s['lubu'][0] }) }`.
-  - `hulaoGatePool(registry, addOns): string[]`: the Identity pool less `BANNED_GENERAL_IDS`.
+  - `hulaoGatePool(registry, addOns): string[]`: The Identity pool less `BANNED_GENERAL_IDS`.
 
 - [ ] **Step 1: Write the failing tests** (build the table with `setup` and drive it with the engine helpers the Landlord spec uses):
-  - Setup: refuses other seat counts and decks; the Lü Bu seat comes from `rules.lubuSeatId` or the seeded RNG; roles follow turn order; hands are 8/4/3/5; Lightning and Indulgence are absent; Lü Bu is dealt his fixed General at 8 HP with Wushuang and Mashu; Allies get 4 disjoint candidates, none banned; Lü Bu has the first turn.
-  - Flip: after damage takes him to 3 HP he is at 4/4 with Asura, Divine Wrath, Divine Halberd and the cut-short extra turn; his hand and equipment stay; chain and face-down clear; it fires once; a hit from 8 to 0 that is not saved never flips; a Peach at 0 HP leads to the flip after the rescue; an iron chain hitting him twice flips once, after the chain.
-  - Retreat: an Ally's unsaved death retreats it, discards everything, fires the death events, and each living Ally gets draw 1 or recover 1 (recover offered only when hurt, retreating Allies not asked); its third turn regroups it at full HP with 4 cards and a normal Draw Phase.
-  - Win: both rules from Task 6 end the game through `checkWinCondition`.
+  - Setup: Refuses other seat counts and decks; the Lü Bu seat comes from `rules.lubuSeatId` or the seeded RNG; roles follow turn order; hands are 8/4/3/5; Lightning and Indulgence are absent; Lü Bu is dealt his fixed General at 8 HP with Matchless and Horsemanship; Allies get 4 disjoint candidates, none banned; Lü Bu has the first turn.
+  - Flip: After damage takes him to 3 HP he is at 4/4 with Asura, Divine Wrath, Divine Halberd and the cut-short extra turn; his hand and equipment stay; chain and face-down clear; it fires once; a hit from 8 to 0 that is not saved never flips; a Peach at 0 HP leads to the flip after the rescue; an iron chain hitting him twice flips once, after the chain.
+  - Retreat: An Ally's unsaved death retreats it, discards everything, fires the death events, and each living Ally gets draw 1 or recover 1 (recover offered only when hurt, retreating Allies not asked); its third turn regroups it at full HP with 4 cards and a normal Draw Phase.
+  - Win: Both rules from Task 6 end the game through `checkWinCondition`.
   - Allies gain `ally-reforge` when they choose their General.
 - [ ] **Step 2: Run** `npx jest projects/content/src/lib/modes/hulaoGate.spec.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** the mode like `landlord.ts`: the flip trigger on damage, HP loss and a rescue (reuse `hpDropTriggers`), the death penalty on `SeatDiedEvent`, the Regroup on `SeatRegroupDueEvent`.
+- [ ] **Step 3: Implement** the mode like `landlord.ts`: The flip trigger on damage, HP loss and a rescue (reuse `hpDropTriggers`), the death penalty on `SeatDiedEvent`, the Regroup on `SeatRegroupDueEvent`.
 - [ ] **Step 4: Run** `npx jest projects/content projects/engine`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(content): Hulao Gate mode`.
 
@@ -215,7 +219,7 @@ Note: What changed during the build is in [the design's "Changes during the buil
 - Test: `projects/server/src/rooms/roomGames.spec.ts`, `projects/server/src/rooms/roomService.spec.ts`, `projects/server/src/rooms/soloRooms.spec.ts`, `projects/protocol/src/schemas/rooms.spec.ts`
 
 **Interfaces:**
-- Consumes: the registry `sides` for `hulao-gate`.
+- Consumes: The registry `sides` for `hulao-gate`.
 - Produces: A started Hulao Gate room stores `rules.lubuSeatId` from the `lubu` member's seat; `checkRoomSetup` accepts exactly 4 members, 1 `lubu` and 3 `ally`, and refuses any other count or side mix; Vs Bots rooms open the lobby first, as Landlord does.
 
 - [ ] **Step 1: Write the failing tests:** Start with 1 Lü Bu and 3 Allies stores `lubuSeatId` and plays; two Lü Bu members, none, or three members is refused; a bot-only Vs Bots room starts with a seeded Lü Bu seat; switching the room from Hulao Gate to Identity drops the sides.
@@ -233,9 +237,9 @@ Note: What changed during the build is in [the design's "Changes during the buil
 
 **Interfaces:**
 - Consumes: `landlord.ts` in bots for the two-sides view.
-- Produces: a bot view that treats `lubu` and the three Ally roles as two public sides; bot rules for Asura, `ally-reforge`, Divine Halberd target counts and the death penalty (recover when hurt, else draw); retreating seats are never chosen as targets; the sim helper `playHulaoGateGame(seed: number)`.
+- Produces: A bot view that treats `lubu` and the three Ally roles as two public sides; bot rules for Asura, `ally-reforge`, Divine Halberd target counts and the death penalty (recover when hurt, else draw); retreating seats are never chosen as targets; the sim helper `playHulaoGateGame(seed: number)`.
 
-- [ ] **Step 1: Write the failing tests:** a bot Ally never targets a retreating seat or a fellow Ally; the death penalty picks recover when hurt and draw otherwise; a bot uses Asura on Supply Shortage with a same-suit card; a bot reforges a spare Weapon; 30 seeded bot-only games all end with a result, none throws, and both sides win at least once.
+- [ ] **Step 1: Write the failing tests:** A bot Ally never targets a retreating seat or a fellow Ally; the death penalty picks recover when hurt and draw otherwise; a bot uses Asura on Supply Shortage with a same-suit card; a bot reforges a spare Weapon; 30 seeded bot-only games all end with a result, none throws, and both sides win at least once.
 - [ ] **Step 2: Run** `npx jest --selectProjects bots sim -t "Hulao"`. Expected: FAIL.
 - [ ] **Step 3: Implement** the bot view beside the Landlord one without changing Identity's policy.
 - [ ] **Step 4: Run** `npx jest --selectProjects bots sim`. Expected: PASS.
@@ -244,15 +248,20 @@ Note: What changed during the build is in [the design's "Changes during the buil
 ### Task 11: App
 
 **Files:**
-- Modify: `projects/app/src/app/setup/setup.ts`, `projects/app/src/app/game.service.ts`, `projects/app/src/app/labels.ts`, `projects/app/src/app/game-board/role-badge.ts`, `projects/app/src/app/game-board/victory-board.ts`, `projects/app/src/app/game-board/victory-columns.ts`, the seat tile component in `projects/app/src/app/game-board/`, `projects/app/src/app/online/room-labels.ts`, `projects/app/src/app/i18n/en.ts`, `projects/app/src/app/i18n/vi.ts`, `projects/app/src/app/wiki/rules/rules-pages.ts`, `projects/app/src/app/wiki/wiki.routes.ts`
+- Modify:
+  - **Setup and services:** `projects/app/src/app/setup/setup.ts`, `projects/app/src/app/game.service.ts`, `projects/app/src/app/labels.ts`.
+  - **Board:** `projects/app/src/app/game-board/role-badge.ts`, `projects/app/src/app/game-board/victory-board.ts`, `projects/app/src/app/game-board/victory-columns.ts`, the seat tile component in `projects/app/src/app/game-board/`.
+  - **Online:** `projects/app/src/app/online/room-labels.ts`.
+  - **Catalogs:** `projects/app/src/app/i18n/en.ts`, `projects/app/src/app/i18n/vi.ts`.
+  - **Wiki:** `projects/app/src/app/wiki/rules/rules-pages.ts`, `projects/app/src/app/wiki/wiki.routes.ts`.
 - Create: `projects/app/src/app/wiki/rules/identity/hulao-gate.ts`
-- Test: the matching `*.spec.ts` beside each, plus `identity-pages.en.spec.ts` and `identity-pages.vi.spec.ts`
+- Test: The matching `*.spec.ts` beside each, plus `identity-pages.en.spec.ts` and `identity-pages.vi.spec.ts`
 
 **Interfaces:**
-- Consumes: the registry entry and the engine state; no rule logic in components.
-- Produces: the offline "Lü Bu" field ("You" or "Random") passing `lubuSeatId`; role badges "Lü Bu", "Vanguard", "Center", "Marshal"; a Retreat tile showing turns left; a flip notice and the form label ("Divine Lü Bu", "Enraged God of War"); victory headlines "Lü Bu Wins" and "Allies Win"; English and Vietnamese (draft) catalog entries; a Hulao Gate rules page under Landlord.
+- Consumes: The registry entry and the engine state; no rule logic in components.
+- Produces: The offline "Lü Bu" field ("You" or "Random") passing `lubuSeatId`; role badges "Lü Bu", "Vanguard", "Center", "Marshal"; a Retreat tile showing turns left; a flip notice and the form label ("Divine Lü Bu", "Enraged God of War"); victory headlines "Lü Bu Wins" and "Allies Win"; English and Vietnamese (draft) catalog entries; a Hulao Gate rules page under Landlord.
 
-- [ ] **Step 1: Write the failing component specs:** the setup field appears only for this mode and sets the rule; badges render for the four roles; a seat in Retreat shows its turns left; the victory window names the side; every new catalog key exists in both languages with no id shown raw.
+- [ ] **Step 1: Write the failing component specs:** The setup field appears only for this mode and sets the rule; badges render for the four roles; a seat in Retreat shows its turns left; the victory window names the side; every new catalog key exists in both languages with no id shown raw.
 - [ ] **Step 2: Run** `npx jest --selectProjects app -t "Hulao"`. Expected: FAIL.
 - [ ] **Step 3: Implement** by following the Landlord additions in each file.
 - [ ] **Step 4: Run** `npx jest --selectProjects app` and `npm run i18n:status`. Expected: PASS; the new Vietnamese shows as draft.
@@ -264,6 +273,6 @@ Note: What changed during the build is in [the design's "Changes during the buil
 - Modify: `docs/deferrals.md` (remove "Lobby sides before Hulao Gate" if done; add anything left), `docs/architecture/content-and-extensibility.md`, `docs/superpowers/specs/2026-12-21-hulao-gate-mode-design.md` (status and "Changes during the build")
 
 - [ ] **Step 1: Update the docs** under the project's documentation style (bullets, capitals, short cells).
-- [ ] **Step 2: Run** `npm run verify`, then `npx jest`. Expected: both pass.
-- [ ] **Step 3: Look at it in a browser:** start the dev server, play a Vs Bots Hulao Gate game through the flip and one Retreat, and note what looks wrong.
+- [ ] **Step 2: Run** `npm run verify`, then `npx jest`. Expected: Both pass.
+- [ ] **Step 3: Look at it in a browser:** Start the dev server, play a Vs Bots Hulao Gate game through the flip and one Retreat, and note what looks wrong.
 - [ ] **Step 4: Commit** `docs: record Hulao Gate`.

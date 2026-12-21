@@ -48,7 +48,7 @@ describe('Hulao Gate messages', () => {
 
   it('the terms are the spec\'s', async () => {
     const vi = await DEFAULT_CATALOG_LOADERS['vi']();
-    expect([vi['setup.mode.hulaoGate'], vi['role.lubu'], vi['role.vanguard'], vi['role.center'], vi['role.marshal'], vi['seat.retreat'], vi['over.group.Allies']]).toEqual(['Hổ Lao Quan', 'Lữ Bố', 'Tiên phong', 'Trung quân', 'Đại tướng', 'Hưu chỉnh', 'Liên quân']);
+    expect([vi['setup.mode.hulaoGate'], vi['role.lubu'], vi['role.vanguard'], vi['role.center'], vi['role.marshal'], vi['seat.retreat'], vi['over.group.Allies']]).toEqual(['Hổ Lao Quan', 'Lã Bố', 'Tiên phong', 'Trung quân', 'Đại tướng', 'Hưu chỉnh', 'Liên quân']);
     expect(vi['history.regrouped']).toContain('trùng chỉnh');
   });
 });

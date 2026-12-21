@@ -246,33 +246,51 @@ Left by Identity work, but not specific to it.
 - **Priority.** Not ranked: Hulao Gate only.
 
 - **What is missing.**
-  - The death-penalty offer can go stale when Memory (OKF) heals the seat first.
+  - The death-penalty offer can go stale when Memory (OKF Bu Lianshi) heals the seat first. This can happen in a normal game: The mode's `packIds` include `okf`, so Bu Lianshi can be dealt to an Ally.
+  - **Consequence.** A wasted Recover offer: The seat is offered Recover 1 HP though it is no longer hurt.
+  - **Possible fix.** Decide between Recover and Draw when the choice opens, not when the death is handled.
 - **Why it waits.**
-  - It needs an OKF General in a Hulao Gate game, which no mode deals today.
+  - The cost is small: One wasted offer in a rare sequence.
 - **Revisit when.**
-  - Another General pool is allowed in Hulao Gate.
+  - The death penalty is next touched, or a player reports it.
 
 ### Hulao Gate: No flip on a max HP loss
 
 - **Priority.** Not ranked: Hulao Gate only.
 
 - **What is missing.**
-  - Lü Bu does not flip on `MaxHpReducedEvent`, only on HP loss.
+  - Lü Bu does not flip on `MaxHpReducedEvent`, only on damage and HP loss.
 - **Why it waits.**
-  - No card or skill in the mode lowers his max HP.
+  - Ma Dai's Sneak Attack (OKF) can lower his max HP, but it goes through `LoseHpEffect` first, so the flip still fires.
+  - No other card or skill in the mode lowers his max HP.
 - **Revisit when.**
-  - A skill that reduces max HP can reach Lü Bu in this mode.
+  - A skill that reduces max HP without an HP loss can reach Lü Bu in this mode.
+
+### Hulao Gate: Death listeners on other seats miss a Retreat
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Skills of other seats that listen for an elimination do not fire when an Ally retreats, because `applyRetreat` discards the seat's cards inline and never eliminates it.
+  - **Unnatural Death (Cao Pi).** It listens on `before:DiscardZoneEffect` for an eliminated seat (`generals/forest.ts`), so a Cao Pi Ally does not take a retreating Ally's cards.
+  - **Breaking Links.** It listens on `after:SeatEliminatedEvent` (`generals/mountain.ts`), but it is in the `god` pack, which the mode does not deal.
+  - The dead Ally's own death skills and the death penalty do run, on `after:SeatDiedEvent`.
+- **Why it waits.**
+  - The cost is small: A Cao Pi Ally does not take a retreating Ally's cards. The ruling of 2026-12-21 was to record it, with no engine change.
+- **Revisit when.**
+  - Another death listener of another seat matters in Hulao Gate, or Retreat's discard is next reworked.
 
 ### Hulao Gate: Retreat is not stored as a result
 
 - **Priority.** Not ranked: Hulao Gate only.
 
 - **What is missing.**
-  - `server/profile/seatResults.ts` stores only `eliminated`, so a seat that ended in Retreat is recorded as not eliminated.
+  - `closeGame` in `server/rooms/roomService.ts` saves seat results only for `DEFAULT_MODE_ID` (Guozhan), so no Hulao Gate seat result is stored at all.
+  - `server/profile/seatResults.ts` stores only `eliminated`, so once Hulao Gate seats are stored, a seat that ended in Retreat would be recorded as not eliminated.
 - **Why it waits.**
-  - The profile shows no per-seat detail that depends on it yet.
+  - The profile shows no per-seat detail for modes other than Guozhan yet.
 - **Revisit when.**
-  - The profile shows how a game ended for a seat.
+  - The profile stores seat results for Hulao Gate.
 
 ### Hulao Gate: Vietnamese is draft
 
@@ -280,7 +298,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - All Hulao Gate Vietnamese text is draft.
-  - "Lữ Bố" (new text) and "Lã Bố" (existing General data) need one spelling.
+  - Lü Bu is spelled "Lã Bố", as in the existing General data.
   - The terms Retreat, Regroup and Marshal await native review.
 - **Why it waits.**
   - A native speaker reviews new Vietnamese (`npm run i18n:status`).
@@ -340,8 +358,9 @@ Left by Identity work, but not specific to it.
 
 - **Priority.** Not ranked: It is shared with other modes. See [Identity by priority](#identity-by-priority).
 
+- **Done in Hulao Gate's groundwork.**
+  - The hint is generic and every mode's side ids are checked for `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
 - **What is missing.**
-  - Done in Hulao Gate's groundwork: The hint is generic and every mode's side ids are checked for `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
   - The `lobby.sidesNeeded` hint template is still positional for two sides, so a mode with three or more sides needs a rework.
   - `lobby-sides.ts` builds the `lobby.side.<id>` and `lobby.moveTo.<id>` keys with `as MessageKey` casts, which skip key checking.
   - Members with a null or unknown side show in no column (only dev rooms from before migration 0010).
