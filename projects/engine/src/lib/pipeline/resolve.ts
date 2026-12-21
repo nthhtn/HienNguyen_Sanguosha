@@ -13,11 +13,11 @@ import { decisionPending } from '../rules/activeSeat';
 import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
-import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, startWindowOpens } from '../rules/phaseSequence';
+import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
-import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, TurnAdvancedEvent } from './events';
+import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
@@ -63,7 +63,9 @@ export function resolve(state: GameState, action: Action, ctx: EngineContext): R
 // Drains the queue, then moves the game on through every phase that needs no
 // decision, until a player must act (the Start window, Play, or Discard over the hand limit), a
 // response is pending, or the game has ended. A turn owner out of play (eliminated, or gone into Retreat)
-// forfeits the rest of their turn.
+// forfeits the rest of their turn, and so does a turn cut short (Turn.cutShort) once nothing is left to resolve.
+// A regroup turn (Turn.regroupDue) enters its Start Phase only after the regroup's triggers have resolved, so the
+// regrouped owner is in play by the time the owner check reads it.
 export function advanceToDecision(state: GameState, ctx: EngineContext, budget: StepBudget = { used: 0 }): ResolveResult {
   let current = state;
   let events: GameEvent[] = [];
@@ -73,8 +75,14 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
     current = drained.state;
     events = [...events, ...drained.events];
     if (current.result || current.phase === 'GeneralSelection' || decisionPending(current)) break;
+    if (current.turn.regroupDue) {
+      const begun = beginRegroupTurn(current, ctx);
+      current = begun.state;
+      events = [...events, ...begun.events];
+      continue;
+    }
     const owner = current.seats.find((s) => s.id === current.turn.ownerSeatId);
-    const ownerOut = !!owner && !isInPlay(owner);
+    const ownerOut = (!!owner && !isInPlay(owner)) || !!current.turn.cutShort;
     if (!ownerOut && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
       throw new Error(`Phases advanced ${steps} times without reaching a player decision`);
@@ -191,9 +199,20 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   const events: GameEvent[] = [];
   // A face-down seat's turn: it turns face up instead, and the turn passes on.
   // Every seat turned up stops being face down, so this ends.
+  // A retreating seat's turn with turns left, or an extra turn of one, passes silently (retreatTurnOf): only the
+  // counter drops, and no turn number is used. Each normal turn drops a counter and each extra turn leaves the stack,
+  // so this ends too.
   while (next.turn.turnNumber !== current.turn.turnNumber) {
     const owner = current.seats.find((s) => s.id === next.turn.ownerSeatId);
-    if (!owner?.faceDown) break;
+    const retreat = retreatTurnOf(owner, current.turn.extraTurnStack.length > 0);
+    if (owner?.retreat && (retreat === 'skip' || retreat === 'count')) {
+      const left = owner.retreat.turnsLeft - (retreat === 'count' ? 1 : 0);
+      const seats = current.seats.map((s) => (s.id === owner.id ? { ...s, retreat: { turnsLeft: left } } : s));
+      current = { ...current, seats, turn: { ...next.turn, turnNumber: current.turn.turnNumber }, phase: 'End' };
+      next = advancePhaseOrTurn(current);
+      continue;
+    }
+    if (retreat === 'regroup' || !owner?.faceDown) break;
     const { faceDown: _up, ...faceUp } = owner;
     current = { ...current, seats: current.seats.map((s) => (s.id === owner.id ? faceUp : s)), turn: next.turn, phase: 'End' };
     const passed: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: owner.id, turnNumber: next.turn.turnNumber };
@@ -205,6 +224,14 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   if (turn.turnNumber !== current.turn.turnNumber) {
     const turnEvent: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: turn.ownerSeatId, turnNumber: turn.turnNumber };
     events.push(turnEvent);
+    // A retreating seat's turn with no turns left: the regroup is due, and the turn waits before Start for it
+    // (beginRegroupTurn), with the triggers of SeatRegroupDueEvent queued.
+    const owner = current.seats.find((s) => s.id === turn.ownerSeatId);
+    if (retreatTurnOf(owner, current.turn.extraTurnStack.length > 0) === 'regroup') {
+      const due: SeatRegroupDueEvent = { kind: 'SeatRegroupDueEvent', seatId: turn.ownerSeatId };
+      events.push(due);
+      return logWithTriggers({ ...current, phase: 'Start', turn: { ...turn, regroupDue: true } }, events, ctx);
+    }
     // A human holding a hidden General may reveal before the Start effects:
     // the turn waits in Start, and EndPhaseAction enters it (enterStartPhase).
     if (phase === 'Start' && skipped.length === 0 && startWindowOpens(current, turn.ownerSeatId)) {
@@ -227,6 +254,18 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
         ? { ...entered, turn: { ...turn, cardPlays: { ...turn.cardPlays, sha: 0 } } }
         : entered;
   return logWithTriggers(counted, events, ctx);
+}
+
+// A regroup turn once its regroup's triggers have resolved: the turn enters Start as any turn would (or opens its
+// Start window). If nothing regrouped the owner, it is still out of play, enters nothing, and forfeits the turn.
+function beginRegroupTurn(state: GameState, ctx: EngineContext): ResolveResult {
+  const { regroupDue: _done, ...turn } = state.turn;
+  const resumed: GameState = { ...state, turn };
+  const owner = state.seats.find((s) => s.id === turn.ownerSeatId);
+  if (!owner || !isInPlay(owner)) return { state: resumed, events: [] };
+  if (startWindowOpens(resumed, owner.id)) return { state: { ...resumed, turn: { ...turn, startWindow: true } }, events: [] };
+  const phaseEvent: PhaseChangedEvent = { kind: 'PhaseChangedEvent', seatId: owner.id, phase: 'Start' };
+  return logWithTriggers(resumed, [phaseEvent], ctx);
 }
 
 // Closes the Start window and enters Start: its PhaseChangedEvent is logged, and

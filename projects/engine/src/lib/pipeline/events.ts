@@ -136,6 +136,13 @@ export interface SeatRegroupedEvent {
   seatId: string;
 }
 
+// A retreating seat's turn came round with no turns left: a mode's trigger may regroup it (RegroupSeatEffect) before
+// the turn plays. Without one, the seat stays in Retreat and the turn is forfeited.
+export interface SeatRegroupDueEvent {
+  kind: 'SeatRegroupDueEvent';
+  seatId: string;
+}
+
 // A seat gained a skill for the rest of the game.
 export interface SkillGainedEvent { kind: 'SkillGainedEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
 // A seat lost every skill for the rest of the game.
@@ -295,6 +302,7 @@ export type EngineEvent =
   | SeatEliminatedEvent
   | SeatRetreatedEvent
   | SeatRegroupedEvent
+  | SeatRegroupDueEvent
   | SkillGainedEvent
   | SeatSilencedEvent
   | FormChosenEvent

@@ -85,6 +85,18 @@ export function advancePhaseOrTurn(state: GameState): { phase: Phase; turn: Turn
   return { phase: PHASE_ORDER[next], turn: state.turn, skipped };
 }
 
+// What a turn coming round to `seat` does while it is in Retreat (Seat.retreat): 'play' for a seat not in Retreat.
+// - 'skip': An extra turn (`extraTurn`) is passed over, the counter kept.
+// - 'count': A normal turn with turns left is passed over, and the counter drops by 1.
+// - 'regroup': A normal turn with no turns left plays, once the seat's regroup is due (SeatRegroupDueEvent).
+// A turn passed over is silent: no phases, no events, no turn number used.
+export type RetreatTurn = 'play' | 'skip' | 'count' | 'regroup';
+export function retreatTurnOf(seat: Seat | undefined, extraTurn: boolean): RetreatTurn {
+  if (!seat?.retreat || seat.eliminated) return 'play';
+  if (extraTurn) return 'skip';
+  return seat.retreat.turnsLeft > 0 ? 'count' : 'regroup';
+}
+
 function advanceTurn(turn: Turn, seats: Seat[]): Turn {
   const resume = turn.resumeAfterSeatId ?? turn.ownerSeatId;
   if (turn.extraTurnStack.length > 0) {

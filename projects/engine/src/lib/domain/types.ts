@@ -50,6 +50,12 @@ export interface Turn {
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.
   startWindow?: true;
+  // The turn was cut short (CutShortTurnEffect): once nothing is left to resolve, it ends at once, its remaining
+  // phases skipped, and the extra turn queued by the cut follows. A new turn is built without the field.
+  cutShort?: true;
+  // A retreating seat's turn with no turns left (Seat.retreat): SeatRegroupDueEvent has been raised and the turn waits
+  // before its Start Phase until that event's triggers resolve, so a mode can regroup the seat first. Absent otherwise.
+  regroupDue?: true;
 }
 
 export type Phase = 'GeneralSelection' | 'Start' | 'Judgment' | 'Draw' | 'Play' | 'Discard' | 'End';
