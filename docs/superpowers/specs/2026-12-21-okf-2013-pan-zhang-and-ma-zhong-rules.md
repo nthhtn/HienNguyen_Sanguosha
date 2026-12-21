@@ -9,7 +9,7 @@ Rules for the Identity General Pan Zhang and Ma Zhong (pack `okf`, year 2013), o
 - **Deck.** Identity, add-on pack `okf`, `year: 2013`. Id `pan-zhang-and-ma-zhong`. No counterpart in either deck.
 - **Sources.** Wording: English Sanguosha, okf2013-pan-zhang-and-ma-zhong (fetched 2026-12-21). Chinese names: the same page.
 - **Synergistic Partners.** Not applicable (Identity only).
-- **Art and voice.** No skin (placeholder) and no death voice: the id goes into `NO_DEATH_VOICE`.
+- **Art and voice.** Skin and card from the English Sanguosha page (2026-12-21, see `assets-src/generals/`), with a face crop for the phone board. No death voice: the id goes into `NO_DEATH_VOICE`.
 
 ## Vietnamese (approved by the developer, 2026-12-21)
 

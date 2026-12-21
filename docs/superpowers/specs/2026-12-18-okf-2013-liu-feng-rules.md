@@ -9,7 +9,7 @@ Rules for the Identity General Liu Feng (pack `okf`, year 2013). Written for the
 - **Deck.** Identity, add-on pack `okf`, `year: 2013`. Id `liu-feng`. No counterpart in either deck.
 - **Sources.** Wording: English Sanguosha, okf2013-liu-feng (fetched 2026-12-18). Chinese names: the same page.
 - **Synergistic Partners.** Not applicable (Identity only).
-- **Art and voice.** No skin (placeholder) and no death voice: the id goes into `NO_DEATH_VOICE`.
+- **Art and voice.** Skin and card from the English Sanguosha page (2026-12-21, see `assets-src/generals/`), with a face crop for the phone board. No death voice: the id goes into `NO_DEATH_VOICE`.
 
 ## Vietnamese (approved by the developer, 2026-12-18)
 
