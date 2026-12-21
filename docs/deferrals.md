@@ -229,6 +229,87 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A new view or log event carries seats in another shape.
 
+### Hulao Gate: Balance and Lü Bu's Weapon
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - **Balance.** In bot-only games the Allies win 29 of 30 (59 of 60 over seeds 1-60).
+  - **Weapon.** The Lü Bu bot keeps equipping a Weapon after the flip, which switches off Divine Halberd.
+- **Why it waits.**
+  - The simulator test checks correct play, not balance, and tuning was out of scope.
+- **Revisit when.**
+  - Hulao Gate bots are next tuned.
+
+### Hulao Gate: Stale death-penalty offer
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - The death-penalty offer can go stale when Memory (OKF) heals the seat first.
+- **Why it waits.**
+  - It needs an OKF General in a Hulao Gate game, which no mode deals today.
+- **Revisit when.**
+  - Another General pool is allowed in Hulao Gate.
+
+### Hulao Gate: No flip on a max HP loss
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Lü Bu does not flip on `MaxHpReducedEvent`, only on HP loss.
+- **Why it waits.**
+  - No card or skill in the mode lowers his max HP.
+- **Revisit when.**
+  - A skill that reduces max HP can reach Lü Bu in this mode.
+
+### Hulao Gate: Retreat is not stored as a result
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - `server/profile/seatResults.ts` stores only `eliminated`, so a seat that ended in Retreat is recorded as not eliminated.
+- **Why it waits.**
+  - The profile shows no per-seat detail that depends on it yet.
+- **Revisit when.**
+  - The profile shows how a game ended for a seat.
+
+### Hulao Gate: Vietnamese is draft
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - All Hulao Gate Vietnamese text is draft.
+  - "Lữ Bố" (new text) and "Lã Bố" (existing General data) need one spelling.
+  - The terms Retreat, Regroup and Marshal await native review.
+- **Why it waits.**
+  - A native speaker reviews new Vietnamese (`npm run i18n:status`).
+- **Revisit when.**
+  - A native speaker reviews the draft.
+
+### Hulao Gate: Development only, no Library pages
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - **Production.** The mode is `production: false`.
+  - **Library.** `inLibrary: false`: The mode has no Library pages.
+- **Why it waits.**
+  - The developer has not played it yet.
+- **Revisit when.**
+  - The developer has played the mode: Flip `production` and add the Library pages.
+
+### Hulao Gate: Displayed HP can lag at the flip
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - The flip's displayed HP can lag until playback settles, because the reset is silent.
+- **Why it waits.**
+  - It is cosmetic and corrects itself.
+- **Revisit when.**
+  - The board is next touched for Hulao Gate.
+
 ## Game setup
 
 ### The Identity deck (`identity`) in Game Setup
@@ -255,20 +336,19 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A pack changes how many seats Guozhan can deal.
 
-### Lobby sides before Hulao Gate
+### Lobby sides hint is positional for two sides
 
 - **Priority.** Not ranked: It is shared with other modes. See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - The `lobby.sidesNeeded` hint names Landlord and Peasants (`{landlord}` and `{peasant}` params).
+  - Done in Hulao Gate's groundwork: The hint is generic and every mode's side ids are checked for `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
+  - The `lobby.sidesNeeded` hint template is still positional for two sides, so a mode with three or more sides needs a rework.
   - `lobby-sides.ts` builds the `lobby.side.<id>` and `lobby.moveTo.<id>` keys with `as MessageKey` casts, which skip key checking.
   - Members with a null or unknown side show in no column (only dev rooms from before migration 0010).
 - **Why it waits.**
-  - Landlord is the only mode with sides today.
+  - Landlord and Hulao Gate both have two sides.
 - **Revisit when.**
-  - Before another mode declares sides (Hulao Gate):
-    - Make the `lobby.sidesNeeded` hint generic or per mode.
-    - Add a spec that every side id of every registered mode has `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
+  - A mode declares three or more sides.
 
 ### The online mode picker has rough edges
 

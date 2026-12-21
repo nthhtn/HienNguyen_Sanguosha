@@ -1,6 +1,6 @@
 # Hulao Gate mode — design
 
-Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Draft for review (revised after the developer's second rules message).
+Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented on branch `claude/hulao-gate-mode-f05954`.
 
 ## Intent
 
@@ -207,3 +207,16 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Draft for rev
 
 - **Production:** Turning the mode on for production is a separate decision.
 - **Art:** A second portrait for the Enraged God of War is possible later.
+
+## Changes during the build
+
+- **Horsemanship:** Lü Bu's Horsemanship comes from gained skills, because the `lu-bu` entry prints only Matchless. His skill ids are `matchless` and `horsemanship`.
+- **Indulgence:** Its card id is `capture`.
+- **Choosing:** Allies choose at the same time, with no first chooser and no `laterDeal`.
+- **Death event:** `SeatDiedEvent` is logged only when a mode defines `onUnsavedDeath`.
+- **After death:** Death-time skills run on `after:SeatDiedEvent` for a seat the mode keeps in the game.
+- **Selection:** Lü Bu is public during selection through `publicSeatIds`.
+- **Flip:** There is no flip event: The app derives the flip from the mark `hulao-gate:enraged`.
+- **Reset:** `ResetHpEffect` is silent.
+- **Retreat turn:** The retreating turn skip lives in `enterNextPhase`, with the decision in `retreatTurnOf`.
+- **Victory board:** It shows Retreat through `FinalSeatView.retreating`.

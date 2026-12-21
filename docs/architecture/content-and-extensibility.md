@@ -236,11 +236,25 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
 - **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
 - **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills`, `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
+- **Hulao Gate.** The fourth mode, in [hulaoGate.ts](../../projects/content/src/lib/modes/hulaoGate.ts) and `hulaoGateSkills.ts`: A fixed Lü Bu (role `lubu`) against three Allies. Spec: [Hulao Gate design](../superpowers/specs/2026-12-21-hulao-gate-mode-design.md).
+  - **Flip.** Lü Bu turns into the Enraged God of War at 4 HP or less: The mode marks him `hulao-gate:enraged` and resets his HP with `ResetHpEffect`; there is no flip event.
+  - **Allies.** An Ally who dies unsaved retreats (`onUnsavedDeath` returns `RetreatSeatEffect`) and later regroups, so only Lü Bu's death or a full Retreat ends the game.
+  - **Generic pieces it uses:** See "Engine pieces Hulao Gate added" below.
+- **Engine pieces Hulao Gate added.** All are generic: A mode opts in, and other modes' logs and state are unchanged.
+  - **Retreat.** `Seat.retreat` (`{ turnsLeft }`) takes a seat out of play without eliminating it: It holds no cards and cannot be damaged. `RetreatSeatEffect` starts it and `RegroupSeatEffect` ends it (HP to max, then it draws). Events: `SeatRetreatedEvent`, `SeatRegroupDueEvent`, `SeatRegroupedEvent`.
+  - **Retreat turns.** `enterNextPhase` skips a retreating seat's turn, and `retreatTurnOf` decides it.
+  - **Unsaved death.** `GameModeDefinition.onUnsavedDeath(state, seatId)` replaces the elimination of a seat not saved from dying (or whose max HP reached 0); `null` eliminates as usual. A mode with the hook logs `SeatDiedEvent`, and death-time skills run on `after:SeatDiedEvent`.
+  - **Cut-short turn.** `CutShortTurnEffect` ends the turn in progress and grants an extra turn to `extraSeatId`, then the normal order resumes.
+  - **Silent reset.** `ResetHpEffect` sets max HP and HP at once, with no HP events, and clears chain and face-down.
+  - **Unarmed targets.** `extraTargetsWhenUnarmed` (a card id and a count) gives more targets while the owner has no weapon equipped.
+  - **Table options.** `roleModeTable(..., options)` takes `excludeCardIds` (cards dropped from the deck) and `openingHand` (a hand count per seat).
+  - **Public during selection.** `GeneralSelectionState.publicSeatIds` lists seats whose General is shown while everyone chooses.
+  - **Final board.** `FinalSeatView.retreating` marks a seat that ended in Retreat, so the victory board shows Retreat, not Survived.
 - **Mode sides.** A mode with teams declares `ModeRegistration.sides`, in [sides.ts](../../projects/content/src/lib/modes/sides.ts). Spec: [lobby sides](../superpowers/specs/2026-12-18-lobby-sides-design.md).
   - **Declaration:** `ModeSides` holds a `list` of sides and `rules(seatsBySide)`.
   - **Helpers:** `sidesOf`, `arrivalSide`, `dealSides` and `sidesBalanced` (with the registry) drive the online lobby.
   - **Server:** Members carry a `side`, the server refuses Start with `sides_unbalanced`, and it merges `sides.rules(...)` into the game rules.
-- **Mode of a state.** `modeIdOfState` reads the mode of a saved game from its seats' roles (Landlord roles, other roles for Identity, none for Guozhan), so a restored game picks its own mode.
+- **Mode of a state.** `modeIdOfState` reads the mode of a saved game from its seats' roles (Landlord roles, Lü Bu's role for Hulao Gate, other roles for Identity, none for Guozhan), so a restored game picks its own mode.
 
 ### Modes, content packs and variants
 

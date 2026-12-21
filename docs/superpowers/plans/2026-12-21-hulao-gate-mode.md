@@ -1,5 +1,7 @@
 # Hulao Gate Mode Implementation Plan
 
+Note: What changed during the build is in [the design's "Changes during the build"](../specs/2026-12-21-hulao-gate-mode-design.md#changes-during-the-build).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A four-seat Single General mode, a fixed two-form Lü Bu against three Allies who retreat and regroup, playable offline Vs Bots and in online rooms.
