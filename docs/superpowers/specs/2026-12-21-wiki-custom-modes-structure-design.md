@@ -2,6 +2,18 @@
 
 Design for how the Rules wiki holds Landlord and the coming Hulao Gate. Size: A small-to-medium change (structure only, no new rules text beyond splitting Landlord's page).
 
+## Revision (same day, after the first build)
+
+This supersedes the "mode per tab", "pages per custom mode", "shared pages" and "addresses" decisions below. The user changed course after seeing the first build:
+
+- **One tab for all custom modes:** The Rules switch is Guozhan | Identity | **Other Modes**. Guozhan and Identity are untouched. The tab is shown while the build offers at least one custom mode.
+- **One entry per mode:** The Other Modes index lists one entry per custom mode (now Landlord only). There are no shared Turn, Attack, Judgment or Glossary pages in this tab: Identity is the basic mode, and its pages stay in the Identity tab.
+- **An entry composes the differences from the basic mode:** One page, a lead saying it is based on Identity, then sections with an On this page bar, each saying only what differs: Setup Differences, Rule Changes, Winning, Skills.
+- **Addresses:** `/wiki/rules/other/<slug>`. `/wiki/rules/other` opens the first offered mode. `/wiki/rules/identity/landlord` redirects to `/wiki/rules/other/landlord`. The `/wiki/rules/landlord/*` addresses from the first build were never merged and are dropped.
+- **Registry:** `CUSTOM_RULES_MODES` holds an id, a slug and the entry's label. Adding a mode is one entry, one page component and one route.
+- **Dropped from the first build:** The `<key>.<modeId>` text override, link remapping, the Landlord glossary/HP/damage text siblings and the glossary check, because no shared page shows in a custom mode any more.
+- **Tab name:** "Other Modes" ("Chế độ khác"), the user's pick.
+
 ## Intent
 
 - **Why:** Landlord is one page inside Identity's index, and Hulao Gate is a different shape of game (Lü Bu against a team), so a second lone page there would make Identity carry three unrelated things.
