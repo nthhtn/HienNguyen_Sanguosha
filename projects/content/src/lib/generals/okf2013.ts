@@ -2,10 +2,11 @@ import type { Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState,
 import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
 import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { AMBUSH_PLAYS, attackRange, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
 import { stashZoneOf } from '../shared/farm';
+import { equipSlotOf } from '../cards/equipment';
 import { seatCardOptions } from '../shared/choices';
 import { untargetableBy } from '../shared/abilities';
 
@@ -452,4 +453,63 @@ export const nervesOfSteel: SkillDefinition = {
   ],
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }];
+// Release Into Abyss (Yu Fan, may): whenever a card of his is discarded from his hand or equipment (a cost, the Discard Phase, or a
+// seat's Tool; MoveCardEffect.discard marks a discard), he may put it on top of the Draw Pile instead. One ask per card. The
+// declined move is re-queued without the marker so it is not asked again.
+type MoveStep = Extract<Effect, { kind: 'MoveCardEffect' }>;
+export const releaseIntoAbyss: SkillDefinition = {
+  id: 'release-into-abyss',
+  triggers: [
+    on<MoveStep>('before:MoveCardEffect', {
+      condition: (state, move, owner) => {
+        if (!move.discard || move.toTop || !isLiving(state, owner.seatId)) return false;
+        const from = state.zones.find((z) => z.cards.some((c) => c.instanceId === move.cardInstanceId));
+        return !!from && from.ownerSeatId === owner.seatId && (from.kind === 'hand' || from.kind === 'equip') && state.zones.find((z) => z.id === move.toZoneId)?.kind === 'discardPile';
+      },
+      effect: (state, move, owner): Effect[] => {
+        const { discard: _marked, ...plain } = move;
+        return [ask(owner, [used(owner, 'released'), { ...plain, toZoneId: requireZoneOfKind(state.zones, 'drawPile').id, toTop: true }], [plain])];
+      },
+    }),
+  ],
+};
+
+// Blunt Words (Yu Fan, may): when his End Phase begins he picks any living seat (himself too). That seat turns up the top card of the
+// Draw Pile: an Equipment card is equipped at once (what it replaces is discarded) and the seat recovers 1 HP if it is hurt; any
+// other card goes to its hand.
+export const bluntWords: SkillDefinition = {
+  id: 'blunt-words',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (state, _event, owner) => [
+        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter((s) => !s.eliminated).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'reveal') }, onCancel: [] })]),
+      ],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'reveal') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      return target && isLiving(state, target) ? [{ kind: 'RevealToProcessingEffect', count: 1 }, skillStep(owner, 'resolve', { target })] : [];
+    }
+    const target = step.data?.['target'] as string;
+    const processing = requireZoneOfKind(state.zones, 'processing');
+    const turnedUp = [...state.log].reverse().find((e): e is CardsTurnedUpEvent => e.kind === 'CardsTurnedUpEvent');
+    const card = turnedUp?.cards.find((c) => processing.cards.some((p) => p.instanceId === c.instanceId));
+    if (!card) return [];
+    if (!isLiving(state, target)) return discardMoves(state, [card.instanceId]);
+    const slot = registry!.cards.get(card.definitionId)?.category === 'equipment' ? equipSlotOf(card.definitionId) : null;
+    if (!slot) return [used(owner, 'dealt', target), { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: handZoneId(state, target), onlyFrom: processing.id }];
+    const worn = state.zones.find((z) => z.id === equipZoneId(state, target))?.cards ?? [];
+    const replaced = worn.filter((c) => equipSlotOf(c.definitionId) === slot);
+    return [
+      used(owner, 'equipped', target),
+      ...discardMoves(state, replaced.map((c) => c.instanceId)),
+      { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: equipZoneId(state, target), onlyFrom: processing.id },
+      ...(isHurt(state, target) ? [heal(target, 1, owner.seatId)] : []),
+    ];
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }, { id: 'yu-fan', skills: [releaseIntoAbyss, bluntWords] }];

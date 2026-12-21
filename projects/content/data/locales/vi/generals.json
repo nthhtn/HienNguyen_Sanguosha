@@ -1266,5 +1266,19 @@
         "text": "Mỗi khi Chu Nhiên gây sát thương, ông có thể rút ngay 1 lá bài và kết thúc lượt hiện tại. Mọi hiệu ứng còn lại bị bỏ qua khi kỹ năng này được kích hoạt."
       }
     }
+  },
+  "yu-fan": {
+    "name": "Ngu Phiên",
+    "title": "Kẻ sĩ cuồng trực",
+    "skills": {
+      "release-into-abyss": {
+        "name": "Túng huyền",
+        "text": "Mỗi khi Ngu Phiên bỏ bài, ông có thể đặt các lá bài đó lên đầu chồng bài rút thay vì bỏ chúng."
+      },
+      "blunt-words": {
+        "name": "Trực ngôn",
+        "text": "Khi lượt của Ngu Phiên kết thúc, ông có thể chọn một người chơi bất kỳ. Người đó lật lá bài trên cùng của chồng bài rút. Nếu là lá trang bị, người đó trang bị nó và hồi 1 Sinh lực. Nếu không, lá bài vào bài trên tay người đó."
+      }
+    }
   }
 }

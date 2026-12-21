@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "06a8ca3213a4a2b867ac31ec04a4959b84c5702cb40ab67e9ed446fc276718d3",
+    "output": "d895ecf46d51d17e6e01b12651f45afb9dbbb9c93ee08607948766409f29698b",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "06a8ca3213a4a2b867ac31ec04a4959b84c5702cb40ab67e9ed446fc276718d3"
+      "preview/index.json": "d895ecf46d51d17e6e01b12651f45afb9dbbb9c93ee08607948766409f29698b"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -11295,6 +11295,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/xu-sheng_broken-arms_vi.mp4": "9a12a8865d2cd12e8760c090c2b4c33b0d8c39ca8fe0b31ad2b13e4cb3cba796"
+    }
+  },
+  "preview/wu/yu-fan_blunt-words_en.mp4": {
+    "output": "2c90889f58bc73573e6c50783930ba342247d811af37cb316dd3f29b9c6c8a63",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/yu-fan_blunt-words_en.mp4": "aa909bdcfa6980f7121359b8bf7800b0119304cbd046eb11c730c86fba37ac27"
+    }
+  },
+  "preview/wu/yu-fan_blunt-words_vi.mp4": {
+    "output": "40e1ec105ff1f707412f101b4642362d450688dc2585ce3fba5564431b40de36",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/yu-fan_blunt-words_vi.mp4": "abc39fd3b8bf479ebd7944f20ab0d159d5db026fca6c32ffc408e0da4ba0fa04"
+    }
+  },
+  "preview/wu/yu-fan_release-into-abyss_en.mp4": {
+    "output": "be0b996a2960d34bf73d8b60ad7946b3992f9a0437a8b57faef5bca0f5fefd4c",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/yu-fan_release-into-abyss_en.mp4": "6cfa7be1bda48a693175549318329c8dc6be35a46e1ea5909bf267032524ec27"
+    }
+  },
+  "preview/wu/yu-fan_release-into-abyss_vi.mp4": {
+    "output": "cf94733639faa6568f0aaac32a00bfefe665ceb008fce3c2c5ec3abcc323f014",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/yu-fan_release-into-abyss_vi.mp4": "55808848397bf7e69040adf7cab8eeda1222cbeebb02a84c970e7c6b8ed04ebb"
     }
   },
   "preview/wu/zhang-zhao-and-zhang-hong_blunt-advice_en.mp4": {

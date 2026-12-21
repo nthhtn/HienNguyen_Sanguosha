@@ -141,6 +141,10 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'dragon-roar':
       return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Nerves of Steel: the card is free; ending a foe's turn is worth it, ending his own only when little is left to play.
+    // Release Into Abyss: a spare card back on the pile is a free option; a good card is always worth it.
+    case 'release-into-abyss':
+    case 'blunt-words': // a free card or heal for an ally (the seat is picked next)
+      return true;
     case 'nerves-of-steel': {
       const turnOwner = view.seats.find((s) => s.id === view.turn.ownerSeatId);
       if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
@@ -216,6 +220,12 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       if (selection.of !== 'seats') return fireSelection(view, me, selection, registry, rank);
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Blunt Words: an ally holding the fewest cards (himself otherwise), a hurt one first; never a foe.
+    case 'blunt-words': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const friends = seats.filter((s) => s.id === me.id || isAlly(me, s, view)).sort((a, b) => Number(b.combinedHp < b.maxCombinedHp) - Number(a.combinedHp < a.maxCombinedHp) || handSize(view, a) - handSize(view, b));
+      return [(friends[0] ?? me).id];
     }
     case 'dragon-roar':
     case 'seize-weapon':

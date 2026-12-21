@@ -570,3 +570,73 @@ describe('Zhu Ran: Nerves of Steel', () => {
     expect(s.turn.ownerSeatId).not.toBe('seat-a');
   });
 });
+
+describe('Yu Fan', () => {
+  const yf = { generals: { 'seat-a': ['yu-fan', 'filler-dong-zhuo'] as [string, string] } };
+  const pile = Array.from({ length: 6 }, (_, i) => card(`p${i}`, 'shan', 'club', 2 + i));
+  const discardPileId = (s: GameState) => s.zones.find((z) => z.kind === 'discardPile')!.id;
+  const discarding = (cardId: string, o: Parameters<typeof table>[1] = yf, cards: Record<string, ReturnType<typeof card>[]> = {}) => {
+    const s = table({ 'seat-a:hand': [card('a1', 'shan', 'heart', 3), card('a2', 'peach', 'heart', 4)], 'seat-b:hand': [card('b1', 'shan', 'spade', 5)], drawPile: pile, ...cards }, o);
+    return h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: cardId, toZoneId: discardPileId(s), discard: true }]);
+  };
+
+  it('Release Into Abyss: asked when a card of his is discarded from his hand', () => {
+    expect(askedAbout(discarding('a1'))).toBe('release-into-abyss');
+  });
+
+  it('Release Into Abyss: using it puts the card on top of the Draw Pile', () => {
+    const s = h.use(discarding('a1'));
+    expect(ids(s, 'drawPile')[0]).toBe('a1');
+    expect(ids(s, 'discardPile')).toEqual([]);
+  });
+
+  it('Release Into Abyss: declining discards it and is not asked again', () => {
+    const s = h.decline(discarding('a1'));
+    expect(ids(s, 'discardPile')).toEqual(['a1']);
+    expect(askedAbout(s)).toBeNull();
+  });
+
+  it('Release Into Abyss: not for another seat\'s card, nor for a card that is used', () => {
+    expect(askedAbout(discarding('b1'))).toBeNull();
+    const s = table({ 'seat-a:hand': [card('a1', 'shan', 'heart', 3)], drawPile: pile }, yf);
+    expect(askedAbout(h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'a1', toZoneId: discardPileId(s) }]))).toBeNull();
+  });
+
+  it('Release Into Abyss: a worn card that is discarded counts too', () => {
+    expect(askedAbout(discarding('w1', yf, { 'seat-a:equip': [card('w1', 'crossbow', 'club', 1)] }))).toBe('release-into-abyss');
+  });
+
+  it('Blunt Words: asked at the start of his End Phase, any living seat', () => {
+    const s = h.act(table({ 'seat-a:hand': [], drawPile: [card('t1', 'peach', 'heart', 4)] }, { ...yf, phase: 'Play' }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBe('blunt-words');
+    expect(s.pendingChoice).toBeTruthy();
+  });
+
+  const blunt = (top: ReturnType<typeof card>, target: string, o: Parameters<typeof table>[1] = {}, cards: Record<string, ReturnType<typeof card>[]> = {}) => {
+    let s = h.act(table({ drawPile: [top, card('t2', 'shan', 'club', 2)], ...cards }, { ...yf, phase: 'Play', ...o }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    s = h.use(s);
+    return h.select(s, target);
+  };
+
+  it('Blunt Words: a non-equipment top card goes to the seat\'s hand', () => {
+    const s = blunt(card('t1', 'peach', 'heart', 4), 'seat-b');
+    expect(handIds(s, 'seat-b')).toEqual(['t1']);
+  });
+
+  it('Blunt Words: an Equipment card is worn at once and heals 1 HP when hurt', () => {
+    const s = blunt(card('t1', 'crossbow', 'club', 1), 'seat-b', { hp: { 'seat-b': 2 } });
+    expect(ids(s, 'seat-b:equip')).toEqual(['t1']);
+    expect(hp(s, 'seat-b')).toBe(3);
+  });
+
+  it('Blunt Words: a full slot is replaced: the old card is discarded', () => {
+    const s = blunt(card('t1', 'crossbow', 'club', 1), 'seat-b', {}, { 'seat-b:equip': [card('old', 'axe', 'spade', 5)] });
+    expect(ids(s, 'seat-b:equip')).toEqual(['t1']);
+    expect(ids(s, 'discardPile')).toContain('old');
+  });
+
+  it('Blunt Words: he may pick himself', () => {
+    const s = blunt(card('t1', 'peach', 'heart', 4), 'seat-a');
+    expect(handIds(s, 'seat-a')).toEqual(['t1']);
+  });
+});

@@ -530,7 +530,7 @@ function continueSelection(state: GameState, selection: PendingSelection, ids: s
   switch (then.kind) {
     case 'discard': {
       const discardPileId = requireZoneOfKind(state.zones, 'discardPile').id;
-      const moves: Effect[] = ids.map((id) => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: discardPileId }));
+      const moves: Effect[] = ids.map((id) => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: discardPileId, discard: true as const }));
       return { state: queueFront(state, [...moves, ...(then.then ?? [])]), events: [] };
     }
     case 'card-step':
@@ -693,7 +693,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const discardPile = requireZoneOfKind(state.zones, 'discardPile');
       const left = state.turn.discardsLeft;
       const owing: GameState = left === undefined ? state : { ...state, turn: { ...state.turn, discardsLeft: Math.max(0, left - 1) } };
-      return { state: queueFront(owing, [{ kind: 'MoveCardEffect', cardInstanceId: action.cardInstanceId, toZoneId: discardPile.id }]), events: [] };
+      return { state: queueFront(owing, [{ kind: 'MoveCardEffect', cardInstanceId: action.cardInstanceId, toZoneId: discardPile.id, discard: true }]), events: [] };
     }
 
     case 'ConfirmRevealsAction': {

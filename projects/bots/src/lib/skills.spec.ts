@@ -812,3 +812,11 @@ describe('Zhu Ran (Nerves of Steel)', () => {
     expect(picked(decide(asking(onTurnOf('seat-a', 1), 'nerves-of-steel')))).toBe('use');
   });
 });
+
+describe('Yu Fan (Release Into Abyss, Blunt Words)', () => {
+  const yf = { generals: { 'seat-a': ['yu-fan', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  it('uses both asks', () => {
+    expect(picked(decide(asking(table({}, yf), 'release-into-abyss')))).toBe('use');
+    expect(picked(decide(asking(table({}, yf), 'blunt-words')))).toBe('use');
+  });
+});

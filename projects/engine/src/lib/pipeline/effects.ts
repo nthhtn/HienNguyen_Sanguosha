@@ -37,7 +37,9 @@ export type Effect =
   // `countsAs`: the card counts as that card where it lands (a Tool placed
   // through a conversion).
   // `toTop`: the card goes on top of the destination (the Draw Pile's next card), not under it.
-  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true }
+  // `discard`: the card is being discarded (as a cost, in the Discard Phase, or by a Tool), not used: a skill may redirect it
+  // (Release Into Abyss).
+  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true; discard?: true }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
   // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
