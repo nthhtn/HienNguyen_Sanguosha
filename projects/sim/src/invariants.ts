@@ -31,7 +31,9 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
   for (const seat of state.seats) {
     // At 0 HP or below a seat is dying until its rescue round ends: it may
     // only be living while that round is still asking, or (finished game only)
-    // when the game's end cut the opened round short.
+    // when the game's end cut the opened round short. A retreating seat (Hulao Gate) is out of play, not living:
+    // it stays at its HP until it regroups.
+    if (seat.retreat) continue;
     const rescuePending = state.pendingResponse?.reason?.kind === 'dying' && state.pendingResponse.reason.seatId === seat.id;
     if (!seat.eliminated && seat.combinedHp <= 0 && !rescuePending && !keptAlive(state, seat.id) && !(state.result && rescueCutShort(state, seat.id))) {
       violations.push(`Seat ${seat.id} is living at ${seat.combinedHp} HP with no rescue round pending`);
@@ -156,6 +158,14 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
       if (owner?.eliminated && zone.cards.length > 0) {
         violations.push(`Eliminated seat ${owner.id} still holds ${zone.cards.length} card(s) in ${zone.id}`);
       }
+    }
+  }
+
+  // A retreating seat (Hulao Gate) holds no hand, equipment or judgment cards: Retreat discards them all at once.
+  for (const zone of state.zones.filter((z) => z.kind === 'hand' || z.kind === 'equip' || z.kind === 'judgment')) {
+    const owner = state.seats.find((s) => s.id === zone.ownerSeatId);
+    if (owner?.retreat && zone.cards.length > 0) {
+      violations.push(`Retreating seat ${owner.id} still holds ${zone.cards.length} card(s) in ${zone.id}`);
     }
   }
 
