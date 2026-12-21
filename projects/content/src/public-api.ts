@@ -43,3 +43,4 @@ export * from './lib/wikiDistance';
 export * from './lib/skill-danger';
 export { activeAbilities, answersNeededAgainst } from './lib/shared/abilities';
 export { extraCostOf, wouldStop } from './lib/shared/stops';
+export * from './lib/resolutionSpans';

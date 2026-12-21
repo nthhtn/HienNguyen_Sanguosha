@@ -551,7 +551,7 @@ From the Resolution Notice, picker and Judgment work (PR #62, 2026-11-09). The d
 - **Why it waits.**
   - Found in the final review; none changes what a player sees today.
 - **Revisit when.**
-  - Next time `resolution-spans.ts`, `playback-director.ts` or those notices are touched.
+  - Next time `resolutionSpans.ts` (content), `playback-director.ts` or those notices are touched.
 
 ### The Vietnamese text is draft
 

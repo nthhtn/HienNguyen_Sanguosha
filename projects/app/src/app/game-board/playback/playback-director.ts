@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, Signal, effect, inject, signal, untracked } from '@angular/core';
 import type { CardZone, EngineEvent, GameState, UsedCard } from 'engine';
-import { describeResolution, ResolutionNoticeContent, ResolutionSpan } from 'content';
+import { describeResolution, ResolutionNoticeContent, ResolutionSpan, resolutionSpans } from 'content';
 import { GameService } from '../../game.service';
 import { PlaybackGate } from '../../playback-gate.service';
 import { PlaybackSpeed } from '../../playback-speed.service';
@@ -8,7 +8,6 @@ import { BATCH_GAP_MS, PlannedBeat, planBeat } from './beats';
 import { foldEvent } from './displayed-state';
 import { RESOLUTION_NOTICE_REGISTRY } from './notice-registry';
 import { paceFactor } from './pace';
-import { resolutionSpans } from './resolution-spans';
 
 interface Step {
   beat: PlannedBeat;
