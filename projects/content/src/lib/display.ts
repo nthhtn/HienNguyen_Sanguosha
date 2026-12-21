@@ -262,6 +262,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'weigh-the-elephant': 'Reveal 4 cards, keep any whose ranks sum below 13',
   benevolence: 'Give your whole hand to a dying seat, turn over, it recovers 1 HP',
   'refined-strategy': 'Draw 2 cards if you used at least as many cards this turn as your HP',
+  'anxious-fear': "Compete when another seat's turn starts: win, it skips its Play Phase; lose, its distance to you counts as 1",
+  plead: 'A third seat gives you 1 hand card; unless it is a Shan, that seat is also a target of the Sha',
   'release-into-abyss': 'Put a card of yours that is about to be discarded on top of the Draw Pile',
   'blunt-words': 'Pick a seat: it turns up the top card; Equipment is worn and heals 1 HP, any other card goes to its hand',
   'nerves-of-steel': 'Draw 1 card and end the current turn after you deal damage',

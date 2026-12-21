@@ -140,8 +140,13 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
     case 'dragon-roar':
       return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    case 'anxious-fear': {
+      const starter = view.seats.find((s) => s.id === view.turn.ownerSeatId);
+      return !!starter && !isAlly(me, starter, view) && handCards(view, me).some((c) => c.rank >= 9);
+    }
     // Nerves of Steel: the card is free; ending a foe's turn is worth it, ending his own only when little is left to play.
     // Release Into Abyss: a spare card back on the pile is a free option; a good card is always worth it.
+    case 'plead': // a free card, at a bystander's cost
     case 'release-into-abyss':
     case 'blunt-words': // a free card or heal for an ally (the seat is picked next)
       return true;
@@ -219,6 +224,12 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'persuade': {
       if (selection.of !== 'seats') return fireSelection(view, me, selection, registry, rank);
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Anxious Fear: only against a foe, with a card of 9 or more. Plead: the foe holding the most cards (never an ally).
+    case 'plead': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) - handSize(view, a));
       return foes.length > 0 ? [foes[0].id] : 'cancel';
     }
     // Blunt Words: an ally holding the fewest cards (himself otherwise), a hurt one first; never a foe.

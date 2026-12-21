@@ -1,10 +1,12 @@
-import type { Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
+import type { GeneralOwner, Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind, skipFlagOf } from 'engine';
 import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { AMBUSH_PLAYS, attackRange, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
+import { AMBUSH_PLAYS, attackRange, distanceOneFlag, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
+import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
+import { shaAt, shaData } from '../cards/sha';
 import { stashZoneOf } from '../shared/farm';
 import { equipSlotOf } from '../cards/equipment';
 import { seatCardOptions } from '../shared/choices';
@@ -512,4 +514,62 @@ export const bluntWords: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }, { id: 'yu-fan', skills: [releaseIntoAbyss, bluntWords] }];
+// Anxious Fear (Empress Fu, may): while she is hurt, as another living seat's Start Phase begins, she may compete with it (both need
+// a hand card). Win: that seat skips its Play Phase. Lose (a tie loses): that seat's distance to her counts as 1 until the turn ends.
+// Plead (Empress Fu, may): when a Sha is aimed at her she may pick a third seat (not the Sha's user) holding a hand card. It
+// picks 1 hand card, shows it and gives it to her; unless it is a Shan, it also becomes a target of that Sha.
+export const anxiousFear: SkillDefinition = {
+  id: 'anxious-fear',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'Start' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && isHurt(state, owner.seatId) && handOf(state, owner.seatId).length > 0 && handOf(state, event.seatId).length > 0,
+      effect: (state, event, owner) => [ask(owner, competeStart(state, owner, event.seatId, 'result'), [], event.seatId)],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
+    if (competing) return competing;
+    const target = step.data?.['target'] as string;
+    return [{ kind: 'SetTurnFlagEffect', flag: step.data?.['won'] ? skipFlagOf('Play') : distanceOneFlag(target, step.owner.seatId) }];
+  },
+};
+
+const pleadSeats = (state: GameState, ownerSeatId: string, userSeatId: string) => otherLivingSeatIds(state, ownerSeatId).filter((id) => id !== userSeatId && handOf(state, id).length > 0);
+export const plead: SkillDefinition = {
+  id: 'plead',
+  triggers: [
+    atStep(['sha-targeted'], {
+      condition: (state, step, owner) => owner.kind === 'general' && step.target.seatId === owner.seatId && isLiving(state, owner.seatId) && pleadSeats(state, owner.seatId, step.userSeatId).length > 0,
+      effect: (state, step, owner) => {
+        const passed = actedOn(step, owner);
+        const general = owner as GeneralOwner;
+        return [askAtStep(owner, 'plead', step, [selectionOf(state, general, { of: 'seats', eligibleIds: pleadSeats(state, general.seatId, step.userSeatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(general, 'pick', { step: passed }) }, onCancel: [passed] })], null)];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const passed = step.data?.['step'] as CardStep;
+    if (step.step === 'pick') {
+      const third = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      if (!third || !isLiving(state, third) || handOf(state, third).length === 0) return [passed];
+      return [selectionOf(state, owner, { seatId: third, targetSeatId: owner.seatId, of: 'cards', eligibleIds: handOf(state, third).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'give', { step: passed, third }) } })];
+    }
+    // 'give': the card is shown and goes to Empress Fu; unless it is a Shan its giver is a target too.
+    const third = step.data?.['third'] as string;
+    const cardId = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    const card = handOf(state, third).find((c) => c.instanceId === cardId);
+    if (!card) return [passed];
+    const more: Effect[] = card.definitionId !== 'shan' && isLiving(state, third) ? shaAt(state, passed.card, passed.userSeatId, [{ kind: 'seat', seatId: third }], shaData(passed).extra ?? 0) : [];
+    return [
+      { kind: 'ShowCardEffect', seatId: third, cardInstanceId: card.instanceId, abilityId: owner.skillId },
+      used(owner, card.definitionId === 'shan' ? 'given' : 'dragged', third),
+      ...(isLiving(state, owner.seatId) ? [{ kind: 'MoveCardEffect' as const, cardInstanceId: card.instanceId, toZoneId: handZoneId(state, owner.seatId) }] : []),
+      passed,
+      ...more,
+    ];
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }, { id: 'yu-fan', skills: [releaseIntoAbyss, bluntWords] }, { id: 'empress-fu', skills: [anxiousFear, plead] }];

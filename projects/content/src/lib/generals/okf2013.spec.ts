@@ -640,3 +640,68 @@ describe('Yu Fan', () => {
     expect(handIds(s, 'seat-a')).toEqual(['t1']);
   });
 });
+
+describe('Empress Fu', () => {
+  const ef = { generals: { 'seat-a': ['empress-fu', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 } };
+  const pile = Array.from({ length: 8 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
+  it('Anxious Fear: asked at another seat\'s Start Phase when hurt and both hold a card', () => {
+    // seat-d ends its turn: seat-a begins one, so Empress Fu is the turn owner; use seat-b's start instead.
+    const s = h.act(table({ 'seat-a:hand': [card('a1', 'shan', 'heart', 9)], 'seat-b:hand': [card('b1', 'shan', 'spade', 3)], drawPile: pile }, { ...ef, owner: 'seat-a', phase: 'Play' }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBe('anxious-fear');
+  });
+
+  it('Anxious Fear: not asked at full HP', () => {
+    const s = h.act(table({ 'seat-a:hand': [card('a1', 'shan', 'heart', 9)], 'seat-b:hand': [card('b1', 'shan', 'spade', 3)], drawPile: pile }, { generals: ef.generals, owner: 'seat-a', phase: 'Play' }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBeNull();
+  });
+
+  const competed = (mine: number, theirs: number) => {
+    let s = h.act(table({ 'seat-a:hand': [card('a1', 'shan', 'heart', mine)], 'seat-b:hand': [card('b1', 'shan', 'spade', theirs)], drawPile: pile }, { ...ef, owner: 'seat-a', phase: 'Play' }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    s = h.select(h.use(s), 'a1');
+    return h.select(s, 'b1');
+  };
+
+  it('Anxious Fear: a win makes that seat skip its Play Phase', () => {
+    const s = competed(12, 3);
+    expect(s.log.some((e) => e.kind === 'PhaseSkippedEvent' && e.seatId === 'seat-b' && e.phase === 'Play')).toBe(true);
+  });
+
+  it('Anxious Fear: a loss makes its distance to her 1 for the turn', () => {
+    const s = competed(2, 9);
+    expect(s.turn.flags?.['distance1:seat-b:seat-a']).toBe(true);
+    expect(s.turn.flags?.['skipPlay']).toBeFalsy();
+  });
+
+  const sha = card('s1', 'sha', 'spade', 7);
+  const pleaded = (givenDefinition: string) => {
+    const s = table({ 'seat-a:hand': [], 'seat-b:hand': [sha], 'seat-c:hand': [card('c1', givenDefinition, 'club', 5)], drawPile: pile }, { generals: ef.generals, owner: 'seat-b' });
+    return h.play(s, 's1', 'seat-a');
+  };
+
+  it('Plead: asked when a Sha is aimed at her and a third seat holds a card', () => {
+    expect(askedAbout(pleaded('shan'))).toBe('plead');
+  });
+
+  it('Plead: the third seat gives her its card; a Shan spares it', () => {
+    let s = h.select(h.use(pleaded('shan')), 'seat-c');
+    s = h.select(s, 'c1');
+    expect(handIds(s, 'seat-a')).toContain('c1');
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-a');
+    s = h.pass(s);
+    expect(hp(s, 'seat-c')).toBe(4);
+  });
+
+  it('Plead: any other card makes the giver a target of the Sha too', () => {
+    let s = h.select(h.use(pleaded('peach')), 'seat-c');
+    s = h.select(s, 'c1');
+    s = h.pass(s);
+    s = h.pass(s);
+    expect(hp(s, 'seat-a')).toBe(3);
+    expect(hp(s, 'seat-c')).toBe(3);
+  });
+
+  it('Plead: the attacker is never the third seat', () => {
+    const s = h.use(pleaded('shan'));
+    expect(s.pendingSelection!.eligibleIds).not.toContain('seat-b');
+  });
+});

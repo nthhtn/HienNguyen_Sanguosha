@@ -820,3 +820,16 @@ describe('Yu Fan (Release Into Abyss, Blunt Words)', () => {
     expect(picked(decide(asking(table({}, yf), 'blunt-words')))).toBe('use');
   });
 });
+
+describe('Empress Fu (Anxious Fear, Plead)', () => {
+  const ef = { generals: { 'seat-a': ['empress-fu', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Wei', 'seat-d': 'Wu' } as const };
+  it('Anxious Fear: against a foe whose turn starts, with a high card', () => {
+    const hand = { 'seat-a:hand': [card('h', 'shan', 'heart', 11)] };
+    expect(picked(decide(asking(table(hand, { ...ef, owner: 'seat-c' }), 'anxious-fear')))).toBe('use');
+    expect(picked(decide(asking(table(hand, { ...ef, owner: 'seat-b' }), 'anxious-fear')))).toBe('decline');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 4)] }, { ...ef, owner: 'seat-c' }), 'anxious-fear')))).toBe('decline');
+  });
+  it('Plead: always asked for', () => {
+    expect(picked(decide(asking(table({}, ef), 'plead')))).toBe('use');
+  });
+});
