@@ -14,6 +14,7 @@ import { CardInfoDialog, CardInfoDialogData } from '../card-info-dialog';
 import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog';
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
+import { lubuForm } from '../lubu-form';
 import { SLOT_ICONS } from './phone-seat-tile';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
@@ -188,8 +189,13 @@ export class SeatDetailsDialog {
     if (!seat) return [];
     const t = (key: MessageKey) => this.i18n.t(key);
     const states: string[] = [];
+    const form = lubuForm(seat);
+    if (form) states.push(t(form === 'enraged' ? 'seat.lubuForm.enraged' : 'seat.lubuForm.divine'));
     if (seat.eliminated) states.push(t('seat.eliminated'));
-    else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
+    else if (seat.retreat) {
+      const n = seat.retreat.turnsLeft;
+      states.push(`${t('seat.retreat')} (${this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n })})`);
+    } else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
     if (seat.faceDown) states.push(t('seat.faceDown'));
     if (seat.chained) states.push(t('seat.chained'));
     if (seat.silenced) states.push(t('seat.noSkills'));

@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { CardInstance, Seat } from 'engine';
-import { generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
+import { generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { PhoneSeatTile, generalArtFitsFaceCrop } from './phone-seat-tile';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
@@ -57,6 +57,25 @@ describe('PhoneSeatTile', () => {
     const el = render(testSeat('seat-3', 3, { eliminated: true }));
     expect(el.querySelector('.tile')!.classList).toContain('eliminated');
     expect(el.querySelector('.stamp')!.textContent).toContain('Eliminated');
+  });
+
+  it('stamps a retreating seat Retreat with the turns left, greys it and shows no Dying badge (Hulao Gate)', () => {
+    const el = render(testSeat('seat-3', 3, { combinedHp: 0, retreat: { turnsLeft: 1 } }));
+    expect(el.querySelector('.tile')!.classList).toContain('retreating');
+    expect(el.querySelector('.tile')!.classList).not.toContain('dying');
+    const stamp = el.querySelector('.stamp.retreat-stamp')!;
+    expect(stamp.textContent).toContain('Retreat');
+    expect(stamp.querySelector('.retreat-turns')!.textContent).toBe('1 turn left');
+    expect(el.querySelector('.badges-across')).toBeNull();
+    expect(render(testSeat('seat-3', 3, { retreat: { turnsLeft: 3 } })).querySelector('.retreat-turns')!.textContent).toBe('3 turns left');
+  });
+
+  it("labels Lü Bu's form and no other seat's", () => {
+    expect(render(testSeat('seat-3', 3, { role: 'lubu' })).querySelector('.lubu-form')!.textContent).toBe('Divine Lü Bu');
+    const enraged = render(testSeat('seat-3', 3, { role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } })).querySelector('.lubu-form')!;
+    expect(enraged.textContent).toBe('Enraged God of War');
+    expect(enraged.getAttribute('data-form')).toBe('enraged');
+    expect(render(testSeat('seat-3', 3, { role: 'vanguard' })).querySelector('.lubu-form')).toBeNull();
   });
 
   it('shows whose turn it is and who is responding', () => {

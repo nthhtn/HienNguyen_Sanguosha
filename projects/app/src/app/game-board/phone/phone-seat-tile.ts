@@ -14,6 +14,7 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
+import { lubuForm } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
 
@@ -58,6 +59,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         }
         @if (seat().role; as role) {
           <app-role-badge class="role" [role]="role" />
+        }
+        @if (lubuFormLabel(); as lubuLabel) {
+          <span class="lubu-form" [attr.data-form]="lubuFormId()">{{ lubuLabel }}</span>
         }
         <span class="judgment" [appTutorialAnchor]="anchor.judgmentArea(seat().id)" [attr.aria-label]="'seat.judgment' | t">
           @for (box of judgment(); track box.instanceId) {
@@ -117,6 +121,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
       </div>
       @if (seat().eliminated) {
         <span class="stamp">{{ 'seat.eliminated' | t }}</span>
+      } @else if (seat().retreat) {
+        <span class="stamp retreat-stamp" role="status" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></span>
       }
       @if (cue(); as c) {
         @if (c.floatText) {
@@ -142,7 +148,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .tile.turn-owner { border: 2px solid #e0a92e; box-shadow: 0 0 0 2px rgb(224 169 46 / 0.35); }
     .tile.responding { outline: 2px dashed var(--force, #e0a92e); outline-offset: -4px; }
     .tile.dimmed { opacity: 0.55; }
-    .tile.eliminated { filter: grayscale(1); }
+    .tile.eliminated, .tile.retreating { filter: grayscale(1); }
     .tile.hit { animation: hit 0.4s; }
     @keyframes hit { 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
     .name-row {
@@ -185,6 +191,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
       padding: 0 6px; border: 2px solid #b23a2e; border-radius: 6px; background: rgb(251 247 236 / 0.9);
       color: #b23a2e; font-size: 13px; font-weight: 700; white-space: nowrap;
     }
+    .retreat-turns { display: block; font-size: 12px; font-weight: 500; text-align: center; }
+    .lubu-form { flex: none; padding: 0 4px; border-radius: 4px; background: rgb(255 255 255 / 0.85); color: #b23a2e; font-size: 12px; font-weight: 700; }
     .badge {
       display: block; padding: 1px 3px; border-radius: 4px; text-align: center; overflow-wrap: anywhere;
       background: rgb(43 37 32 / 0.9); color: #fbf7ec; font-size: 12px; font-weight: 500; line-height: 1.1;
@@ -235,7 +243,18 @@ export class PhoneSeatTile {
     return this.isBot() && name.startsWith(BOT_NAME_PREFIX) ? name.slice(BOT_NAME_PREFIX.length) : name;
   });
   protected readonly force = computed(() => seatForce(this.seat()));
-  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? this.seat().combinedHp <= 0));
+  protected readonly showDying = computed(() => !this.seat().eliminated && !this.seat().retreat && (this.dying() ?? this.seat().combinedHp <= 0));
+  // Which form Lü Bu is in (Hulao Gate), read from his seat; null for any other seat.
+  protected readonly lubuFormId = computed(() => lubuForm(this.seat()));
+  protected readonly lubuFormLabel = computed(() => {
+    const form = this.lubuFormId();
+    return form ? this.i18n.t(form === 'enraged' ? 'seat.lubuForm.enraged' : 'seat.lubuForm.divine') : null;
+  });
+  // A retreating seat's turns still to skip (Hulao Gate), under the Retreat stamp.
+  protected readonly retreatTurns = computed(() => {
+    const n = this.seat().retreat?.turnsLeft ?? 0;
+    return this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n });
+  });
   protected readonly shownDamage = computed(() => {
     const fx = this.damageEffect();
     return fx ? [fx] : [];
@@ -248,6 +267,7 @@ export class PhoneSeatTile {
       'turn-owner': this.isTurnOwner(),
       responding: this.isResponding(),
       eliminated: this.seat().eliminated,
+      retreating: !!this.seat().retreat,
       dying: this.showDying(),
       dimmed: this.dimmed(),
       hit: cue?.impact === 'hit',

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, CardZone, GameState, Seat } from 'engine';
-import { HIDDEN_GENERAL_ART_URL } from 'content';
+import { HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
 import { GeneralInfoDialog } from '../general-info-dialog';
 import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
@@ -134,6 +134,21 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Face Down');
     expect(states).toContain('Chained');
     expect(states).toContain('Eliminated');
+  });
+
+  it('says Retreat with the turns left instead of Dying, for a retreating seat at 0 HP (Hulao Gate)', () => {
+    const { el } = render(state(revealed({ combinedHp: 0, retreat: { turnsLeft: 2 } })));
+    const states = el.querySelector('.states')!.textContent!;
+    expect(states).toContain('Retreat (2 turns left)');
+    expect(states).not.toContain('Dying');
+  });
+
+  it("names Lü Bu's form, and nothing for any other seat", () => {
+    expect(render(state(revealed({ role: 'lubu' }))).el.querySelector('.states')!.textContent).toContain('Divine Lü Bu');
+    TestBed.resetTestingModule();
+    expect(render(state(revealed({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).el.querySelector('.states')!.textContent).toContain('Enraged God of War');
+    TestBed.resetTestingModule();
+    expect(render(state(revealed())).el.querySelector('.states')).toBeNull();
   });
 
   it('closes from Close', () => {
