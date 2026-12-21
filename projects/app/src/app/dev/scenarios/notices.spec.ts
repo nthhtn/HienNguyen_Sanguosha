@@ -1,7 +1,6 @@
-import { buildContentRegistry, describeResolution, RESOLUTION_NOTICES } from 'content';
+import { buildContentRegistry, describeResolution, RESOLUTION_NOTICES, resolutionSpans } from 'content';
 import { Action, GameState, getActiveSeatId, getLegalActions, redactStateForSeat } from 'engine';
 import { act, playCard } from '../recipe';
-import { resolutionSpans } from '../../game-board/playback/resolution-spans';
 import { findScenario } from './index';
 import { BoardScenario } from '../scenario';
 

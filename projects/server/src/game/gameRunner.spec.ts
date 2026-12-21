@@ -1,7 +1,7 @@
 import { ruleBasedPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
-import { buildContentRegistry, identityMode } from 'content';
-import { batchPlaybackMs, defaultActionsFor, getActiveSeatId, getLegalActions, resolve, usedCardOf } from 'engine';
+import { buildContentRegistry, identityMode, noticeDurationMs } from 'content';
+import { batchPlaybackMs, defaultActionsFor, getActiveSeatId, getLegalActions, moveCard, resolve, usedCardOf } from 'engine';
 import type { Action, EngineContext, GameState } from 'engine';
 import type { MemberKind } from 'protocol';
 import { GameRecord, GameSeat } from '../persistence/records';
@@ -1000,6 +1000,28 @@ describe('GameRunner: pacing by playback', () => {
     const [first] = runner.updateFor('p1', 0)!.legalActions;
     expect(first).toBeDefined();
     await expect(runner.submit('p1', GAME_ID, runner.seq, [first])).resolves.toBeUndefined();
+  });
+
+  it("keeps a bot and a person's new clock off the table while a Resolution Notice shows", async () => {
+    // Seat-0 holds a Harvest in its Play Phase; the bot at seat-1 picks for itself once the person has.
+    const withHarvest = (opening: GameState): GameState => {
+      const state = pastSelection(opening);
+      const harvest = state.zones.find((z) => z.kind === 'drawPile')!.cards.find((c) => c.definitionId === 'harvest')!;
+      return { ...state, zones: moveCard(state.zones, harvest.instanceId, state.seats.find((x) => x.id === 'seat-0')!.hand.zoneId) };
+    };
+    const { runner, host, scheduler } = setup({ kinds: ['human', 'bot'], connected: ['p0'], state: withHarvest, pacePlayback: true });
+    for (let i = 0; i < 10 && runner.state.phase !== 'Play'; i++) await runner.submit('p0', GAME_ID, runner.seq, defaultActionsFor(runner.state, getLegalActions(runner.state, 'seat-0', registry), registry));
+    expect(runner.state.phase).toBe('Play');
+    const play = getLegalActions(runner.state, 'seat-0', registry).find((a) => a.kind === 'PlayCardAction' && runner.state.zones.some((z) => z.cards.some((c) => c.instanceId === a.cardInstanceId && c.definitionId === 'harvest')))!;
+    await runner.submit('p0', GAME_ID, runner.seq, [play]);
+    for (let i = 0; i < 400 && !runner.state.log.some((e) => e.kind === 'ChoiceMadeEvent' && e.seatId === 'seat-1'); i++) {
+      if (getActiveSeatId(runner.state) === 'seat-0') await runner.submit('p0', GAME_ID, runner.seq, [getLegalActions(runner.state, 'seat-0', registry)[0]]);
+      else await scheduler.advance(250);
+    }
+    expect(runner.state.log.some((e) => e.kind === 'ChoiceMadeEvent' && e.seatId === 'seat-1')).toBe(true);
+    const animation = (runner as unknown as { playbackUntil: number }).playbackUntil - host.now();
+    // The last pick's beats alone are under a second at Slow; the notice adds its entry and countdown.
+    expect(animation).toBeGreaterThanOrEqual(noticeDurationMs({ seconds: 3 }));
   });
 
   it('a runner built mid-game has no animation to wait for', () => {

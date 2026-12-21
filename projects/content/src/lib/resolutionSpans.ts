@@ -1,5 +1,5 @@
 import type { EngineEvent } from 'engine';
-import type { ResolutionSpan } from 'content';
+import type { ResolutionSpan } from './resolutionNotice';
 
 export interface FoundSpan {
   span: ResolutionSpan;

@@ -1,8 +1,7 @@
-import { buildContentRegistry, describeResolution, RESOLUTION_NOTICES } from 'content';
+import { buildContentRegistry, describeResolution, RESOLUTION_NOTICES, resolutionSpans } from 'content';
 import { Action, CardInstance, GameState, getActiveSeatId, getLegalActions, moveCard, redactStateForSeat } from 'engine';
 import { act, emptyHand, playCard, setGenerals } from '../../dev/recipe';
 import { labTable } from '../../dev/lab/lab-animation';
-import { resolutionSpans } from './resolution-spans';
 
 // A real Blaze through the real engine, so the notice is checked against the events the engine truly logs.
 const registry = buildContentRegistry();

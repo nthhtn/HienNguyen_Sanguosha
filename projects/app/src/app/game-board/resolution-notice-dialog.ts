@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, GameState } from 'engine';
 import { generalInstances } from 'engine';
-import { CARD_BACK_ART_URL, NoticeText, ResolutionNoticeContent } from 'content';
+import { CARD_BACK_ART_URL, NOTICE_ENTRY_MS, NOTICE_SECONDS, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import { isIdentityState } from '../identity-state';
 import type { Force } from '../labels';
@@ -14,14 +14,7 @@ import { HpIcons } from '../hp-icons';
 import { PlayingCard } from './playing-card';
 import { SeatPortrait } from './seat-portrait';
 
-// Seconds a notice stays before it closes itself, unless its content asks for another length
-// (`ResolutionNoticeContent.seconds`). There is no button and no skip.
-export const NOTICE_SECONDS = 5;
-
-// The countdown starts once the popup has finished appearing: Material's open animation (about 150 ms) plus the
-// staggered reveal of the steps and the outcome (the last starts at 0.8 s and runs 0.35 s). Starting it earlier
-// ate into the time the player has to read.
-export const NOTICE_ENTRY_MS = 1300;
+export { NOTICE_SECONDS, NOTICE_ENTRY_MS };
 
 export interface ResolutionNoticeDialogData {
   content: ResolutionNoticeContent;

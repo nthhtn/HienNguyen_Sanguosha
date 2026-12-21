@@ -458,12 +458,12 @@ countdown (5 seconds by default; a notice can ask for more: Harvest 1.5 seconds 
 - Like the Compete popup, **locally**
   it blocks (the director holds playback from the beat that publishes it until it is dismissed, so no later
   beat, bot move or decision clock runs under it).
-- **Online** it does not (the server paces the game
-  and knows nothing of the popup, so nothing waits for it, and it is dropped when the viewer owes a
-  decision).
+- **Online** the board does not hold: It is dropped when the viewer owes a decision. The server paces
+  for it instead: `GameRunner` finds each finished resolution with the same `resolutionSpans` (in content) and adds the notice's
+  time on screen (`noticeDurationMs`: entry plus countdown) to `playbackUntil`, so no bot moves and no new clock starts under it.
 
 The `PlaybackDirector` finds each finished resolution while it plays the log
-([`resolution-spans.ts`](../../projects/app/src/app/game-board/playback/resolution-spans.ts)):
+([`resolutionSpans.ts`](../../projects/content/src/lib/resolutionSpans.ts)):
 
 - A span
   opens at a card's play, or a skill's announcement, whose id is in the content registry.
