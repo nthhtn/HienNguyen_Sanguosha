@@ -141,6 +141,7 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
     return { title, prompt, confirmLabel: tr('choice.confirm.choose') };
   }
   // The Synergistic Partners reward (Guozhan): draw 2 cards or recover 1 HP.
+  if (choice.reason.kind === 'peasant-reward') return { title: tr('choice.peasantReward.title'), prompt: tr('choice.peasantReward.prompt'), confirmLabel: tr('choice.confirm.choose') };
   if (choice.reason.kind === 'partner-reward') return { title: tr('wiki.partners'), prompt: tr('choice.partnerReward.prompt'), confirmLabel: tr('choice.confirm.choose') };
   if (choice.reason.kind !== 'choice') return null;
   const { card, targetSeatId } = choice.reason;

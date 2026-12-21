@@ -6,8 +6,11 @@ export * from './lib/modes/guozhan';
 export { identityMode, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL_IDS } from './lib/modes/identity';
 export { IDENTITY_MIN_SEATS, IDENTITY_MAX_SEATS, roleSet, dealRoles, identityResult } from './lib/modes/identityRules';
 export type { IdentityRole } from './lib/modes/identityRules';
-export { MODES, modeById, modeForDeck, PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor } from './lib/modes';
-export type { ContentPackRegistration, ModeRegistration, ModeStyle, SetupCheck } from './lib/modes';
+export { landlordMode, LANDLORD_SKILL_IDS } from './lib/modes/landlord';
+export { LANDLORD_SEATS, LANDLORD_SIDES, landlordResult } from './lib/modes/landlordRules';
+export type { LandlordRole } from './lib/modes/landlordRules';
+export { MODES, modeIdOfState, modeById, modeForDeck, PACKS, MODE_REGISTRATIONS, checkRoomSetup, deckForPacks, addOnPackIdsOf, libraryAddOnPackIds, modeStyleOf, seatLimitsFor, sidesOf, arrivalSide, dealSides, sidesBalanced } from './lib/modes';
+export type { ContentPackRegistration, ModeRegistration, ModeSide, ModeSides, ModeStyle, SetupCheck } from './lib/modes';
 export * from './lib/decks';
 export * from './lib/artSets';
 export * from './lib/assets';
@@ -19,7 +22,7 @@ export * from './lib/generalIds';
 export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,
-  cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText,
+  cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText, modeSkillText,
   reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText,
 } from './lib/display';
 export type {
@@ -40,3 +43,4 @@ export * from './lib/wikiDistance';
 export * from './lib/skill-danger';
 export { activeAbilities, answersNeededAgainst } from './lib/shared/abilities';
 export { extraCostOf, wouldStop } from './lib/shared/stops';
+export * from './lib/resolutionSpans';

@@ -170,6 +170,13 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return !!target && target.id !== me.id && isAlly(me, target, view);
     case 'strong-wine':
       return !target || target.id === me.id || isAlly(me, target, view);
+    // Soar (Landlord): only to rid itself of Lightning or Indulgence (Capture), holding 3 hand cards or more, and
+    // never when both cards it would pay are ones to keep (Peach or Shan).
+    case 'soar': {
+      const hand = leastUseful(view, registry, handCards(view, me).map((c) => c.instanceId));
+      const harmful = judgmentCardsOf(view, me).some((c) => SOAR_WORST.includes(c.definitionId));
+      return harmful && hand.length >= 3 && hand.slice(0, 2).every((id) => keepRank(view, registry, id) < 3);
+    }
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {
       const cards = handSize(view, me);
@@ -270,6 +277,9 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       }
       return leastUseful(view, registry, eligible).slice(0, 1);
     }
+    // Soar: the 2 cards it can best spare.
+    case 'soar':
+      return leastUseful(view, registry, eligible).slice(0, selection.min);
     // Unprecedented: the foe wearing the most equipment. Divine Anger: the 4 least useful cards to discard.
     case 'unprecedented': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
@@ -446,6 +456,18 @@ function leastShownSuit(view: GameState, seatId: string): CardInstance['suit'] {
 
 // The option to pick in a skill's choice of a seat, suit or label (or who gets
 // given cards); null when it isn't one the bot knows.
+// Delayed Tools Soar rids the Landlord of, worst first (Capture is the Indulgence, Starvation the Supply Shortage).
+const SOAR_WORST = ['lightning', 'capture', 'starvation'];
+
+const judgmentCardsOf = (view: GameState, me: Seat): CardInstance[] => view.zones.find((z) => z.id === me.judgment.zoneId)?.cards ?? [];
+
+// Soar's judgment card to discard: Lightning, then Capture (Indulgence), then Starvation, then any other delayed Tool.
+function soarCard(choice: PendingChoice): string | null {
+  const rank = (id: string) => (SOAR_WORST.indexOf(id) === -1 ? SOAR_WORST.length : SOAR_WORST.indexOf(id));
+  const cards = choice.options.flatMap((o) => (o.shows.kind === 'card' ? [{ id: o.id, def: o.shows.card.definitionId }] : []));
+  return [...cards].sort((a, b) => rank(a.def) - rank(b.def))[0]?.id ?? null;
+}
+
 export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, registry: ContentRegistry, rank?: TargetRanker): string | null {
   if (choice.reason.kind !== 'ability' || choice.reason.owner.kind !== 'general') return null;
   const seats = choice.options.flatMap((o) => (o.shows.kind === 'seat' ? [view.seats.find((s) => s.id === (o.shows as { seatId: string }).seatId)!] : []));
@@ -462,6 +484,8 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
   // Bequeathed Strategy: the cards are seen, not drawn. Of the two, the first is given first; a card goes to an ally, else the bot keeps it.
   if (choice.reason.abilityId === 'kingdomWars:bequeathed-strategy') return seats.length === 0 ? (choice.options[0]?.id ?? null) : (ally ?? me).id;
   switch (baseSkillId(choice.reason.abilityId)) {
+    case 'soar':
+      return soarCard(choice);
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
       return harmless?.id ?? null;

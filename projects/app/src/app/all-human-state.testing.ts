@@ -1,13 +1,13 @@
 import { Action, ContentRegistry, GameRules, GameState, createGame } from 'engine';
 import { botViewOf, ruleBasedPolicy } from 'bots';
-import { modeForDeck } from 'content';
+import { modeById } from 'content';
 import { GameService, rulesFor } from './game.service';
 import { cardDefinitionId } from './labels';
 
 // A fresh game whose every seat is a person, for service tests that drive more than one seat by hand
 // (start it with `GameService.startFromState`). The local app itself always seats bots beside Seat 0.
-export function allHumanState(registry: ContentRegistry, seatCount: number, seed: number, rules?: GameRules): GameState {
-  const mode = modeForDeck(rules?.deck);
+export function allHumanState(registry: ContentRegistry, seatCount: number, seed: number, rules?: GameRules, modeId = rules?.deck === 'identity' ? 'identity' : 'guozhan'): GameState {
+  const mode = modeById(modeId);
   const seatIds = Array.from({ length: seatCount }, (_, i) => `seat-${i}`);
   const created = createGame(mode, registry, seatIds, seed, rulesFor(mode, rules));
   return { ...created, players: created.players.map((p) => ({ ...p, kind: 'human' as const })) };

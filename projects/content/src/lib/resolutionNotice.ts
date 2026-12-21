@@ -79,3 +79,15 @@ export function describeResolution(
 ): ResolutionNoticeContent | null {
   return registry[span.sourceId]?.describe(span, view) ?? null;
 }
+
+// Seconds a notice stays before it closes itself, unless its content asks for another length
+// (`ResolutionNoticeContent.seconds`). There is no button and no skip.
+export const NOTICE_SECONDS = 5;
+
+// The countdown starts once the popup has finished appearing: Material's open animation (about 150 ms) plus the
+// staggered reveal of the steps and the outcome (the last starts at 0.8 s and runs 0.35 s). Starting it earlier
+// ate into the time the player has to read.
+export const NOTICE_ENTRY_MS = 1300;
+
+// How long a notice is on screen: its entry, then its countdown. A server reads it to keep bots and clocks off the table while it shows.
+export const noticeDurationMs = (content: Pick<ResolutionNoticeContent, 'seconds'>): number => NOTICE_ENTRY_MS + (content.seconds ?? NOTICE_SECONDS) * 1000;

@@ -8,6 +8,8 @@ export interface RoomMember {
   name: string;
   // A bot's name id; null for a person and for a bot added before bot names.
   botNameId: string | null;
+  // The member's lobby side (a mode's side id); null when the mode has none.
+  side: string | null;
   isRegistered: boolean;
   joinedAt: Date;
   // Bots are always connected.
@@ -25,6 +27,7 @@ export function memberFrom(player: RoomPlayerRecord, isRegistered: boolean, now:
     kind: player.kind,
     name: player.displayName,
     botNameId: player.botNameId,
+    side: player.side,
     isRegistered,
     joinedAt: player.joinedAt,
     connected: bot,

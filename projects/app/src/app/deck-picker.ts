@@ -1,23 +1,23 @@
 import { Component, input, model } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
-import { DEFAULT_DECK_ID, modeForDeck, modeStyleOf } from 'content';
-import type { DeckId, ModeStyle } from 'content';
+import { MODE_REGISTRATIONS } from 'content';
+import type { ModeStyle } from 'content';
 import type { MessageKey } from './i18n/messages';
 import { TPipe } from './i18n/t.pipe';
 import { ModeStyleBadge } from './mode-style-badge';
 
-// The decks the host can pick, in the order shown. A new deck is one line here
-// plus its catalog keys (and the engine's own list of decks). `identityOnly`:
-// listed always, but choosable only when the host sets `includeIdentity` (the
-// local Setup screen behind the development flag; online dialogs wait for Stage 4).
-const OPTIONS: { id: DeckId; label: MessageKey; style: ModeStyle; identityOnly?: true }[] = [
-  { id: 'kingdomWars', label: 'setup.deck.kingdomWars', style: modeStyleOf(modeForDeck('kingdomWars').id) },
-  { id: 'identity', label: 'setup.deck.identity', style: modeStyleOf(modeForDeck('identity').id), identityOnly: true },
+// The modes the host can pick, in the order shown. A new mode is one line here plus its catalog key and its
+// registration in `content`. `identityOnly`: listed always, but choosable only when the host sets `includeIdentity`
+// (the local Setup screen behind the development flag; online dialogs wait for Stage 4).
+const OPTIONS: { id: string; label: MessageKey; style: ModeStyle; identityOnly?: true }[] = [
+  { id: 'guozhan', label: 'setup.deck.kingdomWars', style: MODE_REGISTRATIONS['guozhan'].style },
+  { id: 'identity', label: 'setup.deck.identity', style: MODE_REGISTRATIONS['identity'].style, identityOnly: true },
+  { id: 'landlord', label: 'setup.mode.landlord', style: MODE_REGISTRATIONS['landlord'].style, identityOnly: true },
 ];
 
 let nextId = 0;
 
-// One radio group choosing which card distribution a game is dealt from. Shared
+// One radio group choosing which mode a game is played in. Shared
 // by every Game Setup screen; it only holds the choice, the screen decides what
 // to do with it.
 @Component({
@@ -40,9 +40,9 @@ let nextId = 0;
   `,
 })
 export class DeckPicker {
-  readonly value = model<DeckId>(DEFAULT_DECK_ID);
+  readonly value = model<string>('guozhan');
   readonly disabled = input(false);
-  // Whether the Identity radio can be chosen. Off unless the host turns it on.
+  // Whether the Identity and Landlord radios can be chosen. Off unless the host turns it on.
   readonly includeIdentity = input(false);
   protected readonly options = OPTIONS;
   protected readonly labelId = `deck-label-${nextId++}`;

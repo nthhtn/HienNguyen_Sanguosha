@@ -50,7 +50,7 @@ describe('Setup in Vietnamese', () => {
 
   it('the Expansion group in Vietnamese', () => {
     const { fixture, el } = render();
-    fixture.componentInstance.deck.set('identity');
+    fixture.componentInstance.modeId.set('identity');
     fixture.detectChanges();
     expect(text(el.querySelector('.expansion .label'))).toBe('Mở rộng');
     expect(text(el)).not.toContain('Chỉ vai của Chủ công được công khai');

@@ -63,7 +63,7 @@ describe('RoomService', () => {
         modeId: 'guozhan',
         contentPackIds: ['kingdomWars'],
         hostPlayerId: snapshot.members[0].playerId,
-        members: [{ playerId: expect.any(String), name: 'Ann', kind: 'human', seatId: null, isRegistered: true, connected: false, botControlled: false }],
+        members: [{ playerId: expect.any(String), name: 'Ann', kind: 'human', side: null, seatId: null, isRegistered: true, connected: false, botControlled: false }],
         lastGame: null,
         seatLimits: LIMITS,
       });
@@ -523,6 +523,7 @@ describe('RoomService', () => {
       const failing = (rooms: Repositories['rooms']): Repositories['rooms'] => ({
         create: (input) => rooms.create(input),
         addPlayer: (input) => rooms.addPlayer(input),
+        setSide: (playerId, side) => rooms.setSide(playerId, side),
         markLeft: (playerId, at) => rooms.markLeft(playerId, at),
         listLive: () => rooms.listLive(),
         update: async (roomId, changes, at) => {
@@ -655,6 +656,7 @@ describe('RoomService', () => {
       expect(rooms.list(await registered('Ann')).modes).toEqual([
         { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
         { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+        { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } },
       ]);
     });
 
@@ -776,5 +778,189 @@ describe('RoomService', () => {
 
       expect((await repos.rooms.listLive()).find((entry) => entry.room.id === room.id)).toBeUndefined();
     });
+  });
+});
+
+describe('RoomService lobby sides', () => {
+  // A seeded random, so a shuffle is the same on every run.
+  const seeded = (seed: number) => () => {
+    seed = (seed * 1_103_515_245 + 12_345) % 2 ** 31;
+    return seed / 2 ** 31;
+  };
+
+  // Ann (registered host, connected) in an open Landlord room, with `bots` bots added.
+  async function landlordLobby(bots: number, options: Partial<RoomServiceDeps> = {}) {
+    const ctx = await setup({ registry: registry(), ...options });
+    const ann = await ctx.registered('Ann');
+    const id = await ctx.rooms.create(ann, { seatCount: 3, rules: {}, modeId: 'landlord', displayName: 'Ann' });
+    const host = await ctx.connect(ann, id);
+    const run = (command: Parameters<RoomService['command']>[3]) => ctx.rooms.command(ann, id, host.playerId, command);
+    for (let i = 0; i < bots; i += 1) await run({ type: 'lobby.addBot' });
+    const members = () => host.connection.room?.members ?? ctx.rooms.snapshot(ann, id).members;
+    const sides = () => members().map((m) => m.side);
+    return { ...ctx, ann, id, host, run, members, sides };
+  }
+
+  it('gives each arrival the first side with room: the host, then two bots, are Landlord, Peasant, Peasant', async () => {
+    const { sides } = await landlordLobby(2);
+    expect(sides()).toEqual(['landlord', 'peasant', 'peasant']);
+  });
+
+  it('gives no side in a mode without sides', async () => {
+    const { rooms, registered, connect } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', displayName: 'Ann' });
+    const host = await connect(ann, id);
+    await rooms.command(ann, id, host.playerId, { type: 'lobby.addBot' });
+    expect(host.connection.room!.members.map((m) => m.side)).toEqual([null, null]);
+  });
+
+  it('lets a guest move only themselves: moving a bot or the host is not_host', async () => {
+    const { rooms, guest, id, run, members, sides } = await landlordLobby(1);
+    const gus = await guest('Gus');
+    await rooms.join(gus, id, 'Gus');
+    const gusId = await rooms.connect(gus, id, new FakeConnection());
+    const [host, bot] = members();
+    const move = (playerId: string, side: string) => rooms.command(gus, id, gusId, { type: 'lobby.setSide', playerId, side });
+    await expect(move(bot.playerId, 'landlord')).rejects.toEqual(code('not_host'));
+    await expect(move(host.playerId, 'peasant')).rejects.toEqual(code('not_host'));
+    await move(gusId, 'landlord');
+    expect(sides()).toEqual(['landlord', 'peasant', 'landlord']);
+    expect(members().filter((m) => m.side === 'landlord')).toHaveLength(2);
+    // The host moves a bot.
+    await run({ type: 'lobby.setSide', playerId: bot.playerId, side: 'landlord' });
+    expect(sides()).toEqual(['landlord', 'landlord', 'landlord']);
+  });
+
+  it('refuses an unknown side, and any side in a mode without sides', async () => {
+    const { run, host } = await landlordLobby(0);
+    await expect(run({ type: 'lobby.setSide', playerId: host.playerId, side: 'lord' })).rejects.toEqual(code('invalid_side'));
+    const { rooms, registered, connect } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', displayName: 'Ann' });
+    const identityHost = await connect(ann, id);
+    await expect(rooms.command(ann, id, identityHost.playerId, { type: 'lobby.setSide', playerId: identityHost.playerId, side: 'landlord' })).rejects.toEqual(code('invalid_side'));
+  });
+
+  it('refuses to move someone who is not in the room', async () => {
+    const { run } = await landlordLobby(0);
+    await expect(run({ type: 'lobby.setSide', playerId: 'nobody', side: 'peasant' })).rejects.toEqual(code('not_found'));
+  });
+
+  it('stores the side, so a restart keeps it', async () => {
+    const { repos, ann, id, run, members } = await landlordLobby(1);
+    await run({ type: 'lobby.setSide', playerId: members()[0].playerId, side: 'peasant' });
+    const restarted = new RoomService({ repos, seatLimits: LIMITS, production: false, now: () => T0, registry: registry() });
+    await restarted.restore();
+    expect(restarted.snapshot(ann, id).members.map((m) => m.side)).toEqual(['peasant', 'peasant']);
+  });
+
+  it('puts the next arrival into the side a removed member left', async () => {
+    const { run, members, sides } = await landlordLobby(2);
+    await run({ type: 'lobby.setSide', playerId: members()[0].playerId, side: 'peasant' });
+    await run({ type: 'lobby.setSide', playerId: members()[1].playerId, side: 'landlord' });
+    const landlordBot = members()[1];
+    await run({ type: 'lobby.removePlayer', playerId: landlordBot.playerId });
+    expect(sides()).toEqual(['peasant', 'peasant']);
+    await run({ type: 'lobby.addBot' });
+    expect(sides()).toEqual(['peasant', 'peasant', 'landlord']);
+  });
+
+  it('deals sides in join order when the mode gets sides, and clears them when it loses them', async () => {
+    const { rooms, registered, connect } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', displayName: 'Ann' });
+    const host = await connect(ann, id);
+    const run = (command: Parameters<RoomService['command']>[3]) => rooms.command(ann, id, host.playerId, command);
+    await run({ type: 'lobby.addBot' });
+    await run({ type: 'lobby.addBot' });
+    const sides = () => host.connection.room!.members.map((m) => m.side);
+    expect(sides()).toEqual([null, null, null]);
+    await run({ type: 'lobby.setRules', seatCount: 3, rules: {}, modeId: 'landlord' });
+    expect(sides()).toEqual(['landlord', 'peasant', 'peasant']);
+    await run({ type: 'lobby.setRules', seatCount: 4, rules: {}, modeId: 'identity' });
+    expect(sides()).toEqual([null, null, null]);
+  });
+
+  it('keeps the sides when the rules change but the mode does not', async () => {
+    const { run, members, sides } = await landlordLobby(2);
+    await run({ type: 'lobby.setSide', playerId: members()[2].playerId, side: 'landlord' });
+    await run({ type: 'lobby.setRules', seatCount: 3, rules: {}, modeId: 'landlord', contentPackIds: ['identity', 'okf'] });
+    expect(sides()).toEqual(['landlord', 'peasant', 'landlord']);
+  });
+
+  it('shuffles the sides for the host, one Landlord and two Peasants, and refuses a guest', async () => {
+    const { rooms, guest, id, run, members, sides } = await landlordLobby(1, { random: seeded(7) });
+    const gus = await guest('Gus');
+    await rooms.join(gus, id, 'Gus');
+    const gusId = await rooms.connect(gus, id, new FakeConnection());
+    await run({ type: 'lobby.setSide', playerId: members()[0].playerId, side: 'peasant' });
+    await run({ type: 'lobby.shuffleSides' });
+    expect(sides().filter((s) => s === 'landlord')).toHaveLength(1);
+    expect(sides().filter((s) => s === 'peasant')).toHaveLength(2);
+    await expect(rooms.command(gus, id, gusId, { type: 'lobby.shuffleSides' })).rejects.toEqual(code('not_host'));
+  });
+
+  it('refuses to move or shuffle once the game is running', async () => {
+    const { run, members } = await landlordLobby(2);
+    await run({ type: 'lobby.start' });
+    await expect(run({ type: 'lobby.setSide', playerId: members()[0].playerId, side: 'peasant' })).rejects.toEqual(code('in_progress'));
+    await expect(run({ type: 'lobby.shuffleSides' })).rejects.toEqual(code('in_progress'));
+  });
+
+  it('refuses to shuffle in a mode without sides', async () => {
+    const { rooms, registered, connect } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', displayName: 'Ann' });
+    const host = await connect(ann, id);
+    await expect(rooms.command(ann, id, host.playerId, { type: 'lobby.shuffleSides' })).rejects.toEqual(code('invalid_side'));
+  });
+
+  it.each([
+    ['Landlord to Identity', 'landlord', 'identity', 3, 4, ['landlord', 'peasant', 'peasant']],
+    ['Identity to Landlord', 'identity', 'landlord', 4, 3, [null, null, null]],
+  ])('changes nothing when the store fails while the mode changes, %s', async (_name, from, to, seatsFrom, seatsTo, sidesBefore) => {
+    const repos = createMemoryRepositories();
+    let failSetSide = false;
+    // Delegates to the real store; only `setSide` can be made to fail.
+    const failing = (rooms: Repositories['rooms']): Repositories['rooms'] => ({
+      ...rooms,
+      create: (input) => rooms.create(input),
+      addPlayer: (input) => rooms.addPlayer(input),
+      markLeft: (playerId, at) => rooms.markLeft(playerId, at),
+      listLive: () => rooms.listLive(),
+      update: (roomId, changes, at) => rooms.update(roomId, changes, at),
+      setSide: async (playerId, side) => {
+        if (failSetSide) throw new Error('store down');
+        return rooms.setSide(playerId, side);
+      },
+    });
+    const wrapped: Repositories = {
+      ...repos,
+      rooms: failing(repos.rooms),
+      transaction: (work) => repos.transaction((tx) => work({ ...tx, rooms: failing(tx.rooms) })),
+    };
+    const rooms = new RoomService({ repos: wrapped, seatLimits: LIMITS, production: false, now: () => T0, registry: registry() });
+    const ann = await repos.users.createRegistered({ email: 'ann@example.com', passwordHash: 'h', displayName: 'Ann', now: new Date(T0) });
+    const id = await rooms.create(ann, { seatCount: seatsFrom, rules: {}, modeId: from, displayName: 'Ann' });
+    const host = new FakeConnection();
+    const playerId = await rooms.connect(ann, id, host);
+    await rooms.command(ann, id, playerId, { type: 'lobby.addBot' });
+    await rooms.command(ann, id, playerId, { type: 'lobby.addBot' });
+    const before = rooms.snapshot(ann, id);
+    expect(before.members.map((m) => m.side)).toEqual(sidesBefore);
+
+    failSetSide = true;
+    await expect(rooms.command(ann, id, playerId, { type: 'lobby.setRules', seatCount: seatsTo, rules: {}, modeId: to })).rejects.toThrow('store down');
+
+    expect(rooms.snapshot(ann, id)).toEqual(before);
+    const stored = (await repos.rooms.listLive()).find((entry) => entry.room.id === id);
+    expect(stored?.room.modeId).toBe(from);
+    expect(stored?.players.map((p) => p.side)).toEqual(sidesBefore);
+  });
+
+  it('shows each member\'s side in the snapshot', async () => {
+    const { rooms, ann, id } = await landlordLobby(2);
+    for (const member of rooms.snapshot(ann, id).members) expect(member.side).not.toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import type { Action, GameResult, GameRules, Kingdom } from 'engine';
-import type { ActionSource, GameStatus, MemberKind, RoomStatus, RoomVisibility, UserKind } from 'protocol';
+import type { ActionSource, GameStatus, MemberKind, RoomStatus, RoomStoredRules, RoomVisibility, UserKind } from 'protocol';
 
 // Domain records: what the server works with. Database rows map to these in
 // persistence/postgres/mappers.ts, and these map to wire shapes in views/.
@@ -39,7 +39,7 @@ export interface RoomRecord {
   visibility: RoomVisibility;
   status: RoomStatus;
   seatCount: number;
-  rules: GameRules;
+  rules: RoomStoredRules;
   // The game mode and content packs; null on a Guozhan row from before this stage.
   modeId: string | null;
   contentPackIds: string[] | null;
@@ -59,6 +59,8 @@ export interface RoomPlayerRecord {
   displayName: string;
   // A bot's name id; null for a person and for a bot added before bot names.
   botNameId: string | null;
+  // The member's lobby side (a mode's side id); null when the mode has none.
+  side: string | null;
   joinedAt: Date;
   leftAt: Date | null;
 }

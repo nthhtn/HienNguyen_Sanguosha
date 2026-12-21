@@ -29,6 +29,12 @@ describe('room schemas', () => {
     expect(Value.Check(RoomRulesSchema, { deck: 'kingdomWars' })).toBe(false);
   });
 
+  it('refuses a landlord rule: the lobby sides decide the Landlord', () => {
+    const body = { seatCount: 3, rules: {}, displayName: 'Ann', modeId: 'landlord' };
+    expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { landlord: 'host' } })).toBe(false);
+    expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { landlord: 'random' } })).toBe(false);
+  });
+
   it('an empty contentPackIds or a pack id with spaces is refused', () => {
     const body = { seatCount: 4, rules: {}, displayName: 'Ann' };
     expect(Value.Check(CreateRoomBodySchema, { ...body, contentPackIds: [] })).toBe(false);

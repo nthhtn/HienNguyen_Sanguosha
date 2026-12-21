@@ -1,5 +1,5 @@
-import { lookupCard, lookupGeneral, lookupMode } from './lookup';
-import { ContentRegistry, ModeRegistry, CardDefinition, GeneralDefinition, GameModeDefinition } from './types';
+import { findSkill, lookupCard, lookupGeneral, lookupMode } from './lookup';
+import { ContentRegistry, ModeRegistry, CardDefinition, GeneralDefinition, GameModeDefinition, SkillDefinition } from './types';
 
 describe('registry lookups', () => {
   it('finds a registered card definition by id', () => {
@@ -28,5 +28,19 @@ describe('registry lookups', () => {
     };
     const modes: ModeRegistry = new Map([['guozhan', mode]]);
     expect(lookupMode(modes, 'guozhan')).toBe(mode);
+  });
+
+  it('finds a mode skill no General prints', () => {
+    const soar: SkillDefinition = { id: 'test-mode-skill' };
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map(), skills: new Map([[soar.id, soar]]) };
+    expect(findSkill(registry, 'test-mode-skill')).toBe(soar);
+  });
+
+  it('prefers a General skill over a mode skill of the same id', () => {
+    const printed: SkillDefinition = { id: 'dup' };
+    const mode: SkillDefinition = { id: 'dup' };
+    const general: GeneralDefinition = { id: 'g1', kingdom: 'Wei', maxHp: 4, skills: [printed] };
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map([['g1', general]]), skills: new Map([['dup', mode]]) };
+    expect(findSkill(registry, 'dup')).toBe(printed);
   });
 });

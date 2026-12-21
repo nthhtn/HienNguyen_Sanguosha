@@ -210,7 +210,9 @@ export type DecisionReason =
   // `cardId`: the card the decision is about (Bewilder's claim).
   | { kind: 'ability'; owner: AbilityOwner; abilityId: string; targetSeatId?: string; cardId?: string }
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
-  | { kind: 'partner-reward' };
+  | { kind: 'partner-reward' }
+  // The Landlord mode's reward for a Peasant when a Peasant dies.
+  | { kind: 'peasant-reward' };
 
 // A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
 // answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask
@@ -462,6 +464,8 @@ export interface GameRules {
   // tagged with a pack is only dealt when its pack is listed. A stored game keeps the list it started with;
   // absent means none, so the pool is the base one.
   addOnPackIds?: string[];
+  // The seat that is the Landlord (read only by the Landlord mode).
+  landlordSeatId?: string;
 }
 
 export interface GameState {

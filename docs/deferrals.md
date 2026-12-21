@@ -255,6 +255,21 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A pack changes how many seats Guozhan can deal.
 
+### Lobby sides before Hulao Gate
+
+- **Priority.** Not ranked: It is shared with other modes. See [Identity by priority](#identity-by-priority).
+
+- **What is missing.**
+  - The `lobby.sidesNeeded` hint names Landlord and Peasants (`{landlord}` and `{peasant}` params).
+  - `lobby-sides.ts` builds the `lobby.side.<id>` and `lobby.moveTo.<id>` keys with `as MessageKey` casts, which skip key checking.
+  - Members with a null or unknown side show in no column (only dev rooms from before migration 0010).
+- **Why it waits.**
+  - Landlord is the only mode with sides today.
+- **Revisit when.**
+  - Before another mode declares sides (Hulao Gate):
+    - Make the `lobby.sidesNeeded` hint generic or per mode.
+    - Add a spec that every side id of every registered mode has `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
+
 ### The online mode picker has rough edges
 
 - **Priority.** Tier 2, rank 10 of 14 (Screens). See [Identity by priority](#identity-by-priority).
@@ -536,7 +551,7 @@ From the Resolution Notice, picker and Judgment work (PR #62, 2026-11-09). The d
 - **Why it waits.**
   - Found in the final review; none changes what a player sees today.
 - **Revisit when.**
-  - Next time `resolution-spans.ts`, `playback-director.ts` or those notices are touched.
+  - Next time `resolutionSpans.ts` (content), `playback-director.ts` or those notices are touched.
 
 ### The Vietnamese text is draft
 

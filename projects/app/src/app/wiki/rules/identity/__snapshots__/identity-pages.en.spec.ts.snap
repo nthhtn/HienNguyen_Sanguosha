@@ -1,5 +1,27 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`the Identity rules pages in English landlord keeps its text and links 1`] = `
+{
+  "links": [],
+  "text": [
+    "Landlord",
+    "Three seats: One Landlord against two Peasants.",
+    "The Rules",
+    "Three players: 1 Landlord against 2 Peasants. Every role is public.",
+    "The Landlord gets +1 maximum HP and +1 HP, and goes first. Turns go counter-clockwise, as in the other modes.",
+    "The Landlord has 2 extra skills: Soar and Domineer (below).",
+    "When a Peasant is eliminated, the other Peasant chooses: draw 2 cards, or recover 1 HP.",
+    "Killing gives no reward or penalty, unlike Identity. Lord skills have no effect.",
+    "The Landlord wins when both Peasants are dead. The Peasants win when the Landlord dies, even if a Peasant has already died.",
+    "The Landlord's Skills",
+    "Soar",
+    "At the start of your Judgment Phase, you may discard 2 hand cards to discard 1 card from your judgment area.",
+    "Domineer",
+    "Compulsory. At the start of your Prepare Phase, draw 1 card. In your Play Phase, you may use 1 extra Sha.",
+  ],
+}
+`;
+
 exports[`the Identity rules pages in English lord-skills keeps its text and links 1`] = `
 {
   "links": [],

@@ -1,6 +1,9 @@
 import type { ContentRegistry, GameModeDefinition, GameRules } from 'engine';
 import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
+import { landlordMode } from './landlord';
+import { LANDLORD_SEATS, LANDLORD_SIDES } from './landlordRules';
+import type { ModeSides } from './sides';
 
 // A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
 // the room deals from; an add-on pack (`addOn`) extends that deck with Generals and has no cards of its own.
@@ -24,6 +27,8 @@ export interface ModeRegistration {
   production: boolean;
   minSeats: number;
   maxSeats(registry: ContentRegistry, rules?: GameRules): number;
+  // The sides a lobby sorts its members into before the game starts. Absent: the mode needs none.
+  sides?: ModeSides;
 }
 
 export const PACKS: Record<string, ContentPackRegistration> = {
@@ -56,7 +61,27 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     minSeats: 4,
     maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
   },
+  // Three seats: one Landlord against two Peasants. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  landlord: {
+    id: 'landlord',
+    style: 'single',
+    mode: landlordMode,
+    packIds: ['identity', 'okf'],
+    defaultPackId: 'identity',
+    production: false,
+    minSeats: LANDLORD_SEATS,
+    maxSeats: () => LANDLORD_SEATS,
+    sides: {
+      list: LANDLORD_SIDES,
+      rules: (seatsBySide) => ({ landlordSeatId: seatsBySide['landlord'][0] }),
+    },
+  },
 };
+
+// A mode's lobby sides. Undefined for an unknown mode or a mode without sides.
+export function sidesOf(modeId: string): ModeSides | undefined {
+  return Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId].sides : undefined;
+}
 
 export function modeStyleOf(modeId: string): ModeStyle {
   const mode = Object.hasOwn(MODE_REGISTRATIONS, modeId) ? MODE_REGISTRATIONS[modeId] : undefined;

@@ -15,6 +15,8 @@ describe('client message schema', () => {
     expect(valid({ type: 'lobby.makeHost', playerId: 'p1' })).toBe(true);
     expect(valid({ type: 'room.leave', reqId: 'r3' })).toBe(true);
     expect(valid({ type: 'lobby.start', reqId: 'r4' })).toBe(true);
+    expect(valid({ type: 'lobby.setSide', reqId: 'r6', playerId: 'p1', side: 'landlord' })).toBe(true);
+    expect(valid({ type: 'lobby.shuffleSides', reqId: 'r7' })).toBe(true);
     expect(valid({ type: 'game.resync' })).toBe(true);
     expect(valid({ type: 'game.submit', reqId: 'r5', gameId: GAME_ID, baseSeq: 0, actions: [{ kind: 'EndPhaseAction', seatId: 'seat-0' }] })).toBe(true);
   });
@@ -24,6 +26,9 @@ describe('client message schema', () => {
     expect(valid({ type: 'lobby.addBot', extra: true })).toBe(false);
     expect(valid({ type: 'lobby.removePlayer' })).toBe(false);
     expect(valid({ type: 'hello', protocolVersion: 1 })).toBe(false);
+    expect(valid({ type: 'lobby.setSide', playerId: 'p1' })).toBe(false);
+    expect(valid({ type: 'lobby.setSide', playerId: 'p1', side: 'landlord', extra: true })).toBe(false);
+    expect(valid({ type: 'lobby.shuffleSides', extra: true })).toBe(false);
   });
 
   it('refuses a game.submit with no actions, too many, a bad action, a negative baseSeq or a bad game id', () => {

@@ -4,7 +4,7 @@ import { Force } from '../labels';
 
 // `UnknownRole` holds a seat whose role is in neither its view nor the result (it should not happen: it is a last column
 // so the seat is shown rather than dropped).
-export type SideGroup = 'LordSide' | 'Rebels' | 'Traitor' | 'UnknownRole';
+export type SideGroup = 'LordSide' | 'Rebels' | 'Traitor' | 'LandlordSide' | 'Peasants' | 'UnknownRole';
 export type VictoryGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'WinningAmbitionist' | 'LosingAmbitionist' | SideGroup;
 
 export interface VictoryMember {
@@ -57,12 +57,12 @@ function groupOf(seat: FinalSeatView, winners: ReadonlySet<string>, ambitionistW
   return kingdomGroup(seat.kingdom);
 }
 
-const SIDE_ORDER: readonly SideGroup[] = ['LordSide', 'Rebels', 'Traitor', 'UnknownRole'];
+const SIDE_ORDER: readonly SideGroup[] = ['LordSide', 'Rebels', 'Traitor', 'LandlordSide', 'Peasants', 'UnknownRole'];
 
 // The side column of an Identity role: The Lord and Loyalists share one. A role the mode does not have, or none, is Unknown.
-const SIDE_OF_ROLE: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', loyalist: 'LordSide', rebel: 'Rebels', traitor: 'Traitor' };
+const SIDE_OF_ROLE: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', loyalist: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants' };
 // The column of each winningSide the Identity result names.
-const SIDE_OF_WINNER: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', rebel: 'Rebels', traitor: 'Traitor' };
+const SIDE_OF_WINNER: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants' };
 
 const sideOf = (role: string | null): SideGroup => (role !== null && Object.hasOwn(SIDE_OF_ROLE, role) ? SIDE_OF_ROLE[role] : 'UnknownRole');
 

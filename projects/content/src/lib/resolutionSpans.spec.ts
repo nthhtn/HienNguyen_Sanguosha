@@ -1,5 +1,5 @@
 import type { EngineEvent } from 'engine';
-import { resolutionSpans } from './resolution-spans';
+import { resolutionSpans } from './resolutionSpans';
 
 const registered = (id: string) => ['blaze', 'break', 'resurgence'].includes(id);
 const used = (as: string) => ({ as, colour: 'red' as const, physical: [] });

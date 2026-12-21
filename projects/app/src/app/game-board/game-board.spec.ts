@@ -147,7 +147,7 @@ describe('GameBoard', () => {
   });
 
   it('tells the selection view which seat is choosing', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
 
@@ -564,14 +564,14 @@ describe('GameBoard in vs-bots mode', () => {
   }
 
   it('starts loading every card picture once the board is up, so none shows an empty frame when first played', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     expect(preloadedCardArtCount()).toBeGreaterThan(30);
   });
 
   it('shows the human’s general selection straight away, with no reveal gate', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -585,7 +585,7 @@ describe('GameBoard in vs-bots mode', () => {
       { seatId: 'seat-1', ready: true, isYou: false },
     ];
     const online = (roster: typeof rows | null, startsAt: number | null = null) => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, [], undefined, 'guozhan');
       const service = gameService as unknown as { selectionRoster: unknown; gameStartsAt: unknown };
       service.selectionRoster = signal(roster);
       service.gameStartsAt = signal(startsAt);
@@ -601,7 +601,7 @@ describe('GameBoard in vs-bots mode', () => {
     });
 
     it('shows a ready seat the waiting message and the roster, not the Bots are choosing spinner', () => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, [], undefined, 'guozhan');
       gameService.submit(gameService.legalActions()[0]);
       const service = gameService as unknown as { selectionRoster: unknown };
       service.selectionRoster = signal(rows.map((r) => ({ ...r, ready: true })));
@@ -619,7 +619,7 @@ describe('GameBoard in vs-bots mode', () => {
     });
 
     it('shows no roster and no countdown in a local game', () => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, [], undefined, 'guozhan');
       const fixture = TestBed.createComponent(GameBoard);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
@@ -629,7 +629,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('shows a waiting card while the bots choose their generals', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     gameService.submit(gameService.legalActions()[0]);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
@@ -639,7 +639,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('keeps the table on seat-0 and shows the thinking bot during a bot turn', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     gameService.submit(gameService.legalActions()[0]);
     flushBots(); // through selection and any bot turns, to the human's first move
     const humanMove = gameService.legalActions().find((a) => a.kind === 'ConfirmRevealsAction' || a.kind === 'EndPhaseAction');
@@ -661,7 +661,7 @@ describe('GameBoard in vs-bots mode', () => {
   });
 
   it('shows whose turn and which phase above the table', () => {
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     gameService.submit(gameService.legalActions()[0]);
     flushBots();
     gameService.submit(gameService.legalActions().find((a) => a.kind === 'ConfirmRevealsAction')!); // Confirm past the Start window
@@ -680,7 +680,7 @@ describe('GameBoard in vs-bots mode', () => {
     jest.spyOn(ruleBasedPolicy, 'decide').mockImplementation(() => {
       throw new Error('bot exploded');
     });
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     gameService.submit(gameService.legalActions()[0]);
     jest.runOnlyPendingTimers();
     const fixture = TestBed.createComponent(GameBoard);
@@ -699,7 +699,7 @@ describe('GameBoard in vs-bots mode', () => {
     jest.spyOn(ruleBasedPolicy, 'decide').mockImplementation(() => {
       throw new Error('bot exploded');
     });
-    gameService.startGame(3, 1);
+    gameService.startGame(3, 1, [], undefined, 'guozhan');
     gameService.submit(gameService.legalActions()[0]);
     jest.runOnlyPendingTimers();
     Object.defineProperty(gameService, 'offersNewGame', { value: false });
@@ -719,7 +719,7 @@ describe('GameBoard in vs-bots mode', () => {
     // A 5-seat vs-bots Identity game on the first seed whose Lord is (or is not) the human.
     const startWhere = (lordIsHuman: boolean) => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, [], identity);
+        gameService.startGame(5, seed, [], identity, 'identity');
         if ((lordOf() === 'seat-0') === lordIsHuman) return;
       }
       throw new Error('no seed found');
@@ -783,7 +783,7 @@ describe('GameBoard in vs-bots mode', () => {
     };
     const startAsRebel = () => {
       for (let seed = 1; seed < 200; seed++) {
-        gameService.startGame(5, seed, [], identity);
+        gameService.startGame(5, seed, [], identity, 'identity');
         if (gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role === 'rebel') return;
       }
       throw new Error('no seed found');
@@ -878,7 +878,7 @@ describe('GameBoard event sounds', () => {
     gameService = TestBed.inject(GameService);
     // Not about playback: the board shows each new state at once (ruling R1).
     TestBed.inject(PlaybackSpeed).speed.set('instant');
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, [], undefined, 'guozhan');
     fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
   });
@@ -1049,7 +1049,7 @@ describe('GameBoard: the judgment popup', () => {
     fixture.detectChanges();
   };
   const start = (eliminated: string[] = []) => {
-    gameService.startGame(3, 1, [], { judgmentNotice: true });
+    gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
     settleJudgment(gameService, eliminated);
     return TestBed.createComponent(GameBoard);
   };
@@ -1236,7 +1236,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('asks inside the Judgment popup, not in a second dialog, and submits the engine’s own action', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1252,7 +1252,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('asks Judge again inside the Judgment popup, with no dialog of its own, once the verdict has played', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToContinue(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1265,7 +1265,7 @@ describe('GameBoard: the judgment popup', () => {
     });
 
     it('still opens the Ask dialog for an ask that is not a changer’s', async () => {
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-0', 1, false);
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1274,7 +1274,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('shows others only a waiting line for the seat that is asked', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-1');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1286,7 +1286,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('keeps the decision when the popup is minimized and restored', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1304,7 +1304,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('keeps its place when the language is switched while it is minimized: the rebuilt popup does not replay the sequence', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1324,7 +1324,7 @@ describe('GameBoard: the judgment popup', () => {
 
     it('does not let a half-made card pick become the answer when the clock runs out', async () => {
       jest.useFakeTimers();
-      gameService.startGame(3, 1, [], { judgmentNotice: true });
+      gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
       askToChange(gameService, 'seat-0');
       const fixture = TestBed.createComponent(GameBoard);
       await settle(fixture);
@@ -1440,7 +1440,7 @@ describe('GameBoard battle playback', () => {
     gameService.botDelayMs = 0;
     let found = false;
     for (let seed = 1; seed < 80 && !found; seed++) {
-      gameService.startGame(2, seed);
+      gameService.startGame(2, seed, [], undefined, 'guozhan');
       const inOwnPlay = () => gameService.state()!.turn.ownerSeatId === 'seat-0' && gameService.state()!.phase === 'Play';
       for (let guard = 0; guard < 2000 && !inOwnPlay() && !gameService.state()!.result; guard++) {
         const legal = gameService.legalActions();
@@ -1573,7 +1573,7 @@ describe('GameBoard battle playback', () => {
   });
 
   it('a judgment that follows another opens only once playback reaches it', async () => {
-    gameService.startGame(3, 1, [], { judgmentNotice: true });
+    gameService.startGame(3, 1, [], { judgmentNotice: true }, 'guozhan');
     settleJudgment(gameService);
     create();
     await settle();
@@ -1640,7 +1640,7 @@ describe('GameBoard battle playback', () => {
     const heal: GameState['log'][number] = { kind: 'HealEvent', target: { kind: 'seat', seatId: 'seat-0' }, amount: 1 };
 
     it('local: playback waits while a Compete popup is open', async () => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, [], undefined, 'guozhan');
       create();
       append([...compete(), heal]);
       await settle();
@@ -1658,7 +1658,7 @@ describe('GameBoard battle playback', () => {
 
     // The online board: nothing waits for playback, and the viewer's legal actions are set by the test.
     const goOnline = () => {
-      gameService.startGame(2, 1);
+      gameService.startGame(2, 1, [], undefined, 'guozhan');
       const owed = signal<Action[]>([]);
       const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown };
       online.clockWaitsForPlayback = false;
@@ -1782,7 +1782,7 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     }).compileComponents();
     gameService = TestBed.inject(GameService);
     TestBed.inject(PlaybackSpeed).speed.set('instant');
-    gameService.startGame(2, 1);
+    gameService.startGame(2, 1, [], undefined, 'guozhan');
     const owed = signal<Action[]>([pass]);
     const online = gameService as unknown as { clockWaitsForPlayback: boolean; legalActions: unknown; _state: { update(f: (s: GameState) => GameState): void } };
     online.clockWaitsForPlayback = false;
