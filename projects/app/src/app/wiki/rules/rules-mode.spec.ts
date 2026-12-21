@@ -65,6 +65,14 @@ describe('RulesMode', () => {
       expect(rules.pathFor('/wiki/identity/generals')).toBe('/wiki/identity/generals');
     });
 
+    it('uses a custom mode\'s own text for a key that has one, and Identity\'s elsewhere', async () => {
+      expect((await mode('/wiki/rules/landlord/attack')).keyFor('rules.damage.outText')).toBe('rules.damage.outText.landlord');
+      TestBed.resetTestingModule();
+      expect((await mode('/wiki/rules/identity/attack')).keyFor('rules.damage.outText')).toBe('rules.damage.outText.identity');
+      TestBed.resetTestingModule();
+      expect((await mode('/wiki/rules/landlord/attack')).keyFor('rules.damage.hpText')).toBe('rules.damage.hpText.identity');
+    });
+
     it('leaves a key with no sibling alone in a custom mode', async () => {
       expect((await mode('/wiki/rules/landlord/turn')).keyFor('rules.turn.draw')).toBe('rules.turn.draw');
     });

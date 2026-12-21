@@ -1366,6 +1366,7 @@ export const en = {
   'rules.damage.out': 'Nobody Rescues',
   'rules.damage.outText': 'The seat is eliminated and discards every card. Both Generals are revealed, and the killer is rewarded or penalized as under [[/wiki/rules/setup|Setup]].',
   'rules.damage.outText.identity': 'The seat is eliminated and discards every card. Its role is shown to everyone, and the killer is rewarded or penalized as under [[/wiki/rules/identity/winning|Winning and Kills]].',
+  'rules.damage.outText.landlord': 'The seat is eliminated and discards every card. Killing gives no reward or penalty.',
   'rules.chains.lead': 'A chained seat passes fire and thunder damage along to every other chained seat.',
   'rules.chains.chainTitle': 'Chaining and Unchaining',
   'rules.chains.chainText': 'Play {card:chains} on 1 or 2 seats at any distance, yourself included. Each unchained target becomes chained, and each chained target becomes unchained. You may also recast it: discard it and draw 1 card.',

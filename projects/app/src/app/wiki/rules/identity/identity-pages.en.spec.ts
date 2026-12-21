@@ -37,6 +37,12 @@ describe('the Identity rules pages in English', () => {
     });
   });
 
+  it('Landlord Attack and Defence promises no kill reward and links nowhere into Identity\'s Winning page', async () => {
+    const { text, links } = await readRulesPage('landlord/attack');
+    expect(text.join(' ')).toContain('Killing gives no reward or penalty.');
+    expect(links.map((l) => l.split(' ')[0])).not.toContain('/wiki/rules/identity/winning');
+  });
+
   it('Landlord Overview: the title, the goal and a link to its Rules', async () => {
     const { text, links } = await readRulesPage('landlord/overview');
     expect(text[0]).toBe('Landlord');

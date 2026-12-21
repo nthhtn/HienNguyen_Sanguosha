@@ -1365,6 +1365,7 @@ export const vi: Messages = {
   'rules.damage.out': 'Không ai cứu',
   'rules.damage.outText': 'Người chơi trận vong và bỏ mọi lá bài. Cả hai Tướng được lật, và người hạ gục được thưởng hoặc bị phạt như ở mục [[/wiki/rules/setup|Chuẩn bị]].',
   'rules.damage.outText.identity': 'Người chơi trận vong và bỏ mọi lá bài. Vai trò của họ được lật cho mọi người xem, và người hạ gục được thưởng hoặc bị phạt như ở mục [[/wiki/rules/identity/winning|Chiến thắng và hạ sát]].',
+  'rules.damage.outText.landlord': 'Người chơi trận vong và bỏ mọi lá bài. Hạ gục không được thưởng hay bị phạt.',
   'rules.chains.lead': 'Một người chơi bị xích truyền sát thương lửa và sét sang mọi người chơi bị xích khác.',
   'rules.chains.chainTitle': 'Xích và tháo xích',
   'rules.chains.chainText': 'Đánh {card:chains} vào 1 hoặc 2 người chơi ở bất kỳ khoảng cách nào, kể cả chính bạn. Mỗi mục tiêu chưa bị xích sẽ bị xích, và mỗi mục tiêu đang bị xích sẽ được tháo xích. Bạn cũng có thể đổi lại: bỏ nó và rút 1 lá bài.',
