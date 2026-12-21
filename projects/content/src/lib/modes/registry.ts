@@ -3,6 +3,8 @@ import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
 import { landlordMode } from './landlord';
 import { LANDLORD_SEATS, LANDLORD_SIDES } from './landlordRules';
+import { hulaoGateMode } from './hulaoGate';
+import { HULAO_GATE_SEATS, HULAO_GATE_SIDES } from './hulaoGateRules';
 import type { ModeSides } from './sides';
 
 // A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
@@ -77,6 +79,23 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     sides: {
       list: LANDLORD_SIDES,
       rules: (seatsBySide) => ({ landlordSeatId: seatsBySide['landlord'][0] }),
+    },
+  },
+  // Four seats: a fixed Lü Bu against three Allies. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  'hulao-gate': {
+    id: 'hulao-gate',
+    style: 'single',
+    mode: hulaoGateMode,
+    packIds: ['identity', 'okf'],
+    defaultPackId: 'identity',
+    production: false,
+    // No Library pages yet (the rules page comes with the app).
+    inLibrary: false,
+    minSeats: HULAO_GATE_SEATS,
+    maxSeats: () => HULAO_GATE_SEATS,
+    sides: {
+      list: HULAO_GATE_SIDES,
+      rules: (seatsBySide) => ({ lubuSeatId: seatsBySide['lubu'][0] }),
     },
   },
 };

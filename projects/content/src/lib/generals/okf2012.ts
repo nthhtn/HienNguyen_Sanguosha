@@ -338,18 +338,21 @@ export const pity: SkillDefinition = {
 };
 
 // Memory (Bu Lianshi, may, after she is out): she chooses a living seat that did not kill her; it recovers 1 HP and draws 3.
+// Never herself: in a mode that keeps a dead seat in the game (Hulao Gate's Retreat) she is still in play when it acts.
+const remembered = (state: GameState, event: SeatEliminatedEvent, owner: GeneralOwner): string[] =>
+  state.seats.filter((s) => isInPlay(s) && s.id !== event.killerSeatId && s.id !== owner.seatId).map((s) => s.id);
 export const memory: SkillDefinition = {
   id: 'memory',
   afterDeath: true,
   triggers: [
     on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
-      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => isInPlay(s) && s.id !== event.killerSeatId),
+      condition: (state, event, owner) => event.seatId === owner.seatId && remembered(state, event, owner).length > 0,
       // She is out, so no ask can reach her: the choice itself carries Don't (a dead seat may answer its own skill's choice).
       effect: (state, event, owner): Effect[] => [
         choiceOf(state, owner, {
           verb: 'give',
           options: [
-            ...seatOptions(state.seats.filter((s) => isInPlay(s) && s.id !== event.killerSeatId).map((s) => s.id), (id) => [used(owner, 'remembered', id), heal(id, 1), draw(id, 3)]),
+            ...seatOptions(remembered(state, event, owner), (id) => [used(owner, 'remembered', id), heal(id, 1), draw(id, 3)]),
             { id: 'decline', shows: { kind: 'decline' as const }, effects: [] },
           ],
         }),

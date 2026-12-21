@@ -371,7 +371,7 @@ describe('Identity kill rules', () => {
   it('modeById returns guozhan and identity and throws on \'nope\'', () => {
     expect(modeById('guozhan')).toBe(guozhanMode);
     expect(modeById('identity')).toBe(identityMode);
-    expect(Object.keys(MODES).sort()).toEqual(['guozhan', 'identity', 'landlord']);
+    expect(Object.keys(MODES).sort()).toEqual(['guozhan', 'hulao-gate', 'identity', 'landlord']);
     expect(() => modeById('nope')).toThrow('Unknown mode "nope"');
   });
 });
