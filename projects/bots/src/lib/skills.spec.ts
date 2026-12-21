@@ -175,6 +175,13 @@ describe('Devil', () => {
     expect(picked(decide({ ...table({ 'seat-a:hand': hand }), pendingSelection: selection }))).toEqual(['h']);
   });
 
+  it('swaps a Starvation judgment that would land on an ally, with a club', () => {
+    const starvation = { as: 'starvation', colour: 'black' as const, suit: 'spade' as const, rank: 6, physical: [card('sp', 'starvation', 'spade', 6)] };
+    const landing: Effect = { kind: 'JudgmentShownEffect', judgment: { seatId: 'seat-a', reader: { kind: 'card', card: starvation }, card: card('j', 'sha', 'spade', 9) }, acted: ['seat-a'] };
+    const clubHand = [card('c', 'shan', 'club', 2), card('k', 'sha', 'spade', 3)];
+    expect(picked(decide(asking(table({ 'seat-a:hand': clubHand, processing: [card('j', 'sha', 'spade', 9)] }), 'devil', 'seat-a', [landing])))).toBe('use');
+  });
+
   it('only picks among the cards the selection allows', () => {
     const selection: PendingSelection = {
       id: 'sel', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-a', 'devil'), abilityId: 'devil' }, of: 'cards', eligibleIds: ['p', 'k'], min: 1, max: 1,

@@ -541,6 +541,12 @@ describe('actionHistory: the Wind skills', () => {
     expect(texts([chose('Recover 1 HP')])).toEqual(['Seat 0 revealed Synergistic Partners and recovered 1 HP']);
   });
 
+  it('the Peasant reward says what was taken', () => {
+    const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'peasant-reward' }, shows: { kind: 'label', text } });
+    expect(texts([chose('Draw 2 Cards')])).toEqual(['Seat 0 drew 2 cards as the Peasant reward']);
+    expect(texts([chose('Recover 1 HP')])).toEqual(['Seat 0 recovered 1 HP as the Peasant reward']);
+  });
+
   it('Bewilder', () => {
     const answer = (text: string): EngineEvent => ({
       kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', shows: { kind: 'label', text },

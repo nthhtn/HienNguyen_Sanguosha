@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { LibraryMode } from '../../library/library-mode';
+import { FEATURE_FLAGS } from '../../feature-flags';
+import { LibraryMode, modeOffered } from '../../library/library-mode';
 import { LibraryModeSwitch } from '../../library/library-mode-switch';
 import { TPipe } from '../../i18n/t.pipe';
 import { IDENTITY_RULES_PAGES, RULES_PAGES } from './rules-pages';
@@ -58,7 +59,9 @@ export class RulesShell {
   private readonly library = inject(LibraryMode);
   // The switch shows while the build offers more than one mode (the Library's rule, not the Identity flag).
   protected readonly hasSwitch = this.library.modes.length > 1;
-  protected readonly pages = computed(() => (this.mode.identity() ? IDENTITY_RULES_PAGES : RULES_PAGES));
+  private readonly productionOnly = inject(FEATURE_FLAGS).productionContent;
+  private readonly identityPages = IDENTITY_RULES_PAGES.filter((p) => !p.modeId || modeOffered(p.modeId, this.productionOnly));
+  protected readonly pages = computed(() => (this.mode.identity() ? this.identityPages : RULES_PAGES));
   private readonly shared = computed(() => (SHARED_RULES_PAGES as readonly string[]).includes(this.mode.page()));
 
   constructor() {

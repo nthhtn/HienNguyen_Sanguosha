@@ -3,7 +3,7 @@ import { buildContentRegistry } from '../registry';
 import { guozhanMaxSeats } from './guozhan';
 import { identityMaxSeats } from './identity';
 import { MODES } from './index';
-import { MODE_REGISTRATIONS, PACKS, addOnPackIdsOf, checkRoomSetup, deckForPacks, modeStyleOf, seatLimitsFor } from './registry';
+import { MODE_REGISTRATIONS, PACKS, addOnPackIdsOf, checkRoomSetup, deckForPacks, modeStyleOf, seatLimitsFor, sidesOf } from './registry';
 import { generalPool } from './guozhan';
 
 const prod = { production: true };
@@ -119,5 +119,36 @@ describe('the OKF add-on pack', () => {
     const registry = { cards: real.cards, generals };
     expect(seatLimitsFor('identity', registry)).toEqual({ min: 4, max: 7 });
     expect(seatLimitsFor('identity', registry, ['identity', 'okf'])).toEqual({ min: 4, max: 8 });
+  });
+
+  it('Landlord is a 3 seat Single General mode that takes the Identity and OKF packs, never God, in development only', () => {
+    expect(modeStyleOf('landlord')).toBe('single');
+    expect(seatLimitsFor('landlord', buildContentRegistry())).toEqual({ min: 3, max: 3 });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+  });
+
+  describe('mode sides', () => {
+    const LANDLORD = [{ id: 'landlord', count: 1 }, { id: 'peasant', count: 2 }];
+
+    it('Landlord declares its sides and turns them into rules', () => {
+      expect(sidesOf('landlord')!.list).toEqual(LANDLORD);
+      expect(sidesOf('landlord')!.rules({ landlord: ['seat-2'], peasant: ['seat-0', 'seat-1'] })).toEqual({ landlordSeatId: 'seat-2' });
+    });
+
+    it('Identity, Guozhan and unknown modes have no sides', () => {
+      expect(sidesOf('identity')).toBeUndefined();
+      expect(sidesOf('guozhan')).toBeUndefined();
+      expect(sidesOf('nope')).toBeUndefined();
+    });
+
+    it('the counts of every mode with sides sum to its seats', () => {
+      const registry = buildContentRegistry();
+      for (const reg of Object.values(MODE_REGISTRATIONS).filter((r) => r.sides)) {
+        expect(reg.sides!.list.reduce((n, s) => n + s.count, 0)).toBe(reg.minSeats);
+        expect(reg.minSeats).toBe(reg.maxSeats(registry));
+      }
+    });
   });
 });

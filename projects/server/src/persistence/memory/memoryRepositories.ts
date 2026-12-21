@@ -378,7 +378,7 @@ class MemoryRooms implements RoomRepository {
       ...(changes.contentPackIds ? { contentPackIds: [...changes.contentPackIds] } : {}), updatedAt: now });
   }
 
-  async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; now: Date }): Promise<RoomPlayerRecord> {
+  async addPlayer(input: { roomId: string; userId: string | null; kind: RoomPlayerRecord['kind']; displayName: string; botNameId?: string; side?: string | null; now: Date }): Promise<RoomPlayerRecord> {
     if (!this.store.rooms.has(input.roomId)) throw new Error(`No room ${input.roomId}`);
     const current = [...this.store.roomPlayers.values()].filter((p) => p.roomId === input.roomId && p.leftAt === null);
     const name = input.displayName.toLowerCase();
@@ -391,11 +391,17 @@ class MemoryRooms implements RoomRepository {
       kind: input.kind,
       displayName: input.displayName,
       botNameId: input.botNameId ?? null,
+      side: input.side ?? null,
       joinedAt: input.now,
       leftAt: null,
     };
     this.store.roomPlayers.set(player.id, player);
     return { ...player };
+  }
+
+  async setSide(playerId: string, side: string | null): Promise<void> {
+    const player = this.store.roomPlayers.get(playerId);
+    if (player) player.side = side;
   }
 
   async markLeft(playerId: string, now: Date): Promise<void> {

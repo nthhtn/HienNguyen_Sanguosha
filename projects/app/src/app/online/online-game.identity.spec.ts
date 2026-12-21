@@ -24,7 +24,7 @@ const ROOM_FIVE: RoomSnapshot = {
   modeId: 'identity',
   contentPackIds: ['identity'],
   rules: {},
-  members: SEATS.map((seatId, i) => ({ playerId: `p-${i}`, name: `P${i}`, kind: 'human' as const, seatId, isRegistered: true, connected: true, botControlled: false })),
+  members: SEATS.map((seatId, i) => ({ playerId: `p-${i}`, name: `P${i}`, kind: 'human' as const, side: null, seatId, isRegistered: true, connected: true, botControlled: false })),
   seatLimits: { min: 4, max: 8 },
 };
 

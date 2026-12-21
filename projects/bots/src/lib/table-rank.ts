@@ -4,6 +4,7 @@ import { HOLD_FIRE, RankerFactory, TargetRanker } from './helpers';
 import { isDangerous, leadingForceOf, relationOf, seatDanger } from './table';
 import { identityRankFor } from './identity-rank';
 import { isIdentityView } from './identity';
+import { isLandlordView, landlordAlly } from './landlord';
 import { TABLE_WEIGHTS } from './table-weights';
 import { hostileActs } from './targeting';
 
@@ -32,6 +33,8 @@ export function tableRankFor(registry: ContentRegistry): TargetRanker {
   const dangerAt = (view: GameState, seat: Seat) => seatDanger(view, seat, registry, danger);
   const identity = identityRankFor(registry);
   return (view, me, target) => {
+    // Landlord: the Peasants are one side against the Landlord; an ally is never aimed at.
+    if (isLandlordView(view, me)) return landlordAlly(me, target) ? HOLD_FIRE : scoreOf(view, me, target, dangerAt(view, target), target.role === 'landlord');
     if (isIdentityView(view, me)) return identity(view, me, target);
     const targetDanger = dangerAt(view, target);
     const leader = leadingForceOf(view);

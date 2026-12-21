@@ -14,6 +14,8 @@ export const AddBotSchema = Type.Object({ type: Type.Literal('lobby.addBot'), re
 export const RemovePlayerSchema = Type.Object({ type: Type.Literal('lobby.removePlayer'), reqId: ReqId, playerId: PlayerId }, strict);
 export const SetRulesSchema = Type.Object({ type: Type.Literal('lobby.setRules'), reqId: ReqId, seatCount: SeatCountSchema, rules: RoomRulesSchema, modeId: Type.Optional(ModeIdSchema), contentPackIds: Type.Optional(ContentPackIdsSchema) }, strict);
 export const MakeHostSchema = Type.Object({ type: Type.Literal('lobby.makeHost'), reqId: ReqId, playerId: PlayerId }, strict);
+export const SetSideSchema = Type.Object({ type: Type.Literal('lobby.setSide'), reqId: ReqId, playerId: PlayerId, side: Type.String({ minLength: 1, maxLength: 32 }) }, strict);
+export const ShuffleSidesSchema = Type.Object({ type: Type.Literal('lobby.shuffleSides'), reqId: ReqId }, strict);
 export const LeaveSchema = Type.Object({ type: Type.Literal('room.leave'), reqId: ReqId }, strict);
 
 export const StartSchema = Type.Object({ type: Type.Literal('lobby.start'), reqId: ReqId }, strict);
@@ -38,6 +40,8 @@ export const ClientMessageSchema = Type.Union([
   RemovePlayerSchema,
   SetRulesSchema,
   MakeHostSchema,
+  SetSideSchema,
+  ShuffleSidesSchema,
   LeaveSchema,
   StartSchema,
   SubmitSchema,

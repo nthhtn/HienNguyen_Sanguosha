@@ -64,9 +64,18 @@ async function setup(options: Partial<RoomServiceDeps> = {}) {
     await command(a, roomId, { type: 'lobby.addBot' });
     return { roomId, a };
   };
+  // Ann (registered host, connected) with two bots in a Landlord room: sides Landlord, Peasant, Peasant.
+  const landlordRoom = async () => {
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 3, rules: {}, modeId: 'landlord', displayName: 'Ann' });
+    const a = await connect(annUser, roomId);
+    await command(a, roomId, { type: 'lobby.addBot' });
+    await command(a, roomId, { type: 'lobby.addBot' });
+    return { roomId, a };
+  };
   // Whichever of these seats has moves offered now.
   const mover = (...seats: Seat[]) => seats.find((s) => (s.connection.game?.legalActions.length ?? 0) > 0)!;
-  return { repos, rooms, scheduler, logError, registered, guest, connect, command, start, pair, withBot, mover };
+  return { repos, rooms, scheduler, logError, registered, guest, connect, command, start, pair, withBot, landlordRoom, mover };
 }
 
 describe('RoomService games', () => {
@@ -94,6 +103,42 @@ describe('RoomService games', () => {
     const [game] = await repos.games.listRunning();
     expect(game.rules).toEqual({ judgmentNotice: true, logPasses: true, partnerReward: true });
     expect(a.connection.room!.rules).toEqual({});
+  });
+
+  it('refuses to start a Landlord room whose sides are unbalanced, and it stays in the lobby', async () => {
+    const { repos, command, start, landlordRoom } = await setup();
+    const { roomId, a } = await landlordRoom();
+    const bot = a.connection.room!.members[1];
+    await command(a, roomId, { type: 'lobby.setSide', playerId: bot.playerId, side: 'landlord' });
+    await expect(start(a, roomId)).rejects.toEqual(code('sides_unbalanced'));
+    expect(a.connection.room!.status).toBe('lobby');
+    expect(await repos.games.listRunning()).toEqual([]);
+  });
+
+  it('starts a Landlord room with the Landlord-side member as Landlord, and stores the seat but no choice', async () => {
+    const { repos, command, start, landlordRoom } = await setup();
+    const { roomId, a } = await landlordRoom();
+    const bot = a.connection.room!.members[2];
+    await command(a, roomId, { type: 'lobby.setSide', playerId: a.playerId, side: 'peasant' });
+    await command(a, roomId, { type: 'lobby.setSide', playerId: bot.playerId, side: 'landlord' });
+    await start(a, roomId);
+    const botSeat = a.connection.room!.members.find((m) => m.playerId === bot.playerId)!.seatId!;
+    const [game] = await repos.games.listRunning();
+    expect(game.rules.landlordSeatId).toBe(botSeat);
+    expect(game.rules).not.toHaveProperty('landlord');
+    expect(a.connection.room!.rules).not.toHaveProperty('landlord');
+    expect(a.connection.game!.view.seats.find((s) => s.id === botSeat)?.role).toBe('landlord');
+  });
+
+  it('keeps the sides when a game returns the room to the lobby', async () => {
+    const { scheduler, command, start, landlordRoom } = await setup({ botPolicy: failing });
+    const { roomId, a } = await landlordRoom();
+    await command(a, roomId, { type: 'lobby.setSide', playerId: a.playerId, side: 'peasant' });
+    await command(a, roomId, { type: 'lobby.setSide', playerId: a.connection.room!.members[1].playerId, side: 'landlord' });
+    const before = a.connection.room!.members.map((m) => m.side);
+    await start(a, roomId);
+    await scheduler.runUntil(() => a.connection.room!.status === 'lobby');
+    expect(a.connection.room!.members.map((m) => m.side)).toEqual(before);
   });
 
   it('deals a started game from the pack the room chose', async () => {

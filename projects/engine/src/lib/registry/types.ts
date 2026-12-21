@@ -185,6 +185,8 @@ export interface SkillTrigger {
 export interface AbilityModifiers {
   // Sha plays allowed per turn: the highest wins; Infinity = no limit (Crossbow).
   shaLimit?: number;
+  // Extra Sha plays per turn, added after the highest shaLimit is taken; several sum.
+  extraShaPlays?: number;
   // More targets, by card id, for the wearer's play of that card when it is its last hand card (Sky Scorcher: { sha: 2 }).
   extraTargetsWhenLastCard?: Record<string, number>;
   // More targets for the owner's Sha, each one near the owner (Close Combat: 1). See `targetPick` in the Sha card.
@@ -346,6 +348,8 @@ export interface GeneralDefinition {
 export interface ContentRegistry {
   cards: Map<string, CardDefinition>;
   generals: Map<string, GeneralDefinition>;
+  // Skills printed on no General (a mode's own skills); findSkill falls back to them.
+  skills?: Map<string, SkillDefinition>;
 }
 
 export interface GameModeDefinition {

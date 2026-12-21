@@ -30,6 +30,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     ['setup', 'Chuẩn bị và vai trò'],
     ['winning', 'Chiến thắng và hạ sát'],
     ['lord-skills', 'Kỹ năng Chủ công'],
+    ['landlord', 'Địa chủ'],
     ['turn', 'Cấu trúc lượt'],
     ['glossary', 'Thuật ngữ'],
   ])('%s: the title', async (page, title) => {
@@ -40,6 +41,14 @@ describe('the Identity rules pages in Vietnamese', () => {
   it.each(['overview', 'setup', 'winning', 'lord-skills', 'turn', 'attack', 'judgment', 'glossary'])('%s: no Guozhan words', async (page) => {
     const { lines } = await open(page);
     expect(lines.filter((line) => GUOZHAN_ONLY_VI.test(line))).toEqual([]);
+  });
+
+  it('Landlord: six numbered rules and the two skills with their texts', async () => {
+    const { el, lines } = await open('landlord');
+    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
+    expect(lines).toContain('Phi dương');
+    expect(lines).toContain('Bạt hỗ');
+    expect(lines.join(' ')).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá.');
   });
 
   it('Setup and Roles: the four role names and the role table', async () => {

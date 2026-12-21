@@ -279,6 +279,8 @@ export function actionHistory(
           action(tr('history.namedSuit', { chooser, suit: suitSymbol(shows.suit) }));
         } else if (shows.kind === 'label' && reason.kind === 'partner-reward') {
           action(tr(shows.text === 'Recover 1 HP' ? 'history.partnerReward.recover' : 'history.partnerReward.draw', { seat: chooser }));
+        } else if (shows.kind === 'label' && reason.kind === 'peasant-reward') {
+          action(tr(shows.text === 'Recover 1 HP' ? 'history.peasantReward.recover' : 'history.peasantReward.draw', { seat: chooser }));
         } else if (shows.kind === 'label' && reason.kind === 'ability' && reason.cardId) {
           // Believing or doubting a claim (Bewilder).
           action(tr(shows.text === 'Doubt' ? 'history.doubted' : 'history.believed', { chooser, owner: name(reason.owner.seatId), card: cardName(reason.cardId, tr) }));

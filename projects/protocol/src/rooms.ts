@@ -10,6 +10,8 @@ export type MemberKind = 'human' | 'bot';
 export type CreateRoomBody = Static<typeof CreateRoomBodySchema>;
 // The rules a host can change, as the server takes them.
 export type RoomRules = Static<typeof RoomRulesSchema>;
+// The rules a room record keeps: the engine's.
+export type RoomStoredRules = GameRules;
 export type JoinRoomBody = Static<typeof JoinRoomBodySchema>;
 
 // How many seats a room may have. The server decides; clients only offer it.
@@ -36,6 +38,8 @@ export interface RoomMemberView {
   // A bot's name id: clients show its name in their own language. Absent for a person and for old bots.
   botNameId?: string;
   kind: MemberKind;
+  // The member's lobby side (a mode's side id); null when the mode has none.
+  side: string | null;
   // The seat this member plays in the running game; null in the lobby.
   seatId: string | null;
   isRegistered: boolean;
@@ -51,7 +55,7 @@ export interface RoomSnapshot {
   status: RoomStatus;
   seatCount: number;
   // The engine rules without the deck: the room's content packs decide the cards.
-  rules: Omit<GameRules, 'deck'>;
+  rules: Omit<RoomStoredRules, 'deck'>;
   modeId: string;
   contentPackIds: string[];
   hostPlayerId: string | null;

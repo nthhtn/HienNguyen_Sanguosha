@@ -1,7 +1,7 @@
-import type { CardZone, ContentRegistry, Effect, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, Seat, SeatEliminatedEvent, SkillTrigger } from 'engine';
-import { buildDeck, drawTop, shuffle } from 'engine';
-import { deckFor } from '../decks';
-import { buildDeckSpec, generalPool } from './guozhan';
+import type { ContentRegistry, Effect, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, SeatEliminatedEvent, SkillTrigger } from 'engine';
+import { shuffle } from 'engine';
+import { generalPool } from './guozhan';
+import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
 import { dealRoles, identityResult, IDENTITY_MAX_SEATS, IDENTITY_MIN_SEATS } from './identityRules';
 
@@ -169,46 +169,12 @@ export const identityMode: GameModeDefinition = {
     const lordSeatId = seatIds.find((id) => roles[id] === 'lord')!;
     const { candidates, laterDeal, rng: afterDeal } = dealCandidates(seatIds, lordSeatId, roles, registry, afterRoles, addOns);
 
-    // Seats keep their positions. The General, kingdom and HP are set when each seat chooses.
-    const seats: Seat[] = seatIds.map((id, index) => ({
-      id,
-      index,
-      kingdom: 'hidden',
-      generals: null,
-      combinedHp: 0,
-      maxCombinedHp: 0,
-      hand: { zoneId: `${id}:hand` },
-      equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
-      eliminated: false,
-      role: roles[id],
-      // Only the Lord's role is public from the start.
-      ...(id === lordSeatId ? { roleRevealed: true as const } : {}),
-    }));
-
-    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deckFor('identity')), afterDeal);
-    let zones: CardZone[] = [
-      { id: 'drawPile', kind: 'drawPile' as const, cards },
-      { id: 'discardPile', kind: 'discardPile' as const, cards: [] },
-      { id: 'processing', kind: 'processing' as const, cards: [] },
-      ...seats.flatMap((s) => [
-        { id: s.hand.zoneId, kind: 'hand' as const, ownerSeatId: s.id, cards: [] },
-        { id: s.equipped.zoneId, kind: 'equip' as const, ownerSeatId: s.id, cards: [] },
-        { id: s.judgment.zoneId, kind: 'judgment' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
-        { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
-      ]),
-    ];
-    let currentRng = afterShuffle;
-    for (const s of seats) {
-      const drawResult = drawTop(zones, 'drawPile', s.hand.zoneId, 4, currentRng);
-      zones = drawResult.zones;
-      currentRng = drawResult.rng;
-    }
+    // Seats keep their positions. Only the Lord's role is public from the start.
+    const { seats, players, zones, rng: currentRng } = roleModeTable(seatIds, registry, afterDeal, (id) => ({ role: roles[id], revealed: id === lordSeatId }));
 
     const state: GameState = {
       seats,
-      players: seatIds.map((id, index) => ({ id: `player-${id}`, seatId: id, kind: 'bot' as const, name: `Seat ${index}` })),
+      players,
       // The Lord takes the first turn.
       turn: { turnNumber: 1, ownerSeatId: lordSeatId, extraTurnStack: [] },
       phase: 'GeneralSelection',

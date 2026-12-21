@@ -1,7 +1,8 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { ErrorMessage, RoomRequest, RoomRules, RoomSnapshot, ServerMessage } from 'protocol';
+import { sidesBalanced, sidesOf, type ModeSide } from 'content';
+import type { ErrorMessage, RoomMemberView, RoomRequest, RoomRules, RoomSnapshot, ServerMessage } from 'protocol';
 import { ApiError, errorMsg } from '../auth/auth.service';
 import { msg, type Msg } from '../i18n/msg';
 import type { MessageKey } from '../i18n/messages';
@@ -52,6 +53,18 @@ export class LobbyService {
   readonly isSolo = computed(() => this._room()?.visibility === 'solo');
   // Who may press Start Game: the host, or a solo room's player, in the lobby.
   readonly canStart = computed(() => this._room()?.status === 'lobby' && (this.isHost() || this.isSolo()));
+  // The room's mode's lobby sides, in the mode's order; null when the mode has none.
+  readonly sides = computed<readonly ModeSide[] | null>(() => {
+    const room = this._room();
+    return (room && sidesOf(room.modeId)?.list) ?? null;
+  });
+  // Whether every side has exactly its count (always, in a mode without sides).
+  readonly sidesReady = computed(() => {
+    const list = this.sides();
+    return !list || sidesBalanced(list, this._room()?.members.map((m) => m.side) ?? []);
+  });
+  // Who may move bots and shuffle the sides: the host, or a solo room's player.
+  readonly canArrangeSides = computed(() => this.isHost() || this.isSolo());
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clearNoticeTimer());
@@ -72,6 +85,19 @@ export class LobbyService {
 
   makeHost(playerId: string): Promise<boolean> {
     return this.run({ type: 'lobby.makeHost', playerId });
+  }
+
+  setSide(playerId: string, side: string): Promise<boolean> {
+    return this.run({ type: 'lobby.setSide', playerId, side });
+  }
+
+  shuffleSides(): Promise<boolean> {
+    return this.run({ type: 'lobby.shuffleSides' });
+  }
+
+  // Whether you may move this member to another side: yourself, or a bot when you arrange the sides.
+  canMove(member: RoomMemberView): boolean {
+    return member.playerId === this._you() || (member.kind === 'bot' && this.canArrangeSides());
   }
 
   setRules(seatCount: number, rules: RoomRules, setup: { modeId: string; contentPackIds: string[] }): Promise<boolean> {

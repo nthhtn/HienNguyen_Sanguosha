@@ -93,8 +93,9 @@ export function shaFlag(state: GameState, seatId: string, flag: string): boolean
 // one more after a won Heaven's Justice (SHA_FLAGS.extraPlay).
 export function shaLimit(state: GameState, seatId: string, registry: ContentRegistry, withHidden = false): number {
   const hidden = withHidden ? hiddenCompulsorySkills(state, seatId, registry).map((s) => s.skill) : [];
-  const base = Math.max(1, ...[...activeAbilities(state, seatId, registry), ...hidden].map((a) => a.modifiers?.shaLimit ?? 1));
-  return base + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0);
+  const abilities = [...activeAbilities(state, seatId, registry), ...hidden];
+  const base = Math.max(1, ...abilities.map((a) => a.modifiers?.shaLimit ?? 1));
+  return base + abilities.reduce((n, a) => n + (a.modifiers?.extraShaPlays ?? 0), 0) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0);
 }
 
 // The hidden General a Sha play now depends on: it is beyond the limit of the revealed abilities but
@@ -102,7 +103,7 @@ export function shaLimit(state: GameState, seatId: string, registry: ContentRegi
 export function shaPlayRevealOwner(state: GameState, seatId: string, registry: ContentRegistry): GeneralOwner | null {
   const played = shaPlaysCounted(state);
   if (played < shaLimit(state, seatId, registry)) return null;
-  const needed = hiddenCompulsorySkills(state, seatId, registry).find((s) => played < Math.max(1, s.skill.modifiers?.shaLimit ?? 1) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0));
+  const needed = hiddenCompulsorySkills(state, seatId, registry).find((s) => played < Math.max(1, s.skill.modifiers?.shaLimit ?? 1) + (s.skill.modifiers?.extraShaPlays ?? 0) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0));
   return needed && needed.owner.kind === 'general' ? needed.owner : null;
 }
 

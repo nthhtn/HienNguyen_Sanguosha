@@ -67,7 +67,7 @@ describe('room routes', () => {
     expect(list.json()).toEqual({
       rooms: [{ id, visibility: 'open', hostName: 'Ann', memberCount: 1, capacity: 4, status: 'lobby', youAreMember: true, modeId: 'guozhan', contentPackIds: ['kingdomWars'] }],
       seatLimits: LIMITS,
-      modes: [expect.objectContaining({ id: 'guozhan' }), expect.objectContaining({ id: 'identity', developmentOnly: true })],
+      modes: [expect.objectContaining({ id: 'guozhan' }), expect.objectContaining({ id: 'identity', developmentOnly: true }), expect.objectContaining({ id: 'landlord', developmentOnly: true })],
     });
   });
 

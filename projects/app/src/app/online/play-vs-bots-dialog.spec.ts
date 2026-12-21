@@ -5,10 +5,10 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { PlayVsBotsDialog, PlayVsBotsDialogData } from './play-vs-bots-dialog';
 import { RoomsService } from './rooms.service';
-import { MODE_OFFERS, modeLabelOf } from './testing';
+import { LANDLORD_OFFER, MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('PlayVsBotsDialog', () => {
-  const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn(), modes: () => MODE_OFFERS };
+  const rooms = { createSolo: jest.fn(), refresh: jest.fn(), list: jest.fn(), modes: (): typeof MODE_OFFERS => MODE_OFFERS };
   const listing = (rooms: Partial<RoomListItem>[]): RoomList => ({
     seatLimits: { min: 2, max: 8 },
     modes: [],
@@ -166,5 +166,22 @@ describe('PlayVsBotsDialog', () => {
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
     expect(el.querySelector('.first-reveal')).toBeNull();
+  });
+
+  describe('Landlord', () => {
+    afterEach(() => {
+      rooms.modes = () => MODE_OFFERS;
+    });
+
+    it('shows no Landlord choice, sends no rule, and fixes the seats at 3', async () => {
+      rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
+      rooms.createSolo.mockResolvedValue('r-new');
+      const { fixture, component, el } = await create(null, true);
+      click(fixture, el, 'modes', 'Landlord');
+      expect(el.querySelector('.landlord-choice')).toBeNull();
+      expect([...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(['3']);
+      await component.submit();
+      expect(rooms.createSolo).toHaveBeenCalledWith(expect.objectContaining({ seatCount: 3, modeId: 'landlord', rules: {} }));
+    });
   });
 });

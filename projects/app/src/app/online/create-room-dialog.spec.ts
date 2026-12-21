@@ -4,10 +4,10 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { CreateRoomDialog } from './create-room-dialog';
 import { RoomsService } from './rooms.service';
-import { MODE_OFFERS, modeLabelOf } from './testing';
+import { LANDLORD_OFFER, MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('CreateRoomDialog', () => {
-  const rooms = { create: jest.fn(), modes: () => MODE_OFFERS };
+  const rooms = { create: jest.fn(), modes: (): typeof MODE_OFFERS => MODE_OFFERS };
   const dialogRef = { close: jest.fn() };
 
   async function create(identity = false) {
@@ -148,5 +148,22 @@ describe('CreateRoomDialog', () => {
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
     expect(el.querySelector('.first-reveal')).toBeNull();
+  });
+
+  describe('Landlord', () => {
+    afterEach(() => {
+      rooms.modes = () => MODE_OFFERS;
+    });
+
+    it('shows no Landlord choice, sends no rule, and fixes the seats at 3', async () => {
+      rooms.modes = () => [...MODE_OFFERS, LANDLORD_OFFER];
+      rooms.create.mockResolvedValue('r-new');
+      const { fixture, component, el } = await create(true);
+      click(fixture, el, 'modes', 'Landlord');
+      expect(el.querySelector('.landlord-choice')).toBeNull();
+      expect([...el.querySelectorAll('.seats mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(['3']);
+      await component.submit();
+      expect(rooms.create).toHaveBeenCalledWith(expect.objectContaining({ seatCount: 3, modeId: 'landlord', rules: {} }));
+    });
   });
 });

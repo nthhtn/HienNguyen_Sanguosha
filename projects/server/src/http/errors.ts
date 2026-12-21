@@ -39,4 +39,6 @@ export const ROOM_ERROR_STATUS: Record<RoomErrorCode, number> = {
   unknown_mode: 400,
   invalid_content_pack: 400,
   mode_not_available: 403,
+  invalid_side: 400,
+  sides_unbalanced: 409,
 };

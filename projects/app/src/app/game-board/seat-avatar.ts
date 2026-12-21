@@ -133,6 +133,8 @@ export class SeatAvatar {
   readonly generals = input.required<SeatGenerals>();
   // The viewer's own active skills, as buttons under each half.
   readonly skills = input<AvatarSkill[]>([]);
+  // The skills the seat gained, for the details window.
+  readonly gainedSkills = input<readonly { slot: 'main' | 'deputy'; skillId: string }[]>([]);
   readonly useSkill = output<Action>();
   private readonly i18n = inject(I18n);
   private readonly artSets = inject(ArtSets);
@@ -161,7 +163,7 @@ export class SeatAvatar {
   protected openInfo(h: AvatarHalf): void {
     if (h.masked) return;
     this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, {
-      data: { generalDefinitionId: h.id },
+      data: { generalDefinitionId: h.id, gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId) },
       width: 'min(92vw, 520px)',
     });
   }

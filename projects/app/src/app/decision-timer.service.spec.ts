@@ -183,7 +183,7 @@ describe('DecisionTimer', () => {
     });
 
     it("does not clock a settled judgment a bot holds once Seat 0 has fallen: the bot closes it itself", () => {
-      game.startGame(3, 1);
+      game.startGame(3, 1, [], undefined, 'guozhan');
       settleJudgment(game, ['seat-0']);
       TestBed.tick();
       expect(game.activeSeatId()).toBe('seat-1');
@@ -195,7 +195,7 @@ describe('DecisionTimer', () => {
 
     it("never clocks a bot's decision", () => {
       game.botDelayMs = 1_000_000;
-      game.startGame(3, 1);
+      game.startGame(3, 1, [], undefined, 'guozhan');
       game.submit(game.legalActions()[0]);
       TestBed.tick();
       expect(game.activeSeatId()).toBe('seat-1');
@@ -311,7 +311,7 @@ describe('DecisionTimer', () => {
     });
 
     it('still closes a settled judgment by timeout during a Tutorial lesson, since nothing else on the board can', () => {
-      game.startGame(2, 1, [], { judgmentNotice: true });
+      game.startGame(2, 1, [], { judgmentNotice: true }, 'guozhan');
       game.setTutorialHooks({ allows: () => true, botMove: () => null, applied: () => undefined });
       settleJudgment(game);
       TestBed.tick();
