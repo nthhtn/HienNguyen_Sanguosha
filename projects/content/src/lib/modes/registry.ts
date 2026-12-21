@@ -25,6 +25,8 @@ export interface ModeRegistration {
   packIds: readonly string[];
   defaultPackId: string;
   production: boolean;
+  // False: the Library has no pages for this mode, so the Wiki does not offer it.
+  inLibrary?: false;
   minSeats: number;
   maxSeats(registry: ContentRegistry, rules?: GameRules): number;
   // The sides a lobby sorts its members into before the game starts. Absent: the mode needs none.
@@ -69,6 +71,7 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
     production: false,
+    inLibrary: false,
     minSeats: LANDLORD_SEATS,
     maxSeats: () => LANDLORD_SEATS,
     sides: {

@@ -151,4 +151,9 @@ describe('the OKF add-on pack', () => {
       }
     });
   });
+
+  it('only Landlord is kept out of the Library, by its inLibrary flag', () => {
+    const hidden = Object.values(MODE_REGISTRATIONS).filter((m) => m.inLibrary === false).map((m) => m.id);
+    expect(hidden).toEqual(['landlord']);
+  });
 });

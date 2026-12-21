@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { ModeSide } from 'content';
+import { MODE_REGISTRATIONS, type ModeSide } from 'content';
+import { en } from '../i18n/en';
+import { vi } from '../i18n/vi';
 import type { RoomMemberView } from 'protocol';
-import { LobbySides } from './lobby-sides';
+import { LobbySides, sidesNeededParams } from './lobby-sides';
 import { LANDLORD_LOBBY } from './testing';
 
 const SIDES: ModeSide[] = [
@@ -59,5 +61,25 @@ describe('LobbySides', () => {
     fixture.componentInstance.disabled.set(true);
     fixture.detectChanges();
     expect((row('Ann').querySelector('button.move') as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('sides of every registered mode', () => {
+  const ids = Object.values(MODE_REGISTRATIONS).flatMap((m) => (m.sides?.list ?? []).map((side) => side.id));
+
+  it('have a name and a Move button label in both catalogs', () => {
+    expect(ids.length).toBeGreaterThan(0);
+    for (const [name, catalog] of [['en', en], ['vi', vi]] as const) {
+      for (const id of ids) {
+        expect([name, id, `lobby.side.${id}` in catalog]).toEqual([name, id, true]);
+        expect([name, id, `lobby.moveTo.${id}` in catalog]).toEqual([name, id, true]);
+      }
+    }
+  });
+
+  it('feed the sides-needed hint of Landlord as before', () => {
+    const t = (key: string) => (en as Record<string, string>)[key];
+    const params = sidesNeededParams(SIDES, t as never);
+    expect(params).toEqual({ side1: 'Landlord', count1: 1, side2: 'Peasants', count2: 2 });
   });
 });

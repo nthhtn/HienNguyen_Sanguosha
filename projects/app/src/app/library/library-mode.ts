@@ -20,8 +20,8 @@ export interface LibraryRegistry {
   packs: Record<string, ContentPackRegistration>;
   slugs: Record<string, string>;
 }
-// The modes the Library has pages for: Landlord has none yet, so the Wiki does not offer it.
-export const LIBRARY_MODES: Record<string, ModeRegistration> = Object.fromEntries(Object.entries(MODE_REGISTRATIONS).filter(([id]) => id !== 'landlord'));
+// The modes the Library has pages for: a mode flagged inLibrary false (Landlord) has none yet, so the Wiki does not offer it.
+export const LIBRARY_MODES: Record<string, ModeRegistration> = Object.fromEntries(Object.entries(MODE_REGISTRATIONS).filter(([, m]) => m.inLibrary !== false));
 export const LIBRARY_REGISTRY = new InjectionToken<LibraryRegistry>('LIBRARY_REGISTRY', {
   providedIn: 'root',
   factory: () => ({ modes: LIBRARY_MODES, packs: PACKS, slugs: Object.fromEntries(Object.entries(LIBRARY_PACKS).map(([id, p]) => [id, p.slug])) }),

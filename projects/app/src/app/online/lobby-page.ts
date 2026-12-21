@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FIRST_REVEAL_MIN_SEATS } from 'content';
 import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
-import { LobbySides } from './lobby-sides';
+import { LobbySides, sidesNeededParams } from './lobby-sides';
 import { ModePicker } from './mode-picker';
 import { roomModeLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
@@ -246,8 +246,8 @@ export class LobbyPage {
     return !room || room.members.length >= room.seatCount;
   });
 
-  // Each side's count by side id, for the hint of how many players each side needs.
-  protected readonly sideCounts = computed(() => Object.fromEntries((this.lobby.sides() ?? []).map((side) => [side.id, side.count])));
+  // The hint's params: each side's name and how many players it needs, in the mode's order.
+  protected readonly sideCounts = computed(() => sidesNeededParams(this.lobby.sides() ?? [], this.i18n.translator));
 
   protected readonly canMove = (member: RoomMemberView): boolean => this.lobby.canMove(member);
 

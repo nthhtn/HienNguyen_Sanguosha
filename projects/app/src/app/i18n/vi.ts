@@ -1163,7 +1163,7 @@ export const vi: Messages = {
   'lobby.moveTo.landlord': 'Chuyển sang Địa chủ',
   'lobby.moveTo.peasant': 'Chuyển sang Nông dân',
   'lobby.shuffleSides': 'Xáo phe',
-  'lobby.sidesNeeded': 'Phe Địa chủ cần {landlord} người và phe Nông dân {peasant} người',
+  'lobby.sidesNeeded': 'Phe {side1} cần {count1} người và phe {side2} {count2} người',
   'lobby.chat': 'Trò chuyện',
   'lobby.addBot': 'Thêm máy',
   'lobby.leave': 'Rời phòng',

@@ -1164,7 +1164,7 @@ export const en = {
   'lobby.moveTo.landlord': 'Move to Landlord',
   'lobby.moveTo.peasant': 'Move to Peasants',
   'lobby.shuffleSides': 'Shuffle Sides',
-  'lobby.sidesNeeded': 'The Landlord side needs {landlord} player and the Peasants {peasant}',
+  'lobby.sidesNeeded': 'The {side1} side needs {count1} player and the {side2} {count2}',
   'lobby.chat': 'Chat',
   'lobby.addBot': 'Add Bot',
   'lobby.leave': 'Leave Room',
