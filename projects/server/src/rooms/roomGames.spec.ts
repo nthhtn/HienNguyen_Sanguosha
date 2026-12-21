@@ -73,9 +73,17 @@ async function setup(options: Partial<RoomServiceDeps> = {}) {
     await command(a, roomId, { type: 'lobby.addBot' });
     return { roomId, a };
   };
+  // Ann (registered host, connected) with three bots in a Hulao Gate room: sides Lu Bu, Ally, Ally, Ally.
+  const hulaoRoom = async () => {
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' });
+    const a = await connect(annUser, roomId);
+    for (let i = 0; i < 3; i += 1) await command(a, roomId, { type: 'lobby.addBot' });
+    return { roomId, a };
+  };
   // Whichever of these seats has moves offered now.
   const mover = (...seats: Seat[]) => seats.find((s) => (s.connection.game?.legalActions.length ?? 0) > 0)!;
-  return { repos, rooms, scheduler, logError, registered, guest, connect, command, start, pair, withBot, landlordRoom, mover };
+  return { repos, rooms, scheduler, logError, registered, guest, connect, command, start, pair, withBot, landlordRoom, hulaoRoom, mover };
 }
 
 describe('RoomService games', () => {
@@ -128,6 +136,46 @@ describe('RoomService games', () => {
     expect(game.rules).not.toHaveProperty('landlord');
     expect(a.connection.room!.rules).not.toHaveProperty('landlord');
     expect(a.connection.game!.view.seats.find((s) => s.id === botSeat)?.role).toBe('landlord');
+  });
+
+  it('starts a Hulao Gate room with the Lu Bu-side member as Lu Bu, and stores the seat but no choice', async () => {
+    const { repos, command, start, hulaoRoom } = await setup();
+    const { roomId, a } = await hulaoRoom();
+    expect(a.connection.room!.members.map((m) => m.side)).toEqual(['lubu', 'ally', 'ally', 'ally']);
+    const bot = a.connection.room!.members[3];
+    await command(a, roomId, { type: 'lobby.setSide', playerId: a.playerId, side: 'ally' });
+    await command(a, roomId, { type: 'lobby.setSide', playerId: bot.playerId, side: 'lubu' });
+    await start(a, roomId);
+    const botSeat = a.connection.room!.members.find((m) => m.playerId === bot.playerId)!.seatId!;
+    const [game] = await repos.games.listRunning();
+    expect(game.rules.lubuSeatId).toBe(botSeat);
+    expect(game.rules).not.toHaveProperty('landlordSeatId');
+    expect(a.connection.room!.rules).not.toHaveProperty('lubuSeatId');
+    expect(a.connection.room!.status).toBe('playing');
+  });
+
+  it.each([
+    ['two Lu Bu members', ['lubu', 'lubu', 'ally', 'ally']],
+    ['no Lu Bu member', ['ally', 'ally', 'ally', 'ally']],
+  ])('refuses to start a Hulao Gate room with %s, and it stays in the lobby', async (_name, sides) => {
+    const { repos, command, start, hulaoRoom } = await setup();
+    const { roomId, a } = await hulaoRoom();
+    for (const [i, member] of a.connection.room!.members.entries()) await command(a, roomId, { type: 'lobby.setSide', playerId: member.playerId, side: sides[i] });
+    await expect(start(a, roomId)).rejects.toEqual(code('sides_unbalanced'));
+    expect(a.connection.room!.status).toBe('lobby');
+    expect(await repos.games.listRunning()).toEqual([]);
+  });
+
+  it('refuses to start a Hulao Gate room with three members', async () => {
+    const { repos, command, start, registered, connect, rooms } = await setup();
+    const annUser = await registered('Ann');
+    const roomId = await rooms.create(annUser, { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' });
+    const a = await connect(annUser, roomId);
+    await command(a, roomId, { type: 'lobby.addBot' });
+    await command(a, roomId, { type: 'lobby.addBot' });
+    await expect(start(a, roomId)).rejects.toBeDefined();
+    expect(a.connection.room!.status).toBe('lobby');
+    expect(await repos.games.listRunning()).toEqual([]);
   });
 
   it('keeps the sides when a game returns the room to the lobby', async () => {

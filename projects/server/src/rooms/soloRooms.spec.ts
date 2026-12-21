@@ -93,6 +93,28 @@ describe('solo rooms', () => {
     expect(game.rules).not.toHaveProperty('landlord');
   });
 
+  it('a solo Hulao Gate room waits in the lobby with Lu Bu seeded, and a bot Lu Bu starts the game', async () => {
+    const { rooms, guest, connect, gameOf } = await setup();
+    const gus = await guest('Gus');
+    const id = await rooms.createSolo(gus, { seatCount: 4, rules: {}, modeId: 'hulao-gate' });
+    const room = rooms.snapshot(gus, id);
+    expect(room).toMatchObject({ visibility: 'solo', status: 'lobby' });
+    expect(room.members.map((m) => [m.kind, m.side])).toEqual([
+      ['human', 'lubu'],
+      ['bot', 'ally'],
+      ['bot', 'ally'],
+      ['bot', 'ally'],
+    ]);
+    const { playerId } = await connect(gus, id);
+    const bot1 = room.members[1].playerId;
+    await rooms.command(gus, id, playerId, { type: 'lobby.setSide', playerId: bot1, side: 'lubu' });
+    await rooms.command(gus, id, playerId, { type: 'lobby.setSide', playerId, side: 'ally' });
+    await rooms.command(gus, id, playerId, { type: 'lobby.start' });
+    const bot1Seat = rooms.snapshot(gus, id).members.find((m) => m.playerId === bot1)!.seatId;
+    const game = await gameOf(id);
+    expect(game.rules.lubuSeatId).toBe(bot1Seat);
+  });
+
   it('a solo Identity room still starts at once', async () => {
     const { rooms, guest } = await setup();
     const gus = await guest('Gus');
