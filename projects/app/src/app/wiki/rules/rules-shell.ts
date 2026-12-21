@@ -32,8 +32,8 @@ import { RulesMode, rulesModeLink } from './rules-mode';
     /* The app's toolbar is sticky, so everything that sticks here sits below it: --rules-bar is the toolbar's height (the app sets
        --mat-toolbar-standard-height to 44px on a phone layout, else Material's 64 px, 56 px under 600 px wide) and --rules-top adds,
        on a wide screen, a gap. The "On this page" bar (rules-groups.ts) reads --rules-top and --rules-mode-h too. */
-    .rules-layout { --rules-bar: var(--mat-toolbar-standard-height, 64px); --rules-top: calc(var(--rules-bar) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1120px; margin: 0 auto; }
-    .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 260px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
+    .rules-layout { --rules-bar: var(--mat-toolbar-standard-height, 64px); --rules-top: calc(var(--rules-bar) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1180px; margin: 0 auto; }
+    .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 320px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
     .rules-mode { display: block; padding: 4px 0 12px 4px; }
     .rules-index { display: flex; flex-direction: column; padding: 4px 0; border-right: 1px solid var(--mat-sys-outline-variant); }
     .rules-index a { padding: 14px 24px; color: var(--mat-sys-on-surface); text-decoration: none; border-left: 4px solid transparent; font: var(--mat-sys-title-medium); }
