@@ -420,6 +420,7 @@ export const vi: Messages = {
   'over.winnersTag': 'Người thắng',
   'over.survived': 'Sống sót',
   'over.fallen': 'Trận vong',
+  'over.retreating': 'Hưu chỉnh',
   'over.you': 'Bạn',
   'over.standings': 'Kết quả cuối cùng',
   'over.sideWins.lord': 'Phe Chủ công thắng',

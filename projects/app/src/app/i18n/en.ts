@@ -421,6 +421,7 @@ export const en = {
   'over.winnersTag': 'Winners',
   'over.survived': 'Survived',
   'over.fallen': 'Fallen',
+  'over.retreating': 'Retreat',
   'over.you': 'You',
   'over.standings': 'Final Standings',
   'over.sideWins.lord': 'The Lord Side Wins',

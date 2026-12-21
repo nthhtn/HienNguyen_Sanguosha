@@ -179,6 +179,13 @@ describe('victoryColumns for Hulao Gate', () => {
   });
   const table = (lubuFallen: boolean) => [role(0, 'lubu', lubuFallen), role(1, 'vanguard'), role(2, 'center'), role(3, 'marshal')];
 
+  it('a Lü Bu win with the three Allies in Retreat: none of them survived, each is retreating', () => {
+    const seats = [role(0, 'lubu'), { ...role(1, 'vanguard'), retreating: true }, { ...role(2, 'center'), retreating: true }, { ...role(3, 'marshal'), retreating: true }];
+    const v = victoryColumns(seats, result({ winningSide: 'lubu', winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2', 'seat-3'] }), null);
+    expect(v.columns[0].members.map((m) => [m.survived, m.retreating])).toEqual([[true, false]]);
+    expect(v.columns[1].members.map((m) => [m.survived, m.retreating])).toEqual([[false, true], [false, true], [false, true]]);
+  });
+
   it('groups Lü Bu and the three Allies, the winning side marked', () => {
     const allies = victoryColumns(table(true), result({ winningSide: 'ally', winningSeatIds: ['seat-1', 'seat-2', 'seat-3'], losingSeatIds: ['seat-0'] }), 'seat-1');
     expect(groups(allies)).toEqual(['LubuSide', 'Allies']);

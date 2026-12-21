@@ -12,6 +12,8 @@ export interface VictoryMember {
   mainGeneralId: string | null;
   deputyGeneralId: string | null;
   survived: boolean;
+  // In Retreat at the end (Hulao Gate): neither a survivor nor fallen.
+  retreating: boolean;
   you: boolean;
   // The seat's mode role (Identity), else null.
   role: string | null;
@@ -70,7 +72,8 @@ const member = (seat: FinalSeatView, role: string | null, youSeatId: string | nu
   seatId: seat.seatId,
   mainGeneralId: seat.mainGeneralId,
   deputyGeneralId: seat.deputyGeneralId,
-  survived: !seat.eliminated,
+  survived: !seat.eliminated && !seat.retreating,
+  retreating: !!seat.retreating,
   you: seat.seatId === youSeatId,
   role,
 });

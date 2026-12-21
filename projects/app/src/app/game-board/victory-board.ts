@@ -81,7 +81,9 @@ const LIGHT_AFTER_LAST = 500;
                       <span class="generals">{{ pair }}</span>
                     }
                     <span class="state">
-                      @if (m.survived) {
+                      @if (m.retreating) {
+                        <span aria-hidden="true">↺</span> {{ 'over.retreating' | t }}
+                      } @else if (m.survived) {
                         <span aria-hidden="true">✓</span> {{ 'over.survived' | t }}
                       } @else {
                         <span aria-hidden="true">✕</span> {{ 'over.fallen' | t }}

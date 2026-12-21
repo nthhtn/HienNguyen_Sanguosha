@@ -277,6 +277,19 @@ describe('VictoryBoard', () => {
       expect(Array.from(allies.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Allies']);
     });
 
+    it('labels the Allies in Retreat when Lü Bu wins, not Survived', async () => {
+      const seats = table(false).map((s) => (s.role === 'lubu' ? s : { ...s, retreating: true }));
+      const states = Array.from(render(seats, lubuWin).el.querySelectorAll('section.col')).map((col) => Array.from(col.querySelectorAll('.state')).map(text));
+      expect(states[0]).toEqual([expect.stringContaining('Survived')]);
+      expect(states[1]).toHaveLength(3);
+      for (const s of states[1]) {
+        expect(s).toContain('Retreat');
+        expect(s).not.toContain('Survived');
+      }
+      await TestBed.inject(I18n).setLocale('vi');
+      expect(Array.from(render(seats, lubuWin).el.querySelectorAll('section.col')[1].querySelectorAll('.state')).map(text)[0]).toContain('Hưu chỉnh');
+    });
+
     it('speaks Vietnamese', async () => {
       await TestBed.inject(I18n).setLocale('vi');
       expect(text(render(table(false), lubuWin).el.querySelector('.headline'))).toBe('Lữ Bố thắng');
