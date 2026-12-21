@@ -173,7 +173,7 @@ describe('RoomService games', () => {
     const a = await connect(annUser, roomId);
     await command(a, roomId, { type: 'lobby.addBot' });
     await command(a, roomId, { type: 'lobby.addBot' });
-    await expect(start(a, roomId)).rejects.toBeDefined();
+    await expect(start(a, roomId)).rejects.toEqual(code('not_full'));
     expect(a.connection.room!.status).toBe('lobby');
     expect(await repos.games.listRunning()).toEqual([]);
   });

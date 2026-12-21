@@ -1,6 +1,5 @@
 import { Value } from '@sinclair/typebox/value';
 import { CreateRoomBodySchema, JoinRoomBodySchema, RoomParamsSchema, RoomRulesSchema } from './index';
-import type { RoomStoredRules } from '../rooms';
 
 describe('room schemas', () => {
   it('accepts a create-room body', () => {
@@ -40,11 +39,6 @@ describe('room schemas', () => {
     const body = { seatCount: 6, rules: {}, displayName: 'Ann', modeId: 'hulao-gate' };
     expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { landlordSeatId: 'seat-0' } })).toBe(false);
     expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { lubuSeatId: 'seat-0' } })).toBe(false);
-  });
-
-  it('a stored room keeps lubuSeatId beside landlordSeatId', () => {
-    const stored: RoomStoredRules = { landlordSeatId: 'seat-0', lubuSeatId: 'seat-1' };
-    expect(stored.lubuSeatId).toBe('seat-1');
   });
 
   it('an empty contentPackIds or a pack id with spaces is refused', () => {

@@ -48,8 +48,8 @@ export function requireAvailable(setup: RoomSetup, production: boolean): void {
   }
 }
 
-// The rules the room keeps: only what is derived here, never what a client sent (the Landlord comes from the
-// members' lobby sides, and startGame turns them into `landlordSeatId`). In Guozhan,
+// The rules the room keeps: only what is derived here, never what a client sent (a mode's side rules, e.g.
+// `landlordSeatId` or `lubuSeatId`, come from the members' lobby sides, and startGame adds them). In Guozhan,
 // First Reveal Bonus is not a choice: it is on from the seat count where it
 // applies and absent below it, whatever was asked; other modes never set it.
 // The deck comes from the packs, and the default deck is stored as no deck. The add-on packs are stored as

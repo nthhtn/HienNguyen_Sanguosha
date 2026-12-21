@@ -329,6 +329,51 @@ describe('Hulao Gate Retreat', () => {
     expect(after.result?.winningSeatIds).toEqual(['seat-0']);
   });
 
+  // Plan Review Focus: The third Retreat lands while a chain wave is still resolving.
+  it('lets Lü Bu win at once when his chained fire damage retreats the last Ally, dropping the rest of the wave', () => {
+    const start = table({
+      owner: 'seat-0',
+      seats: {
+        'seat-0': { chained: true },
+        'seat-1': { combinedHp: 1, chained: true },
+        'seat-2': { retreat: { turnsLeft: 2 }, combinedHp: 0 },
+        'seat-3': { retreat: { turnsLeft: 1 }, combinedHp: 0 },
+      },
+      queue: [hit('seat-1', 1, 'seat-0', 'fire')],
+    });
+    const dying = settle(start);
+    expect(dying.pendingResponse?.reason).toEqual({ kind: 'dying', seatId: 'seat-1' });
+    const after = passDying(dying);
+    expect(after.result?.winningSide).toBe('lubu');
+    expect(after.result?.winningSeatIds).toEqual(['seat-0']);
+    expect(seatOf(after, 'seat-1').retreat).toEqual({ turnsLeft: 2 });
+    // The wave stops with the game: Lü Bu, next in it, takes no damage and stays chained.
+    expect(kinds(after).filter((k) => k === 'DamageDealtEvent')).toHaveLength(1);
+    expect(seatOf(after, 'seat-0').combinedHp).toBe(8);
+    expect(seatOf(after, 'seat-0').chained).toBe(true);
+    expect(after.pendingResponse).toBeNull();
+    expect(after.pendingChoice).toBeFalsy();
+  });
+
+  // The cut-short turn waits for a response window that opens after the flip (Task 3, "Cut-short turn").
+  it('cuts the turn short only after a response window opened after the flip has closed', () => {
+    const start = table({
+      seats: { 'seat-0': { combinedHp: 5 }, 'seat-2': { combinedHp: 1 } },
+      zones: { 'seat-2:hand': [card('p1', 'peach', 'heart', 3)] },
+      queue: [hit('seat-0', 1, 'seat-1'), hit('seat-2', 1, 'seat-1')],
+    });
+    const dying = settle(start);
+    expect(seatOf(dying, 'seat-0').maxCombinedHp).toBe(4);
+    expect(dying.pendingResponse?.reason).toEqual({ kind: 'dying', seatId: 'seat-2' });
+    expect(dying.turn.ownerSeatId).toBe('seat-1');
+    const saved = resolve(dying, { kind: 'RespondAction', seatId: 'seat-2', pendingResponseId: dying.pendingResponse!.id, cardInstanceId: 'p1' }, ctx).state;
+    const log = kinds(saved);
+    expect(log.indexOf('SeatSavedEvent')).toBeLessThan(log.indexOf('TurnAdvancedEvent'));
+    expect(saved.turn.ownerSeatId).toBe('seat-0');
+    expect(saved.turn.resumeAfterSeatId).toBe('seat-1');
+    expect(extraTurns(saved)).toBe(1);
+  });
+
   it('regroups the Ally on its third turn at full HP with 4 cards, then a normal Draw Phase', () => {
     // seat-1 retreated in Lü Bu's turn with 2 turns left; play runs on until its third turn comes up.
     let state = passDying(killVanguard());

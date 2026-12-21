@@ -116,6 +116,23 @@ describe('RegroupSeatEffect', () => {
   });
 });
 
+describe('What Retreat and Regroup keep (Hulao Gate spec, "Regroup details")', () => {
+  it('clears only chain and face-down: gained skills and marks survive Retreat and Regroup', () => {
+    const gainedSkills = [{ slot: 'main' as const, skillId: 'ally-reforge' }];
+    const marks = { 'some-mark': 2 };
+    const s = table({ seat: { combinedHp: 0, chained: true, faceDown: true, gainedSkills, marks }, queue: [{ kind: 'RetreatSeatEffect', seatId: 'c', turns: 2 }] });
+    const retreated = seatC(settle(s));
+    expect(retreated.chained).toBeUndefined();
+    expect(retreated.faceDown).toBeUndefined();
+    expect(retreated.gainedSkills).toEqual(gainedSkills);
+    expect(retreated.marks).toEqual(marks);
+    const regrouped = seatC(settle({ ...settle(s), resolutionQueue: [{ kind: 'RegroupSeatEffect', seatId: 'c', draw: 4 }] }));
+    expect(regrouped.retreat).toBeUndefined();
+    expect(regrouped.gainedSkills).toEqual(gainedSkills);
+    expect(regrouped.marks).toEqual(marks);
+  });
+});
+
 describe('A retreating seat is out of play', () => {
   it('is not a legal target', () => {
     expect(getLegalTargets(table({ seat: retreating }), 'a').map((t) => t.seatId)).toEqual(['b', 'd']);

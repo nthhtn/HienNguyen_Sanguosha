@@ -11,7 +11,7 @@ function table(opts: { eliminated?: string[]; retreat?: string[] } = {}): GameSt
       id: `seat-${i}`,
       role,
       eliminated: opts.eliminated?.includes(`seat-${i}`) ?? false,
-      retreat: opts.retreat?.includes(`seat-${i}`) ?? false,
+      retreat: opts.retreat?.includes(`seat-${i}`) ? { turnsLeft: 2 } : undefined,
     })),
   } as unknown as GameState;
 }

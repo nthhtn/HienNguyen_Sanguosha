@@ -41,8 +41,9 @@ export type Effect =
   | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   // Takes a seat in play out of play for a while, not out of the game (Seat.retreat): every card it holds is
-  // discarded, its chain, face-down and other statuses clear, and `turns` of its turns are skipped before it
-  // regroups. It is not eliminated: no reveal, no role made public. Logs SeatRetreatedEvent.
+  // discarded, its chain and face-down clear, and `turns` of its turns are skipped before it regroups. Everything
+  // else on the seat stays (marks, gained skills, awakening, silence, forms; a spent Limited skill stays spent).
+  // It is not eliminated: no reveal, no role made public. Logs SeatRetreatedEvent.
   | { kind: 'RetreatSeatEffect'; seatId: string; turns: number }
   // Brings a retreating seat back into play: HP to its max HP, the Retreat cleared, then it draws `draw` cards.
   | { kind: 'RegroupSeatEffect'; seatId: string; draw: number }
@@ -574,7 +575,7 @@ function eliminateIn(seats: Seat[], seatId: string): { seats: Seat[]; events: En
   return { seats: out, events };
 }
 
-// RetreatSeatEffect: the seat's statuses clear and it is marked retreating first, then every card it holds
+// RetreatSeatEffect: the seat's chain and face-down clear and it is marked retreating first, then every card it holds
 // goes to the discard pile, zone by zone (hand, equipment, judgment, then any pile), each move logged.
 function applyRetreat(state: GameState, effect: Extract<Effect, { kind: 'RetreatSeatEffect' }>): ApplyResult {
   const seat = state.seats.find((s) => s.id === effect.seatId);
