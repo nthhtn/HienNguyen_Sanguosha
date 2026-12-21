@@ -1294,5 +1294,23 @@
         "text": "Khi Phục Hoàng hậu là mục tiêu của một lá Sát, bà có thể chọn một người chơi thứ ba có bài trên tay. Người đó phải cho xem 1 lá bài và đưa nó cho bà. Nếu lá bài đó không phải Thiểm, người đó cũng trở thành mục tiêu của lá Sát."
       }
     }
+  },
+  "li-ru": {
+    "name": "Lý Nho",
+    "title": "Ma sĩ",
+    "skills": {
+      "vanishing-act": {
+        "name": "Tuyệt sách",
+        "text": "Trong lượt của Lý Nho, khi một người chơi khác mất lá bài trên tay cuối cùng, Lý Nho có thể gây 1 sát thương cho người đó."
+      },
+      "extermination": {
+        "name": "Diệt kế",
+        "text": "Khi Lý Nho dùng một lá Tool đen chỉ có 1 mục tiêu, ông có thể chọn thêm 1 mục tiêu cho cùng lá bài đó."
+      },
+      "burn-the-city": {
+        "name": "Phần thành",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, Lý Nho có thể buộc mọi người chơi khác bỏ X lá bài hoặc chịu 1 sát thương lửa. X là số lá bài trong khu trang bị của người đó, tối thiểu 1."
+      }
+    }
   }
 }

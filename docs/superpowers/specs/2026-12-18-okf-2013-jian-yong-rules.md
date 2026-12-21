@@ -47,6 +47,7 @@ New text, a draft for approval:
   - **Which cards.** Only a Basic or non-delay Tool he plays in his Play Phase with chosen targets (Sha, Duel, Steal, Break, Coerce, ...), not an answer, and not one with no chosen targets (Peach, Wine, Barbarians, Harvest) (developer, 2026-12-18).
   - **Add.** Any living seat other than the user that is not already a target and that the card is not barred from (an untargetable seat is not offered); no range limit.
   - **Remove.** Only when the card has 2 or more targets; at least 1 stays.
+  - **Tools at every target.** (Added 2026-12-21 with Li Ru.) Duel, Steal, Break, Blaze, Ascertain and Ally Far Attack Near now resolve at every target their play carries, so an added target is hit; Coerce takes a pair and is never offered Add or Remove.
   - **When the flag is still up.** If he plays no qualifying card this turn the flag simply ends with the turn.
   - **Tie or no cards.** A tie loses. He is asked only while he and the other seat each hold a hand card.
   - **No Tools.** Bars playing, answering with Wuxie, and converting a card into a Tool, until the turn ends; Sha and other Basic cards are unaffected.

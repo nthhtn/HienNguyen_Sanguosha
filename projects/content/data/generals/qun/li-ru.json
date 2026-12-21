@@ -1,0 +1,34 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Li Ru",
+  "nameZh": "李儒",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Vanishing Act",
+      "nameZh": "绝策",
+      "text": "During Li Ru's turn, if another character loses their last hand card, Li Ru can deal 1 damage to them."
+    },
+    {
+      "name": "Extermination",
+      "nameZh": "灭计",
+      "text": "When Li Ru plays a black Tool card that targets only 1 character, he can target 1 additional character with the same card."
+    },
+    {
+      "name": "Burn the City",
+      "nameZh": "焚城",
+      "text": "Limited. Once per game, Li Ru may force all other players to discard X cards or suffer 1 unit of fire damage. X is equal to the number of cards the target has in their equipment area, with a minimum value of 1."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-21",
+    "genderFrom": "developer (2026-12-21)",
+    "statsFrom": "developer (2026-12-21): Qun, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-li-ru"
+  },
+  "title": "Daemon Minister",
+  "titleZh": "魔仕"
+}

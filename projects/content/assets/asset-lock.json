@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "e3326febcde86b95e18e6a67773d25e282d034520f0a2dd81bdaf0dc8c0d6bc5",
+    "output": "d710e59fcbc5521fb78dd4ba70b61abd9e42903435410f151036e2f51cb3f6f8",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "e3326febcde86b95e18e6a67773d25e282d034520f0a2dd81bdaf0dc8c0d6bc5"
+      "preview/index.json": "d710e59fcbc5521fb78dd4ba70b61abd9e42903435410f151036e2f51cb3f6f8"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -9489,6 +9489,48 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/qun/kong-rong_comity_vi.mp4": "ee92c20b46f675e769a8083aeb5d346e73e0647d3db5340030b5143f5ec18e6f"
+    }
+  },
+  "preview/qun/li-ru_burn-the-city_en.mp4": {
+    "output": "176684b27a5d1855e545693d8b4615bdd0685baa5ef72aee08ec19214510c049",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_burn-the-city_en.mp4": "b7a82e1e8388933d983fcce61a11b495cf92ffc7c1c235b22828d7f44ccd7ffc"
+    }
+  },
+  "preview/qun/li-ru_burn-the-city_vi.mp4": {
+    "output": "8b6e7f5b66344b9f595b1004963dca7d94c38aec015f83bdf93ce6278c15096d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_burn-the-city_vi.mp4": "eb27a032fa1d0432c56d1c5a4b8746237eea98535c6c093fdd3e06f5de38d785"
+    }
+  },
+  "preview/qun/li-ru_extermination_en.mp4": {
+    "output": "ee6c08373af664e79ab40249db5cb786c7f46bbed308e66949a688031c3f3e4f",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_extermination_en.mp4": "fff8ac1be7ef94cdc5774fde6a953871a44bd23766d0f6bc22b98037b6d36342"
+    }
+  },
+  "preview/qun/li-ru_extermination_vi.mp4": {
+    "output": "07f2c7ec68be271ddef452741afabf9f1a163f5ec6a66e6f1be9fc87d255dca2",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_extermination_vi.mp4": "44fccf9ee5479f7c01c5872a539a6a24fff42687d46e0d962a76d41d8aef4423"
+    }
+  },
+  "preview/qun/li-ru_vanishing-act_en.mp4": {
+    "output": "c9ff5d6d9dbe17a54ac3a96de6a836d9d87fad5c3b3ef8e6f5bed3fcac082474",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_vanishing-act_en.mp4": "6f98f847fa25e1347cfae977673a6efbed8468c4c3ac5be3469eba3388d0107e"
+    }
+  },
+  "preview/qun/li-ru_vanishing-act_vi.mp4": {
+    "output": "2601498363950e421baa1e79ebb6ad952898974fa32c92623ceddc109ab1e91d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/qun/li-ru_vanishing-act_vi.mp4": "e83d19e4cae2d7b33e1351fd3b2903c41272ea43355f92ba0441e5b4f36539bb"
     }
   },
   "preview/qun/liu-biao_imperial-clan_en.mp4": {

@@ -57,7 +57,7 @@ export const duelCard: CardDefinition = {
   play: (_state, ctx) => {
     if (ctx.respondingTo) return [];
     if (ctx.targets.length === 0) return []; // no target chosen — a no-op rather than a crash
-    return toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]]);
+    return toolOnTargets(ctx.card, ctx.seatId, ctx.targets);
   },
   onTarget: (state, { tool, userSeatId, target }, registry) => {
     if (target.kind !== 'seat') return [];

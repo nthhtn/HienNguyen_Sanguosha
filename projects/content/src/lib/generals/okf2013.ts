@@ -1,8 +1,8 @@
-import type { GeneralOwner, Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { CardMovedEvent, GeneralOwner, Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind, skipFlagOf } from 'engine';
 import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, skillDamage, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { AMBUSH_PLAYS, attackRange, distanceOneFlag, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
 import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
@@ -340,7 +340,7 @@ export const persuade: SkillDefinition = {
         return (
           event.seatId === owner.seatId && !event.inResponseTo && state.turn.ownerSeatId === owner.seatId && !!state.turn.flags?.[REWRITE_TARGETS_FLAG] && isLiving(state, owner.seatId) &&
           event.targets.length > 0 && seatTargets(event.targets).length === event.targets.length &&
-          (definition?.category === 'basic' || (definition?.category === 'tool' && !definition.delayed))
+          (definition?.category === 'basic' || (definition?.category === 'tool' && !definition.delayed)) && event.card.as !== 'coerce'
         );
       },
       effect: (state, event, owner, registry) => {
@@ -572,4 +572,99 @@ export const plead: SkillDefinition = {
   },
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }, { id: 'yu-fan', skills: [releaseIntoAbyss, bluntWords] }, { id: 'empress-fu', skills: [anxiousFear, plead] }];
+// Vanishing Act (Li Ru, may): during his own turn, when another living seat loses its last hand card (however: played, discarded,
+// taken, given), he may deal it 1 damage, once per seat per turn.
+const vanishKey = (ownerSeatId: string, seatId: string) => `${ownerSeatId}:vanishing-act:${seatId}`;
+export const vanishingAct: SkillDefinition = {
+  id: 'vanishing-act',
+  triggers: [
+    on<CardMovedEvent>('after:CardMovedEvent', {
+      condition: (state, event, owner) => {
+        if (state.turn.ownerSeatId !== owner.seatId || !isLiving(state, owner.seatId)) return false;
+        const from = state.zones.find((z) => z.id === event.fromZoneId);
+        return !!from && from.kind === 'hand' && from.ownerSeatId !== owner.seatId && from.cards.length === 0 && !!from.ownerSeatId && isLiving(state, from.ownerSeatId) && !state.turn.abilityUses?.[vanishKey(owner.seatId, from.ownerSeatId)];
+      },
+      effect: (state, event, owner) => {
+        const victim = state.zones.find((z) => z.id === event.fromZoneId)!.ownerSeatId!;
+        return [ask(owner, [{ kind: 'IncrementEffect', scope: 'turn', key: vanishKey(owner.seatId, victim), by: 1 }, used(owner, 'struck', victim), skillDamage(owner, victim)], [], victim)];
+      },
+    }),
+  ],
+};
+
+// Extermination (Li Ru, may): after he plays a black non-delay Tool with exactly 1 chosen target in his Play Phase, he may aim it
+// at 1 more seat (any other living seat it may target, no range limit). His Play Phase holds REWRITE_TARGETS_FLAG up, so each of
+// those cards resolves after this trigger and can take the extra target (the engine hook Persuade uses).
+export const extermination: SkillDefinition = {
+  id: 'extermination',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (): Effect[] => [{ kind: 'SetTurnFlagEffect', flag: REWRITE_TARGETS_FLAG }],
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        const definition = registry.cards.get(event.card.as);
+        return (
+          event.seatId === owner.seatId && !event.inResponseTo && state.turn.ownerSeatId === owner.seatId && !!state.turn.flags?.[REWRITE_TARGETS_FLAG] && isLiving(state, owner.seatId) &&
+          event.card.colour === 'black' && definition?.category === 'tool' && !definition.delayed && event.card.as !== 'coerce' && event.targets.length === 1 && event.targets[0].kind === 'seat'
+        );
+      },
+      effect: (state, event, owner, registry) => {
+        const current = (event.targets[0] as { seatId: string }).seatId;
+        const more = state.seats.filter((s) => !s.eliminated && s.id !== event.seatId && s.id !== current && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
+        if (more.length === 0) return [];
+        return [ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: more, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'add', { targets: event.targets }) }, onCancel: [] })])];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const picked = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    const targets = step.data?.['targets'] as Target[];
+    if (!picked || !targets) return [];
+    return [used(owner, 'added', picked), { kind: 'SetCardTargetsEffect', targets: [...targets, { kind: 'seat', seatId: picked }] }];
+  },
+};
+
+// Burn the City (Li Ru, limited, once per game, Play Phase): every other seat in turn order chooses to discard X cards (hand or
+// equipment; X is the cards it wears, at least 1) or to take 1 fire damage from him. A seat holding fewer than X cards can only
+// take the damage.
+const BURN_MARK = 'burn-the-city-used';
+export const burnTheCity: SkillDefinition = {
+  id: 'burn-the-city',
+  limited: true,
+  active: {
+    canUse: (state, { seatId }) => isLiving(state, seatId) && !state.seats.find((s) => s.id === seatId)?.marks?.[BURN_MARK] && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      { kind: 'IncrementEffect', scope: 'seat', seatId, key: BURN_MARK, by: 1 },
+      skillStep(owner, 'burn', { queue: otherLivingSeatIds(state, seatId) }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    const queue = ((step.data?.['queue'] as string[] | undefined) ?? []).filter((id) => isLiving(state, id));
+    const [seatId, ...rest] = queue;
+    if (!seatId) return [];
+    const next = skillStep(owner, 'burn', { queue: rest });
+    const fire: Effect = { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: owner.seatId }, target: { kind: 'seat', seatId }, amount: 1, nature: 'fire', cause: { skillId: owner.skillId } } };
+    const worn = state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards.length ?? 0;
+    const x = Math.max(1, worn);
+    const cards = ownCards(state, seatId, true);
+    if (cards.length < x) return [used(owner, 'burned', seatId), fire, next];
+    return [
+      choiceOf(state, owner, {
+        seatId, targetSeatId: seatId, verb: 'pick',
+        options: [
+          {
+            id: 'burn-discard', shows: { kind: 'label', text: `Discard ${x} of Your Cards` },
+            effects: [used(owner, 'paid', seatId), selectionOf(state, owner, { seatId, targetSeatId: seatId, of: 'cards', eligibleIds: cards.map((c) => c.instanceId), min: x, max: x, then: { kind: 'discard', then: [next] } })],
+          },
+          { id: 'burn-damage', shows: { kind: 'label', text: 'Take 1 Fire Damage' }, effects: [used(owner, 'burned', seatId), fire, next] },
+        ],
+      }),
+    ];
+  },
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }, { id: 'yu-fan', skills: [releaseIntoAbyss, bluntWords] }, { id: 'empress-fu', skills: [anxiousFear, plead] }, { id: 'li-ru', skills: [vanishingAct, extermination, burnTheCity] }];

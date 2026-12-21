@@ -705,3 +705,91 @@ describe('Empress Fu', () => {
     expect(s.pendingSelection!.eligibleIds).not.toContain('seat-b');
   });
 });
+
+describe('Li Ru', () => {
+  const lr = { generals: { 'seat-a': ['li-ru', 'filler-dong-zhuo'] as [string, string] } };
+  const pile = Array.from({ length: 10 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
+  const discardId = (s: GameState) => s.zones.find((z) => z.kind === 'discardPile')!.id;
+
+  it('Vanishing Act: asked when another seat loses its last hand card on his turn', () => {
+    const s = table({ 'seat-b:hand': [card('b1', 'shan', 'heart', 2)], drawPile: pile }, lr);
+    const after = h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'b1', toZoneId: discardId(s) }]);
+    expect(askedAbout(after)).toBe('vanishing-act');
+    const done = h.use(after);
+    expect(hp(done, 'seat-b')).toBe(3);
+  });
+
+  it('Vanishing Act: not while the hand still holds a card, not for his own hand, not on another turn', () => {
+    const s = table({ 'seat-b:hand': [card('b1', 'shan', 'heart', 2), card('b2', 'sha', 'spade', 3)], 'seat-a:hand': [card('a1', 'shan', 'heart', 3)], drawPile: pile }, lr);
+    expect(askedAbout(h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'b1', toZoneId: discardId(s) }]))).toBeNull();
+    expect(askedAbout(h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'a1', toZoneId: discardId(s) }]))).toBeNull();
+    const other = table({ 'seat-b:hand': [card('b1', 'shan', 'heart', 2)], drawPile: pile }, { ...lr, owner: 'seat-c' });
+    expect(askedAbout(h.run(other, [{ kind: 'MoveCardEffect', cardInstanceId: 'b1', toZoneId: discardId(other) }]))).toBeNull();
+  });
+
+  it('Vanishing Act: once per seat per turn', () => {
+    const s = table({ 'seat-b:hand': [card('b1', 'shan', 'heart', 2)], drawPile: pile }, lr);
+    const first = h.decline(h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'b1', toZoneId: discardId(s) }]));
+    expect(askedAbout(first)).toBeNull();
+    const used = h.use(h.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'b1', toZoneId: discardId(s) }]));
+    const again = h.run({ ...used, zones: used.zones.map((z) => (z.id === 'seat-b:hand' ? { ...z, cards: [card('b9', 'shan', 'heart', 4)] } : z)) }, [{ kind: 'MoveCardEffect', cardInstanceId: 'b9', toZoneId: discardId(used) }]);
+    expect(askedAbout(again)).toBeNull();
+  });
+
+  const armed = { ...lr, flags: { 'rewrite-card-targets': true } };
+  const breakCard = card('br', 'break', 'spade', 5);
+  const withBreak = (o = armed, cards: Record<string, ReturnType<typeof card>[]> = {}) =>
+    h.play(table({ 'seat-a:hand': [breakCard], 'seat-b:hand': [card('b1', 'shan', 'heart', 2)], 'seat-c:hand': [card('c1', 'sha', 'club', 2)], drawPile: pile, ...cards }, o), 'br', 'seat-b');
+
+  it('Extermination: asked after a black non-delay Tool with one target', () => {
+    expect(askedAbout(withBreak())).toBe('extermination');
+  });
+
+  it('Extermination: not for a red Tool, nor a Basic card', () => {
+    const red = h.play(table({ 'seat-a:hand': [card('br', 'break', 'heart', 5)], 'seat-b:hand': [card('b1', 'shan', 'heart', 2)], drawPile: pile }, armed), 'br', 'seat-b');
+    expect(askedAbout(red)).toBeNull();
+  });
+
+  it('Extermination: the extra seat is any other living seat, and the Tool resolves at both', () => {
+    let s = h.select(h.use(withBreak()), 'seat-c');
+    // Break resolves at seat-b then seat-c: each is asked what the user discards.
+    let guard = 0;
+    while ((s.pendingChoice || s.pendingResponse) && guard++ < 6) {
+      if (s.pendingChoice) s = h.choose(s, s.pendingChoice.options[0].id);
+      else s = h.pass(s);
+    }
+    const lost = ids(s, 'seat-b:hand').length + ids(s, 'seat-c:hand').length;
+    expect(lost).toBe(0);
+  });
+
+  it('Burn the City: once per game, each other seat chooses to discard X or take 1 fire damage', () => {
+    const s0 = table({ 'seat-a:hand': [], 'seat-b:hand': [card('b1', 'shan', 'heart', 2), card('b2', 'sha', 'spade', 3)], 'seat-c:hand': [], drawPile: pile }, lr);
+    let s = h.useSkill(s0, 'seat-a', 'burn-the-city');
+    expect(s.pendingChoice!.seatId).toBe('seat-b');
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['burn-discard', 'burn-damage']);
+    s = h.choose(s, 'burn-discard');
+    s = h.select(s, 'b1');
+    expect(ids(s, 'seat-b:hand')).toEqual(['b2']);
+    // seat-c has no cards: it can only take the fire damage; seat-d likewise.
+    expect(hp(s, 'seat-c')).toBe(3);
+    expect(hp(s, 'seat-d')).toBe(3);
+    expect(hp(s, 'seat-b')).toBe(4);
+  });
+
+  it('Burn the City: X is the equipment count, and a seat with too few cards must take the damage', () => {
+    const s0 = table({ 'seat-b:hand': [], 'seat-b:equip': [card('w', 'crossbow', 'club', 1), card('ar', 'silver-lion', 'club', 1)], drawPile: pile }, lr);
+    let s = h.useSkill(s0, 'seat-a', 'burn-the-city');
+    // Two worn cards: it may discard both (X is 2) or take the damage.
+    expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'label', text: 'Discard 2 of Your Cards' });
+    s = h.choose(s, 'burn-damage');
+    expect(hp(s, 'seat-b')).toBe(3);
+    const empty = h.useSkill(table({ drawPile: pile }, lr), 'seat-a', 'burn-the-city');
+    expect(hp(empty, 'seat-b')).toBe(3);
+  });
+
+  it('Burn the City: not offered again after it is used', () => {
+    const s0 = table({ drawPile: pile }, lr);
+    const s = h.useSkill(s0, 'seat-a', 'burn-the-city');
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'burn-the-city')).toBe(false);
+  });
+});

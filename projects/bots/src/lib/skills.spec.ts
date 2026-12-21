@@ -833,3 +833,16 @@ describe('Empress Fu (Anxious Fear, Plead)', () => {
     expect(picked(decide(asking(table({}, ef), 'plead')))).toBe('use');
   });
 });
+
+describe('Li Ru (Vanishing Act, Extermination, Burn the City)', () => {
+  const lr = { generals: { 'seat-a': ['li-ru', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Wei', 'seat-d': 'Wu' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+  it('Vanishing Act: only against a non-ally', () => {
+    const ask = asking(table({}, lr), 'vanishing-act');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+  it('Extermination: always asked for', () => {
+    expect(picked(decide(asking(table({}, lr), 'extermination')))).toBe('use');
+  });
+});

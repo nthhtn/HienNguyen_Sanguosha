@@ -61,7 +61,7 @@ export function pickACardTool({ id, name, verb, maxDistance }: PickACardToolSpec
           !untargetableBy(state, target.seatId, id, registry, playColour(state, ctx, registry)) &&
           (maxDistance === undefined || toolsIgnoreDistance(state, ctx.seatId, registry) || seatDistance(state, ctx.seatId, target.seatId, registry) <= maxDistance)
       ),
-    play: (state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]])),
+    play: (state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, ctx.targets)),
     onTarget: (state, { tool, userSeatId, target }) => {
       const user = state.seats.find((s) => s.id === userSeatId);
       if (target.kind !== 'seat' || !user) return [];
