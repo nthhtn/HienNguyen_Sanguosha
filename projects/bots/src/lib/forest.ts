@@ -1,12 +1,12 @@
 import { baseSkillId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { livingSeatOrderFrom } from 'engine';
+import { isInPlay, livingSeatOrderFrom } from 'engine';
 import { handCards, isAlly, keepRank, lowestHpFirst, mayHarm, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf } from './waste';
 
 // The stage 10 spec's bot rules for the Forest skills.
 
-const others = (view: GameState, me: Seat) => view.seats.filter((s) => !s.eliminated && s.id !== me.id);
+const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 const handSize = (view: GameState, seat: Seat) => view.zones.find((z) => z.id === seat.hand.zoneId)?.cards.length ?? 0;
 const cardCount = (view: GameState, seat: Seat) => handSize(view, seat) + (view.zones.find((z) => z.id === seat.equipped.zoneId)?.cards.length ?? 0);
 const seatsOf = (view: GameState, choice: PendingChoice) =>

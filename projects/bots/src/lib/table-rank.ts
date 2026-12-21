@@ -1,10 +1,12 @@
 import type { ContentRegistry, GameState, Seat } from 'engine';
+import { isInPlay } from 'engine';
 import { dangerOf } from './danger';
 import { HOLD_FIRE, RankerFactory, TargetRanker } from './helpers';
 import { isDangerous, leadingForceOf, relationOf, seatDanger } from './table';
 import { identityRankFor } from './identity-rank';
 import { isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
+import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
 import { TABLE_WEIGHTS } from './table-weights';
 import { hostileActs } from './targeting';
 
@@ -35,6 +37,8 @@ export function tableRankFor(registry: ContentRegistry): TargetRanker {
   return (view, me, target) => {
     // Landlord: the Peasants are one side against the Landlord; an ally is never aimed at.
     if (isLandlordView(view, me)) return landlordAlly(me, target) ? HOLD_FIRE : scoreOf(view, me, target, dangerAt(view, target), target.role === 'landlord');
+    // Hulao Gate: Lü Bu against the three Allies; an ally, or a seat out of play (retreating), is never aimed at.
+    if (isHulaoGateView(view, me)) return hulaoGateAlly(me, target) || !isInPlay(target) ? HOLD_FIRE : scoreOf(view, me, target, dangerAt(view, target), target.role === 'lubu');
     if (isIdentityView(view, me)) return identity(view, me, target);
     const targetDanger = dangerAt(view, target);
     const leader = leadingForceOf(view);

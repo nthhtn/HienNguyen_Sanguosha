@@ -1,11 +1,11 @@
 import { baseSkillId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { cardCountsAs, skillsInPlay } from 'engine';
+import { cardCountsAs, isInPlay, skillsInPlay } from 'engine';
 import { handCards, isAlly, keepRank, leastUseful, mayHarm, rankHarmTargets, TargetRanker } from './helpers';
 
 // The stage 11 spec's bot rules for the Mountain skills.
 
-const others = (view: GameState, me: Seat) => view.seats.filter((s) => !s.eliminated && s.id !== me.id);
+const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 const handSize = (view: GameState, seat: Seat) => view.zones.find((z) => z.id === seat.hand.zoneId)?.cards.length ?? 0;
 const ours = (view: GameState, me: Seat, seat: Seat) => seat.id === me.id || isAlly(me, seat, view);
 const zoneOf = (view: GameState, zoneId: string) => view.zones.find((z) => z.id === zoneId);
@@ -22,7 +22,7 @@ const asListed = () => 0;
 // where its slot is free. Given a ranker, the non-ally is the best attackable
 // one (rule E1); without, the first in seat order.
 export function bestMove(view: GameState, me: Seat, registry: ContentRegistry, rank?: TargetRanker): BotMove | null {
-  const living = view.seats.filter((s) => !s.eliminated);
+  const living = view.seats.filter((s) => isInPlay(s));
   const foes = rankHarmTargets(view, me, living.filter((s) => !ours(view, me, s)).map((s) => s.id), rank, asListed);
   for (const from of living.filter((s) => ours(view, me, s))) {
     const judged = zoneOf(view, from.judgment.zoneId);

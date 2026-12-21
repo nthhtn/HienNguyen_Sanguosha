@@ -1,6 +1,7 @@
 import { baseSkillId } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, sameAbilityOwner, usedCardOf } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
+import { isEquipUpgrade } from './card-play';
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { wantsWind, windChoice, windSelection } from './wind';
@@ -13,7 +14,8 @@ import { mountainChoice, mountainSelection, wantsMountain, wantsMountainActive }
 type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 type UseConversion = Extract<Action, { kind: 'UseConversionAction' }>;
 
-const living = (view: GameState) => view.seats.filter((s) => !s.eliminated);
+// Seats in play: a retreating seat (Hulao Gate) is out of play, as an eliminated one is.
+const living = (view: GameState) => view.seats.filter((s) => isInPlay(s));
 const equipCountOf = (view: GameState, seatId: string) => view.zones.find((z) => z.ownerSeatId === seatId && z.kind === 'equip')?.cards.length ?? 0;
 const others = (view: GameState, me: Seat) => living(view).filter((s) => s.id !== me.id);
 const hurt = (seat: Seat) => seat.combinedHp < seat.maxCombinedHp;
@@ -139,6 +141,10 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       const harmful = judgmentCardsOf(view, me).some((c) => SOAR_WORST.includes(c.definitionId));
       return harmful && hand.length >= 3 && hand.slice(0, 2).every((id) => keepRank(view, registry, id) < 3);
     }
+    // Asura (Hulao Gate): only to rid itself of a harmful delayed Tool (Supply Shortage...) when a spare hand card
+    // (not a Peach or Shan) shares its suit.
+    case 'asura':
+      return asuraPay(view, me, registry, handCards(view, me).map((c) => c.instanceId)).length > 0;
     // Divine Wisdom: only when the discard heals her (as many cards as her HP while hurt), or costs next to nothing (at most 1 card).
     case 'kingdomWars:divine-wisdom': {
       const cards = handSize(view, me);
@@ -193,6 +199,16 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Soar: the 2 cards it can best spare.
     case 'soar':
       return leastUseful(view, registry, eligible).slice(0, selection.min);
+    // Asura: the spare card it can best spare that matches a harmful judgment card's suit.
+    case 'asura': {
+      const pay = asuraPay(view, me, registry, eligible);
+      return pay.length > 0 ? pay.slice(0, 1) : 'cancel';
+    }
+    // Reforge (a Hulao Gate Ally): a Weapon it will not equip.
+    case 'ally-reforge': {
+      const spare = leastUseful(view, registry, spareReforgeWeapons(view, me, registry).filter((id) => eligible.includes(id)));
+      return spare.length > 0 ? spare.slice(0, 1) : 'cancel';
+    }
     // Unprecedented: the foe wearing the most equipment. Divine Anger: the 4 least useful cards to discard.
     case 'unprecedented': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
@@ -374,6 +390,24 @@ const SOAR_WORST = ['lightning', 'capture', 'starvation'];
 
 const judgmentCardsOf = (view: GameState, me: Seat): CardInstance[] => view.zones.find((z) => z.id === me.judgment.zoneId)?.cards ?? [];
 
+// Asura's payment (Hulao Gate): hand cards among `ids`, least useful first, that are spare (below Shan) and share a suit
+// with a harmful delayed Tool in the judgment area.
+function asuraPay(view: GameState, me: Seat, registry: ContentRegistry, ids: readonly string[]): string[] {
+  const suits = new Set(judgmentCardsOf(view, me).filter((c) => SOAR_WORST.includes(c.definitionId)).map((c) => c.suit));
+  const hand = handCards(view, me).filter((c) => ids.includes(c.instanceId) && suits.has(c.suit) && keepRank(view, registry, c.instanceId) < 3);
+  return leastUseful(view, registry, hand.map((c) => c.instanceId));
+}
+
+// Weapons in hand a Hulao Gate Ally will not equip, so Reforge turns them into a card: with a Weapon worn, any
+// that is not an upgrade over it (an empty slot is filled by equipping, before any skill is used).
+function spareReforgeWeapons(view: GameState, me: Seat, registry: ContentRegistry): string[] {
+  const worn = (view.zones.find((z) => z.id === me.equipped.zoneId)?.cards ?? []).map((c) => c.definitionId);
+  if (!worn.some((id) => registry.cards.get(id)?.equipSlot === 'weapon')) return [];
+  return handCards(view, me)
+    .filter((c) => registry.cards.get(c.definitionId)?.equipSlot === 'weapon' && !isEquipUpgrade(registry, c.definitionId, worn))
+    .map((c) => c.instanceId);
+}
+
 // Soar's judgment card to discard: Lightning, then Capture (Indulgence), then Starvation, then any other delayed Tool.
 function soarCard(choice: PendingChoice): string | null {
   const rank = (id: string) => (SOAR_WORST.indexOf(id) === -1 ? SOAR_WORST.length : SOAR_WORST.indexOf(id));
@@ -398,6 +432,7 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
   if (choice.reason.abilityId === 'kingdomWars:bequeathed-strategy') return seats.length === 0 ? (choice.options[0]?.id ?? null) : (ally ?? me).id;
   switch (baseSkillId(choice.reason.abilityId)) {
     case 'soar':
+    case 'asura': // the same order: the worst delayed Tool of the paid card's suit
       return soarCard(choice);
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
@@ -559,6 +594,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
   const spare = hand.filter((c) => keepRank(view, registry, c.instanceId) < 4);
   const allies = others(view, me).filter((s) => isAlly(me, s, view));
   switch (baseSkillId(skillId)) {
+    // Reforge (a Hulao Gate Ally): while it holds a Weapon it will not equip.
+    case 'ally-reforge':
+      return spareReforgeWeapons(view, me, registry).length > 0;
     case 'battered-body':
       return me.combinedHp > 3 || (me.combinedHp > 2 && hand.some((c) => c.definitionId === 'peach'));
     case 'reconsider':
@@ -641,7 +679,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
+  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
   late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
