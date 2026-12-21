@@ -436,4 +436,20 @@ export const silentArrow: SkillDefinition = {
   ],
 };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }];
+// Nerves of Steel (Zhu Ran, may): whenever he deals damage to another seat, in any turn, he may draw 1 card and end the current
+// turn at once (EndTurnEffect: the dying rounds the damage caused are finished first, then the rest of what was queued is
+// dropped and no later phase of that turn runs). Once per damage: the first use ends the turn.
+export const nervesOfSteel: SkillDefinition = {
+  id: 'nerves-of-steel',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const { source, target, amount } = event.damage;
+        return amount > 0 && source?.kind === 'seat' && source.seatId === owner.seatId && target.kind === 'seat' && target.seatId !== owner.seatId && isLiving(state, owner.seatId);
+      },
+      effect: (_state, event, owner) => [ask(owner, [used(owner, 'ended', (event.damage.target as { seatId: string }).seatId), draw(owner.seatId, 1), { kind: 'EndTurnEffect' }], [], (event.damage.target as { seatId: string }).seatId)],
+    }),
+  ],
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }, { id: 'zhu-ran', skills: [nervesOfSteel] }];

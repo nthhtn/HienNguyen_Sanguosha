@@ -797,3 +797,18 @@ describe('Pan Zhang and Ma Zhong (Seize Weapon)', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': [card('p', 'peach', 'heart', 3)] }, pz), 'seize-weapon')))).toBe('decline');
   });
 });
+
+describe('Zhu Ran (Nerves of Steel)', () => {
+  const zr = { generals: { 'seat-a': ['zhu-ran', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  const onTurnOf = (owner: string, hand: number) => table({ 'seat-a:hand': Array.from({ length: hand }, (_, i) => card(`h${i}`, 'shan', 'heart', 2 + i)) }, { ...zr, owner });
+
+  it('ends a foe\'s turn, never an ally\'s', () => {
+    expect(picked(decide(asking(onTurnOf('seat-c', 3), 'nerves-of-steel')))).toBe('use');
+    expect(picked(decide(asking(onTurnOf('seat-b', 3), 'nerves-of-steel')))).toBe('decline');
+  });
+
+  it('ends his own turn only with little left to play', () => {
+    expect(picked(decide(asking(onTurnOf('seat-a', 4), 'nerves-of-steel')))).toBe('decline');
+    expect(picked(decide(asking(onTurnOf('seat-a', 1), 'nerves-of-steel')))).toBe('use');
+  });
+});

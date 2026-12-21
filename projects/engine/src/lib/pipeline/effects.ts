@@ -100,6 +100,10 @@ export type Effect =
   // to change the targets it resolves at (Persuade).
   | { kind: 'PlayCardEffectsEffect'; seatId: string; card: UsedCard; targets: Target[]; free?: boolean }
   | { kind: 'SetCardTargetsEffect'; targets: Target[] }
+  // Ends the current turn at once (Nerves of Steel): the dying rounds already queued behind it are finished first, then everything
+  // else still queued is dropped, the cards in processing go to the Discard Pile, and the next turn begins; no later phase of
+  // this turn runs, not even Discard or End. `settled` marks the second look, after those rounds.
+  | { kind: 'EndTurnEffect'; settled?: true }
   // Judgment, step 1: turn the top card up for `seatId`, for `reader` (which
   // receives `data`). Nothing left to judge with: `otherwise` goes ahead.
   | { kind: 'JudgeEffect'; seatId: string; reader: JudgmentReader; data?: Record<string, unknown>; otherwise?: Effect[] }
@@ -368,6 +372,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     }
     case 'SetCardTargetsEffect':
       return { state: { ...state, turn: { ...state.turn, cardTargets: effect.targets } }, events: [] };
+    case 'EndTurnEffect':
+      throw new Error(`${effect.kind} needs the registry: resolve it through the pipeline`);
     case 'PlayCardEffectsEffect':
       throw new Error(`${effect.kind} needs the registry: resolve it through the pipeline`);
     case 'DyingEffect':

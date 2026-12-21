@@ -140,6 +140,12 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
     case 'dragon-roar':
       return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Nerves of Steel: the card is free; ending a foe's turn is worth it, ending his own only when little is left to play.
+    case 'nerves-of-steel': {
+      const turnOwner = view.seats.find((s) => s.id === view.turn.ownerSeatId);
+      if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
+      return !isAlly(me, turnOwner, view);
+    }
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);

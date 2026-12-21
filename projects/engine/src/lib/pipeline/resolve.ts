@@ -310,6 +310,17 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
     return { state: queueFront(used.state, rewritten.after), events: used.events };
   }
 
+  // End the turn now: first let the dying rounds queued behind this effect finish, then drop the rest and go on to the next turn.
+  if (current.kind === 'EndTurnEffect') {
+    const queue = state.resolutionQueue ?? [];
+    if (!current.settled) {
+      const dying = queue.filter((item) => item.kind === 'DyingEffect');
+      return { state: withQueue(state, [...dying, { kind: 'EndTurnEffect', settled: true }]), events: [] };
+    }
+    // Phase 'End' with nothing queued: the loop moves straight on to the next turn without entering the End Phase.
+    return { state: { ...withQueue(sweepProcessing(state), []), phase: 'End' }, events: [] };
+  }
+
   // The card played under REWRITE_TARGETS_FLAG, now that its triggers have run: it resolves at the targets it was played at,
   // or at those a trigger set (SetCardTargetsEffect).
   if (current.kind === 'PlayCardEffectsEffect') {

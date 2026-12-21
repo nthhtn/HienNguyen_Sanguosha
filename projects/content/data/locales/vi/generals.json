@@ -1256,5 +1256,15 @@
         "text": "Kỹ năng bắt buộc. Khi Phan Chương và Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1."
       }
     }
+  },
+  "zhu-ran": {
+    "name": "Chu Nhiên",
+    "title": "Đô đốc bất động",
+    "skills": {
+      "nerves-of-steel": {
+        "name": "Đảm thủ",
+        "text": "Mỗi khi Chu Nhiên gây sát thương, ông có thể rút ngay 1 lá bài và kết thúc lượt hiện tại. Mọi hiệu ứng còn lại bị bỏ qua khi kỹ năng này được kích hoạt."
+      }
+    }
   }
 }

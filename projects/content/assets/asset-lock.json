@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "56529afc1e409bc0c584f43e707514fa51133f94818d02b50c9e093230513acd",
+    "output": "06a8ca3213a4a2b867ac31ec04a4959b84c5702cb40ab67e9ed446fc276718d3",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "56529afc1e409bc0c584f43e707514fa51133f94818d02b50c9e093230513acd"
+      "preview/index.json": "06a8ca3213a4a2b867ac31ec04a4959b84c5702cb40ab67e9ed446fc276718d3"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -11365,6 +11365,20 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/zhou-yu_sow-dissension_vi.mp4": "b379737a5a255ff16191c79b644ad78c9d15f4c0c52a2878d697e7c1c91ff41b"
+    }
+  },
+  "preview/wu/zhu-ran_nerves-of-steel_en.mp4": {
+    "output": "3cf4d114a169204357b400eaa45fad0360c54492d7fb59dd25afd8952172834d",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/zhu-ran_nerves-of-steel_en.mp4": "820d6e3eb1a686262014ba1ab72379638ea09868445cafc9a1eebedb5725f4e3"
+    }
+  },
+  "preview/wu/zhu-ran_nerves-of-steel_vi.mp4": {
+    "output": "da12632eb1432a792e7836cf76537d693e1e647cbeef9e79ba4c6eefa6821859",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/zhu-ran_nerves-of-steel_vi.mp4": "7189496ae9d8dddb9326a3da513e594f07e782f0a1a795d215b1d95cf3db9273"
     }
   },
   "ui/banners/qun.png": {

@@ -522,3 +522,51 @@ describe('Pan Zhang and Ma Zhong', () => {
     expect(hp(s, 'seat-a')).toBe(3);
   });
 });
+
+describe('Zhu Ran: Nerves of Steel', () => {
+  const kw = harness(kwMode);
+  const zr = { generals: { 'seat-a': ['zhu-ran', 'filler-dong-zhuo'] as [string, string] } };
+  const pile = Array.from({ length: 8 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
+  const dmg = (from: string, to: string, amount = 1) => [{ kind: 'DamageEffect' as const, damage: { source: { kind: 'seat' as const, seatId: from }, target: { kind: 'seat' as const, seatId: to }, amount, nature: 'normal' as const } }];
+
+  it('is asked after he damages another seat, not after other damage', () => {
+    expect(askedAbout(h.run(table({ drawPile: pile }, zr), dmg('seat-a', 'seat-b')))).toBe('nerves-of-steel');
+    expect(askedAbout(h.run(table({ drawPile: pile }, zr), dmg('seat-b', 'seat-c')))).toBeNull();
+    expect(askedAbout(h.run(table({ drawPile: pile }, zr), dmg('seat-b', 'seat-a')))).toBeNull();
+  });
+
+  it('declining changes nothing: the turn goes on', () => {
+    const s = h.decline(h.run(table({ drawPile: pile }, zr), dmg('seat-a', 'seat-b')));
+    expect(s.phase).toBe('Play');
+    expect(s.turn.ownerSeatId).toBe('seat-a');
+  });
+
+  it('using it draws 1 card and ends his own turn: the next seat begins its turn', () => {
+    const before = h.run(table({ drawPile: pile }, zr), dmg('seat-a', 'seat-b'));
+    const s = h.use(before);
+    expect(handIds(s, 'seat-a')).toHaveLength(1);
+    expect(s.turn.ownerSeatId).not.toBe('seat-a');
+    expect(['Play', 'Draw', 'Judgment', 'Start']).toContain(s.phase);
+  });
+
+  it('it also ends another seat\'s turn when he damages someone then', () => {
+    const base = table({ drawPile: pile }, { ...zr, owner: 'seat-b' });
+    const s = h.use(h.run(base, dmg('seat-a', 'seat-c')));
+    expect(s.turn.ownerSeatId).not.toBe('seat-b');
+  });
+
+  it('the rest of what was queued is dropped', () => {
+    const queued = [...dmg('seat-a', 'seat-b'), { kind: 'DrawCardsEffect' as const, seatId: 'seat-c', count: 2 }];
+    const s = h.use(h.run(table({ drawPile: pile }, zr), queued));
+    expect(handIds(s, 'seat-c')).toHaveLength(0);
+  });
+
+  it('a dying round the damage caused is finished before the turn ends', () => {
+    let s = kw.run(table({ drawPile: pile }, { ...zr, hp: { 'seat-b': 1 }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const }), dmg('seat-a', 'seat-b'));
+    for (let i = 0; i < 6 && s.pendingResponse; i++) s = kw.pass(s);
+    if (s.pendingChoice) s = kw.use(s);
+    const dying = s.log.some((e) => e.kind === 'SeatDyingEvent' && e.seatId === 'seat-b');
+    expect(dying).toBe(true);
+    expect(s.turn.ownerSeatId).not.toBe('seat-a');
+  });
+});
