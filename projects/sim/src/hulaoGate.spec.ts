@@ -5,19 +5,17 @@ import { playHulaoGateGame } from './hulaoGate';
 const SEEDS = 30;
 
 describe('Hulao Gate in the simulator', () => {
-  it(`playHulaoGateGame finishes seeds 1 to ${SEEDS} with a side winning, no invariant broken, and both sides winning at least once`, () => {
+  // Correct play, not balance: each seed must end with a side winning, under the action cap, with no invariant
+  // broken. Win counts at the time of writing, seeds 1-30: Allies 29, Lü Bu 1 (seed 24); seeds 1-60: Allies 59,
+  // Lü Bu 1. Balance is a follow-up, not asserted (a Lü Bu win is proven in the mode spec, content's hulaoGate.spec.ts).
+  it(`playHulaoGateGame finishes seeds 1 to ${SEEDS} with a side winning and no invariant broken`, () => {
     const registry = buildContentRegistry();
-    const wins: Record<string, number> = {};
     for (let seed = 1; seed <= SEEDS; seed++) {
       const { finalState, actionsSubmitted } = playHulaoGateGame(seed);
       expect(actionsSubmitted).toBeLessThan(20000);
-      const side = finalState.result?.winningSide;
-      expect(['lubu', 'ally']).toContain(side);
+      expect(['lubu', 'ally']).toContain(finalState.result?.winningSide);
       expect(checkInvariants(finalState, registry)).toEqual([]);
-      wins[side!] = (wins[side!] ?? 0) + 1;
     }
-    expect(wins['lubu'] ?? 0).toBeGreaterThan(0);
-    expect(wins['ally'] ?? 0).toBeGreaterThan(0);
   });
 
   it('seats Lü Bu where asked', () => {
