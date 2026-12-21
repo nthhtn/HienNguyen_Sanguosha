@@ -1,10 +1,10 @@
-import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
+import { BANNED_ON_IDENTITY, readIdentityPage, readRulesPage } from './testing';
 
 // The English text and links of the Identity pages, pinned, like rules.en.spec.ts does for Guozhan's.
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['overview', 'setup', 'winning', 'lord-skills', 'landlord'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning', 'lord-skills'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -26,10 +26,32 @@ describe('the Identity rules pages in English', () => {
     expect(whole).toContain('whose Lord skill is available, plus two random Generals without one');
   });
 
-  it('Landlord: six numbered rules and the two skills with their texts', async () => {
-    const { el, text } = await readIdentityPage('landlord');
-    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
+  describe.each(['overview', 'rules', 'skills'])('Landlord %s', (page) => {
+    it('keeps its text and links', async () => {
+      const { text, links } = await readRulesPage(`landlord/${page}`);
+      expect({ text, links }).toMatchSnapshot();
+    });
+
+    it('names nothing that belongs to Guozhan', async () => {
+      expect((await readRulesPage(`landlord/${page}`)).text.filter((line) => BANNED_ON_IDENTITY.test(line))).toEqual([]);
+    });
+  });
+
+  it('Landlord Overview: the title, the goal and a link to its Rules', async () => {
+    const { text, links } = await readRulesPage('landlord/overview');
     expect(text[0]).toBe('Landlord');
+    expect(text).toContain('The Landlord wins when both Peasants are dead; the Peasants win when the Landlord dies.');
+    expect(links.map((l) => l.split(' ')[0])).toContain('/wiki/rules/landlord/rules');
+  });
+
+  it('Landlord Rules: six numbered rules', async () => {
+    const { el, text } = await readRulesPage('landlord/rules');
+    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
+    expect(text[0]).toBe('Rules');
+  });
+
+  it('Landlord Skills: the two skills with their texts', async () => {
+    const { text } = await readRulesPage('landlord/skills');
     expect(text).toContain('Soar');
     expect(text).toContain('Domineer');
     expect(text.join(' ')).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');

@@ -71,6 +71,7 @@ describe('the rules texts in both languages', () => {
       '/wiki/rules/judgment': 'nav.rules.judgment',
       '/wiki/rules/identity/setup': 'rules.identity.group.setup',
       '/wiki/rules/identity/winning': 'rules.identity.group.winning',
+      '/wiki/rules/landlord/rules': 'rules.custom.group.rules',
       '/wiki/generals': 'nav.cards.generals',
       '/wiki/tools': 'nav.cards.tools',
       '/wiki/equipment': 'nav.cards.equipment',

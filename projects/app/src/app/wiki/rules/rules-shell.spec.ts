@@ -52,6 +52,8 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(el, '.rules-index a')).toHaveLength(8);
     TestBed.resetTestingModule();
     expect((await open('/wiki/rules/landlord/turn')).url).toBe('/wiki/rules/identity/overview');
+    TestBed.resetTestingModule();
+    expect((await open('/wiki/rules/identity/landlord')).url).toBe('/wiki/rules/identity/overview');
   });
 
   it('shows a switch outside the index that marks the current mode', async () => {
@@ -75,6 +77,18 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(el, '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn', '/wiki/rules/landlord/turn']);
     expect([...el.querySelectorAll('.rules-mode a.active')].map((a) => a.textContent!.trim())).toEqual(['Landlord']);
     expect(TestBed.inject(LibraryMode).mode()).toBe('identity');
+  });
+
+  it('switches from a Landlord-only page to the other modes\' Overviews', async () => {
+    const el = await openWith('/wiki/rules/landlord/overview', true);
+    expect(hrefs(el, '.rules-mode a')).toEqual(['/wiki/rules/overview', '/wiki/rules/identity/overview', '/wiki/rules/landlord/overview']);
+    TestBed.resetTestingModule();
+    expect(hrefs(await openWith('/wiki/rules/landlord/turn', true), '.rules-mode a')[0]).toBe('/wiki/rules/turn');
+  });
+
+  it('sends the old Landlord address to its Overview', async () => {
+    await openWith('/wiki/rules/identity/landlord', true);
+    expect(TestBed.inject(Router).url).toBe('/wiki/rules/landlord/overview');
   });
 
   it('tells the layout whether a mode switch sits in it, so the sticky bars below it leave room', async () => {

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
-import { identityRulesOffered, landlordRulesOffered, LibraryMode } from '../library/library-mode';
+import { identityRulesOffered, customRulesOffered, LibraryMode } from '../library/library-mode';
 
 // Rules pages that became sections of a bigger page, and the section each now lives in.
 const MERGED_RULES_PAGES: Record<string, string> = {
@@ -75,19 +75,23 @@ export const WIKI_ROUTES: Routes = [
           { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
           { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'lord-skills', loadComponent: () => import('./rules/identity/lord-skills').then((m) => m.RulesIdentityLordSkills) },
-          { path: 'landlord', canActivate: [landlordRulesOffered], loadComponent: () => import('./rules/identity/landlord').then((m) => m.RulesIdentityLandlord) },
+          // The Landlord page moved out of Identity: its old address goes to the Landlord Overview (the guard there sends it on where the build lacks Landlord).
+          { path: 'landlord', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl('/wiki/rules/landlord/overview') },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
           { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
         ],
       },
-      // Landlord's Rules pages (own pages are added with them): the shared Turn, Attack, Judgment and Glossary beside them.
+      // Landlord's Rules pages: its own Overview, Rules and Skills, and the shared Turn, Attack, Judgment and Glossary.
       {
         path: 'landlord',
-        canActivate: [landlordRulesOffered],
+        canActivate: [customRulesOffered('landlord')],
         children: [
-          { path: '', redirectTo: 'turn', pathMatch: 'full' },
+          { path: '', redirectTo: 'overview', pathMatch: 'full' },
+          { path: 'overview', loadComponent: () => import('./rules/landlord/overview').then((m) => m.RulesLandlordOverview) },
+          { path: 'rules', loadComponent: () => import('./rules/landlord/rules').then((m) => m.RulesLandlordRules) },
+          { path: 'skills', loadComponent: () => import('./rules/landlord/skills').then((m) => m.RulesLandlordSkills) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },

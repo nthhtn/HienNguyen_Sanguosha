@@ -120,6 +120,6 @@ export function modeOffered(modeId: string, productionOnly: boolean): boolean {
   return Object.hasOwn(MODE_REGISTRATIONS, modeId) && (!productionOnly || MODE_REGISTRATIONS[modeId].production);
 }
 
-// Sends the Landlord Rules address to the Identity Overview when this build does not offer Landlord.
-export const landlordRulesOffered: CanActivateFn = () =>
-  modeOffered('landlord', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+// Sends a custom mode's Rules address to the Identity Overview when this build does not offer the mode.
+export const customRulesOffered = (modeId: string): CanActivateFn => () =>
+  modeOffered(modeId, inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
