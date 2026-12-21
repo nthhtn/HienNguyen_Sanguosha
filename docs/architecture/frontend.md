@@ -725,6 +725,11 @@ The Wiki holds Generals, Basic Cards, Equipment, Tools and Rules, reached from t
   - The Rules shell shows the Wiki's mode switch while the build offers more than one mode, and opening a mode's Rules page makes it the remembered mode. The `identityRulesOffered` guard (in `library/library-mode.ts`) sends an Identity address to the Guozhan Overview when the Wiki does not offer Identity, by the same production rule as the switch.
   - `RulesMode` reads the address. On an Identity page, `RichText` shows a sentence's `<key>.identity` sibling when the catalog has one, and keeps a link to a shared page inside Identity. A shared page therefore has one copy of its components.
   - The role table is counted from `roleSet` in `content`, and a spec compares it with the mode.
+- **Other Modes rules:**
+  - The Rules switch has a third tab, Other Modes, while the build offers a custom mode (Identity must be offered too). Its index has one entry per mode, at `/wiki/rules/other/<slug>`; the bare `/wiki/rules/other` opens the first offered one.
+  - An entry is one page that says how the mode differs from Identity, the basic mode, in sections with an On this page bar. Landlord's has Setup Differences, Rule Changes, Winning and Skills. Turn, Attack, Judgment and Glossary stay in the Identity tab.
+  - `CUSTOM_RULES_MODES` (in `wiki/rules/rules-pages.ts`) lists each mode's id, slug and label. The Library switch does not list these modes, because they reuse Identity's Generals and cards. The old `/wiki/rules/identity/landlord` address redirects to the Landlord entry.
+  - **Adding a mode:** Add one `CUSTOM_RULES_MODES` entry, a page component under `wiki/rules/other/`, and a child route guarded by `customRulesOffered(id)`.
 - The pages are generated
   from content (`wiki.ts` and `wikiKingdomWarsGenerals.ts` build entries from the
   data files and mark which skills are coded); rules text changes when a rule

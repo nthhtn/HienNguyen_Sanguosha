@@ -4,8 +4,8 @@ import { FEATURE_FLAGS } from '../../feature-flags';
 import { LibraryMode, modeOffered } from '../../library/library-mode';
 import { LibraryModeSwitch } from '../../library/library-mode-switch';
 import { TPipe } from '../../i18n/t.pipe';
-import { IDENTITY_RULES_PAGES, RULES_PAGES } from './rules-pages';
-import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
+import { CUSTOM_RULES_MODES, IDENTITY_RULES_PAGES, OTHER_RULES_ROOT, RULES_PAGES } from './rules-pages';
+import { RulesMode, rulesModeLink } from './rules-mode';
 
 // The frame around every Rules page: a switch between the modes (with Identity on), an index of the topics on the left,
 // the page beside it.
@@ -16,7 +16,7 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
     <div class="rules-layout" [class.has-mode]="hasSwitch">
       <div class="rules-side">
         @if (hasSwitch) {
-          <app-library-mode-switch class="rules-mode" [links]="{ guozhan: guozhanLink(), identity: identityLink() }" [current]="mode.identity() ? 'identity' : 'guozhan'" />
+          <app-library-mode-switch class="rules-mode" [modes]="rulesModes" [links]="links()" [current]="mode.modeId()" />
         }
         <nav class="rules-index" [attr.aria-label]="'nav.rules' | t">
           @for (page of pages(); track page.path) {
@@ -32,8 +32,8 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
     /* The app's toolbar is sticky, so everything that sticks here sits below it: --rules-bar is the toolbar's height (the app sets
        --mat-toolbar-standard-height to 44px on a phone layout, else Material's 64 px, 56 px under 600 px wide) and --rules-top adds,
        on a wide screen, a gap. The "On this page" bar (rules-groups.ts) reads --rules-top and --rules-mode-h too. */
-    .rules-layout { --rules-bar: var(--mat-toolbar-standard-height, 64px); --rules-top: calc(var(--rules-bar) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1120px; margin: 0 auto; }
-    .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 260px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
+    .rules-layout { --rules-bar: var(--mat-toolbar-standard-height, 64px); --rules-top: calc(var(--rules-bar) + 8px); --rules-mode-h: 0px; display: flex; align-items: flex-start; gap: 32px; max-width: 1180px; margin: 0 auto; }
+    .rules-side { position: sticky; top: var(--rules-top); flex: 0 0 320px; max-height: calc(100vh - var(--rules-top) - 8px); overflow-y: auto; }
     .rules-mode { display: block; padding: 4px 0 12px 4px; }
     .rules-index { display: flex; flex-direction: column; padding: 4px 0; border-right: 1px solid var(--mat-sys-outline-variant); }
     .rules-index a { padding: 14px 24px; color: var(--mat-sys-on-surface); text-decoration: none; border-left: 4px solid transparent; font: var(--mat-sys-title-medium); }
@@ -57,20 +57,22 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
 export class RulesShell {
   protected readonly mode = inject(RulesMode);
   private readonly library = inject(LibraryMode);
-  // The switch shows while the build offers more than one mode (the Library's rule, not the Identity flag).
-  protected readonly hasSwitch = this.library.modes.length > 1;
   private readonly productionOnly = inject(FEATURE_FLAGS).productionContent;
-  private readonly identityPages = IDENTITY_RULES_PAGES.filter((p) => !p.modeId || modeOffered(p.modeId, this.productionOnly));
-  protected readonly pages = computed(() => (this.mode.identity() ? this.identityPages : RULES_PAGES));
-  private readonly shared = computed(() => (SHARED_RULES_PAGES as readonly string[]).includes(this.mode.page()));
+  // The modes the switch lists: the Library's, and the Other Modes tab while the build offers a custom mode (they build on Identity,
+  // so they need it).
+  protected readonly rulesModes: readonly string[] = [
+    ...this.library.modes,
+    ...(this.library.modes.includes('identity') && CUSTOM_RULES_MODES.some((m) => modeOffered(m.id, this.productionOnly)) ? ['other'] : []),
+  ];
+  // The switch shows while there is more than one mode.
+  protected readonly hasSwitch = this.rulesModes.length > 1;
+  private readonly otherPages = CUSTOM_RULES_MODES.filter((m) => modeOffered(m.id, this.productionOnly)).map((m) => ({ path: `${OTHER_RULES_ROOT}/${m.slug}`, label: m.label }));
+  protected readonly pages = computed(() => (this.mode.modeId() === 'other' ? this.otherPages : this.mode.identity() ? IDENTITY_RULES_PAGES : RULES_PAGES));
+  // Each mode's link opens the current page in that mode, or its Overview when it has no such page.
+  protected readonly links = computed(() => Object.fromEntries(this.rulesModes.map((id) => [id, rulesModeLink(id, this.mode.page())])));
 
   constructor() {
     // Opening a mode's Rules page makes it the Library's remembered mode.
-    effect(() => this.library.remember(this.mode.identity() ? 'identity' : 'guozhan'));
+    effect(() => this.library.remember(this.mode.modeId() === 'guozhan' ? 'guozhan' : 'identity'));
   }
-
-  // Each link opens the current page in its mode, or that mode's Overview when the current page is the other mode's own
-  // (Winning exists only in Identity).
-  protected readonly guozhanLink = computed(() => (!this.mode.identity() || this.shared() ? `/wiki/rules/${this.mode.page()}` : '/wiki/rules/overview'));
-  protected readonly identityLink = computed(() => (this.mode.identity() || this.shared() ? `/wiki/rules/identity/${this.mode.page()}` : '/wiki/rules/identity/overview'));
 }

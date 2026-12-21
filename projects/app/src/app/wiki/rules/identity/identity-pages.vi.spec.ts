@@ -13,11 +13,11 @@ describe('the Identity rules pages in Vietnamese', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  async function open(page: string) {
+  async function open(page: string, root = 'identity') {
     TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(true) }] });
     await TestBed.inject(I18n).setLocale('vi');
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/wiki/rules/identity/${page}`);
+    await harness.navigateByUrl(`/wiki/rules/${root}/${page}`);
     await harness.fixture.whenStable();
     harness.detectChanges();
     const el = (harness.routeNativeElement as HTMLElement).querySelector('.rules-page') as HTMLElement;
@@ -30,7 +30,6 @@ describe('the Identity rules pages in Vietnamese', () => {
     ['setup', 'Chuẩn bị và vai trò'],
     ['winning', 'Chiến thắng và hạ sát'],
     ['lord-skills', 'Kỹ năng Chủ công'],
-    ['landlord', 'Địa chủ'],
     ['turn', 'Cấu trúc lượt'],
     ['glossary', 'Thuật ngữ'],
   ])('%s: the title', async (page, title) => {
@@ -43,9 +42,11 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect(lines.filter((line) => GUOZHAN_ONLY_VI.test(line))).toEqual([]);
   });
 
-  it('Landlord: six numbered rules and the two skills with their texts', async () => {
-    const { el, lines } = await open('landlord');
-    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
+  it('Landlord entry: the title, the sections, six rules once each and the two skills', async () => {
+    const { lines, el } = await open('landlord', 'other');
+    expect(lines[0]).toBe('Địa chủ');
+    expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'changes', 'winning', 'skills']);
+    expect(lines.join(' ').split('Địa chủ thắng khi cả 2 Nông dân trận vong.')).toHaveLength(2);
     expect(lines).toContain('Phi dương');
     expect(lines).toContain('Bạt hỗ');
     expect(lines.join(' ')).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá.');
