@@ -17,6 +17,7 @@ import { RichText } from '../rich-text';
       <li><app-rich key="rules.identity.landlord.rule5" /></li>
       <li><app-rich key="rules.identity.landlord.rule6" /></li>
     </ol>
+    <p><app-rich key="rules.identity.landlord.library" /></p>
   `,
 })
 export class RulesLandlordRules {}

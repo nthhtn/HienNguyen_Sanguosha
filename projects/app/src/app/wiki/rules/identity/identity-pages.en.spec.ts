@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { BANNED_ON_IDENTITY, readIdentityPage, readRulesPage } from './testing';
 
 // The English text and links of the Identity pages, pinned, like rules.en.spec.ts does for Guozhan's.
@@ -41,6 +42,20 @@ describe('the Identity rules pages in English', () => {
     const { text, links } = await readRulesPage('landlord/attack');
     expect(text.join(' ')).toContain('Killing gives no reward or penalty.');
     expect(links.map((l) => l.split(' ')[0])).not.toContain('/wiki/rules/identity/winning');
+  });
+
+  it('Landlord Rules: points to the Skills page and the Identity Generals, with no \'below\'', async () => {
+    const { text, links } = await readRulesPage('landlord/rules');
+    expect(text.join(' ')).not.toContain('(below)');
+    expect(links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/landlord/skills', '/wiki/identity/generals']));
+  });
+
+  it('Landlord Glossary and Turn pages carry no Identity roles, Lord bonus or Setup and Roles link text', async () => {
+    const glossary = (await readRulesPage('landlord/glossary')).text.join(' ');
+    for (const role of ['Lord', 'Loyalist', 'Rebel', 'Traitor']) expect(glossary).not.toContain(role);
+    expect(glossary).not.toContain('5 or more seats');
+    TestBed.resetTestingModule();
+    expect((await readRulesPage('landlord/turn')).text.join(' ')).not.toContain('Setup and Roles');
   });
 
   it('Landlord Overview: the title, the goal and a link to its Rules', async () => {

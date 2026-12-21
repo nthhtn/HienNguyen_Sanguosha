@@ -104,8 +104,8 @@ const ROLE_ENTRIES: { id: string; art: Art; term: MessageKey }[] = (['lord', 'lo
 export class RulesGlossary {
   private readonly i18n = inject(I18n);
   private readonly mode = inject(RulesMode);
-  // Identity: the roles first, then the terms both modes share.
-  protected readonly entries = computed(() => (this.mode.identity() ? [...ROLE_ENTRIES, ...ENTRIES.filter((entry) => !GUOZHAN_ONLY.has(entry.id))] : ENTRIES));
+  // Identity: the roles first, then the terms both modes share. A custom mode has no Identity roles, so it lists only the terms.
+  protected readonly entries = computed(() => (this.mode.identity() ? [...(this.mode.custom() ? [] : ROLE_ENTRIES), ...ENTRIES.filter((entry) => !GUOZHAN_ONLY.has(entry.id))] : ENTRIES));
   protected readonly chainUrl = CHAIN_ICON_URL;
   protected readonly damageUrl = DAMAGE_IMAGE_URLS.damage;
   protected readonly termKey = (id: string) => `rules.glossary.${id}.term` as MessageKey;

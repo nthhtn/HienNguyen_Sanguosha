@@ -16,15 +16,19 @@ exports[`the Identity rules pages in English Landlord overview keeps its text an
 
 exports[`the Identity rules pages in English Landlord rules keeps its text and links 1`] = `
 {
-  "links": [],
+  "links": [
+    "/wiki/rules/landlord/skills Skills",
+    "/wiki/identity/generals Generals",
+  ],
   "text": [
     "Rules",
     "Three players: 1 Landlord against 2 Peasants. Every role is public.",
     "The Landlord gets +1 maximum HP and +1 HP, and goes first. Turns go counter-clockwise, as in the other modes.",
-    "The Landlord has 2 extra skills: Soar and Domineer (below).",
+    "The Landlord has 2 extra skills: Soar and Domineer (see Skills).",
     "When a Peasant is eliminated, the other Peasant chooses: draw 2 cards, or recover 1 HP.",
     "Killing gives no reward or penalty, unlike Identity. Lord skills have no effect.",
     "The Landlord wins when both Peasants are dead. The Peasants win when the Landlord dies, even if a Peasant has already died.",
+    "Generals and cards come from the Identity deck: see Generals.",
   ],
 }
 `;

@@ -73,6 +73,8 @@ describe('the rules texts in both languages', () => {
       '/wiki/rules/identity/winning': 'rules.identity.group.winning',
       '/wiki/rules/landlord/rules': 'rules.custom.group.rules',
       '/wiki/generals': 'nav.cards.generals',
+      '/wiki/identity/generals': 'nav.cards.generals',
+      '/wiki/rules/landlord/skills': 'rules.custom.group.skills',
       '/wiki/tools': 'nav.cards.tools',
       '/wiki/equipment': 'nav.cards.equipment',
     };
