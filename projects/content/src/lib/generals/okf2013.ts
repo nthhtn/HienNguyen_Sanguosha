@@ -2,7 +2,7 @@ import type { Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState,
 import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
 import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
 import { AMBUSH_PLAYS, attackRange, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
 import { stashZoneOf } from '../shared/farm';
@@ -380,4 +380,60 @@ export const persuade: SkillDefinition = {
 // instead of it being discarded. The shared compete code asks him (COMPETE_KEEPER_SKILL), so the skill itself has no rule.
 export const ignoreFormalities: SkillDefinition = { id: 'ignore-formalities' };
 
-export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }];
+// Seize Weapon (Pan Zhang and Ma Zhong, may): after a living seat damages them with a Sha and wears a Weapon, they may discard
+// any 1 card (hand or equipment) to take that Weapon into their hand.
+type DamageStep = Extract<Effect, { kind: 'DamageEffect' }>;
+const weaponOf = (state: GameState, seatId: string, registry: ContentRegistry): CardInstance | undefined =>
+  (state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? []).find((c) => registry.cards.get(c.definitionId)?.equipSlot === 'weapon');
+export const seizeWeapon: SkillDefinition = {
+  id: 'seize-weapon',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner, registry) => {
+        const { source, target, cause } = event.damage;
+        return (
+          target.kind === 'seat' && target.seatId === owner.seatId && isLiving(state, owner.seatId) && !!cause?.card && isShaCard(registry, cause.card.as) &&
+          source?.kind === 'seat' && source.seatId !== owner.seatId && isLiving(state, source.seatId) && !!weaponOf(state, source.seatId, registry) && ownCards(state, owner.seatId, true).length > 0
+        );
+      },
+      effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'discard', { source: (event.damage.source as { seatId: string }).seatId })], [], (event.damage.source as { seatId: string }).seatId)],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const source = step.data?.['source'] as string;
+    const weapon = isLiving(state, source) ? weaponOf(state, source, registry!) : undefined;
+    const cards = ownCards(state, owner.seatId, true);
+    if (!weapon || cards.length === 0 || !isLiving(state, owner.seatId)) return [];
+    return [
+      selectionOf(state, owner, {
+        of: 'cards', eligibleIds: cards.map((c) => c.instanceId), min: 1, max: 1, targetSeatId: source,
+        then: { kind: 'discard', then: [used(owner, 'seized', source), { kind: 'MoveCardEffect', cardInstanceId: weapon.instanceId, toZoneId: handZoneId(state, owner.seatId), onlyFrom: equipZoneId(state, source) }] },
+        onCancel: [],
+      }),
+    ];
+  },
+};
+
+// Silent Arrow (Pan Zhang and Ma Zhong, compulsory): any damage they deal to a seat whose attack range does not reach them is
+// 1 more (once per damage: `acted`). A seat reaches them when its distance to them is within its attack range.
+export const silentArrow: SkillDefinition = {
+  id: 'silent-arrow',
+  compulsory: true,
+  triggers: [
+    on<DamageStep>('before:DamageEffect', {
+      condition: (state, step, owner, registry) => {
+        const { damage, acted } = step;
+        if (damage.source?.kind !== 'seat' || damage.source.seatId !== owner.seatId || damage.target.kind !== 'seat' || damage.target.seatId === owner.seatId) return false;
+        const victim = damage.target.seatId;
+        return !(acted ?? []).includes(abilityKey(owner)) && isLiving(state, victim) && seatDistance(state, victim, owner.seatId, registry) > attackRange(state, victim, registry);
+      },
+      effect: (_state, step, owner): Effect[] => [
+        { ...step, damage: { ...step.damage, amount: step.damage.amount + 1 }, acted: [...(step.acted ?? []), abilityKey(owner)] },
+        used(owner, 'arrow', (step.damage.target as { seatId: string }).seatId),
+      ],
+    }),
+  ],
+};
+
+export const OKF_2013_GENERALS: GeneralSkillSet[] = [{ id: 'cao-chong', skills: [weighTheElephant, benevolence] }, { id: 'guo-huai', skills: [refinedStrategy] }, { id: 'man-chong', skills: [corporalPunishment, defenseStrategy] }, { id: 'guan-ping', skills: [dragonRoar] }, { id: 'liu-feng', skills: [fallenHeir] }, { id: 'jian-yong', skills: [persuade, ignoreFormalities] }, { id: 'pan-zhang-and-ma-zhong', skills: [seizeWeapon, silentArrow] }];

@@ -118,7 +118,7 @@ describe('Cao Chong: Benevolence', () => {
   });
 
   it('equipment stays: only hand cards are given', () => {
-    const s = kw.use(lethal(table({ ...cards, 'seat-a:equip': [card('w', 'zhuge-crossbow', 'club', 1)] }, o)));
+    const s = kw.use(lethal(table({ ...cards, 'seat-a:equip': [card('w', 'crossbow', 'club', 1)] }, o)));
     expect(ids(s, 'seat-a:equip')).toEqual(['w']);
   });
 
@@ -172,7 +172,7 @@ describe('Guo Huai: Refined Strategy', () => {
 describe('Man Chong: Corporal Punishment', () => {
   const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] } };
   const mine = [card('m1', 'sha', 'spade', 5), card('m2', 'sha', 'club', 6), card('m3', 'draw-two', 'heart', 3)];
-  const theirs = [card('b1', 'shan', 'heart', 2), card('b2', 'draw-two', 'heart', 4), card('b3', 'zhuge-crossbow', 'club', 1)];
+  const theirs = [card('b1', 'shan', 'heart', 2), card('b2', 'draw-two', 'heart', 4), card('b3', 'crossbow', 'club', 1)];
   const pile = Array.from({ length: 10 }, (_, i) => card(`p${i}`, 'shan', 'club', 2));
   const start = (cards: Record<string, ReturnType<typeof card>[]> = {}) => table({ 'seat-a:hand': mine, 'seat-b:hand': theirs, drawPile: pile, ...cards }, mc);
   // He picks seat-b then the cards `discard`.
@@ -225,7 +225,7 @@ describe('Man Chong: Corporal Punishment', () => {
   });
 
   it('discarding all three types leaves nothing that differs', () => {
-    const s = used(['m1', 'm3'], { 'seat-a:hand': [...mine, card('m4', 'zhuge-crossbow', 'club', 2)] });
+    const s = used(['m1', 'm3'], { 'seat-a:hand': [...mine, card('m4', 'crossbow', 'club', 2)] });
     expect(s.pendingChoice).toBeTruthy();
   });
 
@@ -241,7 +241,7 @@ describe('Man Chong: Corporal Punishment', () => {
 
 describe('Man Chong: Defense Strategy', () => {
   const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 } };
-  const cards = { 'seat-a:hand': [card('m1', 'sha', 'spade', 5)], 'seat-b:hand': [card('b1', 'draw-two', 'heart', 4)], 'seat-b:equip': [card('b2', 'zhuge-crossbow', 'club', 1)] };
+  const cards = { 'seat-a:hand': [card('m1', 'sha', 'spade', 5)], 'seat-b:hand': [card('b1', 'draw-two', 'heart', 4)], 'seat-b:equip': [card('b2', 'crossbow', 'club', 1)] };
   const damaged = (o: Record<string, ReturnType<typeof card>[]> = cards) => h.run(table(o, mc), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
 
   it('is asked after damage from another seat when he holds a hand card', () => {
@@ -329,7 +329,7 @@ describe('Guan Ping: Dragon Roar', () => {
 
 describe('Liu Feng: Fallen Heir', () => {
   const lf = { generals: { 'seat-a': ['liu-feng', 'filler-dong-zhuo'] as [string, string] }, owner: 'seat-d', phase: 'Play' as const };
-  const hands = { 'seat-b:hand': [card('b1', 'shan', 'heart', 2), card('b2', 'sha', 'spade', 9)], 'seat-b:equip': [card('bw', 'zhuge-crossbow', 'club', 1)], 'seat-c:hand': [card('c1', 'peach', 'heart', 4)] };
+  const hands = { 'seat-b:hand': [card('b1', 'shan', 'heart', 2), card('b2', 'sha', 'spade', 9)], 'seat-b:equip': [card('bw', 'crossbow', 'club', 1)], 'seat-c:hand': [card('c1', 'peach', 'heart', 4)] };
   // seat-d ends its turn: seat-a's Start Phase begins.
   const started = (cards: Record<string, ReturnType<typeof card>[]> = hands) => h.act(table(cards, lf), { kind: 'EndPhaseAction', seatId: 'seat-d' });
   const stash = (s: GameState) => ids(s, 'seat-a:stash');
@@ -476,5 +476,49 @@ describe('Jian Yong: Persuade and Ignore Formalities', () => {
   it('declining Ignore Formalities discards both cards as always', () => {
     const s = competed(12, 3, false);
     expect(ids(s, 'discardPile').sort()).toEqual(['a1', 'b1']);
+  });
+});
+
+describe('Pan Zhang and Ma Zhong', () => {
+  const pz = { generals: { 'seat-a': ['pan-zhang-and-ma-zhong', 'filler-dong-zhuo'] as [string, string] } };
+  const crossbow = card('w', 'crossbow', 'club', 1);
+  const sha = card('s1', 'sha', 'spade', 7);
+  const own = { 'seat-a:hand': [card('h1', 'shan', 'heart', 2), card('h2', 'break', 'club', 3)], 'seat-b:hand': [sha], 'seat-b:equip': [crossbow], drawPile: Array.from({ length: 6 }, (_, i) => card(`p${i}`, 'shan', 'club', 2)) };
+  const hitBySha = (cards: Record<string, ReturnType<typeof card>[]> = own) => {
+    const s = table(cards, { ...pz, owner: 'seat-b' });
+    return h.pass(h.play(s, 's1', 'seat-a'));
+  };
+
+  it('Seize Weapon: asked after a Sha damages them while the attacker wears a Weapon', () => {
+    expect(askedAbout(hitBySha())).toBe('seize-weapon');
+  });
+
+  it('Seize Weapon: discards 1 card (hand or equipment) and takes the Weapon into the hand', () => {
+    const s = h.select(h.use(hitBySha()), 'h1');
+    expect(handIds(s, 'seat-a')).toContain('w');
+    expect(ids(s, 'seat-b:equip')).toEqual([]);
+    expect(ids(s, 'discardPile')).toContain('h1');
+  });
+
+  it('Seize Weapon: not asked when the attacker wears no Weapon', () => {
+    expect(askedAbout(hitBySha({ ...own, 'seat-b:equip': [] }))).toBeNull();
+  });
+
+  it('Seize Weapon: declining leaves everything', () => {
+    const s = h.decline(hitBySha());
+    expect(ids(s, 'seat-b:equip')).toEqual(['w']);
+  });
+
+  it('Silent Arrow: any damage they deal to a seat that cannot reach them is 1 more', () => {
+    // seat-c is two seats away from seat-a (4 seats): attack range 1 does not reach.
+    const far = h.run(table({}, pz), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-c' }, amount: 1, nature: 'normal' } }]);
+    expect(hp(far, 'seat-c')).toBe(2);
+    const near = h.run(table({}, pz), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } }]);
+    expect(hp(near, 'seat-b')).toBe(3);
+  });
+
+  it('Silent Arrow: damage dealt to them is not increased', () => {
+    const s = h.run(table({}, pz), [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-c' }, target: { kind: 'seat', seatId: 'seat-a' }, amount: 1, nature: 'normal' } }]);
+    expect(hp(s, 'seat-a')).toBe(3);
   });
 });

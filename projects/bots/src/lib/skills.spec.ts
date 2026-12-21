@@ -789,3 +789,11 @@ describe('Jian Yong (Persuade, Ignore Formalities)', () => {
     expect(picked(decide(asking(table({}, jy), 'ignore-formalities')))).toBe('use');
   });
 });
+
+describe('Pan Zhang and Ma Zhong (Seize Weapon)', () => {
+  const pz = { generals: { 'seat-a': ['pan-zhang-and-ma-zhong', 'filler-dong-zhuo'] as [string, string] } };
+  it('spends a spare card for a Weapon, never a Peach', () => {
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'break', 'club', 3)] }, pz), 'seize-weapon')))).toBe('use');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('p', 'peach', 'heart', 3)] }, pz), 'seize-weapon')))).toBe('decline');
+  });
+});

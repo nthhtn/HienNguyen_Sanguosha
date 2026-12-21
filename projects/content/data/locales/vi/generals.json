@@ -1242,5 +1242,19 @@
         "text": "Mỗi khi Giản Ung đấu điểm, ông có thể lấy lá bài đấu điểm của người thua."
       }
     }
+  },
+  "pan-zhang-and-ma-zhong": {
+    "name": "Phan Chương và Mã Trung",
+    "title": "Bắt rồng hàng hổ",
+    "skills": {
+      "seize-weapon": {
+        "name": "Đoạt đao",
+        "text": "Khi Phan Chương và Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay."
+      },
+      "silent-arrow": {
+        "name": "Ám tiễn",
+        "text": "Kỹ năng bắt buộc. Khi Phan Chương và Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1."
+      }
+    }
   }
 }

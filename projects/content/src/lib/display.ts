@@ -262,6 +262,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'weigh-the-elephant': 'Reveal 4 cards, keep any whose ranks sum below 13',
   benevolence: 'Give your whole hand to a dying seat, turn over, it recovers 1 HP',
   'refined-strategy': 'Draw 2 cards if you used at least as many cards this turn as your HP',
+  'seize-weapon': 'Discard 1 card: take the Weapon of the seat whose Sha damaged you',
+  'silent-arrow': 'Damage to a seat whose attack range does not reach you is 1 more',
   persuade: 'Compete at your Play Phase start: win, your next card gains or loses 1 target; lose, no Tool this turn',
   'ignore-formalities': "Keep the loser's competition card instead of discarding it",
   'fallen-heir': 'Take 1 card from up to 2 seats as Betrayals; another seat may discard 2 Betrayals to use a Sha on you',

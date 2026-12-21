@@ -9205,10 +9205,10 @@
     }
   },
   "preview/index.json": {
-    "output": "afab7b843d0ec8740b649d39a286329ff13ac423f314928ba309888ad87004d4",
+    "output": "56529afc1e409bc0c584f43e707514fa51133f94818d02b50c9e093230513acd",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "preview/index.json": "afab7b843d0ec8740b649d39a286329ff13ac423f314928ba309888ad87004d4"
+      "preview/index.json": "56529afc1e409bc0c584f43e707514fa51133f94818d02b50c9e093230513acd"
     }
   },
   "preview/qun/cai-wenji_dirge_en.mp4": {
@@ -11099,6 +11099,34 @@
     "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
     "sources": {
       "preview/wu/lu-xun_scrutinize_vi.mp4": "17b805b217c700f628aab7c9ce34fdaf35d64053a25521ba9fb35bc58f5e7c3e"
+    }
+  },
+  "preview/wu/pan-zhang-and-ma-zhong_seize-weapon_en.mp4": {
+    "output": "c6cf9ca2b84ab594dd75cf5dfe7841c4e86caf179aab28f86b71aa846d31596b",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/pan-zhang-and-ma-zhong_seize-weapon_en.mp4": "5976dd3a9e1947066c5c26feee76166c3342f0dd6660927ff1cb9532af6322aa"
+    }
+  },
+  "preview/wu/pan-zhang-and-ma-zhong_seize-weapon_vi.mp4": {
+    "output": "ff8938d11f10fe917b3ca255bae064b12fe1196d2f1dd0dc289946d76fb783a0",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/pan-zhang-and-ma-zhong_seize-weapon_vi.mp4": "0c28fefb2c833adb19abac7a747702326ae3783446bd31d7d6ddfdffff672e3b"
+    }
+  },
+  "preview/wu/pan-zhang-and-ma-zhong_silent-arrow_en.mp4": {
+    "output": "a78517eb1e5de951c0bd8f34c4ece7ab4ea611c1079114286c9125cee6731cc8",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/pan-zhang-and-ma-zhong_silent-arrow_en.mp4": "86391c7dc55aa828eb8cf2bfcc85b25d4358a8856dc680a00f1febddbdccca3b"
+    }
+  },
+  "preview/wu/pan-zhang-and-ma-zhong_silent-arrow_vi.mp4": {
+    "output": "b110b6d6ee1f54e80d636e8f715a014b64abf716e65d4ea70dd812be3fab3a59",
+    "settings": "540439f3f61a38f57cbb15b9990783704b6ea1349b95a1574b6af4fb93f160c8",
+    "sources": {
+      "preview/wu/pan-zhang-and-ma-zhong_silent-arrow_vi.mp4": "d032bc7a08dae8ecf5ca077dc2ec5ccc628fc10ff0426deb2c0a09c4c3e4c58e"
     }
   },
   "preview/wu/sun-ce_takeover_en.mp4": {

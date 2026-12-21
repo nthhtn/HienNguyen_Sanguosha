@@ -140,6 +140,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
     case 'dragon-roar':
       return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
+    case 'seize-weapon':
+      return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Defense Strategy: against a non-ally source (it costs a card of ours to show, none is lost).
     case 'defense-strategy':
       return !!target && target.id !== me.id && !isAlly(me, target, view);
@@ -209,6 +212,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       return foes.length > 0 ? [foes[0].id] : 'cancel';
     }
     case 'dragon-roar':
+    case 'seize-weapon':
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
     // it values least (they are the foe's, so any 2).
