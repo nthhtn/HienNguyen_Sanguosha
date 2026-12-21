@@ -82,6 +82,18 @@ export const WIKI_ROUTES: Routes = [
           { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
         ],
       },
+      // Landlord's Rules pages (own pages are added with them): the shared Turn, Attack, Judgment and Glossary beside them.
+      {
+        path: 'landlord',
+        canActivate: [landlordRulesOffered],
+        children: [
+          { path: '', redirectTo: 'turn', pathMatch: 'full' },
+          { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
+          { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
+          { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
+          { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
+        ],
+      },
       // The pages that were folded into another keep their addresses: each goes to its section.
       ...Object.entries(MERGED_RULES_PAGES).map(([path, target]): Route => ({ path, pathMatch: 'full', redirectTo: () => inject(Router).parseUrl(`/wiki/rules/${target}`) })),
     ],

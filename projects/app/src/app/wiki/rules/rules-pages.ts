@@ -23,3 +23,27 @@ export const IDENTITY_RULES_PAGES: { path: string; label: MessageKey; modeId?: s
   { path: '/wiki/rules/identity/judgment', label: 'rules.group.judgment' },
   { path: '/wiki/rules/identity/glossary', label: 'nav.rules.glossary' },
 ];
+
+// A custom mode: a Single General mode of its own, whose Rules pages live at /wiki/rules/<slug>/<page>. `own` lists its own
+// pages in index order; the shared pages (CUSTOM_SHARED_PAGES) follow them, as Identity's copy. Adding a mode is one entry here,
+// its page components and a route group.
+export interface CustomRulesMode {
+  id: string;
+  slug: string;
+  own: { page: string; label: MessageKey }[];
+}
+
+export const CUSTOM_RULES_MODES: readonly CustomRulesMode[] = [
+  {
+    id: 'landlord',
+    slug: 'landlord',
+    own: [
+      { page: 'overview', label: 'nav.rules.overview' },
+      { page: 'rules', label: 'rules.custom.group.rules' },
+      { page: 'skills', label: 'rules.custom.group.skills' },
+    ],
+  },
+];
+
+// The pages a custom mode shares with Identity, in index order.
+export const CUSTOM_SHARED_PAGES = ['turn', 'attack', 'judgment', 'glossary'] as const;
