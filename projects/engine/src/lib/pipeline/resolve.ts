@@ -5,7 +5,7 @@ import { sameValue } from '../rules/offered';
 import { validateSelection } from '../rules/selection';
 import { ContentRegistry, GameModeDefinition } from '../registry/types';
 import { Action, isAction } from './actions';
-import { Effect, applyDying, applyEffect } from './effects';
+import { Effect, UnsavedDeathHook, applyDying, applyEffect, applyReduceMaxHp } from './effects';
 import { lookupCard } from '../registry/lookup';
 import { GatheredTrigger, gatherTriggeredSkills } from '../skills/triggers';
 import { findZoneByKind, moveCard, requireZoneOfKind } from '../cards/zones';
@@ -363,13 +363,21 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'
-            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0)
+            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx))
+            : current.kind === 'ReduceMaxHpEffect'
+            ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
   applied.state = withAllegiance(state, applied.state, ctx);
   const followUps = [...afterTriggerFollowUps(applied.state, applied.events, ctx), ...unequipFollowUps(state, applied.state, applied.events, ctx.registry)];
   // A chain's wave goes last: after everything the damage's follow-ups lead to.
   const wave = current.kind === 'DamageEffect' ? chainWave(applied.state, current, applied.events) : [];
   return { state: queueFront(applied.state, [...followUps, ...rewritten.after, ...wave]), events: applied.events };
+}
+
+// The mode's onUnsavedDeath, if it has one, called on the mode.
+function unsavedDeathHook(ctx: EngineContext): UnsavedDeathHook | undefined {
+  const { mode } = ctx;
+  return mode.onUnsavedDeath ? (state, seatId) => mode.onUnsavedDeath!(state, seatId) : undefined;
 }
 
 // Every seat that showed its first General in this step (`before` to `after`) gets its allegiance from

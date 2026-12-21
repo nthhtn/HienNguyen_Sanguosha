@@ -361,6 +361,12 @@ export interface GameModeDefinition {
   // leaves every seat undecided.
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
+  // Called where the engine would eliminate a seat that died: one not saved from dying, or one whose max HP reached 0.
+  // Effects returned replace the elimination: the seat is not eliminated, nothing is revealed, and the effects run
+  // after the death-time triggers (after:SeatDiedEvent). They must take the seat out of play (RetreatSeatEffect).
+  // `null` eliminates the seat as usual. Only a mode with this hook logs SeatDiedEvent, so other modes' logs are unchanged.
+  // Direct eliminations (EliminateSeatEffect) never call it.
+  onUnsavedDeath?(state: GameState, seatId: string): Effect[] | null;
   // Largest table this mode can seat with the given content, if it is limited.
   // `rules` carries the game's add-on packs, which change the pool the limit is computed from.
   maxSeats?(registry: ContentRegistry, rules?: GameRules): number;

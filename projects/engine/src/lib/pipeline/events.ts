@@ -124,6 +124,15 @@ export interface SeatEliminatedEvent {
   killerSeatId?: string;
 }
 
+// A seat died: not saved from dying, or its max HP reached 0. Logged only in a mode with onUnsavedDeath (other modes'
+// logs are unchanged), whether the mode then replaces the elimination or not; before SeatEliminatedEvent when both are.
+export interface SeatDiedEvent {
+  kind: 'SeatDiedEvent';
+  seatId: string;
+  // The seat whose damage brought it to its end, if any.
+  killerSeatId?: string;
+}
+
 // A seat went into Retreat (RetreatSeatEffect): out of play, not out of the game. Its turns left are on the seat.
 export interface SeatRetreatedEvent {
   kind: 'SeatRetreatedEvent';
@@ -300,6 +309,7 @@ export type EngineEvent =
   | CardPlayedEvent
   | DiscardPileReshuffledEvent
   | SeatEliminatedEvent
+  | SeatDiedEvent
   | SeatRetreatedEvent
   | SeatRegroupedEvent
   | SeatRegroupDueEvent

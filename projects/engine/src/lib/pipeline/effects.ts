@@ -488,23 +488,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const event: EngineEvent = { kind: 'SeatTurnedEvent', seatId: seat.id, faceDown: false };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
-    case 'ReduceMaxHpEffect': {
-      // 0 max HP is immediate death: no dying round, no rescue (official rule).
-      const seat = state.seats.find((s) => s.id === effect.seatId);
-      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (!isInPlay(seat) || effect.amount <= 0) return { state, events: [] };
-      const maxCombinedHp = Math.max(0, seat.maxCombinedHp - effect.amount);
-      const combinedHp = Math.min(seat.combinedHp, maxCombinedHp);
-      const out = maxCombinedHp <= 0;
-      const lowered = state.seats.map((s) => (s.id === seat.id ? { ...s, maxCombinedHp, combinedHp } : s));
-      const { seats, events: revealed } = out ? eliminateIn(lowered, seat.id) : { seats: lowered, events: [] };
-      const events: EngineEvent[] = [
-        { kind: 'MaxHpReducedEvent', seatId: seat.id, amount: seat.maxCombinedHp - maxCombinedHp, maxHp: maxCombinedHp },
-        ...revealed,
-        ...(out ? [{ kind: 'SeatEliminatedEvent' as const, seatId: seat.id }] : []),
-      ];
-      return { state: { ...state, seats, log: [...state.log, ...events] }, events };
-    }
+    case 'ReduceMaxHpEffect':
+      return applyReduceMaxHp(state, effect);
     case 'GrantMaxHpEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
@@ -608,13 +593,49 @@ function withoutChain(seat: Seat, unchain: boolean): Seat {
   return rest;
 }
 
+// A mode's replacement for the elimination of a seat that died (GameModeDefinition.onUnsavedDeath); the pipeline
+// supplies it. Absent: no SeatDiedEvent, and the seat is eliminated as it always was.
+export type UnsavedDeathHook = (state: GameState, seatId: string) => Effect[] | null;
+
+// The end of a seat that died. With a hook, SeatDiedEvent is logged; a non-null result is queued in place of the
+// elimination (the after:SeatDiedEvent triggers go in front of it, so they run first), and the seat stays as it is
+// until those effects take it out of play. Otherwise the seat is eliminated, its Generals and role revealed.
+function seatDied(state: GameState, seatId: string, killerSeatId: string | undefined, onUnsavedDeath?: UnsavedDeathHook): { state: GameState; events: EngineEvent[] } {
+  const killer = killerSeatId ? { killerSeatId } : {};
+  const died: EngineEvent[] = onUnsavedDeath ? [{ kind: 'SeatDiedEvent', seatId, ...killer }] : [];
+  const replacement = onUnsavedDeath?.(state, seatId) ?? null;
+  if (replacement !== null) return { state: queueFront(state, replacement), events: died };
+  const { seats, events: revealed } = eliminateIn(state.seats, seatId);
+  return { state: { ...state, seats }, events: [...revealed, ...died, { kind: 'SeatEliminatedEvent', seatId, ...killer }] };
+}
+
+// 0 max HP is immediate death: no dying round, no rescue (official rule). It is a death the mode may replace
+// (onUnsavedDeath), as an unsaved dying is.
+export function applyReduceMaxHp(state: GameState, effect: Extract<Effect, { kind: 'ReduceMaxHpEffect' }>, onUnsavedDeath?: UnsavedDeathHook): ApplyResult {
+  const seat = state.seats.find((s) => s.id === effect.seatId);
+  if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+  if (!isInPlay(seat) || effect.amount <= 0) return { state, events: [] };
+  const maxCombinedHp = Math.max(0, seat.maxCombinedHp - effect.amount);
+  const combinedHp = Math.min(seat.combinedHp, maxCombinedHp);
+  const lowered: GameState = { ...state, seats: state.seats.map((s) => (s.id === seat.id ? { ...s, maxCombinedHp, combinedHp } : s)) };
+  const reduced: EngineEvent = { kind: 'MaxHpReducedEvent', seatId: seat.id, amount: seat.maxCombinedHp - maxCombinedHp, maxHp: maxCombinedHp };
+  const end = maxCombinedHp <= 0 ? seatDied(lowered, seat.id, undefined, onUnsavedDeath) : { state: lowered, events: [] };
+  const events: EngineEvent[] = [reduced, ...end.events];
+  return { state: { ...end.state, log: [...end.state.log, ...events] }, events };
+}
+
 // One step of the dying round. Saved once above 0 HP; otherwise ask the next
 // seat in `order` that must be asked — the dying seat always, any other seat
 // only while it holds a rescue card; eliminated when no one is left to ask.
 // `mayRescue`: whether a seat with no rescue card in hand could still answer
 // with one (a conversion into a Peach); the pipeline supplies it, since it
-// needs the registry.
-export function applyDying(state: GameState, effect: Extract<Effect, { kind: 'DyingEffect' }>, mayRescue?: (seatId: string) => boolean): ApplyResult {
+// needs the registry. `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
+export function applyDying(
+  state: GameState,
+  effect: Extract<Effect, { kind: 'DyingEffect' }>,
+  mayRescue?: (seatId: string) => boolean,
+  onUnsavedDeath?: UnsavedDeathHook
+): ApplyResult {
   const seat = state.seats.find((s) => s.id === effect.seatId);
   if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
   if (!isInPlay(seat)) return { state, events: [] };
@@ -635,8 +656,8 @@ export function applyDying(state: GameState, effect: Extract<Effect, { kind: 'Dy
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
   const index = effect.order.findIndex((id) => isLiving(id) && (id === seat.id || holdsRescue(id)));
   if (index === -1) {
-    const { seats, events: revealed } = eliminateIn(state.seats, seat.id);
-    return logged({ ...state, seats }, [...revealed, { kind: 'SeatEliminatedEvent', seatId: seat.id, ...(effect.killerSeatId ? { killerSeatId: effect.killerSeatId } : {}) }]);
+    const end = seatDied(state, seat.id, effect.killerSeatId, onUnsavedDeath);
+    return logged(end.state, end.events);
   }
 
   const askerId = effect.order[index];
