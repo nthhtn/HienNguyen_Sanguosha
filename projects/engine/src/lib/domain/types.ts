@@ -219,7 +219,9 @@ export type DecisionReason =
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
   | { kind: 'partner-reward' }
   // The Landlord mode's reward for a Peasant when a Peasant dies.
-  | { kind: 'peasant-reward' };
+  | { kind: 'peasant-reward' }
+  // The Hulao Gate mode's death penalty: when an Ally dies, each other Ally in play draws 1 or recovers 1 HP.
+  | { kind: 'death-penalty' };
 
 // A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
 // answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask

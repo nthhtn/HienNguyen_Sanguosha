@@ -159,3 +159,34 @@ describe('max HP reaching 0 handled by the mode', () => {
     expect(kinds(next)).toEqual(['MaxHpReducedEvent', 'RoleRevealedEvent', 'SeatEliminatedEvent']);
   });
 });
+
+// A dead seat's afterDeath skills run once, whether the mode keeps it in the game (at its SeatDiedEvent, while it is
+// still in play) or eliminates it (at its SeatEliminatedEvent, as before), never twice.
+describe('afterDeath skills of a seat that died', () => {
+  const fired: string[] = [];
+  const lament: SkillTrigger = {
+    point: 'after:SeatEliminatedEvent',
+    condition: (_state, subject, owner) => (subject as { seatId: string }).seatId === owner?.seatId,
+    effect: (_state, subject) => { fired.push((subject as { kind: string }).kind); return []; },
+  };
+  const withSkill: ContentRegistry = { cards: new Map(), generals: new Map([['mourner', { id: 'mourner', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'lament', afterDeath: true, triggers: [lament] }] }]]) };
+  const mourner = () => table({ seat: { combinedHp: 0, generals: { main: { generalDefinitionId: 'mourner', revealed: true } } }, queue: [unsaved] });
+  const run = (mode: GameModeDefinition) => advanceToDecision(mourner(), { registry: withSkill, mode }).state;
+  beforeEach(() => (fired.length = 0));
+
+  it('fire once at SeatDiedEvent when the mode keeps the seat in the game', () => {
+    const next = run(stubMode({ onUnsavedDeath: retreatHook }));
+    expect(seatC(next).retreat).toBeDefined();
+    expect(fired).toEqual(['SeatDiedEvent']);
+  });
+
+  it('fire once at SeatEliminatedEvent when the mode eliminates the seat', () => {
+    run(stubMode({ onUnsavedDeath: () => null }));
+    expect(fired).toEqual(['SeatEliminatedEvent']);
+  });
+
+  it('fire once at SeatEliminatedEvent in a mode with no hook', () => {
+    run(stubMode());
+    expect(fired).toEqual(['SeatEliminatedEvent']);
+  });
+});

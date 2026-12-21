@@ -42,14 +42,20 @@ export function gatherTriggeredSkills(
     }
   }
 
-  // An eliminated seat's afterDeath skills, for its own elimination only.
-  const dying = point === 'after:SeatEliminatedEvent' ? (subject as { seatId?: string }).seatId : undefined;
-  const gone = dying ? state.seats.find((s) => s.id === dying && s.eliminated && s.generals && !s.silenced) : undefined;
+  // A dead seat's afterDeath skills (they listen on after:SeatEliminatedEvent), for its own death only, once:
+  // - At its SeatEliminatedEvent, when the seat is eliminated.
+  // - At its SeatDiedEvent, when the mode keeps the seat in the game (onUnsavedDeath: Hulao Gate's Retreat). The seat
+  //   is still in play there, and it is never eliminated in that death, so the skills never run twice. A seat
+  //   eliminated in the same step as its SeatDiedEvent is left to its SeatEliminatedEvent.
+  const deathPoint = point === 'after:SeatEliminatedEvent' || point === 'after:SeatDiedEvent';
+  const dying = deathPoint ? (subject as { seatId?: string }).seatId : undefined;
+  const keptIn = point === 'after:SeatDiedEvent';
+  const gone = dying ? state.seats.find((s) => s.id === dying && s.eliminated !== keptIn && s.generals && !s.silenced) : undefined;
   for (const { owner, skill } of gone ? heldSkills(state, gone.id, registry) : []) {
     // A General that lost its skills (Kingdom Wars Sorrow) has none to act with after death either.
     if (!skill.afterDeath || lordSkillInert(skill, gone!) || slotSilenced(gone!, owner.slot)) continue;
     for (const trigger of skill.triggers ?? []) {
-      if (trigger.point === point) candidates.push({ trigger, owner });
+      if (trigger.point === 'after:SeatEliminatedEvent') candidates.push({ trigger, owner });
     }
   }
 
