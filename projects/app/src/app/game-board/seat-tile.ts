@@ -6,6 +6,7 @@ import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equ
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
+import { lubuForm } from './lubu-form';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { AvatarSkill } from './avatar-skills';
@@ -37,6 +38,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
       [class.turn-owner]="isTurnOwner()"
       [class.responding]="isResponding()"
       [class.eliminated]="seat().eliminated"
+      [class.retreating]="!!seat().retreat"
       [class.viewer]="isViewer()"
       [class.dying]="showDying()"
       [class.hit]="cue()?.impact === 'hit'"
@@ -105,6 +107,9 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         }
         @if (formName(); as form) {
           <span class="form-badge">{{ 'seat.form' | t: { form: form } }}</span>
+        }
+        @if (lubuFormLabel(); as lubuLabel) {
+          <span class="form-badge lubu-form" [attr.data-form]="lubuFormId()">{{ lubuLabel }}</span>
         }
         @if (seat().silenced) {
           <span class="silenced-badge">{{ 'seat.noSkills' | t }}</span>
@@ -181,6 +186,8 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
       <!-- Status lines in the seat's force colour. -->
       @if (seat().eliminated) {
         <div class="status force-status" [attr.data-force]="force()">{{ 'seat.eliminated' | t }}</div>
+      } @else if (seat().retreat) {
+        <div class="status force-status retreat-status" role="status" [attr.data-force]="force()" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></div>
       } @else if (showDying()) {
         <div class="status force-status dying" [attr.data-force]="force()">{{ 'seat.dying' | t }}</div>
       } @else if (isResponding()) {
@@ -211,9 +218,10 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .tile.turn-owner { border-width: 4px; padding: 6px 8px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--force) 40%, transparent), 0 2px 6px rgb(0 0 0 / 25%); }
     .tile.responding { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(230 81 0 / 70%); }
     /* Faded, but the status line keeps its force colour. */
-    .tile.eliminated > :not(.status):not(.callout):not(.float) { opacity: 0.45; filter: grayscale(1); }
+    .tile.eliminated > :not(.status):not(.callout):not(.float), .tile.retreating > :not(.status):not(.callout):not(.float) { opacity: 0.45; filter: grayscale(1); }
     /* The Eliminated line is stamped over the greyed tile. */
-    .tile.eliminated .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
+    .tile.eliminated .status, .tile.retreating .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
+    .retreat-turns { display: block; font-size: 0.55em; letter-spacing: 0; text-transform: none; text-align: center; }
     /* A seat outside the current resolution steps back. */
     .tile { transition: opacity 0.25s; }
     .tile.dimmed { opacity: 0.4; }
@@ -325,6 +333,17 @@ export class SeatTile {
     const chosen = this.seat().forms?.chosen;
     return chosen ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, this.i18n.locale())?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, this.i18n.locale()) }) : null;
   });
+  // Lü Bu's form (Hulao Gate), read from the seat's flip mark; null for every other seat.
+  protected readonly lubuFormId = computed(() => lubuForm(this.seat()));
+  protected readonly lubuFormLabel = computed(() => {
+    const form = this.lubuFormId();
+    return form ? this.i18n.t(form === 'enraged' ? 'seat.lubuForm.enraged' : 'seat.lubuForm.divine') : null;
+  });
+  // A retreating seat's turns still to skip (Hulao Gate), as the tile's second line.
+  protected readonly retreatTurns = computed(() => {
+    const n = this.seat().retreat?.turnsLeft ?? 0;
+    return this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n });
+  });
   // Whether the seat is dying, when the parent knows (a seat Refusing Death
   // keeps alive below 1 HP isn't); null: judged by its HP.
   readonly dying = input<boolean | null>(null);
@@ -341,7 +360,7 @@ export class SeatTile {
     return fx ? [fx] : [];
   });
   // A hidden pick during an Identity selection has no HP at all (0 of 0): that is not a seat in trouble.
-  protected readonly showDying = computed(() => !this.seat().eliminated && (this.dying() ?? (this.seat().maxCombinedHp > 0 && this.seat().combinedHp <= 0)));
+  protected readonly showDying = computed(() => !this.seat().eliminated && !this.seat().retreat && (this.dying() ?? (this.seat().maxCombinedHp > 0 && this.seat().combinedHp <= 0)));
 
   // Wei, Shu, Wu or Qun once known to the viewer; 'none' while hidden (or for a
   // seat that belongs to no force).

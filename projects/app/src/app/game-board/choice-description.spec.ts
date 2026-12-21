@@ -1,4 +1,6 @@
 import { Action, ChoiceOption, GameState, PendingChoice } from 'engine';
+import { vi } from '../i18n/vi';
+import { makeTranslator } from '../i18n/translator';
 import { choiceDialogOptions, choiceOptionLabel, describeChoice } from './choice-description';
 
 const players = [
@@ -105,6 +107,29 @@ describe('describeChoice', () => {
     const card = { instanceId: 'c1', definitionId: 'sha', suit: 'spade' as const, rank: 7 };
     const seats: ChoiceOption[] = [{ id: 'seat-1', shows: { kind: 'seat', seatId: 'seat-1' }, effects: [], card }];
     expect(describeChoice(state(skill('kingdomWars:bequeathed-strategy', 'pick', undefined, seats)), 'seat-0')!.prompt).toBe('Choose a seat to give Slash (7 ♠) to');
+  });
+});
+
+describe('the Hulao Gate death penalty', () => {
+  const penalty: PendingChoice = {
+    id: 'c', seatId: 'seat-0', verb: 'pick', reason: { kind: 'death-penalty' },
+    options: [
+      { id: 'recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [] },
+      { id: 'draw', shows: { kind: 'label', text: 'Draw 1 Card' }, effects: [] },
+    ],
+  };
+
+  it('is titled, and its two options keep their words', () => {
+    expect(describeChoice(state(penalty), 'seat-0')).toEqual({ title: 'Death Penalty', prompt: 'An Ally has fallen: choose one', confirmLabel: 'Choose' });
+    const legal = penalty.options.map((o): Action => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'c', optionId: o.id }));
+    expect(choiceDialogOptions(penalty.options, legal, players).map((o) => o.label)).toEqual(['Recover 1 HP', 'Draw 1 Card']);
+  });
+
+  it('shows both options in Vietnamese, the 1-card draw under the id of the 2-card one', () => {
+    const legal = penalty.options.map((o): Action => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'c', optionId: o.id }));
+    const tr = makeTranslator(vi, 'vi');
+    expect(choiceDialogOptions(penalty.options, legal, players, undefined, [], tr).map((o) => o.label)).toEqual(['Hồi 1 Sinh lực', 'Rút 1 lá bài']);
+    expect(describeChoice(state(penalty), 'seat-0', tr)!.title).toBe('Phạt trận vong');
   });
 });
 

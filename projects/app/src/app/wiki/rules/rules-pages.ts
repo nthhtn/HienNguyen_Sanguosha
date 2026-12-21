@@ -18,6 +18,7 @@ export const IDENTITY_RULES_PAGES: { path: string; label: MessageKey; modeId?: s
   { path: '/wiki/rules/identity/winning', label: 'rules.identity.group.winning' },
   { path: '/wiki/rules/identity/lord-skills', label: 'rules.identity.group.lordSkills' },
   { path: '/wiki/rules/identity/landlord', label: 'rules.identity.group.landlord', modeId: 'landlord' },
+  { path: '/wiki/rules/identity/hulao-gate', label: 'rules.identity.group.hulaoGate', modeId: 'hulao-gate' },
   { path: '/wiki/rules/identity/turn', label: 'rules.group.turn' },
   { path: '/wiki/rules/identity/attack', label: 'rules.group.attack' },
   { path: '/wiki/rules/identity/judgment', label: 'rules.group.judgment' },

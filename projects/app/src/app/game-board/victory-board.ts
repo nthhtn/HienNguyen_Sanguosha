@@ -17,6 +17,8 @@ const SIDE_HEADLINES: Readonly<Record<string, { headline: MessageKey; sub: Messa
   traitor: { headline: 'over.sideWins.traitor', sub: 'over.sub.side.traitor' },
   landlord: { headline: 'over.sideWins.landlord', sub: 'over.sub.side.landlord' },
   peasant: { headline: 'over.sideWins.peasant', sub: 'over.sub.side.peasant' },
+  lubu: { headline: 'over.sideWins.lubu', sub: 'over.sub.side.lubu' },
+  ally: { headline: 'over.sideWins.ally', sub: 'over.sub.side.ally' },
 };
 
 // Reveal beats (spec "Reveal sequence"), in ms from the board appearing.
@@ -310,6 +312,10 @@ export class VictoryBoard implements OnInit {
         return t('over.group.LandlordSide');
       case 'Peasants':
         return t('over.group.Peasants');
+      case 'LubuSide':
+        return t('over.group.LubuSide');
+      case 'Allies':
+        return t('over.group.Allies');
       case 'UnknownRole':
         return t('over.group.UnknownRole');
       default:

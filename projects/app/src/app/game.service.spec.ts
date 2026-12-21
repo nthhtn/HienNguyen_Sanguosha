@@ -490,6 +490,40 @@ describe('GameService seat ranges and Guozhan', () => {
   });
 });
 
+describe('GameService in Hulao Gate mode', () => {
+  let service: GameService;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    service = TestBed.inject(GameService);
+  });
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('has exactly 4 seats', () => {
+    expect(service.minSeatsFor('hulao-gate')).toBe(4);
+    expect(service.maxSeatsFor('hulao-gate')).toBe(4);
+  });
+
+  it('startGame makes the chosen seat Lü Bu, with no reveal bonus or partner reward, and a single-General rule set', () => {
+    service.startGame(4, 1, [], { deck: 'identity', lubuSeatId: 'seat-2', firstRevealDraw: true, partnerReward: true }, 'hulao-gate');
+    expect(service.lastError()).toBeNull();
+    const state = service.state()!;
+    expect(state.seats.find((s) => s.id === 'seat-2')!.role).toBe('lubu');
+    expect(state.seats.map((s) => s.role).sort()).toEqual(['center', 'lubu', 'marshal', 'vanguard']);
+    expect(state.rules).toEqual({ deck: 'identity', lubuSeatId: 'seat-2', judgmentNotice: true, logPasses: true });
+  });
+
+  it('startFromState resolves a Hulao Gate state under its mode', () => {
+    service.startGame(4, 1, [], { deck: 'identity', lubuSeatId: 'seat-0' }, 'hulao-gate');
+    const state = service.state()!;
+    service.startFromState(state);
+    expect(service.lastError()).toBeNull();
+    expect(service.state()!.seats.find((s) => s.role === 'lubu')).toBeDefined();
+  });
+});
+
 describe('GameService in Landlord mode', () => {
   let service: GameService;
   beforeEach(() => {

@@ -31,6 +31,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     ['winning', 'Chiến thắng và hạ sát'],
     ['lord-skills', 'Kỹ năng Chủ công'],
     ['landlord', 'Địa chủ'],
+    ['hulao-gate', 'Hổ Lao Quan'],
     ['turn', 'Cấu trúc lượt'],
     ['glossary', 'Thuật ngữ'],
   ])('%s: the title', async (page, title) => {
@@ -49,6 +50,15 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect(lines).toContain('Phi dương');
     expect(lines).toContain('Bạt hỗ');
     expect(lines.join(' ')).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá.');
+  });
+
+  it('Hulao Gate: four sections of rules and the skills of both sides', async () => {
+    const { el, lines } = await open('hulao-gate');
+    expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Chuẩn bị', 'Biến thân', 'Liên quân', 'Thắng thua', 'Kỹ năng']);
+    expect(el.querySelectorAll('ul > li')).toHaveLength(16);
+    expect([...el.querySelectorAll('h4 + p')].map((p) => p.textContent!.trim() !== '')).toEqual([true, true, true, true, true, true]);
+    expect(lines.join(' ')).toContain('trùng chỉnh');
+    expect(lines.join(' ')).not.toMatch(/bị loại|gục/);
   });
 
   it('Setup and Roles: the four role names and the role table', async () => {

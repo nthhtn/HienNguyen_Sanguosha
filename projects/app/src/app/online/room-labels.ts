@@ -27,11 +27,12 @@ function titleCaseId(id: string): string {
     .join(' ');
 }
 
-// The game mode of a room: Guozhan, Identity, Landlord.
+// The game mode of a room: Guozhan, Identity, Landlord, Hulao Gate.
 export function roomModeLabel(modeId: string, tr: Translator = englishTranslator): string {
   if (modeId === 'guozhan') return tr('roomMode.guozhan');
   if (modeId === 'identity') return tr('roomMode.identity');
   if (modeId === 'landlord') return tr('roomMode.landlord');
+  if (modeId === 'hulao-gate') return tr('roomMode.hulaoGate');
   return titleCaseId(modeId);
 }
 

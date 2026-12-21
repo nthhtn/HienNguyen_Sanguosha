@@ -24,6 +24,10 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
     return e.cardInstanceIds.reduce((s, id) => moveCard(s, id, 'drawPile', handZoneId, faceIn(handZoneId, id, s, target)), state);
   },
   SeatEliminatedEvent: (state, e) => updateSeat(state, e.seatId, (s) => ({ ...s, eliminated: true })),
+  // Retreat and Regroup change a seat's status and HP with no event of their own for each part (the chain and face-down
+  // clear silently, HP resets): the seat's status is copied from the latest state when the event plays.
+  SeatRetreatedEvent: (state, e, target) => copySeatStatus(state, e.seatId, target),
+  SeatRegroupedEvent: (state, e, target) => copySeatStatus(state, e.seatId, target),
   GeneralRevealedEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
   GeneralHiddenEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
   TurnAdvancedEvent: (state, e) => ({ ...state, turn: { ...state.turn, ownerSeatId: e.seatId } }),
@@ -47,6 +51,15 @@ const changeHp = (state: GameState, seatId: string, delta: number): GameState =>
 const copyGenerals = (state: GameState, seatId: string, target: GameState): GameState => {
   const generals = target.seats.find((s) => s.id === seatId)?.generals;
   return generals === undefined ? state : updateSeat(state, seatId, (s) => ({ ...s, generals }));
+};
+
+const copySeatStatus = (state: GameState, seatId: string, target: GameState): GameState => {
+  const latest = target.seats.find((s) => s.id === seatId);
+  if (!latest) return state;
+  return updateSeat(state, seatId, (s) => {
+    const { retreat: _old, chained: _chained, faceDown: _faceDown, ...rest } = s;
+    return { ...rest, combinedHp: latest.combinedHp, maxCombinedHp: latest.maxCombinedHp, ...(latest.retreat ? { retreat: latest.retreat } : {}), ...(latest.chained ? { chained: latest.chained } : {}), ...(latest.faceDown ? { faceDown: latest.faceDown } : {}) };
+  });
 };
 
 const masked = (instanceId: string): CardInstance => ({ instanceId, definitionId: 'hidden', suit: 'spade', rank: 0 });

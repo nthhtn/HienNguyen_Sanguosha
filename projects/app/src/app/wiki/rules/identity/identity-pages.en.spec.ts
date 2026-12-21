@@ -4,7 +4,7 @@ import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['overview', 'setup', 'winning', 'lord-skills', 'landlord'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning', 'lord-skills', 'landlord', 'hulao-gate'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -33,6 +33,19 @@ describe('the Identity rules pages in English', () => {
     expect(text).toContain('Soar');
     expect(text).toContain('Domineer');
     expect(text.join(' ')).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');
+  });
+
+  it('Hulao Gate: four sections of rules and the skills of both sides with their texts', async () => {
+    const { el, text } = await readIdentityPage('hulao-gate');
+    expect(text[0]).toBe('Hulao Gate');
+    expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Setup', 'The Flip', 'The Allies', 'Winning', 'Skills']);
+    expect(el.querySelectorAll('ul > li')).toHaveLength(16);
+    for (const skill of ['Matchless', 'Horsemanship', 'Asura', 'Divine Wrath', 'Divine Halberd', 'Reforge']) expect(text).toContain(skill);
+    // Every skill shows its text, the printed two included.
+    expect(el.querySelectorAll('h4 + p')).toHaveLength(6);
+    expect([...el.querySelectorAll('h4 + p')].every((p) => p.textContent!.trim() !== '')).toBe(true);
+    // Card names are links to nothing but text, in the language of the page.
+    expect(text.join(' ')).toContain('without Lightning and Capture');
   });
 
   it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {

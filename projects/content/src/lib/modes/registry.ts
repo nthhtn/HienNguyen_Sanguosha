@@ -89,7 +89,7 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
     production: false,
-    // No Library pages yet (the rules page comes with the app).
+    // No Library pages of its own: its rules page sits under Identity, as Landlord's does.
     inLibrary: false,
     minSeats: HULAO_GATE_SEATS,
     maxSeats: () => HULAO_GATE_SEATS,

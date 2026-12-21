@@ -258,6 +258,32 @@ describe('VictoryBoard', () => {
     });
   });
 
+  describe('a Hulao Gate result', () => {
+    const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
+      seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,
+    });
+    const table = (lubuFallen: boolean) => [roleSeat(0, 'lubu', 'lu-bu', lubuFallen), roleSeat(1, 'vanguard', 'liu-bei'), roleSeat(2, 'center', 'guan-yu'), roleSeat(3, 'marshal', 'zhang-fei')];
+    const lubuWin = result({ winningSide: 'lubu', winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2', 'seat-3'] });
+    const allyWin = result({ winningSide: 'ally', winningSeatIds: ['seat-1', 'seat-2', 'seat-3'], losingSeatIds: ['seat-0'] });
+
+    it('names the winning side in the headline and marks its column', () => {
+      const lubu = render(table(false), lubuWin).el;
+      expect(text(lubu.querySelector('.headline'))).toBe('Lü Bu Wins');
+      expect(text(lubu.querySelector('.sub'))).not.toBe('');
+      expect(Array.from(lubu.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Lü Bu']);
+      const allies = render(table(true), allyWin).el;
+      expect(text(allies.querySelector('.headline'))).toBe('Allies Win');
+      expect(Array.from(allies.querySelectorAll('section.col .title')).map(text)).toEqual(['Lü Bu', 'Allies']);
+      expect(Array.from(allies.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Allies']);
+    });
+
+    it('speaks Vietnamese', async () => {
+      await TestBed.inject(I18n).setLocale('vi');
+      expect(text(render(table(false), lubuWin).el.querySelector('.headline'))).toBe('Lữ Bố thắng');
+      expect(text(render(table(true), allyWin).el.querySelector('.headline'))).toBe('Liên quân thắng');
+    });
+  });
+
   describe('an Identity result', () => {
     const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
       seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,

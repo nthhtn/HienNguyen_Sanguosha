@@ -72,7 +72,8 @@ function labelOptionText(optionId: string | undefined, text: string, tr: Transla
   const entry = Object.prototype.hasOwnProperty.call(LABEL_OPTIONS, optionId) ? LABEL_OPTIONS[optionId] : undefined;
   if (!entry) return text;
   const params = entry.params(text.match(/\d+/g) ?? []);
-  return englishTranslator(entry.key, params) === text ? tr(entry.key, params) : text;
+  // A text of another label's (the death penalty's Draw 1 Card, under the id of the 2-card draw) is still found by its words.
+  return englishTranslator(entry.key, params) === text ? tr(entry.key, params) : translateLabelText(text, tr);
 }
 
 export interface ChoiceDescription {
@@ -133,6 +134,8 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
     return { title, prompt, confirmLabel: tr('choice.confirm.choose') };
   }
   // The Synergistic Partners reward (Guozhan): draw 2 cards or recover 1 HP.
+  // Hulao Gate: an Ally fell, each other Ally in play draws 1 card or recovers 1 HP.
+  if (choice.reason.kind === 'death-penalty') return { title: tr('choice.deathPenalty.title'), prompt: tr('choice.deathPenalty.prompt'), confirmLabel: tr('choice.confirm.choose') };
   if (choice.reason.kind === 'peasant-reward') return { title: tr('choice.peasantReward.title'), prompt: tr('choice.peasantReward.prompt'), confirmLabel: tr('choice.confirm.choose') };
   if (choice.reason.kind === 'partner-reward') return { title: tr('wiki.partners'), prompt: tr('choice.partnerReward.prompt'), confirmLabel: tr('choice.confirm.choose') };
   if (choice.reason.kind !== 'choice') return null;

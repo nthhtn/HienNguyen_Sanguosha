@@ -104,6 +104,27 @@ describe('foldEvent', () => {
     expect(zone(next, 'discardPile').cards).toEqual([face]);
   });
 
+  it('a Retreat copies the seat’s status from the target: out of play, its chain and HP reset silently', () => {
+    const start = fourSeats();
+    const before: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, chained: true as const, faceDown: true as const } : s)) };
+    const target: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 0, retreat: { turnsLeft: 2 } } : s)) };
+    const next = foldEvent(before, { kind: 'SeatRetreatedEvent', seatId: 'b' }, target);
+    const b = next.seats.find((s) => s.id === 'b')!;
+    expect(b.retreat).toEqual({ turnsLeft: 2 });
+    expect(b.chained).toBeUndefined();
+    expect(b.faceDown).toBeUndefined();
+    expect(next.seats.find((s) => s.id === 'a')).toEqual(before.seats.find((s) => s.id === 'a'));
+  });
+
+  it('a Regroup clears the Retreat and restores the HP the target shows', () => {
+    const start = fourSeats();
+    const before: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 0, retreat: { turnsLeft: 0 } } : s)) };
+    const target: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 4 } : s)) };
+    const b = foldEvent(before, { kind: 'SeatRegroupedEvent', seatId: 'b' }, target).seats.find((s) => s.id === 'b')!;
+    expect(b.retreat).toBeUndefined();
+    expect(b.combinedHp).toBe(4);
+  });
+
   it('HP loss lowers HP on its seat only', () => {
     const state = fourSeats();
     const next = foldEvent(state, { kind: 'HpLostEvent', seatId: 'd', amount: 2 } as EngineEvent, state);

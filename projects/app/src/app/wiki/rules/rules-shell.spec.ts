@@ -22,7 +22,7 @@ describe('the Identity Rules shell', () => {
   };
   const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
 
-  it('lists the nine Identity topics, and the six Guozhan ones beside them', async () => {
+  it('lists the ten Identity topics, and the six Guozhan ones beside them', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     expect(hrefs(el, '.rules-index a')).toEqual([
       '/wiki/rules/identity/overview',
@@ -30,6 +30,7 @@ describe('the Identity Rules shell', () => {
       '/wiki/rules/identity/winning',
       '/wiki/rules/identity/lord-skills',
       '/wiki/rules/identity/landlord',
+      '/wiki/rules/identity/hulao-gate',
       '/wiki/rules/identity/turn',
       '/wiki/rules/identity/attack',
       '/wiki/rules/identity/judgment',
@@ -39,7 +40,7 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(6);
   });
 
-  it('a production build leaves out the development-only Landlord page, and sends its address to the Identity Overview', async () => {
+  it('a production build leaves out the development-only Landlord and Hulao Gate pages, and sends their addresses to the Identity Overview', async () => {
     const open = async (url: string) => {
       TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), productionContent: true } }] });
       const harness = await RouterTestingHarness.create();
@@ -50,9 +51,12 @@ describe('the Identity Rules shell', () => {
     };
     const { el } = await open('/wiki/rules/identity/turn');
     expect(hrefs(el, '.rules-index a')).not.toContain('/wiki/rules/identity/landlord');
+    expect(hrefs(el, '.rules-index a')).not.toContain('/wiki/rules/identity/hulao-gate');
     expect(hrefs(el, '.rules-index a')).toHaveLength(8);
     TestBed.resetTestingModule();
     expect((await open('/wiki/rules/identity/landlord')).url).toBe('/wiki/rules/identity/overview');
+    TestBed.resetTestingModule();
+    expect((await open('/wiki/rules/identity/hulao-gate')).url).toBe('/wiki/rules/identity/overview');
   });
 
   it('shows a switch outside the index that marks the current mode', async () => {

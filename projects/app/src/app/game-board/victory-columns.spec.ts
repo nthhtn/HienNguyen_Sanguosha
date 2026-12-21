@@ -172,3 +172,23 @@ describe('cardsPerRow', () => {
     expect([1, 2, 3, 4, 5, 6].map(cardsPerRow)).toEqual([1, 2, 2, 2, 3, 3]);
   });
 });
+
+describe('victoryColumns for Hulao Gate', () => {
+  const role = (n: number, r: string, eliminated = false): FinalSeatView => ({
+    seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: `main-${n}`, deputyGeneralId: null, eliminated, role: r,
+  });
+  const table = (lubuFallen: boolean) => [role(0, 'lubu', lubuFallen), role(1, 'vanguard'), role(2, 'center'), role(3, 'marshal')];
+
+  it('groups Lü Bu and the three Allies, the winning side marked', () => {
+    const allies = victoryColumns(table(true), result({ winningSide: 'ally', winningSeatIds: ['seat-1', 'seat-2', 'seat-3'], losingSeatIds: ['seat-0'] }), 'seat-1');
+    expect(groups(allies)).toEqual(['LubuSide', 'Allies']);
+    expect(allies.winningGroup).toBe('Allies');
+    expect(allies.headlineKind).toBe('side');
+    expect(allies.winningSide).toBe('ally');
+    expect(allies.columns[1].members.map((m) => [m.seatId, m.role, m.you])).toEqual([['seat-1', 'vanguard', true], ['seat-2', 'center', false], ['seat-3', 'marshal', false]]);
+
+    const lubu = victoryColumns(table(false), result({ winningSide: 'lubu', winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2', 'seat-3'] }), null);
+    expect(lubu.columns.filter((c) => c.winning).map((c) => c.group)).toEqual(['LubuSide']);
+    expect(lubu.winningSide).toBe('lubu');
+  });
+});

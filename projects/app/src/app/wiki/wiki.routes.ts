@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
-import { identityRulesOffered, landlordRulesOffered, LibraryMode } from '../library/library-mode';
+import { hulaoGateRulesOffered, identityRulesOffered, landlordRulesOffered, LibraryMode } from '../library/library-mode';
 
 // Rules pages that became sections of a bigger page, and the section each now lives in.
 const MERGED_RULES_PAGES: Record<string, string> = {
@@ -76,6 +76,7 @@ export const WIKI_ROUTES: Routes = [
           { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'lord-skills', loadComponent: () => import('./rules/identity/lord-skills').then((m) => m.RulesIdentityLordSkills) },
           { path: 'landlord', canActivate: [landlordRulesOffered], loadComponent: () => import('./rules/identity/landlord').then((m) => m.RulesIdentityLandlord) },
+          { path: 'hulao-gate', canActivate: [hulaoGateRulesOffered], loadComponent: () => import('./rules/identity/hulao-gate').then((m) => m.RulesIdentityHulaoGate) },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },

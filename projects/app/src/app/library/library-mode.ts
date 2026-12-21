@@ -123,3 +123,7 @@ export function modeOffered(modeId: string, productionOnly: boolean): boolean {
 // Sends the Landlord Rules address to the Identity Overview when this build does not offer Landlord.
 export const landlordRulesOffered: CanActivateFn = () =>
   modeOffered('landlord', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+
+// Sends the Hulao Gate Rules address to the Identity Overview when this build does not offer Hulao Gate.
+export const hulaoGateRulesOffered: CanActivateFn = () =>
+  modeOffered('hulao-gate', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');

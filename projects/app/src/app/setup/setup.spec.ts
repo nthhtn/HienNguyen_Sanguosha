@@ -149,7 +149,7 @@ describe('Setup', () => {
         const { fixture, el } = await create();
         for (const n of [2, 4, 5]) {
           pickSeats(fixture, el, n);
-          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General']);
+          expect([...el.querySelectorAll('.deck mat-radio-button')].map(words)).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General', 'Hulao Gate Single General']);
         }
       });
 
@@ -387,7 +387,7 @@ describe('Setup', () => {
     describe('Landlord', () => {
       it('lists Landlord as a third mode, and choosing it fixes the seats at 3 and shows the Landlord field', async () => {
         const { fixture, el } = await create(true);
-        expect([...el.querySelectorAll('.deck mat-radio-button')]).toHaveLength(3);
+        expect([...el.querySelectorAll('.deck mat-radio-button')]).toHaveLength(4);
         expect(el.querySelector('.landlord-field')).toBeNull();
         choose(fixture, el, 'Landlord');
         expect(seatLabels(el)).toEqual(['3']);
@@ -424,10 +424,45 @@ describe('Setup', () => {
       });
     });
 
+    describe('Hulao Gate', () => {
+      it('lists Hulao Gate, and choosing it fixes the seats at 4 and shows the Lü Bu field with You chosen', async () => {
+        const { fixture, el } = await create(true);
+        expect(el.querySelector('.lubu-field')).toBeNull();
+        choose(fixture, el, 'Hulao Gate');
+        expect(seatLabels(el)).toEqual(['4']);
+        expect(fixture.componentInstance.seatCount()).toBe(4);
+        expect(words(el.querySelector('.lubu-field .label')!)).toBe('Lü Bu');
+        const choices = [...el.querySelectorAll('.lubu-field mat-radio-button')];
+        expect(choices.map(words)).toEqual(['You', 'Random']);
+        expect(choices.map((r) => (r.querySelector('input') as HTMLInputElement).checked)).toEqual([true, false]);
+        expect(el.querySelector('.landlord-field')).toBeNull();
+      });
+
+      it('Start Game with You makes seat-0 Lü Bu, from the Identity deck', async () => {
+        const { fixture, el, gameService } = await create(true);
+        choose(fixture, el, 'Hulao Gate');
+        const start = jest.spyOn(gameService, 'startGame');
+        (el.querySelector('button.start') as HTMLButtonElement).click();
+        expect(start).toHaveBeenCalledWith(4, undefined, [''], { deck: 'identity', lubuSeatId: 'seat-0' }, 'hulao-gate');
+        expect(gameService.state()!.seats.find((s) => s.id === 'seat-0')!.role).toBe('lubu');
+      });
+
+      it('Start Game with Random sends no lubuSeatId', async () => {
+        const { fixture, el, gameService } = await create(true);
+        choose(fixture, el, 'Hulao Gate');
+        (el.querySelectorAll('.lubu-field mat-radio-button input')[1] as HTMLInputElement).click();
+        fixture.detectChanges();
+        const start = jest.spyOn(gameService, 'startGame');
+        (el.querySelector('button.start') as HTMLButtonElement).click();
+        expect(start).toHaveBeenCalledWith(4, undefined, [''], { deck: 'identity' }, 'hulao-gate');
+        expect(gameService.state()!.seats.some((s) => s.role === 'lubu')).toBe(true);
+      });
+    });
+
     it('badges each deck with its style, with no legend or hint under the radios', async () => {
       const { el } = await create(true);
       const radios = [...el.querySelectorAll('.deck mat-radio-button')].map(words);
-      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General']);
+      expect(radios).toEqual(['Kingdom Wars Dual General', 'Identity Single General', 'Landlord Single General', 'Hulao Gate Single General']);
       expect(el.querySelector('app-mode-style-legend')).toBeNull();
       expect(el.querySelector('.deck .hint')).toBeNull();
     });

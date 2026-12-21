@@ -39,6 +39,14 @@ describe('RoleBadge', () => {
     expect(peasant.querySelector('.lord-mark')).toBeNull();
   });
 
+  it('Hulao Gate: the four roles are named and each differs by its border, Lü Bu also by the crown', () => {
+    const names = ['lubu', 'vanguard', 'center', 'marshal'].map((role) => [role, text(render(role).querySelector('.role-name'))]);
+    expect(names).toEqual([['lubu', 'Lü Bu'], ['vanguard', 'Vanguard'], ['center', 'Center'], ['marshal', 'Marshal']]);
+    expect(render('lubu').querySelector('.role-badge')!.getAttribute('data-role')).toBe('lubu');
+    expect(render('lubu').querySelector('.lord-mark')).not.toBeNull();
+    for (const ally of ['vanguard', 'center', 'marshal']) expect(render(ally).querySelector('.lord-mark')).toBeNull();
+  });
+
   it('the badge renders nothing without a role', () => {
     const el = render(undefined);
     expect(el.querySelector('.role-badge')).toBeNull();

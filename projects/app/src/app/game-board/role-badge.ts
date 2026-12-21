@@ -9,7 +9,7 @@ import { roleDisplayName } from '../labels';
   template: `
     @if (name()) {
       <span class="role-badge" role="img" [attr.data-role]="role()" [attr.aria-label]="label()" [attr.title]="label()">
-        @if (role() === 'lord' || role() === 'landlord') {
+        @if (role() === 'lord' || role() === 'landlord' || role() === 'lubu') {
           <span class="lord-mark" aria-hidden="true"></span>
         }
         <span class="role-name" [class.role-you]="you()" aria-hidden="true">{{ label() }}</span>
@@ -32,6 +32,10 @@ import { roleDisplayName } from '../labels';
     .role-badge[data-role='traitor'] { border-style: dotted; background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container); }
     .role-badge[data-role='landlord'] { border: 2px solid var(--mat-sys-primary); background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
     .role-badge[data-role='peasant'] { border-style: ridge; border-width: 3px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+    .role-badge[data-role='lubu'] { border: 2px solid var(--mat-sys-primary); background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+    .role-badge[data-role='vanguard'] { border-style: ridge; border-width: 3px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+    .role-badge[data-role='center'] { border-style: double; border-width: 3px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+    .role-badge[data-role='marshal'] { border-style: dashed; border-width: 2px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
     .lord-mark::before { content: '\\265B'; font-size: 12px; }
   `,
 })
