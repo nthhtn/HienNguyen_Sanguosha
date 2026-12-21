@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
@@ -10,9 +10,9 @@ import { LibraryMode } from './library-mode';
   selector: 'app-library-mode-switch',
   imports: [RouterLink, TPipe],
   template: `
-    @if (library.modes.length > 1) {
+    @if (shown().length > 1) {
       <nav [attr.aria-label]="'nav.library.mode' | t">
-        @for (mode of library.modes; track mode) {
+        @for (mode of shown(); track mode) {
           <a [routerLink]="links()[mode]" [class.active]="mode === current()" [attr.aria-current]="mode === current() ? 'page' : null" (click)="library.remember(mode)">{{ label(mode) | t }}</a>
         }
       </nav>
@@ -26,6 +26,9 @@ import { LibraryMode } from './library-mode';
 })
 export class LibraryModeSwitch {
   protected readonly library = inject(LibraryMode);
+  // The modes to list: the Library's by default; the Rules pages pass theirs, which add the modes the Library has no pages for.
+  readonly modes = input<readonly string[]>();
+  protected readonly shown = computed(() => this.modes() ?? this.library.modes);
   readonly links = input.required<Record<string, string>>();
   readonly current = input.required<string>();
 

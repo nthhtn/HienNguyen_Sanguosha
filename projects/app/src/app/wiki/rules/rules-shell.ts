@@ -4,8 +4,8 @@ import { FEATURE_FLAGS } from '../../feature-flags';
 import { LibraryMode, modeOffered } from '../../library/library-mode';
 import { LibraryModeSwitch } from '../../library/library-mode-switch';
 import { TPipe } from '../../i18n/t.pipe';
-import { IDENTITY_RULES_PAGES, RULES_PAGES } from './rules-pages';
-import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
+import { CUSTOM_RULES_MODES, CUSTOM_SHARED_PAGES, IDENTITY_RULES_PAGES, RULES_PAGES } from './rules-pages';
+import { RulesMode, rulesModeLink } from './rules-mode';
 
 // The frame around every Rules page: a switch between the modes (with Identity on), an index of the topics on the left,
 // the page beside it.
@@ -16,7 +16,7 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
     <div class="rules-layout" [class.has-mode]="hasSwitch">
       <div class="rules-side">
         @if (hasSwitch) {
-          <app-library-mode-switch class="rules-mode" [links]="{ guozhan: guozhanLink(), identity: identityLink() }" [current]="mode.identity() ? 'identity' : 'guozhan'" />
+          <app-library-mode-switch class="rules-mode" [modes]="rulesModes" [links]="links()" [current]="mode.modeId()" />
         }
         <nav class="rules-index" [attr.aria-label]="'nav.rules' | t">
           @for (page of pages(); track page.path) {
@@ -57,20 +57,25 @@ import { RulesMode, SHARED_RULES_PAGES } from './rules-mode';
 export class RulesShell {
   protected readonly mode = inject(RulesMode);
   private readonly library = inject(LibraryMode);
-  // The switch shows while the build offers more than one mode (the Library's rule, not the Identity flag).
-  protected readonly hasSwitch = this.library.modes.length > 1;
   private readonly productionOnly = inject(FEATURE_FLAGS).productionContent;
-  private readonly identityPages = IDENTITY_RULES_PAGES.filter((p) => !p.modeId || modeOffered(p.modeId, this.productionOnly));
-  protected readonly pages = computed(() => (this.mode.identity() ? this.identityPages : RULES_PAGES));
-  private readonly shared = computed(() => (SHARED_RULES_PAGES as readonly string[]).includes(this.mode.page()));
+  // The modes the switch lists: the Library's, and each custom mode this build offers (they borrow Identity's, so they need it).
+  protected readonly rulesModes: readonly string[] = [
+    ...this.library.modes,
+    ...(this.library.modes.includes('identity') ? CUSTOM_RULES_MODES.filter((m) => modeOffered(m.id, this.productionOnly)).map((m) => m.id) : []),
+  ];
+  // The switch shows while there is more than one mode.
+  protected readonly hasSwitch = this.rulesModes.length > 1;
+  private readonly identityPages = IDENTITY_RULES_PAGES;
+  protected readonly pages = computed(() => {
+    const custom = this.mode.custom();
+    if (custom) return [...custom.own.map((p) => ({ path: `/wiki/rules/${custom.slug}/${p.page}`, label: p.label })), ...CUSTOM_SHARED_PAGES.map((page) => ({ path: `/wiki/rules/${custom.slug}/${page}`, label: IDENTITY_RULES_PAGES.find((p) => p.path === `/wiki/rules/identity/${page}`)!.label }))];
+    return this.mode.identity() ? this.identityPages : RULES_PAGES;
+  });
+  // Each mode's link opens the current page in that mode, or its Overview when it has no such page.
+  protected readonly links = computed(() => Object.fromEntries(this.rulesModes.map((id) => [id, rulesModeLink(id, this.mode.page())])));
 
   constructor() {
     // Opening a mode's Rules page makes it the Library's remembered mode.
     effect(() => this.library.remember(this.mode.identity() ? 'identity' : 'guozhan'));
   }
-
-  // Each link opens the current page in its mode, or that mode's Overview when the current page is the other mode's own
-  // (Winning exists only in Identity).
-  protected readonly guozhanLink = computed(() => (!this.mode.identity() || this.shared() ? `/wiki/rules/${this.mode.page()}` : '/wiki/rules/overview'));
-  protected readonly identityLink = computed(() => (this.mode.identity() || this.shared() ? `/wiki/rules/identity/${this.mode.page()}` : '/wiki/rules/identity/overview'));
 }

@@ -22,14 +22,13 @@ describe('the Identity Rules shell', () => {
   };
   const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
 
-  it('lists the nine Identity topics, and the six Guozhan ones beside them', async () => {
+  it('lists the eight Identity topics, and the six Guozhan ones beside them', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     expect(hrefs(el, '.rules-index a')).toEqual([
       '/wiki/rules/identity/overview',
       '/wiki/rules/identity/setup',
       '/wiki/rules/identity/winning',
       '/wiki/rules/identity/lord-skills',
-      '/wiki/rules/identity/landlord',
       '/wiki/rules/identity/turn',
       '/wiki/rules/identity/attack',
       '/wiki/rules/identity/judgment',
@@ -49,25 +48,33 @@ describe('the Identity Rules shell', () => {
       return { el: harness.routeNativeElement as HTMLElement, url: TestBed.inject(Router).url };
     };
     const { el } = await open('/wiki/rules/identity/turn');
-    expect(hrefs(el, '.rules-index a')).not.toContain('/wiki/rules/identity/landlord');
+    expect(hrefs(el, '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn']);
     expect(hrefs(el, '.rules-index a')).toHaveLength(8);
     TestBed.resetTestingModule();
-    expect((await open('/wiki/rules/identity/landlord')).url).toBe('/wiki/rules/identity/overview');
+    expect((await open('/wiki/rules/landlord/turn')).url).toBe('/wiki/rules/identity/overview');
   });
 
   it('shows a switch outside the index that marks the current mode', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     const links = [...el.querySelectorAll('.rules-mode a')] as HTMLAnchorElement[];
-    expect(links.map((a) => a.textContent!.trim())).toEqual(['Guozhan', 'Identity']);
+    expect(links.map((a) => a.textContent!.trim())).toEqual(['Guozhan', 'Identity', 'Landlord']);
     expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent!.trim())).toEqual(['Identity']);
   });
 
   it('switches to the same page when the other mode has it, and to the Overview when it has not', async () => {
-    expect(hrefs(await openWith('/wiki/rules/identity/turn', true), '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn']);
+    expect(hrefs(await openWith('/wiki/rules/identity/turn', true), '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn', '/wiki/rules/landlord/turn']);
     TestBed.resetTestingModule();
-    expect(hrefs(await openWith('/wiki/rules/identity/winning', true), '.rules-mode a')).toEqual(['/wiki/rules/overview', '/wiki/rules/identity/winning']);
+    expect(hrefs(await openWith('/wiki/rules/identity/winning', true), '.rules-mode a')).toEqual(['/wiki/rules/overview', '/wiki/rules/identity/winning', '/wiki/rules/landlord/overview']);
     TestBed.resetTestingModule();
-    expect(hrefs(await openWith('/wiki/rules/glossary', true), '.rules-mode a')).toEqual(['/wiki/rules/glossary', '/wiki/rules/identity/glossary']);
+    expect(hrefs(await openWith('/wiki/rules/glossary', true), '.rules-mode a')).toEqual(['/wiki/rules/glossary', '/wiki/rules/identity/glossary', '/wiki/rules/landlord/glossary']);
+  });
+
+  it('lists Landlord\'s own pages and the shared ones, with the switch on Landlord', async () => {
+    const el = await openWith('/wiki/rules/landlord/turn', true);
+    expect(hrefs(el, '.rules-index a')).toEqual(['overview', 'rules', 'skills', 'turn', 'attack', 'judgment', 'glossary'].map((page) => `/wiki/rules/landlord/${page}`));
+    expect(hrefs(el, '.rules-mode a')).toEqual(['/wiki/rules/turn', '/wiki/rules/identity/turn', '/wiki/rules/landlord/turn']);
+    expect([...el.querySelectorAll('.rules-mode a.active')].map((a) => a.textContent!.trim())).toEqual(['Landlord']);
+    expect(TestBed.inject(LibraryMode).mode()).toBe('identity');
   });
 
   it('tells the layout whether a mode switch sits in it, so the sticky bars below it leave room', async () => {
