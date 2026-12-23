@@ -8,6 +8,7 @@ import { TPipe } from '../i18n/t.pipe';
 import { generalDisplayName, kingdomDisplayName } from '../labels';
 import { CardArt } from './card-art';
 import { RoleBadge } from './role-badge';
+import { seatPortraitGeneralId } from './lubu-form';
 import { VictoryColumn, VictoryMember, cardsPerRow, victoryColumns } from './victory-columns';
 
 // An Identity result's headline and subline, by the winning side the result names.
@@ -62,7 +63,7 @@ const LIGHT_AFTER_LAST = 500;
                 <li class="m" [class.fallen]="!m.survived" [class.alive]="m.survived">
                   <span class="avatar">
                     @if (m.mainGeneralId; as main) {
-                      <app-card-art [skin]="true" [id]="main" [label]="general(main)" size="tiny" />
+                      <app-card-art [skin]="true" [id]="portraitOf(m, main)" [label]="general(main)" size="tiny" />
                     } @else {
                       <span class="initial">{{ initial(m) }}</span>
                     }
@@ -328,6 +329,11 @@ export class VictoryBoard implements OnInit {
   protected count(col: VictoryColumn): string {
     const n = col.members.length;
     return n === 1 ? this.i18n.t('over.player') : this.i18n.t('over.players', { n });
+  }
+
+  // Lü Bu shows the picture of the form he ended in (Hulao Gate).
+  protected portraitOf(m: VictoryMember, id: string): string {
+    return seatPortraitGeneralId({ role: m.role ?? undefined, marks: m.marks }, id);
   }
 
   protected general(id: string): string {

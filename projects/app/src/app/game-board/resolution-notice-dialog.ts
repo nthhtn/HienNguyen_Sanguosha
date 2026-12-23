@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { seatPortraitGeneralId } from './lubu-form';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, GameState } from 'engine';
 import { generalInstances } from 'engine';
@@ -75,7 +76,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
         <section class="actors">
           @for (actor of actors(); track actor.id) {
             <div class="side" [attr.data-force]="actor.force">
-              <app-seat-portrait [generals]="actor.generals" [oneGeneral]="oneGeneral" />
+              <app-seat-portrait [generals]="actor.generals" [seat]="actor.seat" [oneGeneral]="oneGeneral" />
               <span class="name">{{ actor.name }}</span>
             </div>
           }
@@ -244,8 +245,9 @@ export class ResolutionNoticeDialog {
   private readonly sourceGeneral = computed(() => {
     const source = this.data.content.source;
     if (source.kind !== 'skill') return null;
-    const id = this.data.state.seats.find((s) => s.id === source.seatId)?.generals?.main.generalDefinitionId;
-    return id && id !== 'hidden' ? id : null;
+    const seat = this.data.state.seats.find((s) => s.id === source.seatId);
+    const id = seat?.generals?.main.generalDefinitionId;
+    return seat && id && id !== 'hidden' ? seatPortraitGeneralId(seat, id) : null;
   });
 
   protected readonly sourceTitle = computed(() => {
@@ -280,7 +282,7 @@ export class ResolutionNoticeDialog {
   protected readonly actors = computed(() =>
     this.data.content.seatIds.map((id) => {
       const seat = this.data.state.seats.find((s) => s.id === id);
-      return { id, name: seatName(this.data.state.players, id, this.i18n.translator), generals: seat?.generals ?? null, force: seatForce(seat) };
+      return { id, name: seatName(this.data.state.players, id, this.i18n.translator), seat: seat ?? null, generals: seat?.generals ?? null, force: seatForce(seat) };
     })
   );
 

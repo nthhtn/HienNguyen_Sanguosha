@@ -17,6 +17,8 @@ export interface VictoryMember {
   you: boolean;
   // The seat's mode role (Identity), else null.
   role: string | null;
+  // The seat's marks at the end, for Lü Bu's form (Hulao Gate).
+  marks?: Readonly<Record<string, number>>;
 }
 
 export interface VictoryColumn {
@@ -74,6 +76,7 @@ const member = (seat: FinalSeatView, role: string | null, youSeatId: string | nu
   deputyGeneralId: seat.deputyGeneralId,
   survived: !seat.eliminated && !seat.retreating,
   retreating: !!seat.retreating,
+  marks: seat.marks,
   you: seat.seatId === youSeatId,
   role,
 });

@@ -1,12 +1,13 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Action, GeneralInstance, SeatGenerals, generalSlots } from 'engine';
+import { Action, GeneralInstance, Seat, SeatGenerals, generalSlots } from 'engine';
 import { type ArtChoice, generalDisplayData, HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
 import { ArtSets } from '../art-sets.service';
 import { generalDisplayName } from '../labels';
 import { GeneralInfoDialog, GeneralInfoDialogData } from './general-info-dialog';
 import { AvatarSkill } from './avatar-skills';
+import { seatPortraitGeneralId } from './lubu-form';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { localeOf, type Translator } from '../i18n/translator';
@@ -16,6 +17,8 @@ const HIDDEN_ID = 'hidden';
 interface AvatarHalf {
   slot: 'main' | 'deputy';
   id: string;
+  // The id whose picture shows: the General's own, but Lü Bu's form in Hulao Gate.
+  portraitId: string;
   // Another seat's General that hasn't been revealed: only the card back is known.
   masked: boolean;
   // The viewer's own General that is still face-down to everyone else.
@@ -25,14 +28,15 @@ interface AvatarHalf {
   name: string;
 }
 
-function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translator, choice: ArtChoice): AvatarHalf {
+function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translator, choice: ArtChoice, seat: Pick<Seat, 'role' | 'marks'> | null): AvatarHalf {
   const id = general.generalDefinitionId;
   if (id === HIDDEN_ID) {
-    return { slot, id, masked: true, ownHidden: false, url: HIDDEN_GENERAL_ART_URL, caption: tr('avatar.hidden'), name: generalDisplayName(id, tr) };
+    return { slot, id, portraitId: id, masked: true, ownHidden: false, url: HIDDEN_GENERAL_ART_URL, caption: tr('avatar.hidden'), name: generalDisplayName(id, tr) };
   }
   const name = generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr);
   const ownHidden = !general.revealed;
-  return { slot, id, masked: false, ownHidden, url: generalSkinUrl(id, choice), caption: ownHidden ? tr('avatar.hiddenOwn', { name }) : name, name };
+  const portraitId = seat ? seatPortraitGeneralId(seat, id) : id;
+  return { slot, id, portraitId, masked: false, ownHidden, url: generalSkinUrl(portraitId, choice), caption: ownHidden ? tr('avatar.hiddenOwn', { name }) : name, name };
 }
 
 // One seat's Generals as a single split portrait: Main left, Deputy right.
@@ -131,6 +135,8 @@ function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translato
 })
 export class SeatAvatar {
   readonly generals = input.required<SeatGenerals>();
+  // The seat these Generals belong to, for the picture of Lü Bu's form (Hulao Gate).
+  readonly seat = input<Pick<Seat, 'role' | 'marks'> | null>(null);
   // The viewer's own active skills, as buttons under each half.
   readonly skills = input<AvatarSkill[]>([]);
   // The skills the seat gained, for the details window.
@@ -147,7 +153,7 @@ export class SeatAvatar {
   protected readonly halves = computed(() => {
     const choice = this.artSets.choice();
     const generals = this.generals();
-    return generalSlots(generals).map((slot) => toHalf(slot, generals[slot]!, this.i18n.translator, choice));
+    return generalSlots(generals).map((slot) => toHalf(slot, generals[slot]!, this.i18n.translator, choice, this.seat()));
   });
 
   // Art that didn't load (e.g. not crawled on this machine) falls back to the
@@ -163,7 +169,7 @@ export class SeatAvatar {
   protected openInfo(h: AvatarHalf): void {
     if (h.masked) return;
     this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, {
-      data: { generalDefinitionId: h.id, gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId) },
+      data: { generalDefinitionId: h.id, portraitId: h.portraitId, gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId) },
       width: 'min(92vw, 520px)',
     });
   }

@@ -14,7 +14,7 @@ import { CardInfoDialog, CardInfoDialogData } from '../card-info-dialog';
 import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog';
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
-import { lubuForm } from '../lubu-form';
+import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
 import { SLOT_ICONS } from './phone-seat-tile';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
@@ -61,7 +61,7 @@ interface CardSection {
                 <img class="portrait hidden" [src]="hiddenArt" alt="" />
                 <div class="text"><span class="general-name">{{ 'avatar.hidden' | t }}</span></div>
               } @else {
-                <button type="button" class="open-general" (click)="openGeneral(g.id)">
+                <button type="button" class="open-general" (click)="openGeneral(g.id, g.portraitId)">
                   <img class="portrait" [src]="g.url" alt="" />
                   <span class="text">
                     <span class="general-name">{{ g.name }}</span>
@@ -247,8 +247,8 @@ export class SeatDetailsDialog {
     ].filter((s) => s.cards.length > 0);
   });
 
-  protected openGeneral(generalDefinitionId: string): void {
-    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId }, width: 'min(92vw, 520px)' });
+  protected openGeneral(generalDefinitionId: string, portraitId: string): void {
+    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId }, width: 'min(92vw, 520px)' });
   }
 
   protected openCard(card: CardInstance, name: string): void {
@@ -263,13 +263,15 @@ export class SeatDetailsDialog {
     const form = chosen
       ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, locale)?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, locale) })
       : null;
-    if (id === 'hidden') return { slot, id, hidden: true, url: null, name: '', skills: [] as string[], form };
+    if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as string[], form };
     const display = generalDisplayData(id, locale);
+    const portraitId = this.seat() ? seatPortraitGeneralId(this.seat()!, id) : id;
     return {
       slot,
       id,
+      portraitId,
       hidden: false,
-      url: generalSkinUrl(id, this.artSets.choice()),
+      url: generalSkinUrl(portraitId, this.artSets.choice()),
       name: display?.name ?? generalDisplayName(id, this.i18n.translator),
       skills: (display?.skills ?? []).map((s) => s.name),
       form,

@@ -14,7 +14,7 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
-import { lubuForm } from '../lubu-form';
+import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
 
@@ -325,11 +325,12 @@ export class PhoneSeatTile {
   private art(id: string, useFace: boolean): { url: string | null; face: string | null; portrait: boolean } {
     if (id === 'hidden') return { url: HIDDEN_GENERAL_ART_URL, face: null, portrait: false };
     const choice = this.artSets.choice();
+    const portraitId = seatPortraitGeneralId(this.seat(), id);
     if (useFace) {
-      const face = generalFaceUrl(id, choice);
+      const face = generalFaceUrl(portraitId, choice);
       if (face && !this.failedFaces().has(face)) return { url: face, face, portrait: false };
     }
-    return { url: generalSkinUrl(id, choice), face: null, portrait: true };
+    return { url: generalSkinUrl(portraitId, choice), face: null, portrait: true };
   }
 
   protected faceFailed(face: string | null): void {

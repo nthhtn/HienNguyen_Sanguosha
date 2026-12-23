@@ -75,7 +75,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         </div>
         <div class="generals" [appTutorialAnchor]="anchor.generalInfo(seat().id)" [class.face-down]="seat().faceDown" [class.flip]="cue()?.reveal">
           @if (seat().generals; as generals) {
-            <app-seat-avatar [generals]="generals" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" (useSkill)="useSkill.emit($event)" />
+            <app-seat-avatar [generals]="generals" [seat]="seat()" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" (useSkill)="useSkill.emit($event)" />
           } @else {
             <span class="choosing">{{ 'seat.choosing' | t }}</span>
           }

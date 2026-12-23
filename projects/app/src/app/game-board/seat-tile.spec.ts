@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CardInstance, Seat } from 'engine';
+import { LUBU_FLIPPED_MARK } from 'content';
 import { SeatTile } from './seat-tile';
 
 // Both of a seat's Generals face up, as a seat whose Kingdom the table knows has at least one.
@@ -382,5 +383,20 @@ describe('SeatTile', () => {
     expect(el.querySelectorAll('app-seat-avatar .half')).toHaveLength(1);
     expect(el.querySelector('app-seat-avatar [data-slot="deputy"]')).toBeNull();
     expect(el.querySelector('app-role-badge .lord-mark')).not.toBeNull();
+  });
+
+  describe("Lü Bu's picture (Hulao Gate)", () => {
+    const lubu = (over: Partial<Seat> = {}) => makeSeat({ kingdom: 'Qun', generals: { main: { generalDefinitionId: 'lu-bu', revealed: true } }, ...over });
+    const src = (seat: Seat) => render(seat).querySelector('app-seat-avatar img')?.getAttribute('src') ?? '';
+
+    it('shows picture 1 before the flip and picture 2 after', () => {
+      expect(src(lubu({ role: 'lubu' }))).toContain('hulao-lu-bu.webp');
+      expect(src(lubu({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).toContain('hulao-lu-bu-enraged.webp');
+    });
+
+    it('leaves the same General in another seat or mode on its normal art', () => {
+      expect(src(lubu({ role: 'vanguard', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).toContain('/lubu.webp');
+      expect(src(lubu())).toContain('/lubu.webp');
+    });
   });
 });

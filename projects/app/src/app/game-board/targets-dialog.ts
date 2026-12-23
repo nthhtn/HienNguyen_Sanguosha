@@ -46,7 +46,7 @@ export interface TargetsDialogData {
             [disabled]="!picked().includes(seat.id) && !allowed(seat.id)"
             (click)="toggle(seat.id)"
           >
-            <app-seat-portrait [generals]="seat.generals" [oneGeneral]="oneGeneral" size="fill" />
+            <app-seat-portrait [generals]="seat.generals" [seat]="seat.seat" [oneGeneral]="oneGeneral" size="fill" />
             @if (order(seat.id); as n) {
               <span class="badge" aria-hidden="true">{{ n }}</span>
             }
@@ -126,7 +126,7 @@ export class TargetsDialog {
       const hp = Math.max(0, seat?.combinedHp ?? 0);
       const force: Force = seatForce(seat);
       return {
-        id, label, generals, generalNames, force, hp, maxHp,
+        id, seat: seat ?? null, label, generals, generalNames, force, hp, maxHp,
         hpLabel: tr('targets.hp', { n: hp, max: maxHp }),
         handLabel: tr(hand === 1 ? 'targets.cards.one' : 'targets.cards.other', { n: hand }),
         ariaLabel: generalNames ? `${label}, ${generalNames}` : label,

@@ -10,6 +10,8 @@ import { SkillTraits } from '../skill-traits';
 
 export interface GeneralInfoDialogData {
   generalDefinitionId: string;
+  // The id whose picture shows, when it is not the General's own (Lü Bu's form in Hulao Gate).
+  portraitId?: string;
   // Skills this seat holds on this General besides the printed ones (gained in a mode), shown after them.
   gainedSkillIds?: readonly string[];
 }
@@ -21,7 +23,7 @@ export interface GeneralInfoDialogData {
   template: `
     <h2 mat-dialog-title>{{ name }}</h2>
     <mat-dialog-content class="content">
-      <app-card-art size="large" [skin]="true" [id]="data.generalDefinitionId" [label]="name" />
+      <app-card-art size="large" [skin]="true" [id]="data.portraitId ?? data.generalDefinitionId" [label]="name" />
       <div class="details">
         @if (display?.title; as title) {
           <div class="title">{{ title }}</div>

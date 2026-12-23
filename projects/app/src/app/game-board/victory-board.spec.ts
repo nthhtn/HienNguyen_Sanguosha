@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { LUBU_FLIPPED_MARK } from 'content';
 import { GameResult, Kingdom } from 'engine';
 import { FinalSeatView } from 'protocol';
 import { I18n } from '../i18n/i18n.service';
@@ -275,6 +276,16 @@ describe('VictoryBoard', () => {
       expect(text(allies.querySelector('.headline'))).toBe('Allies Win');
       expect(Array.from(allies.querySelectorAll('section.col .title')).map(text)).toEqual(['Lü Bu', 'Allies']);
       expect(Array.from(allies.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Allies']);
+    });
+
+    it('shows the picture of the form Lü Bu ended in, and no other seat with the same General changes', () => {
+      const imgs = (seats: FinalSeatView[]) => Array.from(render(seats, lubuWin).el.querySelectorAll('li.m img')).map((i) => i.getAttribute('src') ?? '');
+      const base = table(false);
+      expect(imgs(base)[0]).toContain('hulao-lu-bu.webp');
+      expect(imgs(base.map((s) => (s.role === 'lubu' ? { ...s, marks: { [LUBU_FLIPPED_MARK]: 1 } } : s)))[0]).toContain('hulao-lu-bu-enraged.webp');
+      // The same General in a seat of another role, or outside Hulao Gate, keeps the normal art.
+      expect(imgs([{ ...base[1], mainGeneralId: 'lu-bu', marks: { [LUBU_FLIPPED_MARK]: 1 } }])[0]).toContain('/lubu.webp');
+      expect(imgs([{ ...base[1], mainGeneralId: 'lu-bu', role: null }])[0]).toContain('/lubu.webp');
     });
 
     it('labels the Allies in Retreat when Lü Bu wins, not Survived', async () => {

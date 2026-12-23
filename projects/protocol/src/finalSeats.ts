@@ -16,6 +16,8 @@ export interface FinalSeatView {
   role: string | null;
   // In Retreat when the game ended (Hulao Gate): not eliminated, yet not a survivor. Absent in other modes and old results.
   retreating?: boolean;
+  // The seat's marks when it has any (Hulao Gate reads Lü Bu's flip from one). Absent otherwise and in old results.
+  marks?: Readonly<Record<string, number>>;
 }
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -35,5 +37,6 @@ export function finalSeatViews(state: Pick<GameState, 'seats'>): FinalSeatView[]
     eliminated: seat.eliminated,
     role: seat.role ?? null,
     ...(seat.retreat ? { retreating: true } : {}),
+    ...(seat.marks && Object.keys(seat.marks).length > 0 ? { marks: seat.marks } : {}),
   }));
 }

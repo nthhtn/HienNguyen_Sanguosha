@@ -186,6 +186,13 @@ describe('PhoneSeatTile', () => {
       expect(src(el, 'deputy')).toBe(HIDDEN_GENERAL_ART_URL);
     });
 
+    it("shows the face and portrait of Lü Bu's form in Hulao Gate, and the normal art for the same General elsewhere", () => {
+      const lubu = (extra: Partial<Seat>) => testSeat('seat-3', 3, { generals: generalsOf('lu-bu'), ...extra });
+      expect(src(render(lubu({ role: 'lubu' }), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('hulao-lu-bu'));
+      expect(src(render(lubu({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('hulao-lu-bu-enraged'));
+      expect(src(render(lubu({}), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('lu-bu'));
+    });
+
     it('shows the portrait for a General with no face crop', () => {
       const el = render(testSeat('seat-3', 3, { generals: generalsOf('kingdomWars:nobody') }));
       expect(generalFaceUrl('kingdomWars:nobody')).toBeNull();
