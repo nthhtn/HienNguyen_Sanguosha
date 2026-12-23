@@ -265,6 +265,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'refined-strategy': 'Draw 2 cards if you used at least as many cards this turn as your HP',
   'vanishing-act': 'On your turn, another seat loses its last hand card: deal it 1 damage',
   extermination: 'A black Tool with 1 target may take 1 more target',
+  'progressive-strategy': "A card of the same suit or number as your last one: draw 1 card",
+  'arrow-of-the-north': "First damage in a turn: recover 1 HP; later damage: lose 1 HP",
   'cautious-action': 'Discard 2 cards to draw 1 card',
   'uphold-unity': 'End Phase: show your hand; if it is one colour, up to that many seats draw 1 card',
   'burn-the-city': 'Every other seat discards X cards or takes 1 fire damage (once per game)',

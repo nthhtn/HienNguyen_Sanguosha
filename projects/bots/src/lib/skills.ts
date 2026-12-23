@@ -121,6 +121,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'ignore-formalities': // keeping the loser's card is free
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
+    case 'progressive-strategy': // a free card
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.

@@ -1,6 +1,6 @@
-import type { Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, discardMoves, draw, isLiving, on, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, discardMoves, draw, heal, isLiving, on, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { handOf } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 
@@ -50,4 +50,57 @@ export const upholdUnity: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }];
+// The card `seatId` used just before its latest one in the current Play Phase, or undefined. A Sha played as an answer (to a Duel
+// or Barbarians) is played, not used, so it is skipped.
+function previousUse(state: GameState, seatId: string): UsedCard | undefined {
+  const uses: UsedCard[] = [];
+  for (let i = state.log.length - 1; i >= 0 && uses.length < 2; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.seatId === seatId && entry.phase === 'Play') break;
+    if (entry.kind === 'CardPlayedEvent' && entry.seatId === seatId && !(entry.card.as === 'sha' && entry.inResponseTo)) uses.push(entry.card);
+  }
+  return uses[1];
+}
+
+// Progressive Strategy (Ju Shou, may): in his Play Phase, each time he uses a card with the same suit or number as the card he
+// used just before it in that phase, he may draw 1 card.
+export const progressiveStrategy: SkillDefinition = {
+  id: 'progressive-strategy',
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner) => {
+        if (event.seatId !== owner.seatId || state.phase !== 'Play' || state.turn.ownerSeatId !== owner.seatId || !isLiving(state, owner.seatId)) return false;
+        if (event.card.as === 'sha' && event.inResponseTo) return false;
+        const last = previousUse(state, owner.seatId);
+        return !!last && ((!!event.card.suit && event.card.suit === last.suit) || (event.card.rank !== undefined && event.card.rank === last.rank));
+      },
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'drew'), draw(owner.seatId, 1)])],
+    }),
+  ],
+};
+
+// Arrow of the North (Ju Shou, compulsory): the first time he takes damage in a turn he recovers 1 HP; every later time in that
+// turn he loses 1 HP instead. One damage of any amount counts once.
+export const arrowOfTheNorth: SkillDefinition = {
+  id: 'arrow-of-the-north',
+  compulsory: true,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && event.damage.amount > 0 && isLiving(state, owner.seatId),
+      effect: (_state, _event, owner) => [skillStep(owner, 'strike')],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    const key = `arrow-of-the-north:${owner.seatId}`;
+    const again = !!state.turn.abilityUses?.[key];
+    return [
+      { kind: 'IncrementEffect', scope: 'turn', key, by: 1 },
+      used(owner, again ? 'lost' : 'healed'),
+      again ? { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId } : heal(owner.seatId),
+    ];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

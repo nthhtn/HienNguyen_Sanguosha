@@ -1,5 +1,5 @@
 import type { GameState } from 'engine';
-import { abilityLog, askedAbout, card, harness, handIds, ids, table } from './skills.testing';
+import { abilityLog, askedAbout, card, harness, handIds, hp, ids, table } from './skills.testing';
 
 const h = harness();
 const gy = { generals: { 'seat-a': ['gu-yong', 'filler-dong-zhuo'] as [string, string] } };
@@ -58,5 +58,42 @@ describe('Gu Yong: Uphold Unity', () => {
 
   it('is not asked with an empty hand', () => {
     expect(askedAbout(ended([]))).toBeNull();
+  });
+});
+
+describe('Ju Shou: Progressive Strategy', () => {
+  const js = { generals: { 'seat-a': ['ju-shou', 'filler-dong-zhuo'] as [string, string] } };
+  const start = (hand: ReturnType<typeof card>[]) => table({ 'seat-a:hand': hand, drawPile: pile }, js);
+
+  it('is asked for a card of the same suit as the one before, and draws 1', () => {
+    let s = h.play(start([card('p1', 'crossbow', 'club', 2), card('p2', 'eight-trigrams', 'club', 9)]), 'p1');
+    expect(askedAbout(s)).toBeNull();
+    s = h.play(s, 'p2');
+    expect(askedAbout(s)).toBe('progressive-strategy');
+    expect(handIds(h.use(s), 'seat-a')).toEqual(['t1']);
+  });
+
+  it('is asked for the same number', () => {
+    const s = h.play(h.play(start([card('p1', 'crossbow', 'club', 9), card('p2', 'eight-trigrams', 'heart', 9)]), 'p1'), 'p2');
+    expect(askedAbout(s)).toBe('progressive-strategy');
+  });
+
+  it('is not asked when neither matches', () => {
+    const s = h.play(h.play(start([card('p1', 'crossbow', 'club', 2), card('p2', 'eight-trigrams', 'heart', 9)]), 'p1'), 'p2');
+    expect(askedAbout(s)).toBeNull();
+  });
+});
+
+describe('Ju Shou: Arrow of the North', () => {
+  const js = { generals: { 'seat-a': ['ju-shou', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-a': 2 } };
+  const hit = (amount = 1) => ({ kind: 'DamageEffect' as const, damage: { source: { kind: 'seat' as const, seatId: 'seat-b' }, target: { kind: 'seat' as const, seatId: 'seat-a' }, amount, nature: 'normal' as const } });
+
+  it('recovers 1 HP after the first damage of a turn, even a damage of 2', () => {
+    expect(hp(h.run(table({}, { ...js, hp: { 'seat-a': 4 } }), [hit(2)]), 'seat-a')).toBe(3);
+  });
+
+  it('loses 1 HP after each later damage of that turn', () => {
+    const s = h.run(table({}, { ...js, hp: { 'seat-a': 4 } }), [hit(), hit()]);
+    expect(hp(s, 'seat-a')).toBe(2);
   });
 });

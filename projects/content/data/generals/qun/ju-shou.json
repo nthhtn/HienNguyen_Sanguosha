@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Ju Shou",
+  "nameZh": "沮授",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Progressive Strategy",
+      "nameZh": "渐营",
+      "text": "During his Play Phase, when Ju Shou uses a card that has the same suit or number as the previous card he used in that phase, he may draw 1 card."
+    },
+    {
+      "name": "Arrow of the North",
+      "nameZh": "矢北",
+      "text": "Compulsory. The first time Ju Shou takes damage in a turn, he recovers 1 HP. Each later time Ju Shou takes damage in that turn, he loses 1 HP instead."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Qun, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-ju-shou"
+  },
+  "title": "Military Inspector with Ambitions for the Nation",
+  "titleZh": "监军谋国"
+}

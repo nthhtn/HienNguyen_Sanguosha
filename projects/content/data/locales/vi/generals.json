@@ -1326,5 +1326,19 @@
         "text": "Khi giai đoạn kết thúc của mình bắt đầu, Cố Ung có thể lật mở toàn bộ bài trên tay. Nếu tất cả cùng màu, ông có thể chọn tối đa X người chơi, mỗi người rút 1 lá bài. X là số lá bài trên tay ông."
       }
     }
+  },
+  "ju-shou": {
+    "name": "Thư Thụ",
+    "title": "Giám quân mưu quốc",
+    "skills": {
+      "progressive-strategy": {
+        "name": "Tiệm doanh",
+        "text": "Trong giai đoạn ra bài của mình, khi Thư Thụ dùng một lá bài cùng chất hoặc cùng số với lá bài ông dùng ngay trước đó trong giai đoạn này, ông có thể rút 1 lá bài."
+      },
+      "arrow-of-the-north": {
+        "name": "Thỉ bắc",
+        "text": "Kỹ năng bắt buộc. Lần đầu tiên Thư Thụ chịu sát thương trong một lượt, ông hồi 1 Sinh lực. Mỗi lần chịu sát thương sau đó trong lượt ấy, ông mất 1 Sinh lực."
+      }
+    }
   }
 }

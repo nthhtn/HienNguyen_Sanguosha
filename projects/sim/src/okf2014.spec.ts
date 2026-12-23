@@ -40,4 +40,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Gu Yong, once chosen, fires Uphold Unity with no invariant broken', () => {
     playUntilFired('gu-yong', ['uphold-unity']);
   }, 2400000);
+
+  it('rule-based bots: Ju Shou, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('ju-shou', ['progressive-strategy', 'arrow-of-the-north']);
+  }, 2400000);
 });
