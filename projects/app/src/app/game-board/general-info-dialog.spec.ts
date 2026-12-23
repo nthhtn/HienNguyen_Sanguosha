@@ -85,7 +85,7 @@ describe('GeneralInfoDialog', () => {
       expect(rows).toHaveLength(2);
       expect(rows[0]).toContain('Matchless');
       expect(rows[1]).toContain('Horsemanship');
-      expect(rows[1]).toContain('increasing his attack range by 1');
+      expect(rows[1]).toContain('increasing your attack range by 1');
       expect(traits(el, 0)).toEqual(['Locked']);
       expect(traits(el, 1)).toEqual(['Locked']);
     });
