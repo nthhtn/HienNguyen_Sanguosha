@@ -37,6 +37,7 @@ One folder per kind of thing, kebab-case names throughout (the rules are in
 under `../assets/`, except where noted.
 
 - `generals/` holds `skins/<art set>/<force>/` (Play-screen portraits, in the art set `classic` for now, mapped by `skins/skins.json`, which stays set-less; the masters are PNG and ship as WebP, per `../asset-recipes.json`),
+  `originals/` (full-size pictures a skin was cropped from, never shipped: `hulao-lu-bu-full.png` and `hulao-lu-bu-enraged-full.png`, cropped to bust framing for the seat tiles),
   `cards/<force>/` (full card art, shipped as WebP at most 320 px wide) and `special/` (face-down, placeholder and Ambitionist art).
 - `playing-cards/full/<card-type>/` holds the full card art, plus `back.jpg` beside it. There is
   no `cropped/` here: the Play-screen art in `../assets/playing-cards/cropped/` is cut from the
