@@ -3,6 +3,7 @@ import type { Effect } from '../pipeline/effects';
 import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
 import { lordSkillInert } from '../domain/seatGenerals';
+import { isInPlay } from '../domain/inPlay';
 
 // One skill of a seat's Generals that is in play, and whether using it
 // reveals its General first (the General is hidden).
@@ -23,15 +24,15 @@ export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slo
 // The skills of `seatId`'s Generals that are in play, Main first, in skill
 // order. All of a revealed General's. A hidden General's compulsory skills are
 // off (its modifiers with them); its other skills are offered, but using one
-// reveals it. Lord skills never are: Guozhan has no Lord. An eliminated
-// seat has none, nor a silenced General (slotSilenced), hidden or not. While
+// reveals it. Lord skills never are: Guozhan has no Lord. A seat out of play
+// (eliminated or retreating) has none, nor a silenced General (slotSilenced), hidden or not. While
 // another seat's skill blocks its reveals (revealBlockedFor), a hidden General
 // offers nothing at all: no skill of it can be used, asked or fired.
 // `withHiddenCompulsory`: also a hidden General's compulsory skills (needsReveal), for the triggers that ask
 // to reveal it (gatherTriggeredSkills); their modifiers stay off, so queries leave this out.
 export function skillsInPlay(state: GameState, seatId: string, registry: ContentRegistry, withHiddenCompulsory = false): SkillInPlay[] {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (!seat || seat.eliminated || !seat.generals || seat.silenced) return [];
+  if (!seat || !isInPlay(seat) || !seat.generals || seat.silenced) return [];
   const found: SkillInPlay[] = [];
   let blockedMemo: boolean | undefined;
   const blocked = () => (blockedMemo ??= revealBlockedFor(state, seatId, registry));
@@ -66,7 +67,7 @@ export function revealBlockedFor(state: GameState, seatId: string, registry: Con
   const ownerId = state.turn.ownerSeatId;
   if (ownerId === seatId) return false;
   const owner = state.seats.find((s) => s.id === ownerId);
-  if (!owner?.generals || owner.eliminated || owner.silenced) return false;
+  if (!owner?.generals || !isInPlay(owner) || owner.silenced) return false;
   return heldSkills(state, ownerId, registry).some(
     ({ owner: held, skill }) => !!skill.blocksOtherReveals && !lordSkillInert(skill, owner) && owner.generals![held.slot]?.revealed && !slotSilenced(owner, held.slot)
   );

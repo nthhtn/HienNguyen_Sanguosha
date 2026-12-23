@@ -1,4 +1,5 @@
 import type { AbilityOwner, ContentRegistry, Effect, GameState, SkillTrigger, Target, UsedCard } from 'engine';
+import { isInPlay } from 'engine';
 
 export type CardStep = Extract<Effect, { kind: 'CardStepEffect' }>;
 
@@ -43,7 +44,7 @@ export function atStep(steps: string[], rule: StepRule): SkillTrigger {
     point: 'before:CardStepEffect',
     condition: (state, subject, owner, registry) => {
       const step = subject as CardStep;
-      const targetLiving = state.seats.some((s) => s.id === step.target.seatId && !s.eliminated);
+      const targetLiving = state.seats.some((s) => s.id === step.target.seatId && isInPlay(s));
       return !!owner && !!registry && steps.includes(step.step) && targetLiving && !hasActed(step, owner) && (rule.condition?.(state, step, owner, registry) ?? true);
     },
     effect: (state, subject, owner, registry) => rule.effect(state, subject as CardStep, owner!, registry!),

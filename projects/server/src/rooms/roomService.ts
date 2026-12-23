@@ -559,7 +559,7 @@ export class RoomService {
     );
     // Every game waits for a judgment's popup (the judgmentNotice rule) and logs passes (logPasses); a stored game keeps these, so it replays the same.
     // Games stored before logPasses existed lack it and replay without the pass events, with the same hashes; the same holds for partnerReward and its prompt.
-    // A mode with lobby sides turns each side's seats into rules (Landlord: `landlordSeatId`); the game stores them, so a replay deals the same.
+    // A mode with lobby sides turns each side's seats into its side rules (e.g. `landlordSeatId`, `lubuSeatId`); the game stores them, so a replay deals the same.
     const sides = sidesOf(setup.modeId);
     const sideRules = sides ? sides.rules(this.seatsBySide(sides.list, seats, room.members)) : {};
     const rules: GameRules = { ...room.record.rules, ...sideRules, judgmentNotice: true, logPasses: true, partnerReward: true };

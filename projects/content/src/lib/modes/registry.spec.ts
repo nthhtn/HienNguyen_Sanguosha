@@ -129,7 +129,23 @@ describe('the OKF add-on pack', () => {
     expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
   });
 
+  it('Hulao Gate is a 4 seat Single General mode that takes the Identity and OKF packs, never God, in development only', () => {
+    expect(MODE_REGISTRATIONS['hulao-gate'].mode.id).toBe('hulao-gate');
+    expect(MODE_REGISTRATIONS['hulao-gate'].defaultPackId).toBe('identity');
+    expect(modeStyleOf('hulao-gate')).toBe('single');
+    expect(seatLimitsFor('hulao-gate', buildContentRegistry())).toEqual({ min: 4, max: 4 });
+    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['kingdomWars'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+  });
+
   describe('mode sides', () => {
+    it('Hulao Gate declares its sides and turns them into rules', () => {
+      expect(sidesOf('hulao-gate')!.list).toEqual([{ id: 'lubu', count: 1 }, { id: 'ally', count: 3 }]);
+      expect(sidesOf('hulao-gate')!.rules({ lubu: ['seat-3'], ally: ['seat-0', 'seat-1', 'seat-2'] })).toEqual({ lubuSeatId: 'seat-3' });
+    });
+
     const LANDLORD = [{ id: 'landlord', count: 1 }, { id: 'peasant', count: 2 }];
 
     it('Landlord declares its sides and turns them into rules', () => {
@@ -150,5 +166,10 @@ describe('the OKF add-on pack', () => {
         expect(reg.minSeats).toBe(reg.maxSeats(registry));
       }
     });
+  });
+
+  it('only Landlord and Hulao Gate are kept out of the Library, by their inLibrary flag', () => {
+    const hidden = Object.values(MODE_REGISTRATIONS).filter((m) => m.inLibrary === false).map((m) => m.id);
+    expect(hidden).toEqual(['landlord', 'hulao-gate']);
   });
 });

@@ -40,7 +40,7 @@ describe('createServer', () => {
       const max = guozhanMaxSeats(buildContentRegistry());
       expect(list.json()).toEqual({ rooms: [], seatLimits: { min: 2, max }, modes: expect.any(Array) });
       // Not production: the development-only modes (Identity, marked so here) are offered, marked.
-      expect(list.json().modes.map((m: { id: string; developmentOnly: boolean }) => [m.id, m.developmentOnly])).toEqual([['guozhan', false], ['identity', true], ['landlord', true]]);
+      expect(list.json().modes.map((m: { id: string; developmentOnly: boolean }) => [m.id, m.developmentOnly])).toEqual([['guozhan', false], ['identity', true], ['landlord', true], ['hulao-gate', true]]);
       expect(list.json().modes[0].seatLimits).toEqual({ min: 2, max });
     } finally {
       await server.close();

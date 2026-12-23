@@ -1,4 +1,4 @@
-import { livingSeatOrderFrom } from 'engine';
+import { livingSeatOrderFrom, isInPlay } from 'engine';
 import { anyRevealed } from 'engine';
 import type { ContentRegistry, GameState, GeneralOwner, Kingdom, Seat } from 'engine';
 
@@ -44,7 +44,7 @@ export function isAmbitionist(state: GameState, seat: Seat): boolean {
 export function exposedKingdomCounts(state: GameState): Map<string, number> {
   const counts = new Map<string, number>();
   for (const seat of state.seats) {
-    if (seat.eliminated) continue;
+    if (!isInPlay(seat)) continue;
     const kingdom = exposedKingdom(state, seat.id);
     if (kingdom !== null) counts.set(kingdom, (counts.get(kingdom) ?? 0) + 1);
   }

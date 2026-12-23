@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { CardInstance, Seat } from 'engine';
-import { generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
+import { generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { PhoneSeatTile, generalArtFitsFaceCrop } from './phone-seat-tile';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
@@ -57,6 +57,22 @@ describe('PhoneSeatTile', () => {
     const el = render(testSeat('seat-3', 3, { eliminated: true }));
     expect(el.querySelector('.tile')!.classList).toContain('eliminated');
     expect(el.querySelector('.stamp')!.textContent).toContain('Eliminated');
+  });
+
+  it('stamps a retreating seat Retreat with the turns left, greys it and shows no Dying badge (Hulao Gate)', () => {
+    const el = render(testSeat('seat-3', 3, { combinedHp: 0, retreat: { turnsLeft: 1 } }));
+    expect(el.querySelector('.tile')!.classList).toContain('retreating');
+    expect(el.querySelector('.tile')!.classList).not.toContain('dying');
+    const stamp = el.querySelector('.stamp.retreat-stamp')!;
+    expect(stamp.textContent).toContain('Retreat');
+    expect(stamp.querySelector('.retreat-turns')!.textContent).toBe('1 turn left');
+    expect(el.querySelector('.badges-across')).toBeNull();
+    expect(render(testSeat('seat-3', 3, { retreat: { turnsLeft: 3 } })).querySelector('.retreat-turns')!.textContent).toBe('3 turns left');
+  });
+
+  it("shows no form title on Lü Bu's tile, in either form", () => {
+    expect(render(testSeat('seat-3', 3, { role: 'lubu' })).querySelector('.lubu-form')).toBeNull();
+    expect(render(testSeat('seat-3', 3, { role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } })).textContent).not.toContain('Enraged God of War');
   });
 
   it('shows whose turn it is and who is responding', () => {
@@ -165,6 +181,13 @@ describe('PhoneSeatTile', () => {
       const el = render(testSeat('seat-3', 3, { generals: generalsOf('cao-cao') }), { tileWidth: 100, tileHeight: 100 });
       expect(src(el, 'main')).toBe(generalFaceUrl('cao-cao'));
       expect(src(el, 'deputy')).toBe(HIDDEN_GENERAL_ART_URL);
+    });
+
+    it("shows the face and portrait of Lü Bu's form in Hulao Gate, and the normal art for the same General elsewhere", () => {
+      const lubu = (extra: Partial<Seat>) => testSeat('seat-3', 3, { generals: generalsOf('lu-bu'), ...extra });
+      expect(src(render(lubu({ role: 'lubu' }), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('hulao-lu-bu'));
+      expect(src(render(lubu({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('hulao-lu-bu-enraged'));
+      expect(src(render(lubu({}), { tileWidth: 100, tileHeight: 100 }), 'main')).toBe(generalFaceUrl('lu-bu'));
     });
 
     it('shows the portrait for a General with no face crop', () => {

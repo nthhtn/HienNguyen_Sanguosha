@@ -28,6 +28,7 @@ import { GameOver } from './game-over';
 import { GeneralSelection } from './general-selection';
 import { SelectionRoster, SelectionRosterRow } from './selection-roster';
 import { RoleBadge } from './role-badge';
+import { lubuForm } from './lubu-form';
 import { GameStartCountdown } from './game-start-countdown';
 import { PhaseIndicator } from './phase-indicator';
 import { DiscardPile } from './discard-pile';
@@ -74,6 +75,9 @@ import { TILE_HEIGHT } from './table-layout';
 import { NO_CENTRE, nextCentre, ResolutionCentre, SeatCue, seatCues } from './playback/seat-cues';
 import { hidesAnswerer, respondingSeatId } from './responding-seat';
 
+// How long the flip notice stays on screen.
+const FLIP_NOTICE_MS = 6000;
+
 @Component({
   selector: 'app-game-board',
   // The board's own playback: it lives as long as the board does, and reads the board's GameService (online, the remote one).
@@ -94,6 +98,10 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
       </div>
     }
 
+    @if (flipNotice(); as notice) {
+      <!-- Hulao Gate: Lü Bu's flip is announced from his form changing (the mark), which the board shows at the flip's own beat and also finds in a restored game. -->
+      <div class="flip-notice" role="status">{{ notice }}</div>
+    }
     <app-decision-banner />
     </div>
     @if (gameService.gameStartsAt(); as startsAt) {
@@ -277,6 +285,7 @@ import { hidesAnswerer, respondingSeatId } from './responding-seat';
       display: flex; align-items: center; gap: 12px; margin: 8px 0; padding: 8px 12px; border-radius: 12px;
       background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container);
     }
+    .flip-notice { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container); font-weight: 600; text-align: center; }
     .error-banner .message { flex: 1; }
     .error-banner .detail { display: block; opacity: 0.8; font: var(--mat-sys-body-small); overflow-wrap: anywhere; }
     .selecting { display: flex; gap: 16px; align-items: flex-start; }
@@ -484,7 +493,29 @@ export class GameBoard {
     return discardOwed(visible, seatId, this.gameService.registry);
   });
 
+  // Lü Bu's flip (Hulao Gate) is announced when a seat's form turns Enraged on the board's state: during playback at its
+  // SeatTransformedEvent beat (that fold copies the mark), right after the hit. The seats already Enraged at the first look
+  // (a game joined late, reloaded or restored) are not announced.
+  private enragedSeen: Set<string> | null = null;
+  protected readonly flipNotice = signal<string | null>(null);
+  private flipNoticeTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor() {
+    effect(() => {
+      const state = this.visibleState();
+      if (!state) return;
+      const enraged = new Set(state.seats.filter((s) => lubuForm(s) === 'enraged').map((s) => s.id));
+      untracked(() => {
+        const seen = this.enragedSeen;
+        this.enragedSeen = enraged;
+        const fresh = seen ? [...enraged].filter((id) => !seen.has(id)) : [];
+        if (fresh.length === 0) return;
+        this.flipNotice.set(this.i18n.t('notice.lubuEnraged', { seat: this.nameOf(fresh[0]) }));
+        clearTimeout(this.flipNoticeTimer);
+        this.flipNoticeTimer = setTimeout(() => this.flipNotice.set(null), FLIP_NOTICE_MS);
+      });
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.flipNoticeTimer));
     // Seat effects play from sprite sheets that nothing else fetches: have them cached before the first hit.
     inject(SpritePreload).start();
     // Every card's picture too, so a card played for the first time (an opponent's Equipment) never shows an empty frame or

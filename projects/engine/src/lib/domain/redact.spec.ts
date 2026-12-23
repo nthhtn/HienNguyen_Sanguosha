@@ -648,6 +648,17 @@ describe('redactStateForSeat roles', () => {
       expect(view.seats[0].combinedHp).toBe(0);
     });
 
+    it("a seat the mode fixed (publicSeatIds) shows its General, Kingdom and HP to every viewer during selection", () => {
+      const state = pickedState();
+      state.generalSelection = { ...state.generalSelection!, publicSeatIds: ['seat-a'] };
+      const view = redactStateForSeat(state, 'seat-b');
+      expect(view.seats[0].generals!.main.generalDefinitionId).toBe('lord-gen');
+      expect(view.seats[0].kingdom).toBe('Wei');
+      expect(view.seats[0].combinedHp).toBe(4);
+      // The others stay masked.
+      expect(view.seats[2].generals!.main.generalDefinitionId).toBe('hidden');
+    });
+
     it('after selection ends every pick shows', () => {
       const state = pickedState();
       state.generalSelection = null;

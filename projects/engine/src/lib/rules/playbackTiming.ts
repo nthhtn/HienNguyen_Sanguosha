@@ -45,6 +45,12 @@ export const BEAT_DURATION_MS: { [K in EngineEvent['kind']]?: DurationOf<Extract
   RoleRevealedEvent: fixed(700),
   MaxHpGrantedEvent: fixed(800),
   SeatEliminatedEvent: fixed(1400),
+  SeatDiedEvent: fixed(0),
+  SeatRetreatedEvent: fixed(1400),
+  SeatRegroupedEvent: fixed(1000),
+  // A cue for the mode's Regroup trigger: nothing to see until SeatRegroupedEvent.
+  SeatRegroupDueEvent: fixed(0),
+  SeatTransformedEvent: fixed(1200),
   AbilityUsedEvent: fixed(700),
 };
 

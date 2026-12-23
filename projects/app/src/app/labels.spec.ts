@@ -247,6 +247,10 @@ describe('roleDisplayName', () => {
     expect(roleDisplayName('double-agent')).toBe('Double Agent');
   });
 
+  it('names the Hulao Gate roles', () => {
+    expect(['lubu', 'vanguard', 'center', 'marshal'].map((role) => roleDisplayName(role))).toEqual(['Lü Bu', 'Vanguard', 'Center', 'Marshal']);
+  });
+
   it('names the Landlord and the Peasant', () => {
     expect(roleDisplayName('landlord')).toBe('Landlord');
     expect(roleDisplayName('peasant')).toBe('Peasant');

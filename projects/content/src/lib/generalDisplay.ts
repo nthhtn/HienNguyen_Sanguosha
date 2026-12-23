@@ -2,6 +2,7 @@ import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
 import { abilityName, generalTextData, modeSkillText, type GeneralDisplayData } from './display';
 import { LANDLORD_SKILLS } from './modes/landlordSkills';
+import { HULAO_GATE_SKILLS } from './modes/hulaoGateSkills';
 import { GENERAL_SKILLS } from './generals';
 import { generalsData } from '../../data/generals';
 import { skillIdOf } from './skillId';
@@ -29,5 +30,17 @@ export function generalDisplayData(id: string, locale = 'en'): GeneralDisplayDat
 export function modeSkillDisplayData(skillId: string, locale = 'en'): GeneralDisplayData['skills'][number] | null {
   const text = modeSkillText(skillId, locale);
   if (text === null) return null;
-  return { name: abilityName(skillId, locale), text, traits: skillTraits(LANDLORD_SKILLS.find((s) => s.id === skillId)) };
+  return { name: abilityName(skillId, locale), text, traits: skillTraits([...LANDLORD_SKILLS, ...HULAO_GATE_SKILLS].find((s) => s.id === skillId)) };
+}
+
+// Any skill a seat gained, as a General's skill line: a mode's own skill (Soar, Asura, Reforge), else a skill some General prints
+// (Lü Bu gains Horsemanship in Hulao Gate), with its name, effect text and badges in the language. null for an id nobody defines.
+export function gainedSkillDisplayData(skillId: string, locale = 'en'): GeneralDisplayData['skills'][number] | null {
+  const mode = modeSkillDisplayData(skillId, locale);
+  if (mode) return mode;
+  for (const [generalId, general] of Object.entries(generalsData)) {
+    const index = general.skills.findIndex((s) => skillIdOf(s.name) === skillId);
+    if (index >= 0) return generalDisplayData(generalId, locale)?.skills[index] ?? null;
+  }
+  return null;
 }

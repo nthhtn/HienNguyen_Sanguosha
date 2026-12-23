@@ -1,5 +1,5 @@
 import type { AbilityUsedEvent, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, HealEvent, PendingResponse, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, Target, UsedCard } from 'engine';
-import { livingSeatOrderFrom } from 'engine';
+import { livingSeatOrderFrom, isInPlay } from 'engine';
 import { drawPileTop, endFlagOf, getLegalActions, pileZoneOf, requireZoneOfKind, skipFlagOf, usedCardFrom } from 'engine';
 import { suitOf } from '../shared/suits';
 import { blackCards, judgmentChangeAsk, nextToChange } from '../shared/judgments';
@@ -162,7 +162,7 @@ export const fantasy: SkillDefinition = {
     // 'draw': the seat that took it draws as many cards as it is missing HP.
     const seatId = step.data?.['seatId'] as string;
     const seat = state.seats.find((s) => s.id === seatId);
-    const missing = seat && !seat.eliminated ? seat.maxCombinedHp - Math.max(seat.combinedHp, 0) : 0;
+    const missing = seat && isInPlay(seat) ? seat.maxCombinedHp - Math.max(seat.combinedHp, 0) : 0;
     return missing > 0 ? [draw(seatId, missing)] : [];
   },
 };
@@ -247,7 +247,7 @@ export const makeLightningStrike = (allowSelf: boolean): SkillDefinition => ({
   ],
   onStep: (state, step) => {
     const { owner } = step;
-    const living = state.seats.filter((s) => !s.eliminated && (allowSelf || s.id !== owner.seatId)).sort((a, b) => a.index - b.index).map((s) => s.id);
+    const living = state.seats.filter((s) => isInPlay(s) && (allowSelf || s.id !== owner.seatId)).sort((a, b) => a.index - b.index).map((s) => s.id);
     const judge = (seatId: string): Effect[] => [{ kind: 'JudgeEffect', seatId, reader: { kind: 'skill', owner } }];
     return [choiceOf(state, owner, { verb: 'pick', options: seatOptions(living, judge) })];
   },
@@ -532,7 +532,7 @@ export const fightingSoul: SkillDefinition = {
       },
     }),
     on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
-      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => !s.eliminated && nightmaresOf(state, s.id) > 0),
+      condition: (state, event, owner) => event.seatId === owner.seatId && state.seats.some((s) => isInPlay(s) && nightmaresOf(state, s.id) > 0),
       effect: (state, _event, owner) => {
         const living = livingSeatOrderFrom(state, owner.seatId).filter((id) => id !== owner.seatId);
         const most = Math.max(0, ...living.map((id) => nightmaresOf(state, id)));

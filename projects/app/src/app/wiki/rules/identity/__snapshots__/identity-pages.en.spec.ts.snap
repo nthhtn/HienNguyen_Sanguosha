@@ -1,5 +1,58 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`the Identity rules pages in English Hulao Gate entry keeps its text and links 1`] = `
+{
+  "links": [
+    "/wiki/rules/other/hulao-gate#setup Setup",
+    "/wiki/rules/other/hulao-gate#flip The Flip",
+    "/wiki/rules/other/hulao-gate#allies The Allies",
+    "/wiki/rules/other/hulao-gate#winning Winning",
+    "/wiki/rules/other/hulao-gate#skills Skills",
+  ],
+  "text": [
+    "Hulao Gate",
+    "Four seats: A fixed Lü Bu against three Allies.",
+    "Setup",
+    "Four players: Lü Bu and three Allies, the Vanguard, the Center and the Marshal. Every role is public.",
+    "Lü Bu goes first. Play then goes Vanguard, Center, Marshal, counter-clockwise as in the other modes.",
+    "Lü Bu is fixed: Divine Lü Bu with 8 maximum HP and 8 HP. Each Ally chooses a General from 4 candidates. The real Lü Bu, Zuo Ci, Yu Ji and the God Generals are banned.",
+    "Lü Bu starts with 8 cards, the Vanguard with 4, the Center with 3 and the Marshal with 5.",
+    "The deck is the Identity deck without Lightning and Capture.",
+    "The Flip",
+    "When Lü Bu has 4 HP or less, he becomes the Enraged God of War. His maximum HP and HP become 4, he gains Asura, Divine Wrath and Divine Halberd, and he keeps his cards. His chain and face-down state are cleared. This happens once.",
+    "The turn in progress ends at once, and Lü Bu takes an extra turn as the Enraged God of War. Play then goes on with the seat after the one that was cut short.",
+    "A dying Lü Bu flips only once he is saved. If he is not saved, he is eliminated.",
+    "The Allies",
+    "When an Ally dies, the Ally retreats instead of leaving the game, and discards every hand, equipped and judgment card.",
+    "A retreating Ally cannot be targeted or damaged, and does not count for distance or "all other players".",
+    "The next 2 turns of that Ally are skipped. On the third, the Ally regroups: Returns at full HP, draws 4 cards and takes that turn at once.",
+    "Whenever an Ally dies, each other Ally who is not in Retreat chooses one: Draw 1 card or recover 1 HP.",
+    "In their Play Phase, Allies may reforge any Weapon in hand: Put it in the discard pile and draw 1 card.",
+    "Winning",
+    "The Allies win when Lü Bu is eliminated. Damage resolves one seat at a time, along an iron chain too, so the side that falls first decides: If the last free Ally retreats before a chain wave reaches Lü Bu, Lü Bu has already won.",
+    "Lü Bu wins the moment all three Allies are in Retreat at the same time.",
+    "Killing gives no reward or penalty. Lord skills have no effect.",
+    "Skills",
+    "Divine Lü Bu",
+    "Matchless",
+    "When Lu Bu attacks a player, they must use an additional Escape to stop the attack. When Lu Bu duels another player, they must use an additional Attack every round of the duel.",
+    "Horsemanship",
+    "You always have a -1 bonus.",
+    "Enraged God of War",
+    "Lü Bu gains these skills when he flips.",
+    "Asura",
+    "During your Prepare Phase, you may discard a hand card to discard a delayed Tool card of the same suit from your judgment area.",
+    "Divine Wrath",
+    "Compulsory. In your Draw Phase, you draw 2 extra cards. Your hand limit is raised by 2.",
+    "Divine Halberd",
+    "While you have no Weapon equipped, your Sha can target up to 3 players.",
+    "The Allies' Skill",
+    "Reforge",
+    "In your Play Phase, you may put a Weapon card from your hand into the discard pile to draw 1 card, any number of times.",
+  ],
+}
+`;
+
 exports[`the Identity rules pages in English Landlord entry keeps its text and links 1`] = `
 {
   "links": [

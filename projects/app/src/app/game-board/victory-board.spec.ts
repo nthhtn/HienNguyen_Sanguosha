@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { LUBU_FLIPPED_MARK } from 'content';
 import { GameResult, Kingdom } from 'engine';
 import { FinalSeatView } from 'protocol';
 import { I18n } from '../i18n/i18n.service';
@@ -255,6 +256,55 @@ describe('VictoryBoard', () => {
       const peasants = render(table([1]), peasantWin).el;
       expect(text(peasants.querySelector('.headline'))).toBe('Nông dân thắng');
       expect(Array.from(peasants.querySelectorAll('section.col .title')).map(text)).toEqual(['Phe Địa chủ', 'Nông dân']);
+    });
+  });
+
+  describe('a Hulao Gate result', () => {
+    const roleSeat = (n: number, role: string, main: string, eliminated = false): FinalSeatView => ({
+      seatId: `seat-${n}`, kingdom: 'Wei', allegiance: null, mainGeneralId: main, deputyGeneralId: null, eliminated, role,
+    });
+    const table = (lubuFallen: boolean) => [roleSeat(0, 'lubu', 'lu-bu', lubuFallen), roleSeat(1, 'vanguard', 'liu-bei'), roleSeat(2, 'center', 'guan-yu'), roleSeat(3, 'marshal', 'zhang-fei')];
+    const lubuWin = result({ winningSide: 'lubu', winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2', 'seat-3'] });
+    const allyWin = result({ winningSide: 'ally', winningSeatIds: ['seat-1', 'seat-2', 'seat-3'], losingSeatIds: ['seat-0'] });
+
+    it('names the winning side in the headline and marks its column', () => {
+      const lubu = render(table(false), lubuWin).el;
+      expect(text(lubu.querySelector('.headline'))).toBe('Lü Bu Wins');
+      expect(text(lubu.querySelector('.sub'))).not.toBe('');
+      expect(Array.from(lubu.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Lü Bu']);
+      const allies = render(table(true), allyWin).el;
+      expect(text(allies.querySelector('.headline'))).toBe('Allies Win');
+      expect(Array.from(allies.querySelectorAll('section.col .title')).map(text)).toEqual(['Lü Bu', 'Allies']);
+      expect(Array.from(allies.querySelectorAll('section.col[data-winning] .title')).map(text)).toEqual(['Allies']);
+    });
+
+    it('shows the picture of the form Lü Bu ended in, and no other seat with the same General changes', () => {
+      const imgs = (seats: FinalSeatView[]) => Array.from(render(seats, lubuWin).el.querySelectorAll('li.m img')).map((i) => i.getAttribute('src') ?? '');
+      const base = table(false);
+      expect(imgs(base)[0]).toContain('hulao-lu-bu.webp');
+      expect(imgs(base.map((s) => (s.role === 'lubu' ? { ...s, marks: { [LUBU_FLIPPED_MARK]: 1 } } : s)))[0]).toContain('hulao-lu-bu-enraged.webp');
+      // The same General in a seat of another role, or outside Hulao Gate, keeps the normal art.
+      expect(imgs([{ ...base[1], mainGeneralId: 'lu-bu', marks: { [LUBU_FLIPPED_MARK]: 1 } }])[0]).toContain('/lubu.webp');
+      expect(imgs([{ ...base[1], mainGeneralId: 'lu-bu', role: null }])[0]).toContain('/lubu.webp');
+    });
+
+    it('labels the Allies in Retreat when Lü Bu wins, not Survived', async () => {
+      const seats = table(false).map((s) => (s.role === 'lubu' ? s : { ...s, retreating: true }));
+      const states = Array.from(render(seats, lubuWin).el.querySelectorAll('section.col')).map((col) => Array.from(col.querySelectorAll('.state')).map(text));
+      expect(states[0]).toEqual([expect.stringContaining('Survived')]);
+      expect(states[1]).toHaveLength(3);
+      for (const s of states[1]) {
+        expect(s).toContain('Retreat');
+        expect(s).not.toContain('Survived');
+      }
+      await TestBed.inject(I18n).setLocale('vi');
+      expect(Array.from(render(seats, lubuWin).el.querySelectorAll('section.col')[1].querySelectorAll('.state')).map(text)[0]).toContain('Hưu chỉnh');
+    });
+
+    it('speaks Vietnamese', async () => {
+      await TestBed.inject(I18n).setLocale('vi');
+      expect(text(render(table(false), lubuWin).el.querySelector('.headline'))).toBe('Lã Bố thắng');
+      expect(text(render(table(true), allyWin).el.querySelector('.headline'))).toBe('Liên quân thắng');
     });
   });
 

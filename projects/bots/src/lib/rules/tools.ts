@@ -1,4 +1,4 @@
-import { isChained, pickAllows } from 'engine';
+import { isChained, isInPlay, pickAllows } from 'engine';
 import type { Action, GameState, Seat } from 'engine';
 import { attackable, definitionIdOf, handCards, isAlly } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
@@ -9,9 +9,9 @@ import type { BotRule, BotRuleContext } from './registry';
 
 type PlayCard = Extract<Action, { kind: 'PlayCardAction' }>;
 
-const living = (view: GameState) => view.seats.filter((s) => !s.eliminated);
+const living = (view: GameState) => view.seats.filter(isInPlay);
 const alliesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => s.id !== ctx.me.id && isAlly(ctx.me, s, ctx.view));
-const isFoe = (ctx: BotRuleContext, seat: Seat) => !seat.eliminated && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
+const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
 const foesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => isFoe(ctx, s));
 const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
 

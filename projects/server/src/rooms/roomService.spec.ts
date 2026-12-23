@@ -657,6 +657,7 @@ describe('RoomService', () => {
         { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
         { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
         { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } },
+        { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 4 } },
       ]);
     });
 
@@ -880,6 +881,33 @@ describe('RoomService lobby sides', () => {
     expect(sides()).toEqual(['landlord', 'peasant', 'peasant']);
     await run({ type: 'lobby.setRules', seatCount: 4, rules: {}, modeId: 'identity' });
     expect(sides()).toEqual([null, null, null]);
+  });
+
+  it('drops the Hulao Gate sides when the room switches to Identity', async () => {
+    const { rooms, registered, connect } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' });
+    const host = await connect(ann, id);
+    const run = (command: Parameters<RoomService['command']>[3]) => rooms.command(ann, id, host.playerId, command);
+    for (let i = 0; i < 3; i += 1) await run({ type: 'lobby.addBot' });
+    const sides = () => host.connection.room!.members.map((m) => m.side);
+    expect(sides()).toEqual(['lubu', 'ally', 'ally', 'ally']);
+    await run({ type: 'lobby.setRules', seatCount: 4, rules: {}, modeId: 'identity' });
+    expect(sides()).toEqual([null, null, null, null]);
+  });
+
+  it('refuses a Hulao Gate room with other than 4 seats', async () => {
+    const { rooms, registered } = await setup({ registry: registry() });
+    const ann = await registered('Ann');
+    await expect(rooms.create(ann, { seatCount: 3, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' })).rejects.toBeDefined();
+    await expect(rooms.create(ann, { seatCount: 5, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' })).rejects.toBeDefined();
+  });
+
+  it('refuses a Hulao Gate room in production and accepts it otherwise', async () => {
+    const prod = await setup({ production: true, registry: registry() });
+    await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Cy' })).rejects.toMatchObject({ code: 'mode_not_available' });
+    const dev = await setup({ registry: registry() });
+    await expect(dev.rooms.create(await dev.registered('Ann'), { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' })).resolves.toBeDefined();
   });
 
   it('keeps the sides when the rules change but the mode does not', async () => {

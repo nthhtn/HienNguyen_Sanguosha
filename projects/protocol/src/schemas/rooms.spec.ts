@@ -35,6 +35,12 @@ describe('room schemas', () => {
     expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { landlord: 'random' } })).toBe(false);
   });
 
+  it('refuses a lubuSeatId rule like landlordSeatId: the lobby sides decide who plays Lu Bu', () => {
+    const body = { seatCount: 6, rules: {}, displayName: 'Ann', modeId: 'hulao-gate' };
+    expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { landlordSeatId: 'seat-0' } })).toBe(false);
+    expect(Value.Check(CreateRoomBodySchema, { ...body, rules: { lubuSeatId: 'seat-0' } })).toBe(false);
+  });
+
   it('an empty contentPackIds or a pack id with spaces is refused', () => {
     const body = { seatCount: 4, rules: {}, displayName: 'Ann' };
     expect(Value.Check(CreateRoomBodySchema, { ...body, contentPackIds: [] })).toBe(false);

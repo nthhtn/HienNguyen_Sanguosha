@@ -1,5 +1,5 @@
 import type { GameResult, GameState, RngState } from 'engine';
-import { shuffle } from 'engine';
+import { shuffle, isInPlay } from 'engine';
 
 export type IdentityRole = 'lord' | 'loyalist' | 'rebel' | 'traitor';
 
@@ -43,7 +43,7 @@ export function dealRoles(
 
 // The Lord's death is checked first. Dead seats stay in winningSeatIds: a side wins as a whole.
 export function identityResult(state: GameState): GameResult | null {
-  const alive = state.seats.filter((s) => !s.eliminated);
+  const alive = state.seats.filter(isInPlay);
   const lordAlive = alive.some((s) => s.role === 'lord');
   const rebelOrTraitorAlive = alive.some((s) => s.role === 'rebel' || s.role === 'traitor');
 

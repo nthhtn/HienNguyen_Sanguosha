@@ -56,6 +56,8 @@ describe('the Identity Rules shell', () => {
     expect((await open('/wiki/rules/other')).url).toBe('/wiki/rules/identity/overview');
     TestBed.resetTestingModule();
     expect((await open('/wiki/rules/identity/landlord')).url).toBe('/wiki/rules/identity/overview');
+    TestBed.resetTestingModule();
+    expect((await open('/wiki/rules/other/hulao-gate')).url).toBe('/wiki/rules/identity/overview');
   });
 
   it('shows a switch outside the index that marks the current mode', async () => {
@@ -75,7 +77,7 @@ describe('the Identity Rules shell', () => {
 
   it('lists one entry per custom mode in the Other Modes tab, with the switch on it', async () => {
     const el = await openWith('/wiki/rules/other/landlord', true);
-    expect(hrefs(el, '.rules-index a')).toEqual(['/wiki/rules/other/landlord']);
+    expect(hrefs(el, '.rules-index a')).toEqual(['/wiki/rules/other/landlord', '/wiki/rules/other/hulao-gate']);
     expect(hrefs(el, '.rules-mode a')).toEqual(['/wiki/rules/overview', '/wiki/rules/identity/overview', '/wiki/rules/other']);
     expect([...el.querySelectorAll('.rules-mode a.active')].map((a) => a.textContent!.trim())).toEqual(['Other Modes']);
     expect(TestBed.inject(LibraryMode).mode()).toBe('identity');

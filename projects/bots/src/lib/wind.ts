@@ -1,12 +1,13 @@
 import { baseSkillId } from 'content';
 import type { CardInstance, ContentRegistry, Effect, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
+import { isInPlay } from 'engine';
 import { handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, TargetRanker } from './helpers';
 import { devilCard } from './skills';
 import { harmTargetsOf } from './waste';
 
 // The stage 8 spec's bot rules for the Wind skills.
 
-const others = (view: GameState, me: Seat) => view.seats.filter((s) => !s.eliminated && s.id !== me.id);
+const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 const hurt = (s: Seat) => s.combinedHp < s.maxCombinedHp;
 const declined = (choice: PendingChoice): Effect | undefined => choice.options.find((o) => o.id === 'decline')?.effects[0];
 const heartLike = (c: CardInstance) => c.suit === 'heart' || c.suit === 'spade'; // spades count for Beauty's holder; Fantasy's selection filters exactly

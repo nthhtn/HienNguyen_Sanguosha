@@ -12,6 +12,7 @@ import type {
 } from 'engine';
 import { judgmentPhaseTrigger } from '../shared/delayed';
 import { peachLockedTo } from '../shared/abilities';
+import { isInPlay } from 'engine';
 
 // Triggers every game mode shares.
 export { judgmentPhaseTrigger };
@@ -39,7 +40,7 @@ export const RESCUE_CARD_IDS = { any: ['peach'], self: ['wine'] };
 
 // Living seats in turn order, starting with `firstSeatId`.
 function turnOrderFrom(state: GameState, firstSeatId: string): string[] {
-  const living = [...state.seats].filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
+  const living = [...state.seats].filter(isInPlay).sort((a, b) => a.index - b.index);
   const start = Math.max(0, living.findIndex((s) => s.id === firstSeatId));
   return [...living.slice(start), ...living.slice(0, start)].map((s) => s.id);
 }
@@ -61,7 +62,7 @@ export function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
       point,
       condition: (state, subject) => {
         const seat = seatOf(state, subject);
-        return !!seat && !seat.eliminated && seat.combinedHp <= 0;
+        return !!seat && isInPlay(seat) && seat.combinedHp <= 0;
       },
       effect: (state, subject, _owner, registry) => {
         const seat = seatOf(state, subject)!;

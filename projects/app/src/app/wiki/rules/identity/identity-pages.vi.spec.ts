@@ -1,3 +1,4 @@
+import { cardArtUrl } from 'content';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -21,7 +22,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     const el = (harness.routeNativeElement as HTMLElement).querySelector('.rules-page') as HTMLElement;
-    const lines = [...el.querySelectorAll('h2, h3, h4, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim());
+    const lines = [...el.querySelectorAll('h2, h3, h4, h5, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim());
     return { el, lines, links: [...el.querySelectorAll('a')].map((a) => `${a.getAttribute('href')} ${a.textContent!.trim()}`) };
   }
 
@@ -50,6 +51,23 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect(lines).toContain('Phi dương');
     expect(lines).toContain('Bạt hỗ');
     expect(lines.join(' ')).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá.');
+  });
+
+  it('Hulao Gate entry: the title, four sections of rules and the skills of both sides', async () => {
+    const { el, lines } = await open('hulao-gate', 'other');
+    expect(lines[0]).toBe('Hổ Lao Quan');
+    expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'flip', 'allies', 'winning', 'skills']);
+    expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Chuẩn bị', 'Biến thân', 'Liên quân', 'Thắng thua', 'Kỹ năng']);
+    expect(el.querySelectorAll('section ul > li')).toHaveLength(16);
+    expect([...el.querySelectorAll('h5 + p')].map((p) => p.textContent!.trim() !== '')).toEqual([true, true, true, true, true, true]);
+    // The skills are grouped by form, each form with its picture and a Vietnamese alt text.
+    const groups = [...el.querySelectorAll('#skills .group')];
+    expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Tối cường thần thoại', 'Chiến thần cuồng nộ', 'Kỹ năng của Liên quân']);
+    expect(groups.map((g) => g.querySelector('img')?.getAttribute('alt') ?? null)).toEqual(['Tối cường thần thoại', 'Chiến thần cuồng nộ', null]);
+    expect(groups.map((g) => g.querySelector('img')?.getAttribute('src') ?? null)).toEqual([cardArtUrl('hulao-lu-bu'), cardArtUrl('hulao-lu-bu-enraged'), null]);
+    expect(groups[1].querySelector('.note')!.textContent!.trim()).toBe('Lã Bố có các kỹ năng này khi biến thân.');
+    expect(lines.join(' ')).toContain('trùng chỉnh');
+    expect(lines.join(' ')).not.toMatch(/bị loại|gục/);
   });
 
   it('Setup and Roles: the four role names and the role table', async () => {

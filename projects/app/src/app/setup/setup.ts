@@ -65,6 +65,15 @@ import { roomPackLabel } from '../online/room-labels';
               </mat-radio-group>
             </div>
           }
+          @if (lubuMode()) {
+            <div class="field lubu-field">
+              <span class="label" id="lubu-label">{{ 'setup.lubu' | t }}</span>
+              <mat-radio-group class="lubu-choice" aria-labelledby="lubu-label" [value]="lubuChoice()" (change)="lubuChoice.set($event.value)">
+                <mat-radio-button value="you">{{ 'setup.lubu.you' | t }}</mat-radio-button>
+                <mat-radio-button value="random">{{ 'setup.lubu.random' | t }}</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          }
           @if (dual()) {
             <div class="field">
               <mat-checkbox class="first-reveal" [checked]="firstRevealDraw()" [disabled]="true">{{ 'setup.firstReveal' | t }}</mat-checkbox>
@@ -145,18 +154,21 @@ export class Setup {
   protected readonly flags = inject(FEATURE_FLAGS);
 
   readonly seatCount = signal(4);
-  // The chosen mode's id (guozhan, identity, landlord); the deck is its default pack's.
+  // The chosen mode's id (guozhan, identity, landlord, hulao-gate); the deck is its default pack's.
   readonly modeId = signal('guozhan');
   protected readonly deck = computed(() => PACKS[MODE_REGISTRATIONS[this.modeId()].defaultPackId].deckId);
   protected readonly dual = computed(() => MODE_REGISTRATIONS[this.modeId()].style === 'dual');
   protected readonly landlordMode = computed(() => this.modeId() === 'landlord');
   // Who is the Landlord: the human ("you") or a seat the game seed draws ("random"). Presentation state, turned into a rule on Start.
   readonly landlordChoice = signal<'you' | 'random'>('you');
+  protected readonly lubuMode = computed(() => this.modeId() === 'hulao-gate');
+  // Who plays Lü Bu: the human ("you") or a seat the game seed draws ("random"). Presentation state, turned into a rule on Start.
+  readonly lubuChoice = signal<'you' | 'random'>('you');
   private readonly i18n = inject(I18n);
   // The add-on packs of the chosen deck that its mode accepts (this screen is development only, so none is hidden), and the ones ticked.
   protected readonly addOnChoices = computed(() => Object.values(PACKS).filter((pack) => pack.addOn && pack.deckId === this.deck() && MODE_REGISTRATIONS[this.modeId()].packIds.includes(pack.id)));
   protected readonly addOnPackIds = signal<string[]>([]);
-  // The seat range of the chosen mode: Guozhan 2 to its cap, Identity 4 to what its pool can deal, Landlord 3.
+  // The seat range of the chosen mode: Guozhan 2 to its cap, Identity 4 to what its pool can deal, Landlord 3, Hulao Gate 4.
   private readonly seatRange = computed(() => ({ min: this.gameService.minSeatsFor(this.modeId()), max: this.gameService.maxSeatsFor(this.modeId(), this.activeAddOns()) }));
   protected readonly seatOptions = computed(() => {
     const { min, max } = this.seatRange();
@@ -195,6 +207,7 @@ export class Setup {
       ...(this.dual() && clamped >= FIRST_REVEAL_MIN_SEATS ? { firstRevealDraw: true } : {}),
       ...(this.activeAddOns().length > 0 ? { addOnPackIds: this.activeAddOns() } : {}),
       ...(this.landlordMode() && this.landlordChoice() === 'you' ? { landlordSeatId: 'seat-0' } : {}),
+      ...(this.lubuMode() && this.lubuChoice() === 'you' ? { lubuSeatId: 'seat-0' } : {}),
     };
     this.gameService.startGame(clamped, undefined, [this.name()], Object.keys(rules).length > 0 ? rules : undefined, this.modeId());
     this.router.navigateByUrl('/game');

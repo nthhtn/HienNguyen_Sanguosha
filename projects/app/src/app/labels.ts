@@ -119,6 +119,10 @@ const ROLE_KEYS: Record<string, MessageKey> = {
   traitor: 'role.traitor',
   landlord: 'role.landlord',
   peasant: 'role.peasant',
+  lubu: 'role.lubu',
+  vanguard: 'role.vanguard',
+  center: 'role.center',
+  marshal: 'role.marshal',
 };
 
 // An Identity role by its engine id. An id outside the four is never shown as stored: its Title Case.

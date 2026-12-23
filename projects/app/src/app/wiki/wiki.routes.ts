@@ -91,6 +91,7 @@ export const WIKI_ROUTES: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl(firstOtherRulesEntry()) },
           { path: 'landlord', canActivate: [customRulesOffered('landlord')], loadComponent: () => import('./rules/other/landlord').then((m) => m.RulesOtherLandlord) },
+          { path: 'hulao-gate', canActivate: [customRulesOffered('hulao-gate')], loadComponent: () => import('./rules/other/hulao-gate').then((m) => m.RulesOtherHulaoGate) },
         ],
       },
       // The pages that were folded into another keep their addresses: each goes to its section.

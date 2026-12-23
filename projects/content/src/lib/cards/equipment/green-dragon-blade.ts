@@ -3,6 +3,7 @@ import { cardsData } from '../../../../data/cards';
 import { makeEquipmentCard } from './index';
 import { actedOn, askAtStep, atStep } from '../../shared/steps';
 import { handOf, isShaCard } from '../../shared/queries';
+import { isInPlay } from 'engine';
 
 // The Sha cards in the hand, elemental Sha included.
 const shasIn = (state: GameState, seatId: string, registry: ContentRegistry) => handOf(state, seatId).filter((c) => isShaCard(registry, c.definitionId)).map((c) => c.instanceId);
@@ -15,7 +16,7 @@ export const greenDragonBladeCard = makeEquipmentCard('green-dragon-blade', 'Gre
     triggers: [
       atStep(['sha-dodged'], {
         condition: (state, step, owner, registry) =>
-          step.userSeatId === owner.seatId && shasIn(state, owner.seatId, registry).length > 0 && state.seats.some((s) => s.id === step.target.seatId && !s.eliminated),
+          step.userSeatId === owner.seatId && shasIn(state, owner.seatId, registry).length > 0 && state.seats.some((s) => s.id === step.target.seatId && isInPlay(s)),
         effect: (state, step, owner, registry) => [
           askAtStep(owner, 'green-dragon-blade', step, [
             {

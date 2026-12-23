@@ -1,5 +1,5 @@
 import type { Abilities, CardDefinition, Effect, EquipSlot, GameState } from 'engine';
-import { requireZoneOfKind } from 'engine';
+import { requireZoneOfKind, isInPlay } from 'engine';
 import { cardsData } from '../../../../data/cards';
 import { armorIgnored } from '../../shared/abilities';
 
@@ -74,7 +74,7 @@ export const silverLionCard = makeEquipmentCard('silver-lion', 'Silver Lion', 'a
     ],
   },
   onUnequip: (state, { seatId }) =>
-    state.seats.some((s) => s.id === seatId && !s.eliminated) ? [{ kind: 'HealEffect', target: { kind: 'seat', seatId }, amount: 1 }] : [],
+    state.seats.some((s) => s.id === seatId && isInPlay(s)) ? [{ kind: 'HealEffect', target: { kind: 'seat', seatId }, amount: 1 }] : [],
 });
 const HORSE_IDS = ['di-lu', 'shadow-runner', 'storm-runner', 'hua-liu', 'red-hare', 'da-yuan', 'zi-xing'];
 

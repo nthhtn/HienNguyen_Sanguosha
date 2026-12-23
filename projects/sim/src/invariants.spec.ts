@@ -101,6 +101,25 @@ describe('checkInvariants', () => {
       'Eliminated seat seat-a still holds 1 card(s) in seat-a:judgment'
     );
   });
+
+  it('accepts a retreating seat at 0 HP or below with no rescue round (Hulao Gate)', () => {
+    const retreating = { ...baseState().seats[0], combinedHp: 0, retreat: { turnsLeft: 2 } };
+    expect(checkInvariants(baseState({ seats: [retreating] }))).toEqual([]);
+    expect(checkInvariants(baseState({ seats: [{ ...retreating, combinedHp: -2 }] }))).toEqual([]);
+  });
+
+  it('flags a retreating seat holding a hand, equipment or judgment card (Hulao Gate)', () => {
+    const retreating = { ...baseState().seats[0], combinedHp: 0, retreat: { turnsLeft: 1 } };
+    const state = baseState({
+      seats: [retreating],
+      zones: [
+        { id: 'seat-a:hand', kind: 'hand', ownerSeatId: 'seat-a', cards: [card('h1')] },
+        { id: 'seat-a:equip', kind: 'equip', ownerSeatId: 'seat-a', cards: [] },
+        { id: 'seat-a:judgment', kind: 'judgment', ownerSeatId: 'seat-a', cards: [] },
+      ],
+    });
+    expect(checkInvariants(state)).toEqual(['Retreating seat seat-a still holds 1 card(s) in seat-a:hand']);
+  });
 });
 
 describe('judgment notice invariants', () => {

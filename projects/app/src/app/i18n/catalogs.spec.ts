@@ -26,6 +26,33 @@ describe.each(LOCALES.map((l) => l.code))('catalog %s', (code) => {
   });
 });
 
+// Every new Hulao Gate message, in both languages and as draft until a native speaker reviews the Vietnamese.
+describe('Hulao Gate messages', () => {
+  const hulaoKeys = keys.filter((key) => /hulaoGate|\.lubu|^role\.(lubu|vanguard|center|marshal)$|deathPenalty|history\.(retreated|regrouped)|seat\.(retreat|lubuForm)|notice\.lubuEnraged|over\.(sideWins|sub\.side)\.(lubu|ally)|over\.group\.(LubuSide|Allies)/.test(key));
+
+  it('finds the messages it checks', () => {
+    expect(hulaoKeys.length).toBeGreaterThan(40);
+  });
+
+  it.each(LOCALES.map((l) => l.code))('%s holds every one, and no English title is a raw id', async (code) => {
+    const messages = await DEFAULT_CATALOG_LOADERS[code]();
+    for (const key of hulaoKeys) {
+      expect({ key, present: typeof messages[key] === 'string' && messages[key].trim() !== '' }).toEqual({ key, present: true });
+      expect({ key, raw: /hulao-gate|[a-z]+-[a-z]+-seat/.test(messages[key]) }).toEqual({ key, raw: false });
+    }
+  });
+
+  it('the Vietnamese ones are reported as draft until reviewed', () => {
+    for (const key of hulaoKeys) expect(review.ui).not.toContain(key);
+  });
+
+  it('the terms are the spec\'s', async () => {
+    const vi = await DEFAULT_CATALOG_LOADERS['vi']();
+    expect([vi['setup.mode.hulaoGate'], vi['role.lubu'], vi['role.vanguard'], vi['role.center'], vi['role.marshal'], vi['seat.retreat'], vi['over.group.Allies']]).toEqual(['Hổ Lao Quan', 'Lã Bố', 'Tiên phong', 'Trung quân', 'Đại tướng', 'Hưu chỉnh', 'Liên quân']);
+    expect(vi['history.regrouped']).toContain('trùng chỉnh');
+  });
+});
+
 describe('role messages', () => {
   const roleKeys = ['role.lord', 'role.loyalist', 'role.rebel', 'role.traitor', 'role.yourRole'] as MessageKey[];
 

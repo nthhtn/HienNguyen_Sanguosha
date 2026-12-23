@@ -1,6 +1,6 @@
 import { baseSkillId } from 'content';
 import type { CardInstance, ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { livingSeatOrderFrom, slotSilenced } from 'engine';
+import { isInPlay, livingSeatOrderFrom, slotSilenced } from 'engine';
 import { definitionIdOf, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf } from './waste';
 
@@ -9,7 +9,7 @@ import { harmTargetsOf } from './waste';
 // table, +1 to a seat riding a defensive horse, -1 riding an offensive one,
 // plus the bot's own revealed Generals' distance modifiers (Horsemanship).
 
-const others = (view: GameState, me: Seat) => view.seats.filter((s) => !s.eliminated && s.id !== me.id);
+const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 // With nobody else to pick, the one best able to take a hit.
 const byHighestHp = (seats: Seat[]) => [...seats].sort((a, b) => b.combinedHp - a.combinedHp || a.index - b.index);
 const weakest = (seats: Seat[]) => [...seats].sort(lowestHpFirst)[0];

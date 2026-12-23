@@ -1,5 +1,5 @@
 import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
+import { livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, seatDistance } from '../shared/queries';
 import { competeStart, competeStep } from '../shared/compete';
@@ -113,7 +113,7 @@ export const makeEternalLoyalty = (handCap = Infinity): SkillDefinition => ({
   onStep: (state, step) => {
     const { owner } = step;
     const left = (step.data?.['left'] as number | undefined) ?? 1;
-    const living = [...state.seats].filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
+    const living = [...state.seats].filter(isInPlay).sort((a, b) => a.index - b.index);
     const drawUp = (id: string): Effect[] => {
       const seat = state.seats.find((s) => s.id === id)!;
       const short = Math.max(0, Math.min(seat.maxCombinedHp, handCap) - handOf(state, id).length);

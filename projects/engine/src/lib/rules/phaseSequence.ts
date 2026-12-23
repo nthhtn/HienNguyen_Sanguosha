@@ -2,6 +2,7 @@ import { GameState, Phase, Seat, Turn } from '../domain/types';
 import { allRevealed } from '../domain/seatGenerals';
 import type { ContentRegistry } from '../registry/types';
 import { cardsOverHandLimit } from './handLimit';
+import { isInPlay } from '../domain/inPlay';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
 
@@ -22,7 +23,7 @@ export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry)
 // Bots never wait, so bot-only games run as before.
 export function startWindowOpens(state: GameState, seatId: string): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (!seat || seat.eliminated || seat.faceDown || !seat.generals) return false;
+  if (!seat || !isInPlay(seat) || seat.faceDown || !seat.generals) return false;
   if (allRevealed(seat.generals)) return false;
   return state.players.find((p) => p.seatId === seatId)?.kind === 'human';
 }
@@ -82,6 +83,18 @@ export function advancePhaseOrTurn(state: GameState): { phase: Phase; turn: Turn
     next++;
   }
   return { phase: PHASE_ORDER[next], turn: state.turn, skipped };
+}
+
+// What a turn coming round to `seat` does while it is in Retreat (Seat.retreat): 'play' for a seat not in Retreat.
+// - 'skip': An extra turn (`extraTurn`) is passed over, the counter kept.
+// - 'count': A normal turn with turns left is passed over, and the counter drops by 1.
+// - 'regroup': A normal turn with no turns left plays, once the seat's regroup is due (SeatRegroupDueEvent).
+// A turn passed over is silent: no phases, no events, no turn number used.
+export type RetreatTurn = 'play' | 'skip' | 'count' | 'regroup';
+export function retreatTurnOf(seat: Seat | undefined, extraTurn: boolean): RetreatTurn {
+  if (!seat?.retreat || seat.eliminated) return 'play';
+  if (extraTurn) return 'skip';
+  return seat.retreat.turnsLeft > 0 ? 'count' : 'regroup';
 }
 
 function advanceTurn(turn: Turn, seats: Seat[]): Turn {

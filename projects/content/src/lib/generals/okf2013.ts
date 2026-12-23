@@ -1,5 +1,5 @@
 import type { CardMovedEvent, GeneralOwner, Target, UsedCard, SeatEliminatedEvent, ContentRegistry, GameState, CardInstance, CardPlayedEvent, CardsTurnedUpEvent, DamageDealtEvent, Effect, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind, skipFlagOf } from 'engine';
+import { NO_TOOLS_FLAG, REWRITE_TARGETS_FLAG, requireZoneOfKind, skipFlagOf, isInPlay } from 'engine';
 import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, skillDamage, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
@@ -345,7 +345,7 @@ export const persuade: SkillDefinition = {
       },
       effect: (state, event, owner, registry) => {
         const current = seatTargets(event.targets);
-        const more = state.seats.filter((s) => !s.eliminated && s.id !== event.seatId && !current.includes(s.id) && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
+        const more = state.seats.filter((s) => isInPlay(s) && s.id !== event.seatId && !current.includes(s.id) && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
         const data = { targets: event.targets, card: event.card.as };
         return [
           { kind: 'SetTurnFlagEffect', flag: REWRITE_TARGETS_FLAG, value: false },
@@ -485,7 +485,7 @@ export const bluntWords: SkillDefinition = {
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
       condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
       effect: (state, _event, owner) => [
-        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter((s) => !s.eliminated).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'reveal') }, onCancel: [] })]),
+        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: state.seats.filter(isInPlay).map((s) => s.id), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'reveal') }, onCancel: [] })]),
       ],
     }),
   ],
@@ -612,7 +612,7 @@ export const extermination: SkillDefinition = {
       },
       effect: (state, event, owner, registry) => {
         const current = (event.targets[0] as { seatId: string }).seatId;
-        const more = state.seats.filter((s) => !s.eliminated && s.id !== event.seatId && s.id !== current && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
+        const more = state.seats.filter((s) => isInPlay(s) && s.id !== event.seatId && s.id !== current && !untargetableBy(state, s.id, event.card.as, registry, event.card.colour)).map((s) => s.id);
         if (more.length === 0) return [];
         return [ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: more, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'add', { targets: event.targets }) }, onCancel: [] })])];
       },

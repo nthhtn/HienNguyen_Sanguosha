@@ -1,5 +1,6 @@
 import type { CardInstance, ContentRegistry, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
 import { activeAbilities, hiddenCompulsorySkills } from './abilities';
+import { isInPlay } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
 // Returns Infinity when either seat is missing from the living set (an
@@ -7,7 +8,7 @@ import { activeAbilities, hiddenCompulsorySkills } from './abilities';
 // "at some distance", and a range check should treat it as out of range instead
 // of crashing mid-resolution.
 export function getSeatDistance(state: GameState, fromSeatId: string, toSeatId: string): number {
-  const living = state.seats.filter((s) => !s.eliminated).sort((a, b) => a.index - b.index);
+  const living = state.seats.filter(isInPlay).sort((a, b) => a.index - b.index);
   const fromIdx = living.findIndex((s) => s.id === fromSeatId);
   const toIdx = living.findIndex((s) => s.id === toSeatId);
   if (fromIdx === -1 || toIdx === -1) {
@@ -58,7 +59,7 @@ export function attackRange(state: GameState, seatId: string, registry: ContentR
   const base = equippedSlot(state, seatId, 'weapon', registry)?.weaponRange ?? 1;
   // Auras: every living seat's abilities may add to this seat's range.
   const bonus = state.seats
-    .filter((owner) => !owner.eliminated)
+    .filter(isInPlay)
     .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.attackRangeBonusTo?.(state, owner.id, seatId) ?? 0), 0), 0);
   return base + bonus;
 }
@@ -122,7 +123,7 @@ export function isShaCard(registry: ContentRegistry, definitionId: string): bool
 export function otherLivingSeatTargets(state: GameState, seatId: string): Target[][] {
   return [...state.seats]
     .sort((a, b) => a.index - b.index)
-    .filter((s) => s.id !== seatId && !s.eliminated)
+    .filter((s) => s.id !== seatId && isInPlay(s))
     .map((s) => [{ kind: 'seat' as const, seatId: s.id }]);
 }
 

@@ -1,5 +1,5 @@
 import type { ContentRegistry, GameState, Seat } from 'engine';
-import { anyRevealed } from 'engine';
+import { anyRevealed, isInPlay } from 'engine';
 import { isAlly } from './helpers';
 
 // Reading the table: forces, the leading force, each seat's relation to the bot and a seat's danger.
@@ -94,7 +94,7 @@ export function isDangerous(score: number): boolean {
 export function massAttackWorthIt(
   view: GameState, me: Seat, registry: ContentRegistry, danger: (generalId: string) => number,
 ): boolean {
-  const others = view.seats.filter((s) => s.id !== me.id && !s.eliminated);
+  const others = view.seats.filter((s) => s.id !== me.id && isInPlay(s));
   if (!leadingForceOf(view)) {
     const allies = others.filter((s) => isAlly(me, s, view)).length;
     return others.length - allies >= allies;

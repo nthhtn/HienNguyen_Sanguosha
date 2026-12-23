@@ -124,6 +124,43 @@ export interface SeatEliminatedEvent {
   killerSeatId?: string;
 }
 
+// A seat died: not saved from dying, or its max HP reached 0. Logged only in a mode with onUnsavedDeath (other modes'
+// logs are unchanged), whether the mode then replaces the elimination or not; before SeatEliminatedEvent when both are.
+export interface SeatDiedEvent {
+  kind: 'SeatDiedEvent';
+  seatId: string;
+  // The seat whose damage brought it to its end, if any.
+  killerSeatId?: string;
+}
+
+// A seat went into Retreat (RetreatSeatEffect): out of play, not out of the game. Its turns left are on the seat.
+export interface SeatRetreatedEvent {
+  kind: 'SeatRetreatedEvent';
+  seatId: string;
+}
+
+// A retreating seat regrouped (RegroupSeatEffect): back in play at full HP. Its draw is logged after it.
+export interface SeatRegroupedEvent {
+  kind: 'SeatRegroupedEvent';
+  seatId: string;
+}
+
+// A seat turned into a new form (TransformSeatEffect, Hulao Gate's flip): max HP and HP are now these, its chain and
+// face-down cleared. Public. Its marks and gained skills change with it, silently or logged after it.
+export interface SeatTransformedEvent {
+  kind: 'SeatTransformedEvent';
+  seatId: string;
+  maxHp: number;
+  hp: number;
+}
+
+// A retreating seat's turn came round with no turns left: a mode's trigger may regroup it (RegroupSeatEffect) before
+// the turn plays. Without one, the seat stays in Retreat and the turn is forfeited.
+export interface SeatRegroupDueEvent {
+  kind: 'SeatRegroupDueEvent';
+  seatId: string;
+}
+
 // A seat gained a skill for the rest of the game.
 export interface SkillGainedEvent { kind: 'SkillGainedEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
 // A seat lost every skill for the rest of the game.
@@ -281,6 +318,11 @@ export type EngineEvent =
   | CardPlayedEvent
   | DiscardPileReshuffledEvent
   | SeatEliminatedEvent
+  | SeatDiedEvent
+  | SeatRetreatedEvent
+  | SeatRegroupedEvent
+  | SeatRegroupDueEvent
+  | SeatTransformedEvent
   | SkillGainedEvent
   | SeatSilencedEvent
   | FormChosenEvent

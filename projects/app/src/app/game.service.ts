@@ -61,7 +61,7 @@ function seededRandom(seed: number): () => number {
 
 // The rules a new local game gets. Every game waits for a judgment's popup (judgmentNotice) and logs passes
 // (logPasses) unless a rule says otherwise; Guozhan also rewards Synergistic Partners (partnerReward). A single General
-// mode (Identity, Landlord) has no reveals and no partners, so it never gets firstRevealDraw or partnerReward.
+// mode (Identity, Landlord, Hulao Gate) has no reveals and no partners, so it never gets firstRevealDraw or partnerReward.
 export function rulesFor(mode: GameModeDefinition, rules: GameRules | undefined): GameRules {
   const common = { judgmentNotice: rules?.judgmentNotice ?? true, logPasses: rules?.logPasses ?? true };
   if (modeStyleOf(mode.id) === 'single') {
@@ -87,7 +87,7 @@ export class GameService {
   // The default deck's seat cap (Guozhan, Kingdom Wars).
   readonly maxSeats: number = guozhanMaxSeats(this.registry);
 
-  // The seat range of a mode: Guozhan 2 to its cap, Identity 4 to what its pool can deal, Landlord exactly 3.
+  // The seat range of a mode: Guozhan 2 to its cap, Identity 4 to what its pool can deal, Landlord exactly 3, Hulao Gate exactly 4.
   maxSeatsFor(modeId: string, addOnPackIds: readonly string[] = []): number {
     return seatLimitsFor(modeId, this.registry, addOnPackIds).max;
   }
@@ -216,7 +216,7 @@ export class GameService {
   }
 
   // Dev scenarios: plays on from a prepared state instead of a fresh game. A bot due to act moves as usual.
-  // The mode is read from the state's roles: Landlord and Peasant play Landlord, other roles Identity, none Guozhan.
+  // The mode is read from the state's roles: Landlord and Peasant play Landlord, Lü Bu plays Hulao Gate, other roles Identity, none Guozhan.
   startFromState(state: GameState): void {
     this.reset();
     this.ctx = { registry: this.registry, mode: modeById(modeIdOfState(state)) };

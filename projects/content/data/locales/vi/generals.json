@@ -97,7 +97,7 @@
     "skills": {
       "horsemanship": {
         "name": "Mã thuật",
-        "text": "Bàng Đức luôn có thêm một Tọa kỵ công -1."
+        "text": "Bạn luôn có thêm một Tọa kỵ công -1."
       },
       "sudden-attack": {
         "name": "Mãnh tiến",
@@ -275,7 +275,7 @@
     "skills": {
       "horsemanship": {
         "name": "Mã thuật",
-        "text": "Mã Siêu luôn có một Tọa kỵ công -1."
+        "text": "Bạn luôn có một Tọa kỵ công -1."
       },
       "iron-cavalry": {
         "name": "Thiết kỵ",
@@ -1059,7 +1059,7 @@
       },
       "horsemanship": {
         "name": "Mã thuật",
-        "text": "Mã Đại luôn có Tọa kỵ công -1, tăng tầm đánh của ông thêm 1."
+        "text": "Bạn luôn có Tọa kỵ công -1, tăng tầm đánh của bạn thêm 1."
       }
     }
   },

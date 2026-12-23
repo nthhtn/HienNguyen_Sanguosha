@@ -6,6 +6,7 @@ import { answerConditionMet, answeringConversions } from '../rules/legality';
 import { answersAs, toolKeyOf } from '../domain/usedCard';
 import { ApplyResult, Effect, withToolCancellations } from './effects';
 import { queueFront, withQueue } from './queue';
+import { isInPlay } from '../domain/inPlay';
 
 type LifecycleEffect = Extract<Effect, { kind: 'ToolOnTargetEffect' | 'ToolRuleEffect' | 'WuxieCheckEffect' | 'SkipNextEffect' | 'CancelToolForKingdomEffect' }>;
 
@@ -27,7 +28,7 @@ function cancelledForKingdom(state: GameState, tool: UsedCard, seatId: string): 
   return (state.toolCancellations ?? []).some((c) => c.toolKey === key && c.kingdom === kingdom);
 }
 
-const isLiving = (state: GameState, seatId: string) => !!state.seats.find((s) => s.id === seatId && !s.eliminated);
+const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
 
 // The Tool lifecycle's effects. They only reshape the queue or open a window,
 // so they log no events.

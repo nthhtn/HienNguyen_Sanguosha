@@ -9,10 +9,11 @@ import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } fr
 import { awaitsAcknowledgement } from './judgmentWait';
 import { getLegalGeneralChoices } from './generalSelection';
 import { discardOwed } from './phaseSequence';
+import { isInPlay } from '../domain/inPlay';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
   return state.seats
-    .filter((s) => s.id !== seatId && !s.eliminated)
+    .filter((s) => s.id !== seatId && isInPlay(s))
     .map((s) => ({ kind: 'seat', seatId: s.id }));
 }
 
@@ -63,12 +64,12 @@ export function getLegalActions(state: GameState, seatId: string, registry?: Con
 function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
   if (state.result) return [];
 
-  // An unknown or eliminated seat can never act, whether or not it happens to
-  // be named as the turn owner or as a pending response's responder; but an
-  // eliminated seat makes a choice its own skill opened (ownSkillChoice: an afterDeath skill asks its player).
+  // An unknown seat, or one out of play (eliminated or retreating), can never act, whether or not it happens to
+  // be named as the turn owner or as a pending response's responder; but such a
+  // seat makes a choice its own skill opened (ownSkillChoice: an afterDeath skill asks its player).
   const actingSeat = state.seats.find((s) => s.id === seatId);
   if (!actingSeat) return [];
-  if (actingSeat.eliminated) {
+  if (!isInPlay(actingSeat)) {
     const choice = state.pendingChoice;
     return choice?.seatId === seatId && ownSkillChoice(choice) && !awaitsAcknowledgement(state.judgmentView) && state.phase !== 'GeneralSelection' ? chooseOptions(choice, seatId) : [];
   }
@@ -181,7 +182,7 @@ export function activeSkillActions(state: GameState, seatId: string, registry: C
   const own = skillsInPlay(state, seatId, registry).filter((s) => !s.skill.active?.forOthers && usable(s));
   // Other seats' skills they hold for others (a Lord skill is in play only while its holder is the Lord).
   const foreign = state.seats
-    .filter((s) => s.id !== seatId && !s.eliminated)
+    .filter((s) => s.id !== seatId && isInPlay(s))
     .flatMap((s) => skillsInPlay(state, s.id, registry).filter((p) => p.skill.active?.forOthers && usable(p)));
   return [...own, ...foreign].map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
 }
@@ -283,7 +284,7 @@ export function sameAbilityOwner(a: AbilityOwner, b: AbilityOwner): boolean {
 // Deputy), then the cards it wears, in zone order.
 export function conversionsOf(state: GameState, seatId: string, registry: ContentRegistry): OwnedConversion[] {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (!seat || seat.eliminated) return [];
+  if (!seat || !isInPlay(seat)) return [];
   const fromSkills = skillsInPlay(state, seatId, registry).flatMap(({ owner, skill, needsReveal }) =>
     (skill.conversions ?? []).map((conversion): OwnedConversion => ({ owner, abilityId: skill.id, conversion, ...(needsReveal ? { needsReveal } : {}) }))
   );

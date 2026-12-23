@@ -454,6 +454,20 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-huang-zhong",
     "width": 662
   },
+  "hulao-lu-bu": {
+    "crawledAt": "2026-12-23",
+    "height": 978,
+    "localPath": "generals/cards/qun/hulao-lu-bu",
+    "sourceUrl": "https://sites.google.com/u/0/sitesv-images-rt/APXyLQfBc4yme0ztqtMqGpfRPpoJmZ0dxFkNfgxUcBQD34wPZ4oftnuhgWMpc3JXYs_Pc9APofBsSUc2SWYnYdH35vTWLFI93QDC7fR35t1aqeO4X2MRDaoVW0D3wOBbTIhgEMkbV3yMYNLQ1tISDSpdQ78ee5n20hWHO8s8UVGCq3tdDZyxHFzmzYahq8dzBjudhr9Co63vuVMOkKTPVKVNUeBLYEZlGWYUQLXnRTAZGFo=w1280",
+    "width": 668
+  },
+  "hulao-lu-bu-enraged": {
+    "crawledAt": "2026-12-23",
+    "height": 978,
+    "localPath": "generals/cards/qun/hulao-lu-bu-enraged",
+    "sourceUrl": "https://sites.google.com/u/0/sitesv-images-rt/APXyLQfL13bTJeaz-ItvqdCr3pN7zZB1TMQRX8Q5gN5NQpMlHKCF97lRhMAWIZaYZEzNHq8GxvdLiQX9pHxk4cJ-JSExo2ws6pu8uAn7CL2RWVj-51qf_a6tauouuRDQX-WSLMC7Gmyr_WOtY6BmRhRVLY6uPLpcOAJsbHG6cOjCQZlBx-YA5_QN0W_z7QZC1s-DSyYREl4TDSHcCJUMck3Qclj95aj6AZSQyIP1A0gaM5c=w1280",
+    "width": 668
+  },
   "ice-sword": {
     "crawledAt": "2026-10-05",
     "height": 976,
