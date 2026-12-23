@@ -1,3 +1,4 @@
+import { cardArtUrl } from 'content';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -63,6 +64,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     const groups = [...el.querySelectorAll('#skills .group')];
     expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', 'Kỹ năng của Liên quân']);
     expect(groups.map((g) => g.querySelector('img')?.getAttribute('alt') ?? null)).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', null]);
+    expect(groups.map((g) => g.querySelector('img')?.getAttribute('src') ?? null)).toEqual([cardArtUrl('hulao-lu-bu'), cardArtUrl('hulao-lu-bu-enraged'), null]);
     expect(groups[1].querySelector('.note')!.textContent!.trim()).toBe('Lã Bố có các kỹ năng này khi biến thân.');
     expect(lines.join(' ')).toContain('trùng chỉnh');
     expect(lines.join(' ')).not.toMatch(/bị loại|gục/);

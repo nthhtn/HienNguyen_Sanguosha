@@ -1427,6 +1427,20 @@
       "generals/cards/qun/hua-xiong.jpg": "b8036d4f3c0a6333054d9e35a6ecbe6e9201f9d6365eacf4ea57012da3302f2a"
     }
   },
+  "generals/cards/qun/hulao-lu-bu-enraged.webp": {
+    "output": "1fa389020a08a742dcf23f7e185a078b00094bba5976ccbcadffc31d98691de1",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/qun/hulao-lu-bu-enraged.png": "cbb7d81b839a982651ca67d2938694bebcd2c62bb82b88d01d4a0491ca1e5f53"
+    }
+  },
+  "generals/cards/qun/hulao-lu-bu.webp": {
+    "output": "096f7a85eb8a84a285294459107df195ac9327b2959ff43bd3bb722b18869a45",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/qun/hulao-lu-bu.png": "f82609c62a9a043af159dbeb4caab58f8ea766bb7e351c12f149062259e6aebb"
+    }
+  },
   "generals/cards/qun/ji-ling.webp": {
     "output": "e771c94e035235d06966f16c474b037291511b545aa852e8d8fb4baf22f48e63",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -8255,10 +8269,10 @@
     }
   },
   "manifest.json": {
-    "output": "712ba90e2f1773a1780bfe686a4532a5a7e378a49a11c4874eb0dbafcb2bd1f3",
+    "output": "737c5039a3a812327cef6bc5a4b12ac17aa5855d5a15d424cefa6b7a41f0789e",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "712ba90e2f1773a1780bfe686a4532a5a7e378a49a11c4874eb0dbafcb2bd1f3"
+      "manifest.json": "737c5039a3a812327cef6bc5a4b12ac17aa5855d5a15d424cefa6b7a41f0789e"
     }
   },
   "playing-cards/back.jpg": {

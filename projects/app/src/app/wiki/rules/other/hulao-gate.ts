@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { abilityName, generalDisplayData, generalSkinUrl, modeSkillText } from 'content';
-import { ArtSets } from '../../../art-sets.service';
+import { abilityName, cardArtUrl, generalDisplayData, modeSkillText } from 'content';
 import { LUBU_PORTRAIT_IDS } from '../../../game-board/lubu-form';
 import { I18n } from '../../../i18n/i18n.service';
 import type { MessageKey } from '../../../i18n/messages';
@@ -11,7 +10,7 @@ import { RulesContents } from '../rules-groups';
 // Lü Bu's skills in his two forms and the Allies' own, by ability id. Their names and texts come from the content package,
 // so they read the same here as on the board.
 // The two Lü Bu keeps are printed on Generals (Lü Bu and Ma Chao); the other four belong to the mode.
-// Grouped by form: each of Lü Bu's two forms shows its picture, the Allies' skill has none.
+// Grouped by form: each of Lü Bu's two forms shows its full card, the Allies' skill has none.
 type SkillDef = { id: string; printedOn?: string };
 const GROUPS: { id: string; head: MessageKey; form?: keyof typeof LUBU_PORTRAIT_IDS; note?: MessageKey; skills: SkillDef[] }[] = [
   { id: 'divine', head: 'seat.lubuForm.divine', form: 'divine', skills: [{ id: 'matchless', printedOn: 'lu-bu' }, { id: 'horsemanship', printedOn: 'ma-chao' }] },
@@ -49,8 +48,8 @@ const SECTIONS: { id: string; head: MessageKey; rules: MessageKey[] }[] = [
   styles: `
     section { scroll-margin-top: 80px; }
     .group { display: flex; gap: 16px; align-items: flex-start; margin: 8px 0 16px; }
-    .group figure { flex: none; margin: 0; width: 180px; }
-    .group img { display: block; width: 100%; aspect-ratio: 300 / 422; object-fit: cover; border-radius: 8px; }
+    .group figure { flex: none; margin: 0; width: 260px; }
+    .group img { display: block; width: 100%; height: auto; border-radius: 8px; }
     .group-body { flex: 1; min-width: 0; }
     .group-body h4 { margin-top: 0; }
     .group-body h5 { margin: 12px 0 2px; font-size: 1em; }
@@ -58,7 +57,7 @@ const SECTIONS: { id: string; head: MessageKey; rules: MessageKey[] }[] = [
     .note { color: var(--mat-sys-on-surface-variant); }
     @media (max-width: 599px) {
       .group { flex-direction: column; }
-      .group figure { width: min(180px, 60%); }
+      .group figure { width: min(260px, 100%); }
     }
     section + section { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--mat-sys-outline-variant); }
   `,
@@ -107,13 +106,11 @@ export class RulesOtherHulaoGate {
     ...SECTIONS.map(({ id, head }) => ({ id, label: head })),
     { id: 'skills', label: 'rules.identity.hulaoGate.skillsHead' },
   ];
-  private readonly artSets = inject(ArtSets);
   protected readonly groups = computed(() => {
     const locale = this.i18n.locale();
-    const choice = this.artSets.choice();
     return GROUPS.map(({ skills, form, ...group }) => ({
       ...group,
-      url: form ? generalSkinUrl(LUBU_PORTRAIT_IDS[form], choice) : null,
+      url: form ? cardArtUrl(LUBU_PORTRAIT_IDS[form]) : null,
       skills: skills.map(({ id, printedOn }) => {
         const name = abilityName(id, locale);
         const printed = printedOn ? generalDisplayData(printedOn, locale)?.skills.find((skill) => skill.name === name)?.text : undefined;
