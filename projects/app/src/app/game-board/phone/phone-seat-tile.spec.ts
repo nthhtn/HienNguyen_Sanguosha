@@ -70,12 +70,9 @@ describe('PhoneSeatTile', () => {
     expect(render(testSeat('seat-3', 3, { retreat: { turnsLeft: 3 } })).querySelector('.retreat-turns')!.textContent).toBe('3 turns left');
   });
 
-  it("labels Lü Bu's form and no other seat's", () => {
-    expect(render(testSeat('seat-3', 3, { role: 'lubu' })).querySelector('.lubu-form')!.textContent).toBe('Divine Lü Bu');
-    const enraged = render(testSeat('seat-3', 3, { role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } })).querySelector('.lubu-form')!;
-    expect(enraged.textContent).toBe('Enraged God of War');
-    expect(enraged.getAttribute('data-form')).toBe('enraged');
-    expect(render(testSeat('seat-3', 3, { role: 'vanguard' })).querySelector('.lubu-form')).toBeNull();
+  it("shows no form title on Lü Bu's tile, in either form", () => {
+    expect(render(testSeat('seat-3', 3, { role: 'lubu' })).querySelector('.lubu-form')).toBeNull();
+    expect(render(testSeat('seat-3', 3, { role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } })).textContent).not.toContain('Enraged God of War');
   });
 
   it('shows whose turn it is and who is responding', () => {

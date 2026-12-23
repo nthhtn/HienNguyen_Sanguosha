@@ -57,7 +57,8 @@ describe('GameBoard: Hulao Gate', () => {
     finishSelection();
     const fixture = await board();
     expect(badges().sort()).toEqual(['center', 'lubu', 'marshal', 'vanguard']);
-    expect([...document.querySelectorAll('.form-badge.lubu-form')].map((b) => b.textContent!.trim())).toEqual(['Divine Lü Bu']);
+    expect(document.querySelector('.form-badge.lubu-form')).toBeNull();
+    expect(document.querySelector('img[src*="/hulao-lu-bu.webp"]')).not.toBeNull();
     fixture.destroy();
   });
 
@@ -90,7 +91,8 @@ describe('GameBoard: Hulao Gate', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(document.querySelector('.flip-notice')!.textContent).toContain('became the Enraged God of War');
-    expect([...document.querySelectorAll('.form-badge.lubu-form')].map((b) => b.textContent!.trim())).toEqual(['Enraged God of War']);
+    expect(document.querySelector('.form-badge.lubu-form')).toBeNull();
+    expect(document.querySelector('img[src*="/hulao-lu-bu-enraged.webp"]')).not.toBeNull();
     jest.advanceTimersByTime(7000);
     fixture.detectChanges();
     expect(document.querySelector('.flip-notice')).toBeNull();
@@ -104,7 +106,7 @@ describe('GameBoard: Hulao Gate', () => {
     gameService.showState({ ...state, seats: state.seats.map((s) => (s.role === 'lubu' ? { ...s, marks: { [LUBU_FLIPPED_MARK]: 1 } } : s)) });
     const fixture = await board();
     expect(document.querySelector('.flip-notice')).toBeNull();
-    expect([...document.querySelectorAll('.form-badge.lubu-form')]).toHaveLength(1);
+    expect(document.querySelector('img[src*="/hulao-lu-bu-enraged.webp"]')).not.toBeNull();
     fixture.destroy();
   });
 });

@@ -6,7 +6,6 @@ import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equ
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
-import { lubuForm } from './lubu-form';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { AvatarSkill } from './avatar-skills';
@@ -107,9 +106,6 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         }
         @if (formName(); as form) {
           <span class="form-badge">{{ 'seat.form' | t: { form: form } }}</span>
-        }
-        @if (lubuFormLabel(); as lubuLabel) {
-          <span class="form-badge lubu-form" [attr.data-form]="lubuFormId()">{{ lubuLabel }}</span>
         }
         @if (seat().silenced) {
           <span class="silenced-badge">{{ 'seat.noSkills' | t }}</span>
@@ -332,12 +328,6 @@ export class SeatTile {
   readonly formName = computed(() => {
     const chosen = this.seat().forms?.chosen;
     return chosen ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, this.i18n.locale())?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, this.i18n.locale()) }) : null;
-  });
-  // Lü Bu's form (Hulao Gate), read from the seat's flip mark; null for every other seat.
-  protected readonly lubuFormId = computed(() => lubuForm(this.seat()));
-  protected readonly lubuFormLabel = computed(() => {
-    const form = this.lubuFormId();
-    return form ? this.i18n.t(form === 'enraged' ? 'seat.lubuForm.enraged' : 'seat.lubuForm.divine') : null;
   });
   // A retreating seat's turns still to skip (Hulao Gate), as the tile's second line.
   protected readonly retreatTurns = computed(() => {
