@@ -368,6 +368,16 @@ describe('Setup', () => {
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
     });
 
+    it('a ticked Strategic Advantage box is stored in the Guozhan game rules', async () => {
+      const { fixture, el, gameService } = await create(true);
+      expect(addOns(el)).toEqual(['Strategic Advantage']);
+      (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['strategicAdvantage'] });
+      expect(isIdentityState(gameService.state()!)).toBe(false);
+    });
+
     it('lists Mode and Expansion above Seats', async () => {
       const { fixture, el } = await create(true);
       choose(fixture, el, 'Identity');

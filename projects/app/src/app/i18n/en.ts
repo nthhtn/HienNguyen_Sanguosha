@@ -1005,6 +1005,7 @@ export const en = {
   'roomPack.identity': 'Identity',
   'roomPack.okf': 'OKF',
   'roomPack.god': 'God Generals',
+  'roomPack.strategicAdvantage': 'Strategic Advantage',
   'modeStyle.single': 'Single General',
   'modeStyle.dual': 'Dual General',
   'error.unknown_mode': "That game mode isn't available",

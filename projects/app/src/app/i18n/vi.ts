@@ -1004,6 +1004,7 @@ export const vi: Messages = {
   'roomPack.identity': 'Vương triều chiến',
   'roomPack.okf': 'Nhất Tướng Thành Danh',
   'roomPack.god': 'Thần tướng',
+  'roomPack.strategicAdvantage': 'Thế Bị Thiên',
   'modeStyle.single': 'Đơn tướng',
   'modeStyle.dual': 'Song tướng',
   'error.unknown_mode': 'Chế độ chơi này không tồn tại',
