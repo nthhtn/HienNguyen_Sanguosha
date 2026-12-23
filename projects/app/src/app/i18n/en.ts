@@ -55,6 +55,7 @@ export const en = {
   'choice.label.whirlwindDamage': 'Deal 1 Damage',
   'choice.label.drowningDiscard': 'Discard All Your Equipment',
   'choice.label.drowningDamage': 'Take 1 Thunder Damage',
+  'choice.label.feastDraw': 'Draw 1 Card and Unchain',
   'choice.label.burnDiscard': 'Discard {n} of Your Cards',
   'choice.label.burnDamage': 'Take 1 Fire Damage',
   'choice.label.addTarget': 'Add 1 Target',

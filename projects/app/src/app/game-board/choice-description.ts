@@ -32,6 +32,8 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'whirlwind-damage': { key: 'choice.label.whirlwindDamage', params: () => ({}) },
   'drowning-discard': { key: 'choice.label.drowningDiscard', params: () => ({}) },
   'drowning-damage': { key: 'choice.label.drowningDamage', params: () => ({}) },
+  'feast-recover': { key: 'choice.label.recover', params: () => ({}) },
+  'feast-draw': { key: 'choice.label.feastDraw', params: () => ({}) },
   'burn-discard': { key: 'choice.label.burnDiscard', params: (n) => ({ n: n[0] }) },
   'burn-damage': { key: 'choice.label.burnDamage', params: () => ({}) },
   'persuade-add': { key: 'choice.label.addTarget', params: () => ({}) },
@@ -165,7 +167,7 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
     const looking = choice.id.startsWith('ascertain-look-');
     return { title: cardName(card.as, tr), prompt, confirmLabel: tr(looking ? 'choice.label.done' : 'choice.confirm.choose') };
   }
-  // A Tool's pick among labels (Drowning's target).
+  // A Tool's pick among labels (Drowning's target, Alliance Feast's).
   if (choice.verb === 'pick' && choice.options.length > 0 && choice.options.every((o) => o.shows.kind === 'label')) {
     return { title: cardName(card.as, tr), prompt: tr('choice.pick.one'), confirmLabel: tr('choice.confirm.choose') };
   }

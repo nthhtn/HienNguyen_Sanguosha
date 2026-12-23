@@ -82,6 +82,16 @@ describe('describeChoice', () => {
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Your Equipment', 'Take 1 Thunder Damage']);
   });
 
+  it("Alliance Feast's label choice has translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'feast-recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [] },
+      { id: 'feast-draw', shows: { kind: 'label', text: 'Draw 1 Card and Unchain' }, effects: [] },
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Hồi 1 Sinh lực', 'Rút 1 lá và tháo xích']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Recover 1 HP', 'Draw 1 Card and Unchain']);
+  });
+
   it('is null when the viewer has no choice to make', () => {
     expect(describeChoice(state(choice('steal', 'take', 'seat-1')), 'seat-1')).toBeNull();
     expect(describeChoice(state(), 'seat-0')).toBeNull();

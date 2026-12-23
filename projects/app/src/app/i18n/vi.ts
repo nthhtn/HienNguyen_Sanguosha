@@ -54,6 +54,7 @@ export const vi: Messages = {
   'choice.label.whirlwindDamage': 'Gây 1 sát thương',
   'choice.label.drowningDiscard': 'Bỏ toàn bộ trang bị',
   'choice.label.drowningDamage': 'Chịu 1 sát thương sét',
+  'choice.label.feastDraw': 'Rút 1 lá và tháo xích',
   'choice.label.burnDiscard': 'Bỏ {n} lá bài của bạn',
   'choice.label.burnDamage': 'Chịu 1 sát thương lửa',
   'choice.label.addTarget': 'Thêm 1 mục tiêu',
