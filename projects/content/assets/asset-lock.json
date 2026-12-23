@@ -4060,10 +4060,10 @@
     }
   },
   "generals/faces/classic/wei/hanhaoshihuan.webp": {
-    "output": "230a38c950701e48005392de73fe47eba7b6ded366f4f0b43010c3f16b1426b2",
-    "settings": "0063e2002bfd334ab850b2581216a7d4cea7cb2c8b31abfea3cf82541d93894e",
+    "output": "c35c9dc77a4f3f70a926b8fe297a0c9a70413a3e61c6e0464aea5fed5d45c39a",
+    "settings": "ad0da50562eddec3e6db4232db65cf10f30a4db413023cc7a2d898780d6913cb",
     "sources": {
-      "generals/skins/classic/wei/hanhaoshihuan.png": "eb8908c2734acd6af7a82cf8cfb34c18014752f3d579878ac5dc7f2a8c0de474"
+      "generals/skins/classic/wei/hanhaoshihuan.png": "e308b8de72a41c5bb392a0d2bc546f987ff84f1ea2ef63713b494ac58780cf46"
     }
   },
   "generals/faces/classic/wei/manchong.webp": {
@@ -6855,7 +6855,7 @@
       "generals/skins/classic/wei/dianwei.png": "dfbf38d5b4fd046c3dee07f28385662f8b4fd02d86be271803b9165ddc1490ce",
       "generals/skins/classic/wei/guohuai.png": "1dded74f83f375951587ecf25af5d4435f8d97f16750ce1f0bd4f5e6db7ec71d",
       "generals/skins/classic/wei/guojia.png": "7a1aa73a13051a6bef5ffbbbebd486436b90faacd6d8ca9ad4171ed9d1d0368c",
-      "generals/skins/classic/wei/hanhaoshihuan.png": "eb8908c2734acd6af7a82cf8cfb34c18014752f3d579878ac5dc7f2a8c0de474",
+      "generals/skins/classic/wei/hanhaoshihuan.png": "e308b8de72a41c5bb392a0d2bc546f987ff84f1ea2ef63713b494ac58780cf46",
       "generals/skins/classic/wei/manchong.png": "b42ae3997c38fafd41481923579be533b1f48f54ad5387e7553d7d703440d47d",
       "generals/skins/classic/wei/simayi.png": "e564d14335e1972c886b9398886aa76249347d0787acb7cf01d8bbf95aeb7635",
       "generals/skins/classic/wei/wangyi.png": "85c1811aa15a900ff819253efca47ef95a48b07834004653cb99e0915c269e0b",
@@ -7540,10 +7540,10 @@
     }
   },
   "generals/skins/classic/wei/hanhaoshihuan.webp": {
-    "output": "59f4df1e0ea4a82a4a850f79dd8c1bec532ef24b2374210fb91eed3c555ba73c",
+    "output": "14c10d5e265274a0faf86262c8bfeafee46f2c414b7f6dff1ade34a59efdd72c",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
-      "generals/skins/classic/wei/hanhaoshihuan.png": "eb8908c2734acd6af7a82cf8cfb34c18014752f3d579878ac5dc7f2a8c0de474"
+      "generals/skins/classic/wei/hanhaoshihuan.png": "e308b8de72a41c5bb392a0d2bc546f987ff84f1ea2ef63713b494ac58780cf46"
     }
   },
   "generals/skins/classic/wei/manchong.webp": {
