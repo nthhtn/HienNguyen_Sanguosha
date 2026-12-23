@@ -13,6 +13,7 @@ const OPTIONS: { id: string; label: MessageKey; style: ModeStyle; identityOnly?:
   { id: 'guozhan', label: 'setup.deck.kingdomWars', style: MODE_REGISTRATIONS['guozhan'].style },
   { id: 'identity', label: 'setup.deck.identity', style: MODE_REGISTRATIONS['identity'].style, identityOnly: true },
   { id: 'landlord', label: 'setup.mode.landlord', style: MODE_REGISTRATIONS['landlord'].style, identityOnly: true },
+  { id: 'hulao-gate', label: 'setup.mode.hulaoGate', style: MODE_REGISTRATIONS['hulao-gate'].style, identityOnly: true },
 ];
 
 let nextId = 0;
@@ -42,7 +43,7 @@ let nextId = 0;
 export class DeckPicker {
   readonly value = model<string>('guozhan');
   readonly disabled = input(false);
-  // Whether the Identity and Landlord radios can be chosen. Off unless the host turns it on.
+  // Whether the Identity, Landlord and Hulao Gate radios can be chosen. Off unless the host turns it on.
   readonly includeIdentity = input(false);
   protected readonly options = OPTIONS;
   protected readonly labelId = `deck-label-${nextId++}`;

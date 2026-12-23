@@ -14,6 +14,8 @@ export function roleModeTable(
   registry: ContentRegistry,
   rng: RngState,
   roleOf: (seatId: string) => { role: string; revealed: boolean },
+  // `excludeCardIds`: card definitions dropped from the deck before the shuffle. `openingHand`: each seat's opening hand count (default 4).
+  options?: { excludeCardIds?: string[]; openingHand?: (seatId: string) => number },
 ): { seats: Seat[]; players: GameState['players']; zones: CardZone[]; rng: RngState } {
   const seats: Seat[] = seatIds.map((id, index) => {
     const { role, revealed } = roleOf(id);
@@ -32,7 +34,10 @@ export function roleModeTable(
     };
   });
 
-  const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deckFor('identity')), rng);
+  const { cards, rng: afterShuffle } = buildDeck(
+    buildDeckSpec(registry, deckFor('identity')).filter((entry) => !options?.excludeCardIds?.includes(entry.definitionId)),
+    rng,
+  );
   let zones: CardZone[] = [
     { id: 'drawPile', kind: 'drawPile' as const, cards },
     { id: 'discardPile', kind: 'discardPile' as const, cards: [] },
@@ -48,7 +53,7 @@ export function roleModeTable(
   ];
   let currentRng = afterShuffle;
   for (const s of seats) {
-    const drawResult = drawTop(zones, 'drawPile', s.hand.zoneId, OPENING_HAND, currentRng);
+    const drawResult = drawTop(zones, 'drawPile', s.hand.zoneId, options?.openingHand?.(s.id) ?? OPENING_HAND, currentRng);
     zones = drawResult.zones;
     currentRng = drawResult.rng;
   }

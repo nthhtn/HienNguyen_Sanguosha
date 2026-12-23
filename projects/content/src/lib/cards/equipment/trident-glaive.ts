@@ -1,5 +1,5 @@
 import type { AbilityOwner, Effect, GameState } from 'engine';
-import { usedCardOf } from 'engine';
+import { usedCardOf, isInPlay } from 'engine';
 import type { DamageDealtEvent } from 'engine';
 import { kingdomWarsCardData } from '../../kingdomWarsCards';
 import { makeEquipmentCard } from './index';
@@ -14,11 +14,11 @@ type Registry = Parameters<typeof seatDistance>[3];
 // The living seats Trident Glaive may hit: next to the damaged seat (ordinary distance 1),
 // never that seat itself. Its wearer counts when they sit there.
 function neighboursOf(state: GameState, targetSeatId: string, registry: Registry): string[] {
-  return state.seats.filter((s) => !s.eliminated && s.id !== targetSeatId && seatDistance(state, targetSeatId, s.id, registry) === 1).map((s) => s.id);
+  return state.seats.filter((s) => isInPlay(s) && s.id !== targetSeatId && seatDistance(state, targetSeatId, s.id, registry) === 1).map((s) => s.id);
 }
 
-const livingAboveZero = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated && s.combinedHp > 0);
-const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated);
+const livingAboveZero = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s) && s.combinedHp > 0);
+const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
 
 // Whether the wearer may be asked now: still in the game, still wearing this glaive, with a hand card,
 // and the damaged seat still living above 0 HP with a neighbour to hit.

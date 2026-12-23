@@ -189,6 +189,8 @@ export interface AbilityModifiers {
   extraShaPlays?: number;
   // More targets, by card id, for the wearer's play of that card when it is its last hand card (Sky Scorcher: { sha: 2 }).
   extraTargetsWhenLastCard?: Record<string, number>;
+  // More targets, by card id, for the owner's play of that card while it has no weapon equipped (Hulao Gate's Lu Bu: { sha: 2 }); each must be in range.
+  extraTargetsWhenUnarmed?: Record<string, number>;
   // More targets for the owner's Sha, each one near the owner (Close Combat: 1). See `targetPick` in the Sha card.
   extraShaTargets?: number;
   // More targets for the owner's Fire Attack, converted or printed (Fierce Fire: 1); read by the Fire Attack card's own target rule.
@@ -361,6 +363,12 @@ export interface GameModeDefinition {
   // leaves every seat undecided.
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
+  // Called where the engine would eliminate a seat that died: one not saved from dying, or one whose max HP reached 0.
+  // Effects returned replace the elimination: the seat is not eliminated, nothing is revealed, and the effects run
+  // after the death-time triggers (after:SeatDiedEvent). They must take the seat out of play (RetreatSeatEffect).
+  // `null` eliminates the seat as usual. Only a mode with this hook logs SeatDiedEvent, so other modes' logs are unchanged.
+  // Direct eliminations (EliminateSeatEffect) never call it.
+  onUnsavedDeath?(state: GameState, seatId: string): Effect[] | null;
   // Largest table this mode can seat with the given content, if it is limited.
   // `rules` carries the game's add-on packs, which change the pool the limit is computed from.
   maxSeats?(registry: ContentRegistry, rules?: GameRules): number;

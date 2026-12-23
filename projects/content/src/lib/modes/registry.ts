@@ -3,6 +3,8 @@ import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
 import { landlordMode } from './landlord';
 import { LANDLORD_SEATS, LANDLORD_SIDES } from './landlordRules';
+import { hulaoGateMode } from './hulaoGate';
+import { HULAO_GATE_SEATS, HULAO_GATE_SIDES } from './hulaoGateRules';
 import type { ModeSides } from './sides';
 
 // A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
@@ -25,6 +27,8 @@ export interface ModeRegistration {
   packIds: readonly string[];
   defaultPackId: string;
   production: boolean;
+  // False: the Library has no pages for this mode, so the Wiki does not offer it.
+  inLibrary?: false;
   minSeats: number;
   maxSeats(registry: ContentRegistry, rules?: GameRules): number;
   // The sides a lobby sorts its members into before the game starts. Absent: the mode needs none.
@@ -69,11 +73,29 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
     production: false,
+    inLibrary: false,
     minSeats: LANDLORD_SEATS,
     maxSeats: () => LANDLORD_SEATS,
     sides: {
       list: LANDLORD_SIDES,
       rules: (seatsBySide) => ({ landlordSeatId: seatsBySide['landlord'][0] }),
+    },
+  },
+  // Four seats: a fixed Lü Bu against three Allies. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  'hulao-gate': {
+    id: 'hulao-gate',
+    style: 'single',
+    mode: hulaoGateMode,
+    packIds: ['identity', 'okf'],
+    defaultPackId: 'identity',
+    production: false,
+    // No Library pages of its own: its rules page sits under Identity, as Landlord's does.
+    inLibrary: false,
+    minSeats: HULAO_GATE_SEATS,
+    maxSeats: () => HULAO_GATE_SEATS,
+    sides: {
+      list: HULAO_GATE_SIDES,
+      rules: (seatsBySide) => ({ lubuSeatId: seatsBySide['lubu'][0] }),
     },
   },
 };

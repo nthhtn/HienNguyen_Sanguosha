@@ -231,6 +231,8 @@ const ABILITY_HINTS: Record<string, string> = {
   charity: 'Draw 2 more cards; with more than 5, give half to the seat with the fewest',
   'clever-change': 'Discard a hand card to skip this phase',
   soar: 'Discard 2 hand cards to discard 1 card from your judgment area',
+  asura: 'Discard a hand card to discard a judgment card of the same suit',
+  'ally-reforge': 'Discard a Weapon from your hand to draw 1 card',
   'military-farm': 'Judge: a card that is not a heart becomes a Farm under your General',
   decentralization: 'Skip your Play Phase; at the end of your turn another seat takes an extra turn',
   stubborn: 'Give one of the discarded cards back and take the rest',
@@ -354,6 +356,8 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   charity: { prompt: 'Choose half of your hand to give away', confirm: 'Give' },
   'clever-change': { prompt: 'Choose a hand card to discard to skip the phase', confirm: 'Discard' },
   soar: { prompt: 'Choose 2 hand cards to discard', confirm: 'Discard' },
+  asura: { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
+  'ally-reforge': { prompt: 'Choose a Weapon to discard, then draw 1', confirm: 'Reforge' },
   pleasure: { prompt: 'Choose a Basic card to discard, or the Slash has no effect', confirm: 'Discard', cancel: 'Give Up' },
   decentralization: { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
   lament: { prompt: 'Choose cards to discard', confirm: 'Discard' },
@@ -405,6 +409,7 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'brave-spirit': 'Choose how {target} draws and discards',
   'clever-change': 'Choose a card to move',
   soar: 'Choose a card in your judgment area to discard',
+  asura: 'Choose a card of the same suit in your judgment area to discard',
   'follow-the-master': 'Choose how Follow the Master helps you',
   insurrection: 'Choose how Insurrection helps you',
   incarnation: 'Choose a Form skill',
@@ -481,16 +486,24 @@ function kingdomWarsSkillNames(locale: string): ReadonlyMap<string, string> {
   return names;
 }
 
-// The names of skills no General prints: a mode's own (the Landlord's Soar and Domineer).
+// The names of skills no General prints: a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four).
 const MODE_SKILL_NAMES: Record<string, string> = {
   soar: 'Soar',
   domineer: 'Domineer',
+  asura: 'Asura',
+  'divine-wrath': 'Divine Wrath',
+  'divine-halberd': 'Divine Halberd',
+  'ally-reforge': 'Reforge',
 };
 
 // The effect text of those skills, as a General's printed skill text reads.
 const MODE_SKILL_TEXTS: Record<string, string> = {
   soar: 'At the start of your Judgment Phase, you may discard 2 hand cards to discard 1 card from your judgment area.',
   domineer: 'Compulsory. At the start of your Prepare Phase, draw 1 card. In your Play Phase, you may use 1 extra Sha.',
+  asura: 'During your Prepare Phase, you may discard a hand card to discard a delayed Tool card of the same suit from your judgment area.',
+  'divine-wrath': 'Compulsory. In your Draw Phase, you draw 2 extra cards. Your hand limit is raised by 2.',
+  'divine-halberd': 'While you have no Weapon equipped, your Sha can target up to 3 players.',
+  'ally-reforge': 'In your Play Phase, you may put a Weapon card from your hand into the discard pile to draw 1 card, any number of times.',
 };
 
 // The effect text of a mode's own skill, in a language; null for a skill that is not one.

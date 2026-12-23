@@ -1,5 +1,5 @@
 import type { Effect, GameModeDefinition, GameState, GeneralsChosenEvent, SeatEliminatedEvent, SkillTrigger } from 'engine';
-import { shuffle } from 'engine';
+import { shuffle, isInPlay } from 'engine';
 import { identityPool } from './identity';
 import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
@@ -59,7 +59,7 @@ const peasantRewardTrigger: SkillTrigger = {
   },
 };
 
-const survivingPeasant = (state: GameState) => state.seats.find((s) => s.role === 'peasant' && !s.eliminated);
+const survivingPeasant = (state: GameState) => state.seats.find((s) => s.role === 'peasant' && isInPlay(s));
 
 export const landlordMode: GameModeDefinition = {
   id: 'landlord',

@@ -1,5 +1,5 @@
 import type { CardDefinition, Effect, GameState, Target, UsedCard } from 'engine';
-import { livingSeatOrderFrom, usedCardKey } from 'engine';
+import { livingSeatOrderFrom, usedCardKey, isInPlay } from 'engine';
 import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
 import { activeAbilities } from '../shared/abilities';
@@ -76,7 +76,7 @@ function shanWindow(step: CardStep): Effect {
   };
 }
 
-const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && !s.eliminated);
+const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
 
 // Whether `seatId` may play a Sha now: under its limit (a hidden General's Roar counts: playing the Sha
 // reveals it), and not barred this turn (a lost Heaven's Justice).
@@ -112,7 +112,10 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const hand = handOf(state, ctx.seatId);
       const lastCard = ctx.via ? ctx.via.fromHandOnly && hand.length === ctx.via.cards : hand.length === 1 && hand[0].instanceId === ctx.cardInstanceId;
       const scorcher = lastCard ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenLastCard?.['sha'] ?? 0)) : 0;
-      const extra = shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0;
+      // No weapon in the equipment zone when the Sha is declared: the unarmed bonus applies (targets stay within range below).
+      const armed = (state.zones.find((z) => z.id === state.seats.find((s) => s.id === ctx.seatId)?.equipped.zoneId)?.cards ?? []).some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'weapon');
+      const unarmed = armed ? 0 : Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraTargetsWhenUnarmed?.['sha'] ?? 0));
+      const extra = (shaFlag(state, ctx.seatId, SHA_FLAGS.extraTarget) ? 1 : 0) + unarmed;
       const eligibleIds = shaPlayable(state, ctx.seatId, registry) ? shaTargetIds(state, ctx.seatId, registry, !!ctx.via?.ignoresRange) : reachable;
       // Extra targets that must be near the user (Close Combat) come on top: the first target, and those the
       // other bonuses add, may be anywhere in range, so at most 1 + those may be far ones.

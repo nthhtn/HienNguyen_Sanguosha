@@ -71,6 +71,8 @@
     "charity": "Rút thêm 2 lá bài; nếu hơn 5 lá, đưa một nửa cho người chơi có ít bài nhất",
     "clever-change": "Bỏ một lá bài trên tay để bỏ qua giai đoạn này",
     "soar": "Bỏ 2 lá bài trên tay để bỏ 1 lá bài trong khu phán xét",
+    "asura": "Bỏ 1 lá bài trên tay để bỏ 1 lá bài cùng chất trong khu phán xét",
+    "ally-reforge": "Bỏ 1 lá Vũ khí trên tay để rút 1 lá bài",
     "military-farm": "Phán xét: lá không phải cơ trở thành Điền dưới Tướng của bạn",
     "decentralization": "Bỏ qua giai đoạn ra bài; cuối lượt của bạn, một người chơi khác có thêm một lượt",
     "stubborn": "Trả lại một trong các lá bài đã bỏ và lấy phần còn lại",
@@ -269,6 +271,14 @@
       "prompt": "Chọn 2 lá bài trên tay để bỏ",
       "confirm": "Bỏ bài"
     },
+    "asura": {
+      "prompt": "Chọn 1 lá bài trên tay để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "ally-reforge": {
+      "prompt": "Chọn 1 lá Vũ khí để bỏ, rồi rút 1 lá",
+      "confirm": "Đúc lại"
+    },
     "pleasure": {
       "prompt": "Chọn một lá bài Cơ bản để bỏ, nếu không Sát không có hiệu lực",
       "confirm": "Bỏ bài",
@@ -383,6 +393,7 @@
     "brave-spirit": "Chọn cách {target} rút bài và bỏ bài",
     "clever-change": "Chọn một lá bài để chuyển",
     "soar": "Chọn một lá bài trong khu phán xét để bỏ",
+    "asura": "Chọn một lá bài cùng chất trong khu phán xét để bỏ",
     "follow-the-master": "Chọn cách Follow the Master giúp bạn",
     "incarnation": "Chọn một kỹ năng Hóa thân",
     "stubborn": "Chọn một lá bài để trả lại; bạn lấy các lá còn lại",
@@ -633,10 +644,18 @@
   },
   "modeSkillNames": {
     "soar": "Phi dương",
-    "domineer": "Bạt hỗ"
+    "domineer": "Bạt hỗ",
+    "asura": "Tu la",
+    "divine-wrath": "Thần uy",
+    "divine-halberd": "Thần kích",
+    "ally-reforge": "Đúc lại"
   },
   "modeSkillTexts": {
     "soar": "Đầu giai đoạn phán xét, có thể bỏ 2 lá bài trên tay để bỏ 1 lá trong khu phán xét của mình.",
-    "domineer": "Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát."
+    "domineer": "Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát.",
+    "asura": "Trong giai đoạn chuẩn bị, có thể bỏ 1 lá bài trên tay để bỏ 1 lá Cẩm nang trì hoãn cùng chất trong khu phán xét của mình.",
+    "divine-wrath": "Kỹ năng bắt buộc. Trong giai đoạn rút bài, rút thêm 2 lá. Giới hạn bài trên tay tăng thêm 2.",
+    "divine-halberd": "Khi không trang bị Vũ khí, Sát của mình có thể chỉ định tối đa 3 người chơi.",
+    "ally-reforge": "Trong giai đoạn ra bài, có thể bỏ 1 lá Vũ khí trên tay vào chồng bài bỏ để rút 1 lá, không giới hạn số lần."
   }
 }

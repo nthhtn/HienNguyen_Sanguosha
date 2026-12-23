@@ -56,6 +56,12 @@ export interface Turn {
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.
   startWindow?: true;
+  // The turn was cut short (CutShortTurnEffect): once nothing is left to resolve, it ends at once, its remaining
+  // phases skipped, and the extra turn queued by the cut follows. A new turn is built without the field.
+  cutShort?: true;
+  // A retreating seat's turn with no turns left (Seat.retreat): SeatRegroupDueEvent has been raised and the turn waits
+  // before its Start Phase until that event's triggers resolve, so a mode can regroup the seat first. Absent otherwise.
+  regroupDue?: true;
 }
 
 export type Phase = 'GeneralSelection' | 'Start' | 'Judgment' | 'Draw' | 'Play' | 'Discard' | 'End';
@@ -92,6 +98,9 @@ export interface GeneralSelectionState {
   // Set by a mode: HP a seat will get on top of its General's printed HP once seated (Identity's Lord at a big table),
   // public, so the choosing screen can show the HP the seat will really have. The mode applies it when the seat chooses.
   hpBonus?: Record<string, number>;
+  // Set by a mode: seats whose General the mode fixed (Hulao Gate's Lü Bu). It is public from the start, so a one-General
+  // selection does not mask it.
+  publicSeatIds?: string[];
   // Set by a mode: the other seats' candidates are dealt only once `firstSeatId` has chosen. `pool` is the shuffled
   // Generals to deal from (the first seat's own pick is left out), `perSeat` the candidates each seat in `seatIds`
   // gets, in order. `priority`: one seat dealt before `seatIds`, from its own shuffled `pool` (a mode gives that seat
@@ -151,6 +160,10 @@ export interface Seat {
   // 'ambitionist' (a group of one). Absent until then. Public once a General is shown.
   allegiance?: 'kingdom' | 'ambitionist';
   eliminated: boolean;
+  // Out of play for a while, not out of the game (Hulao Gate's Allies, see RetreatSeatEffect): it holds no
+  // cards, can't be targeted, damaged or healed, and is left out of distance and seat counts (isInPlay).
+  // `turnsLeft`: how many of its turns are still skipped before it regroups. Absent in other modes.
+  retreat?: { turnsLeft: number };
 }
 
 export interface Player {
@@ -215,7 +228,9 @@ export type DecisionReason =
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
   | { kind: 'partner-reward' }
   // The Landlord mode's reward for a Peasant when a Peasant dies.
-  | { kind: 'peasant-reward' };
+  | { kind: 'peasant-reward' }
+  // The Hulao Gate mode's death penalty: when an Ally dies, each other Ally in play draws 1 or recovers 1 HP.
+  | { kind: 'death-penalty' };
 
 // A shorter clock a skill asks for on a decision it opens (see DECISION_SECONDS): `quick` for a yes, no or
 // answer given for another seat, `giveCard` for picking a card to hand over, `judgeAgain` for a "judge again?" ask
@@ -469,6 +484,8 @@ export interface GameRules {
   addOnPackIds?: string[];
   // The seat that is the Landlord (read only by the Landlord mode).
   landlordSeatId?: string;
+  // The seat that is Lu Bu (read only by the Hulao Gate mode).
+  lubuSeatId?: string;
 }
 
 export interface GameState {

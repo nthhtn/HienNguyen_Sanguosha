@@ -1,5 +1,6 @@
 import type { ContentRegistry, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillTrigger } from 'engine';
 import { on, used } from './skills';
+import { isInPlay } from 'engine';
 
 // The seat mark that records an awakening skill having fired.
 export const awakenedKey = (skillId: string) => `awakened:${skillId}`;
@@ -22,7 +23,7 @@ export function awakeningAtTurnStart(rule: AwakeningRule): SkillTrigger {
       event.phase === 'Start' &&
       event.seatId === owner.seatId &&
       !isAwakened(state, owner.seatId, rule.skillId) &&
-      state.seats.some((s) => s.id === owner.seatId && !s.eliminated) &&
+      state.seats.some((s) => s.id === owner.seatId && isInPlay(s)) &&
       rule.condition(state, owner, registry),
     effect: (state, _event, owner, registry) => [
       { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: awakenedKey(rule.skillId), by: 1 },

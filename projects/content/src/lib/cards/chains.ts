@@ -1,5 +1,5 @@
 import type { CardDefinition, CardPlayedEvent, ContentRegistry, Effect, GameState, PlayOptionsContext, Target } from 'engine';
-import { isChained, livingSeatOrderFrom } from 'engine';
+import { isChained, livingSeatOrderFrom, isInPlay } from 'engine';
 import { playColour, toolOnTargets } from '../shared/tools';
 import { untargetableBy } from '../shared/abilities';
 
@@ -68,7 +68,7 @@ export const chainsCard: CardDefinition = {
     return toolOnTargets(ctx.card, ctx.seatId, [...ctx.targets].sort((a, b) => position(a) - position(b)));
   },
   onTarget: (state, { target }) => {
-    if (target.kind !== 'seat' || !state.seats.some((s) => s.id === target.seatId && !s.eliminated)) return [];
+    if (target.kind !== 'seat' || !state.seats.some((s) => s.id === target.seatId && isInPlay(s))) return [];
     return [{ kind: 'SetChainedEffect', seatId: target.seatId, chained: !isChained(state, target.seatId) }];
   },
 };

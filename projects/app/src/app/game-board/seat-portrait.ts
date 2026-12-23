@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { SeatGenerals, generalInstances } from 'engine';
+import { Seat, SeatGenerals, generalInstances } from 'engine';
 import { HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
 import { ArtSets } from '../art-sets.service';
+import { seatPortraitGeneralId } from './lubu-form';
 
 const HIDDEN_ID = 'hidden';
 
@@ -43,6 +44,8 @@ const HIDDEN_ID = 'hidden';
 })
 export class SeatPortrait {
   readonly generals = input<SeatGenerals | null>(null);
+  // The seat, for the picture of Lü Bu's form (Hulao Gate); without it each General shows its own.
+  readonly seat = input<Pick<Seat, 'role' | 'marks'> | null>(null);
   readonly size = input<'small' | 'medium' | 'fill'>('medium');
   // The table deals one General per seat (Identity): a seat with none known shows one card back, not two.
   readonly oneGeneral = input(false);
@@ -54,8 +57,9 @@ export class SeatPortrait {
     const generals = this.generals();
     const ids = generals ? generalInstances(generals).map((g) => g.generalDefinitionId) : this.oneGeneral() ? [HIDDEN_ID] : [HIDDEN_ID, HIDDEN_ID];
     const choice = this.artSets.choice();
+    const seat = this.seat();
     return ids.map((id) => {
-      const url = id === HIDDEN_ID ? null : generalSkinUrl(id, choice);
+      const url = id === HIDDEN_ID ? null : generalSkinUrl(seat ? seatPortraitGeneralId(seat, id) : id, choice);
       return url && !this.failed().has(url) ? url : HIDDEN_GENERAL_ART_URL;
     });
   });

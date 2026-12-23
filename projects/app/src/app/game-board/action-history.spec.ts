@@ -26,6 +26,19 @@ const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const texts = (log: EngineEvent[]) =>
   actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
 
+describe('actionHistory for Hulao Gate', () => {
+  it('tells the death penalty, a Retreat and a Regroup', () => {
+    const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'death-penalty' }, shows: { kind: 'label', text } });
+    expect(texts([chose('Draw 1 Card'), chose('Recover 1 HP'), { kind: 'SeatRetreatedEvent', seatId: 'seat-1' }, { kind: 'SeatRegroupedEvent', seatId: 'seat-1' }])).toEqual([
+      // Newest first.
+      'Seat 1 regrouped',
+      'Seat 1 retreated',
+      'Seat 0 recovered 1 HP as the death penalty',
+      'Seat 0 drew 1 card as the death penalty',
+    ]);
+  });
+});
+
 describe('actionHistory', () => {
   it('the history line for a one-General pick says General in the singular and the Guozhan line is unchanged', () => {
     const base = { kingdom: 'Wei' as const, combinedHp: 4, maxCombinedHp: 4, eliminated: false, hand: { zoneId: 'h' }, equipped: { zoneId: 'e' }, judgment: { zoneId: 'j' } };

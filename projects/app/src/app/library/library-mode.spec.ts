@@ -1,10 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { MODE_REGISTRATIONS } from 'content';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
-import { LIBRARY_REGISTRY, LibraryMode } from './library-mode';
+import { LIBRARY_MODES, LIBRARY_REGISTRY, LibraryMode } from './library-mode';
 import { developmentOnlyIdentityRegistry, expansionRegistry } from './library.testing';
 
 describe('LibraryMode', () => {
+  it('LIBRARY_MODES omits exactly the registrations flagged inLibrary false', () => {
+    const hidden = Object.values(MODE_REGISTRATIONS).filter((m) => m.inLibrary === false).map((m) => m.id);
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(Object.keys(LIBRARY_MODES).sort()).toEqual(Object.keys(MODE_REGISTRATIONS).filter((id) => !hidden.includes(id)).sort());
+  });
+
   beforeEach(() => localStorage.clear());
   afterEach(() => jest.restoreAllMocks());
 

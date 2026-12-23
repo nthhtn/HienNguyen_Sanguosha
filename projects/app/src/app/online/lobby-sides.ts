@@ -5,6 +5,17 @@ import type { ModeSide } from 'content';
 import type { RoomMemberView } from 'protocol';
 import type { MessageKey } from '../i18n/messages';
 import { TPipe } from '../i18n/t.pipe';
+import type { Translator } from '../i18n/translator';
+
+// The params of the lobby.sidesNeeded hint, from the mode's sides in order: each side's translated name and count.
+export function sidesNeededParams(sides: readonly ModeSide[], t: Translator): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  sides.forEach((side, i) => {
+    params[`side${i + 1}`] = t(`lobby.side.${side.id}` as MessageKey);
+    params[`count${i + 1}`] = side.count;
+  });
+  return params;
+}
 
 // The lobby's members in one column per side of the mode, with a Move button for each member the viewer may move.
 // The row itself (icon, name, badges, host buttons) is the lobby's own template, so both lists show members alike.

@@ -26,6 +26,20 @@ describe('finalSeatViews', () => {
     ]);
   });
 
+  it('carries the marks of a seat that has some, and leaves the field out for every other seat', () => {
+    const views = finalSeatViews({ seats: [seat({ id: 'seat-0', main: 'a', marks: { 'hulao-gate:enraged': 1 } }), seat({ id: 'seat-1', main: 'b' }), seat({ id: 'seat-2', main: 'c', marks: {} })] });
+    expect(views[0].marks).toEqual({ 'hulao-gate:enraged': 1 });
+    expect('marks' in views[1]).toBe(false);
+    expect('marks' in views[2]).toBe(false);
+  });
+
+  it('marks a seat in Retreat, and leaves the field out for every other seat', () => {
+    const views = finalSeatViews({ seats: [seat({ id: 'seat-0', main: 'a', retreat: { turnsLeft: 1 } }), seat({ id: 'seat-1', main: 'b' })] });
+    expect(views[0].retreating).toBe(true);
+    expect(views[0].eliminated).toBe(false);
+    expect('retreating' in views[1]).toBe(false);
+  });
+
   it('reads an undecided allegiance as null', () => {
     expect(finalSeatViews({ seats: [seat({ main: 'cao-cao' })] })[0].allegiance).toBeNull();
   });

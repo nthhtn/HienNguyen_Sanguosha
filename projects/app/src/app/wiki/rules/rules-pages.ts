@@ -32,4 +32,7 @@ export interface CustomRulesMode {
 
 export const OTHER_RULES_ROOT = '/wiki/rules/other';
 
-export const CUSTOM_RULES_MODES: readonly CustomRulesMode[] = [{ id: 'landlord', slug: 'landlord', label: 'rules.identity.group.landlord' }];
+export const CUSTOM_RULES_MODES: readonly CustomRulesMode[] = [
+  { id: 'landlord', slug: 'landlord', label: 'rules.identity.group.landlord' },
+  { id: 'hulao-gate', slug: 'hulao-gate', label: 'rules.identity.group.hulaoGate' },
+];

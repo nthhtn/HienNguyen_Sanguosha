@@ -18,7 +18,7 @@ export async function readRulesPage(path: string): Promise<{ text: string[]; lin
   const el = (harness.routeNativeElement as HTMLElement).querySelector('.rules-page') as HTMLElement;
   return {
     el,
-    text: [...el.querySelectorAll('h2, h3, h4, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim()),
+    text: [...el.querySelectorAll('h2, h3, h4, h5, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim()),
     links: [...el.querySelectorAll('a')].map((a) => `${a.getAttribute('href')} ${a.textContent!.trim()}`),
   };
 }

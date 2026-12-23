@@ -14,6 +14,10 @@ export interface FinalSeatView {
   eliminated: boolean;
   // The seat's mode role (Identity: lord, loyalist, rebel, traitor); null in a mode without roles.
   role: string | null;
+  // In Retreat when the game ended (Hulao Gate): not eliminated, yet not a survivor. Absent in other modes and old results.
+  retreating?: boolean;
+  // The seat's marks when it has any (Hulao Gate reads Lü Bu's flip from one). Absent otherwise and in old results.
+  marks?: Readonly<Record<string, number>>;
 }
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -32,5 +36,7 @@ export function finalSeatViews(state: Pick<GameState, 'seats'>): FinalSeatView[]
     deputyGeneralId: shownGeneralId(seat.generals?.deputy?.generalDefinitionId),
     eliminated: seat.eliminated,
     role: seat.role ?? null,
+    ...(seat.retreat ? { retreating: true } : {}),
+    ...(seat.marks && Object.keys(seat.marks).length > 0 ? { marks: seat.marks } : {}),
   }));
 }

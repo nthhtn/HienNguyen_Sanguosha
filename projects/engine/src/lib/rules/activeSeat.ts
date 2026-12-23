@@ -1,7 +1,8 @@
 import { GameState, PendingChoice } from '../domain/types';
 import { awaitsAcknowledgement } from './judgmentWait';
+import { isInPlay } from '../domain/inPlay';
 
-// The one decision an eliminated seat still makes: a choice opened by a General skill of its own
+// The one decision a seat out of play (eliminated or retreating) still makes: a choice opened by a General skill of its own
 // (an afterDeath skill asks the dead seat's player: Kingdom Wars Sorrow). Any other choice it is named in waits for no one.
 export function ownSkillChoice(choice: PendingChoice): boolean {
   return choice.reason.kind === 'ability' && choice.reason.owner.kind === 'general' && choice.reason.owner.seatId === choice.seatId;
@@ -10,7 +11,7 @@ export function ownSkillChoice(choice: PendingChoice): boolean {
 // The single source of truth for "whose move is it". During GeneralSelection
 // this is the first seat still choosing (every such seat may choose: see
 // getActingSeatIds); afterwards a pending chooser, selector or
-// arranger, then a pending responder, acts before the turn owner. An unknown or eliminated seat can never act,
+// arranger, then a pending responder, acts before the turn owner. An unknown seat, or one out of play (eliminated or retreating), can never act,
 // but for a choice its own skill opened (ownSkillChoice).
 export function getActiveSeatId(state: GameState): string | null {
   if (state.result) return null;
@@ -29,7 +30,7 @@ export function getActiveSeatId(state: GameState): string | null {
     state.pendingResponse?.respondingSeatId ??
     state.turn.ownerSeatId;
   const seat = state.seats.find((s) => s.id === candidateId);
-  return seat && !seat.eliminated ? candidateId : null;
+  return seat && isInPlay(seat) ? candidateId : null;
 }
 
 // Every seat that may act now. During GeneralSelection that is every seat that
@@ -56,7 +57,7 @@ export function decisionPending(state: GameState): boolean {
 // judged seat, else the first living seat. Anyone playing a human may press Close;
 // the application layer submits that as this seat's action (with `by`).
 function noticeSeatId(state: GameState): string | null {
-  const living = state.seats.filter((s) => !s.eliminated);
+  const living = state.seats.filter(isInPlay);
   const humanSeatIds = new Set(state.players.filter((p) => p.kind === 'human').map((p) => p.seatId));
   const judged = living.find((s) => s.id === state.judgmentView?.seatId);
   return (living.find((s) => humanSeatIds.has(s.id)) ?? judged ?? living[0])?.id ?? null;

@@ -1,4 +1,4 @@
-import { allRevealed } from 'engine';
+import { allRevealed, isInPlay } from 'engine';
 import type { Action, GameState, Seat } from 'engine';
 import { isEquipUpgrade } from '../card-play';
 import { attackable, givenByEitherGeneral, givenThisTurn, handCards, isAlly, leastUseful } from '../helpers';
@@ -12,8 +12,8 @@ type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 const offeredSkill = (ctx: BotRuleContext, skillId: string): UseSkill | undefined =>
   ctx.legal.find((a): a is UseSkill => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === skillId);
 const seatOf = (view: GameState, seatId: string | undefined) => view.seats.find((s) => s.id === seatId);
-const isFoe = (ctx: BotRuleContext, seat: Seat) => !seat.eliminated && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
-const hasAlly = (ctx: BotRuleContext) => ctx.view.seats.some((s) => !s.eliminated && s.id !== ctx.me.id && isAlly(ctx.me, s, ctx.view));
+const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
+const hasAlly = (ctx: BotRuleContext) => ctx.view.seats.some((s) => isInPlay(s) && s.id !== ctx.me.id && isAlly(ctx.me, s, ctx.view));
 const hurt = (seat: Seat) => seat.combinedHp < seat.maxCombinedHp;
 // Best first by the ranker, then seat order.
 const byRank = (ctx: BotRuleContext) => (a: Seat, b: Seat) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index;

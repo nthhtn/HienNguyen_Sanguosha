@@ -1,5 +1,5 @@
 import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } from 'engine';
-import { conversionsOf, findSkill, handLimit, sameAbilityOwner } from 'engine';
+import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
 import { baseSkillId } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
 import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, RankerFactory, TargetRanker, weakestFirst } from './helpers';
@@ -33,7 +33,7 @@ function targetedPlays(view: GameState, self: Seat, plays: PlayCard[], definitio
   return plays
     .filter((p) => p.targets.length >= 1 && p.targets[0].kind === 'seat' && matches(definitionIdOf(view, p.cardInstanceId)))
     .map((p) => ({ play: p, target: view.seats.find((s) => p.targets[0].kind === 'seat' && s.id === p.targets[0].seatId) }))
-    .filter((t): t is { play: PlayCard; target: Seat } => !!t.target && !t.target.eliminated && attackable(view, self, t.target, rank))
+    .filter((t): t is { play: PlayCard; target: Seat } => !!t.target && isInPlay(t.target) && attackable(view, self, t.target, rank))
     .sort((a, b) => rank(view, self, b.target) - rank(view, self, a.target) || a.target.index - b.target.index)
     .map((t) => t.play);
 }
@@ -64,6 +64,9 @@ function wantsToUse(view: GameState, self: Seat, abilityId: string, targetSeatId
 
 // Cards worth drawing soon: kept on top when arranging the draw pile.
 const KEEP_ON_TOP = new Set(['peach', 'shan']);
+
+// Abilities whose discard choice (a judgment card) the skill rules pick: Soar (Landlord) and Asura (Hulao Gate).
+const DISCARD_PICKS: ReadonlySet<string> = new Set(['soar', 'asura']);
 
 // Abilities whose card selections the bot fills rather than cancels.
 const SELECTS_FOR = new Set(['axe', 'green-dragon-blade', 'serpent-spear', ...CONVERSION_SKILLS]);
@@ -178,6 +181,11 @@ function decide(
       const pick = choiceActions.find((a) => a.optionId === 'recover') ?? choiceActions.find((a) => a.optionId === 'draw');
       if (pick) return take(pick);
     }
+    // The Hulao Gate death penalty: recover when it is on offer (the engine offers it only to a hurt Ally), else draw.
+    if (choiceNow.reason.kind === 'death-penalty') {
+      const pick = choiceActions.find((a) => a.optionId === 'recover') ?? choiceActions.find((a) => a.optionId === 'draw');
+      if (pick) return take(pick);
+    }
     // The Peasant reward: recover at 2 HP or less, else draw.
     if (choiceNow.reason.kind === 'peasant-reward') {
       const want = me.combinedHp <= 2 ? 'recover' : 'draw';
@@ -197,7 +205,7 @@ function decide(
       if (pick) return take(pick);
     }
     // A skill's pick of a seat, a suit or a label, or who gets given cards.
-    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && baseSkillId(choiceNow.reason.abilityId) === 'soar'))) {
+    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))))) {
       const abilityId = choiceNow.reason.abilityId;
       const optionId = ruleFor(features, abilityId)?.choose?.(ruleContext(me), choiceNow) ?? (ruled(abilityId) ? null : skillChoice(view, me, choiceNow, registry, legacyRank));
       return take(choiceActions.find((a) => a.optionId === optionId) ?? choiceActions[0]);
@@ -327,7 +335,7 @@ function decide(
 
     // Barbarians and Hail of Arrows hit everyone else: only worth it when
     // non-allies are at least as many as allies.
-    const others = view.seats.filter((s) => s.id !== seatId && !s.eliminated);
+    const others = view.seats.filter((s) => s.id !== seatId && isInPlay(s));
     const allies = others.filter((s) => isAlly(self, s, view)).length;
     // Rule 8 (reading the table): weigh truce partners by HP and danger; the old count otherwise.
     if (features.tableReading ? massAttackWorthIt(view, self, registry, dangerOf(registry)) : others.length - allies >= allies) {
@@ -404,7 +412,7 @@ function decide(
     const [fireVia] = legal
       .filter((a): a is UseConversion => a.kind === 'UseConversionAction' && !a.pendingResponseId && a.targets.length >= 1 && conversionAs(a, view, registry) === 'fire-attack')
       .map((a) => ({ a, target: view.seats.find((s) => s.id === a.targets[0].seatId) }))
-      .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && !t.target.eliminated && attackable(view, self, t.target, rank))
+      .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && isInPlay(t.target) && attackable(view, self, t.target, rank))
       .sort((x, y) => rank(view, self, y.target) - rank(view, self, x.target) || x.target.index - y.target.index)
       .map((t) => t.a);
     if (fireVia && self.combinedHp > 1 && conversionSpare(view, self, fireVia, registry)) return take(fireVia, 1);
@@ -414,7 +422,7 @@ function decide(
     const [conversion] = legal
       .filter((a): a is UseConversion => a.kind === 'UseConversionAction' && a.targets.length >= 1 && conversionAs(a, view, registry) === 'sha')
       .map((a) => ({ a, target: view.seats.find((s) => s.id === a.targets[0].seatId) }))
-      .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && !t.target.eliminated && attackable(view, self, t.target, rank))
+      .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && isInPlay(t.target) && attackable(view, self, t.target, rank))
       .sort((x, y) => rank(view, self, y.target) - rank(view, self, x.target) || x.target.index - y.target.index)
       .map((t) => t.a);
     if (conversion && conversionSpare(view, self, conversion, registry)) return take(conversion, 1);

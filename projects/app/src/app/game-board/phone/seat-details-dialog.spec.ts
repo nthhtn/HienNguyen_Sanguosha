@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, CardZone, GameState, Seat } from 'engine';
-import { HIDDEN_GENERAL_ART_URL } from 'content';
+import { generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
 import { GeneralInfoDialog } from '../general-info-dialog';
 import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
@@ -64,7 +64,7 @@ describe('SeatDetailsDialog', () => {
   it('opens the General info window from a revealed General', () => {
     const { el, open } = render(state(revealed()));
     (el.querySelector('.general[data-slot="main"] button.open-general') as HTMLButtonElement).click();
-    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao' } }));
+    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao', portraitId: 'cao-cao', gainedSkillIds: [] } }));
   });
 
   it('shows a hidden General as Hidden, with no button and no skills', () => {
@@ -134,6 +134,31 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Face Down');
     expect(states).toContain('Chained');
     expect(states).toContain('Eliminated');
+  });
+
+  it('says Retreat with the turns left instead of Dying, for a retreating seat at 0 HP (Hulao Gate)', () => {
+    const { el } = render(state(revealed({ combinedHp: 0, retreat: { turnsLeft: 2 } })));
+    const states = el.querySelector('.states')!.textContent!;
+    expect(states).toContain('Retreat (2 turns left)');
+    expect(states).not.toContain('Dying');
+  });
+
+  it("shows the picture of Lü Bu's form in Hulao Gate, and the normal art for the same General elsewhere", () => {
+    const lubu = (extra: Partial<Seat>) => revealed({ generals: { main: { generalDefinitionId: 'lu-bu', revealed: true }, deputy: { generalDefinitionId: 'hidden', revealed: false } }, ...extra });
+    const src = (seat: Seat) => render(state(seat)).el.querySelector('img.portrait')!.getAttribute('src');
+    expect(src(lubu({ role: 'lubu' }))).toBe(generalSkinUrl('hulao-lu-bu'));
+    TestBed.resetTestingModule();
+    expect(src(lubu({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).toBe(generalSkinUrl('hulao-lu-bu-enraged'));
+    TestBed.resetTestingModule();
+    expect(src(lubu({ role: 'vanguard' }))).toBe(generalSkinUrl('lu-bu'));
+  });
+
+  it("names Lü Bu's form, and nothing for any other seat", () => {
+    expect(render(state(revealed({ role: 'lubu' }))).el.querySelector('.states')!.textContent).toContain('Divine Lü Bu');
+    TestBed.resetTestingModule();
+    expect(render(state(revealed({ role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).el.querySelector('.states')!.textContent).toContain('Enraged God of War');
+    TestBed.resetTestingModule();
+    expect(render(state(revealed())).el.querySelector('.states')).toBeNull();
   });
 
   it('closes from Close', () => {

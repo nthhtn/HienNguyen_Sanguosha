@@ -1,11 +1,11 @@
 import { seatDistance } from 'content';
-import { isChained } from 'engine';
+import { isChained, isInPlay } from 'engine';
 import type { ContentRegistry, GameState, Seat } from 'engine';
 import { attackable, handCards, isAlly, keepRank, leastUseful } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
 
 const seatOf = (view: GameState, id: string | undefined) => view.seats.find((s) => s.id === id);
-const isFoe = (ctx: BotRuleContext, seat: Seat | undefined): seat is Seat => !!seat && !seat.eliminated && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
+const isFoe = (ctx: BotRuleContext, seat: Seat | undefined): seat is Seat => !!seat && isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
 // A foe the bot may attack: the ranker does not hold fire on it (HOLD_FIRE).
 const isTarget = (ctx: BotRuleContext, seat: Seat | undefined): seat is Seat => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
 
@@ -28,7 +28,7 @@ export const fireFanRule: BotRule = {
     const targets = shaTargets(ctx.view, ctx.me);
     if (targets.length === 0 || !targets.every((t) => isFoe(ctx, t))) return false;
     if (!targets.some((t) => isChained(ctx.view, t.id))) return true;
-    const own = ctx.view.seats.filter((s) => !s.eliminated && (s.id === ctx.me.id || isAlly(ctx.me, s, ctx.view)));
+    const own = ctx.view.seats.filter((s) => isInPlay(s) && (s.id === ctx.me.id || isAlly(ctx.me, s, ctx.view)));
     return !own.some((s) => isChained(ctx.view, s.id));
   },
 };
@@ -36,7 +36,7 @@ export const fireFanRule: BotRule = {
 // The living seats the glaive may hit after `seatId` is damaged: distance 1 from it as content measures it
 // (mounts and distance skills count), the seat itself excluded.
 const neighboursOf = (view: GameState, seatId: string, registry: ContentRegistry): string[] =>
-  view.seats.filter((s) => !s.eliminated && s.id !== seatId && seatDistance(view, seatId, s.id, registry) === 1).map((s) => s.id);
+  view.seats.filter((s) => isInPlay(s) && s.id !== seatId && seatDistance(view, seatId, s.id, registry) === 1).map((s) => s.id);
 // Hand cards the bot can spare: keepRank 2 or less.
 const spare = (ctx: BotRuleContext) => handCards(ctx.view, ctx.me).filter((c) => keepRank(ctx.view, ctx.registry, c.instanceId) <= 2);
 
@@ -58,7 +58,7 @@ export const tridentGlaiveRule: BotRule = {
     return pick ? [pick] : undefined;
   },
   choose: (ctx, choice) => {
-    const seats = choice.options.map((o) => seatOf(ctx.view, o.id)).filter((s): s is Seat => !!s && !s.eliminated);
+    const seats = choice.options.map((o) => seatOf(ctx.view, o.id)).filter((s): s is Seat => !!s && isInPlay(s));
     const foes = seats.filter((s) => isTarget(ctx, s));
     return [...foes].sort((a, b) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index)[0]?.id;
   },

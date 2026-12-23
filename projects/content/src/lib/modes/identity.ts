@@ -1,5 +1,5 @@
 import type { ContentRegistry, Effect, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, SeatEliminatedEvent, SkillTrigger } from 'engine';
-import { shuffle } from 'engine';
+import { shuffle, isInPlay } from 'engine';
 import { generalPool } from './guozhan';
 import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
@@ -118,7 +118,7 @@ const killOf = (state: GameState, subject: unknown) => {
   const { seatId, killerSeatId } = subject as SeatEliminatedEvent;
   if (!killerSeatId || killerSeatId === seatId || identityResult(state) !== null) return null;
   const victim = state.seats.find((s) => s.id === seatId);
-  const killer = state.seats.find((s) => s.id === killerSeatId && !s.eliminated);
+  const killer = state.seats.find((s) => s.id === killerSeatId && isInPlay(s));
   return victim && killer ? { victim, killer } : null;
 };
 

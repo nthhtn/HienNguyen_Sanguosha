@@ -5,6 +5,7 @@ import { generalInstances } from 'engine';
 import { CARD_BACK_ART_URL, NOTICE_ENTRY_MS, NOTICE_SECONDS, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import { isIdentityState } from '../identity-state';
+import { seatPortraitGeneralId } from './lubu-form';
 import type { Force } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 import type { MessageKey } from '../i18n/messages';
@@ -68,7 +69,7 @@ export function noticeForce(content: ResolutionNoticeContent, state: GameState):
         <section class="actors">
           @for (actor of actors(); track actor.id) {
             <div class="side" [attr.data-force]="actor.force">
-              <app-seat-portrait [generals]="actor.generals" [oneGeneral]="oneGeneral" />
+              <app-seat-portrait [generals]="actor.generals" [seat]="actor.seat" [oneGeneral]="oneGeneral" />
               <span class="name">{{ actor.name }}</span>
             </div>
           }
@@ -254,7 +255,10 @@ export class ResolutionNoticeDialog {
     const source = this.data.content.source;
     if (source.kind === 'card') return { id: source.id, cropped: true };
     const general = this.sourceGeneral();
-    return general ? { id: general, cropped: false } : null;
+    if (!general) return null;
+    // The picture follows the seat's form (Hulao Gate); the title above keeps the General's own id.
+    const seat = this.data.state.seats.find((s) => s.id === source.seatId);
+    return { id: seat ? seatPortraitGeneralId(seat, general) : general, cropped: false };
   });
 
   // A card per seat, with the seat's name and its Generals that are face up, in the force's colour (as in the target picker).
@@ -273,7 +277,7 @@ export class ResolutionNoticeDialog {
   protected readonly actors = computed(() =>
     this.data.content.seatIds.map((id) => {
       const seat = this.data.state.seats.find((s) => s.id === id);
-      return { id, name: seatName(this.data.state.players, id, this.i18n.translator), generals: seat?.generals ?? null, force: seatForce(seat) };
+      return { id, name: seatName(this.data.state.players, id, this.i18n.translator), seat: seat ?? null, generals: seat?.generals ?? null, force: seatForce(seat) };
     })
   );
 

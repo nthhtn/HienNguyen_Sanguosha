@@ -4,7 +4,7 @@ import { Force } from '../labels';
 
 // `UnknownRole` holds a seat whose role is in neither its view nor the result (it should not happen: it is a last column
 // so the seat is shown rather than dropped).
-export type SideGroup = 'LordSide' | 'Rebels' | 'Traitor' | 'LandlordSide' | 'Peasants' | 'UnknownRole';
+export type SideGroup = 'LordSide' | 'Rebels' | 'Traitor' | 'LandlordSide' | 'Peasants' | 'LubuSide' | 'Allies' | 'UnknownRole';
 export type VictoryGroup = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'WinningAmbitionist' | 'LosingAmbitionist' | SideGroup;
 
 export interface VictoryMember {
@@ -12,9 +12,13 @@ export interface VictoryMember {
   mainGeneralId: string | null;
   deputyGeneralId: string | null;
   survived: boolean;
+  // In Retreat at the end (Hulao Gate): neither a survivor nor fallen.
+  retreating: boolean;
   you: boolean;
   // The seat's mode role (Identity), else null.
   role: string | null;
+  // The seat's marks at the end, for Lü Bu's form (Hulao Gate).
+  marks?: Readonly<Record<string, number>>;
 }
 
 export interface VictoryColumn {
@@ -57,12 +61,12 @@ function groupOf(seat: FinalSeatView, winners: ReadonlySet<string>, ambitionistW
   return kingdomGroup(seat.kingdom);
 }
 
-const SIDE_ORDER: readonly SideGroup[] = ['LordSide', 'Rebels', 'Traitor', 'LandlordSide', 'Peasants', 'UnknownRole'];
+const SIDE_ORDER: readonly SideGroup[] = ['LordSide', 'Rebels', 'Traitor', 'LandlordSide', 'Peasants', 'LubuSide', 'Allies', 'UnknownRole'];
 
 // The side column of an Identity role: The Lord and Loyalists share one. A role the mode does not have, or none, is Unknown.
-const SIDE_OF_ROLE: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', loyalist: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants' };
+const SIDE_OF_ROLE: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', loyalist: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants', lubu: 'LubuSide', vanguard: 'Allies', center: 'Allies', marshal: 'Allies' };
 // The column of each winningSide the Identity result names.
-const SIDE_OF_WINNER: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants' };
+const SIDE_OF_WINNER: Readonly<Record<string, SideGroup>> = { lord: 'LordSide', rebel: 'Rebels', traitor: 'Traitor', landlord: 'LandlordSide', peasant: 'Peasants', lubu: 'LubuSide', ally: 'Allies' };
 
 const sideOf = (role: string | null): SideGroup => (role !== null && Object.hasOwn(SIDE_OF_ROLE, role) ? SIDE_OF_ROLE[role] : 'UnknownRole');
 
@@ -70,7 +74,9 @@ const member = (seat: FinalSeatView, role: string | null, youSeatId: string | nu
   seatId: seat.seatId,
   mainGeneralId: seat.mainGeneralId,
   deputyGeneralId: seat.deputyGeneralId,
-  survived: !seat.eliminated,
+  survived: !seat.eliminated && !seat.retreating,
+  retreating: !!seat.retreating,
+  marks: seat.marks,
   you: seat.seatId === youSeatId,
   role,
 });

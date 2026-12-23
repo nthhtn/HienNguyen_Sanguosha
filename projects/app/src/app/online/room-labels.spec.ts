@@ -48,6 +48,8 @@ describe('room labels', () => {
     expect(roomPackLabel('okf', viTr)).toBe('Nhất Tướng Thành Danh');
     expect(roomPackLabel('god')).toBe('God Generals');
     expect(roomPackLabel('god', viTr)).toBe('Thần tướng');
+    expect(roomModeLabel('hulao-gate')).toBe('Hulao Gate');
+    expect(roomModeLabel('hulao-gate', viTr)).toBe('Hổ Lao Quan');
     expect(roomModeLabel('last-stand')).toBe('Last Stand');
     expect(roomPackLabel('extra_pack-1')).toBe('Extra Pack 1');
     expect(roomModeLabel('last-stand')).not.toContain('-');

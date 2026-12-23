@@ -5,7 +5,7 @@ import { sameValue } from '../rules/offered';
 import { validateSelection } from '../rules/selection';
 import { ContentRegistry, GameModeDefinition } from '../registry/types';
 import { Action, isAction } from './actions';
-import { Effect, applyDying, applyEffect } from './effects';
+import { Effect, UnsavedDeathHook, applyDying, applyEffect, applyReduceMaxHp } from './effects';
 import { lookupCard } from '../registry/lookup';
 import { GatheredTrigger, gatherTriggeredSkills } from '../skills/triggers';
 import { findZoneByKind, moveCard, requireZoneOfKind } from '../cards/zones';
@@ -13,17 +13,18 @@ import { decisionPending } from '../rules/activeSeat';
 import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
-import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, startWindowOpens } from '../rules/phaseSequence';
+import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
-import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, TurnAdvancedEvent } from './events';
+import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
+import { isInPlay } from '../domain/inPlay';
 import { REWRITE_TARGETS_FLAG } from '../rules/cardFlags';
 
 export interface EngineContext {
@@ -62,8 +63,10 @@ export function resolve(state: GameState, action: Action, ctx: EngineContext): R
 
 // Drains the queue, then moves the game on through every phase that needs no
 // decision, until a player must act (the Start window, Play, or Discard over the hand limit), a
-// response is pending, or the game has ended. An eliminated turn owner forfeits
-// the rest of their turn.
+// response is pending, or the game has ended. A turn owner out of play (eliminated, or gone into Retreat)
+// forfeits the rest of their turn, and so does a turn cut short (Turn.cutShort) once nothing is left to resolve.
+// A regroup turn (Turn.regroupDue) enters its Start Phase only after the regroup's triggers have resolved, so the
+// regrouped owner is in play by the time the owner check reads it.
 export function advanceToDecision(state: GameState, ctx: EngineContext, budget: StepBudget = { used: 0 }): ResolveResult {
   let current = state;
   let events: GameEvent[] = [];
@@ -73,12 +76,19 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
     current = drained.state;
     events = [...events, ...drained.events];
     if (current.result || current.phase === 'GeneralSelection' || decisionPending(current)) break;
-    const ownerEliminated = !!current.seats.find((s) => s.id === current.turn.ownerSeatId)?.eliminated;
-    if (!ownerEliminated && phaseWaitsForPlayer(current, ctx.registry)) break;
+    if (current.turn.regroupDue) {
+      const begun = beginRegroupTurn(current, ctx);
+      current = begun.state;
+      events = [...events, ...begun.events];
+      continue;
+    }
+    const owner = current.seats.find((s) => s.id === current.turn.ownerSeatId);
+    const ownerOut = (!!owner && !isInPlay(owner)) || !!current.turn.cutShort;
+    if (!ownerOut && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
       throw new Error(`Phases advanced ${steps} times without reaching a player decision`);
     }
-    const from: GameState = ownerEliminated ? { ...current, phase: 'End' } : current;
+    const from: GameState = ownerOut ? { ...current, phase: 'End' } : current;
     const step = enterNextPhase(from, ctx);
     current = step.state;
     events = [...events, ...step.events];
@@ -190,9 +200,20 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   const events: GameEvent[] = [];
   // A face-down seat's turn: it turns face up instead, and the turn passes on.
   // Every seat turned up stops being face down, so this ends.
+  // A retreating seat's turn with turns left, or an extra turn of one, passes silently (retreatTurnOf): only the
+  // counter drops, and no turn number is used. Each normal turn drops a counter and each extra turn leaves the stack,
+  // so this ends too.
   while (next.turn.turnNumber !== current.turn.turnNumber) {
     const owner = current.seats.find((s) => s.id === next.turn.ownerSeatId);
-    if (!owner?.faceDown) break;
+    const retreat = retreatTurnOf(owner, current.turn.extraTurnStack.length > 0);
+    if (owner?.retreat && (retreat === 'skip' || retreat === 'count')) {
+      const left = owner.retreat.turnsLeft - (retreat === 'count' ? 1 : 0);
+      const seats = current.seats.map((s) => (s.id === owner.id ? { ...s, retreat: { turnsLeft: left } } : s));
+      current = { ...current, seats, turn: { ...next.turn, turnNumber: current.turn.turnNumber }, phase: 'End' };
+      next = advancePhaseOrTurn(current);
+      continue;
+    }
+    if (retreat === 'regroup' || !owner?.faceDown) break;
     const { faceDown: _up, ...faceUp } = owner;
     current = { ...current, seats: current.seats.map((s) => (s.id === owner.id ? faceUp : s)), turn: next.turn, phase: 'End' };
     const passed: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: owner.id, turnNumber: next.turn.turnNumber };
@@ -204,6 +225,14 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   if (turn.turnNumber !== current.turn.turnNumber) {
     const turnEvent: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: turn.ownerSeatId, turnNumber: turn.turnNumber };
     events.push(turnEvent);
+    // A retreating seat's turn with no turns left: the regroup is due, and the turn waits before Start for it
+    // (beginRegroupTurn), with the triggers of SeatRegroupDueEvent queued.
+    const owner = current.seats.find((s) => s.id === turn.ownerSeatId);
+    if (retreatTurnOf(owner, current.turn.extraTurnStack.length > 0) === 'regroup') {
+      const due: SeatRegroupDueEvent = { kind: 'SeatRegroupDueEvent', seatId: turn.ownerSeatId };
+      events.push(due);
+      return logWithTriggers({ ...current, phase: 'Start', turn: { ...turn, regroupDue: true } }, events, ctx);
+    }
     // A human holding a hidden General may reveal before the Start effects:
     // the turn waits in Start, and EndPhaseAction enters it (enterStartPhase).
     if (phase === 'Start' && skipped.length === 0 && startWindowOpens(current, turn.ownerSeatId)) {
@@ -226,6 +255,18 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
         ? { ...entered, turn: { ...turn, cardPlays: { ...turn.cardPlays, sha: 0 } } }
         : entered;
   return logWithTriggers(counted, events, ctx);
+}
+
+// A regroup turn once its regroup's triggers have resolved: the turn enters Start as any turn would (or opens its
+// Start window). If nothing regrouped the owner, it is still out of play, enters nothing, and forfeits the turn.
+function beginRegroupTurn(state: GameState, ctx: EngineContext): ResolveResult {
+  const { regroupDue: _done, ...turn } = state.turn;
+  const resumed: GameState = { ...state, turn };
+  const owner = state.seats.find((s) => s.id === turn.ownerSeatId);
+  if (!owner || !isInPlay(owner)) return { state: resumed, events: [] };
+  if (startWindowOpens(resumed, owner.id)) return { state: { ...resumed, turn: { ...turn, startWindow: true } }, events: [] };
+  const phaseEvent: PhaseChangedEvent = { kind: 'PhaseChangedEvent', seatId: owner.id, phase: 'Start' };
+  return logWithTriggers(resumed, [phaseEvent], ctx);
 }
 
 // Closes the Start window and enters Start: its PhaseChangedEvent is logged, and
@@ -351,13 +392,21 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'
-            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0)
+            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx))
+            : current.kind === 'ReduceMaxHpEffect'
+            ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
   applied.state = withAllegiance(state, applied.state, ctx);
   const followUps = [...afterTriggerFollowUps(applied.state, applied.events, ctx), ...unequipFollowUps(state, applied.state, applied.events, ctx.registry)];
   // A chain's wave goes last: after everything the damage's follow-ups lead to.
   const wave = current.kind === 'DamageEffect' ? chainWave(applied.state, current, applied.events) : [];
   return { state: queueFront(applied.state, [...followUps, ...rewritten.after, ...wave]), events: applied.events };
+}
+
+// The mode's onUnsavedDeath, if it has one, called on the mode.
+function unsavedDeathHook(ctx: EngineContext): UnsavedDeathHook | undefined {
+  const { mode } = ctx;
+  return mode.onUnsavedDeath ? (state, seatId) => mode.onUnsavedDeath!(state, seatId) : undefined;
 }
 
 // Every seat that showed its first General in this step (`before` to `after`) gets its allegiance from
@@ -378,7 +427,7 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || seat.eliminated || seat.generals[ask.owner.slot]?.revealed !== false) return false;
+  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 
@@ -622,7 +671,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       for (const target of action.targets) {
         if (target.kind === 'seat') {
           const targetSeat = state.seats.find((s) => s.id === target.seatId);
-          if (!targetSeat || targetSeat.eliminated) {
+          if (!targetSeat || !isInPlay(targetSeat)) {
             throw new Error(`Illegal target seat: ${target.seatId}`);
           }
         }

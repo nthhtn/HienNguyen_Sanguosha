@@ -8,6 +8,7 @@ import { TPipe } from '../i18n/t.pipe';
 import { generalDisplayName, kingdomDisplayName } from '../labels';
 import { CardArt } from './card-art';
 import { RoleBadge } from './role-badge';
+import { seatPortraitGeneralId } from './lubu-form';
 import { VictoryColumn, VictoryMember, cardsPerRow, victoryColumns } from './victory-columns';
 
 // An Identity result's headline and subline, by the winning side the result names.
@@ -17,6 +18,8 @@ const SIDE_HEADLINES: Readonly<Record<string, { headline: MessageKey; sub: Messa
   traitor: { headline: 'over.sideWins.traitor', sub: 'over.sub.side.traitor' },
   landlord: { headline: 'over.sideWins.landlord', sub: 'over.sub.side.landlord' },
   peasant: { headline: 'over.sideWins.peasant', sub: 'over.sub.side.peasant' },
+  lubu: { headline: 'over.sideWins.lubu', sub: 'over.sub.side.lubu' },
+  ally: { headline: 'over.sideWins.ally', sub: 'over.sub.side.ally' },
 };
 
 // Reveal beats (spec "Reveal sequence"), in ms from the board appearing.
@@ -60,7 +63,7 @@ const LIGHT_AFTER_LAST = 500;
                 <li class="m" [class.fallen]="!m.survived" [class.alive]="m.survived">
                   <span class="avatar">
                     @if (m.mainGeneralId; as main) {
-                      <app-card-art [skin]="true" [id]="main" [label]="general(main)" size="tiny" />
+                      <app-card-art [skin]="true" [id]="portraitOf(m, main)" [label]="general(main)" size="tiny" />
                     } @else {
                       <span class="initial">{{ initial(m) }}</span>
                     }
@@ -79,7 +82,9 @@ const LIGHT_AFTER_LAST = 500;
                       <span class="generals">{{ pair }}</span>
                     }
                     <span class="state">
-                      @if (m.survived) {
+                      @if (m.retreating) {
+                        <span aria-hidden="true">↺</span> {{ 'over.retreating' | t }}
+                      } @else if (m.survived) {
                         <span aria-hidden="true">✓</span> {{ 'over.survived' | t }}
                       } @else {
                         <span aria-hidden="true">✕</span> {{ 'over.fallen' | t }}
@@ -310,6 +315,10 @@ export class VictoryBoard implements OnInit {
         return t('over.group.LandlordSide');
       case 'Peasants':
         return t('over.group.Peasants');
+      case 'LubuSide':
+        return t('over.group.LubuSide');
+      case 'Allies':
+        return t('over.group.Allies');
       case 'UnknownRole':
         return t('over.group.UnknownRole');
       default:
@@ -320,6 +329,11 @@ export class VictoryBoard implements OnInit {
   protected count(col: VictoryColumn): string {
     const n = col.members.length;
     return n === 1 ? this.i18n.t('over.player') : this.i18n.t('over.players', { n });
+  }
+
+  // Lü Bu shows the picture of the form he ended in (Hulao Gate).
+  protected portraitOf(m: VictoryMember, id: string): string {
+    return seatPortraitGeneralId({ role: m.role ?? undefined, marks: m.marks }, id);
   }
 
   protected general(id: string): string {

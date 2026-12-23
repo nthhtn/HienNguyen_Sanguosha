@@ -1,5 +1,5 @@
 import type { CardInstance, CardPlayedEvent, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
-import { abilityUseKey, drawPileTop } from 'engine';
+import { abilityUseKey, drawPileTop, isInPlay } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
@@ -114,7 +114,7 @@ export const astrology: SkillDefinition = {
     }),
   ],
   onStep: (state, step) => {
-    const living = state.seats.filter((s) => !s.eliminated).length;
+    const living = state.seats.filter(isInPlay).length;
     const cards = drawPileTop(state, Math.min(5, living));
     if (cards.length === 0) return [];
     return [{

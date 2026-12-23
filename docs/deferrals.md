@@ -229,6 +229,106 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A new view or log event carries seats in another shape.
 
+### Hulao Gate: Balance and Lü Bu's Weapon
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - **Balance.** In bot-only games the Allies win 29 of 30 (59 of 60 over seeds 1-60).
+  - **Weapon.** The Lü Bu bot keeps equipping a Weapon after the flip, which switches off Divine Halberd.
+- **Why it waits.**
+  - The simulator test checks correct play, not balance, and tuning was out of scope.
+- **Revisit when.**
+  - Hulao Gate bots are next tuned.
+
+### Hulao Gate: Stale death-penalty offer
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - The death-penalty offer can go stale when Memory (OKF Bu Lianshi) heals the seat first. This can happen in a normal game: The mode's `packIds` include `okf`, so Bu Lianshi can be dealt to an Ally.
+  - **Consequence.** A wasted Recover offer: The seat is offered Recover 1 HP though it is no longer hurt.
+  - **Possible fix.** Decide between Recover and Draw when the choice opens, not when the death is handled.
+- **Why it waits.**
+  - The cost is small: One wasted offer in a rare sequence.
+- **Revisit when.**
+  - The death penalty is next touched, or a player reports it.
+
+### Hulao Gate: No flip on a max HP loss
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Lü Bu does not flip on `MaxHpReducedEvent`, only on damage and HP loss.
+- **Why it waits.**
+  - Ma Dai's Sneak Attack (OKF) can lower his max HP, but it goes through `LoseHpEffect` first, so the flip still fires.
+  - No other card or skill in the mode lowers his max HP.
+- **Revisit when.**
+  - A skill that reduces max HP without an HP loss can reach Lü Bu in this mode.
+
+### Hulao Gate: Death listeners on other seats miss a Retreat
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Skills of other seats that listen for an elimination do not fire when an Ally retreats, because `applyRetreat` discards the seat's cards inline and never eliminates it.
+  - **Unnatural Death (Cao Pi).** It listens on `before:DiscardZoneEffect` for an eliminated seat (`generals/forest.ts`), so a Cao Pi Ally does not take a retreating Ally's cards.
+  - **Breaking Links.** It listens on `after:SeatEliminatedEvent` (`generals/mountain.ts`), but it is in the `god` pack, which the mode does not deal.
+  - The dead Ally's own death skills and the death penalty do run, on `after:SeatDiedEvent`.
+- **Why it waits.**
+  - The cost is small: A Cao Pi Ally does not take a retreating Ally's cards. The ruling of 2026-12-21 was to record it, with no engine change.
+- **Revisit when.**
+  - Another death listener of another seat matters in Hulao Gate, or Retreat's discard is next reworked.
+
+### Hulao Gate: Lü Bu's form picture is missing where no seat is known
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Lü Bu keeps his normal art wherever a picture is drawn from a General id alone, with no seat or flip mark to read.
+  - These are the General picks in the selection panel and the choice dialog, and the Compete, Judgment and Ask panels.
+- **Why it waits.**
+  - Each needs its seat passed down to the picture; the cost is small and the seat tiles, dialogs and victory board, where the form is seen, are done.
+- **Revisit when.**
+  - A Hulao Gate screen shows Lü Bu in one of those panels and the old art looks wrong.
+
+### Hulao Gate: Retreat is not stored as a result
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - `closeGame` in `server/rooms/roomService.ts` saves seat results only for `DEFAULT_MODE_ID` (Guozhan), so no Hulao Gate seat result is stored at all.
+  - `server/profile/seatResults.ts` stores only `eliminated`, so once Hulao Gate seats are stored, a seat that ended in Retreat would be recorded as not eliminated.
+- **Why it waits.**
+  - The profile shows no per-seat detail for modes other than Guozhan yet.
+- **Revisit when.**
+  - The profile stores seat results for Hulao Gate.
+
+### Hulao Gate: Vietnamese is draft
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - All Hulao Gate Vietnamese text is draft.
+  - Lü Bu is spelled "Lã Bố", as in the existing General data.
+  - The terms Retreat, Regroup and Marshal await native review.
+- **Why it waits.**
+  - A native speaker reviews new Vietnamese (`npm run i18n:status`).
+- **Revisit when.**
+  - A native speaker reviews the draft.
+
+### Hulao Gate: Development only, no Library pages
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - **Production.** The mode is `production: false`.
+  - **Library.** `inLibrary: false`: The mode has no Library pages.
+- **Why it waits.**
+  - The developer has not played it yet.
+- **Revisit when.**
+  - The developer has played the mode: Flip `production` and add the Library pages.
+
 ## Game setup
 
 ### The Identity deck (`identity`) in Game Setup
@@ -255,20 +355,20 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A pack changes how many seats Guozhan can deal.
 
-### Lobby sides before Hulao Gate
+### Lobby sides hint is positional for two sides
 
 - **Priority.** Not ranked: It is shared with other modes. See [Identity by priority](#identity-by-priority).
 
+- **Done in Hulao Gate's groundwork.**
+  - The hint is generic and every mode's side ids are checked for `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
 - **What is missing.**
-  - The `lobby.sidesNeeded` hint names Landlord and Peasants (`{landlord}` and `{peasant}` params).
+  - The `lobby.sidesNeeded` hint template is still positional for two sides, so a mode with three or more sides needs a rework.
   - `lobby-sides.ts` builds the `lobby.side.<id>` and `lobby.moveTo.<id>` keys with `as MessageKey` casts, which skip key checking.
   - Members with a null or unknown side show in no column (only dev rooms from before migration 0010).
 - **Why it waits.**
-  - Landlord is the only mode with sides today.
+  - Landlord and Hulao Gate both have two sides.
 - **Revisit when.**
-  - Before another mode declares sides (Hulao Gate):
-    - Make the `lobby.sidesNeeded` hint generic or per mode.
-    - Add a spec that every side id of every registered mode has `lobby.side.<id>` and `lobby.moveTo.<id>` keys.
+  - A mode declares three or more sides.
 
 ### The online mode picker has rough edges
 

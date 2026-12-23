@@ -246,6 +246,12 @@ export function actionHistory(
       case 'SeatSavedEvent':
         status(event.seatId, tr('history.saved', { seat: name(event.seatId) }));
         break;
+      case 'SeatRetreatedEvent':
+        status(event.seatId, tr('history.retreated', { seat: name(event.seatId) }));
+        break;
+      case 'SeatRegroupedEvent':
+        status(event.seatId, tr('history.regrouped', { seat: name(event.seatId) }));
+        break;
       case 'SeatEliminatedEvent':
         status(event.seatId, tr('history.eliminated', { seat: name(event.seatId) }));
         break;
@@ -279,6 +285,8 @@ export function actionHistory(
           action(tr('history.namedSuit', { chooser, suit: suitSymbol(shows.suit) }));
         } else if (shows.kind === 'label' && reason.kind === 'partner-reward') {
           action(tr(shows.text === 'Recover 1 HP' ? 'history.partnerReward.recover' : 'history.partnerReward.draw', { seat: chooser }));
+        } else if (shows.kind === 'label' && reason.kind === 'death-penalty') {
+          action(tr(shows.text === 'Recover 1 HP' ? 'history.deathPenalty.recover' : 'history.deathPenalty.draw', { seat: chooser }));
         } else if (shows.kind === 'label' && reason.kind === 'peasant-reward') {
           action(tr(shows.text === 'Recover 1 HP' ? 'history.peasantReward.recover' : 'history.peasantReward.draw', { seat: chooser }));
         } else if (shows.kind === 'label' && reason.kind === 'ability' && reason.cardId) {

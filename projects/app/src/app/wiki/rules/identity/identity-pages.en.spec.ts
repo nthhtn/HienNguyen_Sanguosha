@@ -1,3 +1,4 @@
+import { cardArtUrl } from 'content';
 import { BANNED_ON_IDENTITY, readIdentityPage, readRulesPage } from './testing';
 
 // The English text and links of the Identity pages, pinned, like rules.en.spec.ts does for Guozhan's.
@@ -52,6 +53,48 @@ describe('the Identity rules pages in English', () => {
       expect(text).toContain('Domineer');
       expect(whole).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');
     });
+  });
+
+  describe('Hulao Gate entry', () => {
+    it('keeps its text and links', async () => {
+      const { text, links } = await readRulesPage('other/hulao-gate');
+      expect({ text, links }).toMatchSnapshot();
+    });
+
+    it('names nothing that belongs to Guozhan', async () => {
+      expect((await readRulesPage('other/hulao-gate')).text.filter((line) => BANNED_ON_IDENTITY.test(line))).toEqual([]);
+    });
+
+    it('four sections of rules and the skills of both sides with their texts, with their contents list', async () => {
+      const { el, text } = await readRulesPage('other/hulao-gate');
+      expect(text[0]).toBe('Hulao Gate');
+      expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'flip', 'allies', 'winning', 'skills']);
+      expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Setup', 'The Flip', 'The Allies', 'Winning', 'Skills']);
+      expect(el.querySelectorAll('section ul > li')).toHaveLength(16);
+      for (const skill of ['Matchless', 'Horsemanship', 'Asura', 'Divine Wrath', 'Divine Halberd', 'Reforge']) expect(text).toContain(skill);
+      // Every skill shows its text, the printed two included.
+      expect(el.querySelectorAll('h5 + p')).toHaveLength(6);
+      expect([...el.querySelectorAll('h5 + p')].every((p) => p.textContent!.trim() !== '')).toBe(true);
+      // Card names are links to nothing but text, in the language of the page.
+      expect(text.join(' ')).toContain('without Lightning and Capture');
+    });
+  });
+
+  it('Hulao Gate groups the skills by form, each Lü Bu form with its picture', async () => {
+    const { el } = await readRulesPage('other/hulao-gate');
+    const groups = [...el.querySelectorAll('#skills .group')];
+    const names = (g: Element) => [...g.querySelectorAll('h5')].map((h) => h.textContent!.trim());
+    expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Divine Lü Bu', 'Enraged God of War', "The Allies' Skill"]);
+    expect(names(groups[0])).toEqual(['Matchless', 'Horsemanship']);
+    expect(names(groups[1])).toEqual(['Asura', 'Divine Wrath', 'Divine Halberd']);
+    expect(names(groups[2])).toEqual(['Reforge']);
+    const imgs = groups.map((g) => g.querySelector('img'));
+    expect(imgs[0]!.getAttribute('src')).toBe(cardArtUrl('hulao-lu-bu'));
+    expect(imgs[1]!.getAttribute('src')).toBe(cardArtUrl('hulao-lu-bu-enraged'));
+    expect(imgs.map((i) => i?.getAttribute('alt') ?? null)).toEqual(['Divine Lü Bu', 'Enraged God of War', null]);
+    expect(imgs[0]!.getAttribute('loading')).toBe('lazy');
+    expect(groups[1].querySelector('.note')!.textContent!.trim()).toBe('Lü Bu gains these skills when he flips.');
+    expect(groups[0].querySelector('.note')).toBeNull();
   });
 
   it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {
