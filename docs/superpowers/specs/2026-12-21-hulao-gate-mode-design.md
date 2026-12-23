@@ -115,7 +115,7 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 
 - **No bidding or candidate choice for Lü Bu.**
 - **No God Generals:** The `god` pack is not in the mode's `packIds`.
-- **No new art:** The first form uses the existing Lü Bu portrait; the flip shows as a notice and a changed form label.
+- **No new Generals for the art:** Each form has its own portrait (see "Changes during the build"), but they are skin ids, not Generals; the flip also shows as a notice and a changed form label.
 - **No change to Identity, Landlord or Kingdom Wars behaviour.**
 
 ## Anti-goals
@@ -212,7 +212,6 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 ## Open items
 
 - **Production:** Turning the mode on for production is a separate decision.
-- **Art:** A second portrait for the Enraged God of War is possible later.
 
 ## Changes during the build
 
@@ -232,4 +231,5 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
   - **Breaking Links:** It listens on elimination too, but it is in the `god` pack, which the mode does not deal.
   - **Ruling:** Recorded, with no engine change. See `docs/deferrals.md`, "Hulao Gate: Death listeners on other seats miss a Retreat".
 - **A chain wave and the third Retreat:** Damage resolves one seat at a time, a chain link included. If Lü Bu's chained fire damage retreats the last free Ally, Lü Bu wins at once and the rest of the wave is dropped, so a chained Lü Bu next in the wave takes no damage. `hulaoGate.spec.ts` pins it, and the rules page says so.
+- **Two portraits:** The Divine Lü Bu and the Enraged God of War have their own pictures, the skin ids `hulao-lu-bu` and `hulao-lu-bu-enraged` (classic art set, Qun folder, with face crops). `seatPortraitGeneralId` (`lubu-form.ts`) picks the id from the seat's role and flip mark, and every seat portrait in a game uses it. `FinalSeatView.marks` carries the flip to the victory board. Other modes keep the normal Lü Bu art.
 - **Vietnamese spelling:** Lü Bu is "Lã Bố" in all new text, as in the existing General data.
