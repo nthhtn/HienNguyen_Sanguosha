@@ -1,4 +1,4 @@
-import { baseSkillId } from 'content';
+import { baseSkillId, equipSlotOf } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
@@ -37,6 +37,21 @@ function swiftTargets(view: GameState, me: Seat, registry: ContentRegistry, rank
     .filter((s) => !rank || !targetWasted(view, me, sha ? usedCardOf(sha, registry) : null, s, registry))
     .map((s) => s.id);
   return rankHarmTargets(view, me, ids, rank, lowestHpFirst);
+}
+// Stabilize the Nation: the cards worth sending back to their owner's hand, best first. A hurt ally's Silver Lion heals it;
+// a foe loses its armor or mount, or a weapon whose loss shortens its reach (which draws a card).
+function returnable(view: GameState, me: Seat, registry: ContentRegistry): { seatId: string; cardId: string; value: number }[] {
+  return others(view, me)
+    .flatMap((s) =>
+      (view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).map((c) => {
+        const slot = equipSlotOf(c.definitionId);
+        const reaches = slot === 'weapon' && (registry.cards.get(c.definitionId)?.weaponRange ?? 1) > 1;
+        const value = isAlly(me, s, view) ? (c.definitionId === 'silver-lion' && hurt(s) ? 4 : 0) : c.definitionId === 'silver-lion' && hurt(s) ? 0 : slot === 'armor' ? 3 : reaches ? 2 : slot === 'weapon' ? 0 : 1;
+        return { seatId: s.id, cardId: c.instanceId, value };
+      }),
+    )
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value);
 }
 const handSize = (view: GameState, seat: Seat) => view.zones.find((z) => z.id === seat.hand.zoneId)?.cards.length ?? 0;
 
@@ -145,9 +160,10 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
     }
     // Strong Wine: a token for an ally or himself, never for a foe; setting tokens aside is always fine.
-    // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
+    // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase), and never one on one:
+    // skipping every Play Phase then stalls the game.
     case 'self-defense':
-      return me.maxCombinedHp - me.combinedHp >= 2;
+      return me.maxCombinedHp - me.combinedHp >= 2 && others(view, me).length > 1;
     // Persuade: with a card of 9 or more to compete with, and a foe holding cards.
     case 'persuade':
       return handCards(view, me).some((c) => c.rank >= 9) && others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0);
@@ -318,6 +334,10 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Production: the least useful card offered.
     case 'production':
       return leastUseful(view, registry, eligible).slice(0, 1);
+    case 'stabilize-the-nation': {
+      const best = returnable(view, me, registry).find((r) => eligible.includes(r.seatId));
+      return best ? [best.seatId] : 'cancel';
+    }
     // Lure: the foe holding the most cards.
     case 'lure': {
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && handSize(view, s) > 0).sort((a, b) => handSize(view, b) - handSize(view, a));
@@ -659,6 +679,11 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     case 'bold-strategy':
       return choice.options[0]?.id ?? null;
     // Eavesdrop: a foe's Equipment over a card. Surrender, answered by the seat given the cards: heal a friend, else harm.
+    case 'stabilize-the-nation': {
+      const seatId = (choice.reason as { targetSeatId?: string }).targetSeatId;
+      const best = returnable(view, me, registry).find((r) => r.seatId === seatId);
+      return best?.cardId ?? null;
+    }
     case 'eavesdrop': {
       const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
       const card = choice.options.find((o) => o.shows.kind === 'card');
@@ -827,6 +852,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return true;
     case 'green-vesicle':
       return spare.length > 0 && (hurt(me) || allies.some(hurt));
+    // Stabilize the Nation: only when taking a card back helps.
+    case 'stabilize-the-nation':
+      return returnable(view, me, registry).length > 0;
     // Cautious Action: 2 cards for 1 only pays when the Discard Phase would take them anyway.
     case 'cautious-action':
       return handCards(view, me).length - me.combinedHp >= 2;
@@ -911,7 +939,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

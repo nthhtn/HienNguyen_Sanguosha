@@ -1450,5 +1450,15 @@
         "text": "Kỹ năng bắt buộc. Trong lượt của Ngô Ý, mỗi khi ông dùng 1 lá bài, khoảng cách từ ông tới người chơi khác giảm 1 tới hết lượt. Trong lượt của ông, nếu khoảng cách tới mọi người chơi khác đều là 1, ông bỏ qua Giáp của họ và Sát của ông có thể chỉ định thêm 1 mục tiêu."
       }
     }
+  },
+  "zhu-zhi": {
+    "name": "Chu Trị",
+    "title": "Vương sự mĩ cổ",
+    "skills": {
+      "stabilize-the-nation": {
+        "name": "An quốc",
+        "text": "Một lần mỗi giai đoạn ra bài, Chu Trị có thể chọn 1 lá trang bị của một người chơi khác để người đó thu về tay. Sau đó, nếu số người chơi trong tầm tấn công của họ vì vậy mà giảm, ông rút 1 lá bài."
+      }
+    }
   }
 }
