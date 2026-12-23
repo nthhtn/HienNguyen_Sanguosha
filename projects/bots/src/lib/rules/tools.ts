@@ -11,21 +11,21 @@ type PlayCard = Extract<Action, { kind: 'PlayCardAction' }>;
 
 const living = (view: GameState) => view.seats.filter(isInPlay);
 const alliesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => s.id !== ctx.me.id && isAlly(ctx.me, s, ctx.view));
-const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
+export const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
 const foesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => isFoe(ctx, s));
-const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
+export const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
 
 // The plays of a card, from `actions`, by its definition id.
-const playsOf = (ctx: BotRuleContext, actions: Action[], definitionId: string): PlayCard[] =>
+export const playsOf = (ctx: BotRuleContext, actions: Action[], definitionId: string): PlayCard[] =>
   actions.filter((a): a is PlayCard => a.kind === 'PlayCardAction' && definitionIdOf(ctx.view, a.cardInstanceId) === definitionId);
-const untargetedPlay = (plays: PlayCard[]) => plays.find((p) => p.targets.length === 0 && !p.pickTargets);
-const seatOf = (view: GameState, seatId: string | undefined) => view.seats.find((s) => s.id === seatId);
+export const untargetedPlay = (plays: PlayCard[]) => plays.find((p) => p.targets.length === 0 && !p.pickTargets);
+export const seatOf = (view: GameState, seatId: string | undefined) => view.seats.find((s) => s.id === seatId);
 const targetOf = (ctx: BotRuleContext, p: PlayCard) => {
   const [target] = p.targets;
   return target?.kind === 'seat' ? seatOf(ctx.view, target.seatId) : undefined;
 };
 // Best first by the ranker, then seat order.
-const byRank = (ctx: BotRuleContext) => (a: Seat, b: Seat) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index;
+export const byRank = (ctx: BotRuleContext) => (a: Seat, b: Seat) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index;
 
 // Amass (early): played when at least one ally exists, as they all draw 2 and discard 2 with the bot.
 // Alone, it is kept: it costs a card for a reshuffle of two, unless the card is surplus (rule D1).

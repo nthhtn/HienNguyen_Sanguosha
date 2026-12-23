@@ -1,12 +1,15 @@
 import { fireFanRule, tridentGlaiveRule } from './equipment';
 import { botRules, BotRuleRegistry } from './registry';
+import { allianceFeastRule, breastplateRule, drowningRule, fightTogetherRule } from './strategic-advantage';
 import { benevolenceRule, femmeFataleRule, impetusForConflictsRule } from './skills';
 import { allyFarAttackNearRule, amassRule, ascertainRule, blazeRule, chainsRule, harvestRule } from './tools';
 import { wuxieKingdomRule } from './wuxie-guo';
 
-// Kingdom Wars card and skill knowledge for the bot, keyed by card or skill id.
+// Kingdom Wars card and skill knowledge for the bot (the Strategic Advantage pack's included), keyed by card
+// or skill id.
 export const KINGDOM_WARS_RULES: BotRuleRegistry = botRules([
   amassRule, allyFarAttackNearRule, harvestRule, ascertainRule, chainsRule, blazeRule,
   wuxieKingdomRule, fireFanRule, tridentGlaiveRule,
   femmeFataleRule, impetusForConflictsRule, benevolenceRule,
+  drowningRule, fightTogetherRule, allianceFeastRule, breastplateRule,
 ]);

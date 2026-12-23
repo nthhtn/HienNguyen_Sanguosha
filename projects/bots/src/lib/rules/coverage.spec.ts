@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { buildContentRegistry } from 'content';
+import { buildContentRegistry, packDeckEntries } from 'content';
 import { IGNORED, LEGACY_HANDLED } from './coverage';
 import { KINGDOM_WARS_RULES } from './kingdom-wars';
 
@@ -9,6 +9,12 @@ import { KINGDOM_WARS_RULES } from './kingdom-wars';
 const deckCardIds = (): string[] => {
   const deck = JSON.parse(readFileSync(join(__dirname, '../../../../content/data/decks/kingdom-wars/deck.json'), 'utf8'));
   return [...new Set<string>(deck.entries.map((e: { cardId: string }) => e.cardId))];
+};
+
+// The pack's cards the registry has: one of a later part is not required until it is registered.
+const packIds = (): string[] => {
+  const { cards } = buildContentRegistry();
+  return packDeckEntries('strategicAdvantage').map((e) => e.cardId).filter((id) => cards.has(id));
 };
 
 const decisionSkillIds = (): string[] => {
@@ -23,7 +29,7 @@ const decisionSkillIds = (): string[] => {
 };
 
 describe('bot coverage of the Kingdom Wars deck', () => {
-  const required = [...deckCardIds(), ...decisionSkillIds()];
+  const required = [...new Set([...deckCardIds(), ...packIds()]), ...decisionSkillIds()];
   const lists = (id: string): string[] => [
     ...(KINGDOM_WARS_RULES.has(id) ? ['KINGDOM_WARS_RULES'] : []),
     ...(LEGACY_HANDLED.includes(id) ? ['LEGACY_HANDLED'] : []),

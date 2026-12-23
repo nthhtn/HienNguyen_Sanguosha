@@ -204,6 +204,12 @@ function decide(
       const pick = choiceActions.find((a) => a.optionId === (wants ? 'use' : 'decline'));
       if (pick) return take(pick);
     }
+    // A Tool's own choice for a target (Drowning, Alliance Feast): that Tool's rule picks.
+    if (choiceNow.reason.kind === 'choice') {
+      const optionId = ruleFor(features, choiceNow.reason.card.as)?.choose?.(ruleContext(me), choiceNow);
+      const pick = choiceActions.find((a) => a.optionId === optionId);
+      if (pick) return take(pick);
+    }
     // A skill's pick of a seat, a suit or a label, or who gets given cards.
     if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))))) {
       const abilityId = choiceNow.reason.abilityId;
