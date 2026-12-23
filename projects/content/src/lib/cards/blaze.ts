@@ -21,7 +21,7 @@ export const blazeCard: CardDefinition = {
       .sort((a, b) => a.index - b.index)
       .filter((s) => s.id !== ctx.seatId && isInPlay(s) && handOf(state, s.id).length > 0 && !untargetableBy(state, s.id, 'blaze', registry))
       .map((s) => [{ kind: 'seat' as const, seatId: s.id }]),
-  play: (_state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]])),
+  play: (_state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, ctx.targets)),
   onTarget: (state, { tool, userSeatId, target }) => {
     if (target.kind !== 'seat') return [];
     const hand = handOf(state, target.seatId);

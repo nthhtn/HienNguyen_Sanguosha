@@ -16,6 +16,8 @@ export function holdsAnyCard(state: GameState, seatId: string): boolean {
 // single face-down option (its card is picked at random), then each worn and
 // judgment card face up. Each option moves its card to `toZoneId`.
 // `judgment: false` leaves the Judgment slot out (Feedback).
+const discardPileOf = (state: GameState): string | undefined => state.zones.find((z) => z.kind === 'discardPile')?.id;
+
 export function seatCardOptions(state: GameState, ownerSeatId: string, toZoneId: string, { judgment = true }: { judgment?: boolean } = {}): ChoiceOption[] {
   const owned = (kind: string) => state.zones.filter((z) => z.ownerSeatId === ownerSeatId && z.kind === kind);
   const options: ChoiceOption[] = [];
@@ -29,7 +31,7 @@ export function seatCardOptions(state: GameState, ownerSeatId: string, toZoneId:
   }
   for (const zone of [...owned('equip'), ...(judgment ? owned('judgment') : [])]) {
     for (const card of zone.cards) {
-      options.push({ id: card.instanceId, shows: { kind: 'card', card }, effects: [{ kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId }] });
+      options.push({ id: card.instanceId, shows: { kind: 'card', card }, effects: [{ kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId, ...(toZoneId === discardPileOf(state) ? { discard: true as const } : {}) }] });
     }
   }
   return options;
@@ -59,7 +61,7 @@ export function pickACardTool({ id, name, verb, maxDistance }: PickACardToolSpec
           !untargetableBy(state, target.seatId, id, registry, playColour(state, ctx, registry)) &&
           (maxDistance === undefined || toolsIgnoreDistance(state, ctx.seatId, registry) || seatDistance(state, ctx.seatId, target.seatId, registry) <= maxDistance)
       ),
-    play: (state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]])),
+    play: (state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, ctx.targets)),
     onTarget: (state, { tool, userSeatId, target }) => {
       const user = state.seats.find((s) => s.id === userSeatId);
       if (target.kind !== 'seat' || !user) return [];

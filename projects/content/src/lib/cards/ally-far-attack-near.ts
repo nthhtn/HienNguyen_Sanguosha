@@ -19,7 +19,7 @@ export const allyFarAttackNearCard: CardDefinition = {
       return theirs !== null && theirs !== mine && !untargetableBy(state, target.seatId, 'ally-far-attack-near', registry, playColour(state, ctx, registry));
     });
   },
-  play: (_state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]])),
+  play: (_state, ctx) => (ctx.respondingTo || ctx.targets.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, ctx.targets)),
   onTarget: (_state, { userSeatId, target }) =>
     target.kind !== 'seat'
       ? []

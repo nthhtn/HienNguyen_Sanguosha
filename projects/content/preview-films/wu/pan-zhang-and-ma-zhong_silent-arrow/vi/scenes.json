@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "Wu",
+  "palettes": {
+    "Wei": "#3f6fd8",
+    "Shu": "#d84a3f",
+    "Wu": "#2f9e58",
+    "Qun": "#8a7f8c"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#0E2A1D",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Phan Chương và Mã Trung: Ám tiễn",
+      "dur": 8.0,
+      "desc": "Silent Arrow (Pan Zhang and Ma Zhong, Wu): damage to a seat that cannot reach them is 1 more."
+    }
+  ]
+}

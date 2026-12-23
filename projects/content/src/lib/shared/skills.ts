@@ -59,7 +59,7 @@ export function skillDamage(owner: GeneralOwner, targetSeatId: string, amount = 
 // Each card to the discard pile, in order.
 export function discardMoves(state: GameState, cardInstanceIds: readonly string[]): Effect[] {
   const discardPileId = requireZoneOfKind(state.zones, 'discardPile').id;
-  return cardInstanceIds.map((cardInstanceId) => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: discardPileId }));
+  return cardInstanceIds.map((cardInstanceId) => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: discardPileId, discard: true as const }));
 }
 
 interface SelectionSpec {

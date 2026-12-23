@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Yu Fan",
+  "nameZh": "虞翻",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Release Into Abyss",
+      "nameZh": "纵玄",
+      "text": "Whenever Yu Fan discards cards, he may place them on the top of the deck instead of discarding them."
+    },
+    {
+      "name": "Blunt Words",
+      "nameZh": "直言",
+      "text": "At the end of his turn, Yu Fan may choose any character. That character reveals the top card of the deck. If it is an equipment card, they equip it and recover 1 unit of health. Otherwise, the card is placed in their hand."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-21",
+    "genderFrom": "developer (2026-12-21)",
+    "statsFrom": "developer (2026-12-21): Wu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-yu-fan"
+  },
+  "title": "Crazy Scholar",
+  "titleZh": "狂直之士"
+}

@@ -478,8 +478,8 @@ export const takeover: SkillDefinition = {
       return [ask(owner, compete, [], seatId)];
     },
   },
-  onStep: (state, step) => {
-    const competing = competeStep(state, step);
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     // 'result': if Sun Ce won, both Compete cards go to his hand.
     if (!step.data?.['won'] || !isLiving(state, step.owner.seatId)) return [];

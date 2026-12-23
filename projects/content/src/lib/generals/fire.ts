@@ -80,7 +80,7 @@ export const rouseTheTiger: SkillDefinition = {
     ],
   },
   onStep: (state, step, registry) => {
-    const competing = competeStep(state, step);
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     const { owner } = step;
     if (step.step === 'chosen') return competeStart(state, owner, picked(step)[0], 'result');
@@ -231,8 +231,8 @@ export const heavensJustice: SkillDefinition = {
       selectionOf(state, owner, { of: 'seats', eligibleIds: competable(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [] }),
     ],
   },
-  onStep: (state, step) => {
-    const competing = competeStep(state, step);
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     const { owner } = step;
     if (step.step === 'chosen') return competeStart(state, owner, picked(step)[0], 'result');

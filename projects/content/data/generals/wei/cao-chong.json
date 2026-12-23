@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Cao Chong",
+  "nameZh": "曹冲",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Weigh the Elephant",
+      "nameZh": "称象",
+      "text": "Whenever Cao Chong is damaged, he can reveal the top 4 cards of the deck. He may then choose any combination of these cards, as long as the sum of their numerical values is less than 13. He puts the chosen cards into his hand and discards the rest."
+    },
+    {
+      "name": "Benevolence",
+      "nameZh": "仁心",
+      "text": "When another character is on the brink of death, Cao Chong can give them his entire hand, provided he has at least 1 card. If he does, he flips his character card and allows the other player to recover 1 unit of health."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-cao-chong"
+  },
+  "title": "Caring Child Prodigy",
+  "titleZh": "仁爱的神童"
+}

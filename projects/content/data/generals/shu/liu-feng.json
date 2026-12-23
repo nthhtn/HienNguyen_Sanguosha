@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Liu Feng",
+  "nameZh": "刘封",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Fallen Heir",
+      "nameZh": "陷嗣",
+      "text": "At the beginning of his turn, Liu Feng can select up to 2 other players. He takes 1 card from each and places them on his character card, representing Betrayals. Other characters can discard 2 Betrayals to use a Sha on Liu Feng."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-liu-feng"
+  },
+  "title": "Shamed Tiger Walking to his Death",
+  "titleZh": "骑虎之殇"
+}

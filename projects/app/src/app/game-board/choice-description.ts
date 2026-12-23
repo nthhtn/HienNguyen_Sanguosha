@@ -30,6 +30,14 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'galloping-less': { key: 'choice.label.gallopingLess', params: () => ({}) },
   'whirlwind-attack': { key: 'choice.label.whirlwindAttack', params: () => ({}) },
   'whirlwind-damage': { key: 'choice.label.whirlwindDamage', params: () => ({}) },
+  'burn-discard': { key: 'choice.label.burnDiscard', params: (n) => ({ n: n[0] }) },
+  'burn-damage': { key: 'choice.label.burnDamage', params: () => ({}) },
+  'persuade-add': { key: 'choice.label.addTarget', params: () => ({}) },
+  'persuade-remove': { key: 'choice.label.removeTarget', params: () => ({}) },
+  'corporal-discard': { key: 'choice.label.discardOtherType', params: () => ({}) },
+  'defense-discard': { key: 'choice.label.discardOtherType', params: () => ({}) },
+  'corporal-flip': { key: 'choice.label.corporalFlip', params: (n) => ({ n: n[0] }) },
+  'defense-recover': { key: 'choice.label.defenseRecover', params: () => ({}) },
 };
 
 // The language's wording of a label the engine sent, found from its English text alone (the

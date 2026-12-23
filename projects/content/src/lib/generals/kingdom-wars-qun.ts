@@ -354,7 +354,7 @@ const doubleEdged: SkillDefinition = {
   ],
   // 'pick': whom to compete with; 'chosen': compete; 'result': the Sha, or the Play Phase ends; 'sha': the Sha at the picked seat.
   onStep: (state, step, registry) => {
-    const competing = competeStep(state, step);
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     const { owner } = step;
     if (!isLiving(state, owner.seatId)) return [];

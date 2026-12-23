@@ -1,3 +1,4 @@
+import { NO_TOOLS_FLAG } from './cardFlags';
 import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
@@ -41,6 +42,26 @@ export function cardBarredAsSelf(state: GameState, seatId: string, card: CardIns
 }
 
 export function getLegalActions(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
+  const actions = legalActionsOf(state, seatId, registry);
+  // NO_TOOLS_FLAG: the turn owner may not use a Tool this turn, played, answered (Wuxie) or converted into one.
+  if (!registry || state.turn.ownerSeatId !== seatId || !state.turn.flags?.[NO_TOOLS_FLAG]) return actions;
+  const isTool = (definitionId: string) => registry.cards.get(registry.cards.get(definitionId)?.playsAs ?? definitionId)?.category === 'tool';
+  const definitionOfCard = (cardInstanceId: string) => state.zones.flatMap((z) => z.cards).find((c) => c.instanceId === cardInstanceId)?.definitionId;
+  const asTool = (action: Action): boolean => {
+    if (action.kind === 'PlayCardAction' || action.kind === 'RespondAction') {
+      const id = definitionOfCard(action.cardInstanceId);
+      return !!id && isTool(id);
+    }
+    if (action.kind === 'UseConversionAction') {
+      const owned = conversionsOf(state, seatId, registry).find((o) => o.conversion.id === action.via.conversionId && sameAbilityOwner(o.owner, action.via.owner));
+      return !!owned && isTool(owned.conversion.as);
+    }
+    return false;
+  };
+  return actions.filter((a) => !asTool(a));
+}
+
+function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
   if (state.result) return [];
 
   // An unknown seat, or one out of play (eliminated or retreating), can never act, whether or not it happens to

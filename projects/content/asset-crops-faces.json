@@ -2482,5 +2482,71 @@
     25,
     140,
     140
+  ],
+  "classic/qun/fuhuanghou": [
+    135,
+    95,
+    210,
+    210
+  ],
+  "classic/qun/liru": [
+    130,
+    105,
+    220,
+    220
+  ],
+  "classic/shu/guanping": [
+    180,
+    170,
+    210,
+    210
+  ],
+  "classic/shu/jianyong": [
+    205,
+    110,
+    210,
+    210
+  ],
+  "classic/shu/liufeng": [
+    170,
+    70,
+    200,
+    200
+  ],
+  "classic/wei/caochong": [
+    190,
+    110,
+    230,
+    230
+  ],
+  "classic/wei/guohuai": [
+    195,
+    85,
+    210,
+    210
+  ],
+  "classic/wei/manchong": [
+    160,
+    90,
+    210,
+    210
+  ],
+  "classic/wu/panzhangmazhong": [
+    5,
+    100,
+    380,
+    380
+  ],
+  "classic/wu/yufan": [
+    190,
+    110,
+    210,
+    210
+  ],
+  "classic/wu/zhuran": [
+    190,
+    80,
+    190,
+    190
   ]
 }

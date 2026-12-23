@@ -687,3 +687,169 @@ describe('Liu Biao (Self Defense)', () => {
     expect(picked(decide(lb(3)))).toBe('decline');
   });
 });
+
+describe('Cao Chong (Weigh the Elephant, Benevolence)', () => {
+  const cc = { generals: { 'seat-a': ['cao-chong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('Weigh the Elephant: always used', () => {
+    expect(picked(decide(asking(table({}, cc), 'weigh-the-elephant')))).toBe('use');
+  });
+
+  it('Weigh the Elephant: takes the most valuable card that fits, then Done', () => {
+    // The revealed cards sit in the public processing zone, where the bot can read what they are.
+    const base = table({}, cc);
+    const choice: GameState = {
+      ...base,
+      zones: base.zones.map((z) => (z.kind === 'processing' ? { ...z, cards: [card('s', 'shan', 'spade', 2), card('p', 'peach', 'heart', 4)] } : z)),
+      pendingChoice: {
+        id: 'w', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', 'weigh-the-elephant'), abilityId: 'weigh-the-elephant' },
+        options: [
+          { id: 's', shows: { kind: 'card', card: card('s', 'shan', 'spade', 2) }, effects: [] },
+          { id: 'p', shows: { kind: 'card', card: card('p', 'peach', 'heart', 4) }, effects: [] },
+          { id: 'x', shows: { kind: 'card', card: card('x', 'sha', 'club', 12) }, disabled: true, effects: [] },
+          { id: 'done', shows: { kind: 'label', text: 'Done' }, effects: [] },
+        ],
+      },
+    };
+    expect(picked(decide(choice))).toBe('p');
+    const noneFit: GameState = { ...choice, pendingChoice: { ...choice.pendingChoice!, options: choice.pendingChoice!.options.filter((o) => o.id === 'x' || o.id === 'done') } };
+    expect(picked(decide(noneFit))).toBe('done');
+  });
+
+  it('Benevolence: saves an ally on the Brink of Death, never a foe', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'shan')] }, cc), 'benevolence');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('decline');
+  });
+});
+
+describe('Guo Huai (Refined Strategy)', () => {
+  it('uses it whenever offered', () => {
+    const gh = { generals: { 'seat-a': ['guo-huai', 'filler-dong-zhuo'] as [string, string] } };
+    expect(picked(decide(asking(table({}, gh), 'refined-strategy')))).toBe('use');
+  });
+});
+
+describe('Man Chong (Corporal Punishment, Defense Strategy)', () => {
+  const mc = { generals: { 'seat-a': ['man-chong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('Defense Strategy: asks against a foe, not an ally', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'shan')] }, mc), 'defense-strategy');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+
+  const choiceOf = (abilityId: string, ids: [string, string], cards: Record<string, CardInstance[]>): GameState => ({
+    ...table(cards, mc),
+    pendingChoice: {
+      id: 'c', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-b', abilityId), abilityId },
+      options: ids.map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] })),
+    },
+  });
+
+  it('the one who must decide discards a spare card of another type, else gives way', () => {
+    const spare = choiceOf('defense-strategy', ['defense-discard', 'defense-recover'], { 'seat-a:hand': [card('s1', 'break', 'club', 2)] });
+    expect(picked(decide(spare))).toBe('defense-discard');
+    const valuable = choiceOf('defense-strategy', ['defense-discard', 'defense-recover'], { 'seat-a:hand': [card('p1', 'peach', 'heart', 2)] });
+    expect(picked(decide(valuable))).toBe('defense-recover');
+    const corporal = choiceOf('corporal-punishment', ['corporal-discard', 'corporal-flip'], { 'seat-a:hand': [card('p1', 'peach', 'heart', 2)] });
+    expect(picked(decide(corporal))).toBe('corporal-flip');
+  });
+});
+
+describe('Guan Ping (Dragon Roar)', () => {
+  const gp = { generals: { 'seat-a': ['guan-ping', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+
+  it('uses it for himself or an ally with a spare card, never for a foe', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('h', 'break', 'club', 3)] }, gp), 'dragon-roar');
+    expect(picked(decide(withTarget(ask, 'seat-a')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('decline');
+  });
+
+  it('keeps a Peach rather than spend it', () => {
+    const ask = asking(table({ 'seat-a:hand': [card('p', 'peach', 'heart', 3)] }, gp), 'dragon-roar');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+});
+
+describe('Liu Feng (Fallen Heir)', () => {
+  const lf = { generals: { 'seat-a': ['liu-feng', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+
+  it('is used at the start of his turn', () => {
+    expect(picked(decide(asking(table({}, lf), 'fallen-heir')))).toBe('use');
+  });
+});
+
+describe('Jian Yong (Persuade, Ignore Formalities)', () => {
+  const jy = { generals: { 'seat-a': ['jian-yong', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } as const };
+
+  it('Persuade: with a high card and a foe holding cards', () => {
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 11)], 'seat-c:hand': [card('c', 'shan', 'club', 2)] }, jy), 'persuade')))).toBe('use');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 4)], 'seat-c:hand': [card('c', 'shan', 'club', 2)] }, jy), 'persuade')))).toBe('decline');
+  });
+
+  it('Ignore Formalities: always kept', () => {
+    expect(picked(decide(asking(table({}, jy), 'ignore-formalities')))).toBe('use');
+  });
+});
+
+describe('Pan Zhang and Ma Zhong (Seize Weapon)', () => {
+  const pz = { generals: { 'seat-a': ['pan-zhang-and-ma-zhong', 'filler-dong-zhuo'] as [string, string] } };
+  it('spends a spare card for a Weapon, never a Peach', () => {
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'break', 'club', 3)] }, pz), 'seize-weapon')))).toBe('use');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('p', 'peach', 'heart', 3)] }, pz), 'seize-weapon')))).toBe('decline');
+  });
+});
+
+describe('Zhu Ran (Nerves of Steel)', () => {
+  const zr = { generals: { 'seat-a': ['zhu-ran', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  const onTurnOf = (owner: string, hand: number) => table({ 'seat-a:hand': Array.from({ length: hand }, (_, i) => card(`h${i}`, 'shan', 'heart', 2 + i)) }, { ...zr, owner });
+
+  it('ends a foe\'s turn, never an ally\'s', () => {
+    expect(picked(decide(asking(onTurnOf('seat-c', 3), 'nerves-of-steel')))).toBe('use');
+    expect(picked(decide(asking(onTurnOf('seat-b', 3), 'nerves-of-steel')))).toBe('decline');
+  });
+
+  it('ends his own turn only with little left to play', () => {
+    expect(picked(decide(asking(onTurnOf('seat-a', 4), 'nerves-of-steel')))).toBe('decline');
+    expect(picked(decide(asking(onTurnOf('seat-a', 1), 'nerves-of-steel')))).toBe('use');
+  });
+});
+
+describe('Yu Fan (Release Into Abyss, Blunt Words)', () => {
+  const yf = { generals: { 'seat-a': ['yu-fan', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wei', 'seat-d': 'Qun' } as const };
+  it('uses both asks', () => {
+    expect(picked(decide(asking(table({}, yf), 'release-into-abyss')))).toBe('use');
+    expect(picked(decide(asking(table({}, yf), 'blunt-words')))).toBe('use');
+  });
+});
+
+describe('Empress Fu (Anxious Fear, Plead)', () => {
+  const ef = { generals: { 'seat-a': ['empress-fu', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Wei', 'seat-d': 'Wu' } as const };
+  it('Anxious Fear: against a foe whose turn starts, with a high card', () => {
+    const hand = { 'seat-a:hand': [card('h', 'shan', 'heart', 11)] };
+    expect(picked(decide(asking(table(hand, { ...ef, owner: 'seat-c' }), 'anxious-fear')))).toBe('use');
+    expect(picked(decide(asking(table(hand, { ...ef, owner: 'seat-b' }), 'anxious-fear')))).toBe('decline');
+    expect(picked(decide(asking(table({ 'seat-a:hand': [card('h', 'shan', 'heart', 4)] }, { ...ef, owner: 'seat-c' }), 'anxious-fear')))).toBe('decline');
+  });
+  it('Plead: always asked for', () => {
+    expect(picked(decide(asking(table({}, ef), 'plead')))).toBe('use');
+  });
+});
+
+describe('Li Ru (Vanishing Act, Extermination, Burn the City)', () => {
+  const lr = { generals: { 'seat-a': ['li-ru', 'filler-dong-zhuo'] as [string, string] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Wei', 'seat-d': 'Wu' } as const };
+  const withTarget = (s: GameState, targetSeatId: string): GameState => ({ ...s, pendingChoice: { ...s.pendingChoice!, reason: { ...s.pendingChoice!.reason, targetSeatId } as never } });
+  it('Vanishing Act: only against a non-ally', () => {
+    const ask = asking(table({}, lr), 'vanishing-act');
+    expect(picked(decide(withTarget(ask, 'seat-c')))).toBe('use');
+    expect(picked(decide(withTarget(ask, 'seat-b')))).toBe('decline');
+  });
+  it('Extermination: always asked for', () => {
+    expect(picked(decide(asking(table({}, lr), 'extermination')))).toBe('use');
+  });
+});

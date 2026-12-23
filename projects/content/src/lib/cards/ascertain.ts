@@ -48,7 +48,7 @@ export const ascertainCard: CardDefinition = {
   play: (_state, ctx) => {
     if (ctx.respondingTo) return [];
     if (ctx.targets.length === 0) return recastEffects(ctx.seatId);
-    return toolOnTargets(ctx.card, ctx.seatId, [ctx.targets[0]]);
+    return toolOnTargets(ctx.card, ctx.seatId, ctx.targets);
   },
   // The pick of what to look at. It names no card or General: the cards are
   // read when the look opens (the 'ascertain-look' step).

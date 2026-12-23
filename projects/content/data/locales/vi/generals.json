@@ -1170,5 +1170,147 @@
         "text": "Một lần mỗi lượt, Chung Hội có thể bỏ 1 \"Quyền\" và chọn một người chơi bất kỳ rút 2 lá bài. Nếu người đó có nhiều bài trên tay hơn Chung Hội, ông gây 1 sát thương cho họ."
       }
     }
+  },
+  "cao-chong": {
+    "name": "Tào Xung",
+    "title": "Thần đồng nhân ái",
+    "skills": {
+      "weigh-the-elephant": {
+        "name": "Xưng tượng",
+        "text": "Mỗi khi Tào Xung nhận sát thương, ông có thể lật 4 lá bài trên cùng của chồng bài rút, rồi chọn một tổ hợp bất kỳ trong số đó sao cho tổng điểm nhỏ hơn 13. Ông nhận các lá đã chọn vào bài trên tay, các lá còn lại bị bỏ."
+      },
+      "benevolence": {
+        "name": "Nhân tâm",
+        "text": "Khi một người chơi khác hấp hối, nếu Tào Xung còn ít nhất 1 lá bài trên tay, ông có thể đưa toàn bộ bài trên tay cho người đó. Nếu làm vậy, ông lật mặt và người đó hồi 1 Sinh lực."
+      }
+    }
+  },
+  "guo-huai": {
+    "name": "Quách Hoài",
+    "title": "Trấn giữ Tần Ung",
+    "skills": {
+      "refined-strategy": {
+        "name": "Tinh sách",
+        "text": "Khi giai đoạn bỏ bài của Quách Hoài bắt đầu, nếu trong lượt này ông đã dùng ít nhất X lá bài, ông có thể rút 2 lá bài. X là Sinh lực hiện có của ông khi giai đoạn bỏ bài bắt đầu."
+      }
+    }
+  },
+  "man-chong": {
+    "name": "Mãn Sủng",
+    "title": "Mưu sĩ chính trị và quân sự",
+    "skills": {
+      "corporal-punishment": {
+        "name": "Tuấn hình",
+        "text": "Một lần mỗi lượt, Mãn Sủng có thể chọn một người chơi khác và bỏ bất kỳ số lá bài trên tay nào. Người đó phải bỏ một lá bài trên tay thuộc loại khác với mọi lá Mãn Sủng đã bỏ. Nếu không làm được, người đó lật mặt và rút X lá bài, X là số lá Mãn Sủng đã bỏ."
+      },
+      "defense-strategy": {
+        "name": "Ngự sách",
+        "text": "Khi Mãn Sủng nhận sát thương, ông có thể cho xem 1 lá bài trên tay. Nguồn gây sát thương phải bỏ một lá bài thuộc loại khác, nếu không Mãn Sủng hồi 1 Sinh lực."
+      }
+    }
+  },
+  "guan-ping": {
+    "name": "Quan Bình",
+    "title": "Trung thần hiếu tử",
+    "skills": {
+      "dragon-roar": {
+        "name": "Long ngâm",
+        "text": "Mỗi khi một người chơi dùng Sát trong giai đoạn ra bài của mình, Quan Bình có thể bỏ một lá bài bất kỳ để người chơi đó được dùng thêm 1 lá Sát trong lượt. Nếu lá Sát đó màu đỏ, Quan Bình rút 1 lá bài."
+      }
+    }
+  },
+  "liu-feng": {
+    "name": "Lưu Phong",
+    "title": "Hổ nhục đi đến cái chết",
+    "skills": {
+      "fallen-heir": {
+        "name": "Hãm tự",
+        "text": "Khi lượt của Lưu Phong bắt đầu, ông có thể chọn tối đa 2 người chơi khác, lấy từ mỗi người 1 lá bài và đặt lên thẻ Tướng của mình, gọi là \"Nghịch\". Người chơi khác có thể bỏ 2 lá \"Nghịch\" để dùng Sát vào Lưu Phong."
+      }
+    }
+  },
+  "jian-yong": {
+    "name": "Giản Ung",
+    "title": "Ung dung bàn luận như gió",
+    "skills": {
+      "persuade": {
+        "name": "Xảo thuyết",
+        "text": "Khi giai đoạn ra bài của Giản Ung bắt đầu, ông có thể đấu điểm với một người chơi khác. Nếu thắng, ông có thể tăng hoặc giảm 1 số mục tiêu của lá bài Cơ bản hoặc Tool không trì hoãn kế tiếp ông dùng trong lượt này. Mục tiêu thêm không bị giới hạn khoảng cách. Nếu thua, ông không thể dùng Tool trong phần còn lại của lượt."
+      },
+      "ignore-formalities": {
+        "name": "Túng thích",
+        "text": "Mỗi khi Giản Ung đấu điểm, ông có thể lấy lá bài đấu điểm của người thua."
+      }
+    }
+  },
+  "pan-zhang-and-ma-zhong": {
+    "name": "Phan Chương và Mã Trung",
+    "title": "Bắt rồng hàng hổ",
+    "skills": {
+      "seize-weapon": {
+        "name": "Đoạt đao",
+        "text": "Khi Phan Chương và Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay."
+      },
+      "silent-arrow": {
+        "name": "Ám tiễn",
+        "text": "Kỹ năng bắt buộc. Khi Phan Chương và Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1."
+      }
+    }
+  },
+  "zhu-ran": {
+    "name": "Chu Nhiên",
+    "title": "Đô đốc bất động",
+    "skills": {
+      "nerves-of-steel": {
+        "name": "Đảm thủ",
+        "text": "Mỗi khi Chu Nhiên gây sát thương, ông có thể rút ngay 1 lá bài và kết thúc lượt hiện tại. Mọi hiệu ứng còn lại bị bỏ qua khi kỹ năng này được kích hoạt."
+      }
+    }
+  },
+  "yu-fan": {
+    "name": "Ngu Phiên",
+    "title": "Kẻ sĩ cuồng trực",
+    "skills": {
+      "release-into-abyss": {
+        "name": "Túng huyền",
+        "text": "Mỗi khi Ngu Phiên bỏ bài, ông có thể đặt các lá bài đó lên đầu chồng bài rút thay vì bỏ chúng."
+      },
+      "blunt-words": {
+        "name": "Trực ngôn",
+        "text": "Khi lượt của Ngu Phiên kết thúc, ông có thể chọn một người chơi bất kỳ. Người đó lật lá bài trên cùng của chồng bài rút. Nếu là lá trang bị, người đó trang bị nó và hồi 1 Sinh lực. Nếu không, lá bài vào bài trên tay người đó."
+      }
+    }
+  },
+  "empress-fu": {
+    "name": "Phục Hoàng hậu",
+    "title": "Canh bạc cuối cùng",
+    "skills": {
+      "anxious-fear": {
+        "name": "Chuế khủng",
+        "text": "Khi một người chơi khác bắt đầu lượt của họ, nếu Phục Hoàng hậu đã mất Sinh lực, bà có thể đấu điểm với người đó. Nếu thắng, người đó bỏ qua giai đoạn ra bài. Nếu không thắng, khoảng cách của người đó đến bà được tính là 1 cho đến hết lượt."
+      },
+      "plead": {
+        "name": "Cầu viện",
+        "text": "Khi Phục Hoàng hậu là mục tiêu của một lá Sát, bà có thể chọn một người chơi thứ ba có bài trên tay. Người đó phải cho xem 1 lá bài và đưa nó cho bà. Nếu lá bài đó không phải Thiểm, người đó cũng trở thành mục tiêu của lá Sát."
+      }
+    }
+  },
+  "li-ru": {
+    "name": "Lý Nho",
+    "title": "Ma sĩ",
+    "skills": {
+      "vanishing-act": {
+        "name": "Tuyệt sách",
+        "text": "Trong lượt của Lý Nho, khi một người chơi khác mất lá bài trên tay cuối cùng, Lý Nho có thể gây 1 sát thương cho người đó."
+      },
+      "extermination": {
+        "name": "Diệt kế",
+        "text": "Khi Lý Nho dùng một lá Tool đen chỉ có 1 mục tiêu, ông có thể chọn thêm 1 mục tiêu cho cùng lá bài đó."
+      },
+      "burn-the-city": {
+        "name": "Phần thành",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, Lý Nho có thể buộc mọi người chơi khác bỏ X lá bài hoặc chịu 1 sát thương lửa. X là số lá bài trong khu trang bị của người đó, tối thiểu 1."
+      }
+    }
   }
 }
