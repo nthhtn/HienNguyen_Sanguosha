@@ -1,4 +1,4 @@
-import { CardInstance, EngineEvent, GameState, Seat, isFaceUpZoneKind } from 'engine';
+import { CardInstance, EngineEvent, GameState, Seat, isFaceUpZone } from 'engine';
 
 type FoldDefinition<E extends EngineEvent> = (state: GameState, event: E, target: GameState) => GameState;
 
@@ -76,15 +76,18 @@ const isShown = (card: CardInstance | undefined): card is CardInstance => !!card
 
 // The face a card shows on landing in `zoneId`, masked like a redacted hidden card unless the viewer may see it there:
 // in a face-up zone, the face the target shows (wherever the card is by then) or the event carries; in a hidden zone
-// (a hand, the Draw Pile), only where the target shows it face up, or in the viewer's own hand. A card public
-// now must not show in a hand the viewer could not see into when it was there.
+// (a hand, the Draw Pile, a secret pile), only where the target shows it face up, the event carries it (a secret
+// pile's owner), or in the viewer's own hand. A card public now must not show in a hand or pile the viewer could
+// not see into when it was there.
 function faceIn(zoneId: string, instanceId: string, state: GameState, target: GameState, fromEvent?: CardInstance): CardInstance {
-  const kind = (state.zones.find((z) => z.id === zoneId) ?? target.zones.find((z) => z.id === zoneId))?.kind;
+  const zone = state.zones.find((z) => z.id === zoneId) ?? target.zones.find((z) => z.id === zoneId);
   const shown = target.zones.flatMap((z) => z.cards).find((c) => c.instanceId === instanceId);
-  if (kind && isFaceUpZoneKind(kind)) return (isShown(shown) ? shown : undefined) ?? (isShown(fromEvent) ? fromEvent : undefined) ?? masked(instanceId);
+  if (zone && isFaceUpZone(zone)) return (isShown(shown) ? shown : undefined) ?? (isShown(fromEvent) ? fromEvent : undefined) ?? masked(instanceId);
   const there = target.zones.find((z) => z.id === zoneId);
   const inPlace = there?.cards.find((c) => c.instanceId === instanceId);
   if (isShown(inPlace)) return inPlace;
+  // An event names a card entering a hidden zone only to the owner of a secret pile.
+  if (isShown(fromEvent)) return fromEvent;
   // A hand the target shows face-up cards in is the viewer's own: a card that passed through it was seen there.
   const ownHand = there?.kind === 'hand' && there.cards.some(isShown);
   return ownHand && isShown(shown) ? shown : masked(instanceId);

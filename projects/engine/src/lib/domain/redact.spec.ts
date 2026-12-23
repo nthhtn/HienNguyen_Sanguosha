@@ -1,4 +1,4 @@
-import { redactEventsForSeat, redactStateForSeat } from './redact';
+import { isFaceUpZone, redactEventsForSeat, redactStateForSeat } from './redact';
 import type { EngineEvent } from '../pipeline/events';
 import { createSeat, createPlayer } from './factories';
 import { getActingSeatIds } from '../rules/activeSeat';
@@ -724,5 +724,30 @@ describe('redactStateForSeat roles', () => {
       expect(view.seats[3].kingdom).toBe('hidden');
       expect(view.seats[3].combinedHp).toBe(0);
     });
+  });
+});
+
+describe('a secret pile', () => {
+  const peach = { instanceId: 'p', definitionId: 'peach', suit: 'heart' as const, rank: 4 };
+  const moved: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'p', fromZoneId: 'seat-a:hand', toZoneId: 'seat-a:stars', card: peach };
+  const state: GameState = { ...makeState(), zones: [...makeZones(), { id: 'seat-a:stars', kind: 'pile', ownerSeatId: 'seat-a', secret: true, cards: [peach] }] };
+
+  it('is not a face-up zone, though a pile without the secret flag is', () => {
+    expect(isFaceUpZone({ kind: 'pile', secret: true })).toBe(false);
+    expect(isFaceUpZone({ kind: 'pile' })).toBe(true);
+    expect(isFaceUpZone({ kind: 'hand' })).toBe(false);
+  });
+
+  it('names a card moved into a secret pile to its owner only', () => {
+    const [own] = redactEventsForSeat(state, [moved], 'seat-a');
+    const [other] = redactEventsForSeat(state, [moved], 'seat-b');
+    expect(own).toEqual(moved);
+    expect(other).toEqual({ kind: 'CardMovedEvent', cardInstanceId: 'p', fromZoneId: 'seat-a:hand', toZoneId: 'seat-a:stars' });
+    expect(moved.kind === 'CardMovedEvent' && moved.card).toBeDefined();
+  });
+
+  it('hides it in the log of the state as well', () => {
+    const log = redactStateForSeat({ ...state, log: [moved] }, 'seat-b').log;
+    expect(JSON.stringify(log)).not.toContain('peach');
   });
 });

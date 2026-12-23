@@ -1,4 +1,4 @@
-import { generalInstances, isFaceUpZoneKind, redactEventsForSeat, redactStateForSeat } from 'engine';
+import { generalInstances, isFaceUpZone, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { CardInstance, ContentRegistry, EngineEvent, GameState, Seat } from 'engine';
 
 const HIDDEN = 'hidden';
@@ -25,12 +25,12 @@ export function secretGeneralIds(state: GameState, viewerSeatId: string | null, 
 }
 
 // The real cards `viewerSeatId` can't see, by instance id: other seats' hands
-// and the draw pile, bar the cards it is arranging.
+// and secret piles and the draw pile, bar the cards it is arranging.
 function hiddenCards(state: GameState, viewerSeatId: string): Map<string, CardInstance> {
   const shown = new Set(state.pendingArrangement?.seatId === viewerSeatId ? state.pendingArrangement.cardInstanceIds : []);
   const hidden = new Map<string, CardInstance>();
   for (const zone of state.zones) {
-    if (isFaceUpZoneKind(zone.kind) || (zone.kind === 'hand' && zone.ownerSeatId === viewerSeatId)) continue;
+    if (isFaceUpZone(zone) || ((zone.kind === 'hand' || zone.secret) && zone.ownerSeatId === viewerSeatId)) continue;
     for (const card of zone.cards) if (!shown.has(card.instanceId)) hidden.set(card.instanceId, card);
   }
   return hidden;
@@ -128,23 +128,26 @@ export function findRoleLeaks(state: GameState, view: object, viewerSeatId: stri
   return leaks;
 }
 
-// What `events` (the log every seat sees) give away, judged against `state`,
-// the state right after them.
-export function findEventLeaks(state: GameState, events: readonly EngineEvent[]): string[] {
+// What `events`, as `viewerSeatId` gets them, give away, judged against `state`,
+// the state right after them. General ids are judged for every seat: the log is shared.
+export function findEventLeaks(state: GameState, events: readonly EngineEvent[], viewerSeatId: string): string[] {
   const leaks: string[] = [];
   const generals = secretGeneralIds(state, null);
-  const zoneKinds = new Map(state.zones.map((z) => [z.id, z.kind]));
+  const zones = new Map(state.zones.map((z) => [z.id, z]));
   events.forEach((event, i) => {
     walk(
       event,
       (v, path) => {
-        if (typeof v === 'string' && generals.has(v)) leaks.push(`log ${event.kind}: ${path} names hidden General ${v}`);
+        if (typeof v === 'string' && generals.has(v)) leaks.push(`${viewerSeatId}: log ${event.kind}: ${path} names hidden General ${v}`);
       },
       `events[${i}]`
     );
     if (event.kind === 'CardMovedEvent' && event.card) {
-      const kind = zoneKinds.get(event.toZoneId);
-      if (kind && !isFaceUpZoneKind(kind)) leaks.push(`log CardMovedEvent into ${event.toZoneId} shows ${event.card.definitionId}`);
+      const zone = zones.get(event.toZoneId);
+      // A secret pile's owner sees what goes into it.
+      if (zone && !isFaceUpZone(zone) && !(zone.secret && zone.ownerSeatId === viewerSeatId)) {
+        leaks.push(`${viewerSeatId}: log CardMovedEvent into ${event.toZoneId} shows ${event.card.definitionId}`);
+      }
     }
   });
   return leaks;
@@ -237,10 +240,11 @@ export function findStepLeaks(prev: GameState, next: GameState, registry?: Conte
   const events = next.log.slice(prev.log.length);
   for (const seat of next.seats) {
     const { rng, log, ...view } = redactStateForSeat(next, seat.id);
+    const sent = redactEventsForSeat(next, events, seat.id);
     leaks.push(...findViewLeaks(next, view, seat.id));
-    if (registry) leaks.push(...findSkillLeaks(next, view, redactEventsForSeat(next, events, seat.id), seat.id, registry));
+    leaks.push(...findEventLeaks(next, sent, seat.id));
+    if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry));
   }
-  leaks.push(...findEventLeaks(next, events));
   leaks.push(...findReshuffleLeaks(prev, next));
   return leaks;
 }

@@ -107,7 +107,7 @@ describe('findEventLeaks', () => {
       { kind: 'CardMovedEvent', cardInstanceId: 'card-4', fromZoneId: 'draw', toZoneId: 'seat-1:hand', card: card('card-4', 'duel') },
       { kind: 'CardMovedEvent', cardInstanceId: 'card-2', fromZoneId: 'seat-0:hand', toZoneId: 'discard', card: card('card-2', 'sha') },
     ];
-    expect(findEventLeaks(state, events)).toEqual([expect.stringContaining('seat-1:hand')]);
+    expect(findEventLeaks(state, events, 'seat-0')).toEqual([expect.stringContaining('seat-1:hand')]);
   });
 
   it("reports a face-down General named in the log, any seat's", () => {
@@ -116,7 +116,26 @@ describe('findEventLeaks', () => {
       { kind: 'FormChosenEvent', seatId: 'seat-0', generalId: 'g-b', skillId: 'x' },
       { kind: 'FormChosenEvent', seatId: 'seat-0', generalId: 'g-a', skillId: 'x' },
     ];
-    expect(findEventLeaks(state, events)).toEqual([expect.stringContaining('g-b')]);
+    expect(findEventLeaks(state, events, 'seat-0')).toEqual([expect.stringContaining('g-b')]);
+  });
+});
+
+describe('a secret pile', () => {
+  const base = table();
+  const state = table({ zones: [...base.zones, { id: 'seat-0:stars', kind: 'pile', ownerSeatId: 'seat-0', secret: true, cards: [card('card-5', 'peach')] }] });
+  const moved: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'card-5', fromZoneId: 'seat-0:hand', toZoneId: 'seat-0:stars', card: card('card-5', 'peach') };
+
+  it("reports another seat's secret pile shown face up, not the viewer's own", () => {
+    const leaky = (seatId: string) => ({ ...sentView(state, seatId), zones: redactStateForSeat(state, 'seat-0').zones });
+    expect(findViewLeaks(state, leaky('seat-1'), 'seat-1')).toEqual(expect.arrayContaining([expect.stringContaining('card-5 as peach')]));
+    expect(findViewLeaks(state, sentView(state, 'seat-0'), 'seat-0')).toEqual([]);
+    expect(findViewLeaks(state, sentView(state, 'seat-1'), 'seat-1')).toEqual([]);
+  });
+
+  it('reports a card named on its way into the pile to anyone but the owner', () => {
+    expect(findEventLeaks(state, [moved], 'seat-1')).toEqual([expect.stringContaining('seat-0:stars')]);
+    expect(findEventLeaks(state, [moved], 'seat-0')).toEqual([]);
+    expect(findEventLeaks(state, redactEventsForSeat(state, [moved], 'seat-1'), 'seat-1')).toEqual([]);
   });
 });
 
