@@ -175,6 +175,17 @@ describe('Lü Bu’s flip', () => {
     expect(handOf(after, 'seat-0')).toHaveLength(6);
   });
 
+  // The board shows the flip at its own beat: one public SeatTransformedEvent right after the hit, before the extra turn.
+  it('logs the flip as one SeatTransformedEvent after the damage and before the extra turn', () => {
+    const after = settle(table({ seats: { 'seat-0': { combinedHp: 5 } }, queue: [hit('seat-0', 2)] }));
+    const log = kinds(after);
+    expect(after.log.filter((e) => e.kind === 'SeatTransformedEvent')).toEqual([{ kind: 'SeatTransformedEvent', seatId: 'seat-0', maxHp: 4, hp: 4 }]);
+    const at = log.indexOf('SeatTransformedEvent');
+    expect(log.indexOf('DamageDealtEvent')).toBeLessThan(at);
+    expect(at).toBeLessThan(log.indexOf('ExtraTurnGrantedEvent'));
+    expect(at).toBeLessThan(log.indexOf('TurnAdvancedEvent'));
+  });
+
   it('flips on HP loss too, and only once', () => {
     const once = settle(table({ seats: { 'seat-0': { combinedHp: 5 } }, queue: [{ kind: 'LoseHpEffect', seatId: 'seat-0', amount: 1 }] }));
     expect(seatOf(once, 'seat-0').maxCombinedHp).toBe(4);

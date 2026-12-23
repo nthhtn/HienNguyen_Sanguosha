@@ -24,3 +24,15 @@ describe('ResetHpEffect', () => {
     expect(state.log).toEqual([]);
   });
 });
+
+describe('TransformSeatEffect', () => {
+  it('resets max HP and HP as ResetHpEffect does and logs only one public SeatTransformedEvent', () => {
+    const { state, events } = applyEffect(table(), { kind: 'TransformSeatEffect', seatId: 'a', maxHp: 4, hp: 4 });
+    const seat = state.seats[0];
+    expect([seat.maxCombinedHp, seat.combinedHp]).toEqual([4, 4]);
+    expect(seat.chained).toBeUndefined();
+    expect(seat.faceDown).toBeUndefined();
+    expect(events).toEqual([{ kind: 'SeatTransformedEvent', seatId: 'a', maxHp: 4, hp: 4 }]);
+    expect(state.log).toEqual(events);
+  });
+});

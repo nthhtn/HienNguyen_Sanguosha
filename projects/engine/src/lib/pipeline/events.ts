@@ -145,6 +145,15 @@ export interface SeatRegroupedEvent {
   seatId: string;
 }
 
+// A seat turned into a new form (TransformSeatEffect, Hulao Gate's flip): max HP and HP are now these, its chain and
+// face-down cleared. Public. Its marks and gained skills change with it, silently or logged after it.
+export interface SeatTransformedEvent {
+  kind: 'SeatTransformedEvent';
+  seatId: string;
+  maxHp: number;
+  hp: number;
+}
+
 // A retreating seat's turn came round with no turns left: a mode's trigger may regroup it (RegroupSeatEffect) before
 // the turn plays. Without one, the seat stays in Retreat and the turn is forfeited.
 export interface SeatRegroupDueEvent {
@@ -313,6 +322,7 @@ export type EngineEvent =
   | SeatRetreatedEvent
   | SeatRegroupedEvent
   | SeatRegroupDueEvent
+  | SeatTransformedEvent
   | SkillGainedEvent
   | SeatSilencedEvent
   | FormChosenEvent

@@ -60,13 +60,14 @@ export function hulaoGatePool(registry: ContentRegistry, addOnPackIds: readonly 
 // Lü Bu's first form has not flipped yet.
 const unflipped = (seat: Seat | undefined): seat is Seat => !!seat && seat.role === 'lubu' && isInPlay(seat) && !seat.marks?.[LUBU_FLIPPED_MARK];
 
-// The flip, in order: the mark (once only), max HP and HP to 4 with no HP events (chain and face-down clear), the three
-// second-form skills on his Main General (Matchless and Horsemanship stay), then the turn in progress is cut short for
-// his extra turn (in his own turn the extra turn replaces it).
+// The flip, in order: the mark (once only), max HP and HP to 4 with no HP events (chain and face-down clear; one public
+// SeatTransformedEvent, so the board shows the new form at its own beat), the three second-form skills on his Main
+// General (Matchless and Horsemanship stay), then the turn in progress is cut short for his extra turn (in his own turn
+// the extra turn replaces it).
 function flipEffects(seatId: string): Effect[] {
   return [
     { kind: 'IncrementEffect', scope: 'seat', seatId, key: LUBU_FLIPPED_MARK, by: 1 },
-    { kind: 'ResetHpEffect', seatId, maxHp: LUBU_SECOND_FORM_HP, hp: LUBU_SECOND_FORM_HP },
+    { kind: 'TransformSeatEffect', seatId, maxHp: LUBU_SECOND_FORM_HP, hp: LUBU_SECOND_FORM_HP },
     ...LUBU_SECOND_FORM_SKILL_IDS.map((skillId): Effect => ({ kind: 'GainSkillEffect', seatId, slot: 'main', skillId })),
     { kind: 'CutShortTurnEffect', extraSeatId: seatId },
   ];

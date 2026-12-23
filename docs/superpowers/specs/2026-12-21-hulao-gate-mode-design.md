@@ -221,8 +221,9 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Death event:** `SeatDiedEvent` is logged only when a mode defines `onUnsavedDeath`.
 - **After death:** Death-time skills run on `after:SeatDiedEvent` for a seat the mode keeps in the game.
 - **Selection:** Lü Bu is public during selection through `publicSeatIds`.
-- **Flip:** There is no flip event: The app derives the flip from the mark `hulao-gate:enraged`.
-- **Reset:** `ResetHpEffect` is silent.
+- **Flip:** The app derives the flip from the mark `hulao-gate:enraged`.
+  - **Flip event:** The flip uses `TransformSeatEffect`, which logs one public `SeatTransformedEvent` right after the hit and before the extra turn. The board's displayed state copies the HP, the mark and the gained skills at that beat, so the portrait and the notice no longer wait for playback to settle.
+- **Reset:** `ResetHpEffect` is silent. No trigger listens to `SeatTransformedEvent`.
 - **Retreat turn:** The retreating turn skip lives in `enterNextPhase`, with the decision in `retreatTurnOf`.
 - **Victory board:** It shows Retreat through `FinalSeatView.retreating`.
 - **What Regroup keeps:** Retreat clears only chain and face-down. Marks, gained skills (`ally-reforge` included), awakening, silence and forms persist, and a spent Limited skill stays spent. The "Regroup details" rule says so now; `retreat.spec.ts` pins that gained skills and marks survive Retreat and Regroup.

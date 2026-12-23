@@ -176,6 +176,9 @@ export type Effect =
   | { kind: 'SetChainedEffect'; seatId: string; chained: boolean }
   // Sets max HP and HP at once, silently (no HP, Recover or max-HP events), and clears chain and face-down: a mode's reset (Hulao Gate's flip).
   | { kind: 'ResetHpEffect'; seatId: string; maxHp: number; hp: number }
+  // A seat turns into a new form (Hulao Gate's flip): ResetHpEffect, then a public SeatTransformedEvent so the board shows
+  // the new form at its own beat. Still no HP, Recover or max-HP events: no trigger listens to SeatTransformedEvent.
+  | { kind: 'TransformSeatEffect'; seatId: string; maxHp: number; hp: number }
   // A chain's wave after `damage` fully resolved: the next seat of `remaining`
   // still living and chained takes `damage` again, at its base amount, marked
   // `chained` so it starts no wave of its own; then the rest follow.
@@ -533,6 +536,11 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const { chained: _chain, faceDown: _faceDown, ...cleared } = seat;
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...cleared, maxCombinedHp: effect.maxHp, combinedHp: effect.hp } : s));
       return { state: { ...state, seats }, events: [] };
+    }
+    case 'TransformSeatEffect': {
+      const reset = applyEffect(state, { kind: 'ResetHpEffect', seatId: effect.seatId, maxHp: effect.maxHp, hp: effect.hp });
+      const event: EngineEvent = { kind: 'SeatTransformedEvent', seatId: effect.seatId, maxHp: effect.maxHp, hp: effect.hp };
+      return { state: { ...reset.state, log: [...reset.state.log, event] }, events: [event] };
     }
     case 'SetChainedEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
