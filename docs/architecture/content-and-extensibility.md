@@ -262,6 +262,11 @@ keeps three ideas apart, plus two notes:
 - **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
 - **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
 
+### Engine hooks added for OKF 2014
+
+- **`SetCardUserEffect`.** In the window where a played card's targets may be rewritten (`REWRITE_TARGETS_FLAG`), a skill may also change who the card resolves from; `Turn.cardUser` holds it until then (Ruin with Slander).
+- **`SHA_FLAGS.oneFewer`.** A turn flag: the turn owner may use 1 Sha fewer (Enemy Foresight).
+
 ### Engine hooks added for OKF 2012
 
 - **`Damage.cause.wine`.** Set by the Sha card when Wine added its extra damage, so a skill can tell a Wine Sha from other extra damage (Reliant on Valor).
@@ -316,7 +321,7 @@ skip the spec.
    `ABILITY_HINTS` line for an ask, selection prompts (`stepSelectionText` looks up
    `<skillId>/<step>` before a step name shared by several skills), and a
    `COMPETE_OUTCOMES` entry for a skill that competes.
-4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: `OKF_2011_GENERAL_IDS` or `OKF_2012_GENERAL_IDS`, which `OKF_GENERAL_IDS` joins, with `pack` and `year` in its data file and its skills in `okf2011.ts` or `okf2012.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
+4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: one list per year, `OKF_2011_GENERAL_IDS` to `OKF_2014_GENERAL_IDS`, which `OKF_GENERAL_IDS` joins, with `pack` and `year` in its data file and its skills in that year's `okf<year>.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
 5. Add its Vietnamese draft to `data/locales/vi/generals.json` and any new
    prose to `prose.json`.
 6. Extend that pack's simulator spec so a seeded game fires the skill (see

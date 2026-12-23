@@ -287,10 +287,10 @@ Left by Identity work, but not specific to it.
 
 ## OKF add-on pack
 
-### The OKF pack is development only and has 11 Generals of 56
+### The OKF pack is development only and lacks the 2015 slice
 
 - **What is missing.**
-  - **Years.** Only the 2011 slice (Cao Zhi, Yu Jin, Zhang Chunhua, Fa Zheng, Ma Su, Xu Shu, Ling Tong, Xu Sheng, Wu Guotai, Chen Gong, Gao Shun) exists. 2012 to 2015 are later slices.
+  - **Years.** The 2011 to 2014 slices exist (45 Generals). 2015 is a later slice.
   - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
   - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
 - **Why it waits.**
@@ -298,27 +298,39 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The slices are in and the developer has played them: Flip `production`, and label or hide the pack in the Wiki.
 
-### Reworked Generals in 2012 and later
+### Reworked Generals and later revisions
 
 - **What is missing.**
-  - **Rework policy.** Zhang Chunhua, Fa Zheng, Xu Shu and Ling Tong are reworked in OKF 2012. The 2011 slice ships the originals; how 2012 treats them (replace, or a differently named variant) is not decided.
+  - **Reworks.** Reworked versions of earlier Generals are skipped in 2014: Only the 11 new Generals are in, in their original 2014 wording.
   - **Lord skills.** The 2015 Lords (Cao Rui, Liu Chen, Sun Xiu) bring Lord skills for OKF.
 - **Why it waits.**
-  - Replacing a General can change how a stored game replays, so the choice belongs to the 2012 slice.
+  - The developer chose new Generals and original wording for the 2014 slice.
 - **Revisit when.**
-  - The 2012 slice is specified.
+  - A rework or later revision is asked for.
 
-### OKF Generals have no art, no death voice and draft Vietnamese
+### OKF Generals have no death voice and draft Vietnamese
 
 - **What is missing.**
-  - **Art and voice.** All 11 Generals show the placeholder portrait and play their Kingdom's cry (`NO_DEATH_VOICE`).
+  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`).
   - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
-  - **Preview films.** Rendered on a contact-sheet check only; nobody has watched them play.
+  - **Preview films.** Checked on still frames only; nobody has watched them play.
   - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
 - **Why it waits.**
-  - The sources have no art or audio, and a native speaker has not reviewed the Vietnamese.
+  - The sources have no audio, and a native speaker has not reviewed the Vietnamese.
 - **Revisit when.**
-  - Art or voice files are supplied, or the Vietnamese review begins.
+  - Voice files are supplied, or the Vietnamese review begins.
+
+### OKF 2014 rules limits
+
+- **What is missing.**
+  - **Loyal Bravery.** Stonebreaking Axe can still force damage after Zhou Cang has given the Shan away.
+  - **Reckless Abandon.** Cards cleared from a whole zone at once are not offered.
+  - **Distant Charge.** Once complete it lasts for the turn, even if Wu Yi then loses a horse.
+  - **Browser check.** No 2014 General has been played in the running app.
+- **Why it waits.**
+  - Each is a rare case, and the browser check is the developer's.
+- **Revisit when.**
+  - The developer plays the pack.
 
 ## Deployment
 
