@@ -136,8 +136,8 @@ export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT
   return deck === 'kingdomWars' ? kingdomWarsWikiCards(category, addOnPackIds) : identityWikiCards(category);
 }
 
-// The Wiki's name for each add-on pack that has cards.
-const CARD_PACKS: Record<string, 'StrategicAdvantage'> = { strategicAdvantage: 'StrategicAdvantage' };
+// The Wiki's name for each add-on pack that has cards (wiki.spec.ts fails for a pack with cards and none here).
+export const CARD_PACKS: Record<string, 'StrategicAdvantage'> = { strategicAdvantage: 'StrategicAdvantage' };
 
 interface KingdomWarsCardData {
   nameZh: string;

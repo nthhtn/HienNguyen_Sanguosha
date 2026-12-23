@@ -14,6 +14,7 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
+import { BigKingdomCrown } from '../big-kingdom-crown';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
@@ -43,7 +44,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 // scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
-  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <ng-template #body>
       <div class="name-row">
@@ -51,7 +52,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
           <img class="ambitionist-mark" [src]="ambitionistIcon" [alt]="'label.kingdom.Ambitionist' | t" />
         }
         @if (bigKingdom()) {
-          <mat-icon class="big-kingdom" role="img" aria-hidden="false" [attr.aria-label]="'seat.bigKingdom' | t" [attr.title]="'seat.bigKingdom' | t">workspace_premium</mat-icon>
+          <app-big-kingdom-crown />
         }
         <span class="name" [attr.title]="name()">{{ shownName() }}</span>
         @if (isBot()) {
@@ -161,7 +162,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .ambitionist-mark { flex: none; width: 14px; height: 14px; }
     .bot { flex: none; width: 16px; height: 16px; font-size: 16px; }
     /* On the name row, which is the Kingdom's colour. */
-    .big-kingdom { flex: none; width: 16px; height: 16px; font-size: 16px; color: #ffe08a; }
+    app-big-kingdom-crown { flex: none; width: 16px; height: 16px; }
     .judgment { flex: none; display: inline-flex; gap: 2px; }
     .judgment-box { width: 12px; height: 16px; border: 1px solid rgb(255 255 255 / 0.8); border-radius: 3px; box-sizing: border-box; background: #e9d49a; }
     .generals { position: relative; flex: 1 1 auto; min-height: 0; display: flex; gap: 2px; padding: 0 5px; }

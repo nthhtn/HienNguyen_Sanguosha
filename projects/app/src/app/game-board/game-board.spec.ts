@@ -28,7 +28,7 @@ import { SeatTile } from './seat-tile';
 import { CompeteDialog } from './compete-dialog';
 import { MusicService, SoundEffects } from '../music.service';
 import { SpritePreload } from '../sprite-preload.service';
-import { Action, GameRules, GameState, cardsOverHandLimit, createRng } from 'engine';
+import { Action, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
 import { GeneralSelection } from './general-selection';
 import { HandView } from './hand-view';
 import { cardDefinitionId } from '../labels';
@@ -862,32 +862,43 @@ describe('GameBoard: the big Kingdom crown', () => {
     TestBed.inject(PlaybackSpeed).speed.set('instant');
   });
 
-  // Every seat shows Wei, so every seat is of a big Kingdom.
-  function crownsWith(rules: GameRules | undefined): number {
+  // The seats that carry a crown on a table where each seat shows the Kingdom given for it, or none (null).
+  function crowned(kingdoms: (Kingdom | null)[], rules: GameRules | undefined): string[] {
     const gameService = TestBed.inject(GameService);
     // Every seat a person, so selection finishes without bot timers.
-    gameService.startFromState(allHumanState(gameService.registry, 3, 1, rules));
+    gameService.startFromState(allHumanState(gameService.registry, kingdoms.length, 1, rules));
     finishSelection(gameService);
     const writable = (gameService as unknown as { _state: WritableSignal<GameState> })._state;
     writable.update((state) => ({
       ...state,
-      seats: state.seats.map((seat) => ({
-        ...seat,
-        kingdom: 'Wei' as const,
-        generals: { main: { ...seat.generals!.main, revealed: true }, deputy: { ...seat.generals!.deputy!, revealed: true } },
-      })),
+      seats: state.seats.map((seat, i) => {
+        const revealed = kingdoms[i] !== null;
+        return {
+          ...seat,
+          kingdom: kingdoms[i] ?? seat.kingdom,
+          allegiance: undefined,
+          generals: { main: { ...seat.generals!.main, revealed }, deputy: { ...seat.generals!.deputy!, revealed } },
+        };
+      }),
     }));
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
-    return (fixture.nativeElement as HTMLElement).querySelectorAll('.big-kingdom').length;
+    const crowns = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.big-kingdom')];
+    return crowns.map((crown) => crown.closest('[data-seat-id]')!.getAttribute('data-seat-id')!).sort();
   }
 
+  const PACK: GameRules = { addOnPackIds: ['strategicAdvantage'] };
+
   it('is on every seat of a big Kingdom in a game with the pack', () => {
-    expect(crownsWith({ addOnPackIds: ['strategicAdvantage'] })).toBe(3);
+    expect(crowned(['Wei', 'Wei', 'Wei'], PACK)).toEqual(['seat-0', 'seat-1', 'seat-2']);
+  });
+
+  it('is on the big Kingdom seats only, not on a small Kingdom seat or a hidden one', () => {
+    expect(crowned(['Wei', 'Wei', 'Shu', null], PACK)).toEqual(['seat-0', 'seat-1']);
   });
 
   it('is on no seat in a game without the pack', () => {
-    expect(crownsWith(undefined)).toBe(0);
+    expect(crowned(['Wei', 'Wei', 'Wei'], undefined)).toEqual([]);
   });
 });
 

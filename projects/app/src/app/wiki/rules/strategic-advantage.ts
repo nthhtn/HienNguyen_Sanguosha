@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { BigKingdomCrown } from '../../game-board/big-kingdom-crown';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { SceneFrame } from './scene/scene-frame';
@@ -8,7 +9,7 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
 // The add-on pack's rules: what it is, and big and small Kingdoms with one example table.
 @Component({
   selector: 'app-rules-strategic-advantage',
-  imports: [TPipe, SceneFrame, SceneGeneral, SceneSeat],
+  imports: [BigKingdomCrown, TPipe, SceneFrame, SceneGeneral, SceneSeat],
   styleUrls: ['./rules-page.css', './scene/scene.css'],
   template: `
     <h2>{{ 'nav.rules.strategicAdvantage' | t }}</h2>
@@ -21,7 +22,7 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
         <li>{{ rule | t }}</li>
       }
     </ul>
-    <p>{{ 'rules.strategicAdvantage.crown' | t }}</p>
+    <p>{{ 'rules.strategicAdvantage.crown' | t }} <app-big-kingdom-crown /></p>
 
     <app-scene caption="rules.strategicAdvantage.exampleCap">
       <div class="scene-row top">

@@ -53,8 +53,12 @@ describe('SeatTile', () => {
   it('crowns a seat of a big Kingdom beside its Kingdom name, and no other', () => {
     const crown = render(makeSeat({ kingdom: 'Wei', generals: shownGenerals() }), { bigKingdom: true }).querySelector('.kingdom + .big-kingdom')!;
     expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
-    expect(crown.getAttribute('aria-hidden')).toBe('false');
     expect(crown.getAttribute('role')).toBe('img');
+    expect(crown.getAttribute('title')).toBe('Big Kingdom');
+    expect(crown.tagName.toLowerCase()).toBe('app-big-kingdom-crown');
+    expect(crown.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    // One box with the Kingdom name, so a wrapping line never parts them.
+    expect(crown.parentElement!.classList).toContain('kingdom-name');
     expect(render(makeSeat()).querySelector('.big-kingdom')).toBeNull();
   });
 

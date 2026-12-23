@@ -64,3 +64,10 @@ describe('RulesMode', () => {
     });
   });
 });
+
+describe('the mode switch on a Guozhan-only page', () => {
+  it('keeps the Guozhan link on the page, and sends Identity to its Overview', () => {
+    expect(rulesModeLink('guozhan', 'strategic-advantage')).toBe('/wiki/rules/strategic-advantage');
+    expect(rulesModeLink('identity', 'strategic-advantage')).toBe('/wiki/rules/identity/overview');
+  });
+});

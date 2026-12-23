@@ -185,7 +185,10 @@ describe('the Strategic Advantage Rules page', () => {
     expect(text).toContain('Not all of its cards are in the game yet');
     expect(text).toContain('Kingdoms tied for the most are all big');
     expect(text).not.toContain('Jade Seal');
-    expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither big nor small']);
+    expect(text).toContain('a gold crown marks each player');
+    expect(el.querySelector('.rules-page app-big-kingdom-crown')!.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(el.querySelector('.rules-mode a.active')!.getAttribute('href')).toBe('/wiki/rules/strategic-advantage');
+    expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither Big Nor Small']);
   });
 
   it('is not listed in a production build, and its address goes to the Overview', async () => {

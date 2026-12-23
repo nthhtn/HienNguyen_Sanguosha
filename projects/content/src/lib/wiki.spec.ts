@@ -1,7 +1,9 @@
 import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { CARD_PACKS, equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { PACKS } from './modes/registry';
+import { packDeckEntries } from './packs';
 import { libraryAddOnPackIds } from './modes/registry';
 import { OKF_GENERAL_IDS } from './generals';
 
@@ -402,6 +404,12 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
     const extra = sha.printings.filter((p) => p.expansion === 'StrategicAdvantage');
     expect(extra).toHaveLength(9);
     expect(extra[0]).toEqual({ suit: 'spade', rank: 4, expansion: 'StrategicAdvantage' });
+  });
+
+  it('has a Wiki name for every pack that brings cards', () => {
+    const withCards = Object.keys(PACKS).filter((id) => packDeckEntries(id).length > 0);
+    expect(withCards).toContain('strategicAdvantage');
+    expect(withCards.filter((id) => !CARD_PACKS[id])).toEqual([]);
   });
 
   it('leaves the Identity cards alone', () => {

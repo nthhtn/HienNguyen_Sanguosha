@@ -67,6 +67,15 @@ describe('PhoneBoard', () => {
     expect(own.querySelector('.tile')!.classList).not.toContain('slim');
   });
 
+  it('crowns the tiles of the big Kingdom seats, and no other', () => {
+    const { fixture, el } = render(4);
+    expect(el.querySelector('.big-kingdom')).toBeNull();
+    fixture.componentRef.setInput('bigKingdomSeatIds', new Set(['seat-0', 'seat-2']));
+    fixture.detectChanges();
+    const crowned = [...el.querySelectorAll('.big-kingdom')].map((crown) => crown.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
+    expect(crowned.sort()).toEqual(['seat-0', 'seat-2']);
+  });
+
   it('offers usable skills as buttons in the action column', () => {
     const { fixture, el } = render(4, 'seat-0', [
       { slot: 'main', skillId: 'a', label: 'Kindness', action: useSkill },
