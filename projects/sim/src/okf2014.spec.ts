@@ -76,4 +76,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Lady Cai, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('lady-cai', ['eavesdrop', 'surrender']);
   }, 2400000);
+
+  it('rule-based bots: Wu Yi, once chosen, fires Distant Charge with no invariant broken', () => {
+    playUntilFired('wu-yi', ['distant-charge']);
+  }, 2400000);
 });

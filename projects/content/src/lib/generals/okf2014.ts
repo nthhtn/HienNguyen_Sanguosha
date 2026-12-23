@@ -8,7 +8,7 @@ import { REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
 import { shaAt } from '../cards/sha';
 import { equipSlotOf } from '../cards/equipment';
 import { holdsDelayed, placeInJudgmentArea } from '../shared/delayed';
-import { untargetableBy } from '../shared/abilities';
+import { ARMOR_OFF, untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
 import { stashMove, stashZoneOf } from '../shared/farm';
 import { CardStep, abilityKey, actedOn, askAtStep, atStep } from '../shared/steps';
@@ -666,4 +666,42 @@ export const surrender: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'lady-cai', skills: [eavesdrop, surrender] }, { id: 'han-hao-shi-huan', skills: [recklessAbandon, boldStrategy] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Distant Charge (Wu Yi, compulsory): on his turn each card he has used brings the other seats 1 closer. Once every one of them is
+// at distance 1, for the rest of the turn their Armor is off and his Sha may take 1 more target.
+function usedThisTurn(state: GameState, seatId: string): number {
+  let uses = 0;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.phase === 'Start') break;
+    if (entry.kind === 'CardPlayedEvent' && entry.seatId === seatId && !(entry.card.as === 'sha' && entry.inResponseTo)) uses++;
+  }
+  return uses;
+}
+// Sets the turn's flags the first time the charge is complete.
+const charge = (state: GameState, owner: GeneralOwner, registry: ContentRegistry): Effect[] => {
+  if (state.turn.ownerSeatId !== owner.seatId || !isLiving(state, owner.seatId) || shaFlag(state, owner.seatId, SHA_FLAGS.extraTarget)) return [];
+  const others = otherLivingSeatIds(state, owner.seatId);
+  if (others.length === 0 || others.some((id) => seatDistance(state, owner.seatId, id, registry) > 1)) return [];
+  return [used(owner, 'charged'), { kind: 'SetTurnFlagEffect', flag: SHA_FLAGS.extraTarget }, ...others.map((id): Effect => ({ kind: 'SetTurnFlagEffect', flag: ARMOR_OFF(id) }))];
+};
+export const distantCharge: SkillDefinition = {
+  id: 'distant-charge',
+  compulsory: true,
+  modifiers: { distanceToOthersFrom: (state, seatId) => (state.turn.ownerSeatId === seatId ? -usedThisTurn(state, seatId) : 0) },
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId,
+      effect: (state, _event, owner, registry) => charge(state, owner, registry),
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId,
+      effect: (state, _event, owner, registry) => charge(state, owner, registry),
+    }),
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, _event, owner) => state.turn.ownerSeatId === owner.seatId,
+      effect: (state, _event, owner, registry) => charge(state, owner, registry),
+    }),
+  ],
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'wu-yi', skills: [distantCharge] }, { id: 'lady-cai', skills: [eavesdrop, surrender] }, { id: 'han-hao-shi-huan', skills: [recklessAbandon, boldStrategy] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

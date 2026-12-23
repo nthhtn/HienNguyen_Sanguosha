@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Wu Yi",
+  "nameZh": "吴懿",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Distant Charge",
+      "nameZh": "奔袭",
+      "text": "Compulsory. During your turn, each time you use 1 card, your distance to other players is reduced by 1 until the turn ends. During your turn, if your distance to every other player is 1, you ignore their Armor and your Sha may target 1 additional player."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-wu-yi"
+  },
+  "title": "Building Power of Cavalry",
+  "titleZh": "建兴鞍辔"
+}

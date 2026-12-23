@@ -1440,5 +1440,15 @@
         "text": "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái phu nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
       }
     }
+  },
+  "wu-yi": {
+    "name": "Ngô Ý",
+    "title": "Yên cương Kiến Hưng",
+    "skills": {
+      "distant-charge": {
+        "name": "Bôn tập",
+        "text": "Kỹ năng bắt buộc. Trong lượt của Ngô Ý, mỗi khi ông dùng 1 lá bài, khoảng cách từ ông tới người chơi khác giảm 1 tới hết lượt. Trong lượt của ông, nếu khoảng cách tới mọi người chơi khác đều là 1, ông bỏ qua Giáp của họ và Sát của ông có thể chỉ định thêm 1 mục tiêu."
+      }
+    }
   }
 }

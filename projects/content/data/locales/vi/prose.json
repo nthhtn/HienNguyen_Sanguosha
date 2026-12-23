@@ -135,7 +135,8 @@
     "reckless-abandon": "Lá cơ bản đen của bạn bị bỏ: đặt nó làm Binh Lương Thốn Đoạn lên người khác",
     "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1",
     "eavesdrop": "Lượt kết thúc mà không nhắm ai: rút 1 lá, hoặc lấy 1 trang bị",
-    "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn"
+    "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn",
+    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu"
   },
   "selection": {
     "reconsider": {

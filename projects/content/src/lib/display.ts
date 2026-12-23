@@ -280,6 +280,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'bold-strategy': "A seat in range starts judging: discard 1 card there as a Sha on it; no damage, draw 1",
   'eavesdrop': "A turn ends with no card used on others: draw 1, or take a worn card",
   'surrender': "Once per game: give all worn cards; the receiver heals you, or damages seats you pick",
+  'distant-charge': "Your turn: each card used brings others 1 closer; all at distance 1, ignore Armor and Sha takes 1 more target",
   'cautious-action': 'Discard 2 cards to draw 1 card',
   'uphold-unity': 'End Phase: show your hand; if it is one colour, up to that many seats draw 1 card',
   'burn-the-city': 'Every other seat discards X cards or takes 1 fire damage (once per game)',

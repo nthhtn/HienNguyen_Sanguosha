@@ -400,3 +400,22 @@ describe('Lady Cai: Surrender', () => {
     expect(dealt && dealt.kind === 'DamageDealtEvent' && dealt.damage.source).toEqual({ kind: 'seat', seatId: 'seat-b' });
   });
 });
+
+describe('Wu Yi: Distant Charge', () => {
+  const wy = { generals: { 'seat-a': ['wu-yi', 'filler-dong-zhuo'] as [string, string] } };
+  const start = () => h.run(table({ 'seat-a:hand': [card('w1', 'crossbow'), card('s1', 'sha')], 'seat-b:equip': [card('a1', 'eight-trigrams')], drawPile: pile }, { ...wy, phase: 'Start' }), []);
+
+  it('each card used brings the others closer, and at distance 1 their Armor is off', () => {
+    let s = start();
+    expect(askedAbout(s)).toBeNull();
+    s = h.play(s, 'w1');
+    expect(s.turn.flags?.['armor-off:seat-b']).toBe(true);
+    s = h.play(s, 's1', 'seat-b');
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
+  });
+
+  it('nothing before the charge is complete', () => {
+    expect(start().turn.flags?.['armor-off:seat-b']).toBeFalsy();
+  });
+});
