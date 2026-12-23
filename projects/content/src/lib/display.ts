@@ -278,6 +278,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'pride': "A male damages you: discard an Equipment card to take 1 less",
   'reckless-abandon': "Your black Basic card is discarded: place it on another player as Starvation",
   'bold-strategy': "A seat in range starts judging: discard 1 card there as a Sha on it; no damage, draw 1",
+  'eavesdrop': "A turn ends with no card used on others: draw 1, or take a worn card",
+  'surrender': "Once per game: give all worn cards; the receiver heals you, or damages seats you pick",
   'cautious-action': 'Discard 2 cards to draw 1 card',
   'uphold-unity': 'End Phase: show your hand; if it is one colour, up to that many seats draw 1 card',
   'burn-the-city': 'Every other seat discards X cards or takes 1 fire damage (once per game)',
@@ -315,6 +317,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'ruin-with-slander': { prompt: "Choose another seat to slander", confirm: "Choose" },
   'pride': { prompt: "Discard an Equipment card to take 1 less damage", confirm: "Discard" },
   'reckless-abandon': { prompt: "Choose a seat to starve", confirm: "Place" },
+  'surrender': { prompt: "Choose seats", confirm: "Choose" },
   'cautious-action': { prompt: 'Choose 2 cards to discard', confirm: 'Discard' },
   'uphold-unity': { prompt: 'Choose seats to draw 1 card', confirm: 'Choose' },
   'green-vesicle': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
@@ -389,6 +392,8 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
+  eavesdrop: 'Draw 1 card, or take an Equipment card from {target}',
+  surrender: 'Let {target} recover HP, or deal damage to seats in your range',
   'ruin-with-slander': 'Give {target} 1 card and become the user, or be a target too',
   'winning-hearts': 'Take this heart card?',
   'element-of-surprise': 'Choose a Tool to use with your whole hand',

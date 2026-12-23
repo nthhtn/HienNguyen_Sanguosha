@@ -350,3 +350,53 @@ describe('Han Hao & Shi Huan: Bold Strategy', () => {
     expect(handIds(s, 'seat-b').length).toBe(1);
   });
 });
+
+describe('Lady Cai: Eavesdrop', () => {
+  const lc = { generals: { 'seat-b': ['lady-cai', 'filler-dong-zhuo'] as [string, string] } };
+  const ended = (cards: Record<string, ReturnType<typeof card>[]> = {}) => h.act(table({ drawPile: pile, ...cards }, lc), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+
+  it('draws 1 when the turn used no card on another seat', () => {
+    const s = ended();
+    expect(askedAbout(s)).toBe('eavesdrop');
+    expect(handIds(h.use(s), 'seat-b')).toEqual(['t1']);
+  });
+
+  it('takes a worn card into her empty slot', () => {
+    let s = h.use(ended({ 'seat-a:equip': [card('w1', 'crossbow')] }));
+    s = h.choose(s, 'w1');
+    expect(ids(s, 'seat-b:equip')).toEqual(['w1']);
+    expect(ids(s, 'seat-a:equip')).toEqual([]);
+  });
+
+  it('is not asked after a Sha on another seat', () => {
+    let s = h.pass(h.play(table({ 'seat-a:hand': [card('s1', 'sha')], drawPile: pile }, lc), 's1', 'seat-b'));
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBeNull();
+  });
+});
+
+describe('Lady Cai: Surrender', () => {
+  const lc = { generals: { 'seat-a': ['lady-cai', 'filler-dong-zhuo'] as [string, string] } };
+  const start = () => {
+    const s = table({ 'seat-a:equip': [card('w1', 'crossbow')], drawPile: pile }, lc);
+    s.seats[0].combinedHp = 1;
+    return h.select(h.useSkill(s, 'seat-a', 'surrender'), 'seat-b');
+  };
+
+  it('the receiver may let her recover X HP', () => {
+    const s = h.choose(start(), 'surrender-heal');
+    expect(handIds(s, 'seat-b')).toEqual(['w1']);
+    expect(hp(s, 'seat-a')).toBe(2);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+
+  it('or damage seats she picks in its range', () => {
+    let s = h.choose(start(), 'surrender-damage');
+    expect(s.pendingSelection!.seatId).toBe('seat-a');
+    const before = hp(s, 'seat-c');
+    s = h.select(s, 'seat-c');
+    expect(hp(s, 'seat-c')).toBe(before - 1);
+    const dealt = s.log.find((e) => e.kind === 'DamageDealtEvent');
+    expect(dealt && dealt.kind === 'DamageDealtEvent' && dealt.damage.source).toEqual({ kind: 'seat', seatId: 'seat-b' });
+  });
+});

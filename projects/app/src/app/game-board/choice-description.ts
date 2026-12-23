@@ -39,6 +39,9 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'corporal-flip': { key: 'choice.label.corporalFlip', params: (n) => ({ n: n[0] }) },
   'slander-give': { key: 'choice.label.slanderGive', params: () => ({}) },
   'slander-target': { key: 'choice.label.slanderTarget', params: () => ({}) },
+  'eavesdrop-draw': { key: 'choice.label.draw1Card', params: () => ({}) },
+  'surrender-heal': { key: 'choice.label.surrenderHeal', params: () => ({}) },
+  'surrender-damage': { key: 'choice.label.surrenderDamage', params: () => ({}) },
   'defense-recover': { key: 'choice.label.defenseRecover', params: () => ({}) },
 };
 

@@ -1,11 +1,12 @@
 import type { CardsTurnedUpEvent, SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { SHA_FLAGS, attackRange, seatDistance, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
 import { REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
 import { shaAt } from '../cards/sha';
+import { equipSlotOf } from '../cards/equipment';
 import { holdsDelayed, placeInJudgmentArea } from '../shared/delayed';
 import { untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
@@ -562,4 +563,107 @@ export const boldStrategy: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'han-hao-shi-huan', skills: [recklessAbandon, boldStrategy] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Eavesdrop (Lady Cai, may): as another seat's turn ends, if it used no card targeting another seat in it, she draws 1 card or
+// moves 1 of the cards it wears into her own empty slot. Cards with no chosen target (Barbarians, Arrows, Harvest) do not count.
+function targetedOthers(state: GameState, seatId: string): boolean {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.seatId === seatId && entry.phase === 'Start') break;
+    if (entry.kind !== 'CardPlayedEvent' || entry.seatId !== seatId || (entry.card.as === 'sha' && entry.inResponseTo)) continue;
+    if (entry.targets.some((t) => t.kind === 'seat' && t.seatId !== seatId)) return true;
+  }
+  return false;
+}
+const movableTo = (state: GameState, ownerSeatId: string, fromSeatId: string) => {
+  const worn = (seatId: string) => state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? [];
+  const taken = new Set(worn(ownerSeatId).map((c) => equipSlotOf(c.definitionId)));
+  return worn(fromSeatId).filter((c) => !taken.has(equipSlotOf(c.definitionId)));
+};
+export const eavesdrop: SkillDefinition = {
+  id: 'eavesdrop',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && !targetedOthers(state, event.seatId),
+      effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'listen', { seat: event.seatId })], [], event.seatId)],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const seat = step.data?.['seat'] as string;
+    const cards = movableTo(state, owner.seatId, seat);
+    const drawOne: Effect[] = [used(owner, 'drew', seat), draw(owner.seatId, 1)];
+    if (cards.length === 0) return drawOne;
+    const mine = equipZoneId(state, owner.seatId);
+    return [
+      choiceOf(state, owner, {
+        verb: 'pick',
+        targetSeatId: seat,
+        options: [
+          ...cards.map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [used(owner, 'moved', seat, card.instanceId), { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: mine } as Effect] })),
+          { id: 'eavesdrop-draw', shows: { kind: 'label' as const, text: 'Draw 1 Card' }, effects: drawOne },
+        ],
+      }),
+    ];
+  },
+};
+
+// Surrender (Lady Cai, limited, once per game, Play Phase): she gives every card she wears to another seat, X cards. That seat
+// chooses: she recovers X HP, or it deals 1 damage to each of up to X seats in its attack range, picked by her.
+const SURRENDER_MARK = 'surrender-used';
+const wornIds = (state: GameState, seatId: string) => (state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? []).map((c) => c.instanceId);
+const inRangeOf = (state: GameState, seatId: string, registry: ContentRegistry) => otherLivingSeatIds(state, seatId).filter((id) => seatDistance(state, seatId, id, registry) <= attackRange(state, seatId, registry));
+export const surrender: SkillDefinition = {
+  id: 'surrender',
+  limited: true,
+  active: {
+    canUse: (state, { seatId }) => isLiving(state, seatId) && !state.seats.find((s) => s.id === seatId)?.marks?.[SURRENDER_MARK] && wornIds(state, seatId).length > 0 && otherLivingSeatIds(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'give') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (step.step === 'give') {
+      const receiver = picked[0];
+      const cards = wornIds(state, owner.seatId);
+      if (!receiver || cards.length === 0) return [];
+      const hand = handZoneId(state, receiver);
+      return [
+        { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: SURRENDER_MARK, by: 1 },
+        used(owner, 'gave', receiver),
+        ...cards.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: hand })),
+        skillStep(owner, 'answer', { receiver, count: cards.length }),
+      ];
+    }
+    const receiver = step.data?.['receiver'] as string;
+    const count = step.data?.['count'] as number;
+    if (step.step === 'answer') {
+      if (!isLiving(state, receiver)) return [];
+      const recover = heal(owner.seatId, count, receiver);
+      if (inRangeOf(state, receiver, registry!).length === 0) return [recover];
+      return [
+        choiceOf(state, owner, {
+          seatId: receiver,
+          verb: 'pick',
+          targetSeatId: owner.seatId,
+          options: [
+            { id: 'surrender-heal', shows: { kind: 'label', text: 'Let Lady Cai Recover HP' }, effects: [recover] },
+            { id: 'surrender-damage', shows: { kind: 'label', text: 'Deal Damage for Lady Cai' }, effects: [skillStep(owner, 'aim', { receiver, count })] },
+          ],
+        }),
+      ];
+    }
+    if (step.step === 'aim') {
+      const eligibleIds = inRangeOf(state, receiver, registry!);
+      return eligibleIds.length === 0 ? [] : [selectionOf(state, owner, { of: 'seats', eligibleIds, min: 1, max: Math.min(count, eligibleIds.length), then: { kind: 'skill-step', step: skillStep(owner, 'harm', { receiver }) } })];
+    }
+    // 'harm': the picked seats are damaged in turn order, from the receiver.
+    const from = state.seats.findIndex((s) => s.id === receiver);
+    return [...state.seats.slice(from), ...state.seats.slice(0, from)]
+      .filter((s) => !s.eliminated && picked.includes(s.id))
+      .map((s): Effect => ({ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: receiver }, target: { kind: 'seat', seatId: s.id }, amount: 1, nature: 'normal', cause: { skillId: owner.skillId } } }));
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'lady-cai', skills: [eavesdrop, surrender] }, { id: 'han-hao-shi-huan', skills: [recklessAbandon, boldStrategy] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

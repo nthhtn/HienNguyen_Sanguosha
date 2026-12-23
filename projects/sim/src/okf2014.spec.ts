@@ -72,4 +72,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Han Hao & Shi Huan, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('han-hao-shi-huan', ['reckless-abandon', 'bold-strategy']);
   }, 2400000);
+
+  it('rule-based bots: Lady Cai, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('lady-cai', ['eavesdrop', 'surrender']);
+  }, 2400000);
 });

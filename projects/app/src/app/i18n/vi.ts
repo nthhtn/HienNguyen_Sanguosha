@@ -55,6 +55,8 @@ export const vi: Messages = {
   'choice.label.addTarget': 'Thêm 1 mục tiêu',
   'choice.label.slanderGive': 'Giao 1 lá bài và dùng lá bài đó',
   'choice.label.slanderTarget': 'Cũng làm mục tiêu',
+  'choice.label.surrenderHeal': 'Để Thái phu nhân hồi Sinh lực',
+  'choice.label.surrenderDamage': 'Gây sát thương cho Thái phu nhân',
   'choice.label.removeTarget': 'Bớt 1 mục tiêu',
   'choice.label.discardOtherType': 'Bỏ 1 lá bài khác loại',
   'choice.label.corporalFlip': 'Lật mặt và rút {n} lá bài',

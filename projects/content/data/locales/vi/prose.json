@@ -133,7 +133,9 @@
     "ruin-with-slander": "Sát hoặc lá Tool đen của bạn có 1 mục tiêu: người khác đưa bạn 1 lá bài và dùng nó, hoặc cũng là mục tiêu",
     "pride": "Người chơi nam gây sát thương cho bạn: bỏ 1 lá trang bị để giảm 1",
     "reckless-abandon": "Lá cơ bản đen của bạn bị bỏ: đặt nó làm Binh Lương Thốn Đoạn lên người khác",
-    "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1"
+    "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1",
+    "eavesdrop": "Lượt kết thúc mà không nhắm ai: rút 1 lá, hoặc lấy 1 trang bị",
+    "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn"
   },
   "selection": {
     "reconsider": {
@@ -346,6 +348,10 @@
     "reckless-abandon": {
       "prompt": "Chọn một ghế để đặt Binh Lương Thốn Đoạn",
       "confirm": "Đặt"
+    },
+    "surrender": {
+      "prompt": "Chọn ghế",
+      "confirm": "Chọn"
     }
   },
   "seatPick": {
@@ -385,7 +391,9 @@
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại",
     "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài",
     "insurrection": "Chọn cách Tự lập giúp bạn",
-    "ruin-with-slander": "Giao cho {target} 1 lá bài và trở thành người dùng, hoặc trở thành mục tiêu"
+    "ruin-with-slander": "Giao cho {target} 1 lá bài và trở thành người dùng, hoặc trở thành mục tiêu",
+    "eavesdrop": "Rút 1 lá, hoặc lấy 1 lá trang bị của {target}",
+    "surrender": "Để {target} hồi Sinh lực, hoặc gây sát thương cho người trong tầm đánh của bạn"
   },
   "stepSelection": {
     "divine-anger/discarded": {

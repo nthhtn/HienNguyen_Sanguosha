@@ -1426,5 +1426,19 @@
         "text": "Khi giai đoạn phán xét của một người chơi khác trong tầm đánh của họ bắt đầu, họ có thể bỏ 1 lá trong khu phán xét của người đó, coi như dùng Sát lên người đó. Nếu Sát này không gây sát thương, họ rút 1 lá."
       }
     }
+  },
+  "lady-cai": {
+    "name": "Thái phu nhân",
+    "title": "Cỏ lau sông Tương",
+    "skills": {
+      "eavesdrop": {
+        "name": "Thiết thính",
+        "text": "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái phu nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
+      },
+      "surrender": {
+        "name": "Hiến châu",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái phu nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
+      }
+    }
   }
 }

@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Lady Cai",
+  "nameZh": "蔡夫人",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Eavesdrop",
+      "nameZh": "窃听",
+      "text": "When another player's turn ends, if they used no card targeting another player, you may draw 1 card or move 1 of their Equipment cards to your equipment area."
+    },
+    {
+      "name": "Surrender",
+      "nameZh": "献州",
+      "text": "Limited skill. Once per game, during your Play Phase, you may give all your Equipment cards to another player. That player chooses: you recover X HP, or they deal 1 damage to each of up to X players within their attack range, chosen by you. X is the number of cards given."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Qun, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-lady-cai"
+  },
+  "title": "Flower of the River",
+  "titleZh": "襄江的蒲苇"
+}

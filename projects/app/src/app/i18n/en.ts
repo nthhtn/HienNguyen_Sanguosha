@@ -56,6 +56,8 @@ export const en = {
   'choice.label.addTarget': 'Add 1 Target',
   'choice.label.slanderGive': 'Give 1 Card and Use It',
   'choice.label.slanderTarget': 'Be a Target Too',
+  'choice.label.surrenderHeal': 'Let Lady Cai Recover HP',
+  'choice.label.surrenderDamage': 'Deal Damage for Lady Cai',
   'choice.label.removeTarget': 'Remove 1 Target',
   'choice.label.discardOtherType': 'Discard 1 Card of Another Type',
   'choice.label.corporalFlip': 'Turn Over and Draw {n} Cards',

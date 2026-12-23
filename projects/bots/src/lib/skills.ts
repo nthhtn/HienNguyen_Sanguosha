@@ -128,6 +128,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'progressive-strategy': // a free card
     case 'ruin-with-slander': // the seat is picked next, foes only
     case 'pride': // 1 HP for an Equipment card
+    case 'eavesdrop': // a free card
     case 'reckless-abandon': // a free Starvation (the seat is picked next, foes only)
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
@@ -284,6 +285,17 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'reckless-abandon': {
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Surrender: the cards go to the ally holding the fewest (else the seat holding the fewest); the damage she aims goes to foes.
+    case 'surrender': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      if (selection.max === 1 && me.marks?.['surrender-used'] === undefined) {
+        const friends = seats.filter((s) => isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+        return friends.length > 0 ? [friends[0].id] : 'cancel';
+      }
+      const byHp = [...seats].sort((a, b) => Number(isAlly(me, a, view)) - Number(isAlly(me, b, view)) || a.combinedHp - b.combinedHp);
+      const foes = byHp.filter((s) => !isAlly(me, s, view));
+      return (foes.length > 0 ? foes : byHp).slice(0, selection.max).map((s) => s.id);
     }
     // Loyal Bravery: the Sha to follow up with, only at a foe; the least useful one.
     case 'loyal-bravery': {
@@ -611,6 +623,16 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Bold Strategy: the card to throw off (the first).
     case 'bold-strategy':
       return choice.options[0]?.id ?? null;
+    // Eavesdrop: a foe's Equipment over a card. Surrender, answered by the seat given the cards: heal a friend, else harm.
+    case 'eavesdrop': {
+      const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const card = choice.options.find((o) => o.shows.kind === 'card');
+      return card && from && !isAlly(me, from, view) ? card.id : 'eavesdrop-draw';
+    }
+    case 'surrender': {
+      const lady = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      return lady && isAlly(me, lady, view) && lady.combinedHp < lady.maxCombinedHp ? 'surrender-heal' : 'surrender-damage';
+    }
     case 'kindness':
     case 'bestowed-rouse':
     case 'marriage':
@@ -814,6 +836,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const heir = others(view, me).find((s) => s.generals?.main.generalDefinitionId === 'liu-feng' && !isAlly(me, s, view));
       return !!heir && heir.combinedHp <= 2;
     }
+    // Surrender: once she is 2 HP down, with 2 or more cards to give an ally.
+    case 'surrender':
+      return me.maxCombinedHp - me.combinedHp >= 2 && ownCards(view, me).length > hand.length && allies.length > 0;
     // Corporal Punishment: a foe holding cards, and a card to spare.
     case 'corporal-punishment':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 2);
@@ -848,7 +873,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it
