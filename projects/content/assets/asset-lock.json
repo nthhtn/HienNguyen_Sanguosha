@@ -3549,8 +3549,8 @@
     }
   },
   "generals/faces/classic/qun/fuhuanghou.webp": {
-    "output": "e24c4a71db27b2fcac49a6eaa9f42191486ca0ef406df0f883ccad8d528b97f9",
-    "settings": "e145d7a5c5cd13cc46d3b5a9f65a08413ee929d96729fffd518e6ad879d9f0ab",
+    "output": "5e2de6670f37bad19f2b5f94c178703aa17cd7760251ddfc33415267f4a44e6f",
+    "settings": "471e206e46a666c760133c4d7a68cdd510683e1ae6da25b8807c6870a0f43510",
     "sources": {
       "generals/skins/classic/qun/fuhuanghou.png": "fbe06047dbab291ec72b63f7342e33a8914ad0e345b9879b3edbb50aee5b2d72"
     }
@@ -3598,8 +3598,8 @@
     }
   },
   "generals/faces/classic/qun/liru.webp": {
-    "output": "3e619e138573e4fe6785447674bf7fc0bacb31cc85a97f4988d720efaf6b7351",
-    "settings": "f9783e6c02a18635b821a0e5f36b2f5ffe3e632a8a67b42ee15644e8ad34e41a",
+    "output": "3f7998e8211b5d6b74c742502f6694109b51ad424567cc11f8db6ba08a337bf3",
+    "settings": "cb002b203810327500555c5b2e71d015ccc3412b47dde74eec9f143ff8d800a9",
     "sources": {
       "generals/skins/classic/qun/liru.png": "f8c8c139eb55998b81f38529530cceab72c3b0544b08b52711fd6a3559be389f"
     }
@@ -3703,8 +3703,8 @@
     }
   },
   "generals/faces/classic/shu/guanping.webp": {
-    "output": "a01d950308fe7a023c86c9d2d90e50c67c1c2baf46d58de538e5dcef0c0a83d9",
-    "settings": "89acb6503668ffea8a9d37c96b35cec91db3c913d366826dea18bf8c144b0617",
+    "output": "ea0c78f934643acce638a993fd779ddc23bbbfa3734aa707f593aa1949643c3b",
+    "settings": "6354ae8b9de47aee7ac5173be195f4f1c8f517f0a1bb91aff82b7798295a8c39",
     "sources": {
       "generals/skins/classic/shu/guanping.png": "2d27d99deab9982368c480a9cc77ef9cdc2694e61b609d553315b6e9c7750ab3"
     }
@@ -3745,8 +3745,8 @@
     }
   },
   "generals/faces/classic/shu/jianyong.webp": {
-    "output": "200f4ada033eaae7ea9c75020b1fcf6fecc88739cc4a381445e4f6abfa5ec17a",
-    "settings": "0f43ea9d10d78110b8580c51134322c4e5b31d1c9904c462d97902f281859a87",
+    "output": "7c8b281f43432f4db0c878f3f697dd51e50136e15a98eb010450bd341c126ec1",
+    "settings": "6b194590c6f8d9235f19f17d5b435a9b028bb9c8bc97a46940dad2f4df3e6adb",
     "sources": {
       "generals/skins/classic/shu/jianyong.png": "7bc738a3a209f5ee44e32c284c966a732eb542b96abb4ce288ee1bcd2bc5592d"
     }
@@ -3766,8 +3766,8 @@
     }
   },
   "generals/faces/classic/shu/liufeng.webp": {
-    "output": "64b3780b9b1d7132003bf53af229547bdb0f7b68e4bfae9d2033d36c1b53bedb",
-    "settings": "8f3def47bb6574ae7e314ac7e27a2d4692abe2baef856b6af4ac786d0afc6d92",
+    "output": "1090afb4ea77fd6a0da5cd47117d65fd90dcf4c04fc445a994c8c1ff1172b4f7",
+    "settings": "1c9beddada4de1509f9c0f34080c1cf9d4cc8c72f1a53fffed50bf32b58d145c",
     "sources": {
       "generals/skins/classic/shu/liufeng.png": "c508ac7d0e3d0ae2c8a7ee1cfc16d5253e443ab8d551259f70416292630633b4"
     }
@@ -3871,8 +3871,8 @@
     }
   },
   "generals/faces/classic/wei/caochong.webp": {
-    "output": "16ffeb7b6a577f03dc9dfcf86e1ddaa351f8eaa496d4233b2bffb96db2785fa7",
-    "settings": "365069b4e86a161920bbb8a1a49d1f79cc08e32e173a41d8bbd2ec3789bcfc2a",
+    "output": "93c58bdc89c7c60cfe931e5f6677228cf6dacdf9bd083df4f5b1a32d44e43256",
+    "settings": "6d4e53038dacff38afa1924c37bffed01617c78aab09fca6f78169d5ca1184fb",
     "sources": {
       "generals/skins/classic/wei/caochong.png": "22515690716091328fc33af89c0b562272091b7541e701cbe9a017f81335cc81"
     }
@@ -3920,8 +3920,8 @@
     }
   },
   "generals/faces/classic/wei/guohuai.webp": {
-    "output": "ce216340447ef41944e26b2e366bec733b7df3c0fc7861d3ac929dc28bb88c8a",
-    "settings": "ab43af0015ade93653b395c056996ffa19ab398c0fd7bbd786af2ab4bf1d90bf",
+    "output": "c960dea89abe5d3868a6d4499b210ec22c2608fedd657a88d9758775747b8427",
+    "settings": "c0ead900d86bdbe8b5def1c81f0b8806b639ca9cd5119073b2021305091e50d8",
     "sources": {
       "generals/skins/classic/wei/guohuai.png": "1dded74f83f375951587ecf25af5d4435f8d97f16750ce1f0bd4f5e6db7ec71d"
     }
@@ -3934,8 +3934,8 @@
     }
   },
   "generals/faces/classic/wei/manchong.webp": {
-    "output": "bdde2ac559fa5da971fc5fdbf0709a30574fa01912d41968e2ca3201b04b59b5",
-    "settings": "ac40ce48f39713f90c45f2616f38eb4bfd2953f6cbbc311254245376f2fd071e",
+    "output": "4dc76ce2c7d179c2df329c02595ae5b757b937ea99f534846f44eb35aa1c1645",
+    "settings": "097c404ba6018194a143daa2c02280695101e959aee2b8fc52e1cf7b5b1de2c6",
     "sources": {
       "generals/skins/classic/wei/manchong.png": "b42ae3997c38fafd41481923579be533b1f48f54ad5387e7553d7d703440d47d"
     }
@@ -4130,8 +4130,8 @@
     }
   },
   "generals/faces/classic/wu/panzhangmazhong.webp": {
-    "output": "2e765bcac4265ab2d40655d98366cafe62279a3640ad6428dba267d5ed0d9f35",
-    "settings": "42ed873959cacd260807f7bc6c897bfc18c84e5e97d201482379c40397fb789f",
+    "output": "6a3bda9b4e1511c9e59579cf467371aa2656dfa9e6085e8609768f99ecf293c4",
+    "settings": "db20ab944345fc3908a3726744d0d03349ccda04d8ddb9f4f1a1f3c76e665f31",
     "sources": {
       "generals/skins/classic/wu/panzhangmazhong.png": "74441062573f0144c6009113be5b04d7cfc06dbd2b50db843897b75ffee25a81"
     }
@@ -4193,8 +4193,8 @@
     }
   },
   "generals/faces/classic/wu/yufan.webp": {
-    "output": "67d505fbc7531df96e20f3140a21d98d41d75f548cf76dc0f95d43b368c63116",
-    "settings": "446f4f160d33c303629effb51a7432cb3688ba87738fda787095eba8dd93cdcb",
+    "output": "c92e2a18dd12323ac7e4f919bf47ef78042ee123c9b2c9bc6b34107912b41687",
+    "settings": "4966356d83d0905eb4c92fb06f8eaa0ebff9fb0c0b15e1b1c5a232f36e9f8e3f",
     "sources": {
       "generals/skins/classic/wu/yufan.png": "c83fd428c5b1590a3d5933c734d76d33d7172c983e2715762c5a0c1bf0a8f20f"
     }
@@ -4214,8 +4214,8 @@
     }
   },
   "generals/faces/classic/wu/zhuran.webp": {
-    "output": "b719538a405469888c9ef0d354c96e3b72ce77bf4a20894895492b1746b837fc",
-    "settings": "1c937177dcd5fe6fa175af2199bba4263230b2347d395aa806398c13359c29e7",
+    "output": "a249b204823123e2714df385377a70c49b64678e1e82ac7f2868d83508a50e9f",
+    "settings": "da5cc00d0ad033671f70ee864ab4640cb77a6d00280c485fbb87f82e81b7ebc4",
     "sources": {
       "generals/skins/classic/wu/zhuran.png": "0f38fa92090fe3044612e131138c32e6e01b9e8d1132a1d4e274d22efbb1bbf3"
     }
