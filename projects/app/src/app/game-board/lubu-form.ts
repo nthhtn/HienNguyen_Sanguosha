@@ -1,7 +1,7 @@
 import { LUBU_FLIPPED_MARK } from 'content';
 import type { Seat } from 'engine';
 
-// Which form Lü Bu is in, read from the seat alone: the flip is recorded as a seat mark and raises no event. null for any
+// Which form Lü Bu is in, read from the seat alone: the flip is recorded as a seat mark (it also logs a SeatTransformedEvent, which the board folds, but the form is read from the mark so a restored game shows it too). null for any
 // other seat. Presentation only: the engine and the mode decide when he flips.
 export type LubuForm = 'divine' | 'enraged';
 

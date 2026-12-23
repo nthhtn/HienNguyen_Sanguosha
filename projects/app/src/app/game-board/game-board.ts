@@ -99,7 +99,7 @@ const FLIP_NOTICE_MS = 6000;
     }
 
     @if (flipNotice(); as notice) {
-      <!-- Hulao Gate: Lü Bu's flip raises no event, so it is announced from his form changing. -->
+      <!-- Hulao Gate: Lü Bu's flip is announced from his form changing (the mark), which the board shows at the flip's own beat and also finds in a restored game. -->
       <div class="flip-notice" role="status">{{ notice }}</div>
     }
     <app-decision-banner />

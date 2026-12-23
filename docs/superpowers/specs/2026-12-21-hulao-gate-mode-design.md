@@ -82,7 +82,7 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Both die together:** If the last living Ally and Lü Bu die from the same effect, the Allies win (Lü Bu's death is checked first, as Landlord checks the Landlord's).
 - **Retreat and Lü Bu's win:** Lü Bu wins the moment the third Ally enters Retreat, even in the middle of a turn.
 - **Flip timing:** The flip checks after damage or HP loss has resolved, including an iron chain link, at the same point Landlord's `hpDropTriggers` use. If Lü Bu is alive with 1 to 4 HP, he flips at once. If the damage takes him to 0 or less, he enters dying first; if he is saved, he flips as soon as he is back above 0 HP. A dying Lü Bu who is not saved is eliminated and never flips.
-- **Flip raises no events:** Setting max HP and HP raises no HP-changed or Recover events. If no existing effect does it silently, the builder adds one small engine effect.
+- **Flip raises no HP events:** Setting max HP and HP raises no HP-changed or Recover events. The flip logs one `SeatTransformedEvent` that nothing listens to, so the board can show the new form at its own beat (see "Changes during the build").
 - **Asura timing:** It asks at the end of the Prepare Phase, as Soar does, because the judgments are queued on entering the Judgment Phase. The text shown to players says "during your Prepare Phase". The Soar decision of 2026-12-18 (build an engine hook only if Hulao Gate needs that timing) is not triggered.
 - **Asura and the deck:** Lightning and Indulgence are out of the deck, so in practice Asura answers Supply Shortage; it still works on any delayed Tool.
 - **Divine Wrath hand limit:** The usual limit (equal to HP) plus 2.
