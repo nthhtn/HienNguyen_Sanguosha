@@ -3,7 +3,7 @@ import type { GameState } from 'engine';
 import { buildContentRegistry, guozhanMaxSeats, guozhanMode } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
-import { checkInvariants } from './invariants';
+import { checkInvariants, checkRestingState } from './invariants';
 
 // The pack's cards that work so far and are not in the Kingdom Wars deck without it.
 const PACK_CARDS = ['drowning', 'fight-together', 'alliance-feast', 'iron-armor', 'breastplate', 'jing-fan'];
@@ -14,7 +14,7 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
     const registry = buildContentRegistry();
     const sizes = [2, 4, 6, guozhanMaxSeats(registry, 'kingdomWars')];
     const failures: string[] = [];
-    // How often each pack card was played, by table size and bot.
+    // How often each pack card was played, over all the games.
     const played: Record<string, number> = Object.fromEntries(PACK_CARDS.map((id) => [id, 0]));
     const rows: string[] = [];
     // 20 seeds; every size is met by both bots.
@@ -25,12 +25,15 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
       const seatIds = Array.from({ length: numSeats }, (_, i) => `seat-${i}`);
       const initial = createGame(guozhanMode, registry, seatIds, seed * 31 + 7, RULES);
       let prev: GameState = initial;
+      const resting = new Set<string>();
       const record = (next: GameState) => {
+        checkRestingState(next, registry).forEach((v) => resting.add(v));
         if (failures.length < 30) for (const leak of findStepLeaks(prev, next, registry)) failures.push(`${where}: ${leak}`);
         prev = next;
       };
       try {
         const { finalState } = runGame(initial, { registry, mode: guozhanMode }, seed, 20000, kind, record);
+        for (const problem of resting) failures.push(`${where}: ${problem}`);
         if (!finalState.result) failures.push(`${where}: no result in 20000 actions`);
         for (const violation of checkInvariants(finalState, registry)) failures.push(`${where}: ${violation}`);
         const inGame: string[] = [];

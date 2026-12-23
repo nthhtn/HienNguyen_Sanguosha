@@ -2,7 +2,7 @@ import type { DecisionReason, GameState, Seat } from 'engine';
 import { isAlly } from './helpers';
 
 // Tools worth cancelling when aimed at this bot (or, with the wuxie rule, a revealed ally).
-export const HARMFUL_TOOLS: ReadonlySet<string> = new Set(['barbarians', 'hail-of-arrows', 'duel', 'steal', 'break', 'capture', 'lightning', 'starvation']);
+export const HARMFUL_TOOLS: ReadonlySet<string> = new Set(['barbarians', 'hail-of-arrows', 'duel', 'steal', 'break', 'capture', 'lightning', 'starvation', 'drowning']);
 // Tools that help whoever they are aimed at: worth cancelling when aimed at a known foe.
 export const HELPFUL_TOOLS: ReadonlySet<string> = new Set(['draw-two', 'peach-garden', 'harvest']);
 

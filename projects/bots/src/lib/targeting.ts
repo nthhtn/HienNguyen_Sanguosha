@@ -19,7 +19,7 @@ export const TARGET_WEIGHTS = {
 const DAMAGE = 1;
 
 // Cards that, played at us or an ally outside a response, are an attack.
-const HOSTILE_CARDS = new Set(['sha', 'duel', 'steal', 'break', 'capture', 'starvation', 'barbarians', 'hail-of-arrows', 'lightning']);
+const HOSTILE_CARDS = new Set(['sha', 'duel', 'steal', 'break', 'capture', 'starvation', 'barbarians', 'hail-of-arrows', 'lightning', 'drowning']);
 
 const seatTarget = (target: { kind: string; seatId?: string }): string | undefined => (target.kind === 'seat' ? target.seatId : undefined);
 

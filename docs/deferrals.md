@@ -491,6 +491,19 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The Response window's outcome line is next changed.
 
+### A stored pack game will not replay once the pack gains cards
+
+- **What is missing.**
+  - A game stored with the pack ticked will not replay after a later part registers more of the pack's cards.
+  - **Cause.** `replay` (`projects/server/src/game/engineGame.ts`) rebuilds the deck from the current card registry, and `buildDeckSpec` leaves out a card the registry has no definition for, so a newly registered card changes the deal.
+  - On restart with a new build id, a game still running fails the hash check and is closed as `outdated`.
+  - With an unchanged build id (`dev` when none is set), hashes are not checked, so the replay can fail or rebuild a different game.
+  - Games without the pack are not affected.
+- **Why it waits.**
+  - Development only: The pack is not offered in production.
+- **Revisit when.**
+  - The pack is about to be switched on for players: Cards added after that need stored games handled.
+
 ## Deployment
 
 ### The phone app as an APK or a store listing

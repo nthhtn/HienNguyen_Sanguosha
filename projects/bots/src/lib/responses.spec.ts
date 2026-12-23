@@ -53,6 +53,10 @@ describe('wuxieWorthCancelling', () => {
     expect(check(reason('starvation', 'seat-a', 'seat-a'), false)).toBe(true);
     expect(check(reason('duel', 'seat-c', 'seat-a'), false)).toBe(true);
   });
+  it('cancels Drowning aimed at itself or a revealed ally', () => {
+    expect(check(reason('drowning', 'seat-c', 'seat-a'), false)).toBe(true);
+    expect(check(reason('drowning', 'seat-c', 'seat-b'))).toBe(true);
+  });
   it('without the extended rule, ignores allies and helpful Tools', () => {
     expect(check(reason('duel', 'seat-c', 'seat-b'), false)).toBe(false);
     expect(check(reason('peach-garden', 'seat-d', 'seat-c'), false)).toBe(false);

@@ -48,6 +48,11 @@ import { roomSetupLabel } from './room-labels';
       display: flex;
       flex-direction: column;
     }
+
+    /* The shared .setup is sized for the Rooms list; here it is secondary text like the players line. */
+    .setup.hint {
+      font: var(--mat-sys-body-small);
+    }
   `,
 })
 export class MyGamesList {

@@ -102,8 +102,8 @@ An add-on pack can hold cards of its own. Strategic Advantage
 ## Languages
 
 Vietnamese data lives in `data/locales/vi/`: `cards.json`, `generals.json`,
-`kingdom-wars-cards.json`, `kingdom-wars-generals.json`, `prose.json` (outcome and
-hint text), `glossary.json` and `review.json`.
+`kingdom-wars-cards.json`, `kingdom-wars-generals.json`, `pack-cards.json` (the add-on
+packs' cards), `prose.json` (outcome and hint text), `glossary.json` and `review.json`.
 
 - **English prose tables** are in code (`ENGLISH_PROSE`).
 - **Specs** keep the data honest:
