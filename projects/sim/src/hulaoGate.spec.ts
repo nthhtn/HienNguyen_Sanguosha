@@ -18,6 +18,24 @@ describe('Hulao Gate in the simulator', () => {
     }
   });
 
+  // The OKF add-on ticked: each seed below is the first (seeds 1-350) where an Ally plays the OKF 2013 General named, so the
+  // 10 games seat all 11 of them (seed 28 seats two).
+  const OKF_2013_SEEDS: Record<string, number> = {
+    'guo-huai': 6, 'li-ru': 28, 'pan-zhang-and-ma-zhong': 28, 'yu-fan': 32, 'man-chong': 39, 'liu-feng': 60,
+    'guan-ping': 64, 'empress-fu': 83, 'zhu-ran': 93, 'cao-chong': 127, 'jian-yong': 350,
+  };
+  it('finishes games with the OKF add-on ticked, seating every OKF 2013 General, with no invariant broken', () => {
+    const registry = buildContentRegistry();
+    for (const seed of new Set(Object.values(OKF_2013_SEEDS))) {
+      const { finalState, actionsSubmitted } = playHulaoGateGame(seed, 'rule-based', undefined, ['okf']);
+      expect(actionsSubmitted).toBeLessThan(20000);
+      expect(['lubu', 'ally']).toContain(finalState.result?.winningSide);
+      expect(checkInvariants(finalState, registry)).toEqual([]);
+      const seated = finalState.seats.map((s) => s.generals?.main.generalDefinitionId);
+      for (const [id, at] of Object.entries(OKF_2013_SEEDS)) if (at === seed) expect(seated).toContain(id);
+    }
+  });
+
   it('seats Lü Bu where asked', () => {
     const { finalState } = playHulaoGateGame(1, 'rule-based', 'seat-2');
     expect(finalState.seats.find((s) => s.role === 'lubu')?.id).toBe('seat-2');
