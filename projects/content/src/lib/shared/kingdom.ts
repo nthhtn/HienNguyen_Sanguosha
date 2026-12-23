@@ -64,3 +64,30 @@ export function ownKingdom(state: GameState, owner: GeneralOwner, registry: Cont
 export function ownGroup(state: GameState, owner: GeneralOwner, registry: ContentRegistry): string | null {
   return state.seats.find((x) => x.id === owner.seatId)?.allegiance === 'ambitionist' ? `ambitionist:${owner.seatId}` : ownKingdom(state, owner, registry);
 }
+
+export type KingdomSize = 'big' | 'small';
+
+/** The groups (exposedGroup strings) that are big Kingdoms now: the largest shown, if it has 2 or more living players; ties are all big. */
+export function bigKingdoms(state: GameState, _registry: ContentRegistry): ReadonlySet<string> {
+  const counts = new Map<string, number>();
+  for (const seat of state.seats) {
+    if (!isInPlay(seat)) continue;
+    const group = exposedGroup(state, seat.id);
+    if (group !== null) counts.set(group, (counts.get(group) ?? 0) + 1);
+  }
+  const largest = Math.max(0, ...counts.values());
+  return new Set(largest < 2 ? [] : [...counts.keys()].filter((group) => counts.get(group) === largest));
+}
+
+/** Whether the seat's shown Kingdom is big or small; null with no Kingdom shown, or while no Kingdom is big. */
+export function kingdomSize(state: GameState, seatId: string, registry: ContentRegistry): KingdomSize | null {
+  const group = exposedGroup(state, seatId);
+  const big = bigKingdoms(state, registry);
+  if (group === null || big.size === 0) return null;
+  return big.has(group) ? 'big' : 'small';
+}
+
+/** Living seats of that size, in turn order from `fromSeatId`. */
+export function seatsOfSize(state: GameState, size: KingdomSize, fromSeatId: string, registry: ContentRegistry): string[] {
+  return livingSeatOrderFrom(state, fromSeatId).filter((id) => kingdomSize(state, id, registry) === size);
+}
