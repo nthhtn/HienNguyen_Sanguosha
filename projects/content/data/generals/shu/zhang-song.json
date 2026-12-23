@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Zhang Song",
+  "nameZh": "张松",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Keen Insight",
+      "nameZh": "强识",
+      "text": "When Zhang Song's Play Phase begins, he may reveal 1 hand card of another player. During that phase, each time he uses a card of the same type, he may draw 1 card."
+    },
+    {
+      "name": "Image Offering",
+      "nameZh": "献图",
+      "text": "When another player's Play Phase begins, Zhang Song may draw 2 cards and then give 2 cards to that player. If that player has killed no one when that phase ends, Zhang Song loses 1 HP."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Shu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhang-song"
+  },
+  "title": "Awaiting with Treasure for a Worthy Match",
+  "titleZh": "怀璧待凤仪"
+}

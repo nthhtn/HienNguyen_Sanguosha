@@ -1,4 +1,4 @@
-import type { CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
@@ -183,4 +183,104 @@ export const loyalBravery: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Keen Insight (Zhang Song, may): as his Play Phase begins he picks another seat holding a hand card; one of its hand cards, unseen,
+// is shown. In that phase, each time he uses a card of the shown card's type, he may draw 1 card.
+function insightType(state: GameState, seatId: string, registry: ContentRegistry): string | undefined {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.seatId === seatId && entry.phase === 'Play') return undefined;
+    if (entry.kind === 'CardShownEvent' && entry.abilityId === 'keen-insight') return registry.cards.get(entry.card.definitionId)?.category;
+  }
+  return undefined;
+}
+
+export const keenInsight: SkillDefinition = {
+  id: 'keen-insight',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && otherLivingSeatIds(state, owner.seatId).some((id) => handOf(state, id).length > 0),
+      effect: (state, _event, owner) => [
+        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, owner.seatId).filter((id) => handOf(state, id).length > 0), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'turn') }, onCancel: [] })]),
+      ],
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        if (event.seatId !== owner.seatId || state.phase !== 'Play' || state.turn.ownerSeatId !== owner.seatId || !isLiving(state, owner.seatId) || (event.card.as === 'sha' && event.inResponseTo)) return false;
+        const type = insightType(state, owner.seatId, registry!);
+        return !!type && registry!.cards.get(event.card.as)?.category === type;
+      },
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'drew'), draw(owner.seatId, 1)])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const processing = requireZoneOfKind(state.zones, 'processing');
+    if (step.step === 'turn') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      if (!target || !isLiving(state, target) || handOf(state, target).length === 0) return [];
+      return [{ kind: 'MoveRandomCardEffect', fromZoneId: handZoneId(state, target), toZoneId: processing.id }, skillStep(owner, 'show', { target })];
+    }
+    // 'show': the card lies in the processing zone; it is shown and goes back.
+    const target = step.data?.['target'] as string;
+    const moved = [...state.log].reverse().find((e): e is CardMovedEvent => e.kind === 'CardMovedEvent' && e.toZoneId === processing.id);
+    const card = processing.cards.find((c) => c.instanceId === moved?.cardInstanceId);
+    if (!card) return [];
+    return [
+      { kind: 'ShowCardEffect', seatId: target, cardInstanceId: card.instanceId, abilityId: owner.skillId },
+      { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: handZoneId(state, target), onlyFrom: processing.id },
+    ];
+  },
+};
+
+// Image Offering (Zhang Song, may): as another seat's Play Phase begins he may draw 2 cards, then give 2 cards (hand or equipment) to
+// that seat. When that phase ends, if that seat has killed no one in it, he loses 1 HP.
+const offeringFlag = (seatId: string) => `image-offering:${seatId}`;
+function killedSinceItsPlay(state: GameState, seatId: string): boolean {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.seatId === seatId && entry.phase === 'Play') return false;
+    if (entry.kind === 'SeatEliminatedEvent' && entry.killerSeatId === seatId) return true;
+  }
+  return false;
+}
+// The offering seat's Play Phase is over: the next phase begins, or is passed over.
+const playOver = (state: GameState, event: { seatId: string; phase: string }, ownerSeatId: string) =>
+  event.phase !== 'Play' && event.seatId !== ownerSeatId && !!state.turn.flags?.[offeringFlag(event.seatId)] && isLiving(state, ownerSeatId);
+const settle = (owner: GeneralOwner) => (state: GameState, event: { seatId: string }): Effect[] => [
+  { kind: 'SetTurnFlagEffect', flag: offeringFlag(event.seatId), value: false },
+  ...(killedSinceItsPlay(state, event.seatId) ? [] : [used(owner, 'lost', event.seatId), { kind: 'LoseHpEffect' as const, seatId: owner.seatId, amount: 1, abilityId: 'image-offering' }]),
+];
+
+export const imageOffering: SkillDefinition = {
+  id: 'image-offering',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId),
+      effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'draw', { to: event.seatId })], [], event.seatId)],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => playOver(state, event, owner.seatId),
+      effect: (state, event, owner) => settle(owner as GeneralOwner)(state, event),
+    }),
+    on<PhaseSkippedEvent>('after:PhaseSkippedEvent', {
+      condition: (state, event, owner) => playOver(state, event, owner.seatId),
+      effect: (state, event, owner) => settle(owner as GeneralOwner)(state, event),
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const to = step.data?.['to'] as string;
+    if (step.step === 'draw') return [{ kind: 'SetTurnFlagEffect', flag: offeringFlag(to) }, draw(owner.seatId, 2), skillStep(owner, 'pick', { to })];
+    if (step.step === 'pick') {
+      const cards = ownCards(state, owner.seatId, true).map((c) => c.instanceId);
+      const count = Math.min(2, cards.length);
+      if (count === 0 || !isLiving(state, to)) return [];
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: cards, min: count, max: count, targetSeatId: to, then: { kind: 'skill-step', step: skillStep(owner, 'hand', { to }) } })];
+    }
+    // 'hand': the picked cards go to that seat.
+    if (!isLiving(state, to)) return [];
+    return ((step.data?.['picked'] as string[] | undefined) ?? []).map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: handZoneId(state, to) }));
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

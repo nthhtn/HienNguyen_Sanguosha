@@ -52,4 +52,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Zhou Cang, once chosen, fires Loyal Bravery with no invariant broken', () => {
     playUntilFired('zhou-cang', ['loyal-bravery']);
   }, 2400000);
+
+  it('rule-based bots: Zhang Song, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('zhang-song', ['keen-insight', 'image-offering']);
+  }, 2400000);
 });

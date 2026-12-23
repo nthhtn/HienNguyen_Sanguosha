@@ -1360,5 +1360,19 @@
         "text": "Trong giai đoạn ra bài của mình, khi Sát của Chu Thương bị Thiểm của mục tiêu hóa giải, ông có thể giao lá Thiểm đó cho một người chơi khác ngoài mục tiêu. Nếu người nhận không phải Chu Thương, ông có thể dùng thêm 1 Sát lên cùng mục tiêu đó."
       }
     }
+  },
+  "zhang-song": {
+    "name": "Trương Tùng",
+    "title": "Hoài bích đãi phượng nghi",
+    "skills": {
+      "keen-insight": {
+        "name": "Cường thức",
+        "text": "Khi giai đoạn ra bài của mình bắt đầu, Trương Tùng có thể lật mở 1 lá bài trên tay của một người chơi khác. Trong giai đoạn này, mỗi khi ông dùng một lá bài cùng loại, ông có thể rút 1 lá bài."
+      },
+      "image-offering": {
+        "name": "Hiến đồ",
+        "text": "Khi giai đoạn ra bài của một người chơi khác bắt đầu, Trương Tùng có thể rút 2 lá bài rồi giao 2 lá bài cho người đó. Nếu người đó không giết được ai trước khi giai đoạn đó kết thúc, Trương Tùng mất 1 Sinh lực."
+      }
+    }
   }
 }

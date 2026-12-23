@@ -123,6 +123,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
     case 'progressive-strategy': // a free card
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
+    case 'keen-insight': // a free look
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -165,6 +166,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Lure: only with a foe holding cards, and not to throw away a lone Peach.
     case 'lure':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && handCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Image Offering: for an ally while the lost HP can be afforded.
+    case 'image-offering':
+      return !!target && target.id !== me.id && isAlly(me, target, view) && me.combinedHp >= 3;
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -260,6 +264,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const target = view.seats.find((s) => s.id === (selection.reason as { targetSeatId?: string }).targetSeatId);
       return target && !isAlly(me, target, view) ? leastUseful(view, registry, eligible).slice(0, 1) : 'cancel';
     }
+    // Keen Insight: the seat holding the most cards. Image Offering: the 2 least useful cards offered.
+    case 'keen-insight': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean).sort((a, b) => handSize(view, b) - handSize(view, a));
+      return seats.length > 0 ? [seats[0].id] : 'cancel';
+    }
+    case 'image-offering':
+      return leastUseful(view, registry, eligible).slice(0, selection.min);
     // Lure: the foe holding the most cards.
     case 'lure': {
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && handSize(view, s) > 0).sort((a, b) => handSize(view, b) - handSize(view, a));

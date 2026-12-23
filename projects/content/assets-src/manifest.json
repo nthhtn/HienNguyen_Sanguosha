@@ -972,6 +972,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-zhang-liao",
     "width": 660
   },
+  "zhang-song": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/shu/zhang-song",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhang-song",
+    "width": 355
+  },
   "zhang-zhao-and-zhang-hong": {
     "crawledAt": "2026-10-02",
     "height": 978,

@@ -155,3 +155,45 @@ describe('Zhou Cang: Loyal Bravery', () => {
     expect(askedAbout(s)).toBeNull();
   });
 });
+
+describe('Zhang Song: Keen Insight', () => {
+  const zs = { generals: { 'seat-a': ['zhang-song', 'filler-dong-zhuo'] as [string, string] } };
+  const started = () => h.run(table({ 'seat-a:hand': [card('a1', 'crossbow'), card('a2', 'sha')], 'seat-b:hand': [card('b1', 'eight-trigrams')], drawPile: pile }, { ...zs, phase: 'Start' }), []);
+
+  it('shows a card of the picked seat, which keeps it, and draws for the same type', () => {
+    let s = h.select(h.use(started()), 'seat-b');
+    expect(handIds(s, 'seat-b')).toEqual(['b1']);
+    expect(s.log.some((e) => e.kind === 'CardShownEvent')).toBe(true);
+    s = h.play(s, 'a1');
+    expect(askedAbout(s)).toBe('keen-insight');
+    expect(handIds(h.use(s), 'seat-a')).toContain('t1');
+  });
+
+  it('is not asked for a card of another type', () => {
+    let s = h.select(h.use(started()), 'seat-b');
+    s = h.play(s, 'a2', 'seat-b');
+    expect(askedAbout(s)).toBeNull();
+  });
+});
+
+describe('Zhang Song: Image Offering', () => {
+  const zs = { generals: { 'seat-b': ['zhang-song', 'filler-dong-zhuo'] as [string, string] } };
+  const started = () => h.run(table({ 'seat-b:hand': [card('z1', 'sha')], drawPile: pile }, { ...zs, phase: 'Start' }), []);
+
+  it('draws 2, gives 2, and loses 1 HP when that seat killed nobody', () => {
+    let s = h.use(started());
+    expect(s.pendingSelection!.seatId).toBe('seat-b');
+    s = h.select(s, 'z1', 't1');
+    expect(handIds(s, 'seat-a')).toEqual(['z1', 't1']);
+    expect(hp(s, 'seat-b')).toBe(4);
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(hp(s, 'seat-b')).toBe(3);
+  });
+
+  it('declining gives nothing and costs nothing', () => {
+    let s = h.decline(started());
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(hp(s, 'seat-b')).toBe(4);
+    expect(handIds(s, 'seat-b')).toEqual(['z1']);
+  });
+});

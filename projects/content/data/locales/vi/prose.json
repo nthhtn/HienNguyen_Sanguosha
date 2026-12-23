@@ -124,7 +124,9 @@
     "progressive-strategy": "Lá cùng chất hoặc cùng số với lá trước: rút 1 lá bài",
     "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
-    "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người"
+    "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
+    "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
+    "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực"
   },
   "selection": {
     "reconsider": {
@@ -313,6 +315,14 @@
     "loyal-bravery": {
       "prompt": "Chọn Sát để dùng lên cùng người",
       "confirm": "Dùng"
+    },
+    "keen-insight": {
+      "prompt": "Chọn người chơi để lật bài",
+      "confirm": "Lật"
+    },
+    "image-offering": {
+      "prompt": "Chọn 2 lá bài để giao",
+      "confirm": "Giao"
     }
   },
   "seatPick": {
