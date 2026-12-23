@@ -1,0 +1,58 @@
+{
+  "drowning": {
+    "name": "Thủy Yêm Thất Quân",
+    "text": "Dùng cho một người chơi khác đang có trang bị. Người đó chọn: bỏ toàn bộ trang bị, hoặc chịu 1 sát thương sét từ bạn."
+  },
+  "threaten-emperor": {
+    "name": "Hiệp Thiên Tử Dĩ Lệnh Chư Hầu",
+    "text": "Nếu bạn thuộc thế lực lớn, dùng cho chính mình: kết thúc giai đoạn ra bài. Cuối lượt, bạn có thể bỏ một lá trên tay để có thêm một lượt sau lượt này."
+  },
+  "burning-camps": {
+    "name": "Hỏa Thiêu Liên Doanh",
+    "text": "Dùng cho người chơi kế tiếp và mọi người cùng đội hình với người đó. Mỗi người chịu 1 sát thương lửa từ bạn."
+  },
+  "fight-together": {
+    "name": "Lục Lực Đồng Tâm",
+    "text": "Chọn mọi người chơi thuộc thế lực lớn, hoặc mọi người chơi thuộc thế lực nhỏ. Ai chưa bị xích thì bị xích, ai đang bị xích thì rút một lá. Có thể Đổi lại."
+  },
+  "alliance-feast": {
+    "name": "Liên Quân Thịnh Yến",
+    "text": "Chọn một thế lực khác. Bạn rút số lá bằng số người còn sống của thế lực đó; sau đó mỗi người của họ hồi 1 Sinh lực, hoặc rút một lá và được gỡ xích."
+  },
+  "lure-tiger": {
+    "name": "Điệu Hổ Ly Sơn",
+    "text": "Dùng cho một hoặc hai người chơi khác. Đến hết lượt, họ không tính vào khoảng cách và chỗ ngồi, không thể dùng bài và không thể là mục tiêu của lá bài nào. Sau đó bạn rút một lá."
+  },
+  "imperial-order": {
+    "name": "Sắc Lệnh",
+    "text": "Dùng cho mọi người chơi chưa có thế lực. Mỗi người chọn: lật một Tướng rồi rút một lá; bỏ một lá trang bị; hoặc mất 1 Sinh lực."
+  },
+  "strategic-green-dragon-blade": {
+    "name": "Thanh Long Yển Nguyệt Đao",
+    "text": "Kỹ năng khóa: khi bạn dùng Sát, các mục tiêu không thể lật Tướng cho đến khi Sát đó xử lý xong."
+  },
+  "strategic-sky-scorcher": {
+    "name": "Phương Thiên Họa Kích",
+    "text": "Sát của bạn có thể nhắm bao nhiêu người chơi tùy ý, miễn là thế lực của họ khác nhau; người chưa có thế lực luôn chọn được. Nếu một mục tiêu dùng Thiểm né, Sát vô hiệu với các mục tiêu còn lại."
+  },
+  "iron-armor": {
+    "name": "Minh Quang Khải",
+    "text": "Kỹ năng khóa: Hỏa Thiêu Liên Doanh, Hỏa Công và Hỏa Sát vô hiệu với bạn. Khi bạn thuộc thế lực nhỏ, bạn không thể bị xích."
+  },
+  "breastplate": {
+    "name": "Hộ Tâm Kính",
+    "text": "Khi bạn sắp chịu sát thương lớn hơn hoặc bằng Sinh lực hiện tại, bạn có thể đưa lá này từ khu trang bị vào chồng bài bỏ để ngăn sát thương đó."
+  },
+  "jing-fan": {
+    "name": "Kinh Phàm",
+    "text": "Khoảng cách từ bạn đến người chơi khác giảm 1."
+  },
+  "wooden-ox": {
+    "name": "Mộc Ngưu Lưu Mã",
+    "text": "Mỗi giai đoạn ra bài một lần, bạn có thể úp một lá trên tay dưới lá này (tối đa năm lá), rồi có thể chuyển nó sang khu trang bị của người chơi khác. Bạn có thể dùng các lá dưới nó như bài trên tay."
+  },
+  "jade-seal": {
+    "name": "Ngọc Tỷ",
+    "text": "Kỹ năng khóa: chỉ khi bạn có Tướng ngửa, cả ba điều sau có hiệu lực: thế lực của bạn là thế lực lớn duy nhất; bạn rút thêm một lá ở giai đoạn rút bài; đầu giai đoạn ra bài, xem như bạn dùng Tri Kỷ Tri Bỉ."
+  }
+}

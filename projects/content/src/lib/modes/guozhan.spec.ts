@@ -1,6 +1,8 @@
 import { withFillers } from '../generals/fillers.testing';
 import { table, kwMode, harness, card } from '../generals/skills.testing';
-import { guozhanMode, guozhanMaxSeats, generalPool, generalsPerSeat, MAX_GUOZHAN_SEATS } from './guozhan';
+import { guozhanMode, guozhanMaxSeats, generalPool, generalsPerSeat, buildDeckSpec, MAX_GUOZHAN_SEATS } from './guozhan';
+import { deckFor } from '../decks';
+import { packCardData, packCardIds, packDeckEntries } from '../packs';
 import { buildContentRegistry } from '../registry';
 import { createGame, resolve, advanceToDecision, getActiveSeatId, getLegalActions, combinedMaxHp } from 'engine';
 import type { GameState, CardDefinition, CardInstance, ContentRegistry, Effect } from 'engine';
@@ -47,6 +49,35 @@ describe('Guozhan setup and deal', () => {
       expect(seat.maxCombinedHp).toBe(0);
       expect(state.zones.find((z) => z.id === seat.hand.zoneId)!.cards).toHaveLength(4);
     }
+  });
+
+  it('keeps the Kingdom Wars card order for a seed with no add-on pack', () => {
+    const state = createGame(guozhanMode, buildContentRegistry(), ['seat-a', 'seat-b', 'seat-c', 'seat-d'], 7, { deck: 'kingdomWars' });
+    const order = state.zones.flatMap((z) => z.cards.map((c) => `${z.id} ${c.definitionId} ${c.suit} ${c.rank}`)).join(', ');
+    expect(order).toMatchInlineSnapshot(`"drawPile sha club 10, drawPile shan diamond 7, drawPile shan diamond 9, drawPile peach-garden heart 1, drawPile sha club 5, drawPile gender-swords spade 2, drawPile ascertain club 4, drawPile harvest heart 3, drawPile shan diamond 11, drawPile fire-attack diamond 4, drawPile sha spade 8, drawPile shan heart 2, drawPile shan heart 11, drawPile chains spade 12, drawPile sha spade 10, drawPile sha club 11, drawPile sha club 11, drawPile duel spade 1, drawPile sha spade 11, drawPile black-pommel spade 6, drawPile lightning spade 1, drawPile longbow heart 5, drawPile sha club 2, drawPile blaze heart 3, drawPile break spade 3, drawPile silver-lion club 1, drawPile sha club 4, drawPile wine diamond 9, drawPile storm-runner heart 13, drawPile shan diamond 3, drawPile blaze heart 2, drawPile amass heart 11, drawPile shan diamond 2, drawPile shan diamond 7, drawPile di-lu club 5, drawPile capture heart 6, drawPile trident-glaive diamond 12, drawPile fire-attack heart 4, drawPile shadow-runner spade 5, drawPile shan heart 13, drawPile ally-far-attack-near heart 9, drawPile amass diamond 4, drawPile sha club 3, drawPile hail-of-arrows heart 1, drawPile shan diamond 8, drawPile peach heart 12, drawPile da-yuan spade 13, drawPile black-shield club 2, drawPile sha diamond 10, drawPile steal diamond 3, drawPile peach heart 10, drawPile shan diamond 10, drawPile shan diamond 13, drawPile ascertain club 3, drawPile peach heart 6, drawPile barbarians club 7, drawPile break heart 12, drawPile sha spade 7, drawPile axe diamond 5, drawPile sha heart 12, drawPile lightning-attack spade 6, drawPile peach heart 4, drawPile draw-two heart 8, drawPile wine spade 9, drawPile shan diamond 6, drawPile wuxie-guo diamond 12, drawPile peach heart 8, drawPile zi-xing diamond 13, drawPile chains club 13, drawPile peach heart 9, drawPile steal spade 3, drawPile lightning-attack club 8, drawPile peach heart 7, drawPile sha spade 5, drawPile starvation club 10, drawPile peach diamond 2, drawPile ice-sword spade 2, drawPile fire-fan diamond 1, drawPile wuxie spade 11, drawPile red-hare heart 5, drawPile wuxie-guo club 13, drawPile wood-armor spade 2, drawPile steal spade 4, drawPile wine club 9, drawPile sha club 8, drawPile serpent-spear spade 12, drawPile break spade 4, drawPile eight-trigrams spade 2, drawPile draw-two heart 7, drawPile chains club 12, drawPile starvation spade 10, drawPile sha spade 9, seat-a:hand crossbow diamond 1, seat-a:hand sha heart 10, seat-a:hand coerce club 12, seat-a:hand sha spade 8, seat-b:hand shan diamond 8, seat-b:hand fire-attack diamond 5, seat-b:hand lightning-attack club 7, seat-b:hand sha diamond 11, seat-c:hand duel club 1, seat-c:hand lightning-attack club 6, seat-c:hand barbarians spade 13, seat-c:hand lightning-attack spade 7, seat-d:hand sha diamond 12, seat-d:hand capture club 6, seat-d:hand sha club 9, seat-d:hand wu-six-swords diamond 6"`);
+  });
+
+  it('adds the ticked pack to the Kingdom Wars deck', () => {
+    const base = buildDeckSpec(registry, deckFor('kingdomWars'));
+    const withPack = buildDeckSpec(registry, deckFor('kingdomWars'), ['strategicAdvantage']);
+    expect(base).toHaveLength(108);
+    const dealt = packDeckEntries('strategicAdvantage').filter((e) => registry.cards.has(e.cardId)).flatMap((e) => e.printings);
+    expect(withPack).toHaveLength(108 + dealt.length);
+  });
+
+  it('keeps pack cards out of a game that did not tick the pack, and out of Identity', () => {
+    // The new cards are not registered yet: register stand-ins, so the deck builder has to leave them out itself.
+    const cards = new Map(registry.cards);
+    for (const id of packCardIds()) if (!cards.has(id)) cards.set(id, { ...cards.get('sha')!, id });
+    for (const deck of ['kingdomWars', 'identity'] as const) {
+      expect(buildDeckSpec({ ...registry, cards }, deckFor(deck)).filter((e) => packCardData(e.definitionId))).toEqual([]);
+    }
+    expect(buildDeckSpec({ ...registry, cards }, deckFor('kingdomWars'), ['strategicAdvantage'])).toHaveLength(108 + 52);
+  });
+
+  it('deals the ticked pack in a new game', () => {
+    const state = createGame(guozhanMode, registry, ['seat-a', 'seat-b', 'seat-c', 'seat-d'], 7, { deck: 'kingdomWars', addOnPackIds: ['strategicAdvantage'] });
+    expect(state.zones.flatMap((z) => z.cards)).toHaveLength(buildDeckSpec(registry, deckFor('kingdomWars'), ['strategicAdvantage']).length);
   });
 
   it('deals 7 generals each at 2-8 seats and 5 each at 9-12', () => {

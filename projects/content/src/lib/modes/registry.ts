@@ -8,7 +8,7 @@ import { HULAO_GATE_SEATS, HULAO_GATE_SIDES } from './hulaoGateRules';
 import type { ModeSides } from './sides';
 
 // A content pack: the deck a room plays and whether production servers accept it. A base pack names the deck
-// the room deals from; an add-on pack (`addOn`) extends that deck with Generals and has no cards of its own.
+// the room deals from; an add-on pack (`addOn`) extends that deck with Generals, or with cards of its own (packs.ts).
 export interface ContentPackRegistration {
   id: string;
   deckId: string;
@@ -42,6 +42,8 @@ export const PACKS: Record<string, ContentPackRegistration> = {
   okf: { id: 'okf', deckId: 'identity', production: false, addOn: true },
   // The eight God Generals, an opt-in add-on of the Identity deck: the Traitor alone is dealt them. Development only.
   god: { id: 'god', deckId: 'identity', production: false, addOn: true },
+  // The Strategic Advantage cards, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
+  strategicAdvantage: { id: 'strategicAdvantage', deckId: 'kingdomWars', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -49,7 +51,7 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     id: 'guozhan',
     style: 'dual',
     mode: guozhanMode,
-    packIds: ['kingdomWars', 'identity'],
+    packIds: ['kingdomWars', 'identity', 'strategicAdvantage'],
     defaultPackId: 'kingdomWars',
     production: true,
     minSeats: 2,

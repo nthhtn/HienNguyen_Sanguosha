@@ -11,6 +11,7 @@ import type {
 } from 'engine';
 import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle, isInPlay } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
+import { packCardData, packDeckEntries } from '../packs';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
@@ -86,20 +87,25 @@ function dealCandidates(seatIds: string[], registry: ContentRegistry, poolIds: s
 // deck holds each card's printed quantity. Big tables lean on the reshuffle.
 // A card the registry has no definition for yet is left out of the deal.
 // Cards go in registry order, so a deck's order (and with it a seeded shuffle)
-// does not depend on how its data file is ordered.
-export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition) {
+// does not depend on how its data file is ordered. A card's copies from the ticked
+// add-on packs follow the deck's own.
+export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, addOnPackIds: readonly string[] = []) {
   const entries = new Map(deck.entries.map((e) => [e.cardId, e]));
+  const packEntries = addOnPackIds.flatMap(packDeckEntries);
   return [...registry.cards.keys()].flatMap((cardId) => {
     // A card marked outOfDeck (made only by a skill) is never dealt.
     if (registry.cards.get(cardId)?.outOfDeck) return [];
     const entry = entries.get(cardId);
-    // The Identity deck holds every playable card; other decks may hold fewer.
-    if (!entry && deck.id !== 'identity') return [];
-    // A card only the Kingdom Wars deck has is no part of Identity.
-    if (!entry && kingdomWarsCardData(cardId)) return [];
+    const added = packEntries.filter((e) => e.cardId === cardId).flatMap((e) => e.printings);
+    if (!entry) {
+      // The Identity deck holds every playable card, but none that only the Kingdom Wars deck or a pack has;
+      // other decks may hold fewer.
+      const elsewhere = deck.id !== 'identity' || !!kingdomWarsCardData(cardId) || !!packCardData(cardId);
+      if (elsewhere) return added.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+    }
     // A card with no printings would silently never be dealt.
     if (!entry || entry.printings.length === 0) throw new Error(`Card "${cardId}" has no printings in the data, so it cannot be put in the deck`);
-    return entry.printings.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+    return [...entry.printings, ...added].map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
   });
 }
 
@@ -219,7 +225,7 @@ export const guozhanMode: GameModeDefinition = {
       eliminated: false,
     }));
 
-    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck), afterDeal);
+    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck, rules?.addOnPackIds), afterDeal);
     let zones: CardZone[] = [
       { id: 'drawPile', kind: 'drawPile' as const, cards },
       { id: 'discardPile', kind: 'discardPile' as const, cards: [] },

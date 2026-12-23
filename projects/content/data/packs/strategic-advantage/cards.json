@@ -1,0 +1,150 @@
+{
+  "pack": "strategicAdvantage",
+  "source": {
+    "url": "https://zhangshenxing.github.io/LTKGeneralList",
+    "site": "LTK general list (zhangshenxing)",
+    "pageUpdated": "2020/10/21"
+  },
+  "cards": [
+    {
+      "id": "drowning",
+      "nameZh": "水淹七军",
+      "name": "Drowning",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Use on another player wearing equipment. They choose: Discard all their equipment, or take 1 thunder damage from you."
+    },
+    {
+      "id": "threaten-emperor",
+      "nameZh": "挟天子以令诸侯",
+      "name": "Threaten Emperor",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "If you are of a big Kingdom, use on yourself: End your Play Phase. At the end of this turn you may discard a hand card to take an extra turn after it."
+    },
+    {
+      "id": "burning-camps",
+      "nameZh": "火烧连营",
+      "name": "Burning Camps",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Use on the next player and everyone in the same formation as them. Each takes 1 fire damage from you."
+    },
+    {
+      "id": "fight-together",
+      "nameZh": "勠力同心",
+      "name": "Fight Together",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Choose all players of big Kingdoms, or all players of small Kingdoms. Each unchained one becomes chained; each chained one draws a card. Can be Recast."
+    },
+    {
+      "id": "alliance-feast",
+      "nameZh": "联军盛宴",
+      "name": "Alliance Feast",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Choose another Kingdom. You draw as many cards as it has living players; then each of them recovers 1 HP, or draws a card and is unchained."
+    },
+    {
+      "id": "lure-tiger",
+      "nameZh": "调虎离山",
+      "name": "Lure Tiger",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Use on one or two other players. Until the end of the turn they do not count for distance or seating, cannot use cards, and cannot be the target of any card. You then draw a card."
+    },
+    {
+      "id": "imperial-order",
+      "nameZh": "敕令",
+      "name": "Imperial Order",
+      "category": "tool",
+      "subtype": null,
+      "range": null,
+      "mount": null,
+      "text": "Use on every player with no Kingdom shown. Each chooses: Reveal a General, then draw a card; discard an Equipment card; or lose 1 HP."
+    },
+    {
+      "id": "strategic-green-dragon-blade",
+      "nameZh": "青龙偃月刀",
+      "name": "Green Dragon Blade",
+      "category": "equipment",
+      "subtype": "weapon",
+      "range": 3,
+      "mount": null,
+      "text": "Compulsory: When you use a Slash, its targets cannot reveal Generals until that Slash has resolved."
+    },
+    {
+      "id": "strategic-sky-scorcher",
+      "nameZh": "方天画戟",
+      "name": "Sky Scorcher",
+      "category": "equipment",
+      "subtype": "weapon",
+      "range": 4,
+      "mount": null,
+      "text": "Your Slash may target any number of players whose Kingdoms all differ; players with no Kingdom shown can always be added. If one target dodges with Dodge, the Slash has no effect on the rest."
+    },
+    {
+      "id": "iron-armor",
+      "nameZh": "明光铠",
+      "name": "Iron Armor",
+      "category": "equipment",
+      "subtype": "armor",
+      "range": null,
+      "mount": null,
+      "text": "Compulsory: Burning Camps, Blaze and a fire Slash have no effect on you. While you are of a small Kingdom you cannot be chained."
+    },
+    {
+      "id": "breastplate",
+      "nameZh": "护心镜",
+      "name": "Breastplate",
+      "category": "equipment",
+      "subtype": "armor",
+      "range": null,
+      "mount": null,
+      "text": "When you are about to take damage equal to or above your HP, you may put this from your equipment into the discard pile to prevent it."
+    },
+    {
+      "id": "jing-fan",
+      "nameZh": "惊帆",
+      "name": "Jing Fan",
+      "category": "equipment",
+      "subtype": "horse",
+      "range": null,
+      "mount": "offensive",
+      "text": "Your distance to other players is 1 less."
+    },
+    {
+      "id": "wooden-ox",
+      "nameZh": "木牛流马",
+      "name": "Wooden Ox",
+      "category": "equipment",
+      "subtype": "treasure",
+      "range": null,
+      "mount": null,
+      "text": "Once per Play Phase you may put a hand card face down under this (five at most), then you may move it to another player's equipment. You can use or play the cards under it as if they were in your hand."
+    },
+    {
+      "id": "jade-seal",
+      "nameZh": "玉玺",
+      "name": "Jade Seal",
+      "category": "equipment",
+      "subtype": "treasure",
+      "range": null,
+      "mount": null,
+      "text": "Compulsory: While you have a face-up General, your Kingdom is the only big one, you draw 1 extra card in the Draw Phase, and at the start of your Play Phase you count as using Ascertain."
+    }
+  ]
+}

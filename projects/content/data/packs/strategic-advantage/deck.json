@@ -1,0 +1,167 @@
+{
+  "id": "strategicAdvantage",
+  "entries": [
+    {
+      "cardId": "sha",
+      "printings": [
+        { "suit": "spade", "rank": 4 },
+        { "suit": "spade", "rank": 7 },
+        { "suit": "spade", "rank": 8 },
+        { "suit": "club", "rank": 4 },
+        { "suit": "club", "rank": 6 },
+        { "suit": "club", "rank": 7 },
+        { "suit": "club", "rank": 8 },
+        { "suit": "heart", "rank": 10 },
+        { "suit": "heart", "rank": 11 }
+      ]
+    },
+    {
+      "cardId": "fire-attack",
+      "printings": [
+        { "suit": "diamond", "rank": 8 },
+        { "suit": "diamond", "rank": 9 }
+      ]
+    },
+    {
+      "cardId": "lightning-attack",
+      "printings": [
+        { "suit": "spade", "rank": 9 },
+        { "suit": "spade", "rank": 10 },
+        { "suit": "spade", "rank": 11, "alliance": true },
+        { "suit": "club", "rank": 5, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "shan",
+      "printings": [
+        { "suit": "heart", "rank": 4 },
+        { "suit": "heart", "rank": 5 },
+        { "suit": "heart", "rank": 6 },
+        { "suit": "heart", "rank": 7 },
+        { "suit": "diamond", "rank": 6 },
+        { "suit": "diamond", "rank": 7 },
+        { "suit": "diamond", "rank": 13 }
+      ]
+    },
+    {
+      "cardId": "peach",
+      "printings": [
+        { "suit": "heart", "rank": 8 },
+        { "suit": "heart", "rank": 9 },
+        { "suit": "diamond", "rank": 2 },
+        { "suit": "diamond", "rank": 3, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "wine",
+      "printings": [
+        { "suit": "spade", "rank": 6, "alliance": true },
+        { "suit": "club", "rank": 9 }
+      ]
+    },
+    {
+      "cardId": "wuxie",
+      "printings": [
+        { "suit": "spade", "rank": 13 }
+      ]
+    },
+    {
+      "cardId": "wuxie-guo",
+      "printings": [
+        { "suit": "club", "rank": 13 },
+        { "suit": "diamond", "rank": 11 }
+      ]
+    },
+    {
+      "cardId": "drowning",
+      "printings": [
+        { "suit": "club", "rank": 12 },
+        { "suit": "heart", "rank": 11 }
+      ]
+    },
+    {
+      "cardId": "threaten-emperor",
+      "printings": [
+        { "suit": "spade", "rank": 1, "alliance": true },
+        { "suit": "diamond", "rank": 1, "alliance": true },
+        { "suit": "diamond", "rank": 4, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "burning-camps",
+      "printings": [
+        { "suit": "spade", "rank": 4, "alliance": true },
+        { "suit": "club", "rank": 11, "alliance": true },
+        { "suit": "heart", "rank": 12, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "fight-together",
+      "printings": [
+        { "suit": "spade", "rank": 12 },
+        { "suit": "club", "rank": 11 }
+      ]
+    },
+    {
+      "cardId": "alliance-feast",
+      "printings": [
+        { "suit": "heart", "rank": 1 }
+      ]
+    },
+    {
+      "cardId": "lure-tiger",
+      "printings": [
+        { "suit": "heart", "rank": 2 },
+        { "suit": "diamond", "rank": 10, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "imperial-order",
+      "printings": [
+        { "suit": "club", "rank": 3 }
+      ]
+    },
+    {
+      "cardId": "strategic-green-dragon-blade",
+      "printings": [
+        { "suit": "spade", "rank": 5 }
+      ]
+    },
+    {
+      "cardId": "strategic-sky-scorcher",
+      "printings": [
+        { "suit": "diamond", "rank": 12 }
+      ]
+    },
+    {
+      "cardId": "iron-armor",
+      "printings": [
+        { "suit": "spade", "rank": 2 }
+      ]
+    },
+    {
+      "cardId": "breastplate",
+      "printings": [
+        { "suit": "club", "rank": 2, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "jing-fan",
+      "printings": [
+        { "suit": "heart", "rank": 3, "alliance": true }
+      ]
+    },
+    {
+      "cardId": "wooden-ox",
+      "printings": [
+        { "suit": "diamond", "rank": 5 }
+      ]
+    },
+    {
+      "cardId": "jade-seal",
+      "printings": [
+        { "suit": "club", "rank": 1 }
+      ]
+    }
+  ]
+}
