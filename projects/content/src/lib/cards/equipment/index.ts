@@ -94,3 +94,6 @@ export const crossbowCard = makeEquipmentCard('crossbow', 'Crossbow', 'weapon', 
 export const blackPommelCard = makeEquipmentCard('black-pommel', 'Black Pommel', 'weapon', cardsData['black-pommel'].range, {
   abilities: { modifiers: { ignoresArmor: true } },
 });
+
+// Jing Fan: an offensive Mount (Strategic Advantage).
+export const jingFanCard = makeEquipmentCard('jing-fan', 'Jing Fan', 'offensiveMount');

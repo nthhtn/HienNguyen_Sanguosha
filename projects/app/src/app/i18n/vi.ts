@@ -220,6 +220,8 @@ export const vi: Messages = {
   'history.abilityUsed': '{owner} dùng {ability}',
   'history.upheaval': '{owner} dùng {ability}: mỗi người chơi khác phải đánh một {sha} hoặc mất 1 Sinh lực',
   'history.noEffect': '{ability} của {owner}: {sha} của {target} không có hiệu lực',
+  'history.notChained': '{ability} của {owner}: không thể bị xích',
+  'history.preventedDamage': '{ability} của {owner} ngăn sát thương',
   'history.countsAsShan': '{ability} của {owner} tính là {shan}',
   'history.judgmentCountsAsShan': 'Phán xét {reader} của {seat}: {face}, tính là {shan}',
   'history.moreDamage': '{ability} của {owner}: thêm 1 sát thương',

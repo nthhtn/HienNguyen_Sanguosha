@@ -386,6 +386,11 @@ describe('equipment abilities in the history', () => {
     );
   });
 
+  it('says when Iron Armor refuses a chain and when Breastplate prevents damage', () => {
+    expect(texts([{ kind: 'AbilityUsedEvent', owner: owner('seat-1', 'ia'), abilityId: 'iron-armor', outcome: 'not-chained' }])).toContain("Seat 1's Iron Armor: cannot be chained");
+    expect(texts([{ kind: 'AbilityUsedEvent', owner: owner('seat-1', 'bp'), abilityId: 'breastplate', outcome: 'prevented-damage' }])).toContain("Seat 1's Breastplate prevents the damage");
+  });
+
   it('names the card a skill cancelled (Kingdom Wars Humility, Behind the Curtain)', () => {
     const general = (skillId: string) => ({ kind: 'general' as const, seatId: 'seat-1', slot: 'main' as const, skillId });
     for (const [skillId, cardId, text] of [

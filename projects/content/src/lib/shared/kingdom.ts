@@ -79,8 +79,9 @@ export function bigKingdoms(state: GameState, _registry: ContentRegistry): Reado
   return new Set(largest < 2 ? [] : [...counts.keys()].filter((group) => counts.get(group) === largest));
 }
 
-/** Whether the seat's shown Kingdom is big or small; null with no Kingdom shown, or while no Kingdom is big. */
+/** Whether the seat's shown Kingdom is big or small; null for a seat out of play, with no Kingdom shown, or while no Kingdom is big. */
 export function kingdomSize(state: GameState, seatId: string, registry: ContentRegistry): KingdomSize | null {
+  if (!state.seats.some((s) => s.id === seatId && isInPlay(s))) return null;
   const group = exposedGroup(state, seatId);
   const big = bigKingdoms(state, registry);
   if (group === null || big.size === 0) return null;

@@ -59,4 +59,8 @@ describe('Big and small Kingdoms', () => {
     expect(seatsOfSize(state, 'big', '2', registry)).toEqual(['2', '3', '0', '1']);
     expect(seatsOfSize(state, 'small', '5', registry)).toEqual(['4']);
   });
+
+  it('has no size for a seat out of play', () => {
+    expect(kingdomSize(tableOf('W W S W†'), '3', registry)).toBeNull();
+  });
 });

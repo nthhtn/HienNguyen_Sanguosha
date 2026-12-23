@@ -72,7 +72,7 @@ describe('stops: coverage', () => {
       return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') && !p.endsWith('.spec.ts') ? [p] : [];
     });
   it('only the known files make a card have no effect on a seat', () => {
-    const known = ['shared/armor.ts', 'shared/cancel.ts', 'generals/mountain.ts', 'generals/okf2011.ts'];
+    const known = ['shared/armor.ts', 'shared/cancel.ts', 'generals/mountain.ts', 'generals/okf2011.ts', 'cards/equipment/iron-armor.ts'];
     const found = files(root).filter((p) => readFileSync(p, 'utf8').includes("'no-effect'")).map((p) => relative(root, p));
     const unknown = found.filter((p) => !known.includes(p));
     if (unknown.length) throw new Error(`${unknown.join(', ')} yields 'no-effect': declare \`stops\` on the new trigger and add the file to this list in stops.spec.ts`);

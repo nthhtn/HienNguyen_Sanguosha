@@ -221,6 +221,8 @@ export const en = {
   'history.abilityUsed': '{owner} used {ability}',
   'history.upheaval': '{owner} used {ability}: every other seat plays a {sha} or loses 1 HP',
   'history.noEffect': "{owner}'s {ability}: {target}'s {sha} has no effect",
+  'history.notChained': "{owner}'s {ability}: cannot be chained",
+  'history.preventedDamage': "{owner}'s {ability} prevents the damage",
   'history.countsAsShan': "{owner}'s {ability} counts as {shan}",
   'history.judgmentCountsAsShan': "{seat}'s {reader} judgment: {face}, Counts as {shan}",
   'history.moreDamage': "{owner}'s {ability}: 1 more damage",

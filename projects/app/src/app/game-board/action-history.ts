@@ -309,6 +309,10 @@ export function actionHistory(
         } else if (event.outcome === 'no-effect' && event.targetSeatId) {
           // The card it stopped: named on the event (a cancelled card), else a Slash (armour).
           action(tr('history.noEffect', { owner, ability, target: name(event.targetSeatId), sha: event.cardId ? cardName(event.cardId, tr) : sha }));
+        } else if (event.outcome === 'not-chained') {
+          action(tr('history.notChained', { owner, ability }));
+        } else if (event.outcome === 'prevented-damage') {
+          action(tr('history.preventedDamage', { owner, ability }));
         } else if (event.outcome === 'counts-as-shan') {
           // Said on its judgment's line when that is still the last line: the
           // same judged seat and reader, matched on ids, never on the text.
