@@ -121,6 +121,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'ignore-formalities': // keeping the loser's card is free
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
+    case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
     case 'sneak-attack':
@@ -248,6 +249,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Cautious Action: the 2 least useful cards offered. Uphold Unity: himself and allies, fewest cards first.
+    case 'cautious-action':
+      return leastUseful(view, registry, eligible).slice(0, 2);
+    case 'uphold-unity': {
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && (s.id === me.id || isAlly(me, s, view))).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return friends.length > 0 ? friends.slice(0, selection.max).map((s) => s.id) : 'cancel';
     }
     // Blunt Words: an ally holding the fewest cards (himself otherwise), a hurt one first; never a foe.
     case 'blunt-words': {
@@ -678,6 +686,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return true;
     case 'green-vesicle':
       return spare.length > 0 && (hurt(me) || allies.some(hurt));
+    // Cautious Action: 2 cards for 1 only pays when the Discard Phase would take them anyway.
+    case 'cautious-action':
+      return handCards(view, me).length - me.combinedHp >= 2;
     case 'marriage':
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
@@ -753,7 +764,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

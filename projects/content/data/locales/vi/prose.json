@@ -118,7 +118,9 @@
     "defense-strategy": "Cho xem một lá bài: nguồn sát thương bỏ lá khác loại, hoặc bạn hồi 1 Sinh lực",
     "plotting-for-power": "Rút 1 lá bài, rồi đặt 1 lá trên tay làm Quyền",
     "insurrection": "Hồi 1 Sinh lực hoặc rút 2 lá bài, rồi giảm 1 Sinh lực tối đa và có Bài dị",
-    "rejection": "Bỏ 1 Quyền: một người chơi rút 2 lá bài, nếu có nhiều bài hơn bạn thì chịu 1 sát thương"
+    "rejection": "Bỏ 1 Quyền: một người chơi rút 2 lá bài, nếu có nhiều bài hơn bạn thì chịu 1 sát thương",
+    "cautious-action": "Bỏ 2 lá bài để rút 1 lá bài",
+    "uphold-unity": "Giai đoạn kết thúc: lật bài trên tay; nếu cùng màu, tối đa bấy nhiêu người chơi rút 1 lá bài"
   },
   "selection": {
     "reconsider": {
@@ -290,6 +292,14 @@
     },
     "rejection": {
       "prompt": "Chọn một người chơi để rút 2 lá bài",
+      "confirm": "Chọn"
+    },
+    "cautious-action": {
+      "prompt": "Chọn 2 lá bài để bỏ",
+      "confirm": "Bỏ"
+    },
+    "uphold-unity": {
+      "prompt": "Chọn người chơi rút 1 lá bài",
       "confirm": "Chọn"
     }
   },

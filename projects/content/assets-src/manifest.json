@@ -356,6 +356,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/green-dragon-blade",
     "width": 448
   },
+  "gu-yong": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wu/gu-yong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-gu-yong",
+    "width": 355
+  },
   "guan-ping": {
     "crawledAt": "2026-12-21",
     "height": 520,

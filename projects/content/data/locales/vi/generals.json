@@ -1312,5 +1312,19 @@
         "text": "Kỹ năng giới hạn. Một lần mỗi ván, Lý Nho có thể buộc mọi người chơi khác bỏ X lá bài hoặc chịu 1 sát thương lửa. X là số lá bài trong khu trang bị của người đó, tối thiểu 1."
       }
     }
+  },
+  "gu-yong": {
+    "name": "Cố Ung",
+    "title": "Ngọc khánh miếu đường",
+    "skills": {
+      "cautious-action": {
+        "name": "Thận hành",
+        "text": "Trong giai đoạn ra bài của mình, Cố Ung có thể bỏ 2 lá bài để rút 1 lá bài."
+      },
+      "uphold-unity": {
+        "name": "Bỉnh nhất",
+        "text": "Khi giai đoạn kết thúc của mình bắt đầu, Cố Ung có thể lật mở toàn bộ bài trên tay. Nếu tất cả cùng màu, ông có thể chọn tối đa X người chơi, mỗi người rút 1 lá bài. X là số lá bài trên tay ông."
+      }
+    }
   }
 }

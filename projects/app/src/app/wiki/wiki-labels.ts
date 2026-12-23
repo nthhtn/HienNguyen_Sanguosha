@@ -83,6 +83,7 @@ const PACK_KEYS: Record<string, MessageKey> = {
   OKF2011: 'wiki.pack.OKF2011',
   OKF2012: 'wiki.pack.OKF2012',
   OKF2013: 'wiki.pack.OKF2013',
+  OKF2014: 'wiki.pack.OKF2014',
 };
 
 export function wikiPackLabel(pack: string, tr: Translator): string {

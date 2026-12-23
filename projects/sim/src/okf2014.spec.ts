@@ -1,0 +1,43 @@
+import { createGame } from 'engine';
+import { OKF_2014_GENERAL_IDS, buildContentRegistry, identityMode, identityPool } from 'content';
+import { runGame } from './runGame';
+import { checkInvariants } from './invariants';
+import { firedSkills } from './forcedPairing';
+
+const registry = buildContentRegistry();
+const ctx = { registry, mode: identityMode };
+const rules = { addOnPackIds: ['okf'], deck: 'identity', judgmentNotice: true, logPasses: true };
+const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
+
+// Plays seeded 8-seat games until the General has fired every listed skill, checking the invariants on the way.
+function playUntilFired(generalId: string, skillIds: string[]) {
+  const failures: string[] = [];
+  const fired = new Set<string>();
+  for (let seed = 1; seed <= 1500 && fired.size < skillIds.length; seed++) {
+    const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
+    const { finalState } = runGame(initial, ctx, seed * 71 + 3, 30000, 'rule-based');
+    const violations = checkInvariants(finalState, registry);
+    if (violations.length > 0) failures.push(`seed ${seed}: ${violations.join('; ')}`);
+    if (!finalState.result) failures.push(`seed ${seed}: did not terminate`);
+    for (const seat of finalState.seats) {
+      if (seat.generals?.main.generalDefinitionId !== generalId) continue;
+      const used = firedSkills(finalState, seat.id);
+      for (const id of skillIds) if (used.has(id)) fired.add(id);
+    }
+  }
+  expect(failures).toEqual([]);
+  expect([...fired].sort()).toEqual([...skillIds].sort());
+}
+
+describe('simulated Identity games with the OKF 2014 Generals', () => {
+  it('the OKF 2014 Generals join the pool only with okf ticked', () => {
+    for (const id of OKF_2014_GENERAL_IDS) {
+      expect(identityPool(registry, ['okf'])).toContain(id);
+      expect(identityPool(registry, [])).not.toContain(id);
+    }
+  });
+
+  it('rule-based bots: Gu Yong, once chosen, fires Uphold Unity with no invariant broken', () => {
+    playUntilFired('gu-yong', ['uphold-unity']);
+  }, 2400000);
+});
