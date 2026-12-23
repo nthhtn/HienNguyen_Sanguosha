@@ -23,6 +23,7 @@ import { SmallScreenPrompt } from './small-screen-prompt';
 import { ActionList } from './action-list';
 import { RoundTable } from './round-table';
 import { SeatTile } from './seat-tile';
+import { bigKingdomSeatIds } from './big-kingdom';
 import { HandView } from './hand-view';
 import { GameOver } from './game-over';
 import { GeneralSelection } from './general-selection';
@@ -177,6 +178,7 @@ const FLIP_NOTICE_MS = 6000;
                       [isTurnOwner]="seat.id === visible.turn.ownerSeatId"
                       [isResponding]="seat.id === respondingSeatId(visible)"
                       [isBot]="gameService.botSeatIds().includes(seat.id)"
+                      [bigKingdom]="bigKingdoms().has(seat.id)"
                       [equipment]="zoneCards(seat.equipped.zoneId)"
                       [judgment]="zoneCards(seat.judgment.zoneId)"
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
@@ -198,6 +200,7 @@ const FLIP_NOTICE_MS = 6000;
                 [state]="visible"
                 [viewerSeatId]="viewerSeatId()"
                 [botSeatIds]="gameService.botSeatIds()"
+                [bigKingdomSeatIds]="bigKingdoms()"
                 [cues]="seatCueMap()"
                 [damageEffects]="damageEffects()"
                 [resolving]="resolving()"
@@ -219,7 +222,7 @@ const FLIP_NOTICE_MS = 6000;
             <div class="board">
               <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="visible" [viewerSeatId]="viewerSeatId()" />
               <div class="board-grid">
-                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
+                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
                   @if (layout.panelAsOverlay()) {
                     <div viewerSeat><ng-container [ngTemplateOutlet]="seatTpl" /></div>
                   }
@@ -780,6 +783,11 @@ export class GameBoard {
     const seat = visible?.seats.find((s) => s.id === seatId);
     if (!visible || !seat) return [];
     return visible.zones.find((z) => z.id === seat.hand.zoneId)?.cards ?? [];
+  });
+
+  protected readonly bigKingdoms = computed(() => {
+    const visible = this.visibleState();
+    return visible ? bigKingdomSeatIds(visible, this.gameService.registry) : new Set<string>();
   });
 
   // The viewer's active skills, as buttons on their avatar.

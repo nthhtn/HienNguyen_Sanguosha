@@ -49,6 +49,13 @@ describe('PhoneSeatTile', () => {
     expect(mark.getAttribute('aria-label')).toBe('Chained');
   });
 
+  it('crowns a seat of a big Kingdom beside its name, and no other', () => {
+    const crown = render(testSeat('seat-3', 3), { bigKingdom: true }).querySelector('.name-row .big-kingdom')!;
+    expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(crown.getAttribute('aria-hidden')).toBe('false');
+    expect(render(testSeat('seat-3', 3)).querySelector('.big-kingdom')).toBeNull();
+  });
+
   it('marks an Ambitionist', () => {
     expect(render(testSeat('seat-3', 3, { allegiance: 'ambitionist' })).querySelector('.ambitionist-mark')).not.toBeNull();
   });

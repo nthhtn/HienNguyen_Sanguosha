@@ -41,6 +41,7 @@ const OWN_TILE_WIDTH = 150;
         [isTurnOwner]="seat.id === state().turn.ownerSeatId"
         [isResponding]="seat.id === respondingSeatId(state())"
         [isBot]="botSeatIds().includes(seat.id)"
+        [bigKingdom]="bigKingdomSeatIds().has(seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
         [dying]="dyingOf(seat)"
@@ -174,6 +175,7 @@ export class PhoneBoard {
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);
+  readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
   readonly resolving = input(false);

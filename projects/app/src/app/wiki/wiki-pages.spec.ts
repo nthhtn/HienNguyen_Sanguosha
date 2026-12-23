@@ -82,13 +82,13 @@ describe('Wiki pages', () => {
   });
 
   it('splits Kingdom Wars equipment into four tabs with nothing left over, and counts what the game cannot play', async () => {
-    const { el } = await open('/wiki/kingdom-wars/equipment');
+    const { el } = await open('/wiki/kingdom-wars/equipment', true);
     expect(tabLabels(el())).toEqual(['Weapons (10)', 'Armors (4)', 'Defensive Mount (3)', 'Offensive Mount (3)']);
     expect(el().querySelector('.summary')!.textContent).toBe('20 cards · 20 in the game');
   });
 
   it('lists the 19 Kingdom Wars tools, all in the game', async () => {
-    const { el } = await open('/wiki/kingdom-wars/tools');
+    const { el } = await open('/wiki/kingdom-wars/tools', true);
     expect(tabLabels(el())).toEqual(['Instant (16)', 'Delayed (3)']);
     expect(el().querySelector('.summary')!.textContent).toBe('19 cards · 19 in the game');
     expect(el().querySelector('article.entry[data-id="wuxie-guo"] .badge')!.textContent!.trim()).toBe('In the game');
@@ -160,5 +160,44 @@ describe('Wiki pages', () => {
     const { el } = await open('/wiki/rules/card-types');
     const hrefs = [...el().querySelectorAll('h3 > a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['/wiki/generals', '/wiki/basic', '/wiki/tools', '/wiki/equipment']);
+  });
+
+  it('shows the Strategic Advantage cards with their pack label, and the Treasures tab', async () => {
+    const { el, harness } = await open('/wiki/kingdom-wars/equipment');
+    expect(tabLabels(el())).toEqual(['Weapons (12)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
+    await harness.navigateByUrl('/wiki/kingdom-wars/equipment?tab=treasures');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const seal = el().querySelector('article.entry[data-id="jade-seal"]')!;
+    expect(seal.querySelector('.expansion-tag')!.textContent).toBe('Strategic Advantage');
+    expect(seal.querySelector('.badge')!.textContent).not.toBe('');
+    expect(seal.querySelector('.badge')!.classList).not.toContain('on');
+    // No picture yet: its name stands in for one, and no broken image is drawn.
+    expect(seal.querySelector('img')).toBeNull();
+    expect(seal.querySelector('.card-art-placeholder')!.textContent!.trim()).toBe('Jade Seal');
+    expect(seal.querySelector('.text')!.textContent).toContain('Ascertain');
+  });
+
+  it('gives the Strategic Advantage weapons the pictures of the Identity cards', async () => {
+    const { el } = await open('/wiki/kingdom-wars/equipment?tab=weapons');
+    const src = (id: string) => el().querySelector(`article.entry[data-id="${id}"] img`)?.getAttribute('src');
+    expect(src('strategic-sky-scorcher')).toContain('/weapon/sky-scorcher');
+    expect(src('strategic-green-dragon-blade')).toContain('/weapon/green-dragon-blade');
+  });
+
+  it('shows the pack’s Slash copies as extra ones', async () => {
+    const { el } = await open('/wiki/kingdom-wars/basic');
+    const sha = el().querySelector('article.entry[data-id="sha"]')!;
+    expect(sha.querySelector('.printings:not(.extra)')!.textContent).toContain('21 copies');
+    const extra = sha.querySelector('.printings.extra[data-expansion="StrategicAdvantage"]')!;
+    expect(extra.textContent).toContain('Strategic Advantage');
+    expect(extra.querySelectorAll('.printing')).toHaveLength(9);
+  });
+
+  it.each(['basic', 'tools', 'equipment'])('a production build shows no Strategic Advantage card or copy on the %s page', async (page) => {
+    const { el } = await open(`/wiki/kingdom-wars/${page}`, true);
+    expect(el().textContent).not.toContain('Strategic Advantage');
+    for (const id of ['drowning', 'jade-seal', 'jing-fan']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
+    expect(el().querySelector('[data-expansion]')).toBeNull();
   });
 });

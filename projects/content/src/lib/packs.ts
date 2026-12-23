@@ -25,6 +25,8 @@ export interface PackCardData {
   range: number | null;
   mount: 'offensive' | 'defensive' | null;
   text: string;
+  // The card whose picture this one uses, when it has none of its own.
+  art?: string;
 }
 
 const DECKS = new Map([strategicAdvantageDeck].map((deck) => [deck.id, deck.entries as PackDeckEntry[]]));

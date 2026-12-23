@@ -341,6 +341,31 @@ exports[`the rules pages in English setup keeps its text and links 1`] = `
 }
 `;
 
+exports[`the rules pages in English strategic-advantage keeps its text and links 1`] = `
+{
+  "links": [],
+  "text": [
+    "Strategic Advantage",
+    "Strategic Advantage is an add-on pack of cards for the Kingdom Wars deck, ticked when a Guozhan game is set up.",
+    "Not all of its cards are in the game yet. The card pages of the Wiki show which ones are.",
+    "Big and Small Kingdoms",
+    "Kingdom: The Kingdom a player shows with at least one face-up General. A player with both Generals face down has none.",
+    "Ambitionist: A Kingdom of one, different from everyone’s.",
+    "Big Kingdom: The Kingdom with the most living players showing it, if that is at least 2. Kingdoms tied for the most are all big.",
+    "Small Kingdom: Every other shown Kingdom, but only while a big one exists. With no big Kingdom there is no small one.",
+    "No Kingdom: Neither big nor small.",
+    "When it is read: At the moment a rule asks. It is never stored.",
+    "In a game with this pack, a gold badge marks each player of a big Kingdom.",
+    "Example: Wei 2, Shu 1 and One Player Hidden",
+    "Big Kingdom",
+    "Big Kingdom",
+    "Small Kingdom",
+    "Neither big nor small",
+    "Wei has the most living players showing it, 2, so it is a big Kingdom. Shu is then a small Kingdom. Seat 4 shows no Kingdom, so is neither.",
+  ],
+}
+`;
+
 exports[`the rules pages in English turn keeps its text and links 1`] = `
 {
   "links": [

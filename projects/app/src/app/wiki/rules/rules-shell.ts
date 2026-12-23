@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { libraryAddOnPackIds } from 'content';
 import { FEATURE_FLAGS } from '../../feature-flags';
 import { LibraryMode, modeOffered } from '../../library/library-mode';
 import { LibraryModeSwitch } from '../../library/library-mode-switch';
@@ -67,7 +68,9 @@ export class RulesShell {
   // The switch shows while there is more than one mode.
   protected readonly hasSwitch = this.rulesModes.length > 1;
   private readonly otherPages = CUSTOM_RULES_MODES.filter((m) => modeOffered(m.id, this.productionOnly)).map((m) => ({ path: `${OTHER_RULES_ROOT}/${m.slug}`, label: m.label }));
-  protected readonly pages = computed(() => (this.mode.modeId() === 'other' ? this.otherPages : this.mode.identity() ? IDENTITY_RULES_PAGES : RULES_PAGES));
+  private readonly shownPacks = libraryAddOnPackIds(this.productionOnly);
+  private readonly guozhanPages = RULES_PAGES.filter((p) => p.pack === undefined || this.shownPacks.includes(p.pack));
+  protected readonly pages = computed(() => (this.mode.modeId() === 'other' ? this.otherPages : this.mode.identity() ? IDENTITY_RULES_PAGES : this.guozhanPages));
   // Each mode's link opens the current page in that mode, or its Overview when it has no such page.
   protected readonly links = computed(() => Object.fromEntries(this.rulesModes.map((id) => [id, rulesModeLink(id, this.mode.page())])));
 

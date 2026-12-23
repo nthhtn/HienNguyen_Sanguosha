@@ -50,6 +50,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         @if (seat().allegiance === 'ambitionist') {
           <img class="ambitionist-mark" [src]="ambitionistIcon" [alt]="'label.kingdom.Ambitionist' | t" />
         }
+        @if (bigKingdom()) {
+          <mat-icon class="big-kingdom" role="img" aria-hidden="false" [attr.aria-label]="'seat.bigKingdom' | t" [attr.title]="'seat.bigKingdom' | t">workspace_premium</mat-icon>
+        }
         <span class="name" [attr.title]="name()">{{ shownName() }}</span>
         @if (isBot()) {
           <mat-icon class="bot" [attr.aria-label]="'seat.computerAria' | t">smart_toy</mat-icon>
@@ -157,6 +160,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .role { flex: 0 0 auto; }
     .ambitionist-mark { flex: none; width: 14px; height: 14px; }
     .bot { flex: none; width: 16px; height: 16px; font-size: 16px; }
+    /* On the name row, which is the Kingdom's colour. */
+    .big-kingdom { flex: none; width: 16px; height: 16px; font-size: 16px; color: #ffe08a; }
     .judgment { flex: none; display: inline-flex; gap: 2px; }
     .judgment-box { width: 12px; height: 16px; border: 1px solid rgb(255 255 255 / 0.8); border-radius: 3px; box-sizing: border-box; background: #e9d49a; }
     .generals { position: relative; flex: 1 1 auto; min-height: 0; display: flex; gap: 2px; padding: 0 5px; }
@@ -216,6 +221,7 @@ export class PhoneSeatTile {
   readonly isResponding = input(false);
   readonly isViewer = input(false);
   readonly isBot = input(false);
+  readonly bigKingdom = input(false);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
   // As SeatTile: whether the seat is dying, when the parent knows; null: judged by its HP.

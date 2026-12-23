@@ -117,6 +117,9 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         }
         <div class="stats" [appTutorialAnchor]="anchor.hp(seat().id)">
           <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
+          @if (bigKingdom()) {
+            <mat-icon class="big-kingdom" role="img" aria-hidden="false" [attr.aria-label]="'seat.bigKingdom' | t" [attr.title]="'seat.bigKingdom' | t">workspace_premium</mat-icon>
+          }
           @if (hpIcons().length) {
             <span class="hp-icons">
               @for (src of hpIcons(); track src) {
@@ -277,6 +280,8 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .kingdom-Wu { background: #d6f5dc; }
     .kingdom-Ambitionist { background: #e6dcf7; }
     .hand-count { display: inline-flex; align-items: center; gap: 2px; }
+    /* Pulled against the Kingdom name it belongs to. */
+    .big-kingdom { margin-left: -6px; font-size: 20px; width: 20px; height: 20px; color: #b8860b; }
     .hand-count mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .status { font-weight: bold; margin-top: 2px; }
     .sections { flex: 1; min-height: 0; display: flex; gap: 6px; align-items: stretch; }
@@ -318,6 +323,8 @@ export class SeatTile {
   readonly isResponding = input(false);
   readonly isViewer = input(false);
   readonly isBot = input(false);
+  // Whether the seat's Kingdom is a big one, where the game marks it (big-kingdom.ts).
+  readonly bigKingdom = input(false);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
   // The cards kept face up under the seat's General (Refusing Death).

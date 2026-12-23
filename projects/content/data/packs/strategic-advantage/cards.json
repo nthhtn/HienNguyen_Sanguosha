@@ -78,6 +78,7 @@
     },
     {
       "id": "strategic-green-dragon-blade",
+      "art": "green-dragon-blade",
       "nameZh": "青龙偃月刀",
       "name": "Green Dragon Blade",
       "category": "equipment",
@@ -88,6 +89,7 @@
     },
     {
       "id": "strategic-sky-scorcher",
+      "art": "sky-scorcher",
       "nameZh": "方天画戟",
       "name": "Sky Scorcher",
       "category": "equipment",

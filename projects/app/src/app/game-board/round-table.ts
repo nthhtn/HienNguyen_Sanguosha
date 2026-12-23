@@ -89,6 +89,7 @@ const STATUS_HEIGHT = 24;
             [isTurnOwner]="p.seat.id === state().turn.ownerSeatId"
             [isResponding]="p.seat.id === respondingSeatId(state())"
             [isBot]="botSeatIds().includes(p.seat.id)"
+            [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
             [judgmentCountsAs]="countsAsOf(p.seat.judgment.zoneId)"
@@ -165,6 +166,7 @@ export class RoundTable {
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);
+  readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   // What playback shows on each seat now, and whether a resolution is in progress (seats outside it dim).
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CardInstance, Seat } from 'engine';
 import { LUBU_FLIPPED_MARK } from 'content';
+import { I18n } from '../i18n/i18n.service';
 import { SeatTile } from './seat-tile';
 
 // Both of a seat's Generals face up, as a seat whose Kingdom the table knows has at least one.
@@ -28,7 +29,7 @@ function makeSeat(overrides: Partial<Seat> = {}): Seat {
   };
 }
 
-function render(seat: Seat, opts: { name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
+function render(seat: Seat, opts: { bigKingdom?: boolean;  name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
   const fixture = TestBed.createComponent(SeatTile);
   fixture.componentRef.setInput('seat', seat);
   fixture.componentRef.setInput('name', opts.name ?? 'Seat 1');
@@ -43,11 +44,26 @@ function render(seat: Seat, opts: { name?: string; handCount?: number; isTurnOwn
   if (opts.pile) fixture.componentRef.setInput('pile', opts.pile);
   if (opts.stash) fixture.componentRef.setInput('stash', opts.stash);
   if (opts.dying !== undefined) fixture.componentRef.setInput('dying', opts.dying);
+  if (opts.bigKingdom !== undefined) fixture.componentRef.setInput('bigKingdom', opts.bigKingdom);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('SeatTile', () => {
+  it('crowns a seat of a big Kingdom beside its Kingdom name, and no other', () => {
+    const crown = render(makeSeat({ kingdom: 'Wei', generals: shownGenerals() }), { bigKingdom: true }).querySelector('.kingdom + .big-kingdom')!;
+    expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(crown.getAttribute('aria-hidden')).toBe('false');
+    expect(crown.getAttribute('role')).toBe('img');
+    expect(render(makeSeat()).querySelector('.big-kingdom')).toBeNull();
+  });
+
+  it('names the crown in Vietnamese', async () => {
+    await TestBed.inject(I18n).setLocale('vi');
+    expect(render(makeSeat(), { bigKingdom: true }).querySelector('.big-kingdom')!.getAttribute('aria-label')).toBe('Thế lực lớn');
+    await TestBed.inject(I18n).setLocale('en');
+  });
+
   it('a masked Identity pick (0 of 0 HP) is not shown as dying', () => {
     expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 0, kingdom: 'hidden' }).querySelector('.status.dying')).toBeNull();
     expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 4 }).querySelector('.status.dying')).not.toBeNull();

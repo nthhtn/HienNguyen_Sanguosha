@@ -2,7 +2,7 @@ import { aimedAt, allHumanState, toPlayPhaseOfSeat1 } from '../all-human-state.t
 import { pickRandomAction, ruleBasedPolicy } from 'bots';
 import { preloadedCardArtCount } from './card-art-preload';
 import { Router } from '@angular/router';
-import { Component, signal } from '@angular/core';
+import { Component, WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogState } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
@@ -28,7 +28,7 @@ import { SeatTile } from './seat-tile';
 import { CompeteDialog } from './compete-dialog';
 import { MusicService, SoundEffects } from '../music.service';
 import { SpritePreload } from '../sprite-preload.service';
-import { Action, GameState, cardsOverHandLimit, createRng } from 'engine';
+import { Action, GameRules, GameState, cardsOverHandLimit, createRng } from 'engine';
 import { GeneralSelection } from './general-selection';
 import { HandView } from './hand-view';
 import { cardDefinitionId } from '../labels';
@@ -855,6 +855,41 @@ describe('GameBoard in vs-bots mode', () => {
   });
 });
 
+
+describe('GameBoard: the big Kingdom crown', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [GameBoard], providers: [provideRouter([{ path: 'setup', children: [] }])] }).compileComponents();
+    TestBed.inject(PlaybackSpeed).speed.set('instant');
+  });
+
+  // Every seat shows Wei, so every seat is of a big Kingdom.
+  function crownsWith(rules: GameRules | undefined): number {
+    const gameService = TestBed.inject(GameService);
+    // Every seat a person, so selection finishes without bot timers.
+    gameService.startFromState(allHumanState(gameService.registry, 3, 1, rules));
+    finishSelection(gameService);
+    const writable = (gameService as unknown as { _state: WritableSignal<GameState> })._state;
+    writable.update((state) => ({
+      ...state,
+      seats: state.seats.map((seat) => ({
+        ...seat,
+        kingdom: 'Wei' as const,
+        generals: { main: { ...seat.generals!.main, revealed: true }, deputy: { ...seat.generals!.deputy!, revealed: true } },
+      })),
+    }));
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelectorAll('.big-kingdom').length;
+  }
+
+  it('is on every seat of a big Kingdom in a game with the pack', () => {
+    expect(crownsWith({ addOnPackIds: ['strategicAdvantage'] })).toBe(3);
+  });
+
+  it('is on no seat in a game without the pack', () => {
+    expect(crownsWith(undefined)).toBe(0);
+  });
+});
 
 describe('GameBoard event sounds', () => {
   let gameService: GameService;

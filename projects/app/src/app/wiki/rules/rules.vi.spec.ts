@@ -115,6 +115,7 @@ describe('the rules pages in Vietnamese', () => {
     ['chains', 'Xích'],
     ['glossary', 'Thuật ngữ'],
     ['judgment', 'Phán xét'],
+    ['strategic-advantage', 'Thế Bị Thiên'],
   ])('%s: the title', async (page, title) => {
     const { el } = await open(page);
     expect(text(el.querySelector('h2'))).toBe(title);

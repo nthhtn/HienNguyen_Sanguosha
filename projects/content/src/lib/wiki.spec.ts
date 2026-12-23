@@ -368,6 +368,47 @@ describe('Kingdom Wars wikiCards', () => {
   });
 });
 
+describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
+  const PACK = ['strategicAdvantage'];
+  const byId = (cards: WikiCard[], id: string) => cards.find((c) => c.id === id)!;
+  const cards = (category: WikiCard['category'], addOns: readonly string[] = PACK) => wikiCards(category, 'kingdomWars', addOns);
+
+  it('adds the pack’s cards, and changes nothing without it', () => {
+    expect([cards('basic', []).length, cards('tool', []).length, cards('equipment', []).length]).toEqual([6, 19, 20]);
+    expect([cards('basic').length, cards('tool').length, cards('equipment').length]).toEqual([6, 26, 27]);
+    expect(cards('tool', ['okf', 'god'])).toEqual(cards('tool', []));
+  });
+
+  it('labels a pack card, with its text, printings and whether the game has it', () => {
+    expect(byId(cards('tool'), 'drowning')).toMatchObject({ name: 'Drowning', nameZh: '水淹七军', expansion: 'StrategicAdvantage', inGame: true, deck: 'kingdomWars', count: 2, delayed: false });
+    expect(byId(cards('tool'), 'drowning').text).toContain('thunder damage');
+    expect(byId(cards('tool'), 'drowning').printings).toEqual([{ suit: 'club', rank: 12 }, { suit: 'heart', rank: 11 }]);
+    expect(byId(cards('equipment'), 'jing-fan')).toMatchObject({ subtype: 'horse', mount: 'offensive', inGame: true });
+    expect(byId(cards('equipment'), 'jade-seal')).toMatchObject({ expansion: 'StrategicAdvantage', inGame: false });
+  });
+
+  it('puts Jade Seal under the Treasures tab', () => {
+    const tabs = wikiCardTabs('equipment', 'kingdomWars', PACK);
+    expect(tabs.map((t) => t.key)).not.toContain('other');
+    expect(tabs.find((t) => t.key === 'treasures')!.entries.map((c) => c.id)).toEqual(['jade-seal', 'wooden-ox']);
+    expect(wikiCardTabs('equipment', 'kingdomWars').map((t) => t.key)).not.toContain('treasures');
+  });
+
+  it('gives Slash the pack’s copies as extra ones, its own count unchanged', () => {
+    const sha = byId(cards('basic'), 'sha');
+    expect(sha.count).toBe(21);
+    expect(sha.expansion).toBeNull();
+    expect(sha.printings.filter((p) => !p.expansion)).toHaveLength(21);
+    const extra = sha.printings.filter((p) => p.expansion === 'StrategicAdvantage');
+    expect(extra).toHaveLength(9);
+    expect(extra[0]).toEqual({ suit: 'spade', rank: 4, expansion: 'StrategicAdvantage' });
+  });
+
+  it('leaves the Identity cards alone', () => {
+    expect(wikiCards('equipment', 'identity', PACK)).toEqual(wikiCards('equipment', 'identity'));
+  });
+});
+
 describe('skill traits', () => {
   const traitsOf = (generalId: string, skillName: string) => wikiGenerals().find((g) => g.id === generalId)!.skills.find((s) => s.name === skillName)!.traits;
 
