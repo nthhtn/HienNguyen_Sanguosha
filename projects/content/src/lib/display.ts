@@ -273,6 +273,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'image-offering': "Another seat's Play Phase: draw 2 and give 2; if it kills no one, lose 1 HP",
   'production': "Discard a card of a new type; a hurt seat judges: black, it draws its lost HP; red, you turn over",
   'justice-and-mercy': "A seat turns over or is chained: it may draw 1 card",
+  'enemy-foresight': "Shan: may put the top card on your General; discard it to take 1 Sha from another seat's Play Phase",
   'cautious-action': 'Discard 2 cards to draw 1 card',
   'uphold-unity': 'End Phase: show your hand; if it is one colour, up to that many seats draw 1 card',
   'burn-the-city': 'Every other seat discards X cards or takes 1 fire damage (once per game)',

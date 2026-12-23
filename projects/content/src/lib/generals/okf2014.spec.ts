@@ -222,3 +222,25 @@ describe('Chen Qun: Production and Justice and Mercy', () => {
     expect(s.pendingSelection!.eligibleIds).toEqual(['a1']);
   });
 });
+
+describe('Cao Zhen: Enemy Foresight', () => {
+  const cz = { generals: { 'seat-b': ['cao-zhen', 'filler-dong-zhuo'] as [string, string] } };
+  const dodged = () => h.respond(h.play(table({ 'seat-a:hand': [card('s1', 'sha')], 'seat-b:hand': [card('d1', 'shan')], drawPile: pile }, cz), 's1', 'seat-b'), 'd1');
+
+  it('a Shan of his files the top card face up on his General', () => {
+    const s = h.use(dodged());
+    expect(ids(s, 'seat-b:stash')).toEqual(['t1']);
+  });
+
+  it('spending it at another Play Phase takes 1 Sha from that seat', () => {
+    let s = h.run(table({ 'seat-a:hand': [card('s1', 'sha')], 'seat-b:stash': [card('t9', 'shan')], drawPile: pile }, { ...cz, phase: 'Start' }), []);
+    expect(askedAbout(s)).toBe('enemy-foresight');
+    s = h.choose(h.use(s), 't9');
+    expect(ids(s, 'discardPile')).toContain('t9');
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 's1')).toBe(false);
+  });
+
+  it('is not asked with no card on his General', () => {
+    expect(askedAbout(h.run(table({ 'seat-a:hand': [card('s1', 'sha')], drawPile: pile }, { ...cz, phase: 'Start' }), []))).toBeNull();
+  });
+});

@@ -1,10 +1,11 @@
-import type { ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { CardsTurnedUpEvent, SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
 import { requireZoneOfKind } from 'engine';
+import { stashMove, stashZoneOf } from '../shared/farm';
 import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { shaTargetIds } from '../shared/shaRules';
 
@@ -359,4 +360,41 @@ export const justiceAndMercy: SkillDefinition = {
   ],
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Enemy Foresight (Cao Zhen, may): each Shan he uses, and each Shan another seat uses in his turn, lets him put the top card of the
+// Draw Pile face up on his General (his stash). As another seat's Play Phase begins he may discard 1 of them: that seat may use
+// 1 Sha fewer this turn. His cards are discarded when he is eliminated.
+const foresightCards = (state: GameState, seatId: string) => stashZoneOf(state, seatId)?.cards ?? [];
+export const enemyForesight: SkillDefinition = {
+  id: 'enemy-foresight',
+  afterDeath: true,
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner) => event.card.as === 'shan' && isLiving(state, owner.seatId) && (event.seatId === owner.seatId || state.turn.ownerSeatId === owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [{ kind: 'RevealToProcessingEffect', count: 1 }, skillStep(owner, 'file')])],
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && foresightCards(state, owner.seatId).length > 0,
+      effect: (state, event, owner) => [
+        ask(owner, [choiceOf(state, owner, { verb: 'discard', targetSeatId: event.seatId, options: foresightCards(state, owner.seatId).map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [skillStep(owner, 'bar', { card: card.instanceId, seat: event.seatId })] })) })], [], event.seatId),
+      ],
+    }),
+    on<SeatEliminatedEvent>('after:SeatEliminatedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && foresightCards(state, owner.seatId).length > 0,
+      effect: (state, _event, owner) => discardMoves(state, foresightCards(state, owner.seatId).map((c) => c.instanceId)),
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'file') {
+      const processing = requireZoneOfKind(state.zones, 'processing');
+      const turnedUp = [...state.log].reverse().find((e): e is CardsTurnedUpEvent => e.kind === 'CardsTurnedUpEvent');
+      const card = turnedUp?.cards.find((c) => processing.cards.some((p) => p.instanceId === c.instanceId));
+      if (!card) return [];
+      return isLiving(state, owner.seatId) ? [used(owner, 'filed'), stashMove(state, owner.seatId, card.instanceId, processing.id)] : discardMoves(state, [card.instanceId]);
+    }
+    const seat = step.data?.['seat'] as string;
+    return [...discardMoves(state, [step.data?.['card'] as string]), used(owner, 'barred', seat), { kind: 'SetTurnFlagEffect', flag: SHA_FLAGS.oneFewer }];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

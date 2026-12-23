@@ -128,7 +128,8 @@
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
     "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực",
     "production": "Bỏ 1 lá loại mới; người bị thương phán xét: đen thì rút số Sinh lực đã mất; đỏ thì bạn lật tướng",
-    "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài"
+    "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài",
+    "enemy-foresight": "Thiểm: đặt lá trên cùng lên tướng; bỏ nó để người khác dùng ít hơn 1 Sát"
   },
   "selection": {
     "reconsider": {

@@ -1388,5 +1388,15 @@
         "text": "Khi một người chơi lật tướng hoặc bị xích, Trần Quần có thể cho người đó rút 1 lá bài."
       }
     }
+  },
+  "cao-zhen": {
+    "name": "Tào Chân",
+    "title": "Hà quốc thiên đốc",
+    "skills": {
+      "enemy-foresight": {
+        "name": "Tư địch",
+        "text": "Khi Tào Chân dùng Thiểm, hoặc khi người chơi khác dùng Thiểm trong lượt của ông, ông có thể đặt lá trên cùng của chồng bài rút ngửa lên tướng của mình. Khi giai đoạn ra bài của một người chơi khác bắt đầu, ông có thể bỏ 1 lá đó để người đó dùng được ít hơn 1 Sát trong giai đoạn này."
+      }
+    }
   }
 }

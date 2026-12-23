@@ -173,6 +173,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Justice and Mercy: a card only for himself or an ally.
     case 'justice-and-mercy':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Enemy Foresight: a free card to file; spend one only on a foe's Play Phase (the ask naming it).
+    case 'enemy-foresight':
+      return !target || (target.id !== me.id && !isAlly(me, target, view));
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);

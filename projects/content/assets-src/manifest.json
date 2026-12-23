@@ -118,6 +118,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-cao-zhang",
     "width": 354
   },
+  "cao-zhen": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wei/cao-zhen",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-cao-zhen",
+    "width": 355
+  },
   "cao-zhi": {
     "crawledAt": "2026-12-13",
     "height": 990,

@@ -60,4 +60,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Chen Qun, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('chen-qun', ['production', 'justice-and-mercy']);
   }, 2400000);
+
+  it('rule-based bots: Cao Zhen, once chosen, fires Enemy Foresight with no invariant broken', () => {
+    playUntilFired('cao-zhen', ['enemy-foresight']);
+  }, 2400000);
 });
