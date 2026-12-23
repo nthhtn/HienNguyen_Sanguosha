@@ -1374,5 +1374,19 @@
         "text": "Khi giai đoạn ra bài của một người chơi khác bắt đầu, Trương Tùng có thể rút 2 lá bài rồi giao 2 lá bài cho người đó. Nếu người đó không giết được ai trước khi giai đoạn đó kết thúc, Trương Tùng mất 1 Sinh lực."
       }
     }
+  },
+  "chen-qun": {
+    "name": "Trần Quần",
+    "title": "Vạn thế thần biểu",
+    "skills": {
+      "production": {
+        "name": "Định phẩm",
+        "text": "Trong giai đoạn ra bài của mình, Trần Quần có thể bỏ 1 lá bài trên tay khác loại với mọi lá ông đã dùng hoặc bỏ trong lượt này, rồi chọn một người chơi bị thương để phán xét. Nếu kết quả đen, người đó rút X lá bài, X là số Sinh lực đã mất, và ông không thể dùng Định phẩm lên họ nữa trong lượt này. Nếu đỏ, ông lật tướng."
+      },
+      "justice-and-mercy": {
+        "name": "Pháp ân",
+        "text": "Khi một người chơi lật tướng hoặc bị xích, Trần Quần có thể cho người đó rút 1 lá bài."
+      }
+    }
   }
 }

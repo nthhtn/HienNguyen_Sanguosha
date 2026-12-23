@@ -1,6 +1,6 @@
-import type { ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
@@ -283,4 +283,80 @@ export const imageOffering: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Production (Chen Qun, active, Play Phase, any number of times): he discards 1 hand card of a type he has neither used nor
+// discarded this turn, and picks a hurt seat (himself too), which judges. Black: it draws as many cards as HP it has lost and is
+// barred from Production for the rest of the turn. Red: Chen Qun turns over.
+function typesThisTurn(state: GameState, seatId: string, registry: ContentRegistry): Set<string> {
+  const types = new Set<string>();
+  const own = new Set(state.zones.filter((z) => z.ownerSeatId === seatId && (z.kind === 'hand' || z.kind === 'equip')).map((z) => z.id));
+  const pile = requireZoneOfKind(state.zones, 'discardPile');
+  const add = (definitionId: string) => {
+    const category = registry.cards.get(definitionId)?.category;
+    if (category) types.add(category);
+  };
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'TurnAdvancedEvent') break;
+    if (entry.kind === 'CardPlayedEvent' && entry.seatId === seatId) add(entry.card.as);
+    if (entry.kind === 'CardMovedEvent' && own.has(entry.fromZoneId) && entry.toZoneId === pile.id && entry.card) add(entry.card.definitionId);
+  }
+  return types;
+}
+const productionFlag = (seatId: string) => `production:${seatId}`;
+const newTypeCards = (state: GameState, seatId: string, registry: ContentRegistry) => {
+  const used = typesThisTurn(state, seatId, registry);
+  return handOf(state, seatId).filter((c) => !used.has(registry.cards.get(c.definitionId)?.category ?? ''));
+};
+const productionSeats = (state: GameState) => state.seats.filter((s) => !s.eliminated && isHurt(state, s.id) && !state.turn.flags?.[productionFlag(s.id)]).map((s) => s.id);
+export const productionOutcome = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'black' | 'red' =>
+  colourFor(state, seatId, judged, registry) === 'black' ? 'black' : 'red';
+
+export const production: SkillDefinition = {
+  id: 'production',
+  active: {
+    canUse: (state, { seatId }, registry) => productionSeats(state).length > 0 && newTypeCards(state, seatId, registry).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'cards', eligibleIds: newTypeCards(state, seatId, registry).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'seat') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'seat') {
+      const card = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      const seats = productionSeats(state);
+      if (!card || seats.length === 0) return [];
+      return [choiceOf(state, owner, { verb: 'pick', options: seatOptions(seats, (id) => [skillStep(owner, 'judge', { card, target: id })]) })];
+    }
+    const card = step.data?.['card'] as string;
+    const target = step.data?.['target'] as string;
+    if (!isLiving(state, target)) return [];
+    return [...discardMoves(state, [card]), { kind: 'JudgeEffect', seatId: target, reader: { kind: 'skill', owner } }];
+  },
+  onJudged: (state, { owner, judged, done }, registry) => {
+    const target = (done as Extract<Effect, { kind: 'JudgmentDoneEffect' }>).judgment.seatId;
+    if (productionOutcome(state, target, judged, registry) === 'red') {
+      const faceDown = state.seats.find((s) => s.id === owner.seatId)?.faceDown;
+      return [done, used(owner, 'red', target), { kind: faceDown ? 'TurnFaceUpEffect' : 'TurnFaceDownEffect', seatId: owner.seatId }];
+    }
+    const seat = state.seats.find((s) => s.id === target)!;
+    return [done, used(owner, 'black', target), { kind: 'SetTurnFlagEffect', flag: productionFlag(target) }, draw(target, seat.maxCombinedHp - seat.combinedHp)];
+  },
+};
+
+// Justice and Mercy (Chen Qun, may): when a seat turns over (either way) or becomes chained, he may let it draw 1 card.
+const mercy = (seatId: string, state: GameState, owner: GeneralOwner): Effect[] => [ask(owner, [used(owner, 'drew', seatId), draw(seatId, 1)], [], seatId)];
+export const justiceAndMercy: SkillDefinition = {
+  id: 'justice-and-mercy',
+  triggers: [
+    on<SeatTurnedEvent>('after:SeatTurnedEvent', {
+      condition: (state, event, owner) => isLiving(state, owner.seatId) && isLiving(state, event.seatId),
+      effect: (state, event, owner) => mercy(event.seatId, state, owner as GeneralOwner),
+    }),
+    on<ChainToggledEvent>('after:ChainToggledEvent', {
+      condition: (state, event, owner) => event.chained && isLiving(state, owner.seatId) && isLiving(state, event.seatId),
+      effect: (state, event, owner) => mercy(event.seatId, state, owner as GeneralOwner),
+    }),
+  ],
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

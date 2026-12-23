@@ -58,7 +58,8 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
     case 'iron-cavalry': return colourOf(card) === 'red';
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
-    case 'secret-plan': return colourOf(card) === 'black';
+    case 'secret-plan':
+    case 'production': return colourOf(card) === 'black';
     case 'sneak-attack': return card.suit !== 'heart'; // anything but a heart cuts the target's max HP
     case 'violent-tyrant': return card.suit === 'spade'; // a spade heals the judged seat, Dong Zhuo
     case 'fighting-soul': return ['peach', 'peach-garden'].includes(card.definitionId); // saves the judged seat
@@ -169,6 +170,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Image Offering: for an ally while the lost HP can be afforded.
     case 'image-offering':
       return !!target && target.id !== me.id && isAlly(me, target, view) && me.combinedHp >= 3;
+    // Justice and Mercy: a card only for himself or an ally.
+    case 'justice-and-mercy':
+      return !!target && (target.id === me.id || isAlly(me, target, view));
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -271,6 +275,9 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'image-offering':
       return leastUseful(view, registry, eligible).slice(0, selection.min);
+    // Production: the least useful card offered.
+    case 'production':
+      return leastUseful(view, registry, eligible).slice(0, 1);
     // Lure: the foe holding the most cards.
     case 'lure': {
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && handSize(view, s) > 0).sort((a, b) => handSize(view, b) - handSize(view, a));
@@ -567,6 +574,11 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const again = !!target && !isAlly(me, target, view) && handCards(view, me).some((c) => isShaCard(registry, c.definitionId));
       return again && friends.length > 0 ? friends[0].id : me.id;
     }
+    // Production: the friendly hurt seat that lost the most HP.
+    case 'production': {
+      const friends = choice.options.map((o) => view.seats.find((s) => s.id === o.id)).filter((s): s is Seat => !!s && (s.id === me.id || isAlly(me, s, view)));
+      return [...friends].sort((a, b) => b.maxCombinedHp - b.combinedHp - (a.maxCombinedHp - a.combinedHp))[0]?.id ?? choice.options[0]?.id ?? null;
+    }
     case 'kindness':
     case 'bestowed-rouse':
     case 'marriage':
@@ -726,6 +738,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     // Cautious Action: 2 cards for 1 only pays when the Discard Phase would take them anyway.
     case 'cautious-action':
       return handCards(view, me).length - me.combinedHp >= 2;
+    // Production: with an ally (or himself) hurt; a foe would draw for free.
+    case 'production':
+      return living(view).some((s) => (s.id === me.id || isAlly(me, s, view)) && hurt(s));
     case 'marriage':
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
@@ -801,7 +816,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

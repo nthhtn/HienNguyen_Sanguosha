@@ -126,7 +126,9 @@
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
-    "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực"
+    "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực",
+    "production": "Bỏ 1 lá loại mới; người bị thương phán xét: đen thì rút số Sinh lực đã mất; đỏ thì bạn lật tướng",
+    "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài"
   },
   "selection": {
     "reconsider": {
@@ -323,6 +325,10 @@
     "image-offering": {
       "prompt": "Chọn 2 lá bài để giao",
       "confirm": "Giao"
+    },
+    "production": {
+      "prompt": "Chọn 1 lá loại mới để bỏ",
+      "confirm": "Bỏ"
     }
   },
   "seatPick": {
@@ -571,6 +577,10 @@
       "face-down": "{source} chồng Tướng",
       "face-up": "{source} bỏ chồng Tướng",
       "none": "Không có tác dụng: nguồn sát thương đã trận vong hoặc không còn bài"
+    },
+    "production": {
+      "black": "Người phán xét rút số lá bằng Sinh lực đã mất",
+      "red": "{owner} lật tướng"
     }
   },
   "judgmentRules": {
@@ -591,7 +601,8 @@
     "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",
     "sneak-attack": "Khác cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương.",
-    "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
+    "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng.",
+    "production": "Đen: rút số lá bằng Sinh lực đã mất. Đỏ: Trần Quần lật tướng."
   },
   "modeSkillNames": {
     "soar": "Phi dương",

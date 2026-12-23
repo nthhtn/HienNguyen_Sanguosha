@@ -197,3 +197,28 @@ describe('Zhang Song: Image Offering', () => {
     expect(handIds(s, 'seat-b')).toEqual(['z1']);
   });
 });
+
+describe('Chen Qun: Production and Justice and Mercy', () => {
+  const cq = { generals: { 'seat-a': ['chen-qun', 'filler-dong-zhuo'] as [string, string] }, hp: { 'seat-b': 2 } };
+  const start = (top: ReturnType<typeof card>) => table({ 'seat-a:hand': [card('a1', 'sha'), card('a2', 'crossbow')], drawPile: [top, ...pile] }, cq);
+  const judge = (s: GameState) => h.choose(h.select(h.useSkill(s, 'seat-a', 'production'), 'a1'), 'seat-b');
+
+  it('black: the seat draws its lost HP and cannot be chosen again', () => {
+    const s = judge(start(card('j', 'sha', 'spade')));
+    expect(handIds(s, 'seat-b')).toEqual(['t1', 't2']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+
+  it('red: Chen Qun turns over and his own mercy is asked', () => {
+    const s = judge(start(card('j', 'sha', 'heart')));
+    expect(s.seats[0].faceDown).toBe(true);
+    expect(askedAbout(s)).toBe('justice-and-mercy');
+    expect(handIds(h.use(s), 'seat-a')).toContain('t1');
+  });
+
+  it('a card type already used this turn is not offered', () => {
+    let s = h.play(start(card('j', 'sha')), 'a2');
+    s = h.useSkill(s, 'seat-a', 'production');
+    expect(s.pendingSelection!.eligibleIds).toEqual(['a1']);
+  });
+});

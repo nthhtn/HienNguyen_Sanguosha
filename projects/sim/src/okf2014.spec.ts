@@ -56,4 +56,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Zhang Song, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('zhang-song', ['keen-insight', 'image-offering']);
   }, 2400000);
+
+  it('rule-based bots: Chen Qun, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('chen-qun', ['production', 'justice-and-mercy']);
+  }, 2400000);
 });
