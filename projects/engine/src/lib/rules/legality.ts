@@ -10,6 +10,7 @@ import { awaitsAcknowledgement } from './judgmentWait';
 import { getLegalGeneralChoices } from './generalSelection';
 import { discardOwed } from './phaseSequence';
 import { isInPlay } from '../domain/inPlay';
+import { usableHandCards } from './usableCards';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
   return state.seats
@@ -116,8 +117,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
       actions.push({ kind: 'PassAction', seatId, pendingResponseId: pending.id });
     }
     if (pending.allowedActionKinds.includes('RespondAction')) {
-      const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
-      for (const card of handZone?.cards ?? []) {
+      for (const card of usableHandCards(state, seatId)) {
         if ((!pending.allowedCardIds || answersAs(card.definitionId, pending.allowedCardIds, registry)) && answerConditionMet(state, pending, seatId, card.definitionId, registry) && !(registry && cardBarredAsSelf(state, seatId, card, registry))) {
           actions.push({
             kind: 'RespondAction',
@@ -146,8 +146,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   // Besides the Start window and a Discard over the limit (above), only the Play phase waits for the turn owner; every other phase passes on its own.
   if (state.phase !== 'Play') return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
-  const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
-  for (const card of handZone?.cards ?? []) {
+  for (const card of usableHandCards(state, seatId)) {
     if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
     // Several targets allowed now: one template carrying the pick, and the
     // card's no-target play beside it when it has one (Chains' Recast).
@@ -253,9 +252,20 @@ export function targetsAllowed(
   return legalTargetListsFor(state, seatId, cardInstanceId, definitionId, registry, via).some((t) => sameValue(t, targets));
 }
 
-// What a conversion tells a card's targetPick about the cards it takes.
-export function conversionVia(conversion: Conversion, state: GameState, seatId: string): NonNullable<PlayOptionsContext['via']> {
-  return { cards: cardsNeeded(conversion, state, seatId), fromHandOnly: conversion.from === undefined || conversion.from === 'hand', ...(conversion.ignoresRange ? { ignoresRange: true as const } : {}) };
+// What a conversion tells a card's targetPick about the cards it takes. From hand cards only: it takes nothing else, and, while the
+// seat has cards under a Treasure, its real hand alone holds enough cards it accepts.
+export function conversionVia(conversion: Conversion, state: GameState, seatId: string, registry: ContentRegistry): NonNullable<PlayOptionsContext['via']> {
+  const cards = cardsNeeded(conversion, state, seatId);
+  const under = underTreasureIds(state, seatId);
+  const fromHandOnly =
+    (conversion.from === undefined || conversion.from === 'hand') &&
+    (under.size === 0 || acceptedOf(usableHandCards(state, seatId).filter((c) => !under.has(c.instanceId)), state, seatId, conversion, registry).length >= cards);
+  return { cards, fromHandOnly, ...(conversion.ignoresRange ? { ignoresRange: true as const } : {}) };
+}
+
+function underTreasureIds(state: GameState, seatId: string): Set<string> {
+  const zoneId = state.seats.find((s) => s.id === seatId)?.underTreasure?.zoneId;
+  return new Set(state.zones.find((z) => z.id === zoneId)?.cards.map((c) => c.instanceId) ?? []);
 }
 
 // How many cards `seatId` must give for `conversion` now.
@@ -299,7 +309,7 @@ export function conversionsOf(state: GameState, seatId: string, registry: Conten
   return [...fromSkills, ...fromCards];
 }
 
-// The cards `seatId` could use for `conversion`: its hand, then its worn
+// The cards `seatId` could use for `conversion`: its hand and the cards under its Treasure, then its worn
 // equipment when the conversion allows (or only its stash), that the conversion accepts.
 export function conversionCards(state: GameState, seatId: string, conversion: Conversion, registry: ContentRegistry): CardInstance[] {
   const seat = state.seats.find((s) => s.id === seatId);
@@ -308,7 +318,12 @@ export function conversionCards(state: GameState, seatId: string, conversion: Co
   const pool =
     conversion.from === 'stash'
       ? cardsIn(seat.stash?.zoneId ?? '')
-      : [...cardsIn(seat.hand.zoneId), ...(conversion.from === 'hand-and-equipment' ? cardsIn(seat.equipped.zoneId) : [])];
+      : [...usableHandCards(state, seatId), ...(conversion.from === 'hand-and-equipment' ? cardsIn(seat.equipped.zoneId) : [])];
+  return acceptedOf(pool, state, seatId, conversion, registry);
+}
+
+// Those of `pool` the conversion takes.
+function acceptedOf(pool: CardInstance[], state: GameState, seatId: string, conversion: Conversion, registry: ContentRegistry): CardInstance[] {
   const accepted = conversion.accepts ? pool.filter((c) => conversion.accepts!(c, state, seatId, registry)) : pool;
   if (!conversion.sameSuit) return accepted;
   // Same suit: only suits with enough accepted cards (the printed suit).
@@ -319,10 +334,13 @@ export function conversionCards(state: GameState, seatId: string, conversion: Co
 // whose leaving still leaves the targets legal (a worn horse or Crossbow the
 // play needs can't be the card used).
 export function playConversionCards(state: GameState, seatId: string, conversion: Conversion, targets: Target[], registry: ContentRegistry): CardInstance[] {
-  const via = conversionVia(conversion, state, seatId);
-  const pick = targetPickFor(state, seatId, '', conversion.as, registry, via);
+  const handVia = conversionVia(conversion, state, seatId, registry);
+  const under = underTreasureIds(state, seatId);
   const wornIds = new Set(state.zones.find((z) => z.id === state.seats.find((s) => s.id === seatId)?.equipped.zoneId)?.cards.map((c) => c.instanceId) ?? []);
   return conversionCards(state, seatId, conversion, registry).filter((card) => {
+    // A card from under a Treasure is no hand card: it never earns a "last hand card" bonus.
+    const via = under.has(card.instanceId) ? { ...handVia, fromHandOnly: false } : handVia;
+    const pick = targetPickFor(state, seatId, '', conversion.as, registry, via);
     // A hand card for a pick of several: the pick is read with the hand as it
     // is (Sky Scorcher's "last hand cards"); a worn card must not be needed.
     if (pick && !wornIds.has(card.instanceId) && targets.length > 0) return fitsPick(pick, targets);
@@ -379,15 +397,16 @@ export function conversionActions(state: GameState, seatId: string, registry: Co
     .flatMap((o): UseConversion[] => {
       const enoughAt = (targets: Target[]) => playConversionCards(state, seatId, o.conversion, targets, registry).length >= cardsNeeded(o.conversion, state, seatId);
       // Several targets allowed now: one template carrying the pick.
-      const pick = targetPickFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId));
+      const playVia = conversionVia(o.conversion, state, seatId, registry);
+      const pick = targetPickFor(state, seatId, '', o.conversion.as, registry, playVia);
       if (pick) {
         const any = pick.eligibleIds.some((id) => enoughAt([{ kind: 'seat', seatId: id }]));
         const template: UseConversion[] = any ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [], pickTargets: pick }] : [];
         // Beside the pick, the card's no-target use when it offers one.
-        const untargeted: UseConversion[] = untargetedAllowed(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId)) && enoughAt([]) ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [] }] : [];
+        const untargeted: UseConversion[] = untargetedAllowed(state, seatId, '', o.conversion.as, registry, playVia) && enoughAt([]) ? [{ kind: 'UseConversionAction', seatId, via: via(o), targets: [] }] : [];
         return [...template, ...untargeted];
       }
-      return legalTargetListsFor(state, seatId, '', o.conversion.as, registry, conversionVia(o.conversion, state, seatId))
+      return legalTargetListsFor(state, seatId, '', o.conversion.as, registry, playVia)
         .filter(enoughAt)
         .map((targets): UseConversion => ({ kind: 'UseConversionAction', seatId, via: via(o), targets }));
     });

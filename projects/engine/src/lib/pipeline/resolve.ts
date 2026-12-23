@@ -15,6 +15,7 @@ import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
+import { usableHandCards } from '../rules/usableCards';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
@@ -663,8 +664,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
     case 'PlayCardAction': {
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
-      const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);
-      const cardInHand = handZone?.cards.find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = usableHandCards(state, seat.id).find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }
@@ -707,8 +707,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       }
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
-      const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);
-      const cardInHand = handZone?.cards.find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = usableHandCards(state, seat.id).find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }

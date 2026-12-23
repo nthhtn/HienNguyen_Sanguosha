@@ -136,6 +136,8 @@ export interface Seat {
   stash?: CardZoneRef;
   // Cards only their owner sees (God Zhuge Liang's Stars): other seats see how many. Absent in tables without one.
   stars?: CardZoneRef;
+  // Cards under the worn Treasure (Wooden Ox), used as if in hand but not hand cards; secret. Absent in games with no Treasure.
+  underTreasure?: CardZoneRef;
   // Lost every skill for the rest of the game (Heartbroken).
   silenced?: true;
   // The Generals whose skills alone are lost for the rest of the game (Kingdom Wars Sorrow): printed,

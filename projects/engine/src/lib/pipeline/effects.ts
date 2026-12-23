@@ -10,6 +10,7 @@ import { generalSlots } from '../domain/seatGenerals';
 import { skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isInPlay } from '../domain/inPlay';
+import { usableHandCards } from '../rules/usableCards';
 
 export type Effect =
   | { kind: 'DrawCardsEffect'; seatId: string; count: number }
@@ -666,7 +667,7 @@ export function applyReduceMaxHp(state: GameState, effect: Extract<Effect, { kin
 // One step of the dying round. Saved once above 0 HP; otherwise ask the next
 // seat in `order` that must be asked — the dying seat always, any other seat
 // only while it holds a rescue card; eliminated when no one is left to ask.
-// `mayRescue`: whether a seat with no rescue card in hand could still answer
+// `mayRescue`: whether a seat with no usable rescue card could still answer
 // with one (a conversion into a Peach); the pipeline supplies it, since it
 // needs the registry. `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
 export function applyDying(
@@ -687,11 +688,8 @@ export function applyDying(
   if (seat.combinedHp > 0) return logged(state, [{ kind: 'SeatSavedEvent', seatId: seat.id }]);
 
   // Other seats are asked only while they hold a card that may save someone else.
-  const holdsRescue = (seatId: string) => {
-    const s = state.seats.find((x) => x.id === seatId);
-    const hand = s && state.zones.find((z) => z.id === s.hand.zoneId);
-    return !!hand?.cards.some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
-  };
+  const holdsRescue = (seatId: string) =>
+    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
   const index = effect.order.findIndex((id) => isLiving(id) && (id === seat.id || holdsRescue(id)));
   if (index === -1) {
