@@ -75,6 +75,51 @@ describe('GeneralInfoDialog', () => {
     expect(rows[3]).toContain('Kỹ năng bắt buộc. Đầu giai đoạn chuẩn bị, rút 1 lá. Trong giai đoạn ra bài, được dùng thêm 1 lá Sát.');
   });
 
+  describe('in Hulao Gate', () => {
+    const rowsOf = (el: HTMLElement) => [...el.querySelectorAll('.skills li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    const traits = (el: HTMLElement, i: number) => [...el.querySelectorAll('.skills li')[i].querySelectorAll('.trait')].map((b) => b.textContent!.trim());
+
+    it("lists Lü Bu's two skills before the flip, Horsemanship from the mode", () => {
+      const el = render('lu-bu', ['horsemanship']);
+      const rows = rowsOf(el);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContain('Matchless');
+      expect(rows[1]).toContain('Horsemanship');
+      expect(rows[1]).toContain('increasing his attack range by 1');
+      expect(traits(el, 0)).toEqual(['Locked']);
+      expect(traits(el, 1)).toEqual(['Locked']);
+    });
+
+    it('lists five after the flip, the mode skills with their effect text and badges', () => {
+      const el = render('lu-bu', ['horsemanship', 'asura', 'divine-wrath', 'divine-halberd']);
+      const rows = rowsOf(el);
+      expect(rows).toHaveLength(5);
+      expect(rows.slice(2).map((r) => r.replace(/(Locked)?\s.*/, ''))).toEqual(['Asura', 'Divine Wrath', 'Divine Halberd'].map((n) => n.split(' ')[0]));
+      expect(traits(el, 3)).toEqual(['Locked']);
+      expect(traits(el, 2)).toEqual([]);
+    });
+
+    it('lists an Ally General then Reforge, and shows them in Vietnamese', async () => {
+      const ally = rowsOf(render('liu-bei', ['ally-reforge']));
+      expect(ally).toHaveLength(3);
+      expect(ally[0]).toContain('Kindness');
+      expect(ally[2]).toContain('Reforge');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId: 'lu-bu', gainedSkillIds: ['horsemanship', 'divine-wrath'] } }] });
+      await TestBed.inject(I18n).setLocale('vi');
+      const fixture = TestBed.createComponent(GeneralInfoDialog);
+      fixture.detectChanges();
+      const rows = rowsOf(fixture.nativeElement as HTMLElement);
+      expect(rows).toHaveLength(3);
+      expect(rows[1]).toContain('Mã thuật');
+      expect(rows[2]).toContain('Thần uy');
+    });
+  });
+
+  it('shows only the printed skills for a seat with no gained skills', () => {
+    expect([...render('lu-bu').querySelectorAll('.skills li')]).toHaveLength(1);
+  });
+
   it('falls back to a readable name and an empty-state line for an unknown General', () => {
     const el = render('no-such-general');
     expect(el.querySelector('h2')!.textContent).toContain('No Such General');

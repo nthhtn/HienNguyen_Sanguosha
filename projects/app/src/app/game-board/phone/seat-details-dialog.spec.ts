@@ -64,7 +64,7 @@ describe('SeatDetailsDialog', () => {
   it('opens the General info window from a revealed General', () => {
     const { el, open } = render(state(revealed()));
     (el.querySelector('.general[data-slot="main"] button.open-general') as HTMLButtonElement).click();
-    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao', portraitId: 'cao-cao' } }));
+    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao', portraitId: 'cao-cao', gainedSkillIds: [] } }));
   });
 
   it('shows a hidden General as Hidden, with no button and no skills', () => {

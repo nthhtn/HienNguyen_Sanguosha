@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDial
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { CardInstance, EQUIP_SLOTS, GameState, GeneralInstance, isSeatDying, generalSlots } from 'engine';
-import { abilityName, equipSlotOf, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
+import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
 import { I18n } from '../../i18n/i18n.service';
@@ -61,7 +61,7 @@ interface CardSection {
                 <img class="portrait hidden" [src]="hiddenArt" alt="" />
                 <div class="text"><span class="general-name">{{ 'avatar.hidden' | t }}</span></div>
               } @else {
-                <button type="button" class="open-general" (click)="openGeneral(g.id, g.portraitId)">
+                <button type="button" class="open-general" (click)="openGeneral(g.id, g.portraitId, g.slot)">
                   <img class="portrait" [src]="g.url" alt="" />
                   <span class="text">
                     <span class="general-name">{{ g.name }}</span>
@@ -247,8 +247,9 @@ export class SeatDetailsDialog {
     ].filter((s) => s.cards.length > 0);
   });
 
-  protected openGeneral(generalDefinitionId: string, portraitId: string): void {
-    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId }, width: 'min(92vw, 520px)' });
+  protected openGeneral(generalDefinitionId: string, portraitId: string, slot: 'main' | 'deputy'): void {
+    const gainedSkillIds = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId);
+    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId, gainedSkillIds }, width: 'min(92vw, 520px)' });
   }
 
   protected openCard(card: CardInstance, name: string): void {
@@ -273,7 +274,7 @@ export class SeatDetailsDialog {
       hidden: false,
       url: generalSkinUrl(portraitId, this.artSets.choice()),
       name: display?.name ?? generalDisplayName(id, this.i18n.translator),
-      skills: (display?.skills ?? []).map((s) => s.name),
+      skills: [...(display?.skills ?? []), ...(this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? [])].map((s) => s.name),
       form,
     };
   }

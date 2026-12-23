@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { generalDisplayData, modeSkillDisplayData } from 'content';
+import { gainedSkillDisplayData, generalDisplayData } from 'content';
 import { generalDisplayName } from '../labels';
 import { CardArt } from './card-art';
 import { I18n } from '../i18n/i18n.service';
@@ -61,7 +61,7 @@ export class GeneralInfoDialog {
   protected readonly display = generalDisplayData(this.data.generalDefinitionId, this.i18n.locale());
   protected readonly skills = [
     ...(this.display?.skills ?? []),
-    ...(this.data.gainedSkillIds ?? []).flatMap((id) => modeSkillDisplayData(id, this.i18n.locale()) ?? []),
+    ...(this.data.gainedSkillIds ?? []).flatMap((id) => gainedSkillDisplayData(id, this.i18n.locale()) ?? []),
   ];
   protected readonly name = this.display?.name ?? generalDisplayName(this.data.generalDefinitionId, this.i18n.translator);
 }
