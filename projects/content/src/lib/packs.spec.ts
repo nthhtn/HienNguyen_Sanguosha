@@ -1,6 +1,7 @@
 import { cardDisplayData } from './display';
 import { packCardData, packCardIds, packDeckEntries } from './packs';
 import type { PackPrinting } from './packs';
+import { buildContentRegistry } from './registry';
 
 const SUITS: Record<PackPrinting['suit'], string> = { spade: '♠', heart: '♥', club: '♣', diamond: '♦' };
 const RANKS: Record<number, string> = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
@@ -63,6 +64,14 @@ describe('the Strategic Advantage pack', () => {
   it('names each card once, and only cards the pack or the game knows', () => {
     expect(new Set(entries.map((e) => e.cardId)).size).toBe(entries.length);
     for (const { cardId } of entries) expect(cardDisplayData(cardId)).not.toBeNull();
+  });
+
+  it('deals 39 cards for now; these wait for later parts', () => {
+    const registry = buildContentRegistry();
+    const missing = entries.filter((e) => !registry.cards.has(e.cardId));
+    expect(missing.map((e) => e.cardId).sort()).toEqual(['burning-camps', 'imperial-order', 'jade-seal', 'lure-tiger', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'threaten-emperor', 'wooden-ox']);
+    expect(missing.flatMap((e) => e.printings)).toHaveLength(13);
+    expect(copies.length - missing.flatMap((e) => e.printings).length).toBe(39);
   });
 
   it('has no cards for a pack without a deck file', () => {

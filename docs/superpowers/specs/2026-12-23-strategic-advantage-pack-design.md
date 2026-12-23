@@ -1,6 +1,6 @@
 # Strategic Advantage pack — design
 
-Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Not built yet.
+Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch and not merged; parts 2 to 4 are not built.
 
 ## Intent
 
@@ -366,3 +366,19 @@ Each part is its own pull request, and each includes its bot rules, Vietnamese d
 - File layout inside the pack folder, names of effects and flags, and how the reveal block and the lured state are stored.
 - The look of the crown, the badge and the lured seat, within the current style.
 - Exact bot thresholds, within the table above.
+
+## Changes during the build
+
+Where part 1 differs from the text above, or settles what it left open.
+
+- **Iron Armor:** It uses `stopsSha` and its own Tool trigger, not `cancelsCardsOnOwner`, which stays as it was.
+- **Refusing a chain:** It needed no engine change; a `before:SetChainedEffect` trigger is enough.
+- **Breastplate:** It tests the amount in its effect, not its trigger condition, since triggers are gathered on the damage before increases.
+- **Alliance Feast:**
+  - X counts everyone showing the chosen Kingdom when the draw takes effect.
+  - It is not offered at a Kingdom with no targetable player.
+- **Play menu:** A hand card's plays that start with the player themself are listed, not grouped in pairs.
+- **Bots:**
+  - They got an `equip` play tier, so Iron Armor is worn ahead of the general equip rule.
+  - They avoid Drowning where chains would hurt their side.
+- **Crown:** It is an inline SVG.

@@ -18,6 +18,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Bots](#bots)
 - [Game setup](#game-setup)
 - [OKF add-on pack](#okf-add-on-pack)
+- [Strategic Advantage add-on pack](#strategic-advantage-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -419,6 +420,76 @@ Left by Identity work, but not specific to it.
   - The sources have no art or audio, and a native speaker has not reviewed the Vietnamese.
 - **Revisit when.**
   - Art or voice files are supplied, or the Vietnamese review begins.
+
+## Strategic Advantage add-on pack
+
+### 12 new cards have no picture
+
+- **What is missing.**
+  - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
+  - The pack's two weapons use the pictures the Identity cards have.
+- **Why it waits.**
+  - The developer supplies the pictures later.
+- **Revisit when.**
+  - The pictures arrive. Missing art blocks switching the pack on for players (`PACKS.strategicAdvantage.production`).
+
+### The new Tools have no voice
+
+- **What is missing.**
+  - The pack's new Tools are not in `TOOL_VOICES` (`projects/app/src/app/game-board/event-sounds.ts`) and have no voice file, so they are played silently.
+- **Why it waits.**
+  - No voice files exist for them.
+- **Revisit when.**
+  - Voice files are made or found.
+
+### Bot play of the pack is basic
+
+- **What is missing.**
+  - The bot rules (`projects/bots/src/lib/rules/strategic-advantage.ts`) have not been tuned by simulation.
+  - The shipped bots never swap worn armor, except to Iron Armor.
+- **Why it waits.**
+  - The design asks for basic rules only, and swapping other armor would change games without the pack.
+- **Revisit when.**
+  - Kingdom Wars bots are next tuned.
+
+### Fight Together's menu names seats, not Kingdom sizes
+
+- **What is missing.**
+  - The card's two menu items list the target seats; they do not say "big Kingdoms" or "small Kingdoms".
+- **Why it waits.**
+  - The menu labels plays by their targets; naming a group needs a label from content.
+- **Revisit when.**
+  - Players pick the wrong group, or the play menu is next reworked.
+
+### Screen readers miss the crown on a phone seat
+
+- **What is missing.**
+  - The `aria-label` of a phone seat tile hides the big-Kingdom crown, and the chain mark, from screen readers.
+  - Seat Details shows no crown.
+- **Why it waits.**
+  - It needs the tile's label and Seat Details reworked together.
+- **Revisit when.**
+  - The phone board's accessibility is next worked on.
+
+### A declined Breastplate can ask a hidden skill again
+
+- **What is missing.**
+  - A hidden Kong Rong who declined to reveal for Celebrity is asked again after declining Breastplate.
+  - **Cause.** The declined reveal is remembered only by `UnaskedEffect` (`projects/engine/src/lib/pipeline/resolve.ts`), and the damage Breastplate hands back is a new effect without it.
+- **Why it waits.**
+  - The cost is one repeated question in a rare case; the fix is an engine change.
+- **Revisit when.**
+  - Another card or skill hands an effect back the same way, or a player reports it.
+
+### The Response window drops its damage line for Breastplate
+
+- **What is missing.**
+  - When Breastplate would ask, the Response window says the effect goes ahead instead of naming the damage (`outcomeOf` in `projects/app/src/app/game-board/response-description.ts`).
+  - Fantasy has the same gap.
+- **Why it waits.**
+  - The preview returns the ask, not the damage behind it, and the game itself is right.
+- **Revisit when.**
+  - The Response window's outcome line is next changed.
 
 ## Deployment
 
