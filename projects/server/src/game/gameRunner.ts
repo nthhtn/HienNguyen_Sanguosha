@@ -1,6 +1,7 @@
 import { botViewOf } from 'bots';
 import type { BotPolicy, BotTurnMemory } from 'bots';
 import { awaitsAcknowledgement, batchPlaybackMs, defaultActionsFor, describeDecision, EMPTY_CLOCK, expireClock, GAME_START_LEAD_IN_MS, getActingSeatIds, getActiveSeatId, getLegalActions, switchClock } from 'engine';
+import { describeResolution, noticeDurationMs, resolutionSpans, RESOLUTION_NOTICES } from 'content';
 import type { Action, ClockState, DecisionKind, DecisionSpec, EngineContext, GameState } from 'engine';
 import { BOT_THINK_MS } from 'protocol';
 import type { ActionSource, GameClockView, GameUpdate } from 'protocol';
@@ -94,6 +95,9 @@ export class GameRunner {
   // When the animation of the moves so far has finished playing (ms). A person may act before it; only a bot's move and a
   // person's new clock wait for it. A batch that arrives while one is playing queues behind it, as it does on the client.
   private playbackUntil = 0;
+  // Where the next look for finished resolutions starts (the playback director's own rule): the start of one still open,
+  // else the log's end. What was already logged when the game was loaded shows no notice.
+  private noticeFrom = 0;
   // The selection clock that ran out (its key): the seats still choosing in that stage are defaulted one after another,
   // without a new clock. A later stage (a new key) gets a clock again.
   private expiredSelectionKey: string | null = null;
@@ -108,6 +112,7 @@ export class GameRunner {
   ) {
     this.record = input.record;
     this.state = input.state;
+    this.noticeFrom = input.state.log.length;
     this.seq = input.seq;
     const now = host.now();
     for (const seat of input.record.seats) {
@@ -298,7 +303,7 @@ export class GameRunner {
     this.seq += rows.length;
     if (this.options.pacePlayback !== false) {
       const zoneKindOf = (zoneId: string) => this.state.zones.find((z) => z.id === zoneId)?.kind;
-      this.playbackUntil = Math.max(this.playbackUntil, this.host.now()) + batchPlaybackMs(this.state.log.slice(logFrom), zoneKindOf, this.state.log[logFrom - 1]);
+      this.playbackUntil = Math.max(this.playbackUntil, this.host.now()) + batchPlaybackMs(this.state.log.slice(logFrom), zoneKindOf, this.state.log[logFrom - 1]) + this.noticeMs();
     }
     if (wasSelecting && this.state.phase !== 'GeneralSelection') this.holdUntil = this.host.now() + (this.options.startHoldMs ?? GAME_START_LEAD_IN_MS);
     try {
@@ -312,6 +317,19 @@ export class GameRunner {
     }
     if (this.state.result) await this.host.finished();
     return true;
+  }
+
+  // The time the Resolution Notices of the resolutions that just finished stay on screen. A notice does not block the
+  // board online, so the server keeps bots and clocks off the table while it shows, as the local board does by holding playback.
+  private noticeMs(): number {
+    const state = this.state;
+    const settled = !state.pendingResponse && !state.pendingChoice && !state.pendingSelection && !state.pendingArrangement && !state.resolutionQueue && !state.judgmentView;
+    const scan = resolutionSpans(state.log, this.noticeFrom, settled, (id) => id in RESOLUTION_NOTICES);
+    this.noticeFrom = scan.resumeFrom;
+    return scan.spans.reduce((sum, { span }) => {
+      const content = describeResolution(span, state);
+      return content ? sum + noticeDurationMs(content) : sum;
+    }, 0);
   }
 
   // Cancels the timer, then sets the next one: a bot move for a bot-played

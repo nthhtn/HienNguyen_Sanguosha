@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
-import { hulaoGateRulesOffered, identityRulesOffered, landlordRulesOffered, LibraryMode } from '../library/library-mode';
+import { customRulesOffered, firstOtherRulesEntry, identityRulesOffered, LibraryMode, otherRulesOffered } from '../library/library-mode';
 
 // Rules pages that became sections of a bigger page, and the section each now lives in.
 const MERGED_RULES_PAGES: Record<string, string> = {
@@ -75,12 +75,23 @@ export const WIKI_ROUTES: Routes = [
           { path: 'setup', loadComponent: () => import('./rules/identity/setup').then((m) => m.RulesIdentitySetup) },
           { path: 'winning', loadComponent: () => import('./rules/identity/winning').then((m) => m.RulesIdentityWinning) },
           { path: 'lord-skills', loadComponent: () => import('./rules/identity/lord-skills').then((m) => m.RulesIdentityLordSkills) },
-          { path: 'landlord', canActivate: [landlordRulesOffered], loadComponent: () => import('./rules/identity/landlord').then((m) => m.RulesIdentityLandlord) },
-          { path: 'hulao-gate', canActivate: [hulaoGateRulesOffered], loadComponent: () => import('./rules/identity/hulao-gate').then((m) => m.RulesIdentityHulaoGate) },
+          // The Landlord page moved out of Identity: its old address goes to the Landlord Overview (the guard there sends it on where the build lacks Landlord).
+          { path: 'landlord', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl('/wiki/rules/other/landlord') },
           { path: 'turn', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesTurnGroup) },
           { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
           { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
           { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
+        ],
+      },
+      // The Other Modes tab: one entry per custom mode, each a page of how it differs from Identity. The bare address opens the first
+      // mode this build offers; where it offers none, the guard sends the address to the Identity Overview.
+      {
+        path: 'other',
+        canActivate: [otherRulesOffered],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl(firstOtherRulesEntry()) },
+          { path: 'landlord', canActivate: [customRulesOffered('landlord')], loadComponent: () => import('./rules/other/landlord').then((m) => m.RulesOtherLandlord) },
+          { path: 'hulao-gate', canActivate: [customRulesOffered('hulao-gate')], loadComponent: () => import('./rules/other/hulao-gate').then((m) => m.RulesOtherHulaoGate) },
         ],
       },
       // The pages that were folded into another keep their addresses: each goes to its section.

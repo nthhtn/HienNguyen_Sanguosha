@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from '../../app.routes';
-import { RulesMode } from './rules-mode';
+import { RulesMode, rulesModeLink } from './rules-mode';
 
 describe('RulesMode', () => {
   beforeEach(() => localStorage.clear());
@@ -41,5 +41,26 @@ describe('RulesMode', () => {
     TestBed.resetTestingModule();
     const guozhan = await mode('/wiki/rules/turn');
     expect(guozhan.pathFor('/wiki/rules/turn')).toBe('/wiki/rules/turn');
+  });
+  describe('the Other Modes tab', () => {
+    it('is its own mode, and not Identity', async () => {
+      const other = await mode('/wiki/rules/other/landlord');
+      expect(other.modeId()).toBe('other');
+      expect(other.identity()).toBe(false);
+      expect(other.pathFor('/wiki/rules/turn')).toBe('/wiki/rules/turn');
+      TestBed.resetTestingModule();
+      expect((await mode('/wiki/rules/identity/turn')).modeId()).toBe('identity');
+      TestBed.resetTestingModule();
+      expect((await mode('/wiki/rules/turn')).modeId()).toBe('guozhan');
+    });
+
+    it('links to a page in another mode, or to that mode\'s Overview when it has none', () => {
+      expect(rulesModeLink('other', 'turn')).toBe('/wiki/rules/other');
+      expect(rulesModeLink('identity', 'winning')).toBe('/wiki/rules/identity/winning');
+      expect(rulesModeLink('identity', 'landlord')).toBe('/wiki/rules/identity/overview');
+      expect(rulesModeLink('guozhan', 'winning')).toBe('/wiki/rules/overview');
+      expect(rulesModeLink('guozhan', 'landlord')).toBe('/wiki/rules/overview');
+      expect(rulesModeLink('guozhan', 'turn')).toBe('/wiki/rules/turn');
+    });
   });
 });

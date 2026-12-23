@@ -194,7 +194,7 @@ Date: 2026-12-21. Branch: `claude/hulao-gate-mode-f05954`. Status: Implemented o
 - **Form label and flip notice:** The seat shows "Divine Lü Bu" or "Enraged God of War", and a notice announces the flip.
 - **Victory window:** Names the winning side ("Lü Bu Wins", "Allies Win").
 - **Catalog:** English and Vietnamese (draft) entries.
-- **Rules page:** A Hulao Gate page in the rules wiki, beside Landlord.
+- **Rules page:** A Hulao Gate entry in the rules wiki's Other Modes tab, beside Landlord, at `/wiki/rules/other/hulao-gate`.
 
 ## Left to the builder
 

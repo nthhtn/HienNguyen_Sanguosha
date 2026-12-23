@@ -2,6 +2,7 @@ import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { MODE_REGISTRATIONS, PACKS } from 'content';
 import type { ContentPackRegistration, ModeRegistration } from 'content';
+import { CUSTOM_RULES_MODES, OTHER_RULES_ROOT } from '../wiki/rules/rules-pages';
 import { FEATURE_FLAGS } from '../feature-flags';
 
 // The Library's pages: Generals, the three card pages and Rules.
@@ -20,7 +21,7 @@ export interface LibraryRegistry {
   packs: Record<string, ContentPackRegistration>;
   slugs: Record<string, string>;
 }
-// The modes the Library has pages for: a mode flagged inLibrary false (Landlord) has none yet, so the Wiki does not offer it.
+// The modes the Library has pages for: a mode flagged inLibrary false (Landlord, Hulao Gate) has none yet, so the Wiki does not offer it.
 export const LIBRARY_MODES: Record<string, ModeRegistration> = Object.fromEntries(Object.entries(MODE_REGISTRATIONS).filter(([, m]) => m.inLibrary !== false));
 export const LIBRARY_REGISTRY = new InjectionToken<LibraryRegistry>('LIBRARY_REGISTRY', {
   providedIn: 'root',
@@ -120,10 +121,16 @@ export function modeOffered(modeId: string, productionOnly: boolean): boolean {
   return Object.hasOwn(MODE_REGISTRATIONS, modeId) && (!productionOnly || MODE_REGISTRATIONS[modeId].production);
 }
 
-// Sends the Landlord Rules address to the Identity Overview when this build does not offer Landlord.
-export const landlordRulesOffered: CanActivateFn = () =>
-  modeOffered('landlord', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+// Sends a custom mode's Rules address to the Identity Overview when this build does not offer the mode.
+export const customRulesOffered = (modeId: string): CanActivateFn => () =>
+  modeOffered(modeId, inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
 
-// Sends the Hulao Gate Rules address to the Identity Overview when this build does not offer Hulao Gate.
-export const hulaoGateRulesOffered: CanActivateFn = () =>
-  modeOffered('hulao-gate', inject(FEATURE_FLAGS).productionContent) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+// Sends the Other Modes address to the Identity Overview when this build offers no custom mode.
+export const otherRulesOffered: CanActivateFn = () =>
+  CUSTOM_RULES_MODES.some((m) => modeOffered(m.id, inject(FEATURE_FLAGS).productionContent)) ? true : inject(Router).parseUrl('/wiki/rules/identity/overview');
+
+// The entry the Other Modes tab opens: the first custom mode this build offers.
+export function firstOtherRulesEntry(): string {
+  const offered = CUSTOM_RULES_MODES.find((m) => modeOffered(m.id, inject(FEATURE_FLAGS).productionContent));
+  return offered ? `${OTHER_RULES_ROOT}/${offered.slug}` : '/wiki/rules/identity/overview';
+}

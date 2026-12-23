@@ -143,7 +143,7 @@ Date: 2026-12-18. Branch: `claude/single-general-play-modes-357743`. Status: Imp
 
 - **Soar timing:** Soar asks at the end of the Prepare Phase, because the judgments are queued on entering the Judgment Phase.
 - **Headlines:** The victory headlines are Title Case, to match Identity.
-- **Rules page:** The Landlord rules page sits under the Identity rules pages.
+- **Rules page:** The Landlord rules pages is one entry at `/wiki/rules/other/landlord` in the Other Modes tab (moved out of Identity on 2026-12-21; see `2026-12-21-wiki-custom-modes-structure-design.md`).
 - **Vietnamese:** The Vietnamese rules page uses "Chủ công".
 - **Lobby guests:** Superseded: The online Landlord setting is gone, so the rules summary line no longer shows it. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).
 - **Online Landlord setting:** Replaced by lobby sides. See [2026-12-18-lobby-sides-design.md](2026-12-18-lobby-sides-design.md).

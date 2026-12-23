@@ -1,10 +1,10 @@
-import { BANNED_ON_IDENTITY, readIdentityPage } from './testing';
+import { BANNED_ON_IDENTITY, readIdentityPage, readRulesPage } from './testing';
 
 // The English text and links of the Identity pages, pinned, like rules.en.spec.ts does for Guozhan's.
 describe('the Identity rules pages in English', () => {
   beforeEach(() => localStorage.clear());
 
-  describe.each(['overview', 'setup', 'winning', 'lord-skills', 'landlord', 'hulao-gate'])('%s', (page) => {
+  describe.each(['overview', 'setup', 'winning', 'lord-skills'])('%s', (page) => {
     it('keeps its text and links', async () => {
       const { text, links } = await readIdentityPage(page);
       expect({ text, links }).toMatchSnapshot();
@@ -26,26 +26,57 @@ describe('the Identity rules pages in English', () => {
     expect(whole).toContain('whose Lord skill is available, plus two random Generals without one');
   });
 
-  it('Landlord: six numbered rules and the two skills with their texts', async () => {
-    const { el, text } = await readIdentityPage('landlord');
-    expect(el.querySelectorAll('ol > li')).toHaveLength(6);
-    expect(text[0]).toBe('Landlord');
-    expect(text).toContain('Soar');
-    expect(text).toContain('Domineer');
-    expect(text.join(' ')).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');
+  describe('Landlord entry', () => {
+    it('keeps its text and links', async () => {
+      const { text, links } = await readRulesPage('other/landlord');
+      expect({ text, links }).toMatchSnapshot();
+    });
+
+    it('names nothing that belongs to Guozhan', async () => {
+      expect((await readRulesPage('other/landlord')).text.filter((line) => BANNED_ON_IDENTITY.test(line))).toEqual([]);
+    });
+
+    it('is built on Identity: the lead, the sections and their contents list', async () => {
+      const { text, links, el } = await readRulesPage('other/landlord');
+      expect(text[0]).toBe('Landlord');
+      expect(text).toEqual(expect.arrayContaining(['Setup Differences', 'Rule Changes', 'Winning', 'The Landlord\'s Skills']));
+      expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'changes', 'winning', 'skills']);
+      expect(links.map((l) => l.split(' ')[0])).toEqual(expect.arrayContaining(['/wiki/rules/identity/overview', '/wiki/identity/generals']));
+    });
+
+    it('holds the six rules once each, and the two skills with their texts', async () => {
+      const { text } = await readRulesPage('other/landlord');
+      const whole = text.join(' ');
+      for (const part of ['Three players: 1 Landlord against 2 Peasants', '+1 maximum HP', 'draw 2 cards, or recover 1 HP', 'no reward or penalty', 'The Landlord wins when both Peasants are dead']) expect(whole.split(part)).toHaveLength(2);
+      expect(text).toContain('Soar');
+      expect(text).toContain('Domineer');
+      expect(whole).toContain('Compulsory. At the start of your Prepare Phase, draw 1 card.');
+    });
   });
 
-  it('Hulao Gate: four sections of rules and the skills of both sides with their texts', async () => {
-    const { el, text } = await readIdentityPage('hulao-gate');
-    expect(text[0]).toBe('Hulao Gate');
-    expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Setup', 'The Flip', 'The Allies', 'Winning', 'Skills']);
-    expect(el.querySelectorAll('ul > li')).toHaveLength(16);
-    for (const skill of ['Matchless', 'Horsemanship', 'Asura', 'Divine Wrath', 'Divine Halberd', 'Reforge']) expect(text).toContain(skill);
-    // Every skill shows its text, the printed two included.
-    expect(el.querySelectorAll('h4 + p')).toHaveLength(6);
-    expect([...el.querySelectorAll('h4 + p')].every((p) => p.textContent!.trim() !== '')).toBe(true);
-    // Card names are links to nothing but text, in the language of the page.
-    expect(text.join(' ')).toContain('without Lightning and Capture');
+  describe('Hulao Gate entry', () => {
+    it('keeps its text and links', async () => {
+      const { text, links } = await readRulesPage('other/hulao-gate');
+      expect({ text, links }).toMatchSnapshot();
+    });
+
+    it('names nothing that belongs to Guozhan', async () => {
+      expect((await readRulesPage('other/hulao-gate')).text.filter((line) => BANNED_ON_IDENTITY.test(line))).toEqual([]);
+    });
+
+    it('four sections of rules and the skills of both sides with their texts, with their contents list', async () => {
+      const { el, text } = await readRulesPage('other/hulao-gate');
+      expect(text[0]).toBe('Hulao Gate');
+      expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'flip', 'allies', 'winning', 'skills']);
+      expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Setup', 'The Flip', 'The Allies', 'Winning', 'Skills']);
+      expect(el.querySelectorAll('section ul > li')).toHaveLength(16);
+      for (const skill of ['Matchless', 'Horsemanship', 'Asura', 'Divine Wrath', 'Divine Halberd', 'Reforge']) expect(text).toContain(skill);
+      // Every skill shows its text, the printed two included.
+      expect(el.querySelectorAll('h4 + p')).toHaveLength(6);
+      expect([...el.querySelectorAll('h4 + p')].every((p) => p.textContent!.trim() !== '')).toBe(true);
+      // Card names are links to nothing but text, in the language of the page.
+      expect(text.join(' ')).toContain('without Lightning and Capture');
+    });
   });
 
   it('the Overview names the four roles, runs four beats and links to Setup and Winning', async () => {
