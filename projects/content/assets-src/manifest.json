@@ -426,6 +426,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-han-dang",
     "width": 355
   },
+  "han-hao-shi-huan": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wei/han-hao-shi-huan",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-han-hao-shi-huan",
+    "width": 355
+  },
   "harvest": {
     "crawledAt": "2026-10-02",
     "height": 982,

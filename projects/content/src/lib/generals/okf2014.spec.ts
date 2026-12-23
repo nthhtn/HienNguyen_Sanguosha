@@ -303,3 +303,50 @@ describe('Sun Luban: Pride', () => {
     expect(askedAbout(h.pass(h.play(table({ 'seat-a:hand': [card('s1', 'sha')] }, sl), 's1', 'seat-b')))).toBeNull();
   });
 });
+
+describe('Han Hao & Shi Huan: Reckless Abandon', () => {
+  const hh = { generals: { 'seat-a': ['han-hao-shi-huan', 'filler-dong-zhuo'] as [string, string] } };
+  const hand = [card('b1', 'sha', 'spade'), card('r1', 'shan', 'heart'), card('r2', 'peach', 'heart'), card('r3', 'peach', 'diamond'), card('r4', 'shan', 'diamond')];
+  const ended = () => h.act(table({ 'seat-a:hand': hand, drawPile: pile }, hh), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+  const discarded = (id: string) => {
+    const s = ended();
+    return h.act(s, { kind: 'DiscardCardAction', seatId: 'seat-a', cardInstanceId: id });
+  };
+
+  it('places a discarded black Basic card as Starvation on another seat', () => {
+    let s = discarded('b1');
+    expect(askedAbout(s)).toBe('reckless-abandon');
+    s = h.select(h.use(s), 'seat-c');
+    expect(ids(s, 'seat-c:judgment')).toEqual(['b1']);
+    expect(ids(s, 'discardPile')).not.toContain('b1');
+  });
+
+  it('declined, the card goes to the pile', () => {
+    const s = h.decline(discarded('b1'));
+    expect(ids(s, 'discardPile')).toContain('b1');
+  });
+
+  it('is not asked for a red card', () => {
+    expect(askedAbout(discarded('r1'))).toBeNull();
+  });
+});
+
+describe('Han Hao & Shi Huan: Bold Strategy', () => {
+  const hh = { generals: { 'seat-b': ['han-hao-shi-huan', 'filler-dong-zhuo'] as [string, string] } };
+  const start = () => h.run(table({ 'seat-a:judgment': [card('j1', 'starvation', 'spade')], 'seat-a:hand': [card('s1', 'shan')], drawPile: pile }, { ...hh, phase: 'Start' }), []);
+
+  it('discards the judgment card as a Sha on that seat', () => {
+    let s = start();
+    expect(askedAbout(s)).toBe('bold-strategy');
+    s = h.choose(h.use(s), 'j1');
+    expect(ids(s, 'discardPile')).toContain('j1');
+    const before = hp(s, 'seat-a');
+    s = h.pass(s);
+    expect(hp(s, 'seat-a')).toBe(before - 1);
+  });
+
+  it('a dodged Sha draws them 1 card', () => {
+    const s = h.respond(h.choose(h.use(start()), 'j1'), 's1');
+    expect(handIds(s, 'seat-b').length).toBe(1);
+  });
+});

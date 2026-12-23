@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Han Hao & Shi Huan",
+  "nameZh": "韩浩&史涣",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Reckless Abandon",
+      "nameZh": "慎断",
+      "text": "When a black Basic card of yours is discarded, you may place it on another player as Starvation."
+    },
+    {
+      "name": "Bold Strategy",
+      "nameZh": "勇略",
+      "text": "When the Judgment Phase of another player within your attack range starts, you may discard 1 card in their judgment area, which counts as using a Sha on them. If that Sha deals no damage, you draw 1 card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Wei, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-han-hao-shi-huan"
+  },
+  "title": "King's Main Army",
+  "titleZh": "中军之主"
+}

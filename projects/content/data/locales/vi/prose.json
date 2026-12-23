@@ -131,7 +131,9 @@
     "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài",
     "enemy-foresight": "Thiểm: đặt lá trên cùng lên tướng; bỏ nó để người khác dùng ít hơn 1 Sát",
     "ruin-with-slander": "Sát hoặc lá Tool đen của bạn có 1 mục tiêu: người khác đưa bạn 1 lá bài và dùng nó, hoặc cũng là mục tiêu",
-    "pride": "Người chơi nam gây sát thương cho bạn: bỏ 1 lá trang bị để giảm 1"
+    "pride": "Người chơi nam gây sát thương cho bạn: bỏ 1 lá trang bị để giảm 1",
+    "reckless-abandon": "Lá cơ bản đen của bạn bị bỏ: đặt nó làm Binh Lương Thốn Đoạn lên người khác",
+    "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1"
   },
   "selection": {
     "reconsider": {
@@ -340,6 +342,10 @@
     "pride": {
       "prompt": "Bỏ 1 lá trang bị để giảm 1 sát thương",
       "confirm": "Bỏ"
+    },
+    "reckless-abandon": {
+      "prompt": "Chọn một ghế để đặt Binh Lương Thốn Đoạn",
+      "confirm": "Đặt"
     }
   },
   "seatPick": {

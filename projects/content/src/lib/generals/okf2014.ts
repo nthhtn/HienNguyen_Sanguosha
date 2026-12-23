@@ -1,10 +1,12 @@
 import type { CardsTurnedUpEvent, SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
-import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
+import { SHA_FLAGS, attackRange, seatDistance, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
 import { REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
+import { shaAt } from '../cards/sha';
+import { holdsDelayed, placeInJudgmentArea } from '../shared/delayed';
 import { untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
 import { stashMove, stashZoneOf } from '../shared/farm';
@@ -500,4 +502,64 @@ export const pride: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Reckless Abandon (Han Hao & Shi Huan, may): a black Basic card of theirs that is being discarded from their hand or equipment may
+// be placed on another seat as Starvation instead, at any distance. One ask per card. The declined move is re-queued without the
+// discard marker so it is not asked again.
+type MoveStep = Extract<Effect, { kind: 'MoveCardEffect' }>;
+const starvable = (state: GameState, ownerSeatId: string, registry: ContentRegistry) =>
+  otherLivingSeatIds(state, ownerSeatId).filter((id) => !holdsDelayed(state, id, 'starvation') && !untargetableBy(state, id, 'starvation', registry, 'black'));
+export const recklessAbandon: SkillDefinition = {
+  id: 'reckless-abandon',
+  triggers: [
+    on<MoveStep>('before:MoveCardEffect', {
+      condition: (state, move, owner, registry) => {
+        if (!move.discard || move.toTop || !isLiving(state, owner.seatId) || state.zones.find((z) => z.id === move.toZoneId)?.kind !== 'discardPile') return false;
+        const from = state.zones.find((z) => z.cards.some((c) => c.instanceId === move.cardInstanceId));
+        if (!from || from.ownerSeatId !== owner.seatId || (from.kind !== 'hand' && from.kind !== 'equip')) return false;
+        const card = from.cards.find((c) => c.instanceId === move.cardInstanceId)!;
+        return registry.cards.get(card.definitionId)?.category === 'basic' && colourFor(state, owner.seatId, card, registry) === 'black' && starvable(state, owner.seatId, registry).length > 0;
+      },
+      effect: (state, move, owner, registry): Effect[] => {
+        const { discard: _marked, ...plain } = move;
+        return [
+          ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: starvable(state, owner.seatId, registry), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'place', { card: move.cardInstanceId, move: plain }) }, onCancel: [plain] })], [plain]),
+        ];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const seat = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+    if (!seat) return [step.data?.['move'] as MoveStep];
+    return [used(step.owner, 'placed', seat), ...placeInJudgmentArea(state, step.data?.['card'] as string, seat, 'starvation')];
+  },
+};
+
+// Bold Strategy (Han Hao & Shi Huan, may): as the Judgment Phase of another seat in their attack range begins, they may discard 1
+// card in its judgment area, which counts as using a Sha on that seat (no card, not counted against the limit). If that Sha deals
+// no damage, they draw 1.
+const BOLD_SHA: UsedCard = { as: 'sha', colour: 'none', physical: [] };
+const judgmentCards = (state: GameState, seatId: string) => state.zones.find((z) => z.kind === 'judgment' && z.ownerSeatId === seatId)?.cards ?? [];
+export const boldStrategy: SkillDefinition = {
+  id: 'bold-strategy',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner, registry) =>
+        event.phase === 'Judgment' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && judgmentCards(state, event.seatId).length > 0 &&
+        seatDistance(state, owner.seatId, event.seatId, registry) <= attackRange(state, owner.seatId, registry) && !untargetableBy(state, event.seatId, 'sha', registry),
+      effect: (state, event, owner) => [
+        ask(owner, [choiceOf(state, owner, { verb: 'discard', targetSeatId: event.seatId, options: judgmentCards(state, event.seatId).map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [skillStep(owner, 'strike', { card: card.instanceId, seat: event.seatId })] })) })], [], event.seatId),
+      ],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const seat = step.data?.['seat'] as string;
+    if (step.step === 'strike') {
+      return [...discardMoves(state, [step.data?.['card'] as string]), used(owner, 'struck', seat), ...shaAt(state, BOLD_SHA, owner.seatId, [{ kind: 'seat', seatId: seat }], 0), skillStep(owner, 'spoils', { seat, since: state.log.length })];
+    }
+    const hurt = state.log.slice(step.data?.['since'] as number).some((e) => e.kind === 'DamageDealtEvent' && e.damage.source?.kind === 'seat' && e.damage.source.seatId === owner.seatId && e.damage.cause?.card?.as === 'sha');
+    return !hurt && isLiving(state, owner.seatId) ? [used(owner, 'drew'), draw(owner.seatId, 1)] : [];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'han-hao-shi-huan', skills: [recklessAbandon, boldStrategy] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

@@ -1412,5 +1412,19 @@
         "text": "Khi chịu sát thương từ một người chơi nam, Tôn Lỗ Ban có thể bỏ 1 lá trang bị để giảm 1 sát thương."
       }
     }
+  },
+  "han-hao-shi-huan": {
+    "name": "Hàn Hạo & Sử Hoán",
+    "title": "Trung quân chi chủ",
+    "skills": {
+      "reckless-abandon": {
+        "name": "Thận đoán",
+        "text": "Khi lá bài cơ bản đen của Hàn Hạo & Sử Hoán bị bỏ vào chồng bỏ, họ có thể đặt nó làm Binh Lương Thốn Đoạn lên một người chơi khác."
+      },
+      "bold-strategy": {
+        "name": "Dũng lược",
+        "text": "Khi giai đoạn phán xét của một người chơi khác trong tầm đánh của họ bắt đầu, họ có thể bỏ 1 lá trong khu phán xét của người đó, coi như dùng Sát lên người đó. Nếu Sát này không gây sát thương, họ rút 1 lá."
+      }
+    }
   }
 }

@@ -96,6 +96,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
   // Rule E1: a seat the bot may harm (any non-ally without a ranker).
   const harmable = (s: Seat | undefined): s is Seat => !!s && mayHarm(view, me, s, rank);
   switch (baseSkillId(choice.reason.abilityId)) {
+    // Bold Strategy: a Sha and maybe a card, only on a seat it may harm.
+    case 'bold-strategy':
+      return harmable(target);
     case 'evil-hero':
     case 'feedback':
     case 'heavens-envy':
@@ -125,6 +128,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'progressive-strategy': // a free card
     case 'ruin-with-slander': // the seat is picked next, foes only
     case 'pride': // 1 HP for an Equipment card
+    case 'reckless-abandon': // a free Starvation (the seat is picked next, foes only)
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
@@ -276,6 +280,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'pride':
       return leastUseful(view, registry, eligible).slice(0, 1);
+    // Reckless Abandon: the foe holding the fewest cards, whose draw matters most.
+    case 'reckless-abandon': {
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
     // Loyal Bravery: the Sha to follow up with, only at a foe; the least useful one.
     case 'loyal-bravery': {
       const target = view.seats.find((s) => s.id === (selection.reason as { targetSeatId?: string }).targetSeatId);
@@ -599,6 +608,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const first = played?.targets[0]?.kind === 'seat' ? view.seats.find((s) => s.id === (played.targets[0] as { seatId: string }).seatId) : undefined;
       return first && isAlly(me, first, view) && me.combinedHp > 1 ? 'slander-target' : 'slander-give';
     }
+    // Bold Strategy: the card to throw off (the first).
+    case 'bold-strategy':
+      return choice.options[0]?.id ?? null;
     case 'kindness':
     case 'bestowed-rouse':
     case 'marriage':
