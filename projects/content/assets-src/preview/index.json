@@ -51,6 +51,10 @@
     "en",
     "vi"
   ],
+  "cao-zhen_enemy-foresight": [
+    "en",
+    "vi"
+  ],
   "cao-zhi_fallen-bloom": [
     "en",
     "vi"
@@ -64,6 +68,14 @@
     "vi"
   ],
   "chen-gong_delayed-wisdom": [
+    "en",
+    "vi"
+  ],
+  "chen-qun_justice-and-mercy": [
+    "en",
+    "vi"
+  ],
+  "chen-qun_production": [
     "en",
     "vi"
   ],
@@ -235,6 +247,14 @@
     "en",
     "vi"
   ],
+  "gu-yong_cautious-action": [
+    "en",
+    "vi"
+  ],
+  "gu-yong_uphold-unity": [
+    "en",
+    "vi"
+  ],
   "guan-ping_dragon-roar": [
     "en",
     "vi"
@@ -264,6 +284,14 @@
     "vi"
   ],
   "han-dang_relief": [
+    "en",
+    "vi"
+  ],
+  "han-hao-shi-huan_bold-strategy": [
+    "en",
+    "vi"
+  ],
+  "han-hao-shi-huan_reckless-abandon": [
     "en",
     "vi"
   ],
@@ -319,11 +347,27 @@
     "en",
     "vi"
   ],
+  "ju-shou_arrow-of-the-north": [
+    "en",
+    "vi"
+  ],
+  "ju-shou_progressive-strategy": [
+    "en",
+    "vi"
+  ],
   "kong-rong_celebrity": [
     "en",
     "vi"
   ],
   "kong-rong_comity": [
+    "en",
+    "vi"
+  ],
+  "lady-cai_eavesdrop": [
+    "en",
+    "vi"
+  ],
+  "lady-cai_surrender": [
     "en",
     "vi"
   ],
@@ -499,6 +543,14 @@
     "en",
     "vi"
   ],
+  "sun-luban_pride": [
+    "en",
+    "vi"
+  ],
+  "sun-luban_ruin-with-slander": [
+    "en",
+    "vi"
+  ],
   "sun-quan_balance-of-power": [
     "en",
     "vi"
@@ -544,6 +596,10 @@
     "vi"
   ],
   "wu-guotai_exposure": [
+    "en",
+    "vi"
+  ],
+  "wu-yi_distant-charge": [
     "en",
     "vi"
   ],
@@ -655,6 +711,14 @@
     "en",
     "vi"
   ],
+  "zhang-song_image-offering": [
+    "en",
+    "vi"
+  ],
+  "zhang-song_keen-insight": [
+    "en",
+    "vi"
+  ],
   "zhang-zhao-and-zhang-hong_blunt-advice": [
     "en",
     "vi"
@@ -687,6 +751,10 @@
     "en",
     "vi"
   ],
+  "zhou-cang_loyal-bravery": [
+    "en",
+    "vi"
+  ],
   "zhou-tai_refuting-death": [
     "en",
     "vi"
@@ -696,6 +764,10 @@
     "vi"
   ],
   "zhou-yu_sow-dissension": [
+    "en",
+    "vi"
+  ],
+  "zhu-huan_lure": [
     "en",
     "vi"
   ],

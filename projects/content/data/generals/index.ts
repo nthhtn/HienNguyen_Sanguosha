@@ -25,6 +25,7 @@ import zhuRanWu from './wu/zhu-ran.json';
 import yuFanWu from './wu/yu-fan.json';
 import empressFuQun from './qun/empress-fu.json';
 import liRuQun from './qun/li-ru.json';
+import guYongWu from './wu/gu-yong.json';
 import dengAiWei from './wei/deng-ai.json';
 import dianWeiWei from './wei/dian-wei.json';
 import guoJiaWei from './wei/guo-jia.json';
@@ -97,6 +98,16 @@ import yuJiQun from './qun/yu-ji.json';
 import yuanShaoQun from './qun/yuan-shao.json';
 import zhangJiaoQun from './qun/zhang-jiao.json';
 import zuoCiQun from './qun/zuo-ci.json';
+import juShouQun from './qun/ju-shou.json';
+import zhuHuanWu from './wu/zhu-huan.json';
+import zhouCangShu from './shu/zhou-cang.json';
+import zhangSongShu from './shu/zhang-song.json';
+import chenQunWei from './wei/chen-qun.json';
+import caoZhenWei from './wei/cao-zhen.json';
+import sunLubanWu from './wu/sun-luban.json';
+import hanHaoShiHuanWei from './wei/han-hao-shi-huan.json';
+import ladyCaiQun from './qun/lady-cai.json';
+import wuYiShu from './shu/wu-yi.json';
 
 export interface GeneralSkillData {
   name: string;
@@ -152,6 +163,7 @@ export const generalsData: Record<string, GeneralData> = {
   'yu-fan': { ...(yuFanWu as GeneralFileData), kingdom: 'Wu' },
   'empress-fu': { ...(empressFuQun as GeneralFileData), kingdom: 'Qun' },
   'li-ru': { ...(liRuQun as GeneralFileData), kingdom: 'Qun' },
+  'gu-yong': { ...(guYongWu as GeneralFileData), kingdom: 'Wu' },
   'yu-jin': { ...(yuJinWei as GeneralFileData), kingdom: 'Wei' },
   'zhang-chunhua': { ...(zhangChunhuaWei as GeneralFileData), kingdom: 'Wei' },
   'fa-zheng': { ...(faZhengShu as GeneralFileData), kingdom: 'Shu' },
@@ -224,4 +236,14 @@ export const generalsData: Record<string, GeneralData> = {
   'god-cao-cao': { ...(godCaoCaoGod as GeneralFileData), kingdom: 'God' },
   'god-zhao-yun': { ...(godZhaoYunGod as GeneralFileData), kingdom: 'God' },
   'zuo-ci': { ...(zuoCiQun as GeneralFileData), kingdom: 'Qun' },
+  'ju-shou': { ...(juShouQun as GeneralFileData), kingdom: 'Qun' },
+  'zhu-huan': { ...(zhuHuanWu as GeneralFileData), kingdom: 'Wu' },
+  'zhou-cang': { ...(zhouCangShu as GeneralFileData), kingdom: 'Shu' },
+  'zhang-song': { ...(zhangSongShu as GeneralFileData), kingdom: 'Shu' },
+  'chen-qun': { ...(chenQunWei as GeneralFileData), kingdom: 'Wei' },
+  'cao-zhen': { ...(caoZhenWei as GeneralFileData), kingdom: 'Wei' },
+  'sun-luban': { ...(sunLubanWu as GeneralFileData), kingdom: 'Wu' },
+  'han-hao-shi-huan': { ...(hanHaoShiHuanWei as GeneralFileData), kingdom: 'Wei' },
+  'lady-cai': { ...(ladyCaiQun as GeneralFileData), kingdom: 'Qun' },
+  'wu-yi': { ...(wuYiShu as GeneralFileData), kingdom: 'Shu' },
 };

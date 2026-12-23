@@ -1,4 +1,5 @@
 import botNames from '../../data/botNames.json';
+import viNames from '../../data/locales/vi/bot-names.json';
 import { generalsData } from '../../data/generals';
 import { botNameDisplay, botNameIds, drawBotNameIds } from './botNames';
 import { generalTranslations, kingdomWarsGeneralTranslations } from './display';
@@ -14,12 +15,11 @@ function seeded(seed: number): () => number {
 }
 
 describe('bot names', () => {
-  it('has the 23 pool names', () => {
-    expect(botNameIds()).toHaveLength(23);
-    expect(botNameDisplay('zhou-cang', 'en')).toBe('Zhou Cang');
-    expect(botNameDisplay('zhou-cang', 'vi')).toBe('Chu Thương');
+  it('has the 19 pool names', () => {
+    expect(botNameIds()).toHaveLength(19);
+    expect(botNameDisplay('mi-zhu', 'en')).toBe('Mi Zhu');
+    expect(botNameDisplay('deng-zhi', 'vi')).toBe(viNames['deng-zhi']);
     expect(botNameDisplay('lu-fan', 'vi')).toBe('Lã Phạm');
-    expect(botNameDisplay('han-hao', 'vi')).toBe('Hàn Hạo');
   });
 
   it('names no General in either deck', () => {
@@ -40,7 +40,7 @@ describe('bot names', () => {
 
   it('falls back to English for a language with no names and to null for an unknown id', () => {
     expect(botNameDisplay('nobody', 'en')).toBeNull();
-    expect(botNameDisplay('zhou-cang', 'fr')).toBe('Zhou Cang');
+    expect(botNameDisplay('mi-zhu', 'fr')).toBe('Mi Zhu');
   });
 
   it('draws distinct names', () => {

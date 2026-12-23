@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "Wei",
+  "palettes": {
+    "Wei": "#3f6fd8",
+    "Shu": "#d84a3f",
+    "Wu": "#2f9e58",
+    "Qun": "#8a7f8c"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#0F2233",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Han Hao & Shi Huan: Bold Strategy",
+      "dur": 9,
+      "desc": "Bold Strategy (Han Hao & Shi Huan, Wei): as a player in range starts judging, discard 1 card there as a Sha on them; if it deals no damage, draw 1."
+    }
+  ]
+}

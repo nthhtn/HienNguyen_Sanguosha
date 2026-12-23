@@ -68,6 +68,8 @@ export function attackRange(state: GameState, seatId: string, registry: ContentR
 // skills: Heaven's Justice). Named for what they do, so any skill may set them.
 export const SHA_FLAGS = {
   extraPlay: 'sha-extra-play',
+  // The turn owner may use 1 Sha fewer this turn (Enemy Foresight).
+  oneFewer: 'sha-one-fewer',
   anyDistance: 'sha-any-distance',
   extraTarget: 'sha-extra-target',
   none: 'sha-none',
@@ -96,7 +98,7 @@ export function shaLimit(state: GameState, seatId: string, registry: ContentRegi
   const hidden = withHidden ? hiddenCompulsorySkills(state, seatId, registry).map((s) => s.skill) : [];
   const abilities = [...activeAbilities(state, seatId, registry), ...hidden];
   const base = Math.max(1, ...abilities.map((a) => a.modifiers?.shaLimit ?? 1));
-  return base + abilities.reduce((n, a) => n + (a.modifiers?.extraShaPlays ?? 0), 0) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0);
+  return base + abilities.reduce((n, a) => n + (a.modifiers?.extraShaPlays ?? 0), 0) + (shaFlag(state, seatId, SHA_FLAGS.extraPlay) ? 1 : 0) - (shaFlag(state, seatId, SHA_FLAGS.oneFewer) ? 1 : 0);
 }
 
 // The hidden General a Sha play now depends on: it is beyond the limit of the revealed abilities but

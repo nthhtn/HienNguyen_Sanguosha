@@ -121,7 +121,25 @@
     "defense-strategy": "Cho xem một lá bài: nguồn sát thương bỏ lá khác loại, hoặc bạn hồi 1 Sinh lực",
     "plotting-for-power": "Rút 1 lá bài, rồi đặt 1 lá trên tay làm Quyền",
     "insurrection": "Hồi 1 Sinh lực hoặc rút 2 lá bài, rồi giảm 1 Sinh lực tối đa và có Bài dị",
-    "rejection": "Bỏ 1 Quyền: một người chơi rút 2 lá bài, nếu có nhiều bài hơn bạn thì chịu 1 sát thương"
+    "rejection": "Bỏ 1 Quyền: một người chơi rút 2 lá bài, nếu có nhiều bài hơn bạn thì chịu 1 sát thương",
+    "cautious-action": "Bỏ 2 lá bài để rút 1 lá bài",
+    "uphold-unity": "Giai đoạn kết thúc: lật bài trên tay; nếu cùng màu, tối đa bấy nhiêu người chơi rút 1 lá bài",
+    "progressive-strategy": "Lá cùng chất hoặc cùng số với lá trước: rút 1 lá bài",
+    "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực",
+    "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
+    "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
+    "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
+    "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực",
+    "production": "Bỏ 1 lá loại mới; người bị thương phán xét: đen thì rút số Sinh lực đã mất; đỏ thì bạn lật tướng",
+    "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài",
+    "enemy-foresight": "Thiểm: đặt lá trên cùng lên tướng; bỏ nó để người khác dùng ít hơn 1 Sát",
+    "ruin-with-slander": "Sát hoặc lá Tool đen của bạn có 1 mục tiêu: người khác đưa bạn 1 lá bài và dùng nó, hoặc cũng là mục tiêu",
+    "pride": "Người chơi nam gây sát thương cho bạn: bỏ 1 lá trang bị để giảm 1",
+    "reckless-abandon": "Lá cơ bản đen của bạn bị bỏ: đặt nó làm Binh Lương Thốn Đoạn lên người khác",
+    "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1",
+    "eavesdrop": "Lượt kết thúc mà không nhắm ai: rút 1 lá, hoặc lấy 1 trang bị",
+    "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn",
+    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu"
   },
   "selection": {
     "reconsider": {
@@ -302,6 +320,50 @@
     "rejection": {
       "prompt": "Chọn một người chơi để rút 2 lá bài",
       "confirm": "Chọn"
+    },
+    "cautious-action": {
+      "prompt": "Chọn 2 lá bài để bỏ",
+      "confirm": "Bỏ"
+    },
+    "uphold-unity": {
+      "prompt": "Chọn người chơi rút 1 lá bài",
+      "confirm": "Chọn"
+    },
+    "lure": {
+      "prompt": "Chọn người chơi để dụ",
+      "confirm": "Chọn"
+    },
+    "loyal-bravery": {
+      "prompt": "Chọn Sát để dùng lên cùng người",
+      "confirm": "Dùng"
+    },
+    "keen-insight": {
+      "prompt": "Chọn người chơi để lật bài",
+      "confirm": "Lật"
+    },
+    "image-offering": {
+      "prompt": "Chọn 2 lá bài để giao",
+      "confirm": "Giao"
+    },
+    "production": {
+      "prompt": "Chọn 1 lá loại mới để bỏ",
+      "confirm": "Bỏ"
+    },
+    "ruin-with-slander": {
+      "prompt": "Chọn một ghế khác để trấm hủy",
+      "confirm": "Chọn"
+    },
+    "pride": {
+      "prompt": "Bỏ 1 lá trang bị để giảm 1 sát thương",
+      "confirm": "Bỏ"
+    },
+    "reckless-abandon": {
+      "prompt": "Chọn một ghế để đặt Binh Lương Thốn Đoạn",
+      "confirm": "Đặt"
+    },
+    "surrender": {
+      "prompt": "Chọn ghế",
+      "confirm": "Chọn"
     }
   },
   "seatPick": {
@@ -341,7 +403,10 @@
     "kingdomWars:sorrow": "Chọn Tướng của {target} sẽ mất kỹ năng",
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại",
     "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài",
-    "insurrection": "Chọn cách Tự lập giúp bạn"
+    "insurrection": "Chọn cách Tự lập giúp bạn",
+    "ruin-with-slander": "Giao cho {target} 1 lá bài và trở thành người dùng, hoặc trở thành mục tiêu",
+    "eavesdrop": "Rút 1 lá, hoặc lấy 1 lá trang bị của {target}",
+    "surrender": "Để {target} hồi Sinh lực, hoặc gây sát thương cho người trong tầm đánh của bạn"
   },
   "stepSelection": {
     "divine-anger/discarded": {
@@ -551,6 +616,10 @@
       "face-down": "{source} chồng Tướng",
       "face-up": "{source} bỏ chồng Tướng",
       "none": "Không có tác dụng: nguồn sát thương đã trận vong hoặc không còn bài"
+    },
+    "production": {
+      "black": "Người phán xét rút số lá bằng Sinh lực đã mất",
+      "red": "{owner} lật tướng"
     }
   },
   "judgmentRules": {
@@ -571,7 +640,8 @@
     "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",
     "sneak-attack": "Khác cơ thì mục tiêu giảm 1 Sinh lực tối đa thay vì chịu sát thương.",
-    "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng."
+    "lament": "Cơ hồi Sinh lực, Rô rút 2 lá bài, Chuồn khiến người gây sát thương bỏ bài, Bích khiến họ chồng Tướng hoặc bỏ chồng Tướng.",
+    "production": "Đen: rút số lá bằng Sinh lực đã mất. Đỏ: Trần Quần lật tướng."
   },
   "modeSkillNames": {
     "soar": "Phi dương",

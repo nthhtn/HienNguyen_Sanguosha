@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Chen Qun",
+  "nameZh": "陈群",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Production",
+      "nameZh": "定品",
+      "text": "During his Play Phase, Chen Qun may discard 1 hand card of a type different from every card he has used or discarded this turn, and choose a hurt player to judge. If black, that player draws X cards, X being the HP they have lost, and Chen Qun cannot use Production on them again this turn. If red, Chen Qun turns over."
+    },
+    {
+      "name": "Justice and Mercy",
+      "nameZh": "法恩",
+      "text": "When a player turns over or becomes chained, Chen Qun may let that player draw 1 card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-chen-qun"
+  },
+  "title": "Minister of All Ages",
+  "titleZh": "万世臣表"
+}

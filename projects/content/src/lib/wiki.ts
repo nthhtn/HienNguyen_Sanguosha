@@ -11,7 +11,7 @@ import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'StrategicAdvantage'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'StrategicAdvantage'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -62,7 +62,7 @@ export interface WikiGeneral {
   gender: 'male' | 'female';
   skills: WikiSkill[];
   skillsInGame: boolean;
-  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF2011' | 'OKF2012' | 'OKF2013'>;
+  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF2011' | 'OKF2012' | 'OKF2013' | 'OKF2014'>;
   // The add-on content pack the General belongs to (an expansion such as OKF); absent for a base General.
   pack?: string;
 }

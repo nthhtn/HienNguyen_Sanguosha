@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Gu Yong",
+  "nameZh": "顾雍",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Cautious Action",
+      "nameZh": "慎行",
+      "text": "During his Play Phase, Gu Yong may discard 2 cards to draw 1 card."
+    },
+    {
+      "name": "Uphold Unity",
+      "nameZh": "秉壹",
+      "text": "When Gu Yong's End Phase begins, he may reveal all the cards in his hand. If all cards are of the same color, he may choose up to X players to each draw 1 card. X is equal to the number of cards in his hand."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Wu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-gu-yong"
+  },
+  "title": "The Jade Chime of the Temple Hall",
+  "titleZh": "庙堂的玉磬"
+}

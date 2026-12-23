@@ -340,6 +340,7 @@ describe('every judging reader has outcome text', () => {
     'violent-tyrant': ['heal', 'nothing'],
     'fighting-soul': ['saved', 'dies'],
     'secret-plan': ['black', 'red'],
+    production: ['black', 'red'],
     'sneak-attack': ['cut', 'damage'],
     lament: ['heal', 'draw', 'discard2', 'discard1', 'face-down', 'face-up', 'none'],
   };
@@ -418,6 +419,8 @@ describe('how a judgment outcome is presented', () => {
     ['fighting-soul', 'dies', 'bad', none],
     ['secret-plan', 'black', 'good', none],
     ['secret-plan', 'red', 'bad', none],
+    ['production', 'black', 'good', none],
+    ['production', 'red', 'neutral', none],
     ['sneak-attack', 'cut', 'bad', none],
     ['sneak-attack', 'damage', 'neutral', none],
   ];
