@@ -1,11 +1,14 @@
 import type { GameState } from 'engine';
 import { isChained } from 'engine';
 import { card, handIds, harness, hp, ids, registry, seat, table, TableOptions } from '../generals/skills.testing';
+import { guozhanMode } from '../modes/guozhan';
 import { packCardData } from '../packs';
 
 // Alliance Feast (spec "Alliance Feast"): the user and all players of one other shown Kingdom. The user draws
 // as many cards as that Kingdom has living players; then each of them recovers 1 HP, or draws 1 and is unchained.
 const { legal, play, pass, respond, choose } = harness();
+// The mode that decides a reveal's allegiance.
+const kw = harness(guozhanMode);
 
 // Seat a Wei (the user), b and c Shu, d Qun.
 const feast = (o: TableOptions = {}, more: Record<string, ReturnType<typeof card>[]> = {}) =>
@@ -100,6 +103,45 @@ describe('Alliance Feast', () => {
     while (s.pendingResponse) s = pass(s);
     expect(handIds(s, 'seat-a')).toEqual(['d1']);
     expect(s.pendingChoice).toMatchObject({ seatId: 'seat-c' });
+  });
+
+  // d is a face-down Shu player who shows themself by a Wuxie on a's draw (See Through, a black card); a's own
+  // Wuxie then cancels theirs, so the draw goes on. (A hidden player is only asked while holding a real Wuxie.)
+  const shownDuringTheWindow = (o: TableOptions, decided: (s: GameState) => GameState = (s) => s) => {
+    let s = kw.play(
+      decided(feast(
+        { ...o, generals: { 'seat-d': ['fire-zhuge-liang', 'filler-dong-zhuo', false] } },
+        { 'seat-a:hand': [card('af', 'alliance-feast', 'spade', 12), card('w', 'wuxie', 'spade', 13)], 'seat-d:hand': [card('real', 'wuxie', 'spade', 11), card('bk', 'shan', 'club', 9)] }
+      )),
+      'af', 'seat-a', 'seat-b', 'seat-c'
+    );
+    while (s.pendingResponse!.respondingSeatId !== 'seat-d') s = kw.pass(s);
+    s = kw.select(kw.convert(s, 'seat-d', 'see-through'), 'bk');
+    while (s.pendingResponse?.respondingSeatId !== 'seat-a') s = kw.pass(s);
+    s = kw.respond(s, 'w');
+    while (s.pendingResponse) s = kw.pass(s);
+    return s;
+  };
+
+  it('counts a player who starts showing the Kingdom before the draw, without making them a target', () => {
+    // Six seats: a Kingdom holds up to three.
+    let s = shownDuringTheWindow({ seats: 6, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Shu', 'seat-d': 'Shu', 'seat-e': 'Qun', 'seat-f': 'Wu' } });
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2', 'd3']);
+    // Only b and c choose: d is counted, not targeted.
+    s = choose(s, 'feast-recover');
+    while (s.pendingResponse) s = kw.pass(s);
+    s = choose(s, 'feast-recover');
+    expect(s.pendingResponse).toBeNull();
+    expect(s.pendingChoice).toBeFalsy();
+  });
+
+  it('does not count a player who shows as an Ambitionist before the draw', () => {
+    // Four seats: Shu is full, so d shows as an Ambitionist.
+    const s = shownDuringTheWindow({ kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Shu', 'seat-d': 'Shu' } }, (t) =>
+      patch(patch(t, 'seat-b', { allegiance: 'kingdom' }), 'seat-c', { allegiance: 'kingdom' })
+    );
+    expect(s.seats.find((x) => x.id === 'seat-d')!.allegiance).toBe('ambitionist');
+    expect(handIds(s, 'seat-a')).toEqual(['d1', 'd2']);
   });
 
   it('two shown Ambitionists are two Kingdoms of one', () => {

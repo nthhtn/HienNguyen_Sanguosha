@@ -34,21 +34,20 @@ export const allianceFeastCard: CardDefinition = {
       .filter((members) => members.length > 0)
       .map((members) => [...(canTarget(ctx.seatId) ? [ctx.seatId] : []), ...members].map(toTarget));
   },
-  play: (state, ctx) => {
+  // `extra` is the chosen Kingdom's targets: any of them names it when the user's draw takes effect.
+  play: (_state, ctx) => {
     if (ctx.respondingTo) return [];
-    const named = ctx.targets.find((t) => t.kind === 'seat' && t.seatId !== ctx.seatId);
-    if (named?.kind !== 'seat') return [];
-    // The whole Kingdom rides along, untargetable players too: the user's draw counts them.
-    const group = exposedGroup(state, named.seatId);
-    const members = [...otherKingdoms(state, ctx.seatId)].find(([kingdom]) => kingdom === group)?.[1] ?? [];
-    return toolOnTargets(ctx.card, ctx.seatId, ctx.targets, members.map(toTarget));
+    const theirs = ctx.targets.filter((t) => t.kind === 'seat' && t.seatId !== ctx.seatId);
+    return theirs.length === 0 ? [] : toolOnTargets(ctx.card, ctx.seatId, ctx.targets, theirs);
   },
   onTarget: (state, { tool, userSeatId, target, extra }) => {
     if (target.kind !== 'seat') return [];
     const seat = state.seats.find((s) => s.id === target.seatId && isInPlay(s));
     if (!seat) return [];
     if (seat.id === userSeatId) {
-      const count = (extra ?? []).filter((t) => t.kind === 'seat' && state.seats.some((s) => s.id === t.seatId && isInPlay(s))).length;
+      // Counted now: a player who has started showing the Kingdom since counts too, though they are not a target.
+      const kingdom = (extra ?? []).map((t) => (t.kind === 'seat' ? exposedGroup(state, t.seatId) : null)).find((group) => group !== null);
+      const count = state.seats.filter((s) => isInPlay(s) && kingdom !== undefined && exposedGroup(state, s.id) === kingdom).length;
       return count > 0 ? [{ kind: 'DrawCardsEffect', seatId: userSeatId, count }] : [];
     }
     return [
