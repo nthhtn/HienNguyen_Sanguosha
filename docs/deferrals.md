@@ -329,17 +329,6 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The developer has played the mode: Flip `production` and add the Library pages.
 
-### Hulao Gate: Displayed HP can lag at the flip
-
-- **Priority.** Not ranked: Hulao Gate only.
-
-- **What is missing.**
-  - The flip's displayed HP can lag until playback settles, because the reset is silent.
-- **Why it waits.**
-  - It is cosmetic and corrects itself.
-- **Revisit when.**
-  - The board is next touched for Hulao Gate.
-
 ## Game setup
 
 ### The Identity deck (`identity`) in Game Setup

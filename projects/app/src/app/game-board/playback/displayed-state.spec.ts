@@ -125,6 +125,27 @@ describe('foldEvent', () => {
     expect(b.combinedHp).toBe(4);
   });
 
+  // Hulao Gate's flip: the board shows the new form at the transform's beat, right after the hit, not when playback settles.
+  it('a transform shows its HP and max HP and the seat’s marks and gained skills, which the hit before it does not', () => {
+    const start = fourSeats();
+    const before: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 5, maxCombinedHp: 8, chained: true as const, gainedSkills: [{ slot: 'main' as const, skillId: 'horsemanship' }] } : s)) };
+    const gained = ['horsemanship', 'asura', 'divine-wrath', 'divine-halberd'].map((skillId) => ({ slot: 'main' as const, skillId }));
+    // The latest state is later still: he has lost another HP in his extra turn.
+    const target: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 3, maxCombinedHp: 4, marks: { 'hulao-gate:enraged': 1 }, gainedSkills: gained } : s)) };
+    const hit = { kind: 'DamageDealtEvent', damage: { source: { kind: 'seat', seatId: 'a' }, target: { kind: 'seat', seatId: 'b' }, amount: 1 } } as EngineEvent;
+    const seatB = (state: GameState) => state.seats.find((s) => s.id === 'b')!;
+    const hitShown = foldEvent(before, hit, target);
+    expect([seatB(hitShown).combinedHp, seatB(hitShown).maxCombinedHp]).toEqual([4, 8]);
+    expect(seatB(hitShown).marks).toBeUndefined();
+    expect(seatB(hitShown).gainedSkills).toEqual([{ slot: 'main', skillId: 'horsemanship' }]);
+    const transformed = foldEvent(hitShown, { kind: 'SeatTransformedEvent', seatId: 'b', maxHp: 4, hp: 4 }, target);
+    expect([seatB(transformed).combinedHp, seatB(transformed).maxCombinedHp]).toEqual([4, 4]);
+    expect(seatB(transformed).chained).toBeUndefined();
+    expect(seatB(transformed).marks).toEqual({ 'hulao-gate:enraged': 1 });
+    expect(seatB(transformed).gainedSkills).toEqual(gained);
+    expect(transformed.seats.find((s) => s.id === 'a')).toBe(hitShown.seats.find((s) => s.id === 'a'));
+  });
+
   it('HP loss lowers HP on its seat only', () => {
     const state = fourSeats();
     const next = foldEvent(state, { kind: 'HpLostEvent', seatId: 'd', amount: 2 } as EngineEvent, state);

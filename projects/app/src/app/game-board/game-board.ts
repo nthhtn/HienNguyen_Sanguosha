@@ -493,8 +493,9 @@ export class GameBoard {
     return discardOwed(visible, seatId, this.gameService.registry);
   });
 
-  // Lü Bu's flip (Hulao Gate) raises no event: it is announced when a seat's form turns Enraged on the board's state. The
-  // seats already Enraged at the first look (a game joined late) are not announced.
+  // Lü Bu's flip (Hulao Gate) is announced when a seat's form turns Enraged on the board's state: during playback at its
+  // SeatTransformedEvent beat (that fold copies the mark), right after the hit. The seats already Enraged at the first look
+  // (a game joined late, reloaded or restored) are not announced.
   private enragedSeen: Set<string> | null = null;
   protected readonly flipNotice = signal<string | null>(null);
   private flipNoticeTimer: ReturnType<typeof setTimeout> | undefined;

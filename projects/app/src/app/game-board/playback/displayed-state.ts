@@ -28,6 +28,15 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
   // clear silently, HP resets): the seat's status is copied from the latest state when the event plays.
   SeatRetreatedEvent: (state, e, target) => copySeatStatus(state, e.seatId, target),
   SeatRegroupedEvent: (state, e, target) => copySeatStatus(state, e.seatId, target),
+  // A new form (Hulao Gate's flip): HP and max HP as the event says, chain and face-down cleared, and the seat's marks and
+  // gained skills, which change silently with it, copied from the latest state, so the form shows at this beat.
+  SeatTransformedEvent: (state, e, target) => {
+    const latest = target.seats.find((s) => s.id === e.seatId);
+    return updateSeat(state, e.seatId, (s) => {
+      const { chained: _chained, faceDown: _faceDown, marks: _marks, gainedSkills: _gained, ...rest } = s;
+      return { ...rest, combinedHp: e.hp, maxCombinedHp: e.maxHp, ...(latest?.marks ? { marks: latest.marks } : {}), ...(latest?.gainedSkills ? { gainedSkills: latest.gainedSkills } : {}) };
+    });
+  },
   GeneralRevealedEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
   GeneralHiddenEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
   TurnAdvancedEvent: (state, e) => ({ ...state, turn: { ...state.turn, ownerSeatId: e.seatId } }),
