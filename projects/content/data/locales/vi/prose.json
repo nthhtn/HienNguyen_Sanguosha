@@ -123,7 +123,8 @@
     "uphold-unity": "Giai đoạn kết thúc: lật bài trên tay; nếu cùng màu, tối đa bấy nhiêu người chơi rút 1 lá bài",
     "progressive-strategy": "Lá cùng chất hoặc cùng số với lá trước: rút 1 lá bài",
     "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực",
-    "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ"
+    "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
+    "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người"
   },
   "selection": {
     "reconsider": {
@@ -308,6 +309,10 @@
     "lure": {
       "prompt": "Chọn người chơi để dụ",
       "confirm": "Chọn"
+    },
+    "loyal-bravery": {
+      "prompt": "Chọn Sát để dùng lên cùng người",
+      "confirm": "Dùng"
     }
   },
   "seatPick": {

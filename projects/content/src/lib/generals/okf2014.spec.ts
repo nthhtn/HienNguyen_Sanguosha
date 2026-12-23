@@ -122,3 +122,36 @@ describe('Zhu Huan: Lure', () => {
     expect(handIds(s, 'seat-b')).toEqual(['t']);
   });
 });
+
+describe('Zhou Cang: Loyal Bravery', () => {
+  const zc = { generals: { 'seat-a': ['zhou-cang', 'filler-dong-zhuo'] as [string, string] } };
+  const start = () => table({ 'seat-a:hand': [card('s1', 'sha'), card('s2', 'sha')], 'seat-b:hand': [card('d1', 'shan')] }, zc);
+  const dodged = () => h.respond(h.play(start(), 's1', 'seat-b'), 'd1');
+
+  it('is asked when the target plays a Shan, and declining leaves it in the pile', () => {
+    const s = dodged();
+    expect(askedAbout(s)).toBe('loyal-bravery');
+    expect(ids(h.decline(s), 'discardPile')).toContain('d1');
+  });
+
+  it('gives the Shan to another seat and may use a Sha on the same target, past the limit', () => {
+    let s = h.use(dodged());
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['seat-a', 'seat-c', 'seat-d']);
+    s = h.choose(s, 'seat-c');
+    expect(handIds(s, 'seat-c')).toEqual(['d1']);
+    s = h.select(s, 's2');
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+  });
+
+  it('keeping the Shan himself gives no extra Sha', () => {
+    const s = h.choose(h.use(dodged()), 'seat-a');
+    expect(handIds(s, 'seat-a')).toContain('d1');
+    expect(s.pendingSelection).toBeFalsy();
+  });
+
+  it('is not asked when the Sha hits', () => {
+    const s = h.pass(h.play(start(), 's1', 'seat-b'));
+    expect(askedAbout(s)).toBeNull();
+  });
+});

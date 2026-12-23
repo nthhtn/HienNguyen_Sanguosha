@@ -1,10 +1,12 @@
-import type { CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
-import { handOf, isShaCard } from '../shared/queries';
+import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
 import { requireZoneOfKind } from 'engine';
+import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
+import { shaTargetIds } from '../shared/shaRules';
 
 // The OKF 2014 Generals' skills (OKF 2014 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the earlier OKF ones do.
@@ -135,4 +137,50 @@ export const lure: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Loyal Bravery (Zhou Cang, may): in his Play Phase, when the target's Shan card cancels his Sha, he may give that card to any seat
+// but the target. Given to another seat, he may at once use a Sha from his hand on the same target (in range, not counted toward
+// the limit), so this can repeat. A Shan with no card (Eight Trigrams) or a converted card gives nothing to hand on.
+function dodgingShan(state: GameState, userSeatId: string, targetSeatId: string): CardInstance | undefined {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind !== 'CardPlayedEvent' || entry.seatId !== targetSeatId || entry.card.as !== 'shan') continue;
+    const [card] = entry.card.physical;
+    if (entry.inResponseTo?.seatId !== userSeatId || entry.card.physical.length !== 1 || card.definitionId !== 'shan') return undefined;
+    return requireZoneOfKind(state.zones, 'discardPile').cards.find((c) => c.instanceId === card.instanceId);
+  }
+  return undefined;
+}
+
+export const loyalBravery: SkillDefinition = {
+  id: 'loyal-bravery',
+  triggers: [
+    atStep(['sha-dodged'], {
+      condition: (state, step, owner) =>
+        owner.kind === 'general' && step.userSeatId === owner.seatId && state.phase === 'Play' && state.turn.ownerSeatId === owner.seatId && isLiving(state, owner.seatId) && !!dodgingShan(state, owner.seatId, step.target.seatId),
+      effect: (state, step, owner) => {
+        const general = owner as GeneralOwner;
+        const passed = actedOn(step, owner);
+        const card = dodgingShan(state, general.seatId, step.target.seatId)!;
+        const seats = state.seats.filter((s) => !s.eliminated && s.id !== step.target.seatId).map((s) => s.id);
+        const options = seatOptions(seats, (id) => [skillStep(general, 'give', { step: passed, to: id, cardId: card.instanceId })]);
+        return [askAtStep(owner, 'loyal-bravery', step, [choiceOf(state, general, { verb: 'give', targetSeatId: step.target.seatId, options })])];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const passed = step.data?.['step'] as CardStep;
+    const to = step.data?.['to'] as string;
+    const cardId = step.data?.['cardId'] as string;
+    const pile = requireZoneOfKind(state.zones, 'discardPile');
+    if (!isLiving(state, to) || !pile.cards.some((c) => c.instanceId === cardId)) return [passed];
+    const give: Effect[] = [used(owner, 'gave', to), { kind: 'MoveCardEffect', cardInstanceId: cardId, toZoneId: handZoneId(state, to), onlyFrom: pile.id }];
+    const target = passed.target.seatId;
+    const shas = handOf(state, owner.seatId).filter((c) => isShaCard(registry!, c.definitionId)).map((c) => c.instanceId);
+    const again = to !== owner.seatId && shas.length > 0 && isLiving(state, target) && !shaFlag(state, owner.seatId, SHA_FLAGS.none) && shaTargetIds(state, owner.seatId, registry!).includes(target);
+    if (!again) return [...give, passed];
+    return [...give, selectionOf(state, owner, { of: 'cards', eligibleIds: shas, min: 1, max: 1, targetSeatId: target, then: { kind: 'use-card', targets: [passed.target], counted: false, free: true }, onCancel: [passed] })];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

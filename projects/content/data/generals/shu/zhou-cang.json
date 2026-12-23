@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Zhou Cang",
+  "nameZh": "周仓",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Loyal Bravery",
+      "nameZh": "忠勇",
+      "text": "During his Play Phase, when a target's Shan cancels Zhou Cang's Sha, he may give that Shan to a player other than the target. If it goes to another player, he may use 1 more Sha on the same target."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhou-cang"
+  },
+  "title": "Devotion and Dedication",
+  "titleZh": "披肝沥胆"
+}

@@ -48,4 +48,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Zhu Huan, once chosen, fires Lure with no invariant broken', () => {
     playUntilFired('zhu-huan', ['lure']);
   }, 2400000);
+
+  it('rule-based bots: Zhou Cang, once chosen, fires Loyal Bravery with no invariant broken', () => {
+    playUntilFired('zhou-cang', ['loyal-bravery']);
+  }, 2400000);
 });

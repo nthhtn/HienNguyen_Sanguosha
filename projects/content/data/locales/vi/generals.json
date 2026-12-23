@@ -1350,5 +1350,15 @@
         "text": "Khi giai đoạn kết thúc của mình bắt đầu, Chu Hoàn có thể buộc một người chơi khác bỏ 1 lá bài trên tay của ông. Nếu lá đó không phải Sát, ông lấy 1 lá bài của người đó."
       }
     }
+  },
+  "zhou-cang": {
+    "name": "Chu Thương",
+    "title": "Phi can lịch đảm",
+    "skills": {
+      "loyal-bravery": {
+        "name": "Trung dũng",
+        "text": "Trong giai đoạn ra bài của mình, khi Sát của Chu Thương bị Thiểm của mục tiêu hóa giải, ông có thể giao lá Thiểm đó cho một người chơi khác ngoài mục tiêu. Nếu người nhận không phải Chu Thương, ông có thể dùng thêm 1 Sát lên cùng mục tiêu đó."
+      }
+    }
   }
 }

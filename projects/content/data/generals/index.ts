@@ -100,6 +100,7 @@ import zhangJiaoQun from './qun/zhang-jiao.json';
 import zuoCiQun from './qun/zuo-ci.json';
 import juShouQun from './qun/ju-shou.json';
 import zhuHuanWu from './wu/zhu-huan.json';
+import zhouCangShu from './shu/zhou-cang.json';
 
 export interface GeneralSkillData {
   name: string;
@@ -230,4 +231,5 @@ export const generalsData: Record<string, GeneralData> = {
   'zuo-ci': { ...(zuoCiQun as GeneralFileData), kingdom: 'Qun' },
   'ju-shou': { ...(juShouQun as GeneralFileData), kingdom: 'Qun' },
   'zhu-huan': { ...(zhuHuanWu as GeneralFileData), kingdom: 'Wu' },
+  'zhou-cang': { ...(zhouCangShu as GeneralFileData), kingdom: 'Shu' },
 };

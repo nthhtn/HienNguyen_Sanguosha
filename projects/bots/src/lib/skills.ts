@@ -122,6 +122,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
     case 'progressive-strategy': // a free card
+    case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -253,6 +254,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Loyal Bravery: the Sha to follow up with, only at a foe; the least useful one.
+    case 'loyal-bravery': {
+      const target = view.seats.find((s) => s.id === (selection.reason as { targetSeatId?: string }).targetSeatId);
+      return target && !isAlly(me, target, view) ? leastUseful(view, registry, eligible).slice(0, 1) : 'cancel';
     }
     // Lure: the foe holding the most cards.
     case 'lure': {
@@ -538,6 +544,17 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const move = choice.options.find((o) => o.id === 'move-card');
       if (!move) return choice.options[0]?.id ?? null;
       return move.effects.filter((e) => e.kind === 'MoveCardEffect').length > 1 ? 'discard-card' : 'move-card';
+    }
+    // Loyal Bravery: with a spare Sha at a foe, hand the Shan to the friendliest other seat (fewest cards) to Sha again;
+    // otherwise keep it himself.
+    case 'loyal-bravery': {
+      const target = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const friends = choice.options
+        .map((o) => view.seats.find((s) => s.id === o.id))
+        .filter((s): s is Seat => !!s && s.id !== me.id && isAlly(me, s, view))
+        .sort((a, b) => handSize(view, a) - handSize(view, b));
+      const again = !!target && !isAlly(me, target, view) && handCards(view, me).some((c) => isShaCard(registry, c.definitionId));
+      return again && friends.length > 0 ? friends[0].id : me.id;
     }
     case 'kindness':
     case 'bestowed-rouse':
