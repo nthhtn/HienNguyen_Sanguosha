@@ -25,9 +25,10 @@ export type Effect =
   // the draw with before-triggers. `acted`: the skills that had their say (an
   // ask's Don't sends it back through its before-triggers).
   | { kind: 'DrawPhaseEffect'; seatId: string; count: number; acted?: string[] }
-  // Adds `by` to a counter: this turn's ability uses (scope 'turn'), or a
-  // seat's game-long marks (scope 'seat', with `seatId`). Logs nothing.
-  | { kind: 'IncrementEffect'; scope: 'turn' | 'seat'; key: string; by: number; seatId?: string }
+  // Adds `by` to a counter: this turn's ability uses (scope 'turn'), this Play
+  // Phase's worn card uses (scope 'phase'), or a seat's game-long marks (scope
+  // 'seat', with `seatId`). Logs nothing.
+  | { kind: 'IncrementEffect'; scope: 'turn' | 'phase' | 'seat'; key: string; by: number; seatId?: string }
   // `forAbilityId`: revealed to use that skill (the history names it).
   | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string }
   // Turns a revealed General face down again (no-op when it already is).
@@ -444,6 +445,10 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (effect.scope === 'turn') {
         const uses = state.turn.abilityUses ?? {};
         return { state: { ...state, turn: { ...state.turn, abilityUses: { ...uses, [effect.key]: (uses[effect.key] ?? 0) + effect.by } } }, events: [] };
+      }
+      if (effect.scope === 'phase') {
+        const uses = state.turn.phaseUses ?? {};
+        return { state: { ...state, turn: { ...state.turn, phaseUses: { ...uses, [effect.key]: (uses[effect.key] ?? 0) + effect.by } } }, events: [] };
       }
       if (!effect.seatId) throw new Error('IncrementEffect with scope seat needs a seatId');
       const seat = state.seats.find((s) => s.id === effect.seatId);

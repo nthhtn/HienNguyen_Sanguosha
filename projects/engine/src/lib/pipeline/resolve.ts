@@ -1,5 +1,5 @@
 import { anyRevealed } from '../domain/seatGenerals';
-import { GameState, GameEvent, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, UsedCard } from '../domain/types';
+import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
 import { validateSelection } from '../rules/selection';
@@ -14,7 +14,7 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { usableHandCards } from '../rules/usableCards';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
@@ -248,14 +248,20 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
   events.push(phaseEvent);
   // The Discard Phase owes what the owner is over its limit now (discardOwed).
   const entered: GameState = { ...current, phase, turn };
-  // Each Play Phase counts Sha anew (an extra Play Phase, Vanguard, allows a Sha of its own); Wine and skill uses stay per turn.
   const counted =
     phase === 'Discard'
       ? { ...entered, turn: { ...turn, discardsLeft: cardsOverHandLimit(entered, turn.ownerSeatId, ctx.registry) } }
-      : phase === 'Play' && turn.cardPlays?.['sha']
-        ? { ...entered, turn: { ...turn, cardPlays: { ...turn.cardPlays, sha: 0 } } }
+      : phase === 'Play'
+        ? { ...entered, turn: playPhaseTurn(turn) }
         : entered;
   return logWithTriggers(counted, events, ctx);
+}
+
+// The turn as a Play Phase begins. Each one counts Sha anew (an extra Play Phase, Vanguard, allows a Sha of its
+// own) and worn cards' uses anew; Wine and skill uses stay per turn.
+function playPhaseTurn(turn: Turn): Turn {
+  const { phaseUses: _spent, ...fresh } = turn;
+  return fresh.cardPlays?.['sha'] ? { ...fresh, cardPlays: { ...fresh.cardPlays, sha: 0 } } : fresh;
 }
 
 // A regroup turn once its regroup's triggers have resolved: the turn enters Start as any turn would (or opens its
@@ -635,6 +641,48 @@ function continueSelection(state: GameState, selection: PendingSelection, ids: s
   }
 }
 
+// An offered use of a General's skill.
+function useGeneralSkill(state: GameState, seatId: string, owner: GeneralOwner, ctx: EngineContext): ResolveResult {
+  // A skill the Lord holds for others is the Lord's, not the user's: it is found on the owner's seat.
+  const { skill, needsReveal } = skillsInPlay(state, owner.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
+  // The use itself: reveal a hidden General (the user's own, never the Lord's), count it per user, log it.
+  const spend: Effect[] = [
+    ...(needsReveal && owner.seatId === seatId ? [{ kind: 'RevealGeneralEffect' as const, seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
+    { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, seatId), by: 1 },
+    { kind: 'AbilityUsedEffect', owner, abilityId: owner.skillId, outcome: 'used' },
+    ...skillTokenPayment(state, owner),
+  ];
+  return startUse(state, owner.skillId, spend, skill.active!.start(state, { seatId, owner }, ctx.registry) as Effect[]);
+}
+
+// An offered use of a worn card's ability.
+function useWornAbility(state: GameState, seatId: string, owner: EquipmentOwner, ctx: EngineContext): ResolveResult {
+  const { definitionId, ability } = usableWornAbilities(state, seatId, ctx.registry).find((w) => sameAbilityOwner(w.owner, owner))!;
+  const spend: Effect[] = [
+    { kind: 'IncrementEffect', scope: 'phase', key: wornUseKey(seatId, definitionId), by: 1 },
+    { kind: 'AbilityUsedEffect', owner, abilityId: definitionId, outcome: 'used' },
+  ];
+  return startUse(state, definitionId, spend, ability.start(state, { seatId, owner }, ctx.registry) as Effect[]);
+}
+
+// Queues what an active ability's start opens, with `spend`: the effects that count and log the use.
+function startUse(state: GameState, abilityId: string, spend: Effect[], started: Effect[]): ResolveResult {
+  const [first, ...rest] = started;
+  // A cancellable first selection: the use happens only once its picks are confirmed.
+  if (first?.kind === 'OpenSelectionEffect' && first.selection.onCancel) {
+    // Anything queued behind it would run even after a Cancel: what follows
+    // the picks belongs in the selection's continuation.
+    if (rest.length > 0) throw new Error(`A cancellable first selection must be the only effect of ${abilityId}'s start`);
+    const selection = { ...first.selection, onSelect: [...spend, ...(first.selection.onSelect ?? [])] };
+    return { state: queueFront(state, [{ ...first, selection }, ...rest]), events: [] };
+  }
+  // A first ask the skill's holder may decline (Takeover after Soul Position): the use happens only if it is accepted.
+  if (first?.kind === 'AskUseEffect' && rest.length === 0) {
+    return { state: queueFront(state, [{ ...first, effects: [...spend, ...first.effects] }]), events: [] };
+  }
+  return { state: queueFront(state, [...spend, ...(first ? [first] : []), ...rest]), events: [] };
+}
+
 // Validates an action and queues what it leads to. Nothing here resolves an
 // effect directly: the caller drains the queue.
 function resolveAction(state: GameState, action: Action, ctx: EngineContext): ResolveResult {
@@ -904,31 +952,8 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
 
     case 'UseSkillAction': {
       const offered = activeSkillActions(state, action.seatId, ctx.registry).some((a) => sameAbilityOwner(a.owner, action.owner));
-      if (!offered || action.owner.kind !== 'general') throw new Error(`Seat ${action.seatId} can’t use that skill now`);
-      const owner = action.owner;
-      // A skill the Lord holds for others is the Lord's, not the user's: it is found on the owner's seat.
-      const { skill, needsReveal } = skillsInPlay(state, owner.seatId, ctx.registry).find((s) => sameAbilityOwner(s.owner, owner))!;
-      // The use itself: reveal a hidden General (the user's own, never the Lord's), count it per user, log it.
-      const spend: Effect[] = [
-        ...(needsReveal && owner.seatId === action.seatId ? [{ kind: 'RevealGeneralEffect' as const, seatId: action.seatId, slot: owner.slot, forAbilityId: owner.skillId }] : []),
-        { kind: 'IncrementEffect', scope: 'turn', key: abilityUseKeyFor(owner, action.seatId), by: 1 },
-        { kind: 'AbilityUsedEffect', owner, abilityId: owner.skillId, outcome: 'used' },
-        ...skillTokenPayment(state, owner),
-      ];
-      const [first, ...rest] = skill.active!.start(state, { seatId: action.seatId, owner }, ctx.registry) as Effect[];
-      // A cancellable first selection: the use happens only once its picks are confirmed.
-      if (first?.kind === 'OpenSelectionEffect' && first.selection.onCancel) {
-        // Anything queued behind it would run even after a Cancel: what follows
-        // the picks belongs in the selection's continuation.
-        if (rest.length > 0) throw new Error(`A cancellable first selection must be the only effect of ${owner.skillId}'s start`);
-        const selection = { ...first.selection, onSelect: [...spend, ...(first.selection.onSelect ?? [])] };
-        return { state: queueFront(state, [{ ...first, selection }, ...rest]), events: [] };
-      }
-      // A first ask the skill's holder may decline (Takeover after Soul Position): the use happens only if it is accepted.
-      if (first?.kind === 'AskUseEffect' && rest.length === 0) {
-        return { state: queueFront(state, [{ ...first, effects: [...spend, ...first.effects] }]), events: [] };
-      }
-      return { state: queueFront(state, [...spend, ...(first ? [first] : []), ...rest]), events: [] };
+      if (!offered) throw new Error(`Seat ${action.seatId} can’t use that skill now`);
+      return action.owner.kind === 'general' ? useGeneralSkill(state, action.seatId, action.owner, ctx) : useWornAbility(state, action.seatId, action.owner, ctx);
     }
 
     case 'CancelSelectionAction': {

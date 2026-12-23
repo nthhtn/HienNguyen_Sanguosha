@@ -1,8 +1,8 @@
 import { NO_TOOLS_FLAG } from './cardFlags';
-import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
+import { AbilityOwner, CardInstance, EquipmentOwner, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
-import { ContentRegistry, Conversion, PlayOptionsContext, SkillDefinition, TargetPick } from '../registry/types';
+import { ContentRegistry, Conversion, PlayOptionsContext, SkillDefinition, TargetPick, WornActive } from '../registry/types';
 import { abilityUseKeyFor, skillAffordable, skillsInPlay } from '../skills/generalSkills';
 import { sameValue } from './offered';
 import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } from './activeSeat';
@@ -166,9 +166,9 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
 
 type UseSkill = Extract<Action, { kind: 'UseSkillAction' }>;
 
-// The active skills `seatId` may use now: in its own Play Phase with nothing
-// pending, each one whose canUse holds and whose uses this turn are under its
-// limit. A hidden General's are offered too (using one reveals it).
+// What `seatId` may use on purpose now: in its own Play Phase with nothing
+// pending, each skill whose canUse holds and whose uses this turn are under its
+// limit (a hidden General's too: using one reveals it), then its worn cards'.
 export function activeSkillActions(state: GameState, seatId: string, registry: ContentRegistry): UseSkill[] {
   if (state.phase !== 'Play' || state.turn.ownerSeatId !== seatId) return [];
   if (decisionPending(state)) return [];
@@ -183,7 +183,27 @@ export function activeSkillActions(state: GameState, seatId: string, registry: C
   const foreign = state.seats
     .filter((s) => s.id !== seatId && isInPlay(s))
     .flatMap((s) => skillsInPlay(state, s.id, registry).filter((p) => p.skill.active?.forOthers && usable(p)));
-  return [...own, ...foreign].map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
+  const worn = usableWornAbilities(state, seatId, registry);
+  return [...own, ...foreign, ...worn].map(({ owner }): UseSkill => ({ kind: 'UseSkillAction', seatId, owner }));
+}
+
+// The key a worn card's uses are counted under in Turn.phaseUses: by card id, so a second copy shares the limit.
+export function wornUseKey(seatId: string, definitionId: string): string {
+  return `${seatId}/worn/${definitionId}`;
+}
+
+// The cards `seatId` wears whose ability it may use now, in zone order. Only activeSkillActions' checks of
+// the moment (phase, turn, nothing pending) are left to the caller.
+export function usableWornAbilities(state: GameState, seatId: string, registry: ContentRegistry): { owner: EquipmentOwner; definitionId: string; ability: WornActive }[] {
+  const seat = state.seats.find((s) => s.id === seatId);
+  if (!seat || !isInPlay(seat)) return [];
+  const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
+  return worn.flatMap(({ instanceId, definitionId }) => {
+    const ability = registry.cards.get(definitionId)?.wornActive;
+    if (!ability || (state.turn.phaseUses?.[wornUseKey(seatId, definitionId)] ?? 0) >= ability.usesPerPlayPhase) return [];
+    const owner: EquipmentOwner = { kind: 'equipment', seatId, cardInstanceId: instanceId };
+    return ability.canUse(state, { seatId, owner }, registry) ? [{ owner, definitionId, ability }] : [];
+  });
 }
 
 // The card's own rule when it has one; legacy offers otherwise. `via` is set

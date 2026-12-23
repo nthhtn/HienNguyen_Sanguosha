@@ -1,4 +1,4 @@
-import { AbilityOwner, CardInstance, GeneralOwner, GameState, GameRules, Seat, Target, Kingdom, GameResult, PendingResponse, UsedCard } from '../domain/types';
+import { AbilityOwner, CardInstance, EquipmentOwner, GeneralOwner, GameState, GameRules, Seat, Target, Kingdom, GameResult, PendingResponse, UsedCard } from '../domain/types';
 import { RngState } from '../rng/rng';
 import type { Effect } from '../pipeline/effects';
 
@@ -91,6 +91,8 @@ export interface CardDefinition {
   onCleanup?(state: GameState, ctx: DelayedToolContext): unknown[];
   // Active while the card is worn (in an equip zone); the wearer owns them.
   abilities?: Abilities;
+  // Offered to the wearer while the card is worn.
+  wornActive?: WornActive;
   // Resolved for the former wearer right after the card leaves an equip zone,
   // for any reason (Silver Lion's parting heal).
   onUnequip?(state: GameState, ctx: UnequipContext): unknown[];
@@ -302,6 +304,14 @@ export interface ActiveSkill {
   // and that selection must be the only effect (what follows goes in its
   // continuation).
   start(state: GameState, ctx: ActiveContext, registry: ContentRegistry): unknown[];
+}
+
+// A worn card its wearer uses on purpose in its own Play Phase.
+export interface WornActive {
+  usesPerPlayPhase: number;
+  canUse(state: GameState, ctx: { seatId: string; owner: EquipmentOwner }, registry: ContentRegistry): boolean;
+  // As ActiveSkill.start: a cancellable first selection must be its only effect.
+  start(state: GameState, ctx: { seatId: string; owner: EquipmentOwner }, registry: ContentRegistry): unknown[];
 }
 
 // A General's skill: abilities like a worn card's, owned by the General's seat.

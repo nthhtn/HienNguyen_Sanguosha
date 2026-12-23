@@ -21,6 +21,7 @@ export type AbilityOwner =
   | { kind: 'equipment'; seatId: string; cardInstanceId: string };
 
 export type GeneralOwner = Extract<AbilityOwner, { kind: 'general' }>;
+export type EquipmentOwner = Extract<AbilityOwner, { kind: 'equipment' }>;
 
 export interface Turn {
   turnNumber: number;
@@ -30,6 +31,9 @@ export interface Turn {
   cardPlays?: Record<string, number>;
   // Active skills' uses this turn, by abilityUseKey (seatId/slot/skillId).
   abilityUses?: Record<string, number>;
+  // Worn cards' uses in this Play Phase, by wornUseKey (seatId/worn/definitionId). Dropped when a Play Phase
+  // begins; absent until one is used.
+  phaseUses?: Record<string, number>;
   // Every card the turn owner used this turn, by what it counted as,
   // responses included (Self-Restraint reads 'sha').
   ownerUses?: Record<string, number>;
