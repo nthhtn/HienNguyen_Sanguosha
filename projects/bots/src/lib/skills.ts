@@ -1,5 +1,5 @@
 import { baseSkillId } from 'content';
-import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat } from 'engine';
+import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
@@ -60,7 +60,8 @@ function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
     case 'iron-cavalry': return colourOf(card) === 'red';
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
-    case 'secret-plan': return colourOf(card) === 'black';
+    case 'secret-plan':
+    case 'production': return colourOf(card) === 'black';
     case 'sneak-attack': return card.suit !== 'heart'; // anything but a heart cuts the target's max HP
     case 'violent-tyrant': return card.suit === 'spade'; // a spade heals the judged seat, Dong Zhuo
     case 'fighting-soul': return ['peach', 'peach-garden'].includes(card.definitionId); // saves the judged seat
@@ -97,6 +98,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
   // Rule E1: a seat the bot may harm (any non-ally without a ranker).
   const harmable = (s: Seat | undefined): s is Seat => !!s && mayHarm(view, me, s, rank);
   switch (baseSkillId(choice.reason.abilityId)) {
+    // Bold Strategy: a Sha and maybe a card, only on a seat it may harm.
+    case 'bold-strategy':
+      return harmable(target);
     case 'evil-hero':
     case 'feedback':
     case 'heavens-envy':
@@ -123,6 +127,14 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'ignore-formalities': // keeping the loser's card is free
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
+    case 'progressive-strategy': // a free card
+    case 'ruin-with-slander': // the seat is picked next, foes only
+    case 'pride': // 1 HP for an Equipment card
+    case 'eavesdrop': // a free card
+    case 'reckless-abandon': // a free Starvation (the seat is picked next, foes only)
+    case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
+    case 'keen-insight': // a free look
+    case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
     case 'sneak-attack':
@@ -161,6 +173,18 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
       return !isAlly(me, turnOwner, view);
     }
+    // Lure: only with a foe holding cards, and not to throw away a lone Peach.
+    case 'lure':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && handCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Image Offering: for an ally while the lost HP can be afforded.
+    case 'image-offering':
+      return !!target && target.id !== me.id && isAlly(me, target, view) && me.combinedHp >= 3;
+    // Justice and Mercy: a card only for himself or an ally.
+    case 'justice-and-mercy':
+      return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Enemy Foresight: a free card to file; spend one only on a foe's Play Phase (the ask naming it).
+    case 'enemy-foresight':
+      return !target || (target.id !== me.id && !isAlly(me, target, view));
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -254,6 +278,57 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Ruin with Slander: she names the weakest foe; the seat named gives its least useful card. Pride: the least useful Equipment.
+    case 'ruin-with-slander': {
+      if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    case 'pride':
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    // Reckless Abandon: the foe holding the fewest cards, whose draw matters most.
+    case 'reckless-abandon': {
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Surrender: the cards go to the ally holding the fewest (else the seat holding the fewest); the damage she aims goes to foes.
+    case 'surrender': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      if (selection.max === 1 && me.marks?.['surrender-used'] === undefined) {
+        const friends = seats.filter((s) => isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+        return friends.length > 0 ? [friends[0].id] : 'cancel';
+      }
+      const byHp = [...seats].sort((a, b) => Number(isAlly(me, a, view)) - Number(isAlly(me, b, view)) || a.combinedHp - b.combinedHp);
+      const foes = byHp.filter((s) => !isAlly(me, s, view));
+      return (foes.length > 0 ? foes : byHp).slice(0, selection.max).map((s) => s.id);
+    }
+    // Loyal Bravery: the Sha to follow up with, only at a foe; the least useful one.
+    case 'loyal-bravery': {
+      const target = view.seats.find((s) => s.id === (selection.reason as { targetSeatId?: string }).targetSeatId);
+      return target && !isAlly(me, target, view) ? leastUseful(view, registry, eligible).slice(0, 1) : 'cancel';
+    }
+    // Keen Insight: the seat holding the most cards. Image Offering: the 2 least useful cards offered.
+    case 'keen-insight': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean).sort((a, b) => handSize(view, b) - handSize(view, a));
+      return seats.length > 0 ? [seats[0].id] : 'cancel';
+    }
+    case 'image-offering':
+      return leastUseful(view, registry, eligible).slice(0, selection.min);
+    // Production: the least useful card offered.
+    case 'production':
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    // Lure: the foe holding the most cards.
+    case 'lure': {
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && handSize(view, s) > 0).sort((a, b) => handSize(view, b) - handSize(view, a));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Cautious Action: the 2 least useful cards offered. Uphold Unity: himself and allies, fewest cards first.
+    case 'cautious-action':
+      return leastUseful(view, registry, eligible).slice(0, 2);
+    case 'uphold-unity': {
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && (s.id === me.id || isAlly(me, s, view))).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return friends.length > 0 ? friends.slice(0, selection.max).map((s) => s.id) : 'cancel';
     }
     // Blunt Words: an ally holding the fewest cards (himself otherwise), a hurt one first; never a foe.
     case 'blunt-words': {
@@ -557,6 +632,42 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       if (!move) return choice.options[0]?.id ?? null;
       return move.effects.filter((e) => e.kind === 'MoveCardEffect').length > 1 ? 'discard-card' : 'move-card';
     }
+    // Loyal Bravery: with a spare Sha at a foe, hand the Shan to the friendliest other seat (fewest cards) to Sha again;
+    // otherwise keep it himself.
+    case 'loyal-bravery': {
+      const target = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const friends = choice.options
+        .map((o) => view.seats.find((s) => s.id === o.id))
+        .filter((s): s is Seat => !!s && s.id !== me.id && isAlly(me, s, view))
+        .sort((a, b) => handSize(view, a) - handSize(view, b));
+      const again = !!target && !isAlly(me, target, view) && handCards(view, me).some((c) => isShaCard(registry, c.definitionId));
+      return again && friends.length > 0 ? friends[0].id : me.id;
+    }
+    // Production: the friendly hurt seat that lost the most HP.
+    case 'production': {
+      const friends = choice.options.map((o) => view.seats.find((s) => s.id === o.id)).filter((s): s is Seat => !!s && (s.id === me.id || isAlly(me, s, view)));
+      return [...friends].sort((a, b) => b.maxCombinedHp - b.combinedHp - (a.maxCombinedHp - a.combinedHp))[0]?.id ?? choice.options[0]?.id ?? null;
+    }
+    // Ruin with Slander, answered by the seat she named: pass the card on to hit someone who is no friend; take the hit
+    // beside a friend, unless it would be the last HP.
+    case 'ruin-with-slander': {
+      const played = [...view.log].reverse().find((e): e is CardPlayedEvent => e.kind === 'CardPlayedEvent');
+      const first = played?.targets[0]?.kind === 'seat' ? view.seats.find((s) => s.id === (played.targets[0] as { seatId: string }).seatId) : undefined;
+      return first && isAlly(me, first, view) && me.combinedHp > 1 ? 'slander-target' : 'slander-give';
+    }
+    // Bold Strategy: the card to throw off (the first).
+    case 'bold-strategy':
+      return choice.options[0]?.id ?? null;
+    // Eavesdrop: a foe's Equipment over a card. Surrender, answered by the seat given the cards: heal a friend, else harm.
+    case 'eavesdrop': {
+      const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const card = choice.options.find((o) => o.shows.kind === 'card');
+      return card && from && !isAlly(me, from, view) ? card.id : 'eavesdrop-draw';
+    }
+    case 'surrender': {
+      const lady = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      return lady && isAlly(me, lady, view) && lady.combinedHp < lady.maxCombinedHp ? 'surrender-heal' : 'surrender-damage';
+    }
     case 'kindness':
     case 'bestowed-rouse':
     case 'marriage':
@@ -716,6 +827,12 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return true;
     case 'green-vesicle':
       return spare.length > 0 && (hurt(me) || allies.some(hurt));
+    // Cautious Action: 2 cards for 1 only pays when the Discard Phase would take them anyway.
+    case 'cautious-action':
+      return handCards(view, me).length - me.combinedHp >= 2;
+    // Production: with an ally (or himself) hurt; a foe would draw for free.
+    case 'production':
+      return living(view).some((s) => (s.id === me.id || isAlly(me, s, view)) && hurt(s));
     case 'marriage':
       return spare.length >= 2 && (hurt(me) || allies.some((s) => hurt(s) && genderOf(s, registry) === 'male'));
     case 'sow-revolt':
@@ -757,6 +874,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const heir = others(view, me).find((s) => s.generals?.main.generalDefinitionId === 'liu-feng' && !isAlly(me, s, view));
       return !!heir && heir.combinedHp <= 2;
     }
+    // Surrender: once she is 2 HP down, with 2 or more cards to give an ally.
+    case 'surrender':
+      return me.maxCombinedHp - me.combinedHp >= 2 && ownCards(view, me).length > hand.length && allies.length > 0;
     // Corporal Punishment: a foe holding cards, and a card to spare.
     case 'corporal-punishment':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 2);
@@ -791,7 +911,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

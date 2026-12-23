@@ -49,6 +49,9 @@ export interface Turn {
   // The targets a card being played resolves at, when a skill rewrote them after it was played (Persuade): set by
   // SetCardTargetsEffect, read and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardTargets?: Target[];
+  // The seat that card now resolves from, when a skill changed its user (Ruin with Slander): set by SetCardUserEffect, read
+  // and cleared by PlayCardEffectsEffect. Absent otherwise.
+  cardUser?: string;
   // As a human's turn begins while they hold a hidden General: the turn waits
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.

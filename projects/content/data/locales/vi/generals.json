@@ -1312,5 +1312,143 @@
         "text": "Kỹ năng giới hạn. Một lần mỗi ván, Lý Nho có thể buộc mọi người chơi khác bỏ X lá bài hoặc chịu 1 sát thương lửa. X là số lá bài trong khu trang bị của người đó, tối thiểu 1."
       }
     }
+  },
+  "gu-yong": {
+    "name": "Cố Ung",
+    "title": "Ngọc khánh miếu đường",
+    "skills": {
+      "cautious-action": {
+        "name": "Thận hành",
+        "text": "Trong giai đoạn ra bài của mình, Cố Ung có thể bỏ 2 lá bài để rút 1 lá bài."
+      },
+      "uphold-unity": {
+        "name": "Bỉnh nhất",
+        "text": "Khi giai đoạn kết thúc của mình bắt đầu, Cố Ung có thể lật mở toàn bộ bài trên tay. Nếu tất cả cùng màu, ông có thể chọn tối đa X người chơi, mỗi người rút 1 lá bài. X là số lá bài trên tay ông."
+      }
+    }
+  },
+  "ju-shou": {
+    "name": "Thư Thụ",
+    "title": "Giám quân mưu quốc",
+    "skills": {
+      "progressive-strategy": {
+        "name": "Tiệm doanh",
+        "text": "Trong giai đoạn ra bài của mình, khi Thư Thụ dùng một lá bài cùng chất hoặc cùng số với lá bài ông dùng ngay trước đó trong giai đoạn này, ông có thể rút 1 lá bài."
+      },
+      "arrow-of-the-north": {
+        "name": "Thỉ bắc",
+        "text": "Kỹ năng bắt buộc. Lần đầu tiên Thư Thụ chịu sát thương trong một lượt, ông hồi 1 Sinh lực. Mỗi lần chịu sát thương sau đó trong lượt ấy, ông mất 1 Sinh lực."
+      }
+    }
+  },
+  "zhu-huan": {
+    "name": "Chu Hoàn",
+    "title": "Trung châu cự thiên nhân",
+    "skills": {
+      "lure": {
+        "name": "Dụ địch",
+        "text": "Khi giai đoạn kết thúc của mình bắt đầu, Chu Hoàn có thể buộc một người chơi khác bỏ 1 lá bài trên tay của ông. Nếu lá đó không phải Sát, ông lấy 1 lá bài của người đó."
+      }
+    }
+  },
+  "zhou-cang": {
+    "name": "Chu Thương",
+    "title": "Phi can lịch đảm",
+    "skills": {
+      "loyal-bravery": {
+        "name": "Trung dũng",
+        "text": "Trong giai đoạn ra bài của mình, khi Sát của Chu Thương bị Thiểm của mục tiêu hóa giải, ông có thể giao lá Thiểm đó cho một người chơi khác ngoài mục tiêu. Nếu người nhận không phải Chu Thương, ông có thể dùng thêm 1 Sát lên cùng mục tiêu đó."
+      }
+    }
+  },
+  "zhang-song": {
+    "name": "Trương Tùng",
+    "title": "Hoài bích đãi phượng nghi",
+    "skills": {
+      "keen-insight": {
+        "name": "Cường thức",
+        "text": "Khi giai đoạn ra bài của mình bắt đầu, Trương Tùng có thể lật mở 1 lá bài trên tay của một người chơi khác. Trong giai đoạn này, mỗi khi ông dùng một lá bài cùng loại, ông có thể rút 1 lá bài."
+      },
+      "image-offering": {
+        "name": "Hiến đồ",
+        "text": "Khi giai đoạn ra bài của một người chơi khác bắt đầu, Trương Tùng có thể rút 2 lá bài rồi giao 2 lá bài cho người đó. Nếu người đó không giết được ai trước khi giai đoạn đó kết thúc, Trương Tùng mất 1 Sinh lực."
+      }
+    }
+  },
+  "chen-qun": {
+    "name": "Trần Quần",
+    "title": "Vạn thế thần biểu",
+    "skills": {
+      "production": {
+        "name": "Định phẩm",
+        "text": "Trong giai đoạn ra bài của mình, Trần Quần có thể bỏ 1 lá bài trên tay khác loại với mọi lá ông đã dùng hoặc bỏ trong lượt này, rồi chọn một người chơi bị thương để phán xét. Nếu kết quả đen, người đó rút X lá bài, X là số Sinh lực đã mất, và ông không thể dùng Định phẩm lên họ nữa trong lượt này. Nếu đỏ, ông lật tướng."
+      },
+      "justice-and-mercy": {
+        "name": "Pháp ân",
+        "text": "Khi một người chơi lật tướng hoặc bị xích, Trần Quần có thể cho người đó rút 1 lá bài."
+      }
+    }
+  },
+  "cao-zhen": {
+    "name": "Tào Chân",
+    "title": "Hà quốc thiên đốc",
+    "skills": {
+      "enemy-foresight": {
+        "name": "Tư địch",
+        "text": "Khi Tào Chân dùng Thiểm, hoặc khi người chơi khác dùng Thiểm trong lượt của ông, ông có thể đặt lá trên cùng của chồng bài rút ngửa lên tướng của mình. Khi giai đoạn ra bài của một người chơi khác bắt đầu, ông có thể bỏ 1 lá đó để người đó dùng được ít hơn 1 Sát trong giai đoạn này."
+      }
+    }
+  },
+  "sun-luban": {
+    "name": "Tôn Lỗ Ban",
+    "title": "Vi hổ tác trành",
+    "skills": {
+      "ruin-with-slander": {
+        "name": "Trấm hủy",
+        "text": "Một lần trong giai đoạn ra bài, khi Tôn Lỗ Ban dùng Sát hoặc lá Tool đen không trì hoãn chỉ có 1 mục tiêu, bà có thể chọn một người chơi khác cũng có thể là mục tiêu. Người đó chọn: trở thành mục tiêu bổ sung, hoặc giao cho bà 1 lá bài và trở thành người dùng lá bài đó."
+      },
+      "pride": {
+        "name": "Kiêu căng",
+        "text": "Khi chịu sát thương từ một người chơi nam, Tôn Lỗ Ban có thể bỏ 1 lá trang bị để giảm 1 sát thương."
+      }
+    }
+  },
+  "han-hao-shi-huan": {
+    "name": "Hàn Hạo & Sử Hoán",
+    "title": "Trung quân chi chủ",
+    "skills": {
+      "reckless-abandon": {
+        "name": "Thận đoán",
+        "text": "Khi lá bài cơ bản đen của Hàn Hạo & Sử Hoán bị bỏ vào chồng bỏ, họ có thể đặt nó làm Binh Lương Thốn Đoạn lên một người chơi khác."
+      },
+      "bold-strategy": {
+        "name": "Dũng lược",
+        "text": "Khi giai đoạn phán xét của một người chơi khác trong tầm đánh của họ bắt đầu, họ có thể bỏ 1 lá trong khu phán xét của người đó, coi như dùng Sát lên người đó. Nếu Sát này không gây sát thương, họ rút 1 lá."
+      }
+    }
+  },
+  "lady-cai": {
+    "name": "Thái phu nhân",
+    "title": "Cỏ lau sông Tương",
+    "skills": {
+      "eavesdrop": {
+        "name": "Thiết thính",
+        "text": "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái phu nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
+      },
+      "surrender": {
+        "name": "Hiến châu",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái phu nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
+      }
+    }
+  },
+  "wu-yi": {
+    "name": "Ngô Ý",
+    "title": "Yên cương Kiến Hưng",
+    "skills": {
+      "distant-charge": {
+        "name": "Bôn tập",
+        "text": "Kỹ năng bắt buộc. Trong lượt của Ngô Ý, mỗi khi ông dùng 1 lá bài, khoảng cách từ ông tới người chơi khác giảm 1 tới hết lượt. Trong lượt của ông, nếu khoảng cách tới mọi người chơi khác đều là 1, ông bỏ qua Giáp của họ và Sát của ông có thể chỉ định thêm 1 mục tiêu."
+      }
+    }
   }
 }

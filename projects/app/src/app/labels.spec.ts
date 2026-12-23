@@ -222,22 +222,22 @@ describe('actionLabel for a Recast', () => {
 });
 
 describe('seatName for a bot', () => {
-  const botPlayer = { id: 'p1', seatId: 'seat-1', kind: 'bot' as const, name: '[Bot] Zhou Cang', botNameId: 'zhou-cang' };
+  const botPlayer = { id: 'p1', seatId: 'seat-1', kind: 'bot' as const, name: '[Bot] Mi Zhu', botNameId: 'mi-zhu' };
 
   it('shows its name with the [Bot] prefix in the viewer’s language', () => {
-    expect(seatName([botPlayer], 'seat-1')).toBe('[Bot] Zhou Cang');
-    expect(seatName([botPlayer], 'seat-1', makeTranslator(vi, 'vi'))).toBe('[Bot] Chu Thương');
+    expect(seatName([botPlayer], 'seat-1')).toBe('[Bot] Mi Zhu');
+    expect(seatName([botPlayer], 'seat-1', makeTranslator(vi, 'vi'))).toBe('[Bot] Mi Trúc');
   });
 
   it('falls back to the stored name for a bot with no name id, or one that is no longer in the pool', () => {
     expect(seatName([{ ...botPlayer, name: 'Bot 1', botNameId: undefined }], 'seat-1')).toBe('Bot 1');
-    expect(seatName([{ ...botPlayer, botNameId: 'gone' }], 'seat-1', makeTranslator(vi, 'vi'))).toBe('[Bot] Zhou Cang');
+    expect(seatName([{ ...botPlayer, botNameId: 'gone' }], 'seat-1', makeTranslator(vi, 'vi'))).toBe('[Bot] Mi Zhu');
     expect(seatName([{ id: 'p', seatId: 'seat-2', kind: 'bot' as const, name: 'Seat 2' }], 'seat-2')).toBe('Seat 2');
   });
 
   it('never reads a person as a bot, whatever they are called', () => {
-    expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'zhou-cang' }], 'seat-0')).toBe('zhou-cang');
-    expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'Hing', botNameId: 'zhou-cang' }], 'seat-0')).toBe('Hing');
+    expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'mi-zhu' }], 'seat-0')).toBe('mi-zhu');
+    expect(seatName([{ id: 'p', seatId: 'seat-0', kind: 'human' as const, name: 'Hing', botNameId: 'mi-zhu' }], 'seat-0')).toBe('Hing');
   });
 });
 

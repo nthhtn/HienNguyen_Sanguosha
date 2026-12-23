@@ -11,8 +11,9 @@ import { MOUNTAIN_GENERALS } from './mountain';
 import { OKF_2011_GENERALS } from './okf2011';
 import { OKF_2012_GENERALS } from './okf2012';
 import { OKF_2013_GENERALS } from './okf2013';
+import { OKF_2014_GENERALS } from './okf2014';
 
-const HAND_CODED: GeneralSkillSet[] = [...WEI_GENERALS, ...SHU_GENERALS, ...WU_GENERALS, ...QUN_GENERALS, ...WIND_GENERALS, ...FIRE_GENERALS, ...FOREST_GENERALS, ...MOUNTAIN_GENERALS, ...OKF_2011_GENERALS, ...OKF_2012_GENERALS, ...OKF_2013_GENERALS];
+const HAND_CODED: GeneralSkillSet[] = [...WEI_GENERALS, ...SHU_GENERALS, ...WU_GENERALS, ...QUN_GENERALS, ...WIND_GENERALS, ...FIRE_GENERALS, ...FOREST_GENERALS, ...MOUNTAIN_GENERALS, ...OKF_2011_GENERALS, ...OKF_2012_GENERALS, ...OKF_2013_GENERALS, ...OKF_2014_GENERALS];
 
 // Skill logic keyed by general id. A general with data but no entry here is a
 // playable vanilla general (skills: []).
@@ -50,5 +51,8 @@ export const OKF_2012_GENERAL_IDS: readonly string[] = ['cao-zhang', 'xun-you', 
 // The OKF 2013 Generals of the same add-on pack, one at a time.
 export const OKF_2013_GENERAL_IDS: readonly string[] = ['cao-chong', 'guo-huai', 'man-chong', 'guan-ping', 'liu-feng', 'jian-yong', 'pan-zhang-and-ma-zhong', 'zhu-ran', 'yu-fan', 'empress-fu', 'li-ru'];
 
+// The OKF 2014 Generals of the same add-on pack, one at a time.
+export const OKF_2014_GENERAL_IDS: readonly string[] = ['gu-yong', 'ju-shou', 'zhu-huan', 'zhou-cang', 'zhang-song', 'chen-qun', 'cao-zhen', 'sun-luban', 'han-hao-shi-huan', 'lady-cai', 'wu-yi'];
+
 // Every OKF General of every year: what the pack adds to the Identity pool.
-export const OKF_GENERAL_IDS: readonly string[] = [...OKF_2011_GENERAL_IDS, ...OKF_2012_GENERAL_IDS, ...OKF_2013_GENERAL_IDS];
+export const OKF_GENERAL_IDS: readonly string[] = [...OKF_2011_GENERAL_IDS, ...OKF_2012_GENERAL_IDS, ...OKF_2013_GENERAL_IDS, ...OKF_2014_GENERAL_IDS];

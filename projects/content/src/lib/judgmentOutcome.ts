@@ -11,6 +11,7 @@ import { ironCavalryOutcome } from './generals/shu';
 import { lightningStrikeOutcome } from './generals/wind';
 import { riverGoddessOutcome, unyieldingOutcome } from './generals/wei';
 import { secretPlanOutcome, sneakAttackOutcome } from './generals/okf2012';
+import { productionOutcome } from './generals/okf2014';
 
 // What a settled judgment will do to the table, in outcome keys that `judgmentOutcomeText`
 // (display.ts) has text for. Every decision is the reader's own: the function its `onJudged`
@@ -74,6 +75,7 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'violent-tyrant': { heal: good(), nothing: bad() },
   'fighting-soul': { saved: good(), dies: bad() },
   'secret-plan': { black: good(), red: bad() },
+  production: { black: good(), red: neutral },
   // The target is the seat affected: its max HP is cut, or the damage simply goes ahead.
   'sneak-attack': { cut: bad(), damage: neutral },
   lament: { heal: good(), draw: good(), discard2: good(), discard1: good(), 'face-down': good(), 'face-up': good(), none: bad() },
@@ -122,6 +124,7 @@ const READERS: Record<string, Decide> = {
   'fighting-soul': (_state, view) => ({ key: fightingSoulOutcome(view.card) }),
   // The judged seat is the victim; the damage source rides in the judgment's data.
   'secret-plan': (state, view, registry) => ({ key: secretPlanOutcome(state, view.seatId, view.card, registry) }),
+  production: (state, view, registry) => ({ key: productionOutcome(state, view.seatId, view.card, registry) }),
   // The judged seat is Ma Dai; the target of his Sha rides in the judgment's data.
   'sneak-attack': (state, view, registry) => {
     const target = (view.data?.['damage'] as { target?: { seatId?: string } } | undefined)?.target?.seatId ?? null;

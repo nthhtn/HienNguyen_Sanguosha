@@ -118,6 +118,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-cao-zhang",
     "width": 354
   },
+  "cao-zhen": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wei/cao-zhen",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-cao-zhen",
+    "width": 355
+  },
   "cao-zhi": {
     "crawledAt": "2026-12-13",
     "height": 990,
@@ -145,6 +152,13 @@
     "localPath": "generals/cards/qun/chen-gong",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-chen-gong",
     "width": 676
+  },
+  "chen-qun": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wei/chen-qun",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-chen-qun",
+    "width": 355
   },
   "cheng-pu": {
     "crawledAt": "2026-12-16",
@@ -356,6 +370,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/green-dragon-blade",
     "width": 448
   },
+  "gu-yong": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wu/gu-yong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-gu-yong",
+    "width": 355
+  },
   "guan-ping": {
     "crawledAt": "2026-12-21",
     "height": 520,
@@ -403,6 +424,13 @@
     "height": 520,
     "localPath": "generals/cards/wu/han-dang",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-han-dang",
+    "width": 355
+  },
+  "han-hao-shi-huan": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wei/han-hao-shi-huan",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-han-hao-shi-huan",
     "width": 355
   },
   "harvest": {
@@ -495,6 +523,20 @@
     "localPath": "generals/cards/shu/jiang-wei",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-jiang-wei",
     "width": 668
+  },
+  "ju-shou": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/qun/ju-shou",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-ju-shou",
+    "width": 355
+  },
+  "lady-cai": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/qun/lady-cai",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-lady-cai",
+    "width": 355
   },
   "li-ru": {
     "crawledAt": "2026-12-21",
@@ -755,6 +797,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-sun-jian",
     "width": 676
   },
+  "sun-luban": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wu/sun-luban",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-sun-luban",
+    "width": 355
+  },
   "sun-quan": {
     "crawledAt": "2026-09-24",
     "height": 964,
@@ -824,6 +873,13 @@
     "localPath": "playing-cards/full/equipment/weapon/wu-six-swords",
     "sourceUrl": "https://sanguoshaenglish.blogspot.com/2012/09/six-swords-of-wu-wu-liu-jian.html",
     "width": 704
+  },
+  "wu-yi": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/shu/wu-yi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-wu-yi",
+    "width": 355
   },
   "wuxie": {
     "crawledAt": "2026-09-24",
@@ -972,6 +1028,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-zhang-liao",
     "width": 660
   },
+  "zhang-song": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/shu/zhang-song",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhang-song",
+    "width": 355
+  },
   "zhang-zhao-and-zhang-hong": {
     "crawledAt": "2026-10-02",
     "height": 978,
@@ -1000,6 +1063,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-zhong-hui",
     "width": 445
   },
+  "zhou-cang": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/shu/zhou-cang",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhou-cang",
+    "width": 355
+  },
   "zhou-tai": {
     "crawledAt": "2026-10-02",
     "height": 977,
@@ -1013,6 +1083,13 @@
     "localPath": "generals/cards/wu/zhou-yu",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-zhou-yu",
     "width": 656
+  },
+  "zhu-huan": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wu/zhu-huan",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhu-huan",
+    "width": 355
   },
   "zhu-ran": {
     "crawledAt": "2026-12-21",
