@@ -62,8 +62,8 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect([...el.querySelectorAll('h5 + p')].map((p) => p.textContent!.trim() !== '')).toEqual([true, true, true, true, true, true]);
     // The skills are grouped by form, each form with its picture and a Vietnamese alt text.
     const groups = [...el.querySelectorAll('#skills .group')];
-    expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', 'Kỹ năng của Liên quân']);
-    expect(groups.map((g) => g.querySelector('img')?.getAttribute('alt') ?? null)).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', null]);
+    expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Tối cường thần thoại', 'Chiến thần cuồng nộ', 'Kỹ năng của Liên quân']);
+    expect(groups.map((g) => g.querySelector('img')?.getAttribute('alt') ?? null)).toEqual(['Tối cường thần thoại', 'Chiến thần cuồng nộ', null]);
     expect(groups.map((g) => g.querySelector('img')?.getAttribute('src') ?? null)).toEqual([cardArtUrl('hulao-lu-bu'), cardArtUrl('hulao-lu-bu-enraged'), null]);
     expect(groups[1].querySelector('.note')!.textContent!.trim()).toBe('Lã Bố có các kỹ năng này khi biến thân.');
     expect(lines.join(' ')).toContain('trùng chỉnh');
