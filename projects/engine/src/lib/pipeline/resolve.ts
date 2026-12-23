@@ -325,11 +325,14 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
   // or at those a trigger set (SetCardTargetsEffect).
   if (current.kind === 'PlayCardEffectsEffect') {
     const targets = state.turn.cardTargets ?? current.targets;
-    const { cardTargets: _spent, ...turn } = state.turn;
+    // A new user (SetCardUserEffect) neither spends the turn owner's boosts nor reveals for the card: it is played `free`.
+    const seatId = state.turn.cardUser ?? current.seatId;
+    const free = current.free || seatId !== current.seatId;
+    const { cardTargets: _spent, cardUser: _user, ...turn } = state.turn;
     const cleared: GameState = { ...state, turn };
     const effects = lookupCard(ctx.registry, current.card.as).play(
       cleared,
-      { seatId: current.seatId, cardInstanceId: current.card.physical[0]?.instanceId ?? '', card: current.card, targets, ...(current.free ? { free: true } : {}) },
+      { seatId, cardInstanceId: current.card.physical[0]?.instanceId ?? '', card: current.card, targets, ...(free ? { free: true } : {}) },
       ctx.registry
     ) as Effect[];
     return { state: queueFront(cleared, [...effects, ...rewritten.after]), events: [] };

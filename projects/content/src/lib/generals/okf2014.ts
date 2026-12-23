@@ -4,9 +4,11 @@ import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, 
 import { SHA_FLAGS, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
-import { requireZoneOfKind } from 'engine';
+import { REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
+import { untargetableBy } from '../shared/abilities';
+import { seatGender } from '../shared/gender';
 import { stashMove, stashZoneOf } from '../shared/farm';
-import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
+import { CardStep, abilityKey, actedOn, askAtStep, atStep } from '../shared/steps';
 import { shaTargetIds } from '../shared/shaRules';
 
 // The OKF 2014 Generals' skills (OKF 2014 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -397,4 +399,105 @@ export const enemyForesight: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Ruin with Slander (Sun Luban, may, once per Play Phase): after she uses a Sha or a black non-delay Tool with exactly 1 target,
+// she picks another seat that could also be its target. That seat gives her 1 card (hand or equipment) and becomes the card's
+// user, or becomes one more target (the only choice with no card). Her Play Phase holds REWRITE_TARGETS_FLAG up, so the card
+// resolves after this trigger.
+const SLANDERED = 'ruin-with-slander-used';
+export const ruinWithSlander: SkillDefinition = {
+  id: 'ruin-with-slander',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (): Effect[] => [{ kind: 'SetTurnFlagEffect', flag: REWRITE_TARGETS_FLAG }],
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        if (event.seatId !== owner.seatId || event.inResponseTo || state.phase !== 'Play' || state.turn.ownerSeatId !== owner.seatId || !isLiving(state, owner.seatId)) return false;
+        if (!state.turn.flags?.[REWRITE_TARGETS_FLAG] || state.turn.abilityUses?.[SLANDERED]) return false;
+        if (event.targets.length !== 1 || event.targets[0].kind !== 'seat') return false;
+        if (event.card.as === 'sha') return true;
+        const definition = registry.cards.get(event.card.as);
+        return event.card.colour === 'black' && definition?.category === 'tool' && !definition.delayed && event.card.as !== 'coerce';
+      },
+      effect: (state, event, owner, registry) => {
+        const current = (event.targets[0] as { seatId: string }).seatId;
+        // Steal and Break need a seat with something to take.
+        const needsCards = event.card.as === 'steal' || event.card.as === 'break';
+        const more = otherLivingSeatIds(state, owner.seatId).filter(
+          (id) => id !== current && !untargetableBy(state, id, event.card.as, registry, event.card.colour) && (!needsCards || seatCardOptions(state, id, handZoneId(state, owner.seatId)).length > 0)
+        );
+        if (more.length === 0) return [];
+        return [ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: more, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'picked', { target: current }) }, onCancel: [] })])];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const chosen = step.data?.['chosen'] as string | undefined;
+    if (step.step === 'picked') {
+      const seat = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      if (!seat) return [];
+      const target = step.data?.['target'] as string;
+      const spent: Effect = { kind: 'IncrementEffect', scope: 'turn', key: SLANDERED, by: 1 };
+      const join = skillStep(owner, 'join', { chosen: seat, target });
+      if (ownCards(state, seat, true).length === 0) return [spent, join];
+      return [
+        spent,
+        choiceOf(state, owner, {
+          seatId: seat,
+          verb: 'pick',
+          targetSeatId: owner.seatId,
+          options: [
+            { id: 'slander-give', shows: { kind: 'label', text: 'Give 1 Card and Use It' }, effects: [skillStep(owner, 'give', { chosen: seat })] },
+            { id: 'slander-target', shows: { kind: 'label', text: 'Be a Target Too' }, effects: [join] },
+          ],
+        }),
+      ];
+    }
+    if (!chosen) return [];
+    if (step.step === 'join') return [used(owner, 'joined', chosen), { kind: 'SetCardTargetsEffect', targets: [{ kind: 'seat', seatId: step.data?.['target'] as string }, { kind: 'seat', seatId: chosen }] }];
+    if (step.step === 'give') {
+      return [
+        selectionOf(state, owner, { seatId: chosen, of: 'cards', eligibleIds: ownCards(state, chosen, true).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'given', { chosen }) } }),
+      ];
+    }
+    const cards = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (cards.length === 0) return [];
+    const hand = handZoneId(state, owner.seatId);
+    return [
+      ...cards.map((id): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: hand })),
+      used(owner, 'passed', chosen),
+      { kind: 'SetCardUserEffect', seatId: chosen },
+    ];
+  },
+};
+
+// Pride (Sun Luban, may): when she takes damage from a male seat, she may discard an Equipment card (hand or worn) to take 1
+// less. Once per damage (`acted`), as the ask sends the damage back through the before-triggers.
+type DamageStep = Extract<Effect, { kind: 'DamageEffect' }>;
+const equipmentOf = (state: GameState, seatId: string, registry: ContentRegistry) => ownCards(state, seatId, true).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment');
+export const pride: SkillDefinition = {
+  id: 'pride',
+  triggers: [
+    on<DamageStep>('before:DamageEffect', {
+      condition: (state, { damage, acted }, owner, registry) =>
+        !(acted ?? []).includes(abilityKey(owner)) && damage.amount > 0 && damage.target.kind === 'seat' && damage.target.seatId === owner.seatId &&
+        damage.source?.kind === 'seat' && seatGender(state, damage.source.seatId, registry) === 'male' && equipmentOf(state, owner.seatId, registry).length > 0,
+      effect: (state, step, owner, registry) => {
+        const sent: DamageStep = { ...step, acted: [...(step.acted ?? []), abilityKey(owner)] };
+        const eligibleIds = equipmentOf(state, owner.seatId, registry).map((c) => c.instanceId);
+        return [ask(owner, [selectionOf(state, owner, { of: 'cards', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'shed', { damage: sent }) }, onCancel: [sent] })], [sent])];
+      },
+    }),
+  ],
+  onStep: (state, step) => {
+    const sent = step.data?.['damage'] as DamageStep;
+    const cards = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (cards.length === 0) return [sent];
+    const amount = sent.damage.amount - 1;
+    return [...discardMoves(state, cards), used(step.owner, 'reduced'), ...(amount > 0 ? [{ ...sent, damage: { ...sent.damage, amount } }] : [])];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'sun-luban', skills: [ruinWithSlander, pride] }, { id: 'cao-zhen', skills: [enemyForesight] }, { id: 'chen-qun', skills: [production, justiceAndMercy] }, { id: 'zhang-song', skills: [keenInsight, imageOffering] }, { id: 'zhou-cang', skills: [loyalBravery] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

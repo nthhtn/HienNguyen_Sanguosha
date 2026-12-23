@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Sun Luban",
+  "nameZh": "孙鲁班",
+  "pack": "okf",
+  "year": 2014,
+  "skills": [
+    {
+      "name": "Ruin with Slander",
+      "nameZh": "谮毁",
+      "text": "Once during your Play Phase, when you use a Sha or a black non-delay Tool with only 1 target, you may choose another player who could also be its target. That player chooses: become an additional target, or give you 1 card and become the user of that card."
+    },
+    {
+      "name": "Pride",
+      "nameZh": "骄矜",
+      "text": "When you take damage from a male character, you may discard 1 Equipment card to reduce the damage by 1."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-23",
+    "genderFrom": "developer (2026-12-23)",
+    "statsFrom": "developer (2026-12-23): Wu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-sun-luban"
+  },
+  "title": "Aid a Wrongdoer in Evil",
+  "titleZh": "为虎作伥"
+}

@@ -274,6 +274,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'production': "Discard a card of a new type; a hurt seat judges: black, it draws its lost HP; red, you turn over",
   'justice-and-mercy': "A seat turns over or is chained: it may draw 1 card",
   'enemy-foresight': "Shan: may put the top card on your General; discard it to take 1 Sha from another seat's Play Phase",
+  'ruin-with-slander': "Your Sha or black Tool has 1 target: another player gives you a card and uses it, or is targeted too",
+  'pride': "A male damages you: discard an Equipment card to take 1 less",
   'cautious-action': 'Discard 2 cards to draw 1 card',
   'uphold-unity': 'End Phase: show your hand; if it is one colour, up to that many seats draw 1 card',
   'burn-the-city': 'Every other seat discards X cards or takes 1 fire damage (once per game)',
@@ -308,6 +310,8 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'keen-insight': { prompt: "Choose a seat to look at", confirm: "Reveal" },
   'image-offering': { prompt: "Choose 2 cards to give", confirm: "Give" },
   'production': { prompt: "Choose a card of a new type to discard", confirm: "Discard" },
+  'ruin-with-slander': { prompt: "Choose another seat to slander", confirm: "Choose" },
+  'pride': { prompt: "Discard an Equipment card to take 1 less damage", confirm: "Discard" },
   'cautious-action': { prompt: 'Choose 2 cards to discard', confirm: 'Discard' },
   'uphold-unity': { prompt: 'Choose seats to draw 1 card', confirm: 'Choose' },
   'green-vesicle': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
@@ -382,6 +386,7 @@ export function seatPickText(abilityId: string, locale = 'en'): string | null {
 
 // What a skill's pick says when it mixes seats and labels, or is all labels.
 const CHOICE_PROMPT_TEXT: Record<string, string> = {
+  'ruin-with-slander': 'Give {target} 1 card and become the user, or be a target too',
   'winning-hearts': 'Take this heart card?',
   'element-of-surprise': 'Choose a Tool to use with your whole hand',
   relief: 'Discard a Weapon, or let {target} draw 1 card',

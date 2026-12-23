@@ -1398,5 +1398,19 @@
         "text": "Khi Tào Chân dùng Thiểm, hoặc khi người chơi khác dùng Thiểm trong lượt của ông, ông có thể đặt lá trên cùng của chồng bài rút ngửa lên tướng của mình. Khi giai đoạn ra bài của một người chơi khác bắt đầu, ông có thể bỏ 1 lá đó để người đó dùng được ít hơn 1 Sát trong giai đoạn này."
       }
     }
+  },
+  "sun-luban": {
+    "name": "Tôn Lỗ Ban",
+    "title": "Vi hổ tác trành",
+    "skills": {
+      "ruin-with-slander": {
+        "name": "Trấm hủy",
+        "text": "Một lần trong giai đoạn ra bài, khi Tôn Lỗ Ban dùng Sát hoặc lá Tool đen không trì hoãn chỉ có 1 mục tiêu, bà có thể chọn một người chơi khác cũng có thể là mục tiêu. Người đó chọn: trở thành mục tiêu bổ sung, hoặc giao cho bà 1 lá bài và trở thành người dùng lá bài đó."
+      },
+      "pride": {
+        "name": "Kiêu căng",
+        "text": "Khi chịu sát thương từ một người chơi nam, Tôn Lỗ Ban có thể bỏ 1 lá trang bị để giảm 1 sát thương."
+      }
+    }
   }
 }

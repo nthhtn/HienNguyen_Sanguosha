@@ -37,6 +37,8 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'corporal-discard': { key: 'choice.label.discardOtherType', params: () => ({}) },
   'defense-discard': { key: 'choice.label.discardOtherType', params: () => ({}) },
   'corporal-flip': { key: 'choice.label.corporalFlip', params: (n) => ({ n: n[0] }) },
+  'slander-give': { key: 'choice.label.slanderGive', params: () => ({}) },
+  'slander-target': { key: 'choice.label.slanderTarget', params: () => ({}) },
   'defense-recover': { key: 'choice.label.defenseRecover', params: () => ({}) },
 };
 

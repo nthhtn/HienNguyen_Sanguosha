@@ -53,6 +53,8 @@ export const vi: Messages = {
   'choice.label.burnDiscard': 'Bỏ {n} lá bài của bạn',
   'choice.label.burnDamage': 'Chịu 1 sát thương lửa',
   'choice.label.addTarget': 'Thêm 1 mục tiêu',
+  'choice.label.slanderGive': 'Giao 1 lá bài và dùng lá bài đó',
+  'choice.label.slanderTarget': 'Cũng làm mục tiêu',
   'choice.label.removeTarget': 'Bớt 1 mục tiêu',
   'choice.label.discardOtherType': 'Bỏ 1 lá bài khác loại',
   'choice.label.corporalFlip': 'Lật mặt và rút {n} lá bài',

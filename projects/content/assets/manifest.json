@@ -769,6 +769,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-sun-jian",
     "width": 676
   },
+  "sun-luban": {
+    "crawledAt": "2026-12-23",
+    "height": 520,
+    "localPath": "generals/cards/wu/sun-luban",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-sun-luban",
+    "width": 355
+  },
   "sun-quan": {
     "crawledAt": "2026-09-24",
     "height": 964,

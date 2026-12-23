@@ -64,4 +64,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Cao Zhen, once chosen, fires Enemy Foresight with no invariant broken', () => {
     playUntilFired('cao-zhen', ['enemy-foresight']);
   }, 2400000);
+
+  it('rule-based bots: Sun Luban, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('sun-luban', ['ruin-with-slander', 'pride']);
+  }, 2400000);
 });

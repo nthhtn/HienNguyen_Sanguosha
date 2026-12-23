@@ -244,3 +244,62 @@ describe('Cao Zhen: Enemy Foresight', () => {
     expect(askedAbout(h.run(table({ 'seat-a:hand': [card('s1', 'sha')], drawPile: pile }, { ...cz, phase: 'Start' }), []))).toBeNull();
   });
 });
+
+describe('Sun Luban: Ruin with Slander', () => {
+  const sl = { generals: { 'seat-a': ['sun-luban', 'filler-dong-zhuo'] as [string, string] } };
+  const slain = (cards: Record<string, ReturnType<typeof card>[]>, id = 's1') => h.play(h.run(table({ drawPile: pile, ...cards }, { ...sl, phase: 'Start' }), []), id, 'seat-b');
+  const offered = { 'seat-a:hand': [card('s1', 'sha')], 'seat-c:hand': [card('c1', 'peach')] };
+  const named = () => h.select(h.use(slain(offered)), 'seat-c');
+
+  it('the seat named may be one more target of her Sha', () => {
+    const s = h.choose(named(), 'slander-target');
+    expect(hp(h.pass(h.pass(s)), 'seat-b')).toBe(hp(s, 'seat-b') - 1);
+    expect(hp(h.pass(h.pass(s)), 'seat-c')).toBe(hp(s, 'seat-c') - 1);
+  });
+
+  it('or gives her 1 card and becomes the user of the Sha', () => {
+    let s = h.choose(named(), 'slander-give');
+    s = h.select(s, 'c1');
+    expect(handIds(s, 'seat-a')).toEqual(['c1']);
+    const before = hp(s, 'seat-b');
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(before - 1);
+    const dealt = s.log.find((e) => e.kind === 'DamageDealtEvent');
+    expect(dealt && dealt.kind === 'DamageDealtEvent' && dealt.damage.source).toEqual({ kind: 'seat', seatId: 'seat-c' });
+  });
+
+  it('a seat with no card can only be a target', () => {
+    const s = h.select(h.use(slain({ 'seat-a:hand': [card('s1', 'sha')] })), 'seat-c');
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.pendingResponse).toBeTruthy();
+  });
+
+  it('is not asked for a red Tool, and declining leaves the Sha as it was', () => {
+    expect(askedAbout(slain({ 'seat-a:hand': [card('d1', 'duel', 'heart')] }, 'd1'))).toBeNull();
+    const s = h.pass(h.decline(slain(offered)));
+    expect(hp(s, 'seat-c')).toBe(4);
+  });
+});
+
+describe('Sun Luban: Pride', () => {
+  const sl = { generals: { 'seat-b': ['sun-luban', 'filler-dong-zhuo'] as [string, string] } };
+  const hit = () => h.pass(h.play(table({ 'seat-a:hand': [card('s1', 'sha')], 'seat-b:hand': [card('w1', 'crossbow')] }, sl), 's1', 'seat-b'));
+
+  it('discards an Equipment card to take 1 less from a male', () => {
+    let s = hit();
+    expect(askedAbout(s)).toBe('pride');
+    const before = hp(s, 'seat-b');
+    s = h.select(h.use(s), 'w1');
+    expect(hp(s, 'seat-b')).toBe(before);
+    expect(ids(s, 'discardPile')).toContain('w1');
+  });
+
+  it('declined, the damage lands', () => {
+    const s = hit();
+    expect(hp(h.decline(s), 'seat-b')).toBe(hp(s, 'seat-b') - 1);
+  });
+
+  it('is not asked with no Equipment card', () => {
+    expect(askedAbout(h.pass(h.play(table({ 'seat-a:hand': [card('s1', 'sha')] }, sl), 's1', 'seat-b')))).toBeNull();
+  });
+});

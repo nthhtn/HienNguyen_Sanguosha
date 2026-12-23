@@ -129,7 +129,9 @@
     "image-offering": "Giai đoạn ra bài của người khác: rút 2 rồi giao 2; nếu họ không giết ai, mất 1 Sinh lực",
     "production": "Bỏ 1 lá loại mới; người bị thương phán xét: đen thì rút số Sinh lực đã mất; đỏ thì bạn lật tướng",
     "justice-and-mercy": "Người chơi lật tướng hoặc bị xích: cho họ rút 1 lá bài",
-    "enemy-foresight": "Thiểm: đặt lá trên cùng lên tướng; bỏ nó để người khác dùng ít hơn 1 Sát"
+    "enemy-foresight": "Thiểm: đặt lá trên cùng lên tướng; bỏ nó để người khác dùng ít hơn 1 Sát",
+    "ruin-with-slander": "Sát hoặc lá Tool đen của bạn có 1 mục tiêu: người khác đưa bạn 1 lá bài và dùng nó, hoặc cũng là mục tiêu",
+    "pride": "Người chơi nam gây sát thương cho bạn: bỏ 1 lá trang bị để giảm 1"
   },
   "selection": {
     "reconsider": {
@@ -330,6 +332,14 @@
     "production": {
       "prompt": "Chọn 1 lá loại mới để bỏ",
       "confirm": "Bỏ"
+    },
+    "ruin-with-slander": {
+      "prompt": "Chọn một ghế khác để trấm hủy",
+      "confirm": "Chọn"
+    },
+    "pride": {
+      "prompt": "Bỏ 1 lá trang bị để giảm 1 sát thương",
+      "confirm": "Bỏ"
     }
   },
   "seatPick": {
@@ -368,7 +378,8 @@
     "kingdomWars:sorrow": "Chọn Tướng của {target} sẽ mất kỹ năng",
     "kingdomWars:impetus-for-conflicts": "Chọn Tướng của {target} để úp lại",
     "relief": "Bỏ một lá vũ khí, hoặc cho {target} rút 1 lá bài",
-    "insurrection": "Chọn cách Tự lập giúp bạn"
+    "insurrection": "Chọn cách Tự lập giúp bạn",
+    "ruin-with-slander": "Giao cho {target} 1 lá bài và trở thành người dùng, hoặc trở thành mục tiêu"
   },
   "stepSelection": {
     "divine-anger/discarded": {

@@ -1,5 +1,5 @@
 import { baseSkillId } from 'content';
-import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat } from 'engine';
+import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, sameAbilityOwner, usedCardOf } from 'engine';
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
@@ -123,6 +123,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
     case 'progressive-strategy': // a free card
+    case 'ruin-with-slander': // the seat is picked next, foes only
+    case 'pride': // 1 HP for an Equipment card
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
@@ -266,6 +268,14 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
       return foes.length > 0 ? [foes[0].id] : 'cancel';
     }
+    // Ruin with Slander: she names the weakest foe; the seat named gives its least useful card. Pride: the least useful Equipment.
+    case 'ruin-with-slander': {
+      if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    case 'pride':
+      return leastUseful(view, registry, eligible).slice(0, 1);
     // Loyal Bravery: the Sha to follow up with, only at a foe; the least useful one.
     case 'loyal-bravery': {
       const target = view.seats.find((s) => s.id === (selection.reason as { targetSeatId?: string }).targetSeatId);
@@ -581,6 +591,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     case 'production': {
       const friends = choice.options.map((o) => view.seats.find((s) => s.id === o.id)).filter((s): s is Seat => !!s && (s.id === me.id || isAlly(me, s, view)));
       return [...friends].sort((a, b) => b.maxCombinedHp - b.combinedHp - (a.maxCombinedHp - a.combinedHp))[0]?.id ?? choice.options[0]?.id ?? null;
+    }
+    // Ruin with Slander, answered by the seat she named: pass the card on to hit someone who is no friend; take the hit
+    // beside a friend, unless it would be the last HP.
+    case 'ruin-with-slander': {
+      const played = [...view.log].reverse().find((e): e is CardPlayedEvent => e.kind === 'CardPlayedEvent');
+      const first = played?.targets[0]?.kind === 'seat' ? view.seats.find((s) => s.id === (played.targets[0] as { seatId: string }).seatId) : undefined;
+      return first && isAlly(me, first, view) && me.combinedHp > 1 ? 'slander-target' : 'slander-give';
     }
     case 'kindness':
     case 'bestowed-rouse':
