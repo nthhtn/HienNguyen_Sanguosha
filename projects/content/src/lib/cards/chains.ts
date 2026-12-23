@@ -14,7 +14,7 @@ const seat = (seatId: string): Target => ({ kind: 'seat', seatId });
 // Offers: a pick of 1 or 2 distinct seats (the Choose Targets window), and
 // beside it [] (Recast) when the card is itself. A converted Chains (Shackle,
 // `ctx.via` set) offers no Recast: the skill recasts a club itself.
-// Whether a logged play is a Recast (Chains, Ascertain): the card played with
+// Whether a logged play is a Recast (Chains, Ascertain, Fight Together): the card played with
 // no target, not as an answer. A Recast is instead of using the card, and is
 // not discarding it, so skills that react to a card's use (Gathering Wisdom)
 // or to a discard leave it alone.
@@ -25,7 +25,7 @@ export function isRecast(event: CardPlayedEvent): boolean {
 // The cards that may be Recast (the ones whose definition says `recastable`; registry.spec checks the two
 // agree). A plain list rather than a registry lookup: this file must not import the registry, which
 // imports every General's skills, which import this file.
-const RECASTABLE_CARD_IDS: ReadonlySet<string> = new Set(['chains', 'ascertain']);
+const RECASTABLE_CARD_IDS: ReadonlySet<string> = new Set(['chains', 'ascertain', 'fight-together']);
 
 // Whether playing a card as `as` at `targets` is a Recast (the offer with no
 // target), for labelling the offer before it is played.
