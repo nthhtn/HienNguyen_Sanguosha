@@ -44,4 +44,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   it('rule-based bots: Ju Shou, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('ju-shou', ['progressive-strategy', 'arrow-of-the-north']);
   }, 2400000);
+
+  it('rule-based bots: Zhu Huan, once chosen, fires Lure with no invariant broken', () => {
+    playUntilFired('zhu-huan', ['lure']);
+  }, 2400000);
 });

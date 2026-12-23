@@ -122,7 +122,8 @@
     "cautious-action": "Bỏ 2 lá bài để rút 1 lá bài",
     "uphold-unity": "Giai đoạn kết thúc: lật bài trên tay; nếu cùng màu, tối đa bấy nhiêu người chơi rút 1 lá bài",
     "progressive-strategy": "Lá cùng chất hoặc cùng số với lá trước: rút 1 lá bài",
-    "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực"
+    "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực",
+    "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ"
   },
   "selection": {
     "reconsider": {
@@ -302,6 +303,10 @@
     },
     "uphold-unity": {
       "prompt": "Chọn người chơi rút 1 lá bài",
+      "confirm": "Chọn"
+    },
+    "lure": {
+      "prompt": "Chọn người chơi để dụ",
       "confirm": "Chọn"
     }
   },

@@ -161,6 +161,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
       return !isAlly(me, turnOwner, view);
     }
+    // Lure: only with a foe holding cards, and not to throw away a lone Peach.
+    case 'lure':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && handCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
     case 'seize-weapon':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -249,6 +252,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'extermination': {
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Lure: the foe holding the most cards.
+    case 'lure': {
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && handSize(view, s) > 0).sort((a, b) => handSize(view, b) - handSize(view, a));
       return foes.length > 0 ? [foes[0].id] : 'cancel';
     }
     // Cautious Action: the 2 least useful cards offered. Uphold Unity: himself and allies, fewest cards first.

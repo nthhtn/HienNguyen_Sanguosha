@@ -97,3 +97,28 @@ describe('Ju Shou: Arrow of the North', () => {
     expect(hp(s, 'seat-a')).toBe(2);
   });
 });
+
+describe('Zhu Huan: Lure', () => {
+  const zh = { generals: { 'seat-a': ['zhu-huan', 'filler-dong-zhuo'] as [string, string] } };
+  const ended = (mine: ReturnType<typeof card>[], theirs: ReturnType<typeof card>[] = [card('t', 'peach')]) =>
+    h.act(table({ 'seat-a:hand': mine, 'seat-b:hand': theirs }, zh), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+
+  it('is asked when his End Phase begins, and not with an empty hand', () => {
+    expect(askedAbout(ended([card('m', 'shan')]))).toBe('lure');
+    expect(askedAbout(ended([]))).toBeNull();
+  });
+
+  it('a card that is not a Sha is discarded and he takes a card of that seat', () => {
+    let s = h.select(h.use(ended([card('m', 'shan')])), 'seat-b');
+    expect(ids(s, 'discardPile')).toEqual(['m']);
+    s = h.choose(s, 'hand');
+    expect(handIds(s, 'seat-a')).toEqual(['t']);
+  });
+
+  it('a discarded Sha gives him nothing', () => {
+    const s = h.select(h.use(ended([card('m', 'sha')])), 'seat-b');
+    expect(ids(s, 'discardPile')).toEqual(['m']);
+    expect(s.pendingChoice).toBeFalsy();
+    expect(handIds(s, 'seat-b')).toEqual(['t']);
+  });
+});

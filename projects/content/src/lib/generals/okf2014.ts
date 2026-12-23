@@ -1,8 +1,10 @@
-import type { CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { ask, discardMoves, draw, heal, isLiving, on, ownCards, selectionOf, skillStep, used } from '../shared/skills';
-import { handOf } from '../shared/queries';
+import { ask, choiceOf, discardMoves, draw, handZoneId, heal, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { handOf, isShaCard } from '../shared/queries';
 import { colourFor } from '../shared/suits';
+import { seatCardOptions } from '../shared/choices';
+import { requireZoneOfKind } from 'engine';
 
 // The OKF 2014 Generals' skills (OKF 2014 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the earlier OKF ones do.
@@ -103,4 +105,34 @@ export const arrowOfTheNorth: SkillDefinition = {
   },
 };
 
-export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];
+// Lure (Zhu Huan, may): when his End Phase begins and he holds a hand card, he picks another seat. That seat discards one of his
+// hand cards without seeing it; unless it is a Sha, he takes one of that seat's cards (hand face down, or equipment).
+export const lure: SkillDefinition = {
+  id: 'lure',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && handOf(state, owner.seatId).length > 0 && otherLivingSeatIds(state, owner.seatId).length > 0,
+      effect: (state, _event, owner) => [
+        ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, owner.seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'discard') }, onCancel: [] })]),
+      ],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const discardPile = requireZoneOfKind(state.zones, 'discardPile');
+    if (step.step === 'discard') {
+      const target = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
+      if (!target || !isLiving(state, target) || handOf(state, owner.seatId).length === 0) return [];
+      return [{ kind: 'MoveRandomCardEffect', fromZoneId: handZoneId(state, owner.seatId), toZoneId: discardPile.id }, skillStep(owner, 'take', { target })];
+    }
+    // 'take': the card just discarded lies on top of the pile's log.
+    const target = step.data?.['target'] as string;
+    const moved = [...state.log].reverse().find((e): e is CardMovedEvent => e.kind === 'CardMovedEvent' && e.toZoneId === discardPile.id);
+    const card = discardPile.cards.find((c) => c.instanceId === moved?.cardInstanceId);
+    if (!card || !isLiving(state, owner.seatId) || !isLiving(state, target) || isShaCard(registry!, card.definitionId)) return [used(owner, 'sha', target)];
+    const options = seatCardOptions(state, target, handZoneId(state, owner.seatId), { judgment: false });
+    return options.length === 0 ? [] : [used(owner, 'took', target), choiceOf(state, owner, { verb: 'take', targetSeatId: target, options })];
+  },
+};
+
+export const OKF_2014_GENERALS: GeneralSkillSet[] = [{ id: 'gu-yong', skills: [cautiousAction, upholdUnity] }, { id: 'zhu-huan', skills: [lure] }, { id: 'ju-shou', skills: [progressiveStrategy, arrowOfTheNorth] }];

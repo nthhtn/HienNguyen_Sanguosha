@@ -1340,5 +1340,15 @@
         "text": "Kỹ năng bắt buộc. Lần đầu tiên Thư Thụ chịu sát thương trong một lượt, ông hồi 1 Sinh lực. Mỗi lần chịu sát thương sau đó trong lượt ấy, ông mất 1 Sinh lực."
       }
     }
+  },
+  "zhu-huan": {
+    "name": "Chu Hoàn",
+    "title": "Trung châu cự thiên nhân",
+    "skills": {
+      "lure": {
+        "name": "Dụ địch",
+        "text": "Khi giai đoạn kết thúc của mình bắt đầu, Chu Hoàn có thể buộc một người chơi khác bỏ 1 lá bài trên tay của ông. Nếu lá đó không phải Sát, ông lấy 1 lá bài của người đó."
+      }
+    }
   }
 }
