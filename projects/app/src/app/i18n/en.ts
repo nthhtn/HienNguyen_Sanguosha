@@ -914,6 +914,8 @@ export const en = {
   'rules.identity.hulaoGate.win2': 'Lü Bu wins the moment all three Allies are in Retreat at the same time.',
   'rules.identity.hulaoGate.win3': 'Killing gives no reward or penalty. Lord skills have no effect.',
   'rules.identity.hulaoGate.skillsHead': 'Skills',
+  'rules.identity.hulaoGate.skillsEnragedNote': 'Lü Bu gains these skills when he flips.',
+  'rules.identity.hulaoGate.skillsAlliesHead': 'The Allies\' Skill',
   'rules.identity.landlord.library': 'Generals and cards come from the Identity deck: see [[/wiki/identity/generals|Generals]].',
   'rules.identity.landlord.basedOn': 'Landlord is played as Identity (see [[/wiki/rules/identity/overview|Overview]]), with the differences below.',
   'rules.identity.landlord.setupHead': 'Setup Differences',

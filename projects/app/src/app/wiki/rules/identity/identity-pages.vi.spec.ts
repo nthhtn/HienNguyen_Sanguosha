@@ -21,7 +21,7 @@ describe('the Identity rules pages in Vietnamese', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     const el = (harness.routeNativeElement as HTMLElement).querySelector('.rules-page') as HTMLElement;
-    const lines = [...el.querySelectorAll('h2, h3, h4, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim());
+    const lines = [...el.querySelectorAll('h2, h3, h4, h5, p, li, th, td, dt, dd, .cap, figcaption')].map((node) => node.textContent!.replace(/\s+/g, ' ').trim());
     return { el, lines, links: [...el.querySelectorAll('a')].map((a) => `${a.getAttribute('href')} ${a.textContent!.trim()}`) };
   }
 
@@ -58,7 +58,12 @@ describe('the Identity rules pages in Vietnamese', () => {
     expect([...el.querySelectorAll('section')].map((section) => section.id)).toEqual(['setup', 'flip', 'allies', 'winning', 'skills']);
     expect([...el.querySelectorAll('h3')].map((h) => h.textContent!.trim())).toEqual(['Chuẩn bị', 'Biến thân', 'Liên quân', 'Thắng thua', 'Kỹ năng']);
     expect(el.querySelectorAll('section ul > li')).toHaveLength(16);
-    expect([...el.querySelectorAll('h4 + p')].map((p) => p.textContent!.trim() !== '')).toEqual([true, true, true, true, true, true]);
+    expect([...el.querySelectorAll('h5 + p')].map((p) => p.textContent!.trim() !== '')).toEqual([true, true, true, true, true, true]);
+    // The skills are grouped by form, each form with its picture and a Vietnamese alt text.
+    const groups = [...el.querySelectorAll('#skills .group')];
+    expect(groups.map((g) => g.querySelector('h4')!.textContent!.trim())).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', 'Kỹ năng của Liên quân']);
+    expect(groups.map((g) => g.querySelector('img')?.getAttribute('alt') ?? null)).toEqual(['Lã Bố thần thánh', 'Chiến thần nổi giận', null]);
+    expect(groups[1].querySelector('.note')!.textContent!.trim()).toBe('Lã Bố có các kỹ năng này khi biến thân.');
     expect(lines.join(' ')).toContain('trùng chỉnh');
     expect(lines.join(' ')).not.toMatch(/bị loại|gục/);
   });

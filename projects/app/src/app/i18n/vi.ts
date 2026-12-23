@@ -913,6 +913,8 @@ export const vi: Messages = {
   'rules.identity.hulaoGate.win2': 'Lã Bố thắng ngay khi cả ba Liên quân cùng ở trạng thái hưu chỉnh.',
   'rules.identity.hulaoGate.win3': 'Giết người không có thưởng hay phạt. Kỹ năng Chủ công không có tác dụng.',
   'rules.identity.hulaoGate.skillsHead': 'Kỹ năng',
+  'rules.identity.hulaoGate.skillsEnragedNote': 'Lã Bố có các kỹ năng này khi biến thân.',
+  'rules.identity.hulaoGate.skillsAlliesHead': 'Kỹ năng của Liên quân',
   'rules.identity.landlord.library': 'Tướng và bài lấy từ bộ bài Vương triều chiến: xem [[/wiki/identity/generals|Tướng]].',
   'rules.identity.landlord.basedOn': 'Đấu địa chủ chơi như Vương triều chiến (xem [[/wiki/rules/identity/overview|Tổng quan]]), với các khác biệt dưới đây.',
   'rules.identity.landlord.setupHead': 'Khác biệt khi chuẩn bị',
