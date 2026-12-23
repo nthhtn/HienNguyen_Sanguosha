@@ -53,6 +53,8 @@ export const en = {
   'choice.label.gallopingMore': 'Draw 1 More Card, No Sha',
   'choice.label.gallopingLess': 'Draw 1 Fewer Card, Extra Sha',
   'choice.label.whirlwindDamage': 'Deal 1 Damage',
+  'choice.label.drowningDiscard': 'Discard All Your Equipment',
+  'choice.label.drowningDamage': 'Take 1 Thunder Damage',
   'choice.label.burnDiscard': 'Discard {n} of Your Cards',
   'choice.label.burnDamage': 'Take 1 Fire Damage',
   'choice.label.addTarget': 'Add 1 Target',

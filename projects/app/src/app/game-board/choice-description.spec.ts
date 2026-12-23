@@ -69,6 +69,19 @@ describe('describeChoice', () => {
     expect(describeChoice(state(choice('harvest', 'take')), 'seat-0')).toEqual({ title: 'Harvest', prompt: 'Choose a card to take', confirmLabel: 'Take' });
   });
 
+  it("a Tool's label choice (Drowning): choose one, with translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'drowning-discard', shows: { kind: 'label', text: 'Discard All Your Equipment' }, effects: [] },
+      { id: 'drowning-damage', shows: { kind: 'label', text: 'Take 1 Thunder Damage' }, effects: [] },
+    ];
+    const pick: PendingChoice = { ...choice('drowning', 'discard', 'seat-0'), verb: 'pick', options };
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(state(pick), 'seat-0')).toEqual({ title: 'Drowning', prompt: 'Choose one', confirmLabel: 'Choose' });
+    expect(describeChoice(state(pick), 'seat-0', viTr)).toMatchObject({ prompt: 'Chọn một', confirmLabel: 'Chọn' });
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ toàn bộ trang bị', 'Chịu 1 sát thương sét']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Your Equipment', 'Take 1 Thunder Damage']);
+  });
+
   it('is null when the viewer has no choice to make', () => {
     expect(describeChoice(state(choice('steal', 'take', 'seat-1')), 'seat-1')).toBeNull();
     expect(describeChoice(state(), 'seat-0')).toBeNull();

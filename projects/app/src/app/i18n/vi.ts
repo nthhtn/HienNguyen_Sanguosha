@@ -52,6 +52,8 @@ export const vi: Messages = {
   'choice.label.gallopingMore': 'Rút thêm 1 lá bài, không dùng Sát trong lượt',
   'choice.label.gallopingLess': 'Rút ít hơn 1 lá bài, thêm 1 Sát, không giới hạn khoảng cách',
   'choice.label.whirlwindDamage': 'Gây 1 sát thương',
+  'choice.label.drowningDiscard': 'Bỏ toàn bộ trang bị',
+  'choice.label.drowningDamage': 'Chịu 1 sát thương sét',
   'choice.label.burnDiscard': 'Bỏ {n} lá bài của bạn',
   'choice.label.burnDamage': 'Chịu 1 sát thương lửa',
   'choice.label.addTarget': 'Thêm 1 mục tiêu',
