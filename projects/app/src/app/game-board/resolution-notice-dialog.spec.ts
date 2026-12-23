@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import type { GameState } from 'engine';
-import type { ResolutionNoticeContent } from 'content';
+import { generalDisplayData, LUBU_FLIPPED_MARK, type ResolutionNoticeContent } from 'content';
+import { I18n } from '../i18n/i18n.service';
 import { NOTICE_ENTRY_MS, NOTICE_SECONDS, noticeForce, ResolutionNoticeDialog } from './resolution-notice-dialog';
 
 const seat = (id: string, kingdom: string, main: string, hp = 3) => ({
@@ -22,17 +23,23 @@ const content = (over: Partial<ResolutionNoticeContent> = {}): ResolutionNoticeC
   ...over,
 });
 
-function render(c: ResolutionNoticeContent) {
+function render(c: ResolutionNoticeContent, gameState: GameState = state) {
   const close = jest.fn();
-  TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: { content: c, state } }, { provide: MatDialogRef, useValue: { close } }] });
+  TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: { content: c, state: gameState } }, { provide: MatDialogRef, useValue: { close } }] });
   const fixture = TestBed.createComponent(ResolutionNoticeDialog);
   fixture.detectChanges();
   return { fixture, el: fixture.nativeElement as HTMLElement, close };
 }
 
 describe('ResolutionNoticeDialog', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    localStorage.clear();
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    localStorage.clear();
+  });
 
   it('names its source like the Compete and Judgment popups do: the card, or the General and its skill', () => {
     expect(render(content()).el.querySelector('.source .who')!.textContent!.trim()).toBe('Blaze');
@@ -40,6 +47,28 @@ describe('ResolutionNoticeDialog', () => {
     const skill = render(content({ source: { kind: 'skill', id: 'resurgence', seatId: 'seat-0' } }));
     expect(skill.el.querySelector('.source .who')!.textContent).toContain('Zhou Yu');
     expect(skill.el.querySelector('.source .who')!.textContent).toContain('Resurgence');
+  });
+
+  describe("a Hulao Gate Lü Bu's skill notice", () => {
+    const lubuState = (marks?: Record<string, number>) =>
+      ({ ...state, seats: [{ ...seat('seat-0', 'Qun', 'lu-bu'), role: 'lubu', marks }, seat('seat-1', 'Wei', 'cao-cao', 2)] }) as unknown as GameState;
+    const skillNotice = content({ source: { kind: 'skill', id: 'matchless', seatId: 'seat-0' } });
+
+    it('titles the real General in English and Vietnamese, and shows the picture of the form', async () => {
+      const divine = render(skillNotice, lubuState());
+      expect(divine.el.querySelector('.source .who')!.textContent).toContain(generalDisplayData('lu-bu', 'en')!.name);
+      expect(divine.el.querySelector('.source .who')!.textContent).not.toContain('Hulao');
+      expect(divine.el.querySelector('.source app-card-art img')!.getAttribute('src')).toContain('hulao-lu-bu.webp');
+      TestBed.resetTestingModule();
+      const enraged = render(skillNotice, lubuState({ [LUBU_FLIPPED_MARK]: 1 }));
+      expect(enraged.el.querySelector('.source .who')!.textContent).not.toContain('Hulao');
+      expect(enraged.el.querySelector('.source .who')!.textContent).not.toContain('Enraged');
+      expect(enraged.el.querySelector('.source app-card-art img')!.getAttribute('src')).toContain('hulao-lu-bu-enraged.webp');
+      await TestBed.inject(I18n).setLocale('vi');
+      enraged.fixture.detectChanges();
+      expect(enraged.el.querySelector('.source .who')!.textContent).toContain(generalDisplayData('lu-bu', 'vi')!.name);
+      expect(enraged.el.querySelector('.source .who')!.textContent).not.toContain('Hulao');
+    });
   });
 
   it('names the card Blaze turned up, under the picture and in the step', () => {

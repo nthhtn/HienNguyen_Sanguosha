@@ -280,6 +280,18 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - Another death listener of another seat matters in Hulao Gate, or Retreat's discard is next reworked.
 
+### Hulao Gate: Lü Bu's form picture is missing where no seat is known
+
+- **Priority.** Not ranked: Hulao Gate only.
+
+- **What is missing.**
+  - Lü Bu keeps his normal art wherever a picture is drawn from a General id alone, with no seat or flip mark to read.
+  - These are the General picks in the selection panel and the choice dialog, and the Compete, Judgment and Ask panels.
+- **Why it waits.**
+  - Each needs its seat passed down to the picture; the cost is small and the seat tiles, dialogs and victory board, where the form is seen, are done.
+- **Revisit when.**
+  - A Hulao Gate screen shows Lü Bu in one of those panels and the old art looks wrong.
+
 ### Hulao Gate: Retreat is not stored as a result
 
 - **Priority.** Not ranked: Hulao Gate only.

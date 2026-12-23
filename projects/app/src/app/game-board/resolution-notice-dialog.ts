@@ -1,11 +1,11 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { seatPortraitGeneralId } from './lubu-form';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, GameState } from 'engine';
 import { generalInstances } from 'engine';
 import { CARD_BACK_ART_URL, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import { isIdentityState } from '../identity-state';
+import { seatPortraitGeneralId } from './lubu-form';
 import type { Force } from '../labels';
 import { I18n } from '../i18n/i18n.service';
 import type { MessageKey } from '../i18n/messages';
@@ -245,9 +245,8 @@ export class ResolutionNoticeDialog {
   private readonly sourceGeneral = computed(() => {
     const source = this.data.content.source;
     if (source.kind !== 'skill') return null;
-    const seat = this.data.state.seats.find((s) => s.id === source.seatId);
-    const id = seat?.generals?.main.generalDefinitionId;
-    return seat && id && id !== 'hidden' ? seatPortraitGeneralId(seat, id) : null;
+    const id = this.data.state.seats.find((s) => s.id === source.seatId)?.generals?.main.generalDefinitionId;
+    return id && id !== 'hidden' ? id : null;
   });
 
   protected readonly sourceTitle = computed(() => {
@@ -263,7 +262,10 @@ export class ResolutionNoticeDialog {
     const source = this.data.content.source;
     if (source.kind === 'card') return { id: source.id, cropped: true };
     const general = this.sourceGeneral();
-    return general ? { id: general, cropped: false } : null;
+    if (!general) return null;
+    // The picture follows the seat's form (Hulao Gate); the title above keeps the General's own id.
+    const seat = this.data.state.seats.find((s) => s.id === source.seatId);
+    return { id: seat ? seatPortraitGeneralId(seat, general) : general, cropped: false };
   });
 
   // A card per seat, with the seat's name and its Generals that are face up, in the force's colour (as in the target picker).
