@@ -1,7 +1,8 @@
 import { isChained } from 'engine';
 import type { Seat } from 'engine';
+import { isEquipUpgrade } from '../card-play';
 import type { BotRule, BotRuleContext } from './registry';
-import { byRank, isFoe, isTarget, playsOf, seatOf, untargetedPlay } from './tools';
+import { byRank, isFoe, isTarget, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
 
 // The Strategic Advantage cards the bot knows. Allies, foes and targets are as in tools.ts.
 
@@ -9,8 +10,9 @@ const wornCount = (ctx: BotRuleContext, seat: Seat) => ctx.view.zones.find((z) =
 const targetSeats = (ctx: BotRuleContext, targets: { kind: string; seatId?: string }[]): Seat[] =>
   targets.map((t) => seatOf(ctx.view, t.seatId)).filter((s): s is Seat => !!s);
 
-// Drowning (early): at the target wearing the most cards. As the target: the damage at 3 HP or more with 2 or
-// more cards worn, else the equipment is discarded.
+// Drowning (early): at the target wearing the most cards, passing over one whose damage would chain to the bot's
+// side. As the target: the damage at 3 HP or more with 2 or more cards worn, unless it would chain to an ally;
+// else the equipment is discarded.
 export const drowningRule: BotRule = {
   id: 'drowning',
   play: {
@@ -18,10 +20,10 @@ export const drowningRule: BotRule = {
     pick: (ctx) =>
       playsOf(ctx, ctx.legal, 'drowning')
         .map((p) => ({ p, target: targetSeats(ctx, p.targets)[0] }))
-        .filter((t) => !!t.target && isTarget(ctx, t.target) && wornCount(ctx, t.target) > 0)
+        .filter((t) => !!t.target && isTarget(ctx, t.target) && !spreadsToOwnSide(ctx, t.target) && wornCount(ctx, t.target) > 0)
         .sort((x, y) => wornCount(ctx, y.target) - wornCount(ctx, x.target) || byRank(ctx)(x.target, y.target))[0]?.p,
   },
-  choose: (ctx) => (ctx.me.combinedHp >= 3 && wornCount(ctx, ctx.me) >= 2 ? 'drowning-damage' : 'drowning-discard'),
+  choose: (ctx) => (ctx.me.combinedHp >= 3 && wornCount(ctx, ctx.me) >= 2 && !spreadsToOwnSide(ctx, ctx.me) ? 'drowning-damage' : 'drowning-discard'),
 };
 
 // Fight Together (late): on the group where unchained foes outnumber unchained allies, the bot counted as an
@@ -57,6 +59,20 @@ export const allianceFeastRule: BotRule = {
         .sort((x, y) => x.theirs.length - y.theirs.length)[0]?.p,
   },
   choose: (ctx) => (ctx.me.combinedHp < ctx.me.maxCombinedHp ? 'feast-recover' : 'feast-draw'),
+};
+
+// Iron Armor: preferred (ARMOR_ORDER). Worn before the general equip rule, so it takes an empty slot ahead of
+// another armor in hand, and replaces a worse one.
+export const ironArmorRule: BotRule = {
+  id: 'iron-armor',
+  play: {
+    when: 'equip',
+    pick: (ctx) => {
+      const worn = (ctx.view.zones.find((z) => z.id === ctx.me.equipped.zoneId)?.cards ?? []).map((c) => c.definitionId);
+      const armorWorn = worn.some((id) => ctx.registry.cards.get(id)?.equipSlot === 'armor');
+      return !armorWorn || isEquipUpgrade(ctx.registry, 'iron-armor', worn) ? untargetedPlay(playsOf(ctx, ctx.legal, 'iron-armor')) : undefined;
+    },
+  },
 };
 
 // Breastplate: always used, as the damage asked about would take all the wearer's HP.

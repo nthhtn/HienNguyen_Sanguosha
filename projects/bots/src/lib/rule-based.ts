@@ -305,6 +305,18 @@ function decide(
     const peach = plays.find((p) => untargeted(p) && definitionIdOf(view, p.cardInstanceId) === 'peach');
     if (peach && self.combinedHp < self.maxCombinedHp && (!rules.peach || peachWorthPlaying(view, self))) return take(peach);
 
+    // The registry's Play Phase rules, in insertion order: before the general equip rule, or before the
+    // existing ladder's early or late skills.
+    const rulePlay = (when: NonNullable<BotRule['play']>['when']) => {
+      for (const rule of features.rules?.values() ?? []) {
+        const action = rule.play?.when === when ? rule.play.pick(ruleContext(self)) : undefined;
+        if (action) return action;
+      }
+      return undefined;
+    };
+    const equipRule = rulePlay('equip');
+    if (equipRule) return take(equipRule);
+
     // Equip into an empty slot; with the equipment rule, also swap a worn weapon or armor for a better one.
     const wornIds = (view.zones.find((z) => z.id === self.equipped.zoneId)?.cards ?? []).map((c) => c.definitionId);
     const equipment = plays.find((p) => {
@@ -323,14 +335,6 @@ function decide(
     const peachGarden = untargetedOf('peach-garden');
     if (peachGarden && self.combinedHp < self.maxCombinedHp) return take(peachGarden);
 
-    // The registry's Play Phase rules, in insertion order, before the existing ladder's early or late skills.
-    const rulePlay = (when: 'early' | 'late') => {
-      for (const rule of features.rules?.values() ?? []) {
-        const action = rule.play?.when === when ? rule.play.pick(ruleContext(self)) : undefined;
-        if (action) return action;
-      }
-      return undefined;
-    };
     // The legacy active skills, without any skill a registry rule owns.
     const unruled = features.rules ? legal.filter((a) => !(a.kind === 'UseSkillAction' && a.owner.kind === 'general' && ruled(a.owner.skillId))) : legal;
 

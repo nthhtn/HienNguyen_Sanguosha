@@ -12,7 +12,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'hail-of-arrows', 'barbarians', 'peach-garden',
   // Cards: Weapon, Armor and Mount; none asks for a decision, or the ladder handles the ask.
   'crossbow', 'black-pommel', 'gender-swords', 'ice-sword', 'wu-six-swords', 'axe', 'serpent-spear', 'longbow',
-  'eight-trigrams', 'black-shield', 'silver-lion', 'wood-armor', 'iron-armor',
+  'eight-trigrams', 'black-shield', 'silver-lion', 'wood-armor',
   'shadow-runner', 'storm-runner', 'di-lu', 'da-yuan', 'red-hare', 'zi-xing', 'jing-fan',
   // Skills (not compulsory, not Lord) with an active, a conversion or a trigger.
   'astrology', 'fire-strategy', 'see-through', 'fighting-saint',

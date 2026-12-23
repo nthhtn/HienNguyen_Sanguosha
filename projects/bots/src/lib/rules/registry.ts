@@ -22,8 +22,8 @@ export interface BotRuleContext {
 // a rule fills in only the decisions it has an opinion on, and returns undefined to leave the rest to the ladder.
 export interface BotRule {
   id: string;
-  // A Play Phase action: tried early or late in the ladder.
-  play?: { when: 'early' | 'late'; pick(ctx: BotRuleContext): Action | undefined };
+  // A Play Phase action: tried before the general equip rule, or early or late in the ladder.
+  play?: { when: 'equip' | 'early' | 'late'; pick(ctx: BotRuleContext): Action | undefined };
   // Whether to use an optional ability when asked.
   wantsToUse?(ctx: BotRuleContext, choice: PendingChoice): boolean;
   // The cards or seats to pick for a selection, or 'cancel'.

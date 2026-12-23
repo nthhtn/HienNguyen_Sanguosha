@@ -14,6 +14,10 @@ const alliesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => s.id !=
 export const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
 const foesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => isFoe(ctx, s));
 export const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
+// Whether fire or thunder damage to `seat` would pass along chains to the bot or an ally: `seat` is chained, and
+// so is one of them besides it.
+export const spreadsToOwnSide = (ctx: BotRuleContext, seat: Seat) =>
+  isChained(ctx.view, seat.id) && [ctx.me, ...alliesOf(ctx)].some((s) => s.id !== seat.id && isChained(ctx.view, s.id));
 
 // The plays of a card, from `actions`, by its definition id.
 export const playsOf = (ctx: BotRuleContext, actions: Action[], definitionId: string): PlayCard[] =>

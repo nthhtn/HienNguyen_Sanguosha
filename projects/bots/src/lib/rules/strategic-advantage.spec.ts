@@ -38,6 +38,25 @@ describe('rules/strategic-advantage: Drowning', () => {
     expect(seatIdsOf(holdingFire(s, 'seat-c'))).toEqual(['seat-b']);
   });
 
+  // seat-d is Wei like the bot: its ally. Thunder damage on a chained seat passes to every other chained seat.
+  const chains = (equip: Record<string, number>, ...ids: string[]) =>
+    chained(
+      table({ ...hand, ...Object.fromEntries(Object.entries(equip).map(([id, n]) => [`${id}:equip`, worn(id, n)])) }, { kingdoms: { 'seat-d': 'Wei' } }),
+      ...ids,
+    );
+
+  it.each(['seat-a', 'seat-d'])('drowning: passes over a chained foe while %s is chained', (own) => {
+    expect(seatIdsOf(decide(chains({ 'seat-b': 1, 'seat-c': 2 }, 'seat-c', own)))).toEqual(['seat-b']);
+  });
+
+  it('drowning: kept when the only target would chain the damage to an ally', () => {
+    expect(decide(chains({ 'seat-c': 2 }, 'seat-c', 'seat-d')).kind).toBe('EndPhaseAction');
+  });
+
+  it('drowning: at a chained foe while its own side is unchained', () => {
+    expect(seatIdsOf(decide(chains({ 'seat-b': 1, 'seat-c': 2 }, 'seat-c')))).toEqual(['seat-c']);
+  });
+
   it('drowning: kept when only allies wear something', () => {
     const s = table({ ...hand, 'seat-d:equip': worn('seat-d', 2) }, { kingdoms: { 'seat-d': 'Wei' } });
     expect(decide(s).kind).toBe('EndPhaseAction');
@@ -45,6 +64,18 @@ describe('rules/strategic-advantage: Drowning', () => {
 
   const asTarget = (hp: number, count: number) =>
     playAt(table({ 'seat-b:hand': [card('dr', 'drowning')], 'seat-a:equip': worn('seat-a', count) }, { owner: 'seat-b', hp: { 'seat-a': hp } }), 'seat-b', 'dr', ['seat-a']);
+
+  it.each([
+    [['seat-a', 'seat-d'], 'drowning-discard'],
+    [['seat-a', 'seat-c'], 'drowning-damage'],
+    [['seat-d'], 'drowning-damage'],
+  ])('drowning as target: with %j chained picks %s', (ids, option) => {
+    const s = playAt(
+      table({ 'seat-b:hand': [card('dr', 'drowning')], 'seat-a:equip': worn('seat-a', 2) }, { owner: 'seat-b', kingdoms: { 'seat-d': 'Wei' } }),
+      'seat-b', 'dr', ['seat-a'],
+    );
+    expect(picked(decide(chained(s, ...ids)))).toBe(option);
+  });
 
   it.each([
     [3, 2, 'drowning-damage'],
@@ -111,15 +142,24 @@ describe('rules/strategic-advantage: armor', () => {
     expect(decide(table({ 'seat-a:hand': [card('ar', armor)] }))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'ar' });
   });
 
-  // Only a policy with the equipment card-play rule swaps a worn armor.
-  const swapping = createRuleBasedPolicy('test-swap', weakestFirst, ALL_CARD_PLAY_RULES);
-
   it.each(['silver-lion', 'eight-trigrams'])('armor: Iron Armor replaces a worn %s', (armor) => {
     const s = table({ 'seat-a:hand': [card('ir', 'iron-armor')], 'seat-a:equip': [card('old', armor)] });
-    expect(decideWith(swapping, s)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'ir' });
+    expect(decide(s)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'ir' });
   });
 
+  it('armor: Iron Armor goes on an empty slot before another armor in hand', () => {
+    const s = table({ 'seat-a:hand': [card('et', 'eight-trigrams'), card('ir', 'iron-armor')] });
+    expect(decide(s)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'ir' });
+  });
+
+  it('armor: a second Iron Armor is not played over a worn one', () => {
+    const s = table({ 'seat-a:hand': [card('i2', 'iron-armor')], 'seat-a:equip': [card('ir', 'iron-armor')] });
+    expect(decide(s).kind).toBe('EndPhaseAction');
+  });
+
+  // The order itself, under a policy that swaps every worn armor for a better one.
   it('armor: Eight Trigrams does not replace a worn Iron Armor', () => {
+    const swapping = createRuleBasedPolicy('test-swap', weakestFirst, ALL_CARD_PLAY_RULES);
     const s = table({ 'seat-a:hand': [card('et', 'eight-trigrams')], 'seat-a:equip': [card('ir', 'iron-armor')] });
     expect(decideWith(swapping, s).kind).toBe('EndPhaseAction');
   });
