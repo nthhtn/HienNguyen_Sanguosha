@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Pan Zhang and Ma Zhong",
+  "nameZh": "潘璋 & 马忠",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Seize Weapon",
+      "nameZh": "夺刀",
+      "text": "When Pan Zhang and Ma Zhong are damaged by a Sha, they may discard 1 card to take the Weapon of the attacker and place it in their hand."
+    },
+    {
+      "name": "Silent Arrow",
+      "nameZh": "暗箭",
+      "text": "Compulsory. When Pan Zhang and Ma Zhong deal damage to a character who does not have them in their attack range, the damage is increased by 1."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-21",
+    "genderFrom": "developer (2026-12-21)",
+    "statsFrom": "developer (2026-12-21): Wu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-pan-zhang-and-ma-zhong"
+  },
+  "title": "Tigers that Capture Dragons",
+  "titleZh": "擒龙伏虎"
+}

@@ -24,6 +24,7 @@ import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
+import { REWRITE_TARGETS_FLAG } from '../rules/cardFlags';
 
 export interface EngineContext {
   registry: ContentRegistry;
@@ -309,6 +310,31 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
     return { state: queueFront(used.state, rewritten.after), events: used.events };
   }
 
+  // End the turn now: first let the dying rounds queued behind this effect finish, then drop the rest and go on to the next turn.
+  if (current.kind === 'EndTurnEffect') {
+    const queue = state.resolutionQueue ?? [];
+    if (!current.settled) {
+      const dying = queue.filter((item) => item.kind === 'DyingEffect');
+      return { state: withQueue(state, [...dying, { kind: 'EndTurnEffect', settled: true }]), events: [] };
+    }
+    // Phase 'End' with nothing queued: the loop moves straight on to the next turn without entering the End Phase.
+    return { state: { ...withQueue(sweepProcessing(state), []), phase: 'End' }, events: [] };
+  }
+
+  // The card played under REWRITE_TARGETS_FLAG, now that its triggers have run: it resolves at the targets it was played at,
+  // or at those a trigger set (SetCardTargetsEffect).
+  if (current.kind === 'PlayCardEffectsEffect') {
+    const targets = state.turn.cardTargets ?? current.targets;
+    const { cardTargets: _spent, ...turn } = state.turn;
+    const cleared: GameState = { ...state, turn };
+    const effects = lookupCard(ctx.registry, current.card.as).play(
+      cleared,
+      { seatId: current.seatId, cardInstanceId: current.card.physical[0]?.instanceId ?? '', card: current.card, targets, ...(current.free ? { free: true } : {}) },
+      ctx.registry
+    ) as Effect[];
+    return { state: queueFront(cleared, [...effects, ...rewritten.after]), events: [] };
+  }
+
   const applied = isLifecycleEffect(current)
     ? applyLifecycleEffect(state, current, ctx.registry)
     : isJudgmentStepEffect(current)
@@ -441,18 +467,28 @@ function useCard(state: GameState, seatId: string, used: UsedCard, options: UseO
   };
   const afterLog = logged(pending ? { ...state, pendingResponse: null } : state, [event]);
   const cardInstanceId = used.physical[0]?.instanceId ?? '';
-  const effects = definition.play(
-    afterLog,
-    {
-      seatId,
-      cardInstanceId,
-      card: used,
-      targets: options.targets,
-      ...(pending ? { respondingTo: pending.id, answering: pending } : {}),
-      ...(options.free ? { free: true } : {}),
-    },
-    ctx.registry
-  ) as Effect[];
+  // While a skill holds REWRITE_TARGETS_FLAG for the turn owner, the next Basic or non-delay Tool they play with chosen targets
+  // resolves later (PlayCardEffectsEffect, after the card's triggers), so a trigger may rewrite its targets.
+  const rewritable =
+    !pending &&
+    options.targets.length > 0 &&
+    seatId === afterLog.turn.ownerSeatId &&
+    !!afterLog.turn.flags?.[REWRITE_TARGETS_FLAG] &&
+    (definition.category === 'basic' || (definition.category === 'tool' && !definition.delayed));
+  const effects = rewritable
+    ? ([{ kind: 'PlayCardEffectsEffect', seatId, card: used, targets: options.targets, ...(options.free ? { free: true as const } : {}) }] as Effect[])
+    : (definition.play(
+        afterLog,
+        {
+          seatId,
+          cardInstanceId,
+          card: used,
+          targets: options.targets,
+          ...(pending ? { respondingTo: pending.id, answering: pending } : {}),
+          ...(options.free ? { free: true } : {}),
+        },
+        ctx.registry
+      ) as Effect[]);
   // Counted when played, for per-turn limits, whatever happens next.
   const plays = afterLog.turn.cardPlays ?? {};
   const counted: GameState = options.counted
@@ -494,7 +530,7 @@ function continueSelection(state: GameState, selection: PendingSelection, ids: s
   switch (then.kind) {
     case 'discard': {
       const discardPileId = requireZoneOfKind(state.zones, 'discardPile').id;
-      const moves: Effect[] = ids.map((id) => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: discardPileId }));
+      const moves: Effect[] = ids.map((id) => ({ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: discardPileId, discard: true as const }));
       return { state: queueFront(state, [...moves, ...(then.then ?? [])]), events: [] };
     }
     case 'card-step':
@@ -657,7 +693,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const discardPile = requireZoneOfKind(state.zones, 'discardPile');
       const left = state.turn.discardsLeft;
       const owing: GameState = left === undefined ? state : { ...state, turn: { ...state.turn, discardsLeft: Math.max(0, left - 1) } };
-      return { state: queueFront(owing, [{ kind: 'MoveCardEffect', cardInstanceId: action.cardInstanceId, toZoneId: discardPile.id }]), events: [] };
+      return { state: queueFront(owing, [{ kind: 'MoveCardEffect', cardInstanceId: action.cardInstanceId, toZoneId: discardPile.id, discard: true }]), events: [] };
     }
 
     case 'ConfirmRevealsAction': {

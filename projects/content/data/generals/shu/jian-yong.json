@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Jian Yong",
+  "nameZh": "简雍",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Persuade",
+      "nameZh": "巧说",
+      "text": "At the beginning of his Play Phase, Jian Yong can compete with any other character. If he wins, he can increase or decrease the number of targets of his next Basic or non-delay Tool card by 1 for this turn. There are no range restrictions for the extra target. If he loses, he cannot use any Tool cards for the rest of his turn."
+    },
+    {
+      "name": "Ignore Formalities",
+      "nameZh": "纵适",
+      "text": "Whenever Jian Yong competes, he can keep the loser's competition card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Shu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-jian-yong"
+  },
+  "title": "Leisurely and Carefree as the Wind",
+  "titleZh": "优游风议"
+}

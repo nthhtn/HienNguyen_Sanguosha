@@ -85,7 +85,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     const failures: string[] = [];
     let hearts = false;
     let tears = false;
-    for (let seed = 1; seed <= 400 && !(hearts && tears); seed++) {
+    for (let seed = 1; seed <= 1500 && !(hearts && tears); seed++) {
       const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
       const { finalState } = runGame(initial, ctx, seed * 23 + 9, 30000, 'rule-based');
       const violations = checkInvariants(finalState, registry);
@@ -100,7 +100,7 @@ describe('simulated Identity games with the OKF 2011 Generals', () => {
     expect(failures).toEqual([]);
     expect(hearts).toBe(true);
     expect(tears).toBe(true);
-  }, 1200000);
+  }, 3600000);
 
   it('rule-based bots: Xu Shu, once chosen, has Tools cancelled with Speechless and recommends a seat, with no invariant broken', () => {
     const failures: string[] = [];

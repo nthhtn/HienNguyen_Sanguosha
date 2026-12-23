@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Guo Huai",
+  "nameZh": "郭淮",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Refined Strategy",
+      "nameZh": "精策",
+      "text": "At the beginning of his Discard Phase, Guo Huai may draw 2 cards if he has used at least X cards during his turn, X being his HP at the beginning of his Discard Phase."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Wei, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-guo-huai"
+  },
+  "title": "Seeking Harmony",
+  "titleZh": "垂问秦雍"
+}

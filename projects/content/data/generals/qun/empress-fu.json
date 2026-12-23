@@ -1,0 +1,29 @@
+{
+  "gender": "female",
+  "maxHp": 3,
+  "name": "Empress Fu",
+  "nameZh": "伏皇后",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Anxious Fear",
+      "nameZh": "惴恐",
+      "text": "If Empress Fu is hurt, she may compete with another character at the start of their turn. If she wins, they skip their Play Phase. If she loses, their distance to her counts as 1 until the end of that turn."
+    },
+    {
+      "name": "Plead",
+      "nameZh": "求援",
+      "text": "When Empress Fu is targeted by a Sha, she may choose a third character who has cards in their hand. This character must reveal 1 card and give it to Empress Fu. If the revealed card is not a Shan, this character also becomes a target of the Sha."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-21",
+    "genderFrom": "developer (2026-12-21)",
+    "statsFrom": "developer (2026-12-21): Qun, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-empress-fu"
+  },
+  "title": "Desperate Last Note",
+  "titleZh": "孤注一掷"
+}

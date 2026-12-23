@@ -4,7 +4,7 @@ import { cardsNeeded, colourOf, conversionCards, conversionsOf, sameAbilityOwner
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { wantsWind, windChoice, windSelection } from './wind';
-import { fireChoice, wantsFire, wantsFireActive } from './fire';
+import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
 import { forestChoice, forestSelection, wantsForest, wantsForestActive } from './forest';
 import { mountainChoice, mountainSelection, wantsMountain, wantsMountainActive } from './mountain';
 
@@ -115,6 +115,10 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'wisdom-and-foolishness': // a card for free, and the source may discard
     case 'paternal-souls': // 2 cards for free, and a chance at Roar and Fighting Saint
     case 'aspiration': // it saves him from the Brink of Death, once
+    case 'weigh-the-elephant': // free cards after damage
+    case 'refined-strategy': // 2 free cards, only offered when the count is met
+    case 'fallen-heir': // free cards from foes (the seats are picked next, foes only)
+    case 'ignore-formalities': // keeping the loser's card is free
     case 'plotting-for-power': // draws first, then sets the weakest card aside as a Rite
     case 'secret-plan': // a judgment for free cards, given to an ally or kept
       return true;
@@ -130,6 +134,40 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase).
     case 'self-defense':
       return me.maxCombinedHp - me.combinedHp >= 2;
+    // Persuade: with a card of 9 or more to compete with, and a foe holding cards.
+    case 'persuade':
+      return handCards(view, me).some((c) => c.rank >= 9) && others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0);
+    // Dragon Roar: for himself or an ally, with a spare card to discard (target is the Sha's user).
+    case 'dragon-roar':
+      return (!target || target.id === me.id || isAlly(me, target, view)) && ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Vanishing Act: only against a non-ally.
+    case 'vanishing-act':
+      return !!target && !isAlly(me, target, view) && target.id !== me.id;
+    case 'anxious-fear': {
+      const starter = view.seats.find((s) => s.id === view.turn.ownerSeatId);
+      return !!starter && !isAlly(me, starter, view) && handCards(view, me).some((c) => c.rank >= 9);
+    }
+    // Nerves of Steel: the card is free; ending a foe's turn is worth it, ending his own only when little is left to play.
+    // Release Into Abyss: a spare card back on the pile is a free option; a good card is always worth it.
+    case 'plead': // a free card, at a bystander's cost
+    case 'extermination': // a second target for the same card (the seat is picked next, foes only)
+    case 'release-into-abyss':
+    case 'blunt-words': // a free card or heal for an ally (the seat is picked next)
+      return true;
+    case 'nerves-of-steel': {
+      const turnOwner = view.seats.find((s) => s.id === view.turn.ownerSeatId);
+      if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
+      return !isAlly(me, turnOwner, view);
+    }
+    // Seize Weapon: a Weapon is worth a spare card (never a Peach or Shan).
+    case 'seize-weapon':
+      return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Defense Strategy: against a non-ally source (it costs a card of ours to show, none is lost).
+    case 'defense-strategy':
+      return !!target && target.id !== me.id && !isAlly(me, target, view);
+    // Benevolence: only for an ally on the Brink of Death (it costs his hand and a turn); never for a foe.
+    case 'benevolence':
+      return !!target && target.id !== me.id && isAlly(me, target, view);
     case 'strong-wine':
       return !target || target.id === me.id || isAlly(me, target, view);
     // Soar (Landlord): only to rid itself of Lightning or Indulgence (Capture), holding 3 hand cards or more, and
@@ -190,6 +228,55 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
   const eligible = selection.eligibleIds;
   const hand = new Set(handCards(view, me).map((c) => c.instanceId));
   switch (baseSkillId(selection.reason.abilityId)) {
+    // Corporal Punishment: a foe with the most cards, then the one least useful hand card; the target's discard and Defense
+    // Strategy's show and discard are the least useful card offered.
+    // Persuade: compete with the foe holding the fewest cards (the likeliest low card); the cards of the compete itself follow
+    // the shared compete policy.
+    case 'persuade': {
+      if (selection.of !== 'seats') return fireSelection(view, me, selection, registry, rank);
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Anxious Fear: only against a foe, with a card of 9 or more. Plead: the foe holding the most cards (never an ally).
+    case 'plead': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) - handSize(view, a));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Extermination: the extra target is a non-ally for a harmful Tool.
+    case 'extermination': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Blunt Words: an ally holding the fewest cards (himself otherwise), a hurt one first; never a foe.
+    case 'blunt-words': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const friends = seats.filter((s) => s.id === me.id || isAlly(me, s, view)).sort((a, b) => Number(b.combinedHp < b.maxCombinedHp) - Number(a.combinedHp < a.maxCombinedHp) || handSize(view, a) - handSize(view, b));
+      return [(friends[0] ?? me).id];
+    }
+    case 'dragon-roar':
+    case 'seize-weapon':
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
+    // it values least (they are the foe's, so any 2).
+    case 'fallen-heir': {
+      if (selection.of === 'seats') {
+        const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+        const foes = seats.filter((s) => !isAlly(me, s, view)).sort((a, b) => handSize(view, b) + equipCountOf(view, b.id) - (handSize(view, a) + equipCountOf(view, a.id)));
+        return foes.length > 0 ? foes.slice(0, 2).map((s) => s.id) : 'cancel';
+      }
+      return eligible.slice(0, 2);
+    }
+    case 'corporal-punishment':
+    case 'defense-strategy': {
+      if (selection.of === 'seats') {
+        const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+        const foes = seats.filter((s) => !isAlly(me, s, view));
+        return [[...(foes.length > 0 ? foes : seats)].sort((a, b) => handSize(view, b) - handSize(view, a))[0].id];
+      }
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    }
     // Soar: the 2 cards it can best spare.
     case 'soar':
       return leastUseful(view, registry, eligible).slice(0, selection.min);
@@ -402,6 +489,21 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Prudence: a seat of her Kingdom draws; an ally, else the first seat offered.
     case 'kingdomWars:prudence':
       return harmless?.id ?? null;
+    // Corporal Punishment: the target discards a spare card of another type, else turns over. Defense Strategy: the source
+    // discards a spare card of another type, else lets him recover.
+    case 'corporal-punishment':
+    case 'defense-strategy': {
+      const discard = choice.options.find((o) => o.id.endsWith('-discard'));
+      const spareOther = ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 2);
+      return discard && spareOther ? discard.id : (choice.options.find((o) => !o.id.endsWith('-discard'))?.id ?? null);
+    }
+    // Weigh the Elephant: the most valuable card that still fits under 13, then Done.
+    case 'weigh-the-elephant': {
+      const fitting = choice.options.filter((o) => o.shows.kind === 'card' && !o.disabled);
+      if (fitting.length === 0) return 'done';
+      const worth = (id: string) => keepRank(view, registry, id);
+      return fitting.reduce((best, o) => (worth(o.id) > worth(best.id) ? o : best)).id;
+    }
     // Winning Hearts: every heart is worth taking.
     case 'winning-hearts':
       return 'take';
@@ -611,6 +713,15 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const mine = handSize(view, me);
       return others(view, me).some((s) => (!isAlly(me, s, view) && handSize(view, s) + 2 > mine) || (isAlly(me, s, view) && handSize(view, s) < 3)) || mine < 2;
     }
+    // Fallen Heir (the attack other seats make on him): when he is a foe within reach, the Sha is offered only then; spend 2
+    // Betrayals when he is hurt or weak.
+    case 'fallen-heir': {
+      const heir = others(view, me).find((s) => s.generals?.main.generalDefinitionId === 'liu-feng' && !isAlly(me, s, view));
+      return !!heir && heir.combinedHp <= 2;
+    }
+    // Corporal Punishment: a foe holding cards, and a card to spare.
+    case 'corporal-punishment':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 2);
     // Pity: an ally to receive a card and a foe holding more cards than it.
     case 'pity': {
       const mates = others(view, me).filter((s) => isAlly(me, s, view));
@@ -642,7 +753,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

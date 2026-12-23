@@ -1,6 +1,11 @@
-import type { CardInstance, Effect, GameState, GeneralOwner } from 'engine';
+import type { CardInstance, ContentRegistry, Effect, GameState, GeneralOwner } from 'engine';
+import { skillsInPlay } from 'engine';
 import { handOf } from './queries';
-import { discardMoves, isLiving, selectionOf, skillStep, type SkillStep, used } from './skills';
+import { ask, discardMoves, handZoneId, isLiving, selectionOf, skillStep, type SkillStep, used } from './skills';
+
+// The skill that lets a seat keep the loser's competition card (Jian Yong's Ignore Formalities): whenever the seat competes,
+// as the user or the target, it is asked before the cards are discarded.
+export const COMPETE_KEEPER_SKILL = 'ignore-formalities';
 
 // Competing (stage 9 spec): the user picks a hand card face down, then the
 // target does; both are shown and discarded; the user wins only with a
@@ -31,7 +36,7 @@ const carried = (step: SkillStep): Record<string, unknown> => {
 };
 
 // The competing steps; null for any other step (the skill handles it).
-export function competeStep(state: GameState, step: SkillStep): Effect[] | null {
+export function competeStep(state: GameState, step: SkillStep, registry?: ContentRegistry): Effect[] | null {
   const { owner } = step;
   const target = step.data?.['target'] as string;
   if (step.step === 'compete-user') {
@@ -53,10 +58,23 @@ export function competeStep(state: GameState, step: SkillStep): Effect[] | null 
     const targetCard = findCard(state, firstPicked(step));
     if (!userCard || !targetCard) return [];
     const won = userCard.rank > targetCard.rank;
+    const both = [userCard.instanceId, targetCard.instanceId];
+    // A competing seat that keeps the loser's card is asked first; declining discards both as always.
+    const keeper = registry
+      ? [owner.seatId, target].flatMap((id) => (isLiving(state, id) ? skillsInPlay(state, id, registry).filter((p) => p.skill.id === COMPETE_KEEPER_SKILL && p.owner.kind === 'general').map((p) => p.owner as GeneralOwner) : []))[0]
+      : undefined;
+    const loserCard = won ? targetCard : userCard;
+    const winnerCard = won ? userCard : targetCard;
+    const keep: Effect[] = keeper
+      ? [
+          ...discardMoves(state, [winnerCard.instanceId]),
+          ...(keeper.seatId === (won ? target : owner.seatId) ? [] : [{ kind: 'MoveCardEffect' as const, cardInstanceId: loserCard.instanceId, toZoneId: handZoneId(state, keeper.seatId) }]),
+        ]
+      : [];
     return [
       { kind: 'ShowCardEffect', seatId: owner.seatId, cardInstanceId: userCard.instanceId, abilityId: owner.skillId },
       { kind: 'ShowCardEffect', seatId: target, cardInstanceId: targetCard.instanceId, abilityId: owner.skillId },
-      ...discardMoves(state, [userCard.instanceId, targetCard.instanceId]),
+      ...(keeper ? [ask(keeper, [used(keeper, 'kept'), ...keep], discardMoves(state, both))] : discardMoves(state, both)),
       used(owner, won ? 'compete-won' : 'compete-lost', target),
       skillStep(owner, step.data?.['resultStep'] as string, { ...carried(step), won, userCard: userCard.instanceId, targetCard: targetCard.instanceId }),
     ];

@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Guan Ping",
+  "nameZh": "关平",
+  "pack": "okf",
+  "year": 2013,
+  "skills": [
+    {
+      "name": "Dragon Roar",
+      "nameZh": "龙吟",
+      "text": "Whenever any player uses a Sha during their Play Phase, Guan Ping can discard any card to allow that player to use 1 additional Sha during that turn. If that Sha is red, Guan Ping draws 1 card."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-18",
+    "genderFrom": "developer (2026-12-18)",
+    "statsFrom": "developer (2026-12-18): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-guan-ping"
+  },
+  "title": "Loyal and Dutiful Son",
+  "titleZh": "忠臣孝子"
+}

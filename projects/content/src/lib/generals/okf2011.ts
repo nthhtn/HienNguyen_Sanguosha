@@ -692,8 +692,8 @@ export const ambush: SkillDefinition = {
       selectionOf(state, owner, { of: 'seats', eligibleIds: ambushable(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'chosen') }, onCancel: [] }),
     ],
   },
-  onStep: (state, step) => {
-    const competing = competeStep(state, step);
+  onStep: (state, step, registry) => {
+    const competing = competeStep(state, step, registry);
     if (competing) return competing;
     const { owner } = step;
     if (step.step === 'chosen') return competeStart(state, owner, (step.data?.['picked'] as string[])[0]!, 'result');

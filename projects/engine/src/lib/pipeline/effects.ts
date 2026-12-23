@@ -37,7 +37,9 @@ export type Effect =
   // `countsAs`: the card counts as that card where it lands (a Tool placed
   // through a conversion).
   // `toTop`: the card goes on top of the destination (the Draw Pile's next card), not under it.
-  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true }
+  // `discard`: the card is being discarded (as a cost, in the Discard Phase, or by a Tool), not used: a skill may redirect it
+  // (Release Into Abyss).
+  | { kind: 'MoveCardEffect'; cardInstanceId: string; toZoneId: string; onlyFrom?: string; countsAs?: string; toTop?: true; discard?: true }
   | { kind: 'EliminateSeatEffect'; seatId: string }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
   // Raises the seat's max HP and its HP by `amount` (Identity's Lord bonus). Logs nothing.
@@ -95,6 +97,15 @@ export type Effect =
   // Sets a flag of the current turn (e.g. skipFlagOf('Play')), or clears it
   // with `value: false`. Flags end with the turn.
   | { kind: 'SetTurnFlagEffect'; flag: string; value?: boolean }
+  // While the REWRITE_TARGETS_FLAG turn flag is set, the turn owner's next card with chosen targets does not resolve
+  // when it is played: this effect, queued after the card's own triggers, does. A trigger may call SetCardTargetsEffect first
+  // to change the targets it resolves at (Persuade).
+  | { kind: 'PlayCardEffectsEffect'; seatId: string; card: UsedCard; targets: Target[]; free?: boolean }
+  | { kind: 'SetCardTargetsEffect'; targets: Target[] }
+  // Ends the current turn at once (Nerves of Steel): the dying rounds already queued behind it are finished first, then everything
+  // else still queued is dropped, the cards in processing go to the Discard Pile, and the next turn begins; no later phase of
+  // this turn runs, not even Discard or End. `settled` marks the second look, after those rounds.
+  | { kind: 'EndTurnEffect'; settled?: true }
   // Judgment, step 1: turn the top card up for `seatId`, for `reader` (which
   // receives `data`). Nothing left to judge with: `otherwise` goes ahead.
   | { kind: 'JudgeEffect'; seatId: string; reader: JudgmentReader; data?: Record<string, unknown>; otherwise?: Effect[] }
@@ -361,6 +372,12 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const { flags: _old, ...turn } = state.turn;
       return { state: { ...state, turn: Object.keys(flags).length > 0 ? { ...turn, flags } : turn }, events: [] };
     }
+    case 'SetCardTargetsEffect':
+      return { state: { ...state, turn: { ...state.turn, cardTargets: effect.targets } }, events: [] };
+    case 'EndTurnEffect':
+      throw new Error(`${effect.kind} needs the registry: resolve it through the pipeline`);
+    case 'PlayCardEffectsEffect':
+      throw new Error(`${effect.kind} needs the registry: resolve it through the pipeline`);
     case 'DyingEffect':
       return applyDying(state, effect);
     case 'OpenArrangementEffect':
