@@ -72,9 +72,9 @@ export function checkCardPlacement(state: GameState, registry?: ContentRegistry)
     }
   }
 
-  // Cards under a Treasure: no more than it holds, and none under a seat that wears no Treasure. A Treasure's cards
-  // leave right after it, but a skill may ask in between (Warrior Lady), so cards whose move is queued are fine, and
-  // so is a finished game, which drops what was still queued.
+  // Cards under a Treasure: no more than it holds, and none unless the seat wears the card that puts them there: one with an
+  // ability to start (Wooden Ox, not Jade Seal). They leave right after it, but a skill may ask in between (Warrior
+  // Lady), so cards whose move is queued are fine, and so is a finished game, which drops what was still queued.
   const leaving = new Set((state.resolutionQueue ?? []).flatMap((item) => (item.kind === 'MoveCardEffect' ? [item.cardInstanceId] : [])));
   for (const seat of state.seats) {
     const under = state.zones.find((z) => z.id === seat.underTreasure?.zoneId)?.cards ?? [];
@@ -82,7 +82,7 @@ export function checkCardPlacement(state: GameState, registry?: ContentRegistry)
     const left = under.filter((c) => !leaving.has(c.instanceId)).length;
     if (!registry || state.result || left === 0) continue;
     const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
-    if (!worn.some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'treasure')) {
+    if (!worn.some((c) => registry.cards.get(c.definitionId)?.wornActive)) {
       violations.push(`Seat ${seat.id} has ${left} card(s) under a Treasure it does not wear`);
     }
   }

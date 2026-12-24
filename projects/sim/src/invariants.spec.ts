@@ -280,6 +280,15 @@ describe('cards under a Treasure', () => {
     expect(checkCardPlacement(treasureState(['breastplate'], 1), registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
   });
 
+  it('flags cards left under while a Jade Seal is worn: it holds none', () => {
+    expect(checkCardPlacement(treasureState(['jade-seal'], 1), registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+    expect(checkCardPlacement(treasureState(['jade-seal'], 0), registry)).toEqual([]);
+  });
+
+  it('accepts cards left under in a finished game, which drops what was still queued', () => {
+    expect(checkCardPlacement({ ...treasureState([], 1), result: { endedAt: 1, winningSeatIds: ['seat-a'], losingSeatIds: [] } }, registry)).toEqual([]);
+  });
+
   it('accepts cards still on their way out from under a lost Treasure, but only those', () => {
     const state = treasureState([], 2);
     state.resolutionQueue = [{ kind: 'MoveCardEffect', cardInstanceId: 'under-0', toZoneId: 'discardPile' }];

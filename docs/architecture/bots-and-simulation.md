@@ -313,7 +313,7 @@ tests did not think of:
 | General selection is cleared once it ends; every seat has Generals | A broken setup |
 | A General is held by one seat only; a seat's Generals match its Kingdom | A bad deal or choice |
 | An equip zone holds at most one card per slot; a judgment zone holds no duplicate delayed Tool | A broken equip or delay rule |
-| At most five cards lie under a Treasure, and none under a seat that wears no Treasure | A Wooden Ox that lost or kept its cards wrongly |
+| At most five cards lie under a Treasure, and none under a seat whose worn Treasure holds none | A Wooden Ox that lost or kept its cards wrongly |
 | An eliminated seat holds no cards | A missed elimination discard |
 | A `GameResult` names known seats once each | A malformed result |
 | A hidden General never fires a compulsory skill (`checkCompulsoryWhileHidden`) | A reveal-to-use bug |
@@ -323,6 +323,7 @@ tests did not think of:
 
 - **At the end of a game:** `checkInvariants`, all of the above but the resting check. Some of its checks give false alarms in the middle of a game (seats at 0 HP while Generals are chosen, or several below 1 HP in one chain).
 - **At every step:** `checkCardPlacement`, the part about where cards lie: One zone per card, one card per slot, and the cards under a Treasure. `checkInvariants` includes it. It accepts cards under a lost Treasure while their discard is queued, since a skill may ask in between.
+  - **A finished game** skips the rule that no cards lie under a seat without a Treasure that holds them: The end of the game drops what was still queued. The limit of five still applies.
 - **The pack's games** (`strategicAdvantage.spec.ts`) run `checkCardPlacement`, `checkRestingState` and the leak check after every action.
 
 The specs also check that every game **terminates**, and that the final state
