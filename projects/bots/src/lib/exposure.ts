@@ -1,5 +1,5 @@
 import { answersNeededAgainst, attackRange, seatDistance } from 'content';
-import { conversionCards, conversionsOf, livingSeatOrderFrom } from 'engine';
+import { conversionCards, conversionsOf, livingSeatOrderFrom, usableHandCards } from 'engine';
 import type { ContentRegistry, GameState, Seat } from 'engine';
 import { handCards, isShaCard } from './helpers';
 import { isDangerous, relationOf, seatDanger } from './table';
@@ -20,16 +20,16 @@ const countIn = (view: GameState, seat: Seat, definitionId: string) =>
 const wears = (view: GameState, seat: Seat, slot: 'weapon' | 'armor', registry: ContentRegistry) =>
   (view.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? []).some((c) => registry.cards.get(c.definitionId)?.equipSlot === slot);
 
-// Rule C1: the Sha the bot can play: Sha in hand, plus one per other hand card a revealed conversion turns into Sha.
+// Rule C1: the Sha the bot can play: Sha in hand or under its Treasure, plus one per other such card a revealed conversion turns into Sha.
 export function playableSha(view: GameState, me: Seat, registry: ContentRegistry): number {
-  const hand = handCards(view, me);
+  const usable = usableHandCards(view, me.id);
   const converted = new Set<string>();
   for (const owned of conversionsOf(view, me.id, registry)) {
     if (owned.needsReveal || owned.conversion.as !== 'sha') continue;
     for (const c of conversionCards(view, me.id, owned.conversion, registry)) converted.add(c.instanceId);
   }
-  const plain = hand.filter((c) => isShaCard(registry, c.definitionId)).length;
-  return plain + hand.filter((c) => !isShaCard(registry, c.definitionId) && converted.has(c.instanceId)).length;
+  const plain = usable.filter((c) => isShaCard(registry, c.definitionId)).length;
+  return plain + usable.filter((c) => !isShaCard(registry, c.definitionId) && converted.has(c.instanceId)).length;
 }
 
 // Rule C1: the Sha a seat is expected to hold: face-shown Sha plus a share of its hidden hand cards.
