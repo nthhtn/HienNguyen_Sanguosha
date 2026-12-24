@@ -175,6 +175,11 @@ describe('Devil', () => {
     expect(picked(decide({ ...table({ 'seat-a:hand': hand }), pendingSelection: selection }))).toEqual(['h']);
   });
 
+  it('replaces it with a card from under its Wooden Ox', () => {
+    const s = asking(table({ 'seat-a:treasure': [card('h', 'shan', 'heart', 2)], processing: [card('j', 'sha', 'club', 9)] }, { treasures: true }), 'devil', 'seat-a', [shown('seat-a')]);
+    expect(picked(decide(s))).toBe('use');
+  });
+
   it('swaps a Starvation judgment that would land on an ally, with a club', () => {
     const starvation = { as: 'starvation', colour: 'black' as const, suit: 'spade' as const, rank: 6, physical: [card('sp', 'starvation', 'spade', 6)] };
     const landing: Effect = { kind: 'JudgmentShownEffect', judgment: { seatId: 'seat-a', reader: { kind: 'card', card: starvation }, card: card('j', 'sha', 'spade', 9) }, acted: ['seat-a'] };

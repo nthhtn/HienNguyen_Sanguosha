@@ -81,8 +81,8 @@ describe('cards under a Treasure', () => {
   });
 
   it('never steals from under a Treasure', () => {
-    const s = at({ 'seat-a:hand': [card('st', 'steal')], 'seat-b:treasure': [card('s', 'sha')] });
-    expect(offeredPlays(s, 'st').flatMap((a) => a.targets)).not.toContainEqual({ kind: 'seat', seatId: 'seat-b' });
+    const s = at({ 'seat-a:hand': [card('st', 'steal')], 'seat-b:treasure': [card('s', 'sha')], 'seat-c:hand': [card('c', 'shan')] }, { generals: { 'seat-a': ['huang-yueying', 'filler-dong-zhuo'] } });
+    expect(offeredPlays(s, 'st').flatMap((a) => a.targets)).toEqual([{ kind: 'seat', seatId: 'seat-c' }]);
   });
 
   describe('with Sky Scorcher', () => {

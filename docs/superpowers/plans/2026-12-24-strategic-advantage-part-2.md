@@ -45,10 +45,11 @@
 | Conversions that take hand cards | Costs and gifts: Blaze's match, Axe, Kindness |
 | Who may save a dying player | Looks: Ascertain, Blaze's shown card |
 | Who may answer with Wuxie | "Last hand card" and "empty hand" rules |
+| Playing a card to replace a judgment (Sima Yi's Devil) | Exchanging a card for a judgment (Zhang Jiao's Dark Magic) |
 | The bot's "what do I hold" for plays and answers | The bot's hand counts |
 | The Play buttons and the Response window | The hand count on a seat |
 
-- **No other caller changes.** `handOf` in `projects/content` has about 100 callers, and all of them fall in the right-hand column. Bewilder looks its claimed card up with `handOf`, but it belongs to the Identity deck, which never holds the pack.
+- **No other caller changes.** `handOf` in `projects/content` has about 100 callers, and all of them but Devil's fall in the right-hand column. Bewilder looks its claimed card up with `handOf`, but it belongs to the Identity deck, which never holds the pack.
 
 **Smaller things settled here**
 

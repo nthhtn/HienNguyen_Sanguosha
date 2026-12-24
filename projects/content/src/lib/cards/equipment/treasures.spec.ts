@@ -1,4 +1,4 @@
-import { redactStateForSeat } from 'engine';
+import { redactStateForSeat, usedCardOf } from 'engine';
 import type { CardInstance, GameState } from 'engine';
 import { abilityLog, askedAbout, card, harness, ids, kwMode, registry, table } from '../../generals/skills.testing';
 import type { TableOptions } from '../../generals/skills.testing';
@@ -127,6 +127,15 @@ describe('Wooden Ox', () => {
   const useOx = (s: GameState) => h.act(s, offered(s)!);
   const movesOf = (s: GameState, cardId: string) => s.log.flatMap((e) => (e.kind === 'CardMovedEvent' && e.cardInstanceId === cardId ? [[e.fromZoneId, e.toZoneId]] : []));
 
+  // The Ox is gone from seat-a, and each card under it went to the discard pile once.
+  const discardedOnce = (s: GameState, cards = ['u']) => {
+    expect(ids(s, 'seat-a:treasure')).toEqual([]);
+    for (const id of cards) {
+      expect(ids(s, 'discardPile')).toContain(id);
+      expect(movesOf(s, id)).toEqual([['seat-a:treasure', 'discardPile']]);
+    }
+  };
+
   it('is a Treasure', () => {
     expect(registry.cards.get('wooden-ox')).toMatchObject({ name: 'Wooden Ox', category: 'equipment', equipSlot: 'treasure' });
     expect(OX_CAPACITY).toBe(5);
@@ -242,15 +251,6 @@ describe('Wooden Ox', () => {
   });
 
   describe('losing it', () => {
-    // The Ox is gone from seat-a, and each card under it went to the discard pile once.
-    const discardedOnce = (s: GameState, cards = ['u']) => {
-      expect(ids(s, 'seat-a:treasure')).toEqual([]);
-      for (const id of cards) {
-        expect(ids(s, 'discardPile')).toContain(id);
-        expect(movesOf(s, id)).toEqual([['seat-a:treasure', 'discardPile']]);
-      }
-    };
-
     it('discards the cards under it when it is lost', () => {
       const s = h.run(start({ 'seat-a:treasure': [under] }), [{ kind: 'MoveCardEffect', cardInstanceId: 'ox', toZoneId: 'seat-b:hand' }]);
       expect(ids(s, 'discardPile')).toEqual(['u']);
@@ -327,6 +327,75 @@ describe('Wooden Ox', () => {
       expect(ids(s, 'seat-a:equip')).toEqual(['ox', 'cb']);
       expect(ids(s, 'seat-a:treasure')).toEqual(['u']);
       expect(movesOf(s, 'cb')).toEqual([['seat-a:treasure', 'seat-a:equip']]);
+    });
+  });
+
+  describe('with Warrior Lady, who may draw when a card leaves her equipment', () => {
+    const lady: TableOptions = { generals: { 'seat-a': ['kingdomWars:sun-shangxiang', 'filler-dong-zhuo'] } };
+    const drawPile = [card('d1', 'shan'), card('d2', 'shan')];
+    const answers: [string, (s: GameState) => GameState, string[]][] = [
+      ['used', h.use, ['d1', 'd2']],
+      ['declined', h.decline, []],
+    ];
+
+    it.each(answers)('a pass of the Ox takes its cards along once (%s)', (_, answer, drawn) => {
+      const asked = h.select(h.select(useOx(start({ 'seat-a:treasure': [under], drawPile }, lady)), 'p'), 'seat-b');
+      expect(askedAbout(asked)).toBe('kingdomWars:warrior-lady');
+      const s = answer(asked);
+      expect(s.pendingChoice).toBeUndefined();
+      expect(ids(s, 'seat-b:equip')).toEqual(['ox']);
+      expect(ids(s, 'seat-b:treasure')).toEqual(['u', 'p']);
+      expect(ids(s, 'seat-a:treasure')).toEqual([]);
+      expect(ids(s, 'discardPile')).toEqual([]);
+      expect(movesOf(s, 'u')).toEqual([['seat-a:treasure', 'seat-b:treasure']]);
+      expect(movesOf(s, 'p')).toEqual([['seat-a:hand', 'seat-a:treasure'], ['seat-a:treasure', 'seat-b:treasure']]);
+      expect(ids(s, 'seat-a:hand')).toEqual(['q', ...drawn]);
+    });
+
+    it.each(answers)('a loss of the Ox discards its cards once (%s)', (_, answer, drawn) => {
+      const asked = h.run(start({ 'seat-a:treasure': [under, card('v', 'shan')], drawPile }, lady), [{ kind: 'MoveCardEffect', cardInstanceId: 'ox', toZoneId: 'discardPile' }]);
+      expect(askedAbout(asked)).toBe('kingdomWars:warrior-lady');
+      const s = answer(asked);
+      expect(s.pendingChoice).toBeUndefined();
+      expect(ids(s, 'discardPile').sort()).toEqual(['ox', 'u', 'v']);
+      discardedOnce(s, ['u', 'v']);
+      expect(ids(s, 'seat-a:hand')).toEqual(['p', 'q', ...drawn]);
+    });
+  });
+
+  describe('with Sima Yi, who may play a hand card to replace a judgment', () => {
+    const simaYi: TableOptions = { treasures: true, generals: { 'seat-a': ['kingdomWars:sima-yi', 'filler-dong-zhuo'] } };
+    const peach = card('r', 'peach', 'heart');
+    const capture = usedCardOf(card('cp', 'capture', 'spade', 6));
+    // Capture's judgment on seat-c turns up a club, so it lands unless the card is replaced.
+    const judged = (cards: Record<string, CardInstance[]>) =>
+      h.run(table({ drawPile: [card('j', 'sha', 'club', 9)], ...cards }, simaYi), [{ kind: 'JudgeEffect', seatId: 'seat-c', reader: { kind: 'card', card: capture } }]);
+
+    it('is asked with an empty hand, and the card under the Ox becomes the judgment card', () => {
+      const asked = judged({ 'seat-a:equip': [ox], 'seat-a:treasure': [peach] });
+      expect(asked.pendingChoice?.seatId).toBe('seat-a');
+      expect(askedAbout(asked)).toBe('devil');
+      const picking = h.use(asked);
+      expect(picking.pendingSelection?.eligibleIds).toEqual(['r']);
+      const s = h.select(picking, 'r');
+      expect(s.log.find((e) => e.kind === 'JudgmentChangedEvent')).toMatchObject({ judgedSeatId: 'seat-c', card: { instanceId: 'r' }, replaced: { instanceId: 'j' } });
+      expect(s.turn.flags?.['skipPlay']).toBeUndefined(); // a heart: the Capture misses
+      expect(ids(s, 'seat-a:treasure')).toEqual([]);
+      expect(ids(s, 'seat-a:equip')).toEqual(['ox']);
+      expect(ids(s, 'discardPile').sort()).toEqual(['j', 'r']);
+    });
+
+    it('is offered a hand card and a stored card together', () => {
+      const asked = judged({ 'seat-a:equip': [ox], 'seat-a:hand': [card('q', 'shan')], 'seat-a:treasure': [peach] });
+      expect(h.use(asked).pendingSelection?.eligibleIds).toEqual(['q', 'r']);
+    });
+
+    it('is never offered a card under another seat’s Ox, with a Jade Seal of his own', () => {
+      const cards = { 'seat-a:equip': [seal], 'seat-b:equip': [ox], 'seat-b:treasure': [peach] };
+      const s = judged(cards);
+      expect(s.pendingChoice).toBeUndefined();
+      expect(s.turn.flags).toEqual({ skipPlay: true });
+      expect(h.use(judged({ ...cards, 'seat-a:hand': [card('q', 'shan')] })).pendingSelection?.eligibleIds).toEqual(['q']);
     });
   });
 

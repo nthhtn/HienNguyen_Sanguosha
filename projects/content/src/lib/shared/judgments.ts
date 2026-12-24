@@ -1,6 +1,5 @@
 import type { CardInstance, ContentRegistry, Effect, GameState, GeneralOwner } from 'engine';
-import { livingSeatOrderFrom, skillAffordable, skillsInPlay } from 'engine';
-import { handOf } from './queries';
+import { livingSeatOrderFrom, skillAffordable, skillsInPlay, usableHandCards } from 'engine';
 import { ownCards, selectionOf } from './skills';
 import { colourFor } from './suits';
 
@@ -10,11 +9,12 @@ type Shown = Extract<Effect, { kind: 'JudgmentShownEffect' }>;
 export const blackCards = (state: GameState, seatId: string, registry: ContentRegistry) => ownCards(state, seatId, true).filter((c) => colourFor(state, seatId, c, registry) === 'black');
 
 // The skills that may replace a judgment's card, each with the cards its seat
-// may change one with (Devil: a hand card; Dark Magic, stage 8: a black hand or
-// worn card). Each holder is asked in seat order, one at a time (nextToChange).
-// Both are registered here, so a changer needs no General file imported first.
+// may change one with (Devil: a hand card, which he plays, so one under his
+// Treasure too; Dark Magic, stage 8: a black hand or worn card, which he
+// exchanges, so none under a Treasure). Each holder is asked in seat order, one
+// at a time (nextToChange). Both are registered here, so a changer needs no General file imported first.
 export const JUDGMENT_CHANGERS: Map<string, (state: GameState, seatId: string, registry: ContentRegistry) => CardInstance[]> = new Map([
-  ['devil', (state: GameState, seatId: string) => handOf(state, seatId)],
+  ['devil', usableHandCards],
   ['dark-magic', blackCards],
 ]);
 
@@ -28,7 +28,7 @@ export function changerOrder(state: GameState, shown: Shown): string[] {
 }
 
 // Whether `seatId` still has a say on `shown`: it holds a changer in play and
-// a hand card to change with, and hasn't had its say.
+// a card to change with, and hasn't had its say.
 function maySay(state: GameState, shown: Shown, seatId: string, registry: ContentRegistry): boolean {
   if ((shown.acted ?? []).includes(seatId)) return false;
   return skillsInPlay(state, seatId, registry).some((s) => skillAffordable(state, s.owner) && (JUDGMENT_CHANGERS.get(s.skill.id)?.(state, seatId, registry).length ?? 0) > 0);
