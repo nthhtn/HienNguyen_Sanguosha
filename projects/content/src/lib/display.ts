@@ -466,6 +466,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'alliance/swap': { prompt: 'Choose cards to discard for Alliance', confirm: 'Discard' },
   'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },
+  'jade-seal-target': { prompt: 'Choose a player to use Ascertain on.', confirm: 'Choose' },
   'move-card': { prompt: 'Choose a seat to move a card from', confirm: 'Choose' },
   'kingdomWars:swift-and-deadly/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:dauntless/discarded': { prompt: 'Choose a Basic card from your hand to discard', confirm: 'Discard' },

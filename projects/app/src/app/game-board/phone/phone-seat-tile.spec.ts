@@ -7,12 +7,6 @@ import { PhoneSeatTile, generalArtFitsFaceCrop } from './phone-seat-tile';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
 
-// No Treasure card exists yet: a stand-in id sits in the Treasure slot.
-jest.mock('content', () => {
-  const content = jest.requireActual('content');
-  return { ...content, equipSlotOf: (id: string) => (id === 'jade-seal' ? 'treasure' : content.equipSlotOf(id)) };
-});
-
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 7 });
 
 describe('PhoneSeatTile', () => {

@@ -35,8 +35,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 }
 
 // One seat on the phone board, laid out to be read at arm's length (spec, "The phone board"): the name with up to three
-// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes (five with a Treasure slot). Nothing in it is
-// scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that opens Seat Details.
+// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes (five with a
+// Treasure slot). Nothing in it is scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that
+// opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
   imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, TPipe, TMsgPipe, TutorialAnchor],

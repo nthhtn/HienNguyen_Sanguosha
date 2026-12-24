@@ -1,6 +1,7 @@
 import { livingSeatOrderFrom, isInPlay } from 'engine';
 import { anyRevealed } from 'engine';
 import type { ContentRegistry, GameState, GeneralOwner, Kingdom, Seat } from 'engine';
+import { activeAbilities } from './abilities';
 
 /** The seat's exposed Kingdom, or null while it has none: hidden, or no General revealed yet. Read live from the Seat. */
 export function exposedKingdom(state: GameState, seatId: string): Exclude<Kingdom, 'hidden'> | null {
@@ -40,15 +41,20 @@ export function isAmbitionist(state: GameState, seat: Seat): boolean {
   return seat.kingdom !== 'hidden' && seatsInKingdom(state, seat.kingdom) >= kingdomCap(state);
 }
 
-/** Living exposed seats per Kingdom (an Ambitionist has no exposed Kingdom, so is no group's member). */
-export function exposedKingdomCounts(state: GameState): Map<string, number> {
+/** Living seats per group, as `groupOf` names each seat's; a seat with none (null) is not counted. */
+function countSeats(state: GameState, groupOf: (seatId: string) => string | null): Map<string, number> {
   const counts = new Map<string, number>();
   for (const seat of state.seats) {
     if (!isInPlay(seat)) continue;
-    const kingdom = exposedKingdom(state, seat.id);
-    if (kingdom !== null) counts.set(kingdom, (counts.get(kingdom) ?? 0) + 1);
+    const group = groupOf(seat.id);
+    if (group !== null) counts.set(group, (counts.get(group) ?? 0) + 1);
   }
   return counts;
+}
+
+/** Living exposed seats per Kingdom (an Ambitionist has no exposed Kingdom, so is no group's member). */
+export function exposedKingdomCounts(state: GameState): Map<string, number> {
+  return countSeats(state, (seatId) => exposedKingdom(state, seatId));
 }
 
 /** The Kingdom a General's own skill reads for its owner: the seat's own once it has one, else the slot General's (a hidden General's skill reveals it on use). */
@@ -67,14 +73,13 @@ export function ownGroup(state: GameState, owner: GeneralOwner, registry: Conten
 
 export type KingdomSize = 'big' | 'small';
 
-/** The groups (exposedGroup strings) that are big Kingdoms now: the largest shown, if it has 2 or more living players; ties are all big. */
-export function bigKingdoms(state: GameState, _registry: ContentRegistry): ReadonlySet<string> {
-  const counts = new Map<string, number>();
+/** The groups (exposedGroup strings) that are big Kingdoms now: the largest shown, if it has 2 or more living players; ties are all big. A shown player with an `onlyBigKingdom` ability (Jade Seal) makes its own the only one. */
+export function bigKingdoms(state: GameState, registry: ContentRegistry): ReadonlySet<string> {
   for (const seat of state.seats) {
-    if (!isInPlay(seat)) continue;
-    const group = exposedGroup(state, seat.id);
-    if (group !== null) counts.set(group, (counts.get(group) ?? 0) + 1);
+    const group = isInPlay(seat) ? exposedGroup(state, seat.id) : null;
+    if (group !== null && activeAbilities(state, seat.id, registry).some((a) => a.modifiers?.onlyBigKingdom)) return new Set([group]);
   }
+  const counts = countSeats(state, (seatId) => exposedGroup(state, seatId));
   const largest = Math.max(0, ...counts.values());
   return new Set(largest < 2 ? [] : [...counts.keys()].filter((group) => counts.get(group) === largest));
 }

@@ -1,5 +1,7 @@
 import { bigKingdoms, kingdomSize, seatsOfSize } from './kingdom';
 import { buildContentRegistry } from '../registry';
+import { card, table } from '../generals/skills.testing';
+import type { TableOptions } from '../generals/skills.testing';
 import type { GameState, Seat } from 'engine';
 
 const registry = buildContentRegistry();
@@ -62,5 +64,35 @@ describe('Big and small Kingdoms', () => {
 
   it('has no size for a seat out of play', () => {
     expect(kingdomSize(tableOf('W W S W†'), '3', registry)).toBeNull();
+  });
+
+  describe('with Jade Seal worn', () => {
+    // seat-a and seat-b are Wei, seat-c (the wearer) Shu, seat-d Wu, all shown unless told otherwise.
+    const tableWith = (o: TableOptions = {}) =>
+      table({ 'seat-c:equip': [card('js', 'jade-seal', 'club', 1)] }, { kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Wu' }, ...o });
+    const withWearer = (change: Partial<Seat>): GameState => {
+      const state = tableWith();
+      return { ...state, seats: state.seats.map((s) => (s.id === 'seat-c' ? { ...s, ...change } : s)) };
+    };
+
+    it('the wearer’s Kingdom is the only big one, even with one member', () => {
+      const state = tableWith();
+      expect(bigKingdoms(state, registry)).toEqual(new Set(['Shu']));
+      expect(['seat-a', 'seat-b', 'seat-c', 'seat-d'].map((id) => kingdomSize(state, id, registry))).toEqual(['small', 'small', 'big', 'small']);
+    });
+
+    it('does nothing while both its wearer’s Generals are hidden', () => {
+      const state = tableWith({ generals: { 'seat-c': ['filler-xu-huang', 'filler-dong-zhuo', false] } });
+      expect(bigKingdoms(state, registry)).toEqual(new Set(['Wei']));
+      expect(kingdomSize(state, 'seat-c', registry)).toBeNull();
+    });
+
+    it('an Ambitionist wearer alone is big', () => {
+      expect(bigKingdoms(withWearer({ allegiance: 'ambitionist' }), registry)).toEqual(new Set(['ambitionist:seat-c']));
+    });
+
+    it('does nothing once its wearer is eliminated', () => {
+      expect(bigKingdoms(withWearer({ eliminated: true }), registry)).toEqual(new Set(['Wei']));
+    });
   });
 });

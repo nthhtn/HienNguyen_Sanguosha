@@ -409,6 +409,10 @@
     "surrender": "Để {target} hồi Sinh lực, hoặc gây sát thương cho người trong tầm đánh của bạn"
   },
   "stepSelection": {
+    "jade-seal-target": {
+      "prompt": "Chọn một người chơi để dùng Tri Kỷ Tri Bỉ.",
+      "confirm": "Chọn"
+    },
     "divine-anger/discarded": {
       "prompt": "Chọn 4 lá bài trên tay để bỏ",
       "confirm": "Bỏ bài"

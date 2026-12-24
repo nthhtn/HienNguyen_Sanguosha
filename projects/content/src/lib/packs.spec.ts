@@ -66,12 +66,12 @@ describe('the Strategic Advantage pack', () => {
     for (const { cardId } of entries) expect(cardDisplayData(cardId)).not.toBeNull();
   });
 
-  it('deals 39 cards for now; these wait for later parts', () => {
+  it('deals 40 cards for now; these wait for later parts', () => {
     const registry = buildContentRegistry();
     const missing = entries.filter((e) => !registry.cards.has(e.cardId));
-    expect(missing.map((e) => e.cardId).sort()).toEqual(['burning-camps', 'imperial-order', 'jade-seal', 'lure-tiger', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'threaten-emperor', 'wooden-ox']);
-    expect(missing.flatMap((e) => e.printings)).toHaveLength(13);
-    expect(copies.length - missing.flatMap((e) => e.printings).length).toBe(39);
+    expect(missing.map((e) => e.cardId).sort()).toEqual(['burning-camps', 'imperial-order', 'lure-tiger', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'threaten-emperor', 'wooden-ox']);
+    expect(missing.flatMap((e) => e.printings)).toHaveLength(12);
+    expect(copies.length - missing.flatMap((e) => e.printings).length).toBe(40);
   });
 
   it('has no cards for a pack without a deck file', () => {

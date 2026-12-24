@@ -170,8 +170,10 @@ describe('Wiki pages', () => {
     harness.detectChanges();
     const seal = el().querySelector('article.entry[data-id="jade-seal"]')!;
     expect(seal.querySelector('.expansion-tag')!.textContent).toBe('Strategic Advantage');
-    expect(seal.querySelector('.badge')!.textContent).not.toBe('');
-    expect(seal.querySelector('.badge')!.classList).not.toContain('on');
+    expect(seal.querySelector('.badge')!.classList).toContain('on');
+    const ox = el().querySelector('article.entry[data-id="wooden-ox"]')!;
+    expect(ox.querySelector('.badge')!.textContent).not.toBe('');
+    expect(ox.querySelector('.badge')!.classList).not.toContain('on');
     // No picture yet: its name stands in for one, and no broken image is drawn.
     expect(seal.querySelector('img')).toBeNull();
     expect(seal.querySelector('.card-art-placeholder')!.textContent!.trim()).toBe('Jade Seal');

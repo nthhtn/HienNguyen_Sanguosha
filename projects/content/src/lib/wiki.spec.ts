@@ -386,7 +386,7 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
     expect(byId(cards('tool'), 'drowning').text).toContain('thunder damage');
     expect(byId(cards('tool'), 'drowning').printings).toEqual([{ suit: 'club', rank: 12 }, { suit: 'heart', rank: 11 }]);
     expect(byId(cards('equipment'), 'jing-fan')).toMatchObject({ subtype: 'horse', mount: 'offensive', inGame: true });
-    expect(byId(cards('equipment'), 'jade-seal')).toMatchObject({ expansion: 'StrategicAdvantage', inGame: false });
+    expect(byId(cards('equipment'), 'jade-seal')).toMatchObject({ expansion: 'StrategicAdvantage', inGame: true });
   });
 
   it('puts Jade Seal under the Treasures tab', () => {

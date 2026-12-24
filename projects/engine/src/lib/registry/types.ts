@@ -237,6 +237,8 @@ export interface AbilityModifiers {
   peachOnlyOwnerAndDyingWhen?(state: GameState, seatId: string): boolean;
   // The owner's Sha needs two Shan against a female, and a female's Sha at the owner needs two (Garden of Lust).
   doubleAnswersWithFemale?: boolean;
+  // While the owner shows a Kingdom, it is the only big one (Jade Seal).
+  onlyBigKingdom?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting
