@@ -17,6 +17,8 @@ interface EquipmentExtras {
   onJudged?: CardDefinition['onJudged'];
   // Steps of a worn card's own ability (CardStepEffect with the card as `card`).
   onStep?: CardDefinition['onStep'];
+  // What its wearer may start on purpose in its Play Phase.
+  wornActive?: CardDefinition['wornActive'];
 }
 
 export function makeEquipmentCard(id: string, name: string, equipSlot: EquipSlot, weaponRange?: number, extras: EquipmentExtras = {}): CardDefinition {
@@ -31,15 +33,24 @@ export function makeEquipmentCard(id: string, name: string, equipSlot: EquipSlot
     ...(extras.onUnequip ? { onUnequip: extras.onUnequip } : {}),
     ...(extras.onJudged ? { onJudged: extras.onJudged } : {}),
     ...(extras.onStep ? { onStep: extras.onStep } : {}),
+    ...(extras.wornActive ? { wornActive: extras.wornActive } : {}),
     legalPlayTargets: () => [[]],
     // One card per slot: whatever already fills this slot goes to the discard
-    // pile first, then the played card is equipped.
+    // pile first, then the played card is equipped. A Treasure played from
+    // under the Treasure it replaces waits in `processing` meanwhile: the cards
+    // under a lost one are discarded, and it is not one of them any more.
     play: (state: GameState, ctx) => {
       const equipZoneId = `${ctx.seatId}:equip`;
-      const worn = state.zones.find((z) => z.id === equipZoneId)?.cards ?? [];
+      const cardsIn = (zoneId: string | undefined) => state.zones.find((z) => z.id === zoneId)?.cards ?? [];
+      const worn = cardsIn(equipZoneId);
       const replaced = worn.filter((c) => equipSlotOf(c.definitionId) === equipSlot);
       const discardPile = requireZoneOfKind(state.zones, 'discardPile');
-      const effects: Effect[] = replaced.map((c) => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: discardPile.id }));
+      const underTreasure = cardsIn(state.seats.find((s) => s.id === ctx.seatId)?.underTreasure?.zoneId);
+      const fromUnderReplaced = equipSlot === 'treasure' && replaced.length > 0 && underTreasure.some((c) => c.instanceId === ctx.cardInstanceId);
+      const effects: Effect[] = [
+        ...(fromUnderReplaced ? [{ kind: 'MoveCardEffect' as const, cardInstanceId: ctx.cardInstanceId, toZoneId: requireZoneOfKind(state.zones, 'processing').id }] : []),
+        ...replaced.map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: discardPile.id })),
+      ];
       effects.push({ kind: 'MoveCardEffect', cardInstanceId: ctx.cardInstanceId, toZoneId: equipZoneId });
       return effects;
     },

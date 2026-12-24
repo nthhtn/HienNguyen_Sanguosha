@@ -410,8 +410,17 @@
   },
   "stepSelection": {
     "jade-seal-target": {
-      "prompt": "Chọn một người chơi để dùng Tri Kỷ Tri Bỉ.",
+      "prompt": "Chọn một người chơi để dùng Tri Kỷ Tri Bỉ",
       "confirm": "Chọn"
+    },
+    "wooden-ox-store": {
+      "prompt": "Chọn một lá trên tay để úp dưới Mộc Ngưu Lưu Mã",
+      "confirm": "Úp xuống"
+    },
+    "wooden-ox-pass": {
+      "prompt": "Bạn có thể chuyển Mộc Ngưu Lưu Mã cho người chơi khác",
+      "confirm": "Chuyển",
+      "cancel": "Giữ lại"
     },
     "divine-anger/discarded": {
       "prompt": "Chọn 4 lá bài trên tay để bỏ",

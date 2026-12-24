@@ -1,3 +1,4 @@
+import { usableHandCards } from 'engine';
 import type { DecisionReason, GameState, Seat } from 'engine';
 import { isAlly } from './helpers';
 
@@ -14,8 +15,9 @@ export interface ResponseRules {
 export const NO_RESPONSE_RULES: ResponseRules = { shanHold: false, wuxie: false };
 export const ALL_RESPONSE_RULES: ResponseRules = { shanHold: true, wuxie: true };
 
+// How many of a card it can answer with: in hand or under its Treasure.
 const handCount = (view: GameState, self: Seat, definitionId: string): number =>
-  (view.zones.find((z) => z.id === self.hand.zoneId)?.cards ?? []).filter((c) => c.definitionId === definitionId).length;
+  usableHandCards(view, self.id).filter((c) => c.definitionId === definitionId).length;
 
 // Take a non-lethal hit and keep the Shan: only at 3+ HP and with fewer than 2 Shan in hand.
 export function shouldHoldShan(view: GameState, self: Seat): boolean {

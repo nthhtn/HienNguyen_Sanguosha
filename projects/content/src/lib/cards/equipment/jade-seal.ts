@@ -2,17 +2,16 @@ import type { AbilityOwner, ContentRegistry, Effect, GameState, PhaseChangedEven
 import { anyRevealed, isInPlay, usedCardOf } from 'engine';
 import { ascertainCard } from '../ascertain';
 import { makeEquipmentCard } from './index';
-import { ownerCard } from '../../shared/abilities';
+import { isWornBy, ownerCard } from '../../shared/abilities';
 import { abilityKey, cardStep } from '../../shared/steps';
 
 type DrawPhase = Extract<Effect, { kind: 'DrawPhaseEffect' }>;
 type EquipmentOwner = Extract<AbilityOwner, { kind: 'equipment' }>;
 
 // Whether the Seal works for its wearer: living, still wearing it, with a face-up General.
-function works(state: GameState, { seatId, cardInstanceId }: EquipmentOwner): boolean {
-  const wearer = state.seats.find((s) => s.id === seatId);
-  const worn = !!wearer && !!state.zones.find((z) => z.id === wearer.equipped.zoneId)?.cards.some((c) => c.instanceId === cardInstanceId);
-  return worn && isInPlay(wearer) && !!wearer.generals && anyRevealed(wearer.generals);
+function works(state: GameState, owner: EquipmentOwner): boolean {
+  const wearer = state.seats.find((s) => s.id === owner.seatId);
+  return isWornBy(state, owner) && !!wearer && isInPlay(wearer) && !!wearer.generals && anyRevealed(wearer.generals);
 }
 
 const used = (owner: EquipmentOwner): Effect => ({ kind: 'AbilityUsedEffect', owner, abilityId: 'jade-seal', outcome: 'used' });

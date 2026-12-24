@@ -87,6 +87,13 @@ export function toolsIgnoreDistance(state: GameState, seatId: string, registry: 
   return activeAbilities(state, seatId, registry).some((a) => a.modifiers?.toolsIgnoreDistance);
 }
 
+// Whether `owner`'s card is still worn by its seat.
+export function isWornBy(state: GameState, owner: AbilityOwner): boolean {
+  if (owner.kind !== 'equipment') return false;
+  const zoneId = state.seats.find((s) => s.id === owner.seatId)?.equipped.zoneId;
+  return !!state.zones.find((z) => z.id === zoneId)?.cards.some((c) => c.instanceId === owner.cardInstanceId);
+}
+
 // The worn card behind an equipment owner, wherever it now lies.
 export function ownerCard(state: GameState, owner: AbilityOwner): CardInstance | undefined {
   if (owner.kind !== 'equipment') return undefined;

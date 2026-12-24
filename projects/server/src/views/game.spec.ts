@@ -1,5 +1,6 @@
-import { createPlayer, createSeat } from 'engine';
-import type { EngineEvent, GameState } from 'engine';
+import { createPlayer, createSeat, getLegalActions, resolve } from 'engine';
+import type { Action, CardInstance, EngineEvent, GameState } from 'engine';
+import { buildContentRegistry, guozhanMode } from 'content';
 import { toGameUpdate } from './game';
 
 const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'refusing-death' };
@@ -31,5 +32,61 @@ describe('toGameUpdate', () => {
 
   it('keeps it in the events for the owner', () => {
     expect(JSON.stringify(update('seat-b').events)).toContain('refusing-death');
+  });
+});
+
+describe('toGameUpdate: cards under Wooden Ox', () => {
+  const registry = buildContentRegistry();
+  const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 7 });
+  const seatIds = ['seat-a', 'seat-b', 'seat-c'];
+  const table = (): GameState => ({
+    seats: seatIds.map((id, i) => ({ ...createSeat(id, i, (['Wei', 'Shu', 'Wu'] as const)[i], 'cao-cao', 'xiahou-dun', () => 4), underTreasure: { zoneId: `${id}:treasure` } })),
+    players: seatIds.map((id) => createPlayer(`p-${id}`, id, 'human', id)),
+    turn: { turnNumber: 1, ownerSeatId: 'seat-a', extraTurnStack: [] },
+    phase: 'Play',
+    zones: [
+      { id: 'drawPile', kind: 'drawPile', cards: [] },
+      { id: 'discardPile', kind: 'discardPile', cards: [] },
+      { id: 'processing', kind: 'processing', cards: [] },
+      ...seatIds.flatMap((id): GameState['zones'] => [
+        { id: `${id}:hand`, kind: 'hand', ownerSeatId: id, cards: id === 'seat-a' ? [card('p', 'peach')] : [] },
+        { id: `${id}:equip`, kind: 'equip', ownerSeatId: id, cards: id === 'seat-a' ? [card('ox', 'wooden-ox')] : [] },
+        { id: `${id}:judgment`, kind: 'judgment', ownerSeatId: id, cards: [] },
+        { id: `${id}:treasure`, kind: 'pile', ownerSeatId: id, secret: true, cards: id === 'seat-a' ? [card('u', 'wuxie')] : [] },
+      ]),
+    ],
+    pendingResponse: null,
+    log: [],
+    rng: { seed: 1, counter: 0 },
+    result: null,
+    generalSelection: null,
+  });
+  const act = (s: GameState, action: Action) => resolve(s, action, { registry, mode: guozhanMode }).state;
+  const pick = (s: GameState, id: string) => act(s, { kind: 'SelectAction', seatId: 'seat-a', selectionId: s.pendingSelection!.id, ids: [id] });
+  const stored = (() => {
+    const s = table();
+    return pick(act(s, getLegalActions(s, 'seat-a', registry).find((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'equipment')!), 'p');
+  })();
+  const update = (state: GameState, seatId: string) => toGameUpdate({ gameId: 'g', seq: 1, state, seatId, legalActions: [], logFrom: 0, clock: null, paused: false });
+  const pile = (state: GameState, seatId: string, ownerId: string) => update(state, seatId).view.zones.find((z) => z.id === `${ownerId}:treasure`)!.cards;
+  const faces = (part: unknown) => ['peach', 'wuxie'].filter((id) => JSON.stringify(part).includes(id));
+
+  it('shows another seat their number and no face, in the view and in the events', () => {
+    const { view, events } = update(stored, 'seat-b');
+    expect(pile(stored, 'seat-b', 'seat-a')).toHaveLength(2);
+    expect(faces(view)).toEqual([]);
+    expect(events.some((e) => e.kind === 'CardMovedEvent' && e.cardInstanceId === 'p')).toBe(true);
+    expect(faces(events)).toEqual([]);
+  });
+
+  it('shows them to the wearer, and to the new wearer alone once the Ox has moved', () => {
+    expect(faces(update(stored, 'seat-a').view)).toEqual(['peach', 'wuxie']);
+    const moved = pick(stored, 'seat-b');
+    expect(faces(update(moved, 'seat-b').view)).toEqual(['peach', 'wuxie']);
+    for (const seatId of ['seat-a', 'seat-c']) {
+      expect(pile(moved, seatId, 'seat-b')).toHaveLength(2);
+      expect(faces(update(moved, seatId).view)).toEqual([]);
+    }
+    expect(faces(update(moved, 'seat-c').events)).toEqual([]);
   });
 });
