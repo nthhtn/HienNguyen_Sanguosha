@@ -15,7 +15,7 @@ import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
 import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
-import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from '../equip-slots';
+import { shownSlots, SLOT_ICONS, treasureName, underCountText, wornTreasure } from '../equip-slots';
 import { TreasureCardsDialog, openTreasureCards } from '../treasure-cards-dialog';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
@@ -97,11 +97,10 @@ interface CardSection {
           </div>
           <!-- How many cards lie under the Treasure: everyone sees the number, only its wearer can open them. -->
           @if (underCards().length > 0 && treasure()) {
-            @let label = 'seat.underCount' | t: { n: underCards().length, treasure: underName() };
             @if (seat.id === data.viewerSeatId) {
-              <button type="button" class="card under-count" (click)="openUnder()">{{ label }}</button>
+              <button type="button" class="card under-count" (click)="openUnder()">{{ underLabel() }}</button>
             } @else {
-              <p class="under-count">{{ label }}</p>
+              <p class="under-count">{{ underLabel() }}</p>
             }
           }
         </section>
@@ -238,8 +237,9 @@ export class SeatDetailsDialog {
 
   // The Treasure the seat wears, its name, and the cards under it (masked unless the seat is the viewer's own).
   protected readonly treasure = computed(() => wornTreasure(this.zone(this.seat()?.equipped.zoneId)));
-  protected readonly underName = computed(() => treasureName(this.treasure(), this.i18n.translator));
+  private readonly underName = computed(() => treasureName(this.treasure(), this.i18n.translator));
   protected readonly underCards = computed(() => this.zone(this.seat()?.underTreasure?.zoneId));
+  protected readonly underLabel = computed(() => underCountText(this.underCards().length, this.zone(this.seat()?.equipped.zoneId), this.i18n.translator));
 
   // The window that lists them, closed with this one (the board closes this one when it goes).
   private treasureDialog: MatDialogRef<TreasureCardsDialog> | null = null;

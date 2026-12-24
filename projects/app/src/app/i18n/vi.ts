@@ -513,6 +513,7 @@ export const vi: Messages = {
   'seat.handTitle': 'Bài trên tay',
   'seat.handAria': 'Bài trên tay: {n}',
   'seat.underCount': '{n} lá dưới {treasure}',
+  'seat.underCount.one': '{n} lá dưới {treasure}',
   'seat.equipment': 'Trang bị',
   'seat.judgment': 'Phán xét',
   'seat.judgmentArea': 'Khu phán xét',

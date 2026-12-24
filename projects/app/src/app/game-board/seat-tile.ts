@@ -8,7 +8,7 @@ import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
-import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from './equip-slots';
+import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
@@ -347,7 +347,7 @@ export class SeatTile {
   // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
   readonly underCount = input(0);
   readonly openUnder = output<void>();
-  protected readonly underCountLabel = computed(() => this.i18n.t('seat.underCount', { n: this.underCount(), treasure: treasureName(wornTreasure(this.equipment()), this.i18n.translator) }));
+  protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // The cards kept face up under the seat's General (Refusing Death).
   readonly pile = input<CardInstance[]>([]);
   // Cards in the seat's stash pile (Deng Ai's Farms), face up.

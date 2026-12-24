@@ -197,7 +197,7 @@ describe('describeResponse: Wuxie Kongjie checks', () => {
     const guo: CardInstance = { instanceId: 'guo-2', definitionId: 'wuxie-guo', suit: 'club', rank: 13 };
     const plain: CardInstance = { instanceId: 'wx-1', definitionId: 'wuxie', suit: 'spade', rank: 11 };
     const pending = { ...wuxieWindow('seat-0', { kind: 'wuxie', tool: used(barbarians), toolUserSeatId: 'seat-1', target: seat('seat-0') }), allowedCardIds: ['wuxie', 'wuxie-guo'] };
-    const held = (cards: CardInstance[]): GameState => ({ ...state([], pending), zones: [{ id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards }] });
+    const held = (cards: CardInstance[]): GameState => ({ ...state([], pending), seats: [testSeat('seat-0', 0)], zones: [{ id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards }] });
     expect(describeResponse(held([guo]), 'seat-0')!.prompt).toBe('Play Wuxie Kingdom to cancel Barbarians?');
     expect(describeResponse(held([plain, guo]), 'seat-0')!.prompt).toBe('Play Wuxie to cancel Barbarians?');
   });

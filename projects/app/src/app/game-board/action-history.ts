@@ -348,7 +348,8 @@ export function actionHistory(
         if (event.outcome === 'used') {
           action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
           if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
-        } else if (event.outcome === 'passed' && event.targetSeatId) {
+        } else if (event.outcome === 'passed' && event.owner.kind === 'equipment' && event.targetSeatId) {
+          // A worn Treasure moved by its own ability; a General's skill may log the same outcome.
           wornOutcome(event.owner.seatId, tr('history.passedTreasure', { seat: owner, treasure: nameOfTreasure(event.owner.seatId), target: name(event.targetSeatId) }));
         } else if (event.outcome === 'no-effect' && event.targetSeatId) {
           // The card it stopped: named on the event (a cancelled card), else a Slash (armour).

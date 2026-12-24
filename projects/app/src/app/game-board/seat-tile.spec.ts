@@ -219,6 +219,7 @@ describe('SeatTile', () => {
         const { count } = show(3, isViewer);
         expect(count!.textContent!.trim()).toBe('3');
         expect(count!.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+        expect(show(1, isViewer).count!.getAttribute('aria-label')).toBe('1 card under Wooden Ox');
         expect(show(0, isViewer).count).toBeNull();
       }
     });

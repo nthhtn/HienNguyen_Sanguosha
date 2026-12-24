@@ -514,6 +514,7 @@ export const en = {
   'seat.handTitle': 'Cards in Hand',
   'seat.handAria': 'Cards in Hand: {n}',
   'seat.underCount': '{n} cards under {treasure}',
+  'seat.underCount.one': '{n} card under {treasure}',
   'seat.equipment': 'Equipment',
   'seat.judgment': 'Judgment',
   'seat.judgmentArea': 'Judgment Area',

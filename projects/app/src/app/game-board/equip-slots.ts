@@ -24,3 +24,8 @@ export const wornTreasure = (equipment: readonly CardInstance[]): CardInstance |
 export function treasureName(treasure: CardInstance | null | undefined, tr: Translator): string {
   return treasure ? cardIdDisplayName(treasure.definitionId, tr) : tr(SLOT_ICONS.treasure.label);
 }
+
+// "3 cards under Wooden Ox", by the Treasure among a seat's worn cards.
+export function underCountText(n: number, equipment: readonly CardInstance[], tr: Translator): string {
+  return tr(n === 1 ? 'seat.underCount.one' : 'seat.underCount', { n, treasure: treasureName(wornTreasure(equipment), tr) });
+}

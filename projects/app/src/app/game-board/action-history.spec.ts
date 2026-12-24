@@ -786,6 +786,12 @@ describe('actionHistory: cards under a Treasure', () => {
     expect(lines([wear, ...pass, faceless(move(sha, 'seat-1:hand', 'seat-1:treasure'))])[0]).toBe('Seat 1 put a card under Wooden Ox');
   });
 
+  it('a General’s skill that passes something on moves no Treasure', () => {
+    const slander: EngineEvent = { kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'ruin-with-slander' }, abilityId: 'ruin-with-slander', outcome: 'passed', targetSeatId: 'seat-1' };
+    expect(lines([slander])).toEqual([]);
+    expect(lines([wear, slander])).toEqual([]);
+  });
+
   it('takes the name from the table when the log has no move of it, and falls back to the slot’s word', () => {
     expect(lines([faceless(put)], wearing('seat-0'))).toEqual(['Seat 0 put a card under Wooden Ox']);
     expect(lines([faceless(put)])).toEqual(['Seat 0 put a card under Treasure']);

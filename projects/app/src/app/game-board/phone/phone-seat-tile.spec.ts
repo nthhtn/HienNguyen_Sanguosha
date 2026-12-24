@@ -60,6 +60,7 @@ describe('PhoneSeatTile', () => {
     const count = render(seat, { equipment, underCount: 3 }).querySelector('.equip-box[data-slot="treasure"] .under-count')!;
     expect(count.textContent!.trim()).toBe('3');
     expect(count.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+    expect(render(seat, { equipment, underCount: 1 }).querySelector('.under-count')!.getAttribute('aria-label')).toBe('1 card under Wooden Ox');
     expect(render(seat, { equipment }).querySelector('.under-count')).toBeNull();
   });
 

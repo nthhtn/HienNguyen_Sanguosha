@@ -14,7 +14,7 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
-import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from '../equip-slots';
+import { shownSlots, SLOT_ICONS, underCountText } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
@@ -231,7 +231,7 @@ export class PhoneSeatTile {
   readonly judgment = input<CardInstance[]>([]);
   // How many cards lie under the seat's Treasure.
   readonly underCount = input(0);
-  protected readonly underCountLabel = computed(() => this.i18n.t('seat.underCount', { n: this.underCount(), treasure: treasureName(wornTreasure(this.equipment()), this.i18n.translator) }));
+  protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // As SeatTile: whether the seat is dying, when the parent knows; null: judged by its HP.
   readonly dying = input<boolean | null>(null);
   readonly cue = input<SeatCue | null>(null);

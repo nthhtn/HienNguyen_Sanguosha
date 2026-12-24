@@ -137,6 +137,10 @@ describe('SeatDetailsDialog', () => {
       expect(count.tagName).toBe('P');
     });
 
+    it('one card is said in the singular', () => {
+      expect(render(withUnder(['hidden']), 'seat-0').el.querySelector('.under-count')!.textContent!.trim()).toBe('1 card under Wooden Ox');
+    });
+
     it('the viewer’s own open the window that lists them', () => {
       const { el, open } = render(withUnder(['peach', 'sha', 'shan']), 'seat-2');
       (el.querySelector('button.under-count') as HTMLButtonElement).click();
