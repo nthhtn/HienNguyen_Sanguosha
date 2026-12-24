@@ -1530,5 +1530,23 @@
         "text": "Kỹ năng Chủ công, chỉ một lần mỗi trận: Khi Tào Duệ hấp hối, những người thuộc Ngụy khác có thể lần lượt cho ông hồi 1 Sinh lực, sau đó những người này lần lượt chịu 1 sát thương."
       }
     }
+  },
+  "sun-xiu": {
+    "name": "Tôn Hưu",
+    "title": "Di thương cảnh quân",
+    "skills": {
+      "banquet-of-treachery": {
+        "name": "Yến tru",
+        "text": "Một lần mỗi giai đoạn ra bài, Tôn Hưu có thể yêu cầu một người chơi khác có bài chọn một: bỏ 1 lá bài, hoặc để ông lấy toàn bộ bài trong khu trang bị của họ và ông mất kỹ năng Yến tru đến hết trận."
+      },
+      "promote-learning": {
+        "name": "Hưng học",
+        "text": "Khi bắt đầu giai đoạn kết thúc, Tôn Hưu có thể chọn tối đa X người chơi; lần lượt mỗi người rút 1 lá bài rồi đặt 1 lá bài lên đỉnh bộ bài (X là Sinh lực của ông; nếu đã mất Yến tru, X là Sinh lực tối đa)."
+      },
+      "imperial-command": {
+        "name": "Chiếu phược",
+        "text": "Kỹ năng Chủ công, bắt buộc: Những người chơi cách Tôn Hưu khoảng cách 1 được xem là nằm trong tầm đánh của những người thuộc Ngô khác."
+      }
+    }
   }
 }

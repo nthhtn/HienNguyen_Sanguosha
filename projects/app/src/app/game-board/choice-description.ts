@@ -42,6 +42,8 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'suspicion-red': { key: 'choice.label.discardRed', params: () => ({}) },
   'suspicion-black': { key: 'choice.label.discardBlack', params: () => ({}) },
   'rise-heal': { key: 'choice.label.riseHeal', params: () => ({}) },
+  'banquet-discard': { key: 'choice.label.banquetDiscard', params: () => ({}) },
+  'banquet-give': { key: 'choice.label.banquetGive', params: () => ({}) },
   'eavesdrop-draw': { key: 'choice.label.draw1Card', params: () => ({}) },
   'surrender-heal': { key: 'choice.label.surrenderHeal', params: () => ({}) },
   'surrender-damage': { key: 'choice.label.surrenderDamage', params: () => ({}) },

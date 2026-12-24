@@ -2,7 +2,7 @@ import type { CardInstance, CardUse, CardMovedEvent, CardZone, ContentRegistry, 
 import { cardCountsAs, discardOwed, endFlagOf, requireZoneOfKind, skipFlagOf, isInPlay } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { discardedInDiscardPhase as discardCountInPhase } from './fire';
-import { attackRange, handOf, seatDistance } from '../shared/queries';
+import { inAttackRange, handOf } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { CardStep, abilityKey, actedOn, atStep } from '../shared/steps';
 import { shaAt } from '../cards/sha';
@@ -333,7 +333,7 @@ export const seemFoolish: SkillDefinition = {
 // Seats with `seatId` in their Sha range (a Sha may target him).
 const instigateTargets = (state: GameState, seatId: string, registry: ContentRegistry) =>
   otherLivingSeatIds(state, seatId).filter(
-    (id) => seatDistance(state, id, seatId, registry) <= attackRange(state, id, registry) && !untargetableBy(state, seatId, 'sha', registry)
+    (id) => inAttackRange(state, id, seatId, registry) && !untargetableBy(state, seatId, 'sha', registry)
   );
 
 // Instigate (active, once per turn): a seat with you in its Sha range must use a

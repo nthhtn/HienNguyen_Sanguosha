@@ -212,3 +212,39 @@ describe('Cao Rui: Rise and Decline', () => {
     expect(s.pendingResponse).toBeNull();
   });
 });
+
+describe('Sun Xiu', () => {
+  const sx = { generals: { 'seat-a': ['sun-xiu', 'filler-dong-zhuo'] as [string, string] } };
+  const banquet = (cards: Record<string, ReturnType<typeof card>[]>) => h.select(h.useSkill(table(cards, sx), 'seat-a', 'banquet-of-treachery'), 'seat-b');
+
+  it('Banquet of Treachery: the seat may give up its equipment, and the skill is lost', () => {
+    const s = h.choose(banquet({ 'seat-b:equip': [card('w1', 'crossbow')] }), 'banquet-give');
+    expect(handIds(s, 'seat-a')).toEqual(['w1']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+
+  it('Banquet of Treachery: a seat with no equipment discards a card of its own pick', () => {
+    const s = h.select(banquet({ 'seat-b:hand': [card('b1', 'shan'), card('b2', 'peach')] }), 'b1');
+    expect(handIds(s, 'seat-b')).toEqual(['b2']);
+  });
+
+  it('Promote Learning: each picked seat draws 1, then puts a card on top of the Draw Pile', () => {
+    let s = h.run(table({ 'seat-c:hand': [card('c1', 'peach')], drawPile: pile }, sx), [{ kind: 'EndPhaseAction', seatId: 'seat-a' } as never]);
+    expect(askedAbout(s)).toBe('promote-learning');
+    s = h.select(h.use(s), 'seat-c');
+    s = h.select(s, 'c1');
+    expect(handIds(s, 'seat-c')).toEqual(['t1']);
+    expect(ids(s, 'drawPile')[0]).toBe('c1');
+  });
+
+  it('Imperial Command: a seat next to him is in a Wu seat’s range', () => {
+    const other = (main: string) => [main, 'filler-dong-zhuo'] as [string, string];
+    const t = table({ 'seat-c:hand': [card('s1', 'sha')] }, { generals: { 'seat-a': other('sun-xiu'), 'seat-c': other('filler-sun-jian') }, owner: 'seat-c' });
+    const aimsAtB = (s: typeof t) => h.legal(s, 'seat-c').some((a) => a.kind === 'PlayCardAction' && JSON.stringify(a).includes('seat-b'));
+    expect(aimsAtB(t)).toBe(true);
+    const far = table({ 'seat-d:hand': [card('s1', 'sha')] }, { generals: { 'seat-a': other('sun-xiu'), 'seat-d': other('filler-sun-jian') }, owner: 'seat-d' });
+    const hitsB = (s: typeof t) => h.legal(s, 'seat-d').some((a) => a.kind === 'PlayCardAction' && JSON.stringify(a).includes('seat-b'));
+    expect(hitsB(far)).toBe(false);
+    expect(hitsB({ ...far, seats: far.seats.map((seat) => (seat.id === 'seat-a' ? { ...seat, role: 'lord' as const } : seat)) })).toBe(true);
+  });
+});

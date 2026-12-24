@@ -203,6 +203,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return handSize(view, me) <= 2 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
     case 'rise-and-decline':
       return true;
+    case 'promote-learning':
+      return true;
     // Rally to the King: with a card to spare.
     case 'rally-to-the-king':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -388,6 +390,18 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'rally-to-the-king':
       return leastUseful(view, registry, eligible).slice(0, 1);
+    // Banquet of Treachery: a foe, or the least useful card when he is the one made to discard.
+    case 'banquet-of-treachery': {
+      if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view));
+      return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    // Promote Learning: himself and allies; the card put back is the least useful.
+    case 'promote-learning': {
+      if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && (s.id === me.id || isAlly(me, s, view)));
+      return friends.length > 0 ? friends.slice(0, selection.max).map((s) => s.id) : 'cancel';
+    }
     // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
     case 'bird-song': {
       if (selection.of === 'cards') return eligible.slice(0, 1);
@@ -755,6 +769,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const lordSeat = view.seats.find((s) => s.id === caller);
       return choice.options[me.combinedHp >= 2 && lordSeat && isAlly(me, lordSeat, view) ? 0 : 1].id;
     }
+    // Banquet of Treachery, as its target: give up a lone piece of equipment (it ends the skill), else discard.
+    case 'banquet-of-treachery':
+      return choice.options[equipCountOf(view, me.id) === 1 && choice.options.length > 1 ? 1 : 0].id;
     case 'eavesdrop': {
       const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
       const card = choice.options.find((o) => o.shows.kind === 'card');
@@ -929,6 +946,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     // Battle's End: a small hand is cheap to spend, and 2 Sha or more are likely to win the Duel.
     case 'battles-end':
       return (hand.length <= 2 || hand.filter((c) => isShaCard(registry, c.definitionId)).length >= 2) && others(view, me).some((s) => !isAlly(me, s, view) && mayHarm(view, me, s, rank));
+    // Banquet of Treachery: on a foe.
+    case 'banquet-of-treachery':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) + equipCountOf(view, s.id) > 0);
     // Harbor Suspicion: with a foe to take from.
     case 'harbor-suspicion':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) + equipCountOf(view, s.id) > 0);
@@ -1022,7 +1042,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

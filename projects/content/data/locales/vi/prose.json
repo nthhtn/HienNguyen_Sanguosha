@@ -136,6 +136,9 @@
     "expand-and-recover": "Sau khi chịu sát thương: một người phán xét; đỏ hồi 1 Sinh lực, đen rút bài",
     "clear-insight": "Đầu giai đoạn ra bài: đưa hết bài; người đó ra bài thay",
     "rise-and-decline": "Chủ công, một lần mỗi trận: người Ngụy cho bạn hồi Sinh lực rồi chịu sát thương",
+    "banquet-of-treachery": "Giai đoạn ra bài: một người bỏ 1 lá bài, hoặc nộp hết trang bị",
+    "promote-learning": "Giai đoạn kết thúc: mỗi người rút 1 lá bài rồi đặt 1 lá lên bộ bài",
+    "imperial-command": "Chủ công: người kề bạn nằm trong tầm đánh của Ngô",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -373,6 +376,14 @@
     },
     "rise-and-decline": {
       "prompt": "Cho Tào Duệ hồi Sinh lực?",
+      "confirm": "Chọn"
+    },
+    "banquet-of-treachery": {
+      "prompt": "Chọn người hoặc lá bài",
+      "confirm": "Chọn"
+    },
+    "promote-learning": {
+      "prompt": "Chọn người hoặc lá bài",
       "confirm": "Chọn"
     },
     "lure": {

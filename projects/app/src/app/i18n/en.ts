@@ -62,6 +62,8 @@ export const en = {
   'choice.label.discardRed': 'Discard the Red Cards',
   'choice.label.discardBlack': 'Discard the Black Cards',
   'choice.label.riseHeal': 'Let Cao Rui Recover HP, Then Take Damage',
+  'choice.label.banquetDiscard': 'Discard a Card',
+  'choice.label.banquetGive': 'Give Up All Equipment',
   'choice.label.surrenderDamage': 'Deal Damage for Lady Cai',
   'choice.label.removeTarget': 'Remove 1 Target',
   'choice.label.discardOtherType': 'Discard 1 Card of Another Type',

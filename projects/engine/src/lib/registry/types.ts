@@ -211,6 +211,8 @@ export interface AbilityModifiers {
   distanceToMe?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
   attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
+  // Whether this ability puts `targetSeatId` within `attackerSeatId`'s attack range whatever the distance (Imperial Command).
+  putsInRange?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string, registry: ContentRegistry): boolean;
   // The owner's Tools ignore distance (Wondrous Talent: Steal, Starvation).
   toolsIgnoreDistance?: boolean;
   // Card ids that can't target the owner while its hand is empty (Empty City: Sha, Duel).

@@ -846,6 +846,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-sun-shangxiang",
     "width": 658
   },
+  "sun-xiu": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wu/sun-xiu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-sun-xiu",
+    "width": 355
+  },
   "taishi-ci": {
     "crawledAt": "2026-10-02",
     "height": 967,

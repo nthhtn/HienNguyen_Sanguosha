@@ -9,14 +9,14 @@ import { seatForce } from '../shared/force';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, heal, on, ownCards, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
-import { attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
+import { inAttackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
 
 // The OKF 2015 Generals' skills (OKF 2015 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
 // the engine passes in, as the earlier OKF ones do.
 
 const wornBy = (state: GameState, seatId: string) => state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? [];
 const inRangeCount = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  otherLivingSeatIds(state, seatId).filter((id) => seatDistance(state, seatId, id, registry) <= attackRange(state, seatId, registry)).length;
+  otherLivingSeatIds(state, seatId).filter((id) => inAttackRange(state, seatId, id, registry)).length;
 
 // Stabilize the Nation (Zhu Zhi, active, once per Play Phase): another seat takes 1 of the cards it wears back into its hand.
 // If that leaves fewer players in that seat's attack range, he draws 1.
@@ -426,4 +426,104 @@ export const riseAndDecline: SkillDefinition = {
   },
 };
 
-export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];
+// Banquet of Treachery (Sun Xiu, active, once per Play Phase): another seat with cards discards 1, or gives him all its
+// equipment and he loses this skill (a seat mark).
+const BANQUET_LOST = 'banquet-lost';
+const banquetLost = (state: GameState, seatId: string) => !!state.seats.find((s) => s.id === seatId)?.marks?.[BANQUET_LOST];
+const banquetTargets = (state: GameState, seatId: string) => otherLivingSeatIds(state, seatId).filter((id) => ownCards(state, id, true).length > 0);
+export const banquetOfTreachery: SkillDefinition = {
+  id: 'banquet-of-treachery',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => isLiving(state, seatId) && !banquetLost(state, seatId) && banquetTargets(state, seatId).length > 0,
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: banquetTargets(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'aim') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step) => {
+    const { owner } = step;
+    const target = (step.data?.['target'] as string | undefined) ?? (step.data?.['picked'] as string[] | undefined)?.[0];
+    if (!target || !isLiving(state, target)) return [];
+    const worn = state.zones.find((z) => z.id === equipZoneId(state, target))?.cards ?? [];
+    const discard = selectionOf(state, owner, { seatId: target, targetSeatId: target, of: 'cards', eligibleIds: ownCards(state, target, true).map((c) => c.instanceId), min: 1, max: 1, then: { kind: 'discard' } });
+    if (step.step === 'give') {
+      const toZoneId = handZoneId(state, owner.seatId);
+      return [
+        used(owner, 'given', target),
+        ...worn.map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId })),
+        { kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: BANQUET_LOST, by: 1 },
+      ];
+    }
+    if (worn.length === 0) return [used(owner, 'used', target), discard];
+    return [
+      used(owner, 'used', target),
+      choiceOf(state, owner, {
+        seatId: target,
+        targetSeatId: target,
+        verb: 'pick',
+        options: [
+          { id: 'banquet-discard', shows: { kind: 'label', text: 'Discard a Card' }, effects: [discard] },
+          { id: 'banquet-give', shows: { kind: 'label', text: 'Give Up All Equipment' }, effects: [skillStep(owner, 'give', { target })] },
+        ],
+      }),
+    ];
+  },
+};
+
+// Promote Learning (Sun Xiu, may): as his End Phase starts, up to X seats (X his HP; his maximum HP once Banquet of
+// Treachery is lost) each in turn order draw 1, then put 1 card on top of the Draw Pile.
+const learners = (state: GameState, seatId: string) => {
+  const seat = state.seats.find((s) => s.id === seatId)!;
+  return Math.max(0, banquetLost(state, seatId) ? seat.maxCombinedHp : seat.combinedHp);
+};
+export const promoteLearning: SkillDefinition = {
+  id: 'promote-learning',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && learners(state, owner.seatId) > 0,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'aim')])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (step.step === 'aim') {
+      const eligibleIds = state.seats.filter((s) => isLiving(state, s.id)).map((s) => s.id);
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds, min: 1, max: Math.min(learners(state, owner.seatId), eligibleIds.length), then: { kind: 'skill-step', step: skillStep(owner, 'start') }, onCancel: [] })];
+    }
+    if (step.step === 'put') {
+      const seatId = step.data?.['seatId'] as string;
+      const eligibleIds = ownCards(state, seatId, true).map((c) => c.instanceId);
+      const next = skillStep(owner, 'next', { queue: step.data?.['queue'] });
+      if (!isLiving(state, seatId) || eligibleIds.length === 0) return [next];
+      return [selectionOf(state, owner, { seatId, targetSeatId: seatId, of: 'cards', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'top', { queue: step.data?.['queue'] }) } })];
+    }
+    if (step.step === 'top') {
+      const toZoneId = state.zones.find((z) => z.kind === 'drawPile')!.id;
+      return [...picked.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId, toTop: true })), skillStep(owner, 'next', { queue: step.data?.['queue'] })];
+    }
+    // 'start' orders the picked seats in turn order from him; 'next' serves one.
+    const from = state.seats.findIndex((s) => s.id === owner.seatId);
+    const queue =
+      step.step === 'start'
+        ? [...state.seats.slice(from), ...state.seats.slice(0, from)].filter((s) => picked.includes(s.id)).map((s) => s.id)
+        : (step.data?.['queue'] as string[]);
+    const at = queue.findIndex((id) => isLiving(state, id));
+    if (at < 0) return [];
+    return [...(step.step === 'start' ? [used(owner, 'taught')] : []), draw(queue[at], 1), skillStep(owner, 'put', { seatId: queue[at], queue: queue.slice(at + 1) })];
+  },
+};
+
+// Imperial Command (Sun Xiu, Lord skill, compulsory): the seats at distance 1 from him are in every other Wu seat's attack range.
+export const imperialCommand: SkillDefinition = {
+  id: 'imperial-command',
+  lord: true,
+  compulsory: true,
+  modifiers: {
+    putsInRange: (state, ownerSeatId, attackerSeatId, targetSeatId, registry) =>
+      attackerSeatId !== ownerSeatId && targetSeatId !== ownerSeatId && seatForce(state, attackerSeatId, registry) === 'Wu' && seatDistance(state, ownerSeatId, targetSeatId, registry) === 1,
+  },
+};
+
+export const OKF_2015_GENERALS: GeneralSkillSet[] = [
+  { id: 'sun-xiu', skills: [banquetOfTreachery, promoteLearning, imperialCommand] },{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];
