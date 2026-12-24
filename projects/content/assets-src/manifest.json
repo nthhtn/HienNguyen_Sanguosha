@@ -363,6 +363,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhuge-liang-god",
     "width": 443
   },
+  "gongsun-yuan": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/qun/gongsun-yuan",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-gongsun-yuan",
+    "width": 355
+  },
   "green-dragon-blade": {
     "crawledAt": "2026-09-24",
     "height": 656,

@@ -1488,5 +1488,15 @@
         "text": "Trong giai đoạn ra bài, Hạ Hầu thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
       }
     }
+  },
+  "gongsun-yuan": {
+    "name": "Công Tôn Uyên",
+    "title": "Giảo đồ huyền hải",
+    "skills": {
+      "harbor-suspicion": {
+        "name": "Hoài dị",
+        "text": "Một lần mỗi giai đoạn ra bài, Công Tôn Uyên có thể lật toàn bộ bài trên tay. Nếu có nhiều hơn một màu, ông chọn 1 màu và bỏ tất cả lá màu đó, rồi có thể lấy 1 lá bài của mỗi người trong tối đa X người chơi khác (X là số lá đã bỏ). Nếu ông lấy được từ 2 lá trở lên theo cách này, ông mất 1 Sinh lực."
+      }
+    }
   }
 }

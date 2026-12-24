@@ -49,4 +49,9 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Lady Xiahou, once chosen, fires both skills with no invariant broken', () => {
     playUntilFired('lady-xiahou', ['collect-firewood', 'bird-song']);
   }, 2400000);
+
+
+  it('rule-based bots: Gongsun Yuan, once chosen, fires Harbor Suspicion with no invariant broken', () => {
+    playUntilFired('gongsun-yuan', ['harbor-suspicion']);
+  }, 2400000);
 });

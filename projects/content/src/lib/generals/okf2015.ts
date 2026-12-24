@@ -2,6 +2,7 @@ import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, ty
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
 import { seatCardOptions } from '../shared/choices';
+import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, on, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
 import { attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
@@ -167,4 +168,68 @@ export const birdSong: SkillDefinition = {
   },
 };
 
-export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }];
+// Harbor Suspicion (Gongsun Yuan, active, once per Play Phase): he shows his hand. With both colours in it he discards one
+// colour, takes 1 card from each of up to that many other seats, and loses 1 HP if he took 2 or more.
+const handOfColour = (state: GameState, seatId: string, colour: string, registry: ContentRegistry) =>
+  handOf(state, seatId).filter((c) => colourFor(state, seatId, c, registry) === colour).map((c) => c.instanceId);
+const holding = (state: GameState, seatId: string) => seatCardOptions(state, seatId, handZoneId(state, seatId), { judgment: false }).length > 0;
+export const harborSuspicion: SkillDefinition = {
+  id: 'harbor-suspicion',
+  active: {
+    usesPerTurn: 1,
+    canUse: (state, { seatId }) => isLiving(state, seatId) && handOf(state, seatId).length > 0,
+    start: (state, { seatId, owner }, registry) => {
+      const shown = handOf(state, seatId).map((c): Effect => ({ kind: 'ShowCardEffect', seatId, cardInstanceId: c.instanceId, abilityId: owner.skillId }));
+      const colours = (['red', 'black'] as const).filter((colour) => handOfColour(state, seatId, colour, registry).length > 0);
+      if (colours.length < 2) return [used(owner, 'mixed'), ...shown];
+      return [
+        ...shown,
+        choiceOf(state, owner, {
+          verb: 'pick',
+          options: colours.map((colour) => ({
+            id: `suspicion-${colour}`,
+            shows: { kind: 'label' as const, text: colour === 'red' ? 'Discard the Red Cards' : 'Discard the Black Cards' },
+            effects: [skillStep(owner, 'discard', { colour })],
+          })),
+        }),
+      ];
+    },
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (step.step === 'discard') {
+      const cards = handOfColour(state, owner.seatId, step.data?.['colour'] as string, registry!);
+      if (cards.length === 0) return [];
+      return [used(owner, 'discarded'), ...discardMoves(state, cards), skillStep(owner, 'aim', { count: cards.length })];
+    }
+    if (step.step === 'aim') {
+      const eligibleIds = otherLivingSeatIds(state, owner.seatId).filter((id) => holding(state, id));
+      const max = Math.min(step.data?.['count'] as number, eligibleIds.length);
+      return max === 0 ? [] : [selectionOf(state, owner, { of: 'seats', eligibleIds, min: 1, max, then: { kind: 'skill-step', step: skillStep(owner, 'start') }, onCancel: [] })];
+    }
+    // 'start' orders the picked seats in turn order from him; 'take' takes from one at a time.
+    const from = state.seats.findIndex((s) => s.id === owner.seatId);
+    const queue =
+      step.step === 'start'
+        ? [...state.seats.slice(from), ...state.seats.slice(0, from)].filter((s) => picked.includes(s.id)).map((s) => s.id)
+        : (step.data?.['queue'] as string[]);
+    const taken = (step.data?.['taken'] as number | undefined) ?? 0;
+    if (!isLiving(state, owner.seatId)) return [];
+    const at = queue.findIndex((id) => isLiving(state, id) && holding(state, id));
+    if (at < 0) return taken >= 2 ? [used(owner, 'lost'), { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId }] : [];
+    const target = queue[at];
+    return [
+      choiceOf(state, owner, {
+        verb: 'take',
+        targetSeatId: target,
+        options: seatCardOptions(state, target, handZoneId(state, owner.seatId), { judgment: false }).map((option) => ({
+          ...option,
+          effects: [...option.effects, skillStep(owner, 'take', { queue: queue.slice(at + 1), taken: taken + 1 })],
+        })),
+      }),
+    ];
+  },
+};
+
+export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }];

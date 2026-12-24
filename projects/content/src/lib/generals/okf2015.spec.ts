@@ -111,3 +111,35 @@ describe('Lady Xiahou', () => {
     expect(askedAbout(s)).toBeNull();
   });
 });
+
+describe('Gongsun Yuan: Harbor Suspicion', () => {
+  const gy = { generals: { 'seat-a': ['gongsun-yuan', 'filler-dong-zhuo'] as [string, string] } };
+  const cards = {
+    'seat-a:hand': [card('r1', 'sha', 'heart'), card('r2', 'shan', 'diamond'), card('k1', 'peach', 'spade')],
+    'seat-b:equip': [card('w1', 'crossbow')], 'seat-c:equip': [card('w2', 'longbow')], drawPile: pile,
+  };
+  const used = () => h.useSkill(table(cards, gy), 'seat-a', 'harbor-suspicion');
+
+  it('discards a colour and takes from up to that many seats, losing 1 HP for 2 takes', () => {
+    let s = h.choose(used(), 'suspicion-red');
+    expect(s.pendingSelection!.max).toBe(2);
+    s = h.select(s, 'seat-c', 'seat-b');
+    s = h.choose(h.choose(s, 'w1'), 'w2');
+    expect(handIds(s, 'seat-a')).toEqual(['k1', 'w1', 'w2']);
+    expect(hp(s, 'seat-a')).toBe(3);
+  });
+
+  it('1 take costs no HP', () => {
+    let s = h.select(h.choose(used(), 'suspicion-black'), 'seat-b');
+    s = h.choose(s, 'w1');
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(handIds(s, 'seat-a')).toEqual(['r1', 'r2', 'w1']);
+  });
+
+  it('a hand of one colour is only shown, and the use is spent', () => {
+    const s = h.useSkill(table({ 'seat-a:hand': [card('r1', 'sha', 'heart')] }, gy), 'seat-a', 'harbor-suspicion');
+    expect(s.pendingChoice).toBeFalsy();
+    expect(handIds(s, 'seat-a')).toEqual(['r1']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+});

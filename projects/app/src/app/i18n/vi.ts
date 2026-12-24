@@ -58,6 +58,8 @@ export const vi: Messages = {
   'choice.label.slanderGive': 'Giao 1 lá bài và dùng lá bài đó',
   'choice.label.slanderTarget': 'Cũng làm mục tiêu',
   'choice.label.surrenderHeal': 'Để Thái phu nhân hồi Sinh lực',
+  'choice.label.discardRed': 'Bỏ các lá đỏ',
+  'choice.label.discardBlack': 'Bỏ các lá đen',
   'choice.label.surrenderDamage': 'Gây sát thương cho Thái phu nhân',
   'choice.label.removeTarget': 'Bớt 1 mục tiêu',
   'choice.label.discardOtherType': 'Bỏ 1 lá bài khác loại',

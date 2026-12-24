@@ -357,6 +357,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const sha = eligible.find((id) => isShaCard(registry, definitionIdOf(view, id) ?? ''));
       return sha ? [sha] : leastUseful(view, registry, eligible).slice(0, 1);
     }
+    // Harbor Suspicion: foes only, the biggest hands first; a second card only with HP to pay for it.
+    case 'harbor-suspicion': {
+      const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => handSize(view, b) - handSize(view, a));
+      return foes.length > 0 ? foes.slice(0, me.combinedHp >= 3 ? selection.max : 1).map((s) => s.id) : 'cancel';
+    }
     // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
     case 'bird-song': {
       if (selection.of === 'cards') return eligible.slice(0, 1);
@@ -713,6 +718,12 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const best = returnable(view, me, registry).find((r) => r.seatId === seatId);
       return best?.cardId ?? null;
     }
+    case 'harbor-suspicion': {
+      // The colour to discard is the one worth less to keep; a card to take is a worn one first, else the hand.
+      if (!choice.options[0].id.startsWith('suspicion-')) return (choice.options.find((o) => o.shows.kind === 'card') ?? choice.options[0]).id;
+      const worth = (id: string) => handCards(view, me).filter((c) => (c.suit === 'heart' || c.suit === 'diamond') === (id === 'suspicion-red')).reduce((sum, c) => sum + keepRank(view, registry, c.instanceId), 0);
+      return [...choice.options].sort((a, b) => worth(a.id) - worth(b.id))[0].id;
+    }
     case 'eavesdrop': {
       const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
       const card = choice.options.find((o) => o.shows.kind === 'card');
@@ -884,6 +895,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     // Warrior's Regret: a Sha to spare against a foe, or a poor card to stake when a foe holds cards.
     case 'warriors-regret':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Harbor Suspicion: with a foe to take from.
+    case 'harbor-suspicion':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) + equipCountOf(view, s.id) > 0);
     // Bird Song: recast a spare Sha.
     case 'bird-song':
       return hand.filter((c) => isShaCard(registry, c.definitionId)).length >= 2;
@@ -974,7 +988,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

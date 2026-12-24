@@ -130,6 +130,7 @@
     "determination": "Còn 1 Sinh lực, Thiểm của bạn chỉ là Sát",
     "collect-firewood": "Giai đoạn kết thúc của người khác: nếu số bài bằng nhau, cả hai rút 1 lá bài",
     "bird-song": "Giai đoạn ra bài: đúc lại Sát; đúc từ 2 lá thì 1 người nam rút 2 lá bài",
+    "harbor-suspicion": "Giai đoạn ra bài: lật bài trên tay, bỏ một màu, lấy bài của bấy nhiêu người",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -343,6 +344,10 @@
     },
     "bird-song": {
       "prompt": "Chọn lá bài hoặc người chơi cho Yến ngữ",
+      "confirm": "Chọn"
+    },
+    "harbor-suspicion": {
+      "prompt": "Chọn người để lấy bài",
       "confirm": "Chọn"
     },
     "lure": {
