@@ -8,7 +8,7 @@ import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
-import { shownSlots, SLOT_ICONS } from './equip-slots';
+import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
@@ -144,6 +144,14 @@ import { SpriteEffect } from './sprite-effect';
                   <button type="button" class="slot-card" [attr.aria-label]="'ui.info' | t: { name: cardName(card.definitionId) }" (click)="openInfo(card)">
                     <app-playing-card size="small" [card]="card" />
                   </button>
+                  <!-- How many cards lie under a Treasure: everyone sees the number, only its wearer can open them. -->
+                  @if (s.slot === 'treasure' && underCount() > 0) {
+                    @if (isViewer()) {
+                      <button type="button" class="under-count" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()" (click)="openUnder.emit()">{{ underCount() }}</button>
+                    } @else {
+                      <span class="under-count" role="img" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()">{{ underCount() }}</span>
+                    }
+                  }
                 } @else {
                   <mat-icon>{{ s.icon }}</mat-icon>
                 }
@@ -310,6 +318,12 @@ import { SpriteEffect } from './sprite-effect';
     .counts-as { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; line-height: 1.2; text-align: center; background: rgb(251 247 236 / 0.9); pointer-events: none; }
     .slot-card { padding: 0; border: none; background: none; cursor: pointer; display: block; }
     .slot-card:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+    .under-count {
+      position: absolute; right: 0; bottom: 0; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box;
+      border: 1px solid #fbf7ec; border-radius: 6px 0 0 0; background: #3b2f2a; color: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center;
+    }
+    button.under-count { cursor: pointer; }
+    button.under-count:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .judgment { display: flex; flex-direction: column; gap: 5px; align-items: center; }
     .slot.empty mat-icon { font-size: 22px; width: 22px; height: 22px; color: #b9a37a; }
   `,
@@ -330,6 +344,10 @@ export class SeatTile {
   readonly bigKingdom = input(false);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
+  // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
+  readonly underCount = input(0);
+  readonly openUnder = output<void>();
+  protected readonly underCountLabel = computed(() => this.i18n.t('seat.underCount', { n: this.underCount(), treasure: treasureName(wornTreasure(this.equipment()), this.i18n.translator) }));
   // The cards kept face up under the seat's General (Refusing Death).
   readonly pile = input<CardInstance[]>([]);
   // Cards in the seat's stash pile (Deng Ai's Farms), face up.

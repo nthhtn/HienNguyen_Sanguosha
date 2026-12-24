@@ -22,9 +22,9 @@ interface LabeledAction {
 
 // Card plays are offered on the cards themselves (HandView), discards in the
 // Discard dialog, responses (Pass included) in the Response dialog, and picks
-// in the Choice dialog, active skills on the seat's avatar, arrangements in the
+// in the Choice dialog, a General's active skills on the seat's avatar, arrangements in the
 // Arrange dialog; this list carries
-// every other legal action (End Phase, …).
+// every other legal action (End Phase, a worn card's ability, …).
 function isCardAction(action: Action): boolean {
   return (
     action.kind === 'PlayCardAction' ||
@@ -35,7 +35,7 @@ function isCardAction(action: Action): boolean {
     action.kind === 'SelectAction' ||
     action.kind === 'CancelSelectionAction' ||
     action.kind === 'UseConversionAction' ||
-    action.kind === 'UseSkillAction' ||
+    (action.kind === 'UseSkillAction' && action.owner.kind === 'general') ||
     action.kind === 'ConfirmRevealsAction' ||
     action.kind === 'ArrangeCardsAction'
   );

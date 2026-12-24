@@ -26,6 +26,13 @@ function cardName(card: Pick<CardInstance, 'definitionId'>, tr: Translator): str
   return cardDisplayData(card.definitionId, localeOf(tr))?.name ?? cardIdDisplayName(card.definitionId, tr);
 }
 
+// The cards `seatId` can answer with, for naming them: its hand and what lies under its Treasure, as the engine's
+// usableHandCards. Read off the zones' owners, since a window can be described before the seats are known.
+function answerCardsOf(state: GameState, seatId: string): CardInstance[] {
+  const under = state.seats.find((s) => s.id === seatId)?.underTreasure?.zoneId;
+  return state.zones.filter((z) => z.ownerSeatId === seatId && (z.kind === 'hand' || z.id === under)).flatMap((z) => z.cards);
+}
+
 // The card a window asks for, by name ("Wuxie Kongjie"), when it names one. When
 // the viewer is the seat asked and holds one of the allowed cards, that card
 // is the one named (a seat with only Wuxie Kingdom is asked for it, not for Wuxie).
@@ -33,7 +40,7 @@ function askedCardName(state: GameState, tr: Translator, viewerSeatId?: string):
   const pending = state.pendingResponse;
   const allowed = pending?.allowedCardIds;
   if (!allowed?.length) return tr('response.anyCard');
-  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? (state.zones.find((z) => z.kind === 'hand' && z.ownerSeatId === viewerSeatId)?.cards ?? []) : [];
+  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? answerCardsOf(state, viewerSeatId) : [];
   return cardName({ definitionId: allowed.find((id) => hand.some((c) => c.definitionId === id)) ?? allowed[0] }, tr);
 }
 
@@ -147,8 +154,7 @@ export function describeResponse(
     const self = dyingId === viewerSeatId;
     const needed = 1 - hp;
     // Wine is offered only to the dying seat itself; name it when you hold one.
-    const viewerHand = state.zones.find((z) => z.kind === 'hand' && z.ownerSeatId === viewerSeatId)?.cards ?? [];
-    const canDrink = self && !!pending.allowedCardIds?.includes('wine') && viewerHand.some((c) => c.definitionId === 'wine');
+    const canDrink = self && !!pending.allowedCardIds?.includes('wine') && answerCardsOf(state, viewerSeatId).some((c) => c.definitionId === 'wine');
     const peach = cardName({ definitionId: 'peach' }, tr);
     const who = self ? tr('response.yourself') : name(dyingId);
     const ask = canDrink

@@ -203,6 +203,37 @@ describe('SeatTile', () => {
     expect(el.querySelector('.equip')!.classList).toContain('with-treasure');
   });
 
+  describe('the number of cards under a Treasure', () => {
+    const show = (underCount: number, isViewer: boolean) => {
+      const fixture = TestBed.createComponent(SeatTile);
+      const inputs = { seat: makeSeat({ underTreasure: { zoneId: 'treasure-1' } }), name: 'Seat 1', handCount: 2, isViewer, underCount, equipment: [{ instanceId: 'ox', definitionId: 'wooden-ox', suit: 'diamond', rank: 5 }] };
+      for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+      const opened = jest.fn();
+      fixture.componentInstance.openUnder.subscribe(opened);
+      fixture.detectChanges();
+      return { count: (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.slot[data-slot="treasure"] .under-count'), opened };
+    };
+
+    it('is on the worn Treasure for every viewer, with its label, and absent at 0', () => {
+      for (const isViewer of [true, false]) {
+        const { count } = show(3, isViewer);
+        expect(count!.textContent!.trim()).toBe('3');
+        expect(count!.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+        expect(show(0, isViewer).count).toBeNull();
+      }
+    });
+
+    it('opens the cards on the viewer’s own seat only', () => {
+      const own = show(3, true);
+      own.count!.click();
+      expect(own.opened).toHaveBeenCalledTimes(1);
+      const other = show(3, false);
+      expect(other.count!.tagName).toBe('SPAN');
+      other.count!.click();
+      expect(other.opened).not.toHaveBeenCalled();
+    });
+  });
+
   it('always has a Judgment slot, with a placeholder while it is empty', () => {
     const area = render(makeSeat()).querySelector('.judgment')!;
     expect(area.getAttribute('aria-label')).toBe('Judgment Area');

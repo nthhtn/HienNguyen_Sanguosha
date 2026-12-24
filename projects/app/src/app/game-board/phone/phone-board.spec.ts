@@ -76,6 +76,32 @@ describe('PhoneBoard', () => {
     expect(crowned.sort()).toEqual(['seat-0', 'seat-2']);
   });
 
+  it('picks and plays a card that lies under the Treasure, which is not in the hand count', () => {
+    const { fixture, el } = render(4);
+    const hand = ['peach', 'sha'].map((id, i) => ({ instanceId: `h${i}`, definitionId: id, suit: 'heart' as const, rank: 3 }));
+    const under = { instanceId: 'u0', definitionId: 'something-for-nothing', suit: 'heart' as const, rank: 7 };
+    const play: Action = { kind: 'PlayCardAction', seatId: 'seat-0', cardInstanceId: 'u0', targets: [] };
+    const base = state(testSeats(4));
+    const seats = base.seats.map((s) => ({ ...s, underTreasure: { zoneId: `${s.id}:treasure` } }));
+    const zones = [
+      ...base.zones.map((z) => (z.id === 'seat-0:hand' ? { ...z, cards: hand } : z)),
+      { id: 'seat-0:equip', kind: 'equip' as const, ownerSeatId: 'seat-0', cards: [{ instanceId: 'ox', definitionId: 'wooden-ox', suit: 'diamond' as const, rank: 5 }] },
+      { id: 'seat-0:treasure', kind: 'pile' as const, secret: true as const, ownerSeatId: 'seat-0', cards: [under] },
+    ];
+    fixture.componentRef.setInput('state', { ...base, seats, zones });
+    for (const [key, value] of Object.entries({ hand, underCards: [under], underLabel: 'Under Wooden Ox (1)', handActions: [play] })) fixture.componentRef.setInput(key, value);
+    fixture.detectChanges();
+    const own = el.querySelector('.own')!;
+    expect(own.querySelector('.hand')!.getAttribute('aria-label')).toBe('Cards in Hand: 2');
+    expect(own.querySelector('.under-count')!.textContent!.trim()).toBe('1');
+    const played: Action[] = [];
+    fixture.componentInstance.played.subscribe((a) => played.push(a));
+    (el.querySelector('[data-card-id="u0"]') as HTMLElement).click();
+    fixture.detectChanges();
+    (el.querySelector('.actions button.play') as HTMLButtonElement).click();
+    expect(played).toEqual([play]);
+  });
+
   it('offers usable skills as buttons in the action column', () => {
     const { fixture, el } = render(4, 'seat-0', [
       { slot: 'main', skillId: 'a', label: 'Kindness', action: useSkill },

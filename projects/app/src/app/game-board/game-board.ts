@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots } from 'engine';
+import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots, usableHandCards } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -25,6 +25,8 @@ import { RoundTable } from './round-table';
 import { SeatTile } from './seat-tile';
 import { bigKingdomSeatIds } from './big-kingdom';
 import { HandView } from './hand-view';
+import { treasureName, wornTreasure } from './equip-slots';
+import { TreasureCardsDialog, openTreasureCards } from './treasure-cards-dialog';
 import { GameOver } from './game-over';
 import { GeneralSelection } from './general-selection';
 import { SelectionRoster, SelectionRosterRow } from './selection-roster';
@@ -182,6 +184,8 @@ const FLIP_NOTICE_MS = 6000;
                       [equipment]="zoneCards(seat.equipped.zoneId)"
                       [judgment]="zoneCards(seat.judgment.zoneId)"
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
+                      [underCount]="ownUnder().length"
+                      (openUnder)="openTreasureCards()"
                       [pile]="zoneCards(seat.pile?.zoneId ?? '')"
                       [stash]="[...zoneCards(seat.stash?.zoneId ?? ''), ...zoneCards(seat.stars?.zoneId ?? '')]"
                       [dying]="dyingOf(seat)"
@@ -205,6 +209,8 @@ const FLIP_NOTICE_MS = 6000;
                 [damageEffects]="damageEffects()"
                 [resolving]="resolving()"
                 [hand]="ownHand()"
+                [underCards]="ownUnder()"
+                [underLabel]="underLabel()"
                 [handActions]="legalActions()"
                 [boardActions]="boardActions()"
                 [skills]="viewerSkills()"
@@ -236,6 +242,8 @@ const FLIP_NOTICE_MS = 6000;
                     <h3>{{ 'board.yourHand' | t }}</h3>
                     <app-hand-view
                       [cards]="ownHand()"
+                      [underCards]="ownUnder()"
+                      [underLabel]="underLabel()"
                       [actions]="legalActions()"
                       [state]="visible"
                       [registry]="gameService.registry"
@@ -785,6 +793,18 @@ export class GameBoard {
     return visible.zones.find((z) => z.id === seat.hand.zoneId)?.cards ?? [];
   });
 
+  // The cards under the viewer's own Treasure: shown and played beside the hand, but no hand cards.
+  protected readonly ownUnder = computed<CardInstance[]>(() => this.zoneCards(this.viewerSeat()?.underTreasure?.zoneId ?? ''));
+  private readonly ownTreasureName = computed(() => treasureName(wornTreasure(this.zoneCards(this.viewerSeat()?.equipped.zoneId ?? '')), this.i18n.translator));
+  protected readonly underLabel = computed(() => this.i18n.t('hand.under', { treasure: this.ownTreasureName(), n: this.ownUnder().length }));
+
+  // The window that lists them, closed with the board.
+  private treasureDialog: MatDialogRef<TreasureCardsDialog> | null = null;
+  private readonly closeTreasureOnLeave = inject(DestroyRef).onDestroy(() => this.treasureDialog?.close());
+  protected openTreasureCards(): void {
+    this.treasureDialog = openTreasureCards(this.dialog, { cards: this.ownUnder, treasure: this.ownTreasureName });
+  }
+
   protected readonly bigKingdoms = computed(() => {
     const visible = this.visibleState();
     return visible ? bigKingdomSeatIds(visible, this.gameService.registry) : new Set<string>();
@@ -1072,10 +1092,11 @@ export class GameBoard {
     const legal = this.legalActions();
     const noResponse = legal.find((a) => a.kind === 'PassAction');
     if (!description || !noResponse) return;
-    const hand = this.ownHand();
+    // Under the Treasure as well as in the hand: the engine takes an answer from either.
+    const usable = usableHandCards(visible, seatId);
     const cards: ResponseOption[] = legal.flatMap((action) => {
       if (action.kind !== 'RespondAction') return [];
-      const card = hand.find((c) => c.instanceId === action.cardInstanceId);
+      const card = usable.find((c) => c.instanceId === action.cardInstanceId);
       return card ? [{ id: card.instanceId, action, card, label: ResponseDialog.cardLabel(card, this.i18n.translator) }] : [];
     });
     const skills: ResponseOption[] = legal.flatMap((action, i) =>

@@ -92,6 +92,7 @@ const STATUS_HEIGHT = 24;
             [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
+            [underCount]="handCount(p.seat.underTreasure?.zoneId ?? '')"
             [judgmentCountsAs]="countsAsOf(p.seat.judgment.zoneId)"
             [pile]="judgmentOf(p.seat.pile?.zoneId ?? '')"
             [stash]="[...judgmentOf(p.seat.stash?.zoneId ?? ''), ...judgmentOf(p.seat.stars?.zoneId ?? '')]"

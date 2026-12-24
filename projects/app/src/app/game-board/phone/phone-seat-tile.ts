@@ -14,7 +14,7 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
-import { shownSlots, SLOT_ICONS } from '../equip-slots';
+import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
@@ -113,6 +113,10 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
             [attr.title]="'seat.slotTitle' | t: { slot: s.label, card: cardName(s.card) }"
           >
             <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon>
+            <!-- How many cards lie under a Treasure; the wearer opens them from Seat Details. -->
+            @if (s.slot === 'treasure' && underCount() > 0) {
+              <span class="under-count" role="img" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()">{{ underCount() }}</span>
+            }
           </span>
         }
       </div>
@@ -186,6 +190,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
       border: 1px solid #b9a37a; border-radius: 3px; box-sizing: border-box; background: #efe7d4; color: #2b2520;
     }
     .equip-box mat-icon { width: 14px; height: 14px; font-size: 14px; }
+    .under-count { font-size: 12px; font-weight: 700; line-height: 1; }
+    /* A slim tile's box has room for one of the two: the number. */
+    .slim .equip-box:has(.under-count) mat-icon { display: none; }
     .stamp {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
       padding: 0 6px; border: 2px solid #b23a2e; border-radius: 6px; background: rgb(251 247 236 / 0.9);
@@ -222,6 +229,9 @@ export class PhoneSeatTile {
   readonly bigKingdom = input(false);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
+  // How many cards lie under the seat's Treasure.
+  readonly underCount = input(0);
+  protected readonly underCountLabel = computed(() => this.i18n.t('seat.underCount', { n: this.underCount(), treasure: treasureName(wornTreasure(this.equipment()), this.i18n.translator) }));
   // As SeatTile: whether the seat is dying, when the parent knows; null: judged by its HP.
   readonly dying = input<boolean | null>(null);
   readonly cue = input<SeatCue | null>(null);

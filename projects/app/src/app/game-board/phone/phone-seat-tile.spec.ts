@@ -54,6 +54,15 @@ describe('PhoneSeatTile', () => {
     expect(box.getAttribute('title')).toContain('Treasure');
   });
 
+  it('shows how many cards lie under the Treasure, and nothing at 0', () => {
+    const seat = testSeat('seat-3', 3, { underTreasure: { zoneId: 'seat-3:treasure' } });
+    const equipment = [card('ox', 'wooden-ox')];
+    const count = render(seat, { equipment, underCount: 3 }).querySelector('.equip-box[data-slot="treasure"] .under-count')!;
+    expect(count.textContent!.trim()).toBe('3');
+    expect(count.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+    expect(render(seat, { equipment }).querySelector('.under-count')).toBeNull();
+  });
+
   it('shows the chained mark only for a chained seat, with an accessible name', () => {
     expect(render(testSeat('seat-3', 3)).querySelector('.chain-mark')).toBeNull();
     const mark = render(testSeat('seat-3', 3, { chained: true })).querySelector('.chain-mark')!;

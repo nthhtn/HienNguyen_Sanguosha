@@ -44,6 +44,7 @@ const OWN_TILE_WIDTH = 150;
         [bigKingdom]="bigKingdomSeatIds().has(seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
+        [underCount]="zoneCards(seat.underTreasure?.zoneId ?? '').length"
         [dying]="dyingOf(seat)"
         [cue]="cues()[seat.id] ?? null"
         [damageEffect]="damageEffects()[seat.id] ?? null"
@@ -90,6 +91,8 @@ const OWN_TILE_WIDTH = 150;
           class="hand"
           fit="overlap"
           [cards]="hand()"
+          [underCards]="underCards()"
+          [underLabel]="underLabel()"
           [actions]="handActions()"
           [state]="state()"
           [registry]="registry()"
@@ -180,6 +183,9 @@ export class PhoneBoard {
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
   readonly resolving = input(false);
   readonly hand = input<CardInstance[]>([]);
+  // The cards under the viewer's Treasure, after the hand (see HandView).
+  readonly underCards = input<CardInstance[]>([]);
+  readonly underLabel = input('');
   readonly handActions = input<Action[]>([]);
   readonly boardActions = input<Action[]>([]);
   readonly skills = input<AvatarSkill[]>([]);
@@ -209,9 +215,9 @@ export class PhoneBoard {
   protected readonly sizes = computed(() => phoneSizes(this.room().width, this.room().height, this.seats()));
   protected readonly viewerSeat = computed(() => this.state().seats.find((s) => s.id === this.viewerSeatId()) ?? null);
   // Only the skills the engine offers now; the others would be disabled buttons taking room.
-  // The hand card picked with a tap; none once it has left the hand.
+  // The card of the hand row picked with a tap; none once it has left the row.
   protected readonly picked = signal<string | null>(null);
-  protected readonly pickedCard = computed(() => this.hand().find((c) => c.instanceId === this.picked()) ?? null);
+  protected readonly pickedCard = computed(() => [...this.hand(), ...this.underCards()].find((c) => c.instanceId === this.picked()) ?? null);
   protected readonly pickedCardVm = computed(() => {
     const card = this.pickedCard();
     return card ? handCardViewModels([card], this.handActions(), this.state(), this.registry(), this.i18n.translator)[0] : null;

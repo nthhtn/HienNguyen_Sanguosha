@@ -1,4 +1,5 @@
 import { CardInstance, Effect, EngineEvent, GameState, PendingResponse, usedCardOf } from 'engine';
+import { testSeat } from './phone/phone.testing';
 import { describeResponse, startsOnNoResponse, waitingLine } from './response-description';
 
 const duel: CardInstance = { instanceId: 'duel-1', definitionId: 'duel', suit: 'spade', rank: 1 };
@@ -92,6 +93,24 @@ describe('describeResponse', () => {
       outcome: 'You lose 1 HP (1 damage from Seat 1)',
       outcomeForce: 'none',
     });
+  });
+
+  it('names Wine for the dying viewer when it lies under their Treasure', () => {
+    const window: PendingResponse = {
+      id: 'd1', respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach', 'wine'],
+      reason: { kind: 'dying', seatId: 'seat-0' }, context: { effect: { kind: 'DrawCardsEffect', seatId: 'seat-0', count: 0 } },
+    };
+    const dying = testSeat('seat-0', 0, { combinedHp: 0, underTreasure: { zoneId: 'seat-0:treasure' } });
+    const withUnder = (definitionId: string): GameState => ({
+      ...state([], window),
+      seats: [dying],
+      zones: [
+        { id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards: [] },
+        { id: 'seat-0:treasure', kind: 'pile', secret: true, ownerSeatId: 'seat-0', cards: [{ instanceId: 'u', definitionId, suit: 'spade', rank: 9 }] },
+      ],
+    });
+    expect(describeResponse(withUnder('wine'), 'seat-0')!.prompt).toContain('Wine');
+    expect(describeResponse(withUnder('sha'), 'seat-0')!.prompt).not.toContain('Wine');
   });
 
   it('asks to save a dying seat, saying how many Peaches it still needs', () => {

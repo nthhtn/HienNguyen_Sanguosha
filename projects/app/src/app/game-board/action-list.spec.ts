@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Action, ContentRegistry, GameState } from 'engine';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
+import { buildContentRegistry } from 'content';
 import { ActionList } from './action-list';
 
 function emptyState(): GameState {
@@ -37,6 +38,22 @@ function stateWithShaInHand(): GameState {
 }
 
 describe('ActionList', () => {
+  it('offers a worn card’s ability by the card’s name, and leaves a General’s skill to the avatar', () => {
+    const worn: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'equipment', seatId: 'seat-0', cardInstanceId: 'ox' } };
+    const skill: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'kindness' } };
+    const fixture = TestBed.createComponent(ActionList);
+    fixture.componentRef.setInput('actions', [worn, skill]);
+    fixture.componentRef.setInput('state', { ...emptyState(), zones: [{ id: 'equip-0', kind: 'equip', ownerSeatId: 'seat-0', cards: [{ instanceId: 'ox', definitionId: 'wooden-ox', suit: 'diamond', rank: 5 }] }] });
+    fixture.componentRef.setInput('registry', buildContentRegistry());
+    fixture.detectChanges();
+    const chosen = jest.fn();
+    fixture.componentInstance.actionChosen.subscribe(chosen);
+    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Use Wooden Ox']);
+    buttons[0].click();
+    expect(chosen).toHaveBeenCalledWith(worn);
+  });
+
   it('groups a conversion’s plays under one button, with a menu of targets', () => {
     const state: GameState = {
       ...emptyState(),

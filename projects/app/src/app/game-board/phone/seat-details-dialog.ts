@@ -1,4 +1,4 @@
-import { Component, Signal, computed, inject } from '@angular/core';
+import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,7 +15,8 @@ import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
 import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
-import { shownSlots, SLOT_ICONS } from '../equip-slots';
+import { shownSlots, SLOT_ICONS, treasureName, wornTreasure } from '../equip-slots';
+import { TreasureCardsDialog, openTreasureCards } from '../treasure-cards-dialog';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
 export interface SeatDetailsData {
@@ -94,6 +95,15 @@ interface CardSection {
               }
             }
           </div>
+          <!-- How many cards lie under the Treasure: everyone sees the number, only its wearer can open them. -->
+          @if (underCards().length > 0 && treasure()) {
+            @let label = 'seat.underCount' | t: { n: underCards().length, treasure: underName() };
+            @if (seat.id === data.viewerSeatId) {
+              <button type="button" class="card under-count" (click)="openUnder()">{{ label }}</button>
+            } @else {
+              <p class="under-count">{{ label }}</p>
+            }
+          }
         </section>
         @if (judgmentCards().length) {
           <section class="judgment">
@@ -162,6 +172,7 @@ interface CardSection {
     .cards-area.with-judgment .equipment.with-treasure .slots { grid-template-columns: repeat(3, 70px); }
     .cards-area.with-judgment .judgment .slots { grid-template-columns: repeat(3, 70px); justify-content: start; }
     .card.slot { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; }
+    .under-count { margin: 8px 0 4px; font-size: 14px; }
     .judgment .counts-as { width: 70px; }
     .slot.empty {
       box-sizing: border-box; width: 70px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -224,6 +235,19 @@ export class SeatDetailsDialog {
       return { slot, card, name: card ? this.cardName(card.definitionId) : '', label: this.i18n.t(SLOT_ICONS[slot].label), icon: SLOT_ICONS[slot].icon };
     });
   });
+
+  // The Treasure the seat wears, its name, and the cards under it (masked unless the seat is the viewer's own).
+  protected readonly treasure = computed(() => wornTreasure(this.zone(this.seat()?.equipped.zoneId)));
+  protected readonly underName = computed(() => treasureName(this.treasure(), this.i18n.translator));
+  protected readonly underCards = computed(() => this.zone(this.seat()?.underTreasure?.zoneId));
+
+  // The window that lists them, closed with this one (the board closes this one when it goes).
+  private treasureDialog: MatDialogRef<TreasureCardsDialog> | null = null;
+  private readonly closeTreasureOnLeave = inject(DestroyRef).onDestroy(() => this.treasureDialog?.close());
+
+  protected openUnder(): void {
+    this.treasureDialog = openTreasureCards(this.dialog, { cards: this.underCards, treasure: this.underName });
+  }
 
   // Judgment cards as card faces, with what a card counts as; none at all when there are none (spec 3g).
   protected readonly judgmentCards = computed(() => {

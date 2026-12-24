@@ -1,8 +1,9 @@
 import { CardInstance, CardZone, ChoiceMadeEvent, EngineEvent, Player, Seat, UsedCard } from 'engine';
-import { baseSkillId, cardDisplayData, generalDisplayData, isRecast } from 'content';
+import { baseSkillId, cardDisplayData, equipSlotOf, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
 import { translateLabelText } from './choice-description';
+import { treasureName, wornTreasure } from './equip-slots';
 
 export type ActionHistoryEntry =
   | { kind: 'turn'; turnNumber: number; seatName: string }
@@ -69,6 +70,27 @@ export function actionHistory(
   const lastShown = new Map<string, { card: CardInstance; line: ActionLine }>();
   // The card each seat last put under its General (Refusing Death), for its outcome line.
   const lastPutUnder = new Map<string, CardInstance>();
+  // The Treasure each seat wears at this point of the log (null: it left). A seat the log never dressed wears what the
+  // zones show, unless that card arrives later in the log.
+  const treasures = new Map<string, CardInstance | null>();
+  const nameOfTreasure = (seatId: string): string => {
+    if (treasures.has(seatId)) return treasureName(treasures.get(seatId), tr);
+    const worn = wornTreasure(zones.find((z) => z.kind === 'equip' && z.ownerSeatId === seatId)?.cards ?? []);
+    const arrives = log.some((e) => e.kind === 'CardMovedEvent' && e.cardInstanceId === worn?.instanceId && zoneById.get(e.toZoneId)?.kind === 'equip');
+    return treasureName(arrives ? null : worn, tr);
+  };
+  const underTreasureZoneIds = new Set(seats.flatMap((s) => (s.underTreasure ? [s.underTreasure.zoneId] : [])));
+  // The last line saying a seat used a worn card's ability or picked a seat with it. When the line that tells what came
+  // of it follows at once, it takes this one's place instead of saying it twice.
+  let lastWornUse: { line: ActionLine; seatId: string } | null = null;
+  const noteWornUse = (seatId: string) => {
+    lastWornUse = { line: entries[entries.length - 1] as ActionLine, seatId };
+  };
+  const wornOutcome = (seatId: string, text: string, card: CardInstance | null = null) => {
+    if (lastWornUse?.seatId === seatId && lastWornUse.line === entries[entries.length - 1]) Object.assign(lastWornUse.line, { text, card });
+    else action(text, card);
+    lastWornUse = null;
+  };
   // The last "chose a seat" line, so a skill's own outcome line can replace it (Fantasy).
   let lastChoseSeat: { line: ActionLine; seatId: string } | null = null;
   let swapFirst: string | null = null;
@@ -179,9 +201,14 @@ export function actionHistory(
       }
       case 'CardMovedEvent': {
         if (event.card) knownFaces.set(event.cardInstanceId, event.card);
-        if (awaitingMove.delete(event.cardInstanceId)) break;
         const from = zoneById.get(event.fromZoneId);
         const to = zoneById.get(event.toZoneId);
+        const moved = event.card ?? knownFaces.get(event.cardInstanceId);
+        if (moved && equipSlotOf(moved.definitionId) === 'treasure') {
+          if (from?.kind === 'equip' && from.ownerSeatId) treasures.set(from.ownerSeatId, null);
+          if (to?.kind === 'equip' && to.ownerSeatId) treasures.set(to.ownerSeatId, moved);
+        }
+        if (awaitingMove.delete(event.cardInstanceId)) break;
         if (picked) {
           const face = event.card ?? (picked.shows.kind === 'card' ? picked.shows.card : undefined);
           action(pickLine(picked, face, from?.ownerSeatId), face ?? null);
@@ -192,6 +219,20 @@ export function actionHistory(
         if (from?.kind === 'equip' && to?.kind === 'hand' && from.ownerSeatId && to.ownerSeatId && from.ownerSeatId !== to.ownerSeatId) {
           const face = knownFaces.get(event.cardInstanceId);
           action(tr('history.tookFrom', { taker: name(to.ownerSeatId), owner: name(from.ownerSeatId), card: face ? named(face) : tr('history.card') }), face ?? null);
+          break;
+        }
+        if (to && underTreasureZoneIds.has(to.id) && to.ownerSeatId) {
+          // Cards that move along with their Treasure: its own line says it.
+          if (from && underTreasureZoneIds.has(from.id)) break;
+          const params = { seat: name(to.ownerSeatId), treasure: nameOfTreasure(to.ownerSeatId) };
+          // Only the wearer's log carries the face.
+          if (event.card) wornOutcome(to.ownerSeatId, tr('history.putNamedUnderTreasure', { ...params, card: named(event.card) }), event.card);
+          else wornOutcome(to.ownerSeatId, tr('history.putUnderTreasure', params));
+          break;
+        }
+        // A card put face down among a General's own (the Stars): the other seats' logs carry no face.
+        if (!event.card && to?.kind === 'pile' && to.ownerSeatId) {
+          action(tr('history.putHiddenUnder', { seat: name(to.ownerSeatId) }));
           break;
         }
         // A card put under a General (Refusing Death).
@@ -306,6 +347,9 @@ export function actionHistory(
         const duel = cardName('duel', tr);
         if (event.outcome === 'used') {
           action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
+          if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
+        } else if (event.outcome === 'passed' && event.targetSeatId) {
+          wornOutcome(event.owner.seatId, tr('history.passedTreasure', { seat: owner, treasure: nameOfTreasure(event.owner.seatId), target: name(event.targetSeatId) }));
         } else if (event.outcome === 'no-effect' && event.targetSeatId) {
           // The card it stopped: named on the event (a cancelled card), else a Slash (armour).
           action(tr('history.noEffect', { owner, ability, target: name(event.targetSeatId), sha: event.cardId ? cardName(event.cardId, tr) : sha }));
@@ -432,6 +476,7 @@ export function actionHistory(
           const picks = event.ids.map(name);
           const list = picks.length > 1 ? tr('history.and', { head: picks.slice(0, -1).join(', '), last: picks.at(-1) ?? '' }) : picks[0];
           action(tr('history.pickedWith', { seat: name(event.seatId), list, ability: abilityDisplayName(event.reason.abilityId, tr) }));
+          if (event.reason.owner.kind === 'equipment') noteWornUse(event.seatId);
         }
         break;
       case 'SkillGainedEvent':
