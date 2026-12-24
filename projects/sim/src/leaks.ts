@@ -219,13 +219,16 @@ function walkStrings(value: unknown, visit: (text: string, key: string, path: st
 // another seat's face-down General, as a whole token in any string (bar card
 // and General identities, which may share a skill's id: Dong Zhuo's Wine).
 export function findSkillLeaks(state: GameState, view: object, events: readonly EngineEvent[], viewerSeatId: string, registry: ContentRegistry): string[] {
-  const pattern = wholeToken(secretSkillIds(state, viewerSeatId, registry));
+  const secret = secretSkillIds(state, viewerSeatId, registry);
+  const pattern = wholeToken(secret);
   if (!pattern) return [];
+  // A longer card id that holds a skill's id (Alliance Feast, the skill Alliance) names the card: taken out before matching.
+  const cardNames = wholeToken(new Set([...registry.cards.keys()].filter((id) => !secret.has(id) && pattern.test(id))));
   const leaks: string[] = [];
   const visit = (text: string, key: string, path: string) => {
     // A card's own id (a conversion's `as`, a rescue card) names the card, not the skill.
     if (IDENTITY_KEYS.has(key) || (registry.cards.has(text) && !SKILL_ID_KEYS.has(key))) return;
-    const hit = text.match(pattern);
+    const hit = (cardNames ? text.replace(new RegExp(cardNames, 'g'), '') : text).match(pattern);
     if (hit) leaks.push(`${viewerSeatId}: ${path} names hidden skill ${hit[0]} (${JSON.stringify(text)})`);
   };
   walkStrings(view, visit, 'view');

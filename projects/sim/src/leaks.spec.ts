@@ -199,6 +199,14 @@ describe('findSkillLeaks', () => {
     expect(findSkillLeaks(state, sentView(state, 'seat-0'), redactEventsForSeat(state, events, 'seat-0'), 'seat-0', registry)).toEqual([]);
     expect(findSkillLeaks(state, state, events, 'seat-1', registry)).toEqual([]);
   });
+
+  it('reads a longer card id that holds the skill’s id as the card, but still flags the skill beside it', () => {
+    const withFeast = { ...registry, cards: new Map([...registry.cards, ['wine-feast', { id: 'wine-feast' }]]) } as unknown as ContentRegistry;
+    const leaksIn = (id: string) => findSkillLeaks(table(), { pendingChoice: { id } }, [], 'seat-0', withFeast);
+    expect(leaksIn('wine-feast-card-3-seat-1-20')).toEqual([]);
+    expect(leaksIn('wine-feast-wine-20')).toHaveLength(1);
+    expect(leaksIn('wine-card-3')).toHaveLength(1);
+  });
 });
 
 describe('findRoleLeaks', () => {
