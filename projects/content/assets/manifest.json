@@ -1119,6 +1119,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-zhong-hui",
     "width": 445
   },
+  "zhong-yao": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wei/zhong-yao",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhong-yao",
+    "width": 355
+  },
   "zhou-cang": {
     "crawledAt": "2026-12-23",
     "height": 520,

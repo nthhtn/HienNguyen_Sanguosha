@@ -1568,5 +1568,19 @@
         "text": "Một lần mỗi giai đoạn ra bài, sau khi Tào Hưu dùng một lá bài chỉ định một người chơi khác làm mục tiêu duy nhất, ông có thể lật 1 lá bài trên tay người đó đến hết lượt, và trong lượt này có thể dùng lá đó như bài trên tay mình. Khi lượt kết thúc, nếu người đó vẫn còn giữ lá này, Tào Hưu mất 1 Sinh lực."
       }
     }
+  },
+  "zhong-yao": {
+    "name": "Chung Do",
+    "title": "Chính khải Tiêu Tào",
+    "skills": {
+      "living-ink": {
+        "name": "Hoạt mặc",
+        "text": "Khi Chung Do cần dùng một lá bài cơ bản mà ông chưa dùng trong lượt này, ông có thể đặt 1 lá bài đen không phải bài cơ bản lên đỉnh bộ bài, và được xem là đã dùng lá bài cơ bản đó."
+      },
+      "secure": {
+        "name": "Tá định",
+        "text": "Khi một người chơi khác dùng một lá bài Bích chỉ định mục tiêu trong giai đoạn ra bài của họ, nếu chưa ai chịu sát thương trong giai đoạn này, Chung Do có thể cho một trong các mục tiêu rút 1 lá bài."
+      }
+    }
   }
 }

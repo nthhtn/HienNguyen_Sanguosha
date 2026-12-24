@@ -252,7 +252,7 @@ export interface Conversion {
   // physical card. Or a count read from the game when the conversion is used (Soul of the Dragon: the seat's HP).
   cards: 0 | 1 | 2 | ((state: GameState, seatId: string) => number);
   // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
-  payable?(state: GameState, seatId: string): boolean;
+  payable?(state: GameState, seatId: string, registry?: ContentRegistry): boolean;
   // What paying costs, resolved ahead of the card made (a conversion of no cards only).
   cost?(state: GameState, seatId: string, owner: AbilityOwner): Effect[];
   // Where they come from: the hand (default), or the hand and worn equipment.

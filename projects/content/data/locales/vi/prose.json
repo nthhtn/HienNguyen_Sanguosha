@@ -141,6 +141,8 @@
     "imperial-command": "Chủ công: người kề bạn nằm trong tầm đánh của Ngô",
     "inspire-courage": "Đổi bài với tay bài ít hơn để dùng một lá cơ bản",
     "trap": "Sau khi chỉ định một người: mượn một lá của họ; không dùng thì mất 1 Sinh lực",
+    "living-ink": "Đặt một lá đen không cơ bản lên bộ bài để dùng một lá cơ bản",
+    "secure": "Lá Bích khi chưa ai chịu sát thương: một mục tiêu rút 1 lá bài",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -391,6 +393,14 @@
     "inspire-courage": {
       "prompt": "Chọn người để đổi bài",
       "confirm": "Đổi"
+    },
+    "living-ink": {
+      "prompt": "Chọn lá đặt lên bộ bài",
+      "confirm": "Đặt"
+    },
+    "secure": {
+      "prompt": "Chọn mục tiêu rút bài",
+      "confirm": "Chọn"
     },
     "lure": {
       "prompt": "Chọn người chơi để dụ",

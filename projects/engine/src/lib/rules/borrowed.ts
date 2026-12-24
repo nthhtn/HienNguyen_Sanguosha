@@ -12,5 +12,7 @@ export function borrowedCards(state: GameState, seatId: string): CardInstance[] 
 
 // A borrowed card may answer only a window that *uses* a card: the Shan against a Sha, Coerce's Sha, a rescue.
 export function usesACard(pending: PendingResponse): boolean {
-  return pending.context.effect.kind === 'DyingEffect' || pending.sourceCard?.definitionId === 'sha' || pending.sourceCard?.definitionId === 'coerce';
+  // A Sha's Shan window names its card only as the reason; Coerce's and the rescue name it otherwise.
+  const shaHit = pending.reason?.kind === 'card-effect' && pending.reason.card.as === 'sha';
+  return pending.context.effect.kind === 'DyingEffect' || shaHit || pending.sourceCard?.definitionId === 'coerce';
 }

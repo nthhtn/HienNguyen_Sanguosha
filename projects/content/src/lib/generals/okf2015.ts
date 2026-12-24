@@ -1,4 +1,4 @@
-import { borrowedCards, cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
+import { borrowedCards, usesACard, cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
 import { abilityKey } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
@@ -6,7 +6,7 @@ import { seatCardOptions } from '../shared/choices';
 import { duelCard } from '../cards/duel';
 import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
 import { seatForce } from '../shared/force';
-import { colourFor } from '../shared/suits';
+import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, heal, on, ownCards, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
 import { inAttackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
@@ -577,7 +577,88 @@ export const trap: SkillDefinition = {
   ],
 };
 
+// Living Ink (Zhong Yao, may): when he needs to use a Basic card he has not used this turn, he puts a black non-Basic card on
+// top of the Draw Pile and uses that Basic card with none.
+const BASICS = ['sha', 'shan', 'peach', 'wine'] as const;
+const INKED = (seatId: string, as: string) => `living-ink:${seatId}:${as}`;
+const inkCards = (state: GameState, seatId: string, registry: ContentRegistry) =>
+  ownCards(state, seatId, true).filter((c) => registry.cards.get(c.definitionId)?.category !== 'basic' && colourFor(state, seatId, c, registry) === 'black');
+export const livingInk: SkillDefinition = {
+  id: 'living-ink',
+  conversions: BASICS.map((as) => ({
+    id: `living-ink-${as}`,
+    as,
+    cards: 0 as const,
+    when: as === 'shan' ? ('respond' as const) : ('both' as const),
+    payable: (state: GameState, seatId: string, registry?: ContentRegistry) =>
+      !state.turn.flags?.[INKED(seatId, as)] && (!state.pendingResponse || usesACard(state.pendingResponse)) && inkCards(state, seatId, registry!).length > 0,
+    cost: (state: GameState, seatId: string, owner: AbilityOwner): Effect[] => [skillStep(owner as GeneralOwner, 'pick')],
+  })),
+  triggers: [
+    // Any use of that name spends it, a real card's too; a Sha played in a Duel or against Barbarians is not a use.
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (_state, event, owner) => event.seatId === owner.seatId && (BASICS as readonly string[]).includes(event.card.as) && !(event.card.as === 'sha' && event.inResponseTo),
+      effect: (_state, event, owner) => [{ kind: 'SetTurnFlagEffect', flag: INKED(owner.seatId, event.card.as) }],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'pick') {
+      const eligibleIds = inkCards(state, owner.seatId, registry!).map((c) => c.instanceId);
+      return eligibleIds.length === 0 ? [] : [selectionOf(state, owner, { of: 'cards', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'top') } })];
+    }
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    const toZoneId = state.zones.find((z) => z.kind === 'drawPile')!.id;
+    return [used(owner, 'inked'), ...picked.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId, toTop: true }))];
+  },
+};
+
+// Secure (Zhong Yao, may): after another seat's spade card names targets in its Play Phase, while nobody has been damaged in
+// that phase, one of the targets draws 1.
+const spadeTargets = (state: GameState, event: CardPlayedEvent, registry: ContentRegistry): string[] => {
+  const named = event.targets.flatMap((t) => (t.kind === 'seat' ? [t.seatId] : []));
+  const all = state.seats.map((s) => s.id);
+  const as = event.card.as;
+  const implied =
+    named.length > 0 ? named
+    : as === 'barbarians' || as === 'hail-of-arrows' ? all.filter((id) => id !== event.seatId)
+    : as === 'peach-garden' || as === 'harvest' ? all
+    : registry.cards.get(as)?.category === 'equipment' || as === 'draw-two' || as === 'peach' || as === 'wine' ? [event.seatId]
+    : [];
+  return implied.filter((id) => isLiving(state, id));
+};
+const damagedThisPhase = (state: GameState) => {
+  const from = state.log.map((e) => e.kind).lastIndexOf('PhaseChangedEvent');
+  return state.log.slice(from + 1).some((e) => e.kind === 'DamageDealtEvent');
+};
+export const secure: SkillDefinition = {
+  id: 'secure',
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        const card = event.card.physical[0];
+        return (
+          event.seatId !== owner.seatId && state.phase === 'Play' && state.turn.ownerSeatId === event.seatId && !event.inResponseTo &&
+          !!card && event.card.physical.length === 1 && suitOf(state, event.seatId, card, registry!) === 'spade' &&
+          !damagedThisPhase(state) && spadeTargets(state, event, registry!).length > 0
+        );
+      },
+      effect: (state, event, owner, registry) => [ask(owner, [skillStep(owner, 'aim', { targets: spadeTargets(state, event, registry!) })])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'aim') {
+      const eligibleIds = (step.data?.['targets'] as string[]).filter((id) => isLiving(state, id));
+      return eligibleIds.length === 0 ? [] : [selectionOf(state, owner, { of: 'seats', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'give') }, onCancel: [] })];
+    }
+    const target = (step.data?.['picked'] as string[] | undefined)?.[0];
+    return target && isLiving(state, target) ? [used(owner, 'secured', target), draw(target, 1)] : [];
+  },
+};
+
 export const OKF_2015_GENERALS: GeneralSkillSet[] = [
+  { id: 'zhong-yao', skills: [livingInk, secure] },
   { id: 'cao-xiu', skills: [trap] },
   { id: 'quan-cong', skills: [inspireCourage] },
   { id: 'sun-xiu', skills: [banquetOfTreachery, promoteLearning, imperialCommand] },{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];

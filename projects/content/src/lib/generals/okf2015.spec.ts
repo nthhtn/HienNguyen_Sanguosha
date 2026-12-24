@@ -291,9 +291,43 @@ describe('Cao Xiu: Trap', () => {
     expect(handIds(s, 'seat-b')).toEqual([]);
   });
 
+  it('a borrowed Shan answers a Sha', () => {
+    const t = table({ 'seat-a:hand': [], 'seat-b:hand': [card('b1', 'shan'), card('s1', 'sha', 'heart', 5)] }, { ...cx, owner: 'seat-b' });
+    const s = h.play({ ...t, turn: { ...t.turn, borrowed: [{ seatId: 'seat-a', ownerSeatId: 'seat-b', cardInstanceId: 'b1' }] } }, 's1', 'seat-a');
+    expect(hp(h.respond(s, 'b1'), 'seat-a')).toBe(4);
+  });
+
   it('a card still held as the turn ends costs him 1 HP', () => {
     let s = trapped(card('b1', 'shan'));
     s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
     expect(hp(s, 'seat-a')).toBe(3);
+  });
+});
+
+describe('Zhong Yao', () => {
+  const zy = { generals: { 'seat-a': ['zhong-yao', 'filler-dong-zhuo'] as [string, string] } };
+  const ink = (as: string, extra: object) => ({ kind: 'UseConversionAction', seatId: 'seat-a', via: { owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: 'living-ink' }, conversionId: `living-ink-${as}` }, targets: [], ...extra }) as never;
+
+  it('Living Ink: a black Tool goes on the Draw Pile and counts as a Sha, once in the turn', () => {
+    let s = h.act(table({ 'seat-a:hand': [card('k1', 'duel', 'spade', 3), card('k2', 'duel', 'club', 4)], drawPile: pile }, zy), ink('sha', { targets: [{ kind: 'seat', seatId: 'seat-b' }] }));
+    s = h.pass(h.select(s, 'k1'));
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(ids(s, 'drawPile')[0]).toBe('k1');
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'living-ink-sha')).toBe(false);
+  });
+
+  it('Living Ink: answers a Sha as a Shan, and is not offered in a Duel', () => {
+    let s = h.play(table({ 'seat-a:hand': [card('k1', 'duel', 'spade', 3)], 'seat-b:hand': [card('b1', 'sha', 'heart', 5)] }, { ...zy, owner: 'seat-b' }), 'b1', 'seat-a');
+    s = h.select(h.act(s, ink('shan', { pendingResponseId: s.pendingResponse!.id })), 'k1');
+    expect(hp(s, 'seat-a')).toBe(4);
+    const duel = h.play(table({ 'seat-a:hand': [card('k1', 'duel', 'spade', 3)], 'seat-b:hand': [card('b1', 'duel', 'heart', 5)] }, { ...zy, owner: 'seat-b' }), 'b1', 'seat-a');
+    expect(h.legal(duel, 'seat-a').some((a) => a.kind === 'UseConversionAction')).toBe(false);
+  });
+
+  it('Secure: after a spade card with no damage in the phase, a target draws 1', () => {
+    let s = h.play(table({ 'seat-b:hand': [card('b1', 'sha', 'spade', 5)], drawPile: pile }, { ...zy, owner: 'seat-b' }), 'b1', 'seat-c');
+    expect(askedAbout(s)).toBe('secure');
+    s = h.select(h.use(s), 'seat-c');
+    expect(handIds(s, 'seat-c')).toEqual(['t1']);
   });
 });

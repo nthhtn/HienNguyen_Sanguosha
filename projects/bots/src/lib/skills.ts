@@ -200,7 +200,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'expand-and-recover':
       return true;
     case 'clear-insight':
-      return handSize(view, me) <= 3 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
+      return handSize(view, me) <= 4 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
     case 'rise-and-decline':
       return true;
     case 'promote-learning':
@@ -208,6 +208,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Trap: on a foe, with HP to lose if the card can't be used.
     case 'trap':
       return harmable(target) && me.combinedHp >= 3;
+    case 'secure':
+      return !!target && (target.id === me.id || isAlly(me, target, view)) || others(view, me).some((s) => isAlly(me, s, view));
     // Rally to the King: with a card to spare.
     case 'rally-to-the-king':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -410,6 +412,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
       const rankOf = (s: Seat) => (isAlly(me, s, view) ? 100 : 0) + handSize(view, s);
       return [[...seats].sort((a, b) => rankOf(b) - rankOf(a))[0].id];
+    }
+    // Living Ink: the least useful black card. Secure: himself or an ally among the targets.
+    case 'living-ink':
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    case 'secure': {
+      const friend = eligible.map((id) => view.seats.find((s) => s.id === id)!).find((s) => s && (s.id === me.id || isAlly(me, s, view)));
+      return friend ? [friend.id] : 'cancel';
     }
     // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
     case 'bird-song': {

@@ -338,7 +338,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
 // Whether `owned` can be used now: enough cards, and not barred by whose turn it is.
 function usableNow(state: GameState, seatId: string, owned: OwnedConversion, registry: ContentRegistry): boolean {
   if (owned.conversion.outsideOwnTurnOnly && state.turn.ownerSeatId === seatId) return false;
-  if (owned.conversion.payable && !owned.conversion.payable(state, seatId)) return false;
+  if (owned.conversion.payable && !owned.conversion.payable(state, seatId, registry)) return false;
   return conversionCards(state, seatId, owned.conversion, registry).length >= cardsNeeded(owned.conversion, state, seatId);
 }
 

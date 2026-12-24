@@ -56,7 +56,7 @@ export const OKF_2013_GENERAL_IDS: readonly string[] = ['cao-chong', 'guo-huai',
 export const OKF_2014_GENERAL_IDS: readonly string[] = ['gu-yong', 'ju-shou', 'zhu-huan', 'zhou-cang', 'zhang-song', 'chen-qun', 'cao-zhen', 'sun-luban', 'han-hao-shi-huan', 'lady-cai', 'wu-yi'];
 
 // The OKF 2015 Generals of the same add-on pack, one at a time.
-export const OKF_2015_GENERAL_IDS: readonly string[] = ['zhu-zhi', 'zhang-yi', 'lady-xiahou', 'gongsun-yuan', 'liu-chen', 'cao-rui', 'sun-xiu', 'quan-cong', 'cao-xiu'];
+export const OKF_2015_GENERAL_IDS: readonly string[] = ['zhu-zhi', 'zhang-yi', 'lady-xiahou', 'gongsun-yuan', 'liu-chen', 'cao-rui', 'sun-xiu', 'quan-cong', 'cao-xiu', 'zhong-yao'];
 
 // Every OKF General of every year: what the pack adds to the Identity pool.
 export const OKF_GENERAL_IDS: readonly string[] = [...OKF_2011_GENERAL_IDS, ...OKF_2012_GENERAL_IDS, ...OKF_2013_GENERAL_IDS, ...OKF_2014_GENERAL_IDS, ...OKF_2015_GENERAL_IDS];
