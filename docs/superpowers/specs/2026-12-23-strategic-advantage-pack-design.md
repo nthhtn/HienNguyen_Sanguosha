@@ -1,6 +1,6 @@
 # Strategic Advantage pack — design
 
-Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch and not merged; parts 2 to 4 are not built.
+Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch and part 2 on `claude/strategic-advantage-part-2-391fdd`; neither is merged. Parts 3 and 4 are not built.
 
 ## Intent
 
@@ -369,7 +369,9 @@ Each part is its own pull request, and each includes its bot rules, Vietnamese d
 
 ## Changes during the build
 
-Where part 1 differs from the text above, or settles what it left open.
+Where the build differs from the text above, or settles what it left open.
+
+### Part 1
 
 - **Iron Armor:** It uses `stopsSha` and its own Tool trigger, not `cancelsCardsOnOwner`, which stays as it was.
 - **Refusing a chain:** It needed no engine change; a `before:SetChainedEffect` trigger is enough.
@@ -382,3 +384,29 @@ Where part 1 differs from the text above, or settles what it left open.
   - They got an `equip` play tier, so Iron Armor is worn ahead of the general equip rule.
   - They avoid Drowning where chains would hurt their side.
 - **Crown:** It is an inline SVG.
+
+### Part 2
+
+- **Dealt so far:** 41 of the 52 cards. Six kinds (11 copies) wait for part 3.
+- **Wooden Ox:**
+  - **Once per Play Phase** is counted by player and card, not by copy. A player who gets the Ox back in the same Play Phase cannot use it again; an extra Play Phase gives a new use.
+  - **Cancelling** the first pick leaves the use available. Declining the move spends it and keeps the Ox.
+  - **Usable** includes answers and rescues: A Peach under the Ox can save someone, and a Wuxie under it can cancel a Tool.
+  - **"Last hand card"** rules read the real hand, so a Sha under the Ox is never the last hand card for Sky Scorcher.
+  - **Another card's effect that moves the Ox** to a player (Clever Change) is a loss, so its cards are discarded.
+  - **The Ox used as another card** (Country Scene) is a loss too. Fighting Saint cannot use it, as that skill takes hand cards only.
+  - **A Treasure played from under the Ox** it replaces ends up worn, and only the other cards under the Ox are discarded.
+  - **A former wearer** no longer sees the cards after a move, but their own log still names those they put there.
+- **Jade Seal:**
+  - **One legal target** for its Ascertain: It is used on that player with no question.
+  - **A skipped or replaced draw** gets no extra card.
+  - **A General revealed during the wearer's Play Phase** makes the Kingdom the only big one at once, with no late Ascertain.
+  - **Skills that count seats** are not touched. It changes only which Kingdom is big.
+- **The Stars:** A card put among God Zhuge Liang's Stars was named in every player's log. Now only its owner's log names it, as with cards under a Treasure, and others read that a card was put there.
+- **Lord skills:** The question whether a helper can answer for the Lord reads the real hand only. Lord skills exist only in Identity, whose deck never holds the pack.
+- **Board:**
+  - The fifth slot shows only in games with Treasures. Other games keep four.
+  - The wearer's cards under the Ox lie in the hand's row, after a labelled divider.
+  - The number on the Ox opens a window that lists them. On a phone the wearer opens it from Seat Details.
+- **Bots:** They store the card they would discard first, by the order they already discard in.
+- **Whole games:** Where the cards lie is now checked after every action. The other end-of-game checks still run at the end, as some give false alarms in the middle of a game.

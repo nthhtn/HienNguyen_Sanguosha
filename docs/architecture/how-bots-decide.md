@@ -103,7 +103,8 @@ the new state, so one turn walks down the ladder many times.
 1. **Peach** when below max HP (always; the Stage 1 "only at 2 HP or with
    more cards than HP" rule is off).
 2. **Equipment** into an empty slot. It never swaps a worn weapon or armour
-   (the upgrade rule is off).
+   (the upgrade rule is off). Registry rules may go first: Iron Armor may
+   replace other armour, and Jade Seal a Wooden Ox with no other card under it.
 3. **Draw Two**, then **Peach Garden** when hurt.
 4. **Early registry rules** (Amass, Ally Far Attack Near, Harvest, Femme
    Fatale), then early legacy active skills (`ACTIVE_ORDER.early` in
@@ -286,6 +287,14 @@ switches (`ResponseRules` in `responses.ts`) are all off in `rule-based`.
 | Femme Fatale | Whenever offered |
 | Impetus for Conflicts | When a foe shows both Generals and the bot holds an Equipment card it would not equip; picks the higher-valued General |
 | Benevolence | When an ally exists and it holds more than 3 cards, or is hurt and can reach 3 given this turn |
+
+**The Treasures** of the Strategic Advantage pack (`rules/treasures.ts`):
+
+- **Jade Seal:** Worn early. Its Ascertain looks at a foe with a hidden General, else another foe, else an ally.
+- **Wooden Ox:**
+  - **Storing:** Late in the turn, and only while the bot holds more cards than its hand limit. It stores the card it would discard first.
+  - **Moving:** To the ally with the fewest hand cards, if that is at most 1. Otherwise the bot keeps it. Never to a foe.
+- **Cards under the Ox** count as cards the bot can play and answer with (`usableHandCards`), not toward its hand count.
 
 **Waste checks** (`waste.ts`, rules A and B, on through `noWaste`). Facts come
 from content (`wouldStop`, `extraCostOf` in

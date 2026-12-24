@@ -439,6 +439,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
+  - Wooden Ox and Jade Seal are dealt and playable, and still have none.
   - The pack's two weapons use the pictures the Identity cards have.
 - **Why it waits.**
   - The developer supplies the pictures later.
@@ -459,6 +460,7 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - The bot rules (`projects/bots/src/lib/rules/strategic-advantage.ts`) have not been tuned by simulation.
   - The shipped bots never swap worn armor, except to Iron Armor.
+  - The Treasure rules (`projects/bots/src/lib/rules/treasures.ts`) are not tuned either. A bot uses Wooden Ox only for a card above its hand limit, and moves it only to an ally with at most 1 hand card.
 - **Why it waits.**
   - The design asks for basic rules only, and swapping other armor would change games without the pack.
 - **Revisit when.**
@@ -507,6 +509,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - A game stored with the pack ticked will not replay after a later part registers more of the pack's cards.
+  - Part 2 did this: A pack game stored after part 1 does not replay now, as Jade Seal and Wooden Ox are dealt.
   - **Cause.** `replay` (`projects/server/src/game/engineGame.ts`) rebuilds the deck from the current card registry, and `buildDeckSpec` leaves out a card the registry has no definition for, so a newly registered card changes the deal.
   - On restart with a new build id, a game still running fails the hash check and is closed as `outdated`.
   - With an unchanged build id (`dev` when none is set), hashes are not checked, so the replay can fail or rebuild a different game.
@@ -515,6 +518,17 @@ Left by Identity work, but not specific to it.
   - Development only: The pack is not offered in production.
 - **Revisit when.**
   - The pack is about to be switched on for players: Cards added after that need stored games handled.
+
+### Comity offers one card fewer after Wooden Ox
+
+- **What is missing.**
+  - When Kong Rong pays or discards several cards at once, and a worn card whose leaving causes another event goes before another card, Comity offers one card fewer.
+  - Silver Lion's recovery does this today. Wooden Ox does it when cards lie under it.
+  - **Cause.** `discardedRun` (`projects/content/src/lib/generals/kingdom-wars-qun.ts`) reads the unbroken run of his discards at the end of the log, and the other event breaks the run.
+- **Why it waits.**
+  - It is a rare case, it was there before the pack for Silver Lion, and he can still give the other cards.
+- **Revisit when.**
+  - Comity is next changed, or a player reports it.
 
 ## Deployment
 

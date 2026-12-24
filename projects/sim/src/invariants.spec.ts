@@ -1,5 +1,5 @@
 import { buildContentRegistry } from 'content';
-import { checkCompulsoryWhileHidden, checkInvariants, checkRestingState } from './invariants';
+import { checkCardPlacement, checkCompulsoryWhileHidden, checkInvariants, checkRestingState } from './invariants';
 import type { CardInstance, GameState, PendingArrangement, PendingSelection } from 'engine';
 
 function card(instanceId: string): CardInstance {
@@ -251,6 +251,45 @@ describe('equipment slot invariant', () => {
 
   it('accepts one card in each of two slots', () => {
     expect(checkInvariants(baseState({ zones: [equipZone(['blade', 'lion'])] }), registry)).toEqual([]);
+  });
+});
+
+describe('cards under a Treasure', () => {
+  const registry = buildContentRegistry();
+  const treasureState = (worn: string[], under: number) => {
+    const state = baseState({
+      zones: [
+        { id: 'seat-a:equip', kind: 'equip', ownerSeatId: 'seat-a', cards: worn.map((id) => ({ ...card(id), definitionId: id })) },
+        { id: 'seat-a:treasure', kind: 'pile', ownerSeatId: 'seat-a', secret: true, cards: Array.from({ length: under }, (_, i) => card(`under-${i}`)) },
+      ],
+    });
+    state.seats[0].underTreasure = { zoneId: 'seat-a:treasure' };
+    return state;
+  };
+
+  it('accepts a Wooden Ox with five cards under it, and a seat with no Treasure and nothing there', () => {
+    expect(checkCardPlacement(treasureState(['wooden-ox'], 5), registry)).toEqual([]);
+    expect(checkCardPlacement(treasureState([], 0), registry)).toEqual([]);
+  });
+
+  it('flags six cards under a Treasure', () => {
+    expect(checkCardPlacement(treasureState(['wooden-ox'], 6), registry)).toEqual(['Seat seat-a has 6 cards under its Treasure, over the limit of 5']);
+  });
+
+  it('flags a card under a seat that wears no Treasure', () => {
+    expect(checkCardPlacement(treasureState(['breastplate'], 1), registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+  });
+
+  it('accepts cards still on their way out from under a lost Treasure, but only those', () => {
+    const state = treasureState([], 2);
+    state.resolutionQueue = [{ kind: 'MoveCardEffect', cardInstanceId: 'under-0', toZoneId: 'discardPile' }];
+    expect(checkCardPlacement(state, registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+    state.resolutionQueue.push({ kind: 'MoveCardEffect', cardInstanceId: 'under-1', toZoneId: 'discardPile' });
+    expect(checkCardPlacement(state, registry)).toEqual([]);
+  });
+
+  it('is part of checkInvariants', () => {
+    expect(checkInvariants(treasureState(['wooden-ox'], 6), registry)).toContain('Seat seat-a has 6 cards under its Treasure, over the limit of 5');
   });
 });
 

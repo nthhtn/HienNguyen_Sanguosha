@@ -94,10 +94,12 @@ An add-on pack can hold cards of its own. Strategic Advantage
   - The pack's printings follow the deck's own for the same card.
   - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` names the missing ones.
   - With no pack ticked, the list, its order and the shuffle are those of the deck alone.
+  - Strategic Advantage deals 41 of its 52 cards. Burning Camps, Threaten Emperor, Lure Tiger, Imperial Order, Green Dragon Blade and Sky Scorcher (11 copies) wait for later parts.
+- **The Treasure slot.** Two cards, Jade Seal and Wooden Ox (`cards/equipment/`), use `equipSlot: 'treasure'`. Guozhan's setup gives each seat the pile under it (`Seat.underTreasure`) only when the deck holds a Treasure.
 - **Bots.** `projects/bots/src/lib/rules/coverage.spec.ts` requires every registered pack card to have a bot rule, the legacy ladder or a stated reason. A new pack is added to its `packIds` helper.
 - **Wiki.** `CARD_PACKS` in `wiki.ts` gives the pack its Wiki name, with a `wiki.pack.<name>` message in the app.
 - **Setup and rooms.** The pack needs a `roomPack.<id>` label (`online/room-labels.ts`).
-- **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`).
+- **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`), checks leaks and where the cards lie after every action, and requires each new card to be used.
 
 ## Languages
 
@@ -179,6 +181,7 @@ export const drawTwoCard: CardDefinition = {
 | `onTarget` | A Tool's rule on one target, after its Wuxie check |
 | `onJudged`, `onCleanup` | A delayed Tool read its judgment, or finished its turn in the judgment area |
 | `abilities` | Active while the card is worn: Triggers, modifiers, conversions |
+| `wornActive` | An ability the wearer starts in the Play Phase (Wooden Ox): `usesPerPlayPhase`, `canUse`, `start` |
 | `onUnequip` | The card left an equip slot |
 | `onStep` | One named step of its resolution (a Sha's `sha-shan`) |
 

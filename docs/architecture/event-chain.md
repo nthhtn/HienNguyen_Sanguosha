@@ -378,10 +378,22 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
 - `modifiers` (`shaLimit`, `ignoresArmor`) are plain data. The engine never
   reads them; content's queries do, through `activeAbilities`.
 
+A worn card can also have an ability its wearer **starts**, `CardDefinition.wornActive` (Wooden Ox):
+
+- **Shape:** `usesPerPlayPhase`, `canUse` and `start`, like a skill's `active`. It is sent with the same `UseSkillAction`, whose owner is then the equipment.
+- **Limit:** `Turn.phaseUses` counts by seat and card definition, not by copy, and is dropped when a Play Phase begins. An extra Play Phase therefore gives a new use, and getting the same card back does not.
+- **Cancelling:** Cancelling the first selection leaves the use available.
+- **No reveal:** A worn card has no hidden General to reveal, so it starts at once.
+
 When a card leaves an equip zone for any reason, its `onUnequip` runs for the
 former wearer, right after the move's own after-triggers (Silver Lion's
 parting heal). A trigger can't do this job, because a card that has left is no
 longer gathered.
+
+Wooden Ox discards the cards under it this way, whatever took it:
+
+- **Moved by its own ability:** The cards move first and the Ox after them, so its `onUnequip` finds nothing left to discard.
+- **In between:** A skill may ask after the Ox has left and before its cards are discarded (Warrior Lady). Until then they lie under a seat that wears no Treasure, with their moves queued.
 
 The dying round takes `rescueCardIds: { any, self }`. Any seat may answer
 with `any` (Peach); only the dying seat may also use `self` (Wine).
@@ -489,7 +501,8 @@ owner's Play Phase while `canUse` holds and `Turn.abilityUses` is under
 cancellable selection, through that selection's `onSelect`.
 
 **Counters.** `Turn.abilityUses` and `Turn.ownerUses` (every card the turn
-owner used, answers included) end with the turn; `Seat.marks` last the game.
+owner used, answers included) end with the turn; `Turn.phaseUses` (worn cards'
+abilities) lasts one Play Phase; `Seat.marks` last the game.
 
 **Losing HP** (`LoseHpEffect` → `HpLostEvent`) is not damage: Damage triggers
 don't fire. Guozhan runs its reveal and dying rules after both.
@@ -664,6 +677,7 @@ mixed pick.
 | Using cards as another card | `conversions` (`cards: 1 \| 2`, `from`, `accepts`, `outsideOwnTurnOnly`) | Serpent Spear, Fighting Saint, First Aid |
 | A General's skill | `SkillDefinition` (abilities, plus `compulsory`, `lord`, `active`, `onJudged`, `onStep`) | The 25 base Generals (`generals/wei.ts` …) |
 | A skill used on purpose | `SkillDefinition.active` → `UseSkillAction` | Kindness, Reconsider |
+| A worn card's ability used on purpose | `CardDefinition.wornActive` → `UseSkillAction` | Wooden Ox |
 | Changing or taking a judgment | `before:JudgmentShownEffect` / `before:JudgmentDoneEffect` triggers | Devil, Heaven's Envy |
 | Rewriting the Draw Phase | A `before:DrawPhaseEffect` trigger (content's `atDrawPhase`, asked once per draw via `acted`) | Brave Gesture, Bare the Chest, Raid |
 | Arranging the draw pile | `OpenArrangementEffect` (`drawPileTop` for the cards) | Astrology |
@@ -675,6 +689,7 @@ mixed pick.
 | A rule change read by content's queries | `AbilityModifiers` (`distanceToOthers`, `toolsIgnoreDistance`, `untargetableWithEmptyHandBy`, `doubleAnswers`) | Horsemanship, Wondrous Talent, Empty City, Matchless |
 | Turning a seat face down | `TurnFaceDownEffect`; its next turn is passed (`SeatTurnedEvent`) | Entrench |
 | Ending a Play Phase already entered | The `endFlagOf('Play')` turn flag | Godspeed |
+| Cards kept under a Treasure | The seat's secret `underTreasure` zone, read through `usableHandCards` | Wooden Ox |
 | Cards kept under a General | The seat's `pile` zone (`pileZoneOf`) | Refusing Death |
 | A conversion decided later | `Conversion.deferred` → the skill's `deferred` step; a window it answers is set aside, then answered (`UseCardEffect.answering`) or re-opened, only if the seat still has a legal non-Pass answer (else the guarded effect resolves as a Pass) | Bewilder |
 | A skill that gains a skill mid-event, and must fire it for the event in progress | `FireSkillTriggersEffect` (one owner's triggers at a point, for a subject event, queued at the front) | Incarnation's Form choice |

@@ -1,21 +1,34 @@
 import { createGame } from 'engine';
-import type { GameState } from 'engine';
-import { buildContentRegistry, guozhanMaxSeats, guozhanMode } from 'content';
+import type { ContentRegistry, GameState } from 'engine';
+import { bigKingdoms, buildContentRegistry, guozhanMaxSeats, guozhanMode } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
-import { checkInvariants, checkRestingState } from './invariants';
+import { checkCardPlacement, checkInvariants, checkRestingState } from './invariants';
 
 // The pack's cards that work so far and are not in the Kingdom Wars deck without it.
-const PACK_CARDS = ['drowning', 'fight-together', 'alliance-feast', 'iron-armor', 'breastplate', 'jing-fan'];
+const PACK_CARDS = ['drowning', 'fight-together', 'alliance-feast', 'iron-armor', 'breastplate', 'jing-fan', 'wooden-ox', 'jade-seal'];
 const RULES = { deck: 'kingdomWars', addOnPackIds: ['strategicAdvantage'] };
 
+const cardsIn = (state: GameState, zoneId: string | undefined) => state.zones.find((z) => z.id === zoneId)?.cards ?? [];
+
+// Whether a worn Jade Seal makes the big Kingdoms differ from what they are without it.
+function sealChangesBigKingdoms(state: GameState, registry: ContentRegistry): boolean {
+  const isSeal = (c: { definitionId: string }) => c.definitionId === 'jade-seal';
+  if (!state.zones.some((z) => z.kind === 'equip' && z.cards.some(isSeal))) return false;
+  const without = { ...state, zones: state.zones.map((z) => (z.kind === 'equip' ? { ...z, cards: z.cards.filter((c) => !isSeal(c)) } : z)) };
+  const names = (s: GameState) => [...bigKingdoms(s, registry)].sort().join();
+  return names(state) !== names(without);
+}
+
 describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
-  it('plays seeded games to a result with no engine error, no leak and no broken invariant', () => {
+  it('plays seeded games to a result with no engine error, no leak, no misplaced card and no broken invariant', () => {
     const registry = buildContentRegistry();
     const sizes = [2, 4, 6, guozhanMaxSeats(registry, 'kingdomWars')];
     const failures: string[] = [];
     // How often each pack card was played, over all the games.
     const played: Record<string, number> = Object.fromEntries(PACK_CARDS.map((id) => [id, 0]));
+    // What the two Treasures did, over all the games.
+    const treasures = { 'put under': 0, 'played from under': 0, 'Ox moved': 0, 'Seal Ascertain': 0, 'games with a big Kingdom changed': 0 };
     const rows: string[] = [];
     // 20 seeds; every size is met by both bots.
     for (let seed = 1; seed <= 20; seed++) {
@@ -25,28 +38,47 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
       const seatIds = Array.from({ length: numSeats }, (_, i) => `seat-${i}`);
       const initial = createGame(guozhanMode, registry, seatIds, seed * 31 + 7, RULES);
       let prev: GameState = initial;
-      const resting = new Set<string>();
+      const broken = new Set<string>();
+      let bigChanged = false;
       const record = (next: GameState) => {
-        checkRestingState(next, registry).forEach((v) => resting.add(v));
+        checkRestingState(next, registry).forEach((v) => broken.add(v));
+        checkCardPlacement(next, registry).forEach((v) => broken.add(v));
+        const pileOf = (seatId: string) => prev.seats.find((s) => s.id === seatId)?.underTreasure?.zoneId;
+        for (const e of next.log.slice(prev.log.length)) {
+          if (e.kind === 'CardMovedEvent') {
+            const owner = next.seats.find((s) => s.underTreasure?.zoneId === e.toZoneId);
+            if (owner && e.fromZoneId === owner.hand.zoneId) treasures['put under']++;
+          } else if (e.kind === 'CardPlayedEvent') {
+            const under = cardsIn(prev, pileOf(e.seatId));
+            if (e.card.physical.some((c) => under.some((u) => u.instanceId === c.instanceId))) treasures['played from under']++;
+            // Only the Seal uses an Ascertain with no card behind it.
+            if (e.card.as === 'ascertain' && e.card.physical.length === 0) treasures['Seal Ascertain']++;
+          } else if (e.kind === 'AbilityUsedEvent' && e.abilityId === 'wooden-ox' && e.outcome === 'passed') {
+            treasures['Ox moved']++;
+          }
+        }
+        bigChanged ||= sealChangesBigKingdoms(next, registry);
         if (failures.length < 30) for (const leak of findStepLeaks(prev, next, registry)) failures.push(`${where}: ${leak}`);
         prev = next;
       };
       try {
         const { finalState } = runGame(initial, { registry, mode: guozhanMode }, seed, 20000, kind, record);
-        for (const problem of resting) failures.push(`${where}: ${problem}`);
+        for (const problem of broken) failures.push(`${where}: ${problem}`);
         if (!finalState.result) failures.push(`${where}: no result in 20000 actions`);
         for (const violation of checkInvariants(finalState, registry)) failures.push(`${where}: ${violation}`);
         const inGame: string[] = [];
         for (const e of finalState.log) if (e.kind === 'CardPlayedEvent' && e.card.as in played) inGame.push(e.card.as);
         for (const id of inGame) played[id]++;
+        if (bigChanged) treasures['games with a big Kingdom changed']++;
         rows.push(`${where}: ${inGame.length} pack cards played`);
       } catch (e) {
         failures.push(`${where}: engine error ${(e as Error).message}`);
       }
     }
-    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\n${rows.join('\n')}\n`);
+    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\nTreasures: ${JSON.stringify(treasures)}\n${rows.join('\n')}\n`);
     expect(failures).toEqual([]);
     // The run only means something if the new cards were actually used.
     expect(PACK_CARDS.filter((id) => played[id] === 0)).toEqual([]);
+    expect(Object.entries(treasures).filter(([, count]) => count === 0)).toEqual([]);
   }, 300_000);
 });

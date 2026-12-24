@@ -25,6 +25,70 @@ function rescueCutShort(state: GameState, seatId: string): boolean {
   return false;
 }
 
+// The most cards that may lie under a Treasure (Wooden Ox).
+const MAX_UNDER_TREASURE = 5;
+
+// Where the cards lie. Unlike the rest of checkInvariants, this holds at every step of a game, so a run may call it
+// after each action. The slot checks need the registry.
+export function checkCardPlacement(state: GameState, registry?: ContentRegistry): string[] {
+  const violations: string[] = [];
+
+  // Card conservation (partial): a CardInstance is a unique physical card, so
+  // its instanceId must appear exactly once across the whole game state. A
+  // duplicate means a card was copied — either into two zones at once, or twice
+  // within a single zone. A card silently *vanishing* is not detectable from a
+  // single GameState (checkInvariants receives no before/after pair and no deck
+  // size to compare against); the engine guards that case directly instead, by
+  // making moveCard/drawTop throw on an unknown destination zone.
+  const zoneIdsByInstanceId = new Map<string, string[]>();
+  for (const zone of state.zones) {
+    const seenInThisZone = new Set<string>();
+    for (const card of zone.cards) {
+      if (seenInThisZone.has(card.instanceId)) {
+        violations.push(`Zone ${zone.id} contains card instance ${card.instanceId} more than once`);
+      }
+      seenInThisZone.add(card.instanceId);
+      const zonesHolding = zoneIdsByInstanceId.get(card.instanceId);
+      if (zonesHolding) zonesHolding.push(zone.id);
+      else zoneIdsByInstanceId.set(card.instanceId, [zone.id]);
+    }
+  }
+  for (const [instanceId, zoneIds] of zoneIdsByInstanceId) {
+    const distinctZoneIds = [...new Set(zoneIds)];
+    if (distinctZoneIds.length > 1) {
+      violations.push(`Card instance ${instanceId} is in more than one zone at once: ${distinctZoneIds.join(', ')}`);
+    }
+  }
+
+  if (registry) {
+    for (const zone of state.zones.filter((z) => z.kind === 'equip')) {
+      const seen = new Set<string>();
+      for (const card of zone.cards) {
+        const slot = registry.cards.get(card.definitionId)?.equipSlot;
+        if (!slot) continue;
+        if (seen.has(slot)) violations.push(`Equip zone ${zone.id} holds two ${slot} cards`);
+        seen.add(slot);
+      }
+    }
+  }
+
+  // Cards under a Treasure: no more than it holds, and none under a seat that wears no Treasure. A Treasure's cards
+  // leave right after it, but a skill may ask in between (Warrior Lady), so cards whose move is queued are fine, and
+  // so is a finished game, which drops what was still queued.
+  const leaving = new Set((state.resolutionQueue ?? []).flatMap((item) => (item.kind === 'MoveCardEffect' ? [item.cardInstanceId] : [])));
+  for (const seat of state.seats) {
+    const under = state.zones.find((z) => z.id === seat.underTreasure?.zoneId)?.cards ?? [];
+    if (under.length > MAX_UNDER_TREASURE) violations.push(`Seat ${seat.id} has ${under.length} cards under its Treasure, over the limit of ${MAX_UNDER_TREASURE}`);
+    const left = under.filter((c) => !leaving.has(c.instanceId)).length;
+    if (!registry || state.result || left === 0) continue;
+    const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
+    if (!worn.some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'treasure')) {
+      violations.push(`Seat ${seat.id} has ${left} card(s) under a Treasure it does not wear`);
+    }
+  }
+  return violations;
+}
+
 export function checkInvariants(state: GameState, registry?: ContentRegistry): string[] {
   const violations: string[] = [];
 
@@ -87,32 +151,7 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
     else if (seat.eliminated) violations.push(`pendingArrangement references eliminated seat ${seat.id}`);
   }
 
-  // Card conservation (partial): a CardInstance is a unique physical card, so
-  // its instanceId must appear exactly once across the whole game state. A
-  // duplicate means a card was copied — either into two zones at once, or twice
-  // within a single zone. A card silently *vanishing* is not detectable from a
-  // single GameState (checkInvariants receives no before/after pair and no deck
-  // size to compare against); the engine guards that case directly instead, by
-  // making moveCard/drawTop throw on an unknown destination zone.
-  const zoneIdsByInstanceId = new Map<string, string[]>();
-  for (const zone of state.zones) {
-    const seenInThisZone = new Set<string>();
-    for (const card of zone.cards) {
-      if (seenInThisZone.has(card.instanceId)) {
-        violations.push(`Zone ${zone.id} contains card instance ${card.instanceId} more than once`);
-      }
-      seenInThisZone.add(card.instanceId);
-      const zonesHolding = zoneIdsByInstanceId.get(card.instanceId);
-      if (zonesHolding) zonesHolding.push(zone.id);
-      else zoneIdsByInstanceId.set(card.instanceId, [zone.id]);
-    }
-  }
-  for (const [instanceId, zoneIds] of zoneIdsByInstanceId) {
-    const distinctZoneIds = [...new Set(zoneIds)];
-    if (distinctZoneIds.length > 1) {
-      violations.push(`Card instance ${instanceId} is in more than one zone at once: ${distinctZoneIds.join(', ')}`);
-    }
-  }
+  violations.push(...checkCardPlacement(state, registry));
 
   if (state.phase !== 'GeneralSelection') {
     if (state.generalSelection !== null) {
@@ -134,18 +173,6 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
       const kingdom = registry?.generals.get(generalId)?.kingdom;
       if (registry && kingdom !== seat.kingdom) {
         violations.push(`Seat ${seat.id} (${seat.kingdom}) holds ${generalId} of kingdom ${kingdom ?? 'unknown'}`);
-      }
-    }
-  }
-
-  if (registry) {
-    for (const zone of state.zones.filter((z) => z.kind === 'equip')) {
-      const seen = new Set<string>();
-      for (const card of zone.cards) {
-        const slot = registry.cards.get(card.definitionId)?.equipSlot;
-        if (!slot) continue;
-        if (seen.has(slot)) violations.push(`Equip zone ${zone.id} holds two ${slot} cards`);
-        seen.add(slot);
       }
     }
   }

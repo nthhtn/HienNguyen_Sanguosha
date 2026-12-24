@@ -186,6 +186,16 @@ board component. It renders from `visibleState` and nothing else. The pieces:
 | `board-chat`, `chat-panel` (online) | Room chat beside the board |
 | `rotate-prompt`, `small-screen-prompt`, `small-screen-notice` | Cover or annotate the board in a window too small to play (see "Responsive layout") |
 
+### Treasures
+
+Only games whose deck holds a Treasure show any of this:
+
+- **Fifth slot:** `shownSlots` ([equip-slots.ts](../../projects/app/src/app/game-board/equip-slots.ts)) adds the Treasure slot to the seat tiles and Seat Details when the seat has `underTreasure`. Other games keep four slots.
+- **Hand row:** The viewer's cards under a Treasure follow the hand after a labelled divider, and play like hand cards. The hand count and the Discard window read the real hand.
+- **The number on the Treasure:** Everyone sees how many cards lie under it. The wearer opens the list (`TreasureCardsDialog`) from that number, or from their own Seat Details on the phone board.
+- **Worn abilities:** `action-list` has a button for each one ("Use Wooden Ox"); a General's skills stay on the avatar.
+- **Action History:** A card put under a Treasure or among the Stars is named only for its owner. Other seats read that a card was put there.
+
 ### Responsive layout
 
 [layout.service.ts](../../projects/app/src/app/layout.service.ts) (`Layout`) is the one place that decides the layout from the window size, never from the device. It sets `data-layout` on `<html>` for styles and exposes signals for code:
@@ -223,7 +233,7 @@ Design: [phone app](../superpowers/specs/2026-11-13-phone-app-design.md).
 On the `compact` layout (the installed app on a landscape phone), `GameBoard` renders [PhoneBoard](../../projects/app/src/app/game-board/phone/phone-board.ts) instead of the round table. New components beside the web board, so the medium and large layouts cannot change:
 
 - **Placement:** [phone-seat-layout.ts](../../projects/app/src/app/game-board/phone/phone-seat-layout.ts) puts opponents along the top, then down the sides from 9 seats (1, 2 or 2 per side), turn order running up the right, along the top and down the left. `phoneSizes` gives the bottom row (30% of the height, 104 to 124 px), tile heights and widths; a tile under 110 px is slim, never under 76 px.
-- **Seat tile:** `PhoneSeatTile`: Name with up to 3 Judgment boxes, both Generals, HP and hand count with the chained mark, 4 Equipment boxes. A slim tile drops the bot icon, shows only filled Judgment boxes and HP as numbers.
+- **Seat tile:** `PhoneSeatTile`: Name with up to 3 Judgment boxes, both Generals, HP and hand count with the chained mark, 4 Equipment boxes (5 in a game with Treasures). A slim tile drops the bot icon, shows only filled Judgment boxes and HP as numbers.
   - **Faces:** Each General is its face crop (`generalFaceUrl` in `content`), cut square by the asset pipeline from the portrait with the boxes in `projects/content/asset-crops-faces.json` (recipe `generals/faces`, which names its own box file; keys are `<art set>/<force>/<pinyin>` and a box is optional for any art set). A General with no crop, or a crop that fails to load, shows its portrait.
   - **HP:** One HP ramp icon per point of maximum HP (up to 8), lost points dark; a slim tile shows "♥ 3/4".
   - **Badges:** No Skills for one General and Form lie on that General; Face Down, No Skills for the seat and Dying (red) lie across both.
