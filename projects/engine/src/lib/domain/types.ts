@@ -59,6 +59,9 @@ export interface Turn {
   // The turn was cut short (CutShortTurnEffect): once nothing is left to resolve, it ends at once, its remaining
   // phases skipped, and the extra turn queued by the cut follows. A new turn is built without the field.
   cutShort?: true;
+  // Clear Insight: the extra turn queued by the cut is a Play Phase alone (`playOnlyNext`, then `playOnly` on that turn).
+  playOnlyNext?: true;
+  playOnly?: true;
   // A retreating seat's turn with no turns left (Seat.retreat): SeatRegroupDueEvent has been raised and the turn waits
   // before its Start Phase until that event's triggers resolve, so a mode can regroup the seat first. Absent otherwise.
   regroupDue?: true;

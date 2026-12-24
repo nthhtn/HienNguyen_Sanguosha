@@ -1512,5 +1512,23 @@
         "text": "Kỹ năng Chủ công: Lưu Kham có thể bỏ 1 lá bài để phát động Kích tướng. Người đáp ứng rút 1 lá bài khi đánh ra Sát."
       }
     }
+  },
+  "cao-rui": {
+    "name": "Tào Duệ",
+    "title": "Thiên tư minh quân",
+    "skills": {
+      "expand-and-recover": {
+        "name": "Khôi thác",
+        "text": "Sau khi Tào Duệ chịu sát thương, ông có thể chọn một người chơi bất kỳ làm phán xét. Nếu kết quả màu đỏ, người đó hồi 1 Sinh lực; nếu màu đen, người đó rút X lá bài (X là lượng sát thương lần này)."
+      },
+      "clear-insight": {
+        "name": "Minh giám",
+        "text": "Tào Duệ có thể bỏ qua giai đoạn ra bài và đưa toàn bộ bài trên tay cho một người chơi khác. Nếu làm vậy, lượt của ông kết thúc, sau đó người đó thực hiện thêm một giai đoạn ra bài."
+      },
+      "rise-and-decline": {
+        "name": "Hưng suy",
+        "text": "Kỹ năng Chủ công, chỉ một lần mỗi trận: Khi Tào Duệ hấp hối, những người thuộc Ngụy khác có thể lần lượt cho ông hồi 1 Sinh lực, sau đó những người này lần lượt chịu 1 sát thương."
+      }
+    }
   }
 }

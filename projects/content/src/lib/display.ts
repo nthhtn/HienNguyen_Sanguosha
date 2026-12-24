@@ -277,6 +277,9 @@ const ABILITY_HINTS: Record<string, string> = {
   'harbor-suspicion': "Play Phase: show your hand, discard one colour, take from that many seats",
   'battles-end': "Play Phase: your whole hand is a Duel; you and whoever it damages draw 1 card",
   'rally-to-the-king': "Lord: discard a card to ask Shu for a Sha; the giver draws 1 card",
+  'expand-and-recover': "After damage: a player judges; red recovers 1 HP, black draws",
+  'clear-insight': "Start of Play Phase: give your hand away; that player plays instead",
+  'rise-and-decline': "Lord, once per game: Wei players heal you, then take damage",
   'lure': "End Phase: a seat discards one of your hand cards; unless it is a Sha, take one of its cards",
   'loyal-bravery': "Your Sha is dodged: give the Shan away, then you may use another Sha on the same seat",
   'keen-insight': "Play Phase: reveal a card of another seat; cards of its type you use may draw 1 card",
@@ -326,6 +329,9 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'harbor-suspicion': { prompt: "Choose who to take from", confirm: "Choose" },
   'battles-end': { prompt: "Choose who to Duel", confirm: "Duel" },
   'rally-to-the-king': { prompt: "Choose a card to discard", confirm: "Discard" },
+  'expand-and-recover': { prompt: "Choose who judges", confirm: "Choose" },
+  'clear-insight': { prompt: "Choose who to give your hand to", confirm: "Give" },
+  'rise-and-decline': { prompt: "Let Cao Rui recover?", confirm: "Choose" },
   'lure': { prompt: "Choose a seat to lure", confirm: "Choose" },
   'loyal-bravery': { prompt: "Choose a Sha to use on the same seat", confirm: "Use" },
   'keen-insight': { prompt: "Choose a seat to look at", confirm: "Reveal" },
@@ -619,6 +625,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
   },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
   'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
+  'expand-and-recover': { heal: '{seat} recovers 1 HP', draw: '{seat} draws as many cards as the damage' },
   'fighting-soul': { saved: 'A Peach or Peach Garden: {seat} lives', dies: '{seat} dies at once' },
   production: { black: 'The judged seat draws its lost HP', red: '{owner} turns over' },
   'secret-plan': { black: '{owner} draws cards and gives them to one seat', red: 'No cards are drawn' },
@@ -637,6 +644,7 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
 // What makes a judgment's card good or bad for the seat that is judged, in one sentence: shown at the
 // start of the judgment popup, by reader id (a card's id, or a skill's id).
 const JUDGMENT_RULES: Record<string, string> = {
+  'expand-and-recover': 'Red recovers 1 HP; black draws as many cards as the damage.',
   lightning: 'A spade from 2 to 9 deals 3 thunder damage. Anything else moves Lightning on.',
   capture: 'Anything but a heart skips the Play Phase.',
   starvation: 'Anything but a club skips the Draw Phase.',

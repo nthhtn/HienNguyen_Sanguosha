@@ -133,6 +133,9 @@
     "harbor-suspicion": "Giai đoạn ra bài: lật bài trên tay, bỏ một màu, lấy bài của bấy nhiêu người",
     "battles-end": "Giai đoạn ra bài: cả tay bài là Quyết Đấu; bạn và người bị sát thương rút 1 lá bài",
     "rally-to-the-king": "Chủ công: bỏ một lá để nhờ Thục đánh Sát; người giúp rút 1 lá bài",
+    "expand-and-recover": "Sau khi chịu sát thương: một người phán xét; đỏ hồi 1 Sinh lực, đen rút bài",
+    "clear-insight": "Đầu giai đoạn ra bài: đưa hết bài; người đó ra bài thay",
+    "rise-and-decline": "Chủ công, một lần mỗi trận: người Ngụy cho bạn hồi Sinh lực rồi chịu sát thương",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -359,6 +362,18 @@
     "rally-to-the-king": {
       "prompt": "Chọn 1 lá bài để bỏ",
       "confirm": "Bỏ"
+    },
+    "expand-and-recover": {
+      "prompt": "Chọn người phán xét",
+      "confirm": "Chọn"
+    },
+    "clear-insight": {
+      "prompt": "Chọn người để đưa bài",
+      "confirm": "Đưa"
+    },
+    "rise-and-decline": {
+      "prompt": "Cho Tào Duệ hồi Sinh lực?",
+      "confirm": "Chọn"
     },
     "lure": {
       "prompt": "Chọn người chơi để dụ",
@@ -627,6 +642,10 @@
       "saved": "Đào hoặc Đào Viên Kết Nghĩa: {seat} sống sót",
       "dies": "{seat} chết ngay lập tức"
     },
+    "expand-and-recover": {
+      "heal": "{seat} hồi 1 Sinh lực",
+      "draw": "{seat} rút số lá bằng lượng sát thương"
+    },
     "violent-tyrant": {
       "heal": "{owner} hồi 1 Sinh lực",
       "nothing": "Đổng Trác không được hồi Sinh lực"
@@ -667,6 +686,7 @@
     "kingdomWars:lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
+    "expand-and-recover": "Đỏ: hồi 1 Sinh lực; đen: rút số lá bằng lượng sát thương.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
     "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",

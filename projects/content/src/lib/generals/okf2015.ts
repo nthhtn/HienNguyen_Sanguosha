@@ -1,4 +1,5 @@
 import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
+import { abilityKey } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
 import { seatCardOptions } from '../shared/choices';
@@ -7,7 +8,7 @@ import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
 import { seatForce } from '../shared/force';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, on, ownCards, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, heal, on, ownCards, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
 import { attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
 
 // The OKF 2015 Generals' skills (OKF 2015 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -323,4 +324,106 @@ export const rallyToTheKing: SkillDefinition = {
   },
 };
 
-export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }];
+// Expand and Recover (Cao Rui, may): after he takes damage, a seat of his choice performs a judgment. Red: it recovers 1;
+// black: it draws as many cards as the damage.
+export const expandAndRecover: SkillDefinition = {
+  id: 'expand-and-recover',
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => event.damage.target.kind === 'seat' && event.damage.target.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'aim', { amount: event.damage.amount })])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const amount = step.data?.['amount'] as number;
+    if (step.step === 'aim') {
+      const eligibleIds = state.seats.filter((s) => isLiving(state, s.id)).map((s) => s.id);
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'judge', { amount }) }, onCancel: [] })];
+    }
+    const target = (step.data?.['picked'] as string[] | undefined)?.[0];
+    if (!target || !isLiving(state, target)) return [];
+    return [used(owner, 'judged', target), { kind: 'JudgeEffect', seatId: target, reader: { kind: 'skill', owner }, data: { target, amount } }];
+  },
+  onJudged: (state, { judged, data, done }, registry) => {
+    const target = data?.['target'] as string;
+    if (!isLiving(state, target)) return [done];
+    return [done, colourFor(state, target, judged, registry) === 'red' ? heal(target) : draw(target, data?.['amount'] as number)];
+  },
+};
+
+// Clear Insight (Cao Rui, may): as his Play Phase starts, he gives all his hand cards to another seat; his turn ends at once
+// and that seat takes a Play Phase.
+export const clearInsight: SkillDefinition = {
+  id: 'clear-insight',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && handOf(state, owner.seatId).length > 0 && otherLivingSeatIds(state, owner.seatId).length > 0,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'aim')])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'aim') {
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: otherLivingSeatIds(state, owner.seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'give') }, onCancel: [] })];
+    }
+    const target = (step.data?.['picked'] as string[] | undefined)?.[0];
+    const hand = handOf(state, owner.seatId);
+    if (!target || !isLiving(state, target) || hand.length === 0) return [];
+    const toZoneId = handZoneId(state, target);
+    return [
+      used(owner, 'given', target),
+      ...hand.map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId })),
+      { kind: 'CutShortTurnEffect', extraSeatId: target, playPhaseOnly: true },
+    ];
+  },
+};
+
+// Rise and Decline (Cao Rui, Lord skill, once per game): as his dying round starts, each other Wei seat may, in turn order,
+// have him recover 1; then each of those that did takes 1 damage.
+const RISE_MARK = 'rise-and-decline-used';
+export const riseAndDecline: SkillDefinition = {
+  id: 'rise-and-decline',
+  lord: true,
+  limited: true,
+  triggers: [
+    on<Extract<Effect, { kind: 'DyingEffect' }>>('before:DyingEffect', {
+      condition: (state, dying, owner, registry) =>
+        dying.entering === true && dying.seatId === owner.seatId && !(dying.acted ?? []).includes(abilityKey(owner)) &&
+        !state.seats.find((s) => s.id === owner.seatId)?.marks?.[RISE_MARK] &&
+        otherLivingSeatIds(state, owner.seatId).some((id) => seatForce(state, id, registry!) === 'Wei'),
+      effect: (_state, dying, owner): Effect[] => {
+        const passed = { ...dying, acted: [...(dying.acted ?? []), abilityKey(owner)] };
+        return [ask(owner, [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: RISE_MARK, by: 1 }, skillStep(owner, 'start', { passed })], [passed])];
+      },
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const passed = step.data?.['passed'] as Effect;
+    const helped = (step.data?.['helped'] as string[] | undefined) ?? [];
+    const from = state.seats.findIndex((s) => s.id === owner.seatId);
+    const queue =
+      step.step === 'start'
+        ? [...state.seats.slice(from + 1), ...state.seats.slice(0, from)].map((s) => s.id).filter((id) => seatForce(state, id, registry!) === 'Wei')
+        : (step.data?.['queue'] as string[]);
+    const at = queue.findIndex((id) => isLiving(state, id));
+    if (at < 0) return [...helped.filter((id) => isLiving(state, id)).map((id): Effect => ({ kind: 'DamageEffect', damage: { source: null, target: { kind: 'seat', seatId: id }, amount: 1, nature: 'normal', cause: { skillId: owner.skillId } } })), passed];
+    const seatId = queue[at];
+    const rest = queue.slice(at + 1);
+    return [
+      ...(step.step === 'start' ? [used(owner, 'called')] : []),
+      choiceOf(state, owner, {
+        seatId,
+        targetSeatId: seatId,
+        verb: 'pick',
+        options: [
+          { id: 'rise-heal', shows: { kind: 'label', text: 'Let Cao Rui Recover HP, Then Take Damage' }, effects: [heal(owner.seatId, 1, seatId), skillStep(owner, 'next', { passed, queue: rest, helped: [...helped, seatId] })] },
+          { id: 'decline', shows: { kind: 'decline' }, effects: [skillStep(owner, 'next', { passed, queue: rest, helped })] },
+        ],
+      }),
+    ];
+  },
+};
+
+export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];

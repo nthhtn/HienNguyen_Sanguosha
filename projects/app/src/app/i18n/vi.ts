@@ -60,6 +60,7 @@ export const vi: Messages = {
   'choice.label.surrenderHeal': 'Để Thái phu nhân hồi Sinh lực',
   'choice.label.discardRed': 'Bỏ các lá đỏ',
   'choice.label.discardBlack': 'Bỏ các lá đen',
+  'choice.label.riseHeal': 'Cho Tào Duệ hồi Sinh lực, rồi chịu sát thương',
   'choice.label.surrenderDamage': 'Gây sát thương cho Thái phu nhân',
   'choice.label.removeTarget': 'Bớt 1 mục tiêu',
   'choice.label.discardOtherType': 'Bỏ 1 lá bài khác loại',

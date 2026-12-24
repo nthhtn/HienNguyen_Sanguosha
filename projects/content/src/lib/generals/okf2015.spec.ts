@@ -1,4 +1,5 @@
 import { askedAbout, card, harness, handIds, hp, ids, table } from './skills.testing';
+import { RESCUE_CARD_IDS } from '../modes/commonTriggers';
 
 const h = harness();
 const zz = { generals: { 'seat-a': ['zhu-zhi', 'filler-dong-zhuo'] as [string, string] } };
@@ -164,5 +165,50 @@ describe('Liu Chen', () => {
     expect(hp(s, 'seat-a')).toBe(3);
     expect(handIds(s, 'seat-a')).toEqual(['t1', 't2']);
     expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+});
+
+describe('Cao Rui', () => {
+  const cr = { generals: { 'seat-a': ['cao-rui', 'filler-dong-zhuo'] as [string, string] } };
+  const red = card('r', 'shan', 'heart', 2);
+  const black = card('k', 'shan', 'club', 2);
+  const struck = (top: ReturnType<typeof card>, hp: Record<string, number> = {}) =>
+    h.pass(h.play(table({ 'seat-b:hand': [card('b1', 'sha')], drawPile: [top, ...pile] }, { ...cr, owner: 'seat-b', hp }), 'b1', 'seat-a'));
+
+  it('Expand and Recover: a black judgment draws the chosen seat as many as the damage', () => {
+    let s = struck(black);
+    expect(askedAbout(s)).toBe('expand-and-recover');
+    s = h.select(h.use(s), 'seat-c');
+    expect(handIds(s, 'seat-c')).toEqual(['t1']);
+  });
+
+  it('Expand and Recover: a red judgment recovers 1', () => {
+    const s = h.select(h.use(struck(red)), 'seat-a');
+    expect(hp(s, 'seat-a')).toBe(4);
+  });
+
+  it('Clear Insight: the hand is given, his turn ends, and the seat takes a Play Phase alone before the next turn', () => {
+    let s = h.run(table({ 'seat-a:hand': [card('a1', 'peach')], 'seat-c:hand': [card('c1', 'shan')], drawPile: [card('d1', 'shan'), card('d2', 'shan'), ...pile] }, { ...cr, owner: 'seat-d' }), [{ kind: 'EndPhaseAction', seatId: 'seat-d' } as never]);
+    expect(askedAbout(s)).toBe('clear-insight');
+    s = h.select(h.use(s), 'seat-c');
+    expect(handIds(s, 'seat-c')).toEqual(expect.arrayContaining(['a1', 'c1']));
+    expect([s.turn.ownerSeatId, s.phase]).toEqual(['seat-c', 'Play']);
+    s = h.run(s, [{ kind: 'EndPhaseAction', seatId: 'seat-c' } as never]);
+    expect(s.turn.ownerSeatId).toBe('seat-b');
+  });
+});
+
+describe('Cao Rui: Rise and Decline', () => {
+  const other = (main: string) => [main, 'filler-dong-zhuo'] as [string, string];
+  const lord = { generals: { 'seat-a': other('cao-rui'), 'seat-b': other('filler-liu-shan'), 'seat-c': other('filler-xu-huang'), 'seat-d': other('filler-dong-zhuo') }, owner: 'seat-b' };
+  it('a Wei seat heals him out of dying, then takes 1 damage', () => {
+    const t = table({ drawPile: pile }, { ...lord, hp: { 'seat-a': 0 } });
+    const crowned = { ...t, seats: t.seats.map((seat) => (seat.id === 'seat-a' ? { ...seat, role: 'lord' as const } : seat)) };
+    let s = h.run(crowned, [{ kind: 'DyingEffect', seatId: 'seat-a', order: ['seat-b', 'seat-c', 'seat-d', 'seat-a'], rescueCardIds: RESCUE_CARD_IDS, entering: true } as never]);
+    expect(askedAbout(s)).toBe('rise-and-decline');
+    s = h.choose(h.use(s), 'rise-heal');
+    expect(hp(s, 'seat-a')).toBe(1);
+    expect(hp(s, 'seat-c')).toBe(3);
+    expect(s.pendingResponse).toBeNull();
   });
 });

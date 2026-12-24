@@ -213,7 +213,7 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
       next = advancePhaseOrTurn(current);
       continue;
     }
-    if (retreat === 'regroup' || !owner?.faceDown) break;
+    if (retreat === 'regroup' || !owner?.faceDown || next.turn.playOnly) break;
     const { faceDown: _up, ...faceUp } = owner;
     current = { ...current, seats: current.seats.map((s) => (s.id === owner.id ? faceUp : s)), turn: next.turn, phase: 'End' };
     const passed: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: owner.id, turnNumber: next.turn.turnNumber };

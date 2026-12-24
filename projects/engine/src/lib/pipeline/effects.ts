@@ -70,7 +70,7 @@ export type Effect =
   | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string }
   // Ends the turn in progress once nothing is left to resolve (Turn.cutShort), then `extraSeatId` takes an extra turn,
   // and the normal order resumes after the seat whose normal turn was cut short. Logs ExtraTurnGrantedEvent.
-  | { kind: 'CutShortTurnEffect'; extraSeatId: string }
+  | { kind: 'CutShortTurnEffect'; extraSeatId: string; playPhaseOnly?: true }
   // Marks the end of a played Tool's queue items; it does nothing itself. A
   // before-trigger on it is "after the Tool has finished resolving".
   | { kind: 'ToolResolvedEffect'; seatId: string; tool: UsedCard }
@@ -347,7 +347,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     case 'CutShortTurnEffect': {
       // The mark of an extra or regroup turn's normal turn is kept: an extra turn carries it, a normal turn is its own.
       const resumeAfterSeatId = state.turn.resumeAfterSeatId ?? state.turn.ownerSeatId;
-      const turn: Turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.extraSeatId], resumeAfterSeatId, cutShort: true };
+      const turn: Turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.extraSeatId], resumeAfterSeatId, cutShort: true, ...(effect.playPhaseOnly ? { playOnlyNext: true as const } : {}) };
       const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.extraSeatId };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }

@@ -41,6 +41,7 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'slander-target': { key: 'choice.label.slanderTarget', params: () => ({}) },
   'suspicion-red': { key: 'choice.label.discardRed', params: () => ({}) },
   'suspicion-black': { key: 'choice.label.discardBlack', params: () => ({}) },
+  'rise-heal': { key: 'choice.label.riseHeal', params: () => ({}) },
   'eavesdrop-draw': { key: 'choice.label.draw1Card', params: () => ({}) },
   'surrender-heal': { key: 'choice.label.surrenderHeal', params: () => ({}) },
   'surrender-damage': { key: 'choice.label.surrenderDamage', params: () => ({}) },

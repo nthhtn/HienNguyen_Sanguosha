@@ -196,6 +196,13 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     }
     case 'bird-song':
       return others(view, me).some((s) => isAlly(me, s, view) && genderOf(s, registry) === 'male');
+    // Expand and Recover: there is always an ally, himself, to reward. Clear Insight: a thin hand is worth a friend's turn.
+    case 'expand-and-recover':
+      return true;
+    case 'clear-insight':
+      return handSize(view, me) <= 2 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
+    case 'rise-and-decline':
+      return true;
     // Rally to the King: with a card to spare.
     case 'rally-to-the-king':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -369,6 +376,15 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'battles-end': {
       const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view) && mayHarm(view, me, s, rank)).sort((a, b) => handSize(view, a) - handSize(view, b));
       return foes.length > 0 ? [foes[0].id] : 'cancel';
+    }
+    case 'expand-and-recover': {
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && (s.id === me.id || isAlly(me, s, view)));
+      const pick = [...friends].sort((a, b) => a.combinedHp - b.combinedHp)[0];
+      return pick ? [pick.id] : 'cancel';
+    }
+    case 'clear-insight': {
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && isAlly(me, s, view));
+      return friends.length > 0 ? [friends[0].id] : 'cancel';
     }
     case 'rally-to-the-king':
       return leastUseful(view, registry, eligible).slice(0, 1);
@@ -734,6 +750,11 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const worth = (id: string) => handCards(view, me).filter((c) => (c.suit === 'heart' || c.suit === 'diamond') === (id === 'suspicion-red')).reduce((sum, c) => sum + keepRank(view, registry, c.instanceId), 0);
       return [...choice.options].sort((a, b) => worth(a.id) - worth(b.id))[0].id;
     }
+    case 'rise-and-decline': {
+      const caller = choice.reason.kind === 'ability' ? choice.reason.owner.seatId : null;
+      const lordSeat = view.seats.find((s) => s.id === caller);
+      return choice.options[me.combinedHp >= 2 && lordSeat && isAlly(me, lordSeat, view) ? 0 : 1].id;
+    }
     case 'eavesdrop': {
       const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
       const card = choice.options.find((o) => o.shows.kind === 'card');
@@ -1038,4 +1059,4 @@ export function conversionSpare(view: GameState, me: Seat, action: UseConversion
 
 // The conversion abilities whose card selection the bot fills (least useful first). A variant with an Identity base is
 // covered by it; 'kingdomWars:scrutinize' has none and is listed here (the bot never starts it: it does not play Amass yet).
-export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass', 'forbid-drink', 'soul-of-the-dragon', 'war-god', 'fierce-fire']);
+export const CONVERSION_SKILLS: ReadonlySet<string> = new Set(['kingdomWars:scrutinize', 'fighting-saint', 'dragon-courage', 'overturned-country', 'first-aid', 'country-scene', 'surprise', 'fire-strategy', 'see-through', 'random-strike', 'dueling-heroes', 'blockade', 'wine', 'strategic-pass', 'forbid-drink', 'soul-of-the-dragon', 'war-god', 'fierce-fire', 'determination']);

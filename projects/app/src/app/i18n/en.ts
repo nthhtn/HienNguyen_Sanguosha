@@ -61,6 +61,7 @@ export const en = {
   'choice.label.surrenderHeal': 'Let Lady Cai Recover HP',
   'choice.label.discardRed': 'Discard the Red Cards',
   'choice.label.discardBlack': 'Discard the Black Cards',
+  'choice.label.riseHeal': 'Let Cao Rui Recover HP, Then Take Damage',
   'choice.label.surrenderDamage': 'Deal Damage for Lady Cai',
   'choice.label.removeTarget': 'Remove 1 Target',
   'choice.label.discardOtherType': 'Discard 1 Card of Another Type',

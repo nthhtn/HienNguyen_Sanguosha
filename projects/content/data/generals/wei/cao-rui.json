@@ -1,0 +1,35 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Cao Rui",
+  "nameZh": "曹叡",
+  "pack": "okf",
+  "year": 2015,
+  "skills": [
+    {
+      "name": "Expand and Recover",
+      "nameZh": "恢拓",
+      "text": "After you take damage, you may have a player perform a judgment. If it is red, they recover 1 HP; if black, they draw X cards (X is the damage taken)."
+    },
+    {
+      "name": "Clear Insight",
+      "nameZh": "明鉴",
+      "text": "You may skip your Play Phase and give all your hand cards to another player. If you do, your turn ends, then that player takes an extra Play Phase."
+    },
+    {
+      "lord": true,
+      "name": "Rise and Decline",
+      "nameZh": "兴衰",
+      "text": "King Ability, once per game: When you are dying, other Wei players may in turn have you recover 1 HP; then each of them who did takes 1 damage."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-24",
+    "genderFrom": "developer (2026-12-24)",
+    "statsFrom": "developer (2026-12-24): Wei, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-cao-rui"
+  },
+  "title": "A Wise Ruler with Natural Grace",
+  "titleZh": "天姿的明君"
+}
