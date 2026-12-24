@@ -21,6 +21,8 @@ const okf = wikiGenerals(['okf']).filter((g) => g.pack === 'okf');
 const entryIds = (el: HTMLElement) => [...el.querySelectorAll('article.entry')].map((a) => a.getAttribute('data-id'));
 
 describe('Wiki pages', () => {
+  beforeEach(() => localStorage.clear());
+
   it('redirects /wiki to the Kingdom Wars Generals page', async () => {
     const { router } = await open('/wiki');
     expect(router.url).toBe('/wiki/kingdom-wars/generals');
@@ -177,6 +179,35 @@ describe('Wiki pages', () => {
     expect(seal.querySelector('img')).toBeNull();
     expect(seal.querySelector('.card-art-placeholder')!.textContent!.trim()).toBe('Jade Seal');
     expect(seal.querySelector('.text')!.textContent).toContain('Ascertain');
+  });
+
+  it('marks a Strategic Advantage card that is still missing as not in the game yet', async () => {
+    const { el } = await open('/wiki/kingdom-wars/tools');
+    const badge = el().querySelector('article.entry[data-id="burning-camps"] .badge')!;
+    expect(badge.textContent).not.toBe('');
+    expect(badge.classList).not.toContain('on');
+  });
+
+  it.each([
+    ['en', 'Treasures', ['Wooden Ox', 'Jade Seal'], 'Jade Seal: While its wearer has a face-up General'],
+    ['vi', 'Bảo vật', ['Mộc Ngưu Lưu Mã', 'Ngọc Tỷ'], 'Ngọc Tỷ: Khi người trang bị có Tướng ngửa'],
+  ])('tells the Treasures on the Strategic Advantage rules page (%s)', async (locale, heading, names, bigLine) => {
+    localStorage.setItem('locale', locale);
+    const { el, harness } = await open('/wiki/rules/strategic-advantage');
+    harness.detectChanges();
+    const page = el().querySelector('.rules-page')!;
+    const headings = [...page.querySelectorAll('h3')].map((h) => h.textContent!.trim());
+    expect(headings[1]).toBe(heading);
+    expect([...page.querySelectorAll('h4')].map((h) => h.textContent!.trim())).toEqual(names);
+    expect(page.querySelector('ul')!.textContent).toContain(bigLine);
+  });
+
+  it('a production build reaches neither Treasure, by its card or by the rules page', async () => {
+    const { el, router, harness } = await open('/wiki/kingdom-wars/equipment?tab=treasures', true);
+    expect(tabLabels(el()).join()).not.toContain('Treasures');
+    for (const id of ['wooden-ox', 'jade-seal']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
+    await harness.navigateByUrl('/wiki/rules/strategic-advantage');
+    expect(router.url).toBe('/wiki/rules/overview');
   });
 
   it('gives the Strategic Advantage weapons the pictures of the Identity cards', async () => {

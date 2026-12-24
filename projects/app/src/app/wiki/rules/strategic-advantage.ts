@@ -2,14 +2,15 @@ import { Component } from '@angular/core';
 import { BigKingdomCrown } from '../../game-board/big-kingdom-crown';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
+import { RichText } from './rich-text';
 import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneSeat, SceneForce } from './scene/scene-seat';
 
-// The add-on pack's rules: what it is, and big and small Kingdoms with one example table.
+// The add-on pack's rules: what it is, big and small Kingdoms with one example table, and Treasures.
 @Component({
   selector: 'app-rules-strategic-advantage',
-  imports: [BigKingdomCrown, TPipe, SceneFrame, SceneGeneral, SceneSeat],
+  imports: [BigKingdomCrown, RichText, TPipe, SceneFrame, SceneGeneral, SceneSeat],
   styleUrls: ['./rules-page.css', './scene/scene.css'],
   template: `
     <h2>{{ 'nav.rules.strategicAdvantage' | t }}</h2>
@@ -19,7 +20,7 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
     <h3>{{ 'rules.strategicAdvantage.kingdomsTitle' | t }}</h3>
     <ul>
       @for (rule of rules; track rule) {
-        <li>{{ rule | t }}</li>
+        <li><app-rich [key]="rule" /></li>
       }
     </ul>
     <p>{{ 'rules.strategicAdvantage.crown' | t }} <app-big-kingdom-crown /></p>
@@ -40,6 +41,17 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
       </div>
       <p>{{ 'rules.strategicAdvantage.example' | t }}</p>
     </app-scene>
+
+    <h3>{{ 'rules.strategicAdvantage.treasuresTitle' | t }}</h3>
+    <p>{{ 'rules.strategicAdvantage.treasure' | t }}</p>
+    @for (treasure of treasures; track treasure.id) {
+      <h4><app-rich [text]="'{card:' + treasure.id + '}'" /></h4>
+      <ul>
+        @for (rule of treasure.rules; track rule) {
+          <li><app-rich [key]="rule" /></li>
+        }
+      </ul>
+    }
   `,
   styles: `
     figure { margin: 0; }
@@ -51,8 +63,31 @@ export class RulesStrategicAdvantage {
     'rules.strategicAdvantage.ambitionist',
     'rules.strategicAdvantage.big',
     'rules.strategicAdvantage.small',
+    'rules.strategicAdvantage.jadeSeal',
     'rules.strategicAdvantage.none',
     'rules.strategicAdvantage.when',
+  ];
+  protected readonly treasures: { id: string; rules: MessageKey[] }[] = [
+    {
+      id: 'wooden-ox',
+      rules: [
+        'rules.strategicAdvantage.oxStore',
+        'rules.strategicAdvantage.oxMove',
+        'rules.strategicAdvantage.oxSee',
+        'rules.strategicAdvantage.oxUse',
+        'rules.strategicAdvantage.oxNotHand',
+        'rules.strategicAdvantage.oxLost',
+      ],
+    },
+    {
+      id: 'jade-seal',
+      rules: [
+        'rules.strategicAdvantage.sealNeeds',
+        'rules.strategicAdvantage.sealBig',
+        'rules.strategicAdvantage.sealDraw',
+        'rules.strategicAdvantage.sealAscertain',
+      ],
+    },
   ];
   protected readonly seats: { n: number; general: string; force: SceneForce; size: MessageKey }[] = [
     { n: 1, general: 'cao-cao', force: 'Wei', size: 'seat.bigKingdom' },
