@@ -15,7 +15,7 @@ import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
 import { BattlefieldBackgrounds, battlefieldBackgroundCss } from '../battlefield-background.service';
 import { Layout } from '../layout.service';
 import { FEATURE_FLAGS } from '../feature-flags';
-import { fitTable, seatPlacements } from './table-layout';
+import { TILE_WIDTH, TREASURE_COLUMN_WIDTH, fitTable, seatPlacements } from './table-layout';
 
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
@@ -186,7 +186,11 @@ export class RoundTable {
   // The battlefield's measured size, in px.
   private readonly size = signal(DEFAULT_SIZE);
   private readonly layout = inject(Layout);
-    protected readonly fit = computed(() => fitTable(this.size().width, Math.max(1, this.size().height - this.reserveBottom()), this.state().seats.length, undefined, this.layout.seatScale(this.state().seats.length)));
+  // A tile with a Treasure slot is wider (seat-tile.ts).
+  private readonly tileWidth = computed(() => TILE_WIDTH + (this.state().seats.some((s) => s.underTreasure) ? TREASURE_COLUMN_WIDTH : 0));
+  protected readonly fit = computed(() =>
+    fitTable(this.size().width, Math.max(1, this.size().height - this.reserveBottom()), this.state().seats.length, undefined, this.layout.seatScale(this.state().seats.length), this.tileWidth())
+  );
   // How much the action log in the centre is scaled: with the seats on phone and medium, 1 on large.
   protected readonly centreZoom = computed(() => this.layout.centreScale(this.state().seats.length));
   // On a short screen the table may leave the centre almost no room; it still gets one whole step, which then sits over
