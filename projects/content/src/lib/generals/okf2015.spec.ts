@@ -276,3 +276,24 @@ describe('Quan Cong: Inspire Courage', () => {
     expect(handIds(s, 'seat-c')).toEqual(['a1']);
   });
 });
+
+describe('Cao Xiu: Trap', () => {
+  const cx = { generals: { 'seat-a': ['cao-xiu', 'filler-dong-zhuo'] as [string, string] } };
+  const trapped = (theirs: ReturnType<typeof card>) =>
+    h.pass(h.use(h.play(table({ 'seat-a:hand': [card('a1', 'sha')], 'seat-b:hand': [theirs], drawPile: pile }, cx), 'a1', 'seat-b')));
+
+  it('borrows a card of the target, and using it costs no HP', () => {
+    let s = trapped(card('b1', 'draw-two'));
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'b1')).toBe(true);
+    s = h.play(s, 'b1');
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(handIds(s, 'seat-b')).toEqual([]);
+  });
+
+  it('a card still held as the turn ends costs him 1 HP', () => {
+    let s = trapped(card('b1', 'shan'));
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(hp(s, 'seat-a')).toBe(3);
+  });
+});

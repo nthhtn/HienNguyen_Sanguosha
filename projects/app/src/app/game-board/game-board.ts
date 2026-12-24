@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots } from 'engine';
+import { borrowedCards, Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -201,7 +201,7 @@ const FLIP_NOTICE_MS = 6000;
                 [cues]="seatCueMap()"
                 [damageEffects]="damageEffects()"
                 [resolving]="resolving()"
-                [hand]="ownHand()"
+                [hand]="usableHand()"
                 [handActions]="legalActions()"
                 [boardActions]="boardActions()"
                 [skills]="viewerSkills()"
@@ -232,7 +232,7 @@ const FLIP_NOTICE_MS = 6000;
                   <div class="hand">
                     <h3>{{ 'board.yourHand' | t }}</h3>
                     <app-hand-view
-                      [cards]="ownHand()"
+                      [cards]="usableHand()"
                       [actions]="legalActions()"
                       [state]="visible"
                       [registry]="gameService.registry"
@@ -782,6 +782,13 @@ export class GameBoard {
     return visible.zones.find((z) => z.id === seat.hand.zoneId)?.cards ?? [];
   });
 
+  // The hand as it can be used: the viewer's own cards and those borrowed from other hands this turn (Trap).
+  protected readonly usableHand = computed<CardInstance[]>(() => {
+    const visible = this.visibleState();
+    const seatId = this.viewerSeatId();
+    return visible && seatId ? [...this.ownHand(), ...borrowedCards(visible, seatId)] : this.ownHand();
+  });
+
   // The viewer's active skills, as buttons on their avatar.
   protected readonly viewerSkills = computed(() => {
     const seat = this.visibleState()?.seats.find((s) => s.id === this.viewerSeatId());
@@ -922,7 +929,7 @@ export class GameBoard {
   // each submitted as the engine's own legal DiscardCardAction.
   private openDiscardDialog(count: number): void {
     if (this.discardDialog) return;
-    const hand = this.ownHand();
+    const hand = this.usableHand();
     // A timeout discards the ticked cards, topped up from the start of the hand.
     const timeoutChoice = (ticked: string[]) => {
       const fill = hand.map((c) => c.instanceId).filter((id) => !ticked.includes(id));
@@ -1064,7 +1071,7 @@ export class GameBoard {
     const legal = this.legalActions();
     const noResponse = legal.find((a) => a.kind === 'PassAction');
     if (!description || !noResponse) return;
-    const hand = this.ownHand();
+    const hand = this.usableHand();
     const cards: ResponseOption[] = legal.flatMap((action) => {
       if (action.kind !== 'RespondAction') return [];
       const card = hand.find((c) => c.instanceId === action.cardInstanceId);

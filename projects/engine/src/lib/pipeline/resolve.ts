@@ -1,4 +1,5 @@
 import { anyRevealed } from '../domain/seatGenerals';
+import { borrowedCards, usesACard } from '../rules/borrowed';
 import { GameState, GameEvent, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -664,7 +665,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
       const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);
-      const cardInHand = handZone?.cards.find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = [...(handZone?.cards ?? []), ...borrowedCards(state, action.seatId)].find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }
@@ -708,7 +709,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
       const handZone = state.zones.find((z) => z.id === seat.hand.zoneId);
-      const cardInHand = handZone?.cards.find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = [...(handZone?.cards ?? []), ...(usesACard(pending) ? borrowedCards(state, action.seatId) : [])].find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }

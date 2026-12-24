@@ -1558,5 +1558,15 @@
         "text": "Một lần trong lượt của mỗi người chơi, khi Toàn Tông cần dùng hoặc đánh ra một lá bài cơ bản, ông có thể đổi toàn bộ bài trên tay với một người chơi có ít bài trên tay hơn mình. Nếu làm vậy, ông được xem là đã dùng hoặc đánh ra lá bài đó."
       }
     }
+  },
+  "cao-xiu": {
+    "name": "Tào Hưu",
+    "title": "Thiên lý kỳ câu",
+    "skills": {
+      "trap": {
+        "name": "Thảo tập",
+        "text": "Một lần mỗi giai đoạn ra bài, sau khi Tào Hưu dùng một lá bài chỉ định một người chơi khác làm mục tiêu duy nhất, ông có thể lật 1 lá bài trên tay người đó đến hết lượt, và trong lượt này có thể dùng lá đó như bài trên tay mình. Khi lượt kết thúc, nếu người đó vẫn còn giữ lá này, Tào Hưu mất 1 Sinh lực."
+      }
+    }
   }
 }

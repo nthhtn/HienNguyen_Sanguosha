@@ -37,6 +37,8 @@ export interface Turn {
   // hand limit as the phase began, less what it has discarded since. A card
   // drawn meanwhile (Linked Camps) isn't owed too. Absent outside it.
   discardsLeft?: number;
+  // Cards in another seat's hand that `seatId` may use as its own until the turn ends (Trap).
+  borrowed?: { seatId: string; ownerSeatId: string; cardInstanceId: string }[];
   // Flags that last until the turn ends, e.g. skipPlay (see skipFlagOf).
   // Absent until one is set.
   flags?: Record<string, boolean>;

@@ -1,4 +1,4 @@
-import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
+import { borrowedCards, cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
 import { abilityKey } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
@@ -551,6 +551,33 @@ export const inspireCourage: SkillDefinition = {
   },
 };
 
+// Trap (Cao Xiu, may, once per Play Phase): after his card names one other seat alone, he is shown a card of its hand and may
+// use it this turn; if that seat still holds it as the turn ends, he loses 1 HP.
+const TRAP_USED = (seatId: string) => `trap:${seatId}`;
+export const trap: SkillDefinition = {
+  id: 'trap',
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner) => {
+        const [target] = event.targets;
+        return (
+          event.seatId === owner.seatId && state.phase === 'Play' && state.turn.ownerSeatId === owner.seatId && !state.turn.flags?.[TRAP_USED(owner.seatId)] &&
+          event.targets.length === 1 && target.kind === 'seat' && target.seatId !== owner.seatId && isLiving(state, target.seatId) && handOf(state, target.seatId).length > 0
+        );
+      },
+      effect: (_state, event, owner) => {
+        const target = (event.targets[0] as { seatId: string }).seatId;
+        return [ask(owner, [{ kind: 'SetTurnFlagEffect', flag: TRAP_USED(owner.seatId) }, used(owner, 'trapped', target), { kind: 'BorrowCardEffect', seatId: owner.seatId, ownerSeatId: target, abilityId: owner.skillId }], [], target)];
+      },
+    }),
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && borrowedCards(state, owner.seatId).length > 0,
+      effect: (_state, _event, owner) => [used(owner, 'caught'), { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId }],
+    }),
+  ],
+};
+
 export const OKF_2015_GENERALS: GeneralSkillSet[] = [
+  { id: 'cao-xiu', skills: [trap] },
   { id: 'quan-cong', skills: [inspireCourage] },
   { id: 'sun-xiu', skills: [banquetOfTreachery, promoteLearning, imperialCommand] },{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];

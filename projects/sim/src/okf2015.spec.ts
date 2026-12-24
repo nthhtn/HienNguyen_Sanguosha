@@ -72,4 +72,8 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Quan Cong, once chosen, fires Inspire Courage with no invariant broken', () => {
     playUntilFired('quan-cong', ['inspire-courage']);
   }, 2400000);
+
+  it('rule-based bots: Cao Xiu, once chosen, fires Trap with no invariant broken', () => {
+    playUntilFired('cao-xiu', ['trap']);
+  }, 2400000);
 });

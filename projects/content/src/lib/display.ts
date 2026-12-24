@@ -284,6 +284,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'promote-learning': "End Phase: players draw 1 card, then put 1 card on the deck",
   'imperial-command': "Lord: players next to you are within Wu\u2019s attack range",
   'inspire-courage': "Swap hands with a smaller hand to use a Basic card",
+  'trap': "After targeting one player: borrow a card of theirs; unused, lose 1 HP",
   'lure': "End Phase: a seat discards one of your hand cards; unless it is a Sha, take one of its cards",
   'loyal-bravery': "Your Sha is dodged: give the Shan away, then you may use another Sha on the same seat",
   'keen-insight': "Play Phase: reveal a card of another seat; cards of its type you use may draw 1 card",

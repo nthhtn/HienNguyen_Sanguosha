@@ -205,6 +205,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return true;
     case 'promote-learning':
       return true;
+    // Trap: on a foe, with HP to lose if the card can't be used.
+    case 'trap':
+      return harmable(target) && me.combinedHp >= 3;
     // Rally to the King: with a card to spare.
     case 'rally-to-the-king':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
