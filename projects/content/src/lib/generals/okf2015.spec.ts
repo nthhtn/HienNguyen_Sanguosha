@@ -77,3 +77,37 @@ describe('Zhang Yi', () => {
     expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction')).toBe(false);
   });
 });
+
+describe('Lady Xiahou', () => {
+  const lx = { generals: { 'seat-a': ['lady-xiahou', 'filler-dong-zhuo'] as [string, string] } };
+
+  it("Collect Firewood: at another seat's End Phase with equal hands, both draw 1", () => {
+    const s = h.act(table({ drawPile: pile }, { ...lx, owner: 'seat-b' }), { kind: 'EndPhaseAction', seatId: 'seat-b' });
+    expect(askedAbout(s)).toBe('collect-firewood');
+    const after = h.use(s);
+    expect(handIds(after, 'seat-a')).toEqual(['t1']);
+    expect(handIds(after, 'seat-b')).toContain('t2');
+  });
+
+  it('Collect Firewood: not asked when the hands differ', () => {
+    const s = h.act(table({ 'seat-a:hand': [card('a1', 'peach')], drawPile: pile }, { ...lx, owner: 'seat-b' }), { kind: 'EndPhaseAction', seatId: 'seat-b' });
+    expect(askedAbout(s)).toBeNull();
+  });
+
+  const recast = (s: ReturnType<typeof table>, id: string) => h.select(h.useSkill(s, 'seat-a', 'bird-song'), id);
+  const hand = { 'seat-a:hand': [card('a1', 'sha'), card('a2', 'sha')], drawPile: pile };
+
+  it('Bird Song: recasts a Sha, and after 2 a male player draws 2 as the Play Phase ends', () => {
+    let s = recast(recast(table(hand, lx), 'a1'), 'a2');
+    expect(handIds(s, 'seat-a')).toEqual(['t1', 't2']);
+    s = h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBe('bird-song');
+    s = h.use(s);
+    expect(s.pendingSelection!.eligibleIds).not.toContain('seat-a');
+  });
+
+  it('Bird Song: 1 recast earns nothing', () => {
+    const s = h.act(recast(table(hand, lx), 'a1'), { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    expect(askedAbout(s)).toBeNull();
+  });
+});

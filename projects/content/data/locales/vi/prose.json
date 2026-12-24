@@ -128,6 +128,8 @@
     "stabilize-the-nation": "Giai đoạn ra bài: một người thu về 1 lá trang bị; nếu tầm tấn công giảm, rút 1 lá bài",
     "warriors-regret": "Giai đoạn ra bài: hai bên lật 1 lá trên tay; Sát gặp không Thiểm gây 1 sát thương, không Sát gặp Thiểm thì lấy 1 lá",
     "determination": "Còn 1 Sinh lực, Thiểm của bạn chỉ là Sát",
+    "collect-firewood": "Giai đoạn kết thúc của người khác: nếu số bài bằng nhau, cả hai rút 1 lá bài",
+    "bird-song": "Giai đoạn ra bài: đúc lại Sát; đúc từ 2 lá thì 1 người nam rút 2 lá bài",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -337,6 +339,10 @@
     },
     "warriors-regret": {
       "prompt": "Chọn người thách đấu, rồi chọn 1 lá trên tay để lật",
+      "confirm": "Chọn"
+    },
+    "bird-song": {
+      "prompt": "Chọn lá bài hoặc người chơi cho Yến ngữ",
       "confirm": "Chọn"
     },
     "lure": {

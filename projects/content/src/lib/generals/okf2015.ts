@@ -1,7 +1,9 @@
-import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type SkillDefinition } from 'engine';
+import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type GeneralOwner } from 'engine';
+import { recastEffects } from '../cards/chains';
+import { seatGender } from '../shared/gender';
 import { seatCardOptions } from '../shared/choices';
 import type { GeneralSkillSet } from './types';
-import { choiceOf, discardMoves, draw, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, on, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
 import { attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
 
 // The OKF 2015 Generals' skills (OKF 2015 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -107,4 +109,62 @@ export const warriorsRegret: SkillDefinition = {
   },
 };
 
-export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }];
+// Collect Firewood (Lady Xiahou, may): when another seat's End Phase begins and it holds as many hand cards as she does,
+// she may have both of them draw 1.
+export const collectFirewood: SkillDefinition = {
+  id: 'collect-firewood',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) =>
+        event.phase === 'End' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && handOf(state, owner.seatId).length === handOf(state, event.seatId).length,
+      effect: (_state, event, owner) => [ask(owner, [used(owner, 'drew', event.seatId), draw(owner.seatId, 1), draw(event.seatId, 1)])],
+    }),
+  ],
+};
+
+// Bird Song (Lady Xiahou): in her Play Phase she may recast a Sha, any number of times. When that phase ends, having recast
+// 2 or more this way, she may have 1 male player draw 2.
+function recastThisPhase(state: GameState, seatId: string): number {
+  let count = 0;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'PhaseChangedEvent' && entry.phase === 'Play' && entry.seatId === seatId) break;
+    if (entry.kind === 'AbilityUsedEvent' && entry.abilityId === 'bird-song' && entry.outcome === 'recast') count++;
+  }
+  return count;
+}
+const shaIn = (state: GameState, seatId: string, registry: ContentRegistry) => handOf(state, seatId).filter((c) => isShaCard(registry, c.definitionId)).map((c) => c.instanceId);
+const maleSeats = (state: GameState, registry: ContentRegistry) => state.seats.filter((s) => !s.eliminated && seatGender(state, s.id, registry) === 'male').map((s) => s.id);
+const songOver = (state: GameState, event: { seatId: string; phase: string }, seatId: string, registry: ContentRegistry) =>
+  event.phase === 'Discard' && event.seatId === seatId && isLiving(state, seatId) && recastThisPhase(state, seatId) >= 2 && maleSeats(state, registry).length > 0;
+const reward = (state: GameState, owner: GeneralOwner, registry: ContentRegistry): Effect[] => [
+  ask(owner, [selectionOf(state, owner, { of: 'seats', eligibleIds: maleSeats(state, registry), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'reward') }, onCancel: [] })]),
+];
+export const birdSong: SkillDefinition = {
+  id: 'bird-song',
+  active: {
+    canUse: (state, { seatId }, registry) => isLiving(state, seatId) && shaIn(state, seatId, registry).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'cards', eligibleIds: shaIn(state, seatId, registry), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'recast') }, onCancel: [] }),
+    ],
+  },
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner, registry) => songOver(state, event, owner.seatId, registry),
+      effect: (state, _event, owner, registry) => reward(state, owner as GeneralOwner, registry),
+    }),
+    on<PhaseSkippedEvent>('after:PhaseSkippedEvent', {
+      condition: (state, event, owner, registry) => songOver(state, event, owner.seatId, registry),
+      effect: (state, _event, owner, registry) => reward(state, owner as GeneralOwner, registry),
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (picked.length !== 1) return [];
+    if (step.step === 'reward') return isLiving(state, picked[0]) ? [used(owner, 'rewarded', picked[0]), draw(picked[0], 2)] : [];
+    return [...discardMoves(state, picked), used(owner, 'recast'), ...recastEffects(owner.seatId)];
+  },
+};
+
+export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }];

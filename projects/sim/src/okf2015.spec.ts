@@ -44,4 +44,9 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Zhang Yi, once chosen, fires Warrior\'s Regret with no invariant broken', () => {
     playUntilFired('zhang-yi', ['warriors-regret']);
   }, 2400000);
+
+
+  it('rule-based bots: Lady Xiahou, once chosen, fires both skills with no invariant broken', () => {
+    playUntilFired('lady-xiahou', ['collect-firewood', 'bird-song']);
+  }, 2400000);
 });

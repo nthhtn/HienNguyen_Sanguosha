@@ -538,6 +538,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-lady-cai",
     "width": 355
   },
+  "lady-xiahou": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/lady-xiahou",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-lady-xiahou",
+    "width": 355
+  },
   "li-ru": {
     "crawledAt": "2026-12-21",
     "height": 520,

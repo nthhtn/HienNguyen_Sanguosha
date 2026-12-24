@@ -189,6 +189,13 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       if (!turnOwner || turnOwner.id === me.id) return view.phase !== 'Play' || handCards(view, me).length <= 1;
       return !isAlly(me, turnOwner, view);
     }
+    // Collect Firewood: an ally also draws; a foe only when she needs the card. Bird Song: with a male ally to reward.
+    case 'collect-firewood': {
+      const turnSeat = view.seats.find((s) => s.id === view.turn.ownerSeatId);
+      return (!!turnSeat && isAlly(me, turnSeat, view)) || handSize(view, me) <= 1;
+    }
+    case 'bird-song':
+      return others(view, me).some((s) => isAlly(me, s, view) && genderOf(s, registry) === 'male');
     // Lure: only with a foe holding cards, and not to throw away a lone Peach.
     case 'lure':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && handCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -349,6 +356,12 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       }
       const sha = eligible.find((id) => isShaCard(registry, definitionIdOf(view, id) ?? ''));
       return sha ? [sha] : leastUseful(view, registry, eligible).slice(0, 1);
+    }
+    // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
+    case 'bird-song': {
+      if (selection.of === 'cards') return eligible.slice(0, 1);
+      const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b));
+      return friends.length > 0 ? [friends[0].id] : 'cancel';
     }
     case 'stabilize-the-nation': {
       const best = returnable(view, me, registry).find((r) => eligible.includes(r.seatId));
@@ -871,6 +884,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     // Warrior's Regret: a Sha to spare against a foe, or a poor card to stake when a foe holds cards.
     case 'warriors-regret':
       return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 3);
+    // Bird Song: recast a spare Sha.
+    case 'bird-song':
+      return hand.filter((c) => isShaCard(registry, c.definitionId)).length >= 2;
     // Stabilize the Nation: only when taking a card back helps.
     case 'stabilize-the-nation':
       return returnable(view, me, registry).length > 0;
@@ -958,7 +974,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

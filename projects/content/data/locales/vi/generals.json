@@ -1474,5 +1474,19 @@
         "text": "Kỹ năng bắt buộc. Khi Sinh lực của Trương Nghi là 1, mọi lá Thiểm của ông được xem là Sát."
       }
     }
+  },
+  "lady-xiahou": {
+    "name": "Hạ Hầu thị",
+    "title": "Thải duyên hiệt mục",
+    "skills": {
+      "collect-firewood": {
+        "name": "Tiều thập",
+        "text": "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
+      },
+      "bird-song": {
+        "name": "Yến ngữ",
+        "text": "Trong giai đoạn ra bài, Hạ Hầu thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
+      }
+    }
   }
 }
