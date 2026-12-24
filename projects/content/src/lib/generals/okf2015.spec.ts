@@ -248,3 +248,31 @@ describe('Sun Xiu', () => {
     expect(hitsB({ ...far, seats: far.seats.map((seat) => (seat.id === 'seat-a' ? { ...seat, role: 'lord' as const } : seat)) })).toBe(true);
   });
 });
+
+describe('Quan Cong: Inspire Courage', () => {
+  const qc = { generals: { 'seat-a': ['quan-cong', 'filler-dong-zhuo'] as [string, string] } };
+  const via = (as: string, extra: object) => ({ kind: 'UseConversionAction', seatId: 'seat-a', via: { owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: 'inspire-courage' }, conversionId: `inspire-courage-${as}` }, targets: [], ...extra }) as never;
+
+  it('answers a Sha as a Shan by swapping hands with a smaller hand, once in the turn', () => {
+    let s = h.play(table({ 'seat-a:hand': [card('a1', 'peach'), card('a2', 'duel')], 'seat-b:hand': [card('b1', 'sha')], 'seat-c:hand': [card('c1', 'shan')] }, { ...qc, owner: 'seat-b' }), 'b1', 'seat-a');
+    s = h.act(s, via('shan', { pendingResponseId: s.pendingResponse!.id }));
+    s = h.select(s, 'seat-c');
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(handIds(s, 'seat-a')).toEqual(['c1']);
+    expect(handIds(s, 'seat-c')).toEqual(['a1', 'a2']);
+    expect(h.legal(s, 'seat-b').length).toBeGreaterThan(0);
+  });
+
+  it('is not offered when no seat holds fewer cards', () => {
+    const s = table({}, qc);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction')).toBe(false);
+  });
+
+  it('uses a Sha with no card', () => {
+    let s = h.act(table({ 'seat-a:hand': [card('a1', 'duel')] }, qc), via('sha', { targets: [{ kind: 'seat', seatId: 'seat-b' }] }));
+    s = h.select(s, 'seat-c');
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(handIds(s, 'seat-c')).toEqual(['a1']);
+  });
+});

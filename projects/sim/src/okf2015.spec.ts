@@ -68,4 +68,8 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Sun Xiu, once chosen, fires Banquet of Treachery and Promote Learning with no invariant broken', () => {
     playUntilFired('sun-xiu', ['banquet-of-treachery', 'promote-learning']);
   }, 2400000);
+
+  it('rule-based bots: Quan Cong, once chosen, fires Inspire Courage with no invariant broken', () => {
+    playUntilFired('quan-cong', ['inspire-courage']);
+  }, 2400000);
 });

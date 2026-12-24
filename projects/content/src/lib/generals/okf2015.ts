@@ -1,4 +1,4 @@
-import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
+import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
 import { abilityKey } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
@@ -525,5 +525,32 @@ export const imperialCommand: SkillDefinition = {
   },
 };
 
+// Inspire Courage (Quan Cong, once in each turn): when he needs a Basic card, he swaps hands with a seat holding fewer hand
+// cards and counts as using it.
+const COURAGE_USED = (seatId: string) => `inspire-courage:${seatId}`;
+const fewerThan = (state: GameState, seatId: string) => otherLivingSeatIds(state, seatId).filter((id) => handOf(state, id).length < handOf(state, seatId).length);
+export const inspireCourage: SkillDefinition = {
+  id: 'inspire-courage',
+  conversions: (['sha', 'shan', 'peach', 'wine'] as const).map((as) => ({
+    id: `inspire-courage-${as}`,
+    as,
+    cards: 0 as const,
+    when: as === 'shan' ? ('respond' as const) : ('both' as const),
+    payable: (state: GameState, seatId: string) => !state.turn.flags?.[COURAGE_USED(seatId)] && fewerThan(state, seatId).length > 0,
+    cost: (state: GameState, seatId: string, owner: AbilityOwner): Effect[] => [
+      { kind: 'SetTurnFlagEffect', flag: COURAGE_USED(seatId) },
+      selectionOf(state, owner as GeneralOwner, { of: 'seats', eligibleIds: fewerThan(state, seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner as GeneralOwner, 'swap') } }),
+    ],
+  })),
+  onStep: (state, step) => {
+    const { owner } = step;
+    const other = (step.data?.['picked'] as string[] | undefined)?.[0];
+    if (!other || !isLiving(state, other)) return [];
+    const move = (from: string, to: string) => handOf(state, from).map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: handZoneId(state, to) }));
+    return [used(owner, 'swapped', other), ...move(owner.seatId, other), ...move(other, owner.seatId)];
+  },
+};
+
 export const OKF_2015_GENERALS: GeneralSkillSet[] = [
+  { id: 'quan-cong', skills: [inspireCourage] },
   { id: 'sun-xiu', skills: [banquetOfTreachery, promoteLearning, imperialCommand] },{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }, { id: 'cao-rui', skills: [expandAndRecover, clearInsight, riseAndDecline] }];

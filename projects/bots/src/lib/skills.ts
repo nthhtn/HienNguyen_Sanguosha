@@ -200,7 +200,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'expand-and-recover':
       return true;
     case 'clear-insight':
-      return handSize(view, me) <= 2 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
+      return handSize(view, me) <= 3 && !handCards(view, me).some((c) => isShaCard(registry, c.definitionId)) && others(view, me).some((s) => isAlly(me, s, view));
     case 'rise-and-decline':
       return true;
     case 'promote-learning':
@@ -401,6 +401,12 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
       const friends = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && (s.id === me.id || isAlly(me, s, view)));
       return friends.length > 0 ? friends.slice(0, selection.max).map((s) => s.id) : 'cancel';
+    }
+    // Inspire Courage: an ally's hand if one is smaller, else the biggest of the smaller hands (the least lost).
+    case 'inspire-courage': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const rankOf = (s: Seat) => (isAlly(me, s, view) ? 100 : 0) + handSize(view, s);
+      return [[...seats].sort((a, b) => rankOf(b) - rankOf(a))[0].id];
     }
     // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
     case 'bird-song': {

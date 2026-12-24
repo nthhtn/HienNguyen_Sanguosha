@@ -844,7 +844,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         const made = usedCardFrom([], owned.conversion.as, { owner: owned.owner, abilityId: owned.abilityId, conversionId: owned.conversion.id });
         // The card is used now (an answer closes its window); the cost and any reveal resolve ahead of what it does.
         const usedNow = useCard(state, action.seatId, made, { targets: action.targets, counted: !action.pendingResponseId, ...(pending ? { respondTo: pending } : {}) }, ctx);
-        return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId) ?? [])]), events: usedNow.events };
+        return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId, owned.owner) ?? [])]), events: usedNow.events };
       }
       const selection: PendingSelection = {
         id: `convert-${owned.conversion.id}-${action.seatId}-${state.log.length}`,

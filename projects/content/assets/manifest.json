@@ -734,6 +734,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/peach-garden",
     "width": 670
   },
+  "quan-cong": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wu/quan-cong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-quan-cong",
+    "width": 355
+  },
   "red-hare": {
     "crawledAt": "2026-09-24",
     "height": 977,

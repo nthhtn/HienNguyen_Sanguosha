@@ -254,7 +254,7 @@ export interface Conversion {
   // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
   payable?(state: GameState, seatId: string): boolean;
   // What paying costs, resolved ahead of the card made (a conversion of no cards only).
-  cost?(state: GameState, seatId: string): Effect[];
+  cost?(state: GameState, seatId: string, owner: AbilityOwner): Effect[];
   // Where they come from: the hand (default), or the hand and worn equipment.
   // or only from the seat's stash pile.
   from?: 'hand' | 'hand-and-equipment' | 'stash';

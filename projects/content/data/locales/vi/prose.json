@@ -139,6 +139,7 @@
     "banquet-of-treachery": "Giai đoạn ra bài: một người bỏ 1 lá bài, hoặc nộp hết trang bị",
     "promote-learning": "Giai đoạn kết thúc: mỗi người rút 1 lá bài rồi đặt 1 lá lên bộ bài",
     "imperial-command": "Chủ công: người kề bạn nằm trong tầm đánh của Ngô",
+    "inspire-courage": "Đổi bài với tay bài ít hơn để dùng một lá cơ bản",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -385,6 +386,10 @@
     "promote-learning": {
       "prompt": "Chọn người hoặc lá bài",
       "confirm": "Chọn"
+    },
+    "inspire-courage": {
+      "prompt": "Chọn người để đổi bài",
+      "confirm": "Đổi"
     },
     "lure": {
       "prompt": "Chọn người chơi để dụ",

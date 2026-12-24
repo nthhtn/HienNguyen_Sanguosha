@@ -1548,5 +1548,15 @@
         "text": "Kỹ năng Chủ công, bắt buộc: Những người chơi cách Tôn Hưu khoảng cách 1 được xem là nằm trong tầm đánh của những người thuộc Ngô khác."
       }
     }
+  },
+  "quan-cong": {
+    "name": "Toàn Tông",
+    "title": "Mộ thế diệu tộc",
+    "skills": {
+      "inspire-courage": {
+        "name": "Chấn thiệm",
+        "text": "Một lần trong lượt của mỗi người chơi, khi Toàn Tông cần dùng hoặc đánh ra một lá bài cơ bản, ông có thể đổi toàn bộ bài trên tay với một người chơi có ít bài trên tay hơn mình. Nếu làm vậy, ông được xem là đã dùng hoặc đánh ra lá bài đó."
+      }
+    }
   }
 }
