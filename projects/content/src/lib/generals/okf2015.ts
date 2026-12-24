@@ -1,10 +1,13 @@
-import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type GeneralOwner } from 'engine';
+import { cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
 import { seatCardOptions } from '../shared/choices';
+import { duelCard } from '../cards/duel';
+import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
+import { seatForce } from '../shared/force';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
-import { ask, choiceOf, discardMoves, draw, on, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, on, ownCards, skillDamage, equipZoneId, handZoneId, isLiving, otherLivingSeatIds, selectionOf, skillStep, used } from '../shared/skills';
 import { attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
 
 // The OKF 2015 Generals' skills (OKF 2015 rules specs in docs/superpowers/specs/). Every skill acts for the `owner`
@@ -232,4 +235,92 @@ export const harborSuspicion: SkillDefinition = {
   },
 };
 
-export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }];
+// Battle's End (Liu Chen, active, Play Phase): his whole hand is used as a Duel. Once it has resolved, he and each seat it
+// damaged draw 1. Having drawn 2 or more this way in the turn, the skill is off.
+const BATTLE_OFF = (seatId: string) => `battles-end-off:${seatId}`;
+const battleKey = (seatId: string) => `battles-end:${seatId}`;
+const duelTargets = (state: GameState, seatId: string, registry: ContentRegistry) =>
+  (duelCard.legalPlayTargets!(state, { seatId, cardInstanceId: handOf(state, seatId)[0]?.instanceId ?? '' }, registry) as Target[][]).flatMap((list) => list.map((t) => (t.kind === 'seat' ? t.seatId : '')));
+export const battlesEnd: SkillDefinition = {
+  id: 'battles-end',
+  active: {
+    canUse: (state, { seatId }, registry) =>
+      isLiving(state, seatId) && !state.turn.flags?.[BATTLE_OFF(seatId)] && !state.turn.flags?.[NO_TOOLS_FLAG] && handOf(state, seatId).length > 0 && duelTargets(state, seatId, registry).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: duelTargets(state, seatId, registry), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'duel') }, onCancel: [] }),
+    ],
+  },
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'duel') {
+      const target = (step.data?.['picked'] as string[] | undefined)?.[0];
+      const hand = handOf(state, owner.seatId);
+      if (!target || hand.length === 0) return [];
+      const colours = new Set(hand.map((c) => colourFor(state, owner.seatId, c, registry!)));
+      return [
+        used(owner, 'duelled', target),
+        { kind: 'UseCardEffect', seatId: owner.seatId, card: { as: 'duel', colour: colours.size === 1 ? [...colours][0] : 'none', physical: hand }, targets: [{ kind: 'seat', seatId: target }] },
+        skillStep(owner, 'draw', { since: state.log.length, first: hand[0].instanceId }),
+      ];
+    }
+    // 'draw': the Duel has resolved.
+    const damaged = state.log
+      .slice(step.data?.['since'] as number)
+      .filter((e): e is DamageDealtEvent => e.kind === 'DamageDealtEvent' && e.damage.cause?.cardInstanceId === step.data?.['first'])
+      .map((e) => (e.damage.target.kind === 'seat' ? e.damage.target.seatId : ''));
+    const drawers = [owner.seatId, ...damaged].filter((id) => isLiving(state, id));
+    const own = drawers.filter((id) => id === owner.seatId).length;
+    const total = (state.turn.abilityUses?.[battleKey(owner.seatId)] ?? 0) + own;
+    return [
+      ...drawers.map((id) => draw(id, 1)),
+      { kind: 'IncrementEffect', scope: 'turn', key: battleKey(owner.seatId), by: own },
+      ...(total >= 2 ? [{ kind: 'SetTurnFlagEffect', flag: BATTLE_OFF(owner.seatId) } as Effect] : []),
+    ];
+  },
+};
+
+// Rally to the King (Liu Chen, Lord skill): when he is to answer with a Sha and does not, he may discard 1 card to have the
+// other Shu seats asked for one, as Fierce General does; the seat that provides it draws 1.
+const RALLY = { cardId: 'sha', force: 'Shu' } as const;
+const rallyPaid = (windowId: string) => `rally:${windowId}`;
+const rallyAsked = (seatId: string) => `rally-asked:${seatId}`;
+const unask = (state: GameState): Effect[] =>
+  state.seats.filter((s) => state.turn.flags?.[rallyAsked(s.id)]).map((s): Effect => ({ kind: 'SetTurnFlagEffect', flag: rallyAsked(s.id), value: false }));
+const rallyWindow = lordAnswerTrigger(RALLY);
+export const rallyToTheKing: SkillDefinition = {
+  id: 'rally-to-the-king',
+  lord: true,
+  triggers: [
+    { ...rallyWindow, condition: (state, event, owner, registry) => ownCards(state, owner!.seatId, true).length > 0 && rallyWindow.condition!(state, event, owner, registry) } as SkillTrigger,
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) =>
+        !!event.inResponseTo && event.seatId !== owner.seatId && !!state.turn.flags?.[rallyAsked(event.seatId)] && seatForce(state, event.seatId, registry) === RALLY.force,
+      effect: (_state, event, owner) => [{ kind: 'SetTurnFlagEffect', flag: rallyAsked(event.seatId), value: false }, used(owner, 'answered', event.seatId), draw(event.seatId, 1)],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const template = step.data?.['template'] as { id: string } | undefined;
+    const original = step.data?.['original'] as Effect;
+    if (!template) return [];
+    if (step.step === 'lord-answer') {
+      if (!state.turn.flags?.[rallyPaid(template.id)]) {
+        return ownCards(state, owner.seatId, true).length === 0 ? [original] : [ask(owner, [skillStep(owner, 'pay', step.data)], [original])];
+      }
+      // Paid: the next Shu seat holding a Sha is asked, and marked so that its answer draws.
+      return (lordAnswerStep(RALLY)(state, step, registry!) as Effect[]).flatMap((effect): Effect[] =>
+        effect.kind === 'OpenResponseEffect' ? [...unask(state), { kind: 'SetTurnFlagEffect', flag: rallyAsked(effect.pendingResponse.respondingSeatId) }, effect] : [...unask(state), effect],
+      );
+    }
+    if (step.step === 'pay') {
+      const eligibleIds = ownCards(state, owner.seatId, true).map((c) => c.instanceId);
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'paid', step.data) }, onCancel: [original] })];
+    }
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (picked.length !== 1) return [original];
+    const { picked: _picked, ...rest } = step.data as Record<string, unknown>;
+    return [...discardMoves(state, picked), used(owner, 'rallied'), { kind: 'SetTurnFlagEffect', flag: rallyPaid(template.id) }, skillStep(owner, 'lord-answer', rest)];
+  },
+};
+
+export const OKF_2015_GENERALS: GeneralSkillSet[] = [{ id: 'zhu-zhi', skills: [stabilizeTheNation] }, { id: 'zhang-yi', skills: [warriorsRegret, determination] }, { id: 'lady-xiahou', skills: [collectFirewood, birdSong] }, { id: 'gongsun-yuan', skills: [harborSuspicion] }, { id: 'liu-chen', skills: [battlesEnd, rallyToTheKing] }];

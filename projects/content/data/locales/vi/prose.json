@@ -131,6 +131,8 @@
     "collect-firewood": "Giai đoạn kết thúc của người khác: nếu số bài bằng nhau, cả hai rút 1 lá bài",
     "bird-song": "Giai đoạn ra bài: đúc lại Sát; đúc từ 2 lá thì 1 người nam rút 2 lá bài",
     "harbor-suspicion": "Giai đoạn ra bài: lật bài trên tay, bỏ một màu, lấy bài của bấy nhiêu người",
+    "battles-end": "Giai đoạn ra bài: cả tay bài là Quyết Đấu; bạn và người bị sát thương rút 1 lá bài",
+    "rally-to-the-king": "Chủ công: bỏ một lá để nhờ Thục đánh Sát; người giúp rút 1 lá bài",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -349,6 +351,14 @@
     "harbor-suspicion": {
       "prompt": "Chọn người để lấy bài",
       "confirm": "Chọn"
+    },
+    "battles-end": {
+      "prompt": "Chọn người để Quyết Đấu",
+      "confirm": "Quyết Đấu"
+    },
+    "rally-to-the-king": {
+      "prompt": "Chọn 1 lá bài để bỏ",
+      "confirm": "Bỏ"
     },
     "lure": {
       "prompt": "Chọn người chơi để dụ",

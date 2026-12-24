@@ -601,6 +601,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-liu-biao",
     "width": 355
   },
+  "liu-chen": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/liu-chen",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-liu-chen",
+    "width": 355
+  },
   "liu-feng": {
     "crawledAt": "2026-12-21",
     "height": 520,

@@ -54,4 +54,9 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Gongsun Yuan, once chosen, fires Harbor Suspicion with no invariant broken', () => {
     playUntilFired('gongsun-yuan', ['harbor-suspicion']);
   }, 2400000);
+
+
+  it("rule-based bots: Liu Chen, once chosen, fires Battle's End with no invariant broken", () => {
+    playUntilFired('liu-chen', ['battles-end']);
+  }, 2400000);
 });

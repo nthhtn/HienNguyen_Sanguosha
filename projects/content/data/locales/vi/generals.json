@@ -1498,5 +1498,19 @@
         "text": "Một lần mỗi giai đoạn ra bài, Công Tôn Uyên có thể lật toàn bộ bài trên tay. Nếu có nhiều hơn một màu, ông chọn 1 màu và bỏ tất cả lá màu đó, rồi có thể lấy 1 lá bài của mỗi người trong tối đa X người chơi khác (X là số lá đã bỏ). Nếu ông lấy được từ 2 lá trở lên theo cách này, ông mất 1 Sinh lực."
       }
     }
+  },
+  "liu-chen": {
+    "name": "Lưu Kham",
+    "title": "Huyết tiến Hiên Viên",
+    "skills": {
+      "battles-end": {
+        "name": "Chiến tuyệt",
+        "text": "Trong giai đoạn ra bài, Lưu Kham có thể dùng toàn bộ bài trên tay như Quyết Đấu. Sau khi giải quyết, ông và mỗi người bị sát thương bởi lá này rút 1 lá bài. Nếu trong cùng một giai đoạn ông rút từ 2 lá trở lên theo cách này, kỹ năng này mất hiệu lực đến hết lượt."
+      },
+      "rally-to-the-king": {
+        "name": "Cần vương",
+        "text": "Kỹ năng Chủ công: Lưu Kham có thể bỏ 1 lá bài để phát động Kích tướng. Người đáp ứng rút 1 lá bài khi đánh ra Sát."
+      }
+    }
   }
 }

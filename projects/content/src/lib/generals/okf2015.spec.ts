@@ -143,3 +143,26 @@ describe('Gongsun Yuan: Harbor Suspicion', () => {
     expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
   });
 });
+
+describe('Liu Chen', () => {
+  const lc = { generals: { 'seat-a': ['liu-chen', 'filler-dong-zhuo'] as [string, string] } };
+  const duel = (cards: Record<string, ReturnType<typeof card>[]>) => h.select(h.useSkill(table({ drawPile: pile, ...cards }, lc), 'seat-a', 'battles-end'), 'seat-b');
+
+  it("Battle's End: the whole hand is one Duel; a win draws 1 each and keeps the skill", () => {
+    let s = duel({ 'seat-a:hand': [card('a1', 'shan'), card('a2', 'peach')] });
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    s = h.pass(s);
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(handIds(s, 'seat-a')).toEqual(['t1']);
+    expect(handIds(s, 'seat-b')).toEqual(['t2']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(true);
+  });
+
+  it("Battle's End: losing draws 2 and disables the skill", () => {
+    let s = duel({ 'seat-a:hand': [card('a1', 'shan')], 'seat-b:hand': [card('b1', 'sha')] });
+    s = h.pass(h.respond(s, 'b1'));
+    expect(hp(s, 'seat-a')).toBe(3);
+    expect(handIds(s, 'seat-a')).toEqual(['t1', 't2']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+});
