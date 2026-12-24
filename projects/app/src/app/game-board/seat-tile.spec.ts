@@ -194,6 +194,15 @@ describe('SeatTile', () => {
     expect(slots[3].getAttribute('title')).toBe('Offensive Mount (empty)');
   });
 
+  it('adds a fifth slot, the Treasure, only for a seat with a pile under one', () => {
+    expect(render(makeSeat()).querySelectorAll('.equip .slot')).toHaveLength(4);
+    const el = render(makeSeat({ underTreasure: { zoneId: 'treasure-1' } }));
+    const slots = [...el.querySelectorAll('.equip .slot')] as HTMLElement[];
+    expect(slots.map((s) => s.dataset['slot'])).toEqual(['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure']);
+    expect(slots[4].getAttribute('title')).toBe('Treasure (empty)');
+    expect(el.querySelector('.equip')!.classList).toContain('with-treasure');
+  });
+
   it('always has a Judgment slot, with a placeholder while it is empty', () => {
     const area = render(makeSeat()).querySelector('.judgment')!;
     expect(area.getAttribute('aria-label')).toBe('Judgment Area');

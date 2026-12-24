@@ -1,31 +1,24 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Action, CardInstance, EQUIP_SLOTS, EquipSlot, Seat } from 'engine';
+import { Action, CardInstance, Seat } from 'engine';
 import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
+import { shownSlots, SLOT_ICONS } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
-import type { MessageKey } from '../i18n/messages';
 import { TMsgPipe } from '../i18n/msg';
 import type { SeatCue } from './playback/seat-cues';
 import { ShownDamage } from './damage-effects';
 import { SpriteEffect } from './sprite-effect';
-
-const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
-  weapon: { label: 'slot.weapon', icon: 'gavel' },
-  armor: { label: 'slot.armor', icon: 'shield' },
-  defensiveMount: { label: 'slot.defensiveMount', icon: 'add' },
-  offensiveMount: { label: 'slot.offensiveMount', icon: 'remove' },
-};
 
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
@@ -137,8 +130,8 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         </div>
       </section>
         <section class="panel equipment" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
-          <!-- Weapon, Armor on top; Defensive Mount, Offensive Mount below. -->
-          <div class="equip">
+          <!-- Weapon, Armor on top; Defensive Mount, Offensive Mount below; a Treasure beside both rows. -->
+          <div class="equip" [class.with-treasure]="!!seat().underTreasure">
             @for (s of slots(); track s.slot) {
               <div
                 class="slot"
@@ -293,6 +286,13 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .general { flex: 1; min-width: 0; }
     .equipment, .judgment-section { flex: none; }
     .equip { display: grid; grid-template-columns: repeat(2, 44px); gap: 5px; justify-content: center; }
+    /* A third column for the Treasure, centred over both rows, so the tile keeps its height. */
+    .equip.with-treasure { grid-template-columns: repeat(3, 44px); }
+    .equip .slot[data-slot='treasure'] { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    /* The third column's width comes out of the gaps and side padding: the General pictures keep their size. */
+    .sections:has(.with-treasure) { gap: 3px; }
+    .sections:has(.with-treasure) :is(.equipment, .judgment-section) { padding-inline: 2px; }
+    .equip.with-treasure { column-gap: 2px; }
     .generals { position: relative; }
     .generals.face-down app-seat-avatar { filter: grayscale(0.6) brightness(0.8); }
     .form-badge, .silenced-badge { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
@@ -391,10 +391,10 @@ export class SeatTile {
 
 
   protected readonly slots = computed(() =>
-    EQUIP_SLOTS.map((slot) => ({
+    shownSlots(this.seat()).map((slot) => ({
       slot,
-      label: this.i18n.t(SLOT_LABELS[slot].label),
-      icon: SLOT_LABELS[slot].icon,
+      label: this.i18n.t(SLOT_ICONS[slot].label),
+      icon: SLOT_ICONS[slot].icon,
       card: this.equipment().find((c) => equipSlotOf(c.definitionId) === slot) ?? null,
     }))
   );

@@ -65,6 +65,19 @@ describe('Guozhan setup and deal', () => {
     expect(withPack).toHaveLength(108 + dealt.length);
   });
 
+  it('gives seats a secret pile under their Treasure only when the deck holds one', () => {
+    // No Treasure card is registered yet: a stand-in under the pack's Jade Seal.
+    const treasure: CardDefinition = { ...registry.cards.get('sha')!, id: 'jade-seal', category: 'equipment', equipSlot: 'treasure' };
+    const withTreasure = { ...registry, cards: new Map([...registry.cards, [treasure.id, treasure]]) };
+    const seats = ['seat-0', 'seat-1'];
+    const withPack = createGame(guozhanMode, withTreasure, seats, 7, { deck: 'kingdomWars', addOnPackIds: ['strategicAdvantage'] });
+    expect(withPack.seats[0].underTreasure).toEqual({ zoneId: 'seat-0:treasure' });
+    expect(withPack.zones.find((z) => z.id === 'seat-0:treasure')).toEqual({ id: 'seat-0:treasure', kind: 'pile', ownerSeatId: 'seat-0', secret: true, cards: [] });
+    const without = createGame(guozhanMode, withTreasure, seats, 7, { deck: 'kingdomWars' });
+    expect(without.seats.some((s) => 'underTreasure' in s)).toBe(false);
+    expect(without.zones.some((z) => z.id.endsWith(':treasure'))).toBe(false);
+  });
+
   it('keeps pack cards out of a game that did not tick the pack, and out of Identity', () => {
     // The new cards are not registered yet: register stand-ins, so the deck builder has to leave them out itself.
     const cards = new Map(registry.cards);

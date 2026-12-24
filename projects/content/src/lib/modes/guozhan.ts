@@ -211,6 +211,10 @@ export const guozhanMode: GameModeDefinition = {
     }
     const { candidates, spare, rng: afterDeal } = dealCandidates(seatIds, registry, poolIds, deck.id, rng);
 
+    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck, rules?.addOnPackIds), afterDeal);
+    // The secret pile under the Treasure slot exists only where the deck can fill the slot.
+    const holdsTreasure = cards.some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'treasure');
+
     // Generals, kingdom and HP are set when each seat resolves its
     // ChooseGeneralsAction during the GeneralSelection phase.
     const seats: Seat[] = seatIds.map((id, index) => ({
@@ -223,9 +227,9 @@ export const guozhanMode: GameModeDefinition = {
       hand: { zoneId: `${id}:hand` },
       equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
       eliminated: false,
+      ...(holdsTreasure ? { underTreasure: { zoneId: `${id}:treasure` } } : {}),
     }));
 
-    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck, rules?.addOnPackIds), afterDeal);
     let zones: CardZone[] = [
       { id: 'drawPile', kind: 'drawPile' as const, cards },
       { id: 'discardPile', kind: 'discardPile' as const, cards: [] },
@@ -237,6 +241,7 @@ export const guozhanMode: GameModeDefinition = {
         { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
+        ...(s.underTreasure ? [{ id: s.underTreasure.zoneId, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] }] : []),
       ]),
     ];
     let currentRng = afterShuffle;

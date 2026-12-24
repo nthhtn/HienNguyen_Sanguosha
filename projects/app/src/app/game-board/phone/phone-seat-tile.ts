@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { BOT_NAME_PREFIX } from 'protocol';
-import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat, generalSlots } from 'engine';
+import { CardInstance, GeneralInstance, Seat, generalSlots } from 'engine';
 import { AMBITIONIST_ICON_URL, equipSlotOf, generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, seatForce } from '../../labels';
@@ -14,17 +14,12 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
+import { shownSlots, SLOT_ICONS } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
 
-export const SLOT_ICONS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
-  weapon: { label: 'slot.weapon', icon: 'gavel' },
-  armor: { label: 'slot.armor', icon: 'shield' },
-  defensiveMount: { label: 'slot.defensiveMount', icon: 'add' },
-  offensiveMount: { label: 'slot.offensiveMount', icon: 'remove' },
-};
 // The HP ramp has this many icons (hpIconUrls in content).
 const MAX_HP_ICONS = 8;
 // Face crops are at most this many px square (spec 3g). Larger on screen uses the portrait instead of upscaling.
@@ -40,7 +35,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 }
 
 // One seat on the phone board, laid out to be read at arm's length (spec, "The phone board"): the name with up to three
-// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes. Nothing in it is
+// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes (five with a Treasure slot). Nothing in it is
 // scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
@@ -108,7 +103,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
           <mat-icon class="chain-mark" [appTutorialAnchor]="anchor.chainBadge(seat().id)" role="img" [attr.aria-label]="'seat.chained' | t">link</mat-icon>
         }
       </div>
-      <div class="equipment" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
+      <div class="equipment" [class.with-treasure]="!!seat().underTreasure" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
         @for (s of slots(); track s.slot) {
           <span
             class="equip-box filled"
@@ -182,8 +177,9 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .hand { display: inline-flex; align-items: center; }
     .hand mat-icon { width: 14px; height: 14px; font-size: 14px; }
     .chain-mark { margin-left: auto; width: 16px; height: 16px; font-size: 16px; color: #4a443d; }
-    /* Four columns, one per slot; the row keeps its height when no slot holds a card. */
+    /* One column per slot, four or five; the row keeps its height when no slot holds a card. */
     .equipment { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-height: 18px; padding: 0 5px 4px; box-sizing: content-box; }
+    .equipment.with-treasure { grid-template-columns: repeat(5, 1fr); }
     .equip-box {
       min-width: 0; height: 18px; display: flex; align-items: center; justify-content: center;
       border: 1px solid #b9a37a; border-radius: 3px; box-sizing: border-box; background: #efe7d4; color: #2b2520;
@@ -279,7 +275,7 @@ export class PhoneSeatTile {
   });
   // Only the slots that hold a card, each in its own fixed column so a lone mount does not slide to the left.
   protected readonly slots = computed(() =>
-    EQUIP_SLOTS.flatMap((slot, i) => {
+    shownSlots(this.seat()).flatMap((slot, i) => {
       const card = this.equipment().find((c) => equipSlotOf(c.definitionId) === slot);
       return card ? [{ slot, column: i + 1, label: this.i18n.t(SLOT_ICONS[slot].label), icon: SLOT_ICONS[slot].icon, card }] : [];
     })

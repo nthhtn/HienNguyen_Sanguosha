@@ -18,9 +18,9 @@ export interface PlayContext {
   free?: boolean;
 }
 
-// The four equipment slots a seat has. One card per slot.
-export type EquipSlot = 'weapon' | 'armor' | 'defensiveMount' | 'offensiveMount';
-export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor', 'defensiveMount', 'offensiveMount'];
+// The equipment slots a seat has. One card per slot. The Treasure slot is used only in games whose deck holds a Treasure.
+export type EquipSlot = 'weapon' | 'armor' | 'defensiveMount' | 'offensiveMount' | 'treasure';
+export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure'];
 
 export interface PlayOptionsContext {
   seatId: string;

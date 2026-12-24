@@ -530,6 +530,7 @@ export const vi: Messages = {
   'slot.armor': 'Giáp',
   'slot.defensiveMount': 'Tọa kỵ thủ +1',
   'slot.offensiveMount': 'Tọa kỵ công -1',
+  'slot.treasure': 'Bảo vật',
   'hand.play': 'Đánh bài',
   'hand.info': 'Thông tin',
   'hand.empty': 'Không có lá bài nào trên tay',

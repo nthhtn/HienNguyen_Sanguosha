@@ -531,6 +531,7 @@ export const en = {
   'slot.armor': 'Armor',
   'slot.defensiveMount': 'Defensive Mount',
   'slot.offensiveMount': 'Offensive Mount',
+  'slot.treasure': 'Treasure',
   'hand.play': 'Play',
   'hand.info': 'Info',
   'hand.empty': 'No cards in hand',

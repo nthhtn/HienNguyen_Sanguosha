@@ -7,6 +7,12 @@ import { PhoneSeatTile, generalArtFitsFaceCrop } from './phone-seat-tile';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
 
+// No Treasure card exists yet: a stand-in id sits in the Treasure slot.
+jest.mock('content', () => {
+  const content = jest.requireActual('content');
+  return { ...content, equipSlotOf: (id: string) => (id === 'jade-seal' ? 'treasure' : content.equipSlotOf(id)) };
+});
+
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 7 });
 
 describe('PhoneSeatTile', () => {
@@ -41,6 +47,17 @@ describe('PhoneSeatTile', () => {
     expect(el.querySelectorAll('.judgment-box')).toHaveLength(0);
     expect(el.querySelectorAll('.equip-box')).toHaveLength(0);
     expect(el.querySelector('.equipment')).not.toBeNull();
+  });
+
+  it('has a column for a Treasure only for a seat with a pile under one', () => {
+    const equipment = [card('t1', 'jade-seal')];
+    const plain = render(testSeat('seat-3', 3));
+    expect(plain.querySelector('.equipment')!.classList).not.toContain('with-treasure');
+    const el = render(testSeat('seat-3', 3, { underTreasure: { zoneId: 'seat-3:treasure' } }), { equipment });
+    expect(el.querySelector('.equipment')!.classList).toContain('with-treasure');
+    const box = el.querySelector('.equip-box[data-slot="treasure"]') as HTMLElement;
+    expect(box.style.gridColumn).toBe('5');
+    expect(box.getAttribute('title')).toContain('Treasure');
   });
 
   it('shows the chained mark only for a chained seat, with an accessible name', () => {

@@ -115,6 +115,14 @@ describe('SeatDetailsDialog', () => {
     expect(el.querySelector('.summary')).not.toBeNull();
   });
 
+  it('adds a fifth slot, the Treasure, only for a seat with a pile under one', () => {
+    const { el } = render(state(revealed({ underTreasure: { zoneId: 'seat-2:treasure' } })));
+    const slots = [...el.querySelectorAll('.equipment .slot')];
+    expect(slots.map((s) => s.getAttribute('data-slot'))).toEqual(['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure']);
+    expect(slots[4].textContent).toContain('Treasure');
+    expect(el.querySelector('.equipment')!.classList).toContain('with-treasure');
+  });
+
   it('leaves out Judgment with no cards, but keeps the four empty Equipment slots', () => {
     const { el } = render(state(revealed()));
     expect(el.querySelectorAll('.equipment .slot.empty')).toHaveLength(4);
