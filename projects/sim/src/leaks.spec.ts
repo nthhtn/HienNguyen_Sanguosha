@@ -201,7 +201,8 @@ describe('findSkillLeaks', () => {
   });
 
   it('reads a longer card id that holds the skill’s id as the card, but still flags the skill beside it', () => {
-    const withFeast = { ...registry, cards: new Map([...registry.cards, ['wine-feast', { id: 'wine-feast' }]]) } as unknown as ContentRegistry;
+    const cards = new Map(['wine', 'wine-feast'].map((id) => [id, { id }]));
+    const withFeast = { ...registry, cards } as unknown as ContentRegistry;
     const leaksIn = (id: string) => findSkillLeaks(table(), { pendingChoice: { id } }, [], 'seat-0', withFeast);
     expect(leaksIn('wine-feast-card-3-seat-1-20')).toEqual([]);
     expect(leaksIn('wine-feast-wine-20')).toHaveLength(1);
