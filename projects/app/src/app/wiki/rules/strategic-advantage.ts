@@ -73,10 +73,10 @@ export class RulesStrategicAdvantage {
       rules: [
         'rules.strategicAdvantage.oxStore',
         'rules.strategicAdvantage.oxMove',
+        'rules.strategicAdvantage.oxLost',
         'rules.strategicAdvantage.oxSee',
         'rules.strategicAdvantage.oxUse',
         'rules.strategicAdvantage.oxNotHand',
-        'rules.strategicAdvantage.oxLost',
       ],
     },
     {
