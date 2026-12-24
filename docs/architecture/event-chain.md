@@ -532,8 +532,8 @@ the count or replace the draw.
 
 **Judgment changers' order.** Content lists the skills that may replace a
 judgment's card (`JUDGMENT_CHANGERS` in `shared/judgments.ts`), each with the
-cards its seat may change one with (Devil: A hand card or one under his
-Treasure; Dark Magic: A black hand or worn card).
+cards its seat may change one with (Devil: A hand card; Dark Magic: A black
+hand or worn card). A card under a Treasure is neither.
 
 - Each one's
   `before:JudgmentShownEffect` trigger acts only when `nextToChange` says its

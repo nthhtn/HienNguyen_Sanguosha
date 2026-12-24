@@ -1,6 +1,6 @@
 import { baseSkillId } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usableHandCards, usedCardOf } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
@@ -75,7 +75,7 @@ const SAVES_FROM = new Set(['lightning', 'capture', 'starvation']);
 // The hand card Devil replaces `judgment`'s card with, or null: only when it
 // saves the bot or an ally from Lightning, Capture or Starvation, or hurts a
 // non-ally, with the least useful card that flips the outcome.
-export function devilCard(view: GameState, me: Seat, judgment: Judgment, registry: ContentRegistry, candidates: string[] = usableHandCards(view, me.id).map((c) => c.instanceId), rank?: TargetRanker): string | null {
+export function devilCard(view: GameState, me: Seat, judgment: Judgment, registry: ContentRegistry, candidates: string[] = handCards(view, me).map((c) => c.instanceId), rank?: TargetRanker): string | null {
   const judged = view.seats.find((s) => s.id === judgment.seatId);
   const now = goodForJudged(judgment, judgment.card);
   if (!judged || now === null) return null;

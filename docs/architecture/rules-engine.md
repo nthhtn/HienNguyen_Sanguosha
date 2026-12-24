@@ -92,9 +92,8 @@ A seat may use cards that are not hand cards: Those under its Treasure (Wooden O
 | Reads `usableHandCards` | Reads the real hand |
 |---|---|
 | Playing a card, and answering a window | Hand count, hand limit, Discard Phase |
-| Conversions that take hand cards | Costs, gifts, and picks from a hand (Steal, Break) |
+| Conversions that take hand cards | Costs, gifts, and picks from a hand (Steal, Break), and cards that replace a judgment (Devil, Dark Magic) |
 | Who may save a dying player, or answer with Wuxie | Looks at a hand (Ascertain, Blaze's shown card) |
-| Playing a card to replace a judgment (Devil) | Exchanging a card for a judgment (Dark Magic) |
 | The bots' and the UI's lists of cards to play | "Last hand card" and "empty hand" rules |
 
 New code picks by one question: Does the rule use the card, or does it count, take or show the hand?

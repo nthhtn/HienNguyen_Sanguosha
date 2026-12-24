@@ -1487,7 +1487,7 @@ export const en = {
   'rules.strategicAdvantage.oxLost': 'When {card:wooden-ox} leaves its wearer in any other way (taken, discarded, replaced or on death), the cards under it go to the discard pile.',
   'rules.strategicAdvantage.oxSee': 'Only its current wearer sees the cards under it. Everyone sees how many there are.',
   'rules.strategicAdvantage.oxUse': 'Its wearer uses and plays those cards as if they were in their hand. A skill that uses a hand card as another card may use them too.',
-  'rules.strategicAdvantage.oxNotHand': 'They are not hand cards: They do not count toward the hand size or the hand limit, and they cannot be discarded, taken, shown or given as hand cards.',
+  'rules.strategicAdvantage.oxNotHand': 'They are not hand cards: They do not count toward the hand size or the hand limit, and they cannot be discarded, taken, shown or given as hand cards. They also cannot replace a judgment card.',
   'rules.strategicAdvantage.sealNeeds': 'Compulsory: All three effects need a face-up General. With both Generals face down, it does nothing.',
   'rules.strategicAdvantage.sealBig': 'The wearer\u2019s Kingdom is the only big one.',
   'rules.strategicAdvantage.sealDraw': 'The wearer draws 1 extra card in the Draw Phase. A skipped or replaced draw gets no extra card.',

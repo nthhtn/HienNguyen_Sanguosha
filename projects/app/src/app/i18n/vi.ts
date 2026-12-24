@@ -1486,7 +1486,7 @@ export const vi: Messages = {
   'rules.strategicAdvantage.oxLost': 'Khi {card:wooden-ox} rời khỏi người trang bị theo bất kỳ cách nào khác (bị lấy, bị bỏ, bị thay thế hoặc người đó trận vong), các lá dưới nó vào chồng bài bỏ.',
   'rules.strategicAdvantage.oxSee': 'Chỉ người đang trang bị thấy các lá bên dưới. Mọi người đều thấy có bao nhiêu lá.',
   'rules.strategicAdvantage.oxUse': 'Người trang bị dùng hoặc đánh ra các lá đó như bài trên tay. Kỹ năng dùng bài trên tay làm lá khác cũng dùng được chúng.',
-  'rules.strategicAdvantage.oxNotHand': 'Chúng không phải bài trên tay: Không tính vào số bài trên tay hay giới hạn bài trên tay, và không thể bị bỏ, bị lấy, bị cho xem hay đem đưa như bài trên tay.',
+  'rules.strategicAdvantage.oxNotHand': 'Chúng không phải bài trên tay: Không tính vào số bài trên tay hay giới hạn bài trên tay, và không thể bị bỏ, bị lấy, bị cho xem hay đem đưa như bài trên tay. Chúng cũng không thể thay thế lá phán xét.',
   'rules.strategicAdvantage.sealNeeds': 'Kỹ năng khóa: Cả ba hiệu lực đều cần người trang bị có Tướng ngửa. Khi cả hai Tướng đều úp, lá này không làm gì.',
   'rules.strategicAdvantage.sealBig': 'Thế lực của người trang bị là thế lực lớn duy nhất.',
   'rules.strategicAdvantage.sealDraw': 'Người trang bị rút thêm một lá ở giai đoạn rút bài. Nếu việc rút bài bị bỏ qua hoặc được thay thế thì không rút thêm.',

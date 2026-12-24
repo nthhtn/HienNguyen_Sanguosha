@@ -363,7 +363,7 @@ describe('Wooden Ox', () => {
     });
   });
 
-  describe('with Sima Yi, who may play a hand card to replace a judgment', () => {
+  describe('with Sima Yi, who may replace a judgment with a hand card only', () => {
     const simaYi: TableOptions = { treasures: true, generals: { 'seat-a': ['kingdomWars:sima-yi', 'filler-dong-zhuo'] } };
     const peach = card('r', 'peach', 'heart');
     const capture = usedCardOf(card('cp', 'capture', 'spade', 6));
@@ -371,31 +371,16 @@ describe('Wooden Ox', () => {
     const judged = (cards: Record<string, CardInstance[]>) =>
       h.run(table({ drawPile: [card('j', 'sha', 'club', 9)], ...cards }, simaYi), [{ kind: 'JudgeEffect', seatId: 'seat-c', reader: { kind: 'card', card: capture } }]);
 
-    it('is asked with an empty hand, and the card under the Ox becomes the judgment card', () => {
-      const asked = judged({ 'seat-a:equip': [ox], 'seat-a:treasure': [peach] });
-      expect(asked.pendingChoice?.seatId).toBe('seat-a');
-      expect(askedAbout(asked)).toBe('devil');
-      const picking = h.use(asked);
-      expect(picking.pendingSelection?.eligibleIds).toEqual(['r']);
-      const s = h.select(picking, 'r');
-      expect(s.log.find((e) => e.kind === 'JudgmentChangedEvent')).toMatchObject({ judgedSeatId: 'seat-c', card: { instanceId: 'r' }, replaced: { instanceId: 'j' } });
-      expect(s.turn.flags?.['skipPlay']).toBeUndefined(); // a heart: the Capture misses
-      expect(ids(s, 'seat-a:treasure')).toEqual([]);
-      expect(ids(s, 'seat-a:equip')).toEqual(['ox']);
-      expect(ids(s, 'discardPile').sort()).toEqual(['j', 'r']);
-    });
-
-    it('is offered a hand card and a stored card together', () => {
-      const asked = judged({ 'seat-a:equip': [ox], 'seat-a:hand': [card('q', 'shan')], 'seat-a:treasure': [peach] });
-      expect(h.use(asked).pendingSelection?.eligibleIds).toEqual(['q', 'r']);
-    });
-
-    it('is never offered a card under another seat’s Ox, with a Jade Seal of his own', () => {
-      const cards = { 'seat-a:equip': [seal], 'seat-b:equip': [ox], 'seat-b:treasure': [peach] };
-      const s = judged(cards);
+    it('is not asked with an empty hand and a card under the Ox', () => {
+      const s = judged({ 'seat-a:equip': [ox], 'seat-a:treasure': [peach] });
       expect(s.pendingChoice).toBeUndefined();
       expect(s.turn.flags).toEqual({ skipPlay: true });
-      expect(h.use(judged({ ...cards, 'seat-a:hand': [card('q', 'shan')] })).pendingSelection?.eligibleIds).toEqual(['q']);
+      expect(ids(s, 'seat-a:treasure')).toEqual(['r']);
+    });
+
+    it('is offered the hand card, not the stored one', () => {
+      const asked = judged({ 'seat-a:equip': [ox], 'seat-a:hand': [card('q', 'shan')], 'seat-a:treasure': [peach] });
+      expect(h.use(asked).pendingSelection?.eligibleIds).toEqual(['q']);
     });
   });
 

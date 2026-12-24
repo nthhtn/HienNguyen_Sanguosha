@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { livingSeatOrderFrom, requireZoneOfKind, usableHandCards } from 'engine';
+import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import { abilityKey } from '../shared/steps';
 import { lordAnswerStep, lordAnswerTrigger } from '../shared/lordAnswer';
 import { judgmentChangeAsk, nextToChange } from '../shared/judgments';
@@ -188,7 +188,7 @@ export const heavensEnvy: SkillDefinition = {
 };
 
 // Devil (may): when any seat's judgment card is turned up, before it takes
-// effect, you may play a hand card (or one under your Treasure) to replace it; the old card is discarded.
+// effect, you may play a hand card to replace it; the old card is discarded.
 // Asked in seat order from the judged seat; after a replacement, again from
 // the seat after the one that replaced it (shared/judgments.ts).
 export const devil: SkillDefinition = {
@@ -196,7 +196,7 @@ export const devil: SkillDefinition = {
   triggers: [
     on<Shown>('before:JudgmentShownEffect', {
       condition: (state, shown, owner, registry) => nextToChange(state, shown, owner, registry),
-      effect: (state, shown, owner) => [judgmentChangeAsk(state, shown, owner, usableHandCards(state, owner.seatId).map((c) => c.instanceId))],
+      effect: (state, shown, owner) => [judgmentChangeAsk(state, shown, owner, handOf(state, owner.seatId).map((c) => c.instanceId))],
     }),
   ],
 };

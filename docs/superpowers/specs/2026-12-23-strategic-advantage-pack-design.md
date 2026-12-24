@@ -392,6 +392,7 @@ Where the build differs from the text above, or settles what it left open.
   - **Once per Play Phase** is counted by player and card, not by copy. A player who gets the Ox back in the same Play Phase cannot use it again; an extra Play Phase gives a new use.
   - **Cancelling** the first pick leaves the use available. Declining the move spends it and keeps the Ox.
   - **Usable** includes answers and rescues: A Peach under the Ox can save someone, and a Wuxie under it can cancel a Tool.
+  - **Replacing a judgment** (Sima Yi, Zhang Jiao) cannot use the cards under the Ox, although Sima Yi's English text says "play". Ruled on 2026-12-25.
   - **"Last hand card"** rules read the real hand, so a Sha under the Ox is never the last hand card for Sky Scorcher.
   - **Another card's effect that moves the Ox** to a player (Clever Change) is a loss, so its cards are discarded.
   - **The Ox used as another card** (Country Scene) is a loss too. Fighting Saint cannot use it, as that skill takes hand cards only.
