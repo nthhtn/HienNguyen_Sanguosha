@@ -519,14 +519,15 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The pack is about to be switched on for players: Cards added after that need stored games handled.
 
-### Comity offers one card fewer after Wooden Ox
+### Comity leaves out the cards discarded up to Wooden Ox
 
 - **What is missing.**
-  - When Kong Rong pays or discards several cards at once, and a worn card whose leaving causes another event goes before another card, Comity offers one card fewer.
+  - When Kong Rong pays or discards several cards at once, and a worn card whose leaving causes another event goes before another card, Comity offers only the cards discarded after that worn card.
+  - Example: Discarding Crossbow, Wooden Ox and a Mount in that order offers only the Mount.
   - Silver Lion's recovery does this today. Wooden Ox does it when cards lie under it.
   - **Cause.** `discardedRun` (`projects/content/src/lib/generals/kingdom-wars-qun.ts`) reads the unbroken run of his discards at the end of the log, and the other event breaks the run.
 - **Why it waits.**
-  - It is a rare case, it was there before the pack for Silver Lion, and he can still give the other cards.
+  - It is a rare case, it was there before the pack for Silver Lion, and he can still give the cards discarded after it.
 - **Revisit when.**
   - Comity is next changed, or a player reports it.
 

@@ -194,7 +194,7 @@ Only games whose deck holds a Treasure show any of this:
 - **Hand row:** The viewer's cards under a Treasure follow the hand after a labelled divider, and play like hand cards. The hand count and the Discard window read the real hand.
 - **The number on the Treasure:** Everyone sees how many cards lie under it. The wearer opens the list (`TreasureCardsDialog`) from that number, or from their own Seat Details on the phone board.
 - **Worn abilities:** `action-list` has a button for each one ("Use Wooden Ox"); a General's skills stay on the avatar.
-- **Action History:** A card put under a Treasure or among the Stars is named only for its owner. Other seats read that a card was put there.
+- **Action History:** A card put under a Treasure is named only for its owner. Other seats read that a card was put there.
 
 ### Responsive layout
 
@@ -299,6 +299,8 @@ joining mid-game or starting a new game shows nothing old:
 | Seat animations | `damageEffectsFor(events)`, `chainEffectsFor(events)` | One sprite per damage event on the seat, and the chain when a seat turns chained; each plays once from a sheet (`SpriteEffect`, timing in `sprite-plan.ts`, sheets built by `scripts/build-assets.py`), never blocking playback |
 | Compete popup | `competeResults(log, from, seats, players)` | The Compete result dialog |
 | Judgment popup | `judgmentDescription` over `state.judgmentView` | The judgment dialog |
+
+**The Stars in the Action History.** A card put among God Zhuge Liang's Stars is named only for its owner. Other seats read that a card was put there.
 
 **Worked example, the Compete popup.** When a Compete resolves, the engine
 logs two `CardShownEvent`s and an `AbilityUsedEvent` with outcome
