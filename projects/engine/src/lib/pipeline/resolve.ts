@@ -14,7 +14,7 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed } from '../rules/legality';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
@@ -712,7 +712,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }
-      if ((pending.allowedCardIds && !answersAs(cardInHand.definitionId, pending.allowedCardIds, ctx.registry)) || !answerConditionMet(state, pending, action.seatId, cardInHand.definitionId, ctx.registry)) {
+      if ((pending.allowedCardIds && !answersAs(cardInHand.definitionId, pending.allowedCardIds, ctx.registry)) || !answerConditionMet(state, pending, action.seatId, cardInHand.definitionId, ctx.registry) || cardBarredAsSelf(state, action.seatId, cardInHand, ctx.registry)) {
         throw new Error(`Card ${cardInHand.definitionId} is not a legal response here`);
       }
       return useCard(state, action.seatId, usedCardOf(cardInHand, ctx.registry), { targets: [], respondTo: pending, counted: false }, ctx);

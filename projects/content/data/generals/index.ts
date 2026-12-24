@@ -101,6 +101,7 @@ import zuoCiQun from './qun/zuo-ci.json';
 import juShouQun from './qun/ju-shou.json';
 import zhuHuanWu from './wu/zhu-huan.json';
 import zhuZhiWu from './wu/zhu-zhi.json';
+import zhangYiShu from './shu/zhang-yi.json';
 import zhouCangShu from './shu/zhou-cang.json';
 import zhangSongShu from './shu/zhang-song.json';
 import chenQunWei from './wei/chen-qun.json';
@@ -240,6 +241,7 @@ export const generalsData: Record<string, GeneralData> = {
   'ju-shou': { ...(juShouQun as GeneralFileData), kingdom: 'Qun' },
   'zhu-huan': { ...(zhuHuanWu as GeneralFileData), kingdom: 'Wu' },
   'zhu-zhi': { ...(zhuZhiWu as GeneralFileData), kingdom: 'Wu' },
+  'zhang-yi': { ...(zhangYiShu as GeneralFileData), kingdom: 'Shu' },
   'zhou-cang': { ...(zhouCangShu as GeneralFileData), kingdom: 'Shu' },
   'zhang-song': { ...(zhangSongShu as GeneralFileData), kingdom: 'Shu' },
   'chen-qun': { ...(chenQunWei as GeneralFileData), kingdom: 'Wei' },

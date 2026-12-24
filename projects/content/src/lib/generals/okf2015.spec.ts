@@ -1,4 +1,4 @@
-import { askedAbout, card, harness, handIds, ids, table } from './skills.testing';
+import { askedAbout, card, harness, handIds, hp, ids, table } from './skills.testing';
 
 const h = harness();
 const zz = { generals: { 'seat-a': ['zhu-zhi', 'filler-dong-zhuo'] as [string, string] } };
@@ -31,5 +31,49 @@ describe('Zhu Zhi: Stabilize the Nation', () => {
   it('can be used once per Play Phase', () => {
     const s = back([card('a1', 'eight-trigrams'), card('w1', 'longbow')], 'a1');
     expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+});
+
+describe('Zhang Yi', () => {
+  const zy = { generals: { 'seat-a': ['zhang-yi', 'filler-dong-zhuo'] as [string, string] } };
+  const duel = (mine: string, theirs: string) => {
+    let s = table({ 'seat-a:hand': [card('a1', mine)], 'seat-b:hand': [card('b1', theirs)], 'seat-b:equip': [card('w1', 'crossbow')], drawPile: pile }, zy);
+    s = h.select(h.useSkill(s, 'seat-a', 'warriors-regret'), 'seat-b');
+    return h.select(h.select(s, 'a1'), 'b1');
+  };
+
+  it('a Sha against no Shan is discarded and deals 1 damage', () => {
+    const s = duel('sha', 'peach');
+    expect(hp(s, 'seat-b')).toBe(3);
+    expect(handIds(s, 'seat-a')).toEqual([]);
+    expect(handIds(s, 'seat-b')).toEqual(['b1']);
+  });
+
+  it('no Sha against a Shan is discarded and takes a card', () => {
+    const s = h.choose(duel('peach', 'shan'), 'w1');
+    expect(ids(s, 'discardPile')).toEqual(['a1']);
+    expect(handIds(s, 'seat-a')).toEqual(['w1']);
+  });
+
+  it('a Sha against a Shan, or two other cards, does nothing', () => {
+    for (const [mine, theirs] of [['sha', 'shan'], ['peach', 'peach']]) {
+      const s = duel(mine, theirs);
+      expect(handIds(s, 'seat-a')).toEqual(['a1']);
+      expect(hp(s, 'seat-b')).toBe(4);
+      expect(s.pendingChoice).toBeFalsy();
+    }
+  });
+
+  it('at 1 HP his Shan is a Sha: it can be used as one and cannot dodge', () => {
+    const s = table({ 'seat-a:hand': [card('a1', 'shan')] }, { ...zy, hp: { 'seat-a': 1 } });
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction')).toBe(true);
+    const attacked = table({ 'seat-a:hand': [card('a1', 'shan')], 'seat-b:hand': [card('b1', 'sha')] }, { ...zy, hp: { 'seat-a': 1 }, owner: 'seat-b' });
+    const hit = h.play(attacked, 'b1', 'seat-a');
+    expect(h.legal(hit, 'seat-a').some((a) => a.kind === 'RespondAction')).toBe(false);
+  });
+
+  it('above 1 HP his Shan dodges and is no Sha', () => {
+    const s = table({ 'seat-a:hand': [card('a1', 'shan')] }, zy);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction')).toBe(false);
   });
 });

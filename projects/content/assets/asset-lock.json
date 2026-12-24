@@ -1742,6 +1742,13 @@
       "generals/cards/shu/zhang-song.jpg": "03f198f035c0a0a2fe766d8469d82fffe5a43fe17baf85b3cb57d68088ce55e4"
     }
   },
+  "generals/cards/shu/zhang-yi.webp": {
+    "output": "615ca3c3c13964bf5ae12e4cd97c3333ecbfb406ac44acde62540bd43db7ac4a",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "generals/cards/shu/zhang-yi.jpg": "0451157137776f9cdfd6470ca978cdb255454aaa3c4069c814ca89279c66f6ca"
+    }
+  },
   "generals/cards/shu/zhao-yun.webp": {
     "output": "77126778659214b5c5c64bf47afdce72c4c7fb66c8941030a4b7387641570933",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
@@ -3980,6 +3987,13 @@
     "settings": "159324e0f5f973de0aad64dcdf0385de4a0055b6ac5ca045e1230235183afa2c",
     "sources": {
       "generals/skins/classic/shu/zhangsong.png": "e35f57b0020a6abce343632142a651b9f6f8b53e207a3587d473db784b78266c"
+    }
+  },
+  "generals/faces/classic/shu/zhangyi.webp": {
+    "output": "ee3697f91082466b1a7a3aaa5d9aa34bd55f80e86edae9576beeb3ab65fef82f",
+    "settings": "895c825fc0ce645710f6d629ba23a592ec11e00b0ca8b128bd940fe4b57be3a8",
+    "sources": {
+      "generals/skins/classic/shu/zhangyi.png": "c60d03e78687465866cb5533ab182a397995d56299ad713e13da4ce1354a639c"
     }
   },
   "generals/faces/classic/shu/zhaoyun.webp": {
@@ -6622,8 +6636,8 @@
     }
   },
   "generals/skins/art-sets.json": {
-    "output": "08a635ca3783f223e3cdd2478fcde6b4b79463ae7995002a6b8fc6659a716142",
-    "settings": "5a7bfd0ae143109edd65b04274f9c0a801c0b111d576e72ceac1b4d2dda37867",
+    "output": "7e91d380454d9d78c1d4869fa272d142dba54adbc3b2bc6ee4643d6d6fba2da5",
+    "settings": "d7a4bf549b5d74f6cfd15f92ca0e792287d9febcce98384453589a3e2af75e59",
     "sources": {
       "generals/skins/alternate1/qun/caiwenji.png": "6a2e3027b7c5afc78bab063ec588ac5ffd3112cafe6106aab79356d6a6c5dc05",
       "generals/skins/alternate1/qun/diaochan.png": "6c224437c5a2ebc0a82d10f958868a1d5413969b9cfd574bf45c476dd55ab8a4",
@@ -6883,6 +6897,7 @@
       "generals/skins/classic/shu/xushu.png": "3bcaa7b2ff45db076b6bb397c570bc1f6cdbd144742d0b98c3d94f02f075b591",
       "generals/skins/classic/shu/zhangfei.png": "5d1f6e1add4207b9113755fd3d414e9ed2040ba7346146c1ac8820222d4b4457",
       "generals/skins/classic/shu/zhangsong.png": "e35f57b0020a6abce343632142a651b9f6f8b53e207a3587d473db784b78266c",
+      "generals/skins/classic/shu/zhangyi.png": "c60d03e78687465866cb5533ab182a397995d56299ad713e13da4ce1354a639c",
       "generals/skins/classic/shu/zhaoyun.png": "a6d37ceb9e8fd9dd40f18974a52d5e7e866552b6af1a5790b434fb154e6404e8",
       "generals/skins/classic/shu/zhoucang.png": "3f8eedc47670e9fce1f44817925fff8d9f86954974b7871c45e79ae8e5d9591b",
       "generals/skins/classic/shu/zhugeliang.png": "16fff423ba90325002af9ca5be5f7b88698ba3e7d273c0d79d5cd62a03da4345",
@@ -7063,7 +7078,7 @@
       "generals/skins/ravages-of-time/wu/zhoutai.png": "2acccbe402f913e04a3840c9a9abd9ed2e69b688398d9e96be4b22e3370f0179",
       "generals/skins/ravages-of-time/wu/zhouyu.png": "ea09e01a4af617568e91d7a7d288e7e957ea350e90449b23dae852e9164a81ad",
       "generals/skins/sets.json": "656f054930dc8d580e7637dcfbbd47b6dbe2f12821600a10aaafca535c8e616e",
-      "generals/skins/skins.json": "0587ee14279ccfe097d84c7d416859fa91a7736b22f289f20017cbb844b99c5f"
+      "generals/skins/skins.json": "7e3486136a3432aa28f0fce2c4fc19d7adbf4a611348765db9bc7bf199f5f2eb"
     }
   },
   "generals/skins/classic/god/caocao.webp": {
@@ -7484,6 +7499,13 @@
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
       "generals/skins/classic/shu/zhangsong.png": "e35f57b0020a6abce343632142a651b9f6f8b53e207a3587d473db784b78266c"
+    }
+  },
+  "generals/skins/classic/shu/zhangyi.webp": {
+    "output": "62c5c709fc7b08fa6248604d9bfabe1f92172e3d4076f5f23644ec8001495b9f",
+    "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
+    "sources": {
+      "generals/skins/classic/shu/zhangyi.png": "c60d03e78687465866cb5533ab182a397995d56299ad713e13da4ce1354a639c"
     }
   },
   "generals/skins/classic/shu/zhaoyun.webp": {
@@ -8740,10 +8762,10 @@
     }
   },
   "generals/skins/skins.json": {
-    "output": "0587ee14279ccfe097d84c7d416859fa91a7736b22f289f20017cbb844b99c5f",
+    "output": "7e3486136a3432aa28f0fce2c4fc19d7adbf4a611348765db9bc7bf199f5f2eb",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "generals/skins/skins.json": "0587ee14279ccfe097d84c7d416859fa91a7736b22f289f20017cbb844b99c5f"
+      "generals/skins/skins.json": "7e3486136a3432aa28f0fce2c4fc19d7adbf4a611348765db9bc7bf199f5f2eb"
     }
   },
   "generals/special/ambitionist-icon.png": {
@@ -8775,10 +8797,10 @@
     }
   },
   "manifest.json": {
-    "output": "a13de7f49633448a5bbae51395943079d94d8eff4969258600a0d75b537015f8",
+    "output": "f13ae2eb44b785b30f0d69a8675bf87a73d9edde1d76b3ffc96b536353d25891",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "a13de7f49633448a5bbae51395943079d94d8eff4969258600a0d75b537015f8"
+      "manifest.json": "f13ae2eb44b785b30f0d69a8675bf87a73d9edde1d76b3ffc96b536353d25891"
     }
   },
   "playing-cards/back.jpg": {

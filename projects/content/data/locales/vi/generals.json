@@ -1460,5 +1460,19 @@
         "text": "Một lần mỗi giai đoạn ra bài, Chu Trị có thể chọn 1 lá trang bị của một người chơi khác để người đó thu về tay. Sau đó, nếu số người chơi trong tầm tấn công của họ vì vậy mà giảm, ông rút 1 lá bài."
       }
     }
+  },
+  "zhang-yi": {
+    "name": "Trương Nghi",
+    "title": "Thông tráng du cổ",
+    "skills": {
+      "warriors-regret": {
+        "name": "Vũ nhung",
+        "text": "Một lần mỗi giai đoạn ra bài, Trương Nghi có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
+      },
+      "determination": {
+        "name": "Thỉ chí",
+        "text": "Kỹ năng bắt buộc. Khi Sinh lực của Trương Nghi là 1, mọi lá Thiểm của ông được xem là Sát."
+      }
+    }
   }
 }

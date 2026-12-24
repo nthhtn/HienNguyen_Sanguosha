@@ -32,6 +32,8 @@ function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry
 export function cardBarredAsSelf(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
   const skills = skillsInPlay(state, seatId, registry).map(({ skill }) => skill);
   for (const skill of skills) {
+    const conditional = skill.modifiers?.cardOnlyAs?.(state, seatId, card);
+    if (conditional && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== conditional) return true;
     const only = skill.modifiers?.suitsOnlyAs;
     if (!only) continue;
     const suit = skills.reduce<CardInstance['suit']>((s, k) => k.modifiers?.suitAs?.[card.suit] ?? s, card.suit);

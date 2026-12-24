@@ -1035,6 +1035,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhang-song",
     "width": 355
   },
+  "zhang-yi": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/zhang-yi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhang-yi",
+    "width": 355
+  },
   "zhang-zhao-and-zhang-hong": {
     "crawledAt": "2026-10-02",
     "height": 978,

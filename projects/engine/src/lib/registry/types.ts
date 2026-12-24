@@ -201,6 +201,8 @@ export interface AbilityModifiers {
   untargetableBy?: string[];
   // Card ids the owner can't use as themselves (Forbid Drink: Wine), read by those cards' own play and answer checks.
   cannotUseAsSelf?: string[];
+  // A card this seat may use only as the named card while a condition holds (Determination: at 1 HP a Shan is only a Sha).
+  cardOnlyAs?: (state: GameState, seatId: string, card: CardInstance) => string | undefined;
   // Added to the owner's distance to every other seat (Horsemanship: -1); never below 1.
   distanceToOthers?: number;
   // Cards of a suit that can't be used as themselves, only as the named card (War God: hearts are Sha). A card that already plays as it is left alone.

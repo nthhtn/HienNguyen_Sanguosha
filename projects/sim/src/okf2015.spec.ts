@@ -40,4 +40,8 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Zhu Zhi, once chosen, fires Stabilize the Nation with no invariant broken', () => {
     playUntilFired('zhu-zhi', ['stabilize-the-nation']);
   }, 2400000);
+
+  it('rule-based bots: Zhang Yi, once chosen, fires Warrior\'s Regret with no invariant broken', () => {
+    playUntilFired('zhang-yi', ['warriors-regret']);
+  }, 2400000);
 });

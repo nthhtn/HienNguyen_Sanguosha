@@ -334,6 +334,22 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Production: the least useful card offered.
     case 'production':
       return leastUseful(view, registry, eligible).slice(0, 1);
+    // Warrior's Regret: the foe with the fewest HP; then a spare Sha, else the least useful card. As the target, a Shan only
+    // with cards to spare.
+    case 'warriors-regret': {
+      if (selection.of === 'seats') {
+        const foes = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter((s) => s && !isAlly(me, s, view)).sort((a, b) => a.combinedHp - b.combinedHp);
+        return foes.length > 0 ? [foes[0].id] : 'cancel';
+      }
+      const isDefinition = (id: string, wanted: string) => definitionIdOf(view, id) === wanted;
+      if (selection.seatId !== (selection.reason as { owner?: { seatId: string } }).owner?.seatId) {
+        const shan = eligible.find((id) => isDefinition(id, 'shan'));
+        const rest = leastUseful(view, registry, eligible.filter((id) => !isDefinition(id, 'shan')));
+        return shan && eligible.length > 2 ? [shan] : [rest[0] ?? shan!];
+      }
+      const sha = eligible.find((id) => isShaCard(registry, definitionIdOf(view, id) ?? ''));
+      return sha ? [sha] : leastUseful(view, registry, eligible).slice(0, 1);
+    }
     case 'stabilize-the-nation': {
       const best = returnable(view, me, registry).find((r) => eligible.includes(r.seatId));
       return best ? [best.seatId] : 'cancel';
@@ -852,6 +868,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       return true;
     case 'green-vesicle':
       return spare.length > 0 && (hurt(me) || allies.some(hurt));
+    // Warrior's Regret: a Sha to spare against a foe, or a poor card to stake when a foe holds cards.
+    case 'warriors-regret':
+      return others(view, me).some((s) => !isAlly(me, s, view) && handSize(view, s) > 0) && hand.some((c) => keepRank(view, registry, c.instanceId) < 3);
     // Stabilize the Nation: only when taking a card back helps.
     case 'stabilize-the-nation':
       return returnable(view, me, registry).length > 0;
@@ -939,7 +958,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it
