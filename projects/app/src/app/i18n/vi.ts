@@ -323,6 +323,7 @@ export const vi: Messages = {
   'label.action.choose': 'Chọn',
   'label.action.useSkill': 'Dùng {ability}',
   'label.action.useSkillGeneric': 'Dùng kỹ năng',
+  'label.action.giveAlliance': 'Trao bài hợp tung',
   'label.action.arrange': 'Sắp xếp',
   'label.action.confirm': 'Xác nhận',
   'label.action.cancel': 'Hủy',

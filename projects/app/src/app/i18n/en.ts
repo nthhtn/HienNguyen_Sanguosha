@@ -324,6 +324,7 @@ export const en = {
   'label.action.choose': 'Choose',
   'label.action.useSkill': 'Use {ability}',
   'label.action.useSkillGeneric': 'Use Skill',
+  'label.action.giveAlliance': 'Give Alliance Cards',
   'label.action.arrange': 'Arrange',
   'label.action.confirm': 'Confirm',
   'label.action.cancel': 'Cancel',

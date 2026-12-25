@@ -310,6 +310,14 @@ export interface ResponsePassedEvent {
   allowedCardIds?: string[];
 }
 
+// A seat gives `count` cards with an alliance mark to another. Logged before the cards move; it names no card.
+export interface AllianceCardsGivenEvent {
+  kind: 'AllianceCardsGivenEvent';
+  seatId: string;
+  toSeatId: string;
+  count: number;
+}
+
 export type EngineEvent =
   | CardsDrawnEvent
   | DamageDealtEvent
@@ -351,4 +359,5 @@ export type EngineEvent =
   | ArrangementMadeEvent
   | AbilityUsedEvent
   | SelectionMadeEvent
-  | ResponsePassedEvent;
+  | ResponsePassedEvent
+  | AllianceCardsGivenEvent;

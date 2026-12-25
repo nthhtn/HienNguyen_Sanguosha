@@ -375,6 +375,28 @@ export interface ContentRegistry {
   generals: Map<string, GeneralDefinition>;
   // Skills printed on no General (a mode's own skills); findSkill falls back to them.
   skills?: Map<string, SkillDefinition>;
+  // The rule for giving away cards with an alliance mark; without it, marks do nothing.
+  allianceGift?: AllianceGiftRule;
+}
+
+// A seat that may receive marked cards; `draws`: the giver then draws one card for each card given.
+export interface AllianceReceiver {
+  seatId: string;
+  draws: boolean;
+}
+
+export interface AllianceGiftRule {
+  maxCards: number;
+  usesPerPlayPhase: number;
+  // The seats `seatId` may give to now, read from what everyone can see.
+  receivers(state: GameState, seatId: string, registry: ContentRegistry): AllianceReceiver[];
+}
+
+// What an offered gift may be filled with: 1 to `max` of `cardIds`, to one of `receivers`.
+export interface AllianceGiftPick {
+  cardIds: string[];
+  max: number;
+  receivers: AllianceReceiver[];
 }
 
 export interface GameModeDefinition {

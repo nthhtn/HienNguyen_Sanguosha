@@ -12,6 +12,7 @@ import { discardOwed } from './phaseSequence';
 import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { usableHandCards } from './usableCards';
+import { allianceGiftPick } from './allianceGift';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
   return state.seats
@@ -161,7 +162,12 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
       actions.push({ kind: 'PlayCardAction', seatId, cardInstanceId: card.instanceId, targets });
     }
   }
-  if (registry) actions.push(...conversionActions(state, seatId, registry), ...activeSkillActions(state, seatId, registry));
+  if (registry) {
+    actions.push(...conversionActions(state, seatId, registry), ...activeSkillActions(state, seatId, registry));
+    const gift = allianceGiftPick(state, seatId, registry);
+    // A template: the seat fills in the cards and the receiver (validateAllianceGift checks them).
+    if (gift) actions.push({ kind: 'GiveAllianceCardsAction', seatId, cardInstanceIds: [], toSeatId: '', pick: gift });
+  }
   return actions;
 }
 

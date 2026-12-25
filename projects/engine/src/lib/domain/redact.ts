@@ -5,7 +5,8 @@ import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState,
 const HIDDEN_GENERAL_ID = 'hidden';
 const HIDDEN_CARD_DEFINITION_ID = 'hidden';
 
-function maskCard(card: CardInstance): CardInstance {
+// Drops the alliance mark, key and all: a hidden card must not tell anyone it is marked.
+function maskCard({ alliance: _mark, ...card }: CardInstance): CardInstance {
   return { ...card, definitionId: HIDDEN_CARD_DEFINITION_ID, suit: 'spade', rank: 0 };
 }
 

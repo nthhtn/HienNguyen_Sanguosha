@@ -5,6 +5,8 @@ export interface DeckSpecEntry {
   definitionId: string;
   suit: CardInstance['suit'];
   rank: number;
+  // Printed with an alliance mark.
+  alliance?: true;
 }
 
 export function buildDeck(entries: DeckSpecEntry[], rng: RngState): { cards: CardInstance[]; rng: RngState } {
@@ -16,6 +18,7 @@ export function buildDeck(entries: DeckSpecEntry[], rng: RngState): { cards: Car
     definitionId: entry.definitionId,
     suit: entry.suit,
     rank: entry.rank,
+    ...(entry.alliance ? { alliance: true as const } : {}),
   }));
   return { cards, rng: currentRng };
 }
