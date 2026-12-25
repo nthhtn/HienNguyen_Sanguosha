@@ -24,7 +24,7 @@ function redactZone(zone: CardZone, viewerSeatId: string, shown: ReadonlySet<str
 // Cards the viewer sees though their zone is hidden: those it is arranging.
 function shownToViewer(state: GameState, viewerSeatId: string): ReadonlySet<string> {
   // A borrowed card was shown to the table (Trap).
-  const borrowed = (state.turn.borrowed ?? []).map((b) => b.cardInstanceId);
+  const borrowed = (state.turn?.borrowed ?? []).map((b) => b.cardInstanceId);
   return new Set([...borrowed, ...(state.pendingArrangement?.seatId === viewerSeatId ? state.pendingArrangement.cardInstanceIds : [])]);
 }
 
