@@ -174,7 +174,11 @@ At 5 seats (a Lord, a Loyalist, two Rebels, a Traitor), Seat 1 is the Loyalist:
 
 ## Results
 
-Judged on 2026-12-25, on 500 games at each of 5 to 8 seats (seeds 10001 to 10500), `rule-based` against `rule-based-v7`.
+Judged on 2026-12-25, `rule-based` against `rule-based-v7`, twice, each time on 500 unseen games at each of 5 to 8 seats:
+
+- **First round** (seeds 10001 to 10500): All gates met: Lord side +7.3, Rebels +5.6, Traitor +1.4.
+- **Then the final review** found three faults, fixed without retuning: Delayed Tools on the Lord were never cancelled, Sow Discord's forced Duel blamed the seat that was forced, and breaking a delayed Tool off the Lord read as an attack on him.
+- **Second round** (seeds 20001 to 20500), on the fixed code. Every number below is from it.
 
 **Final values.** These replace the starting values above:
 
@@ -187,32 +191,33 @@ Judged on 2026-12-25, on 500 games at each of 5 to 8 seats (seeds 10001 to 10500
 
 | Side with the new bot | Wins | With `rule-based-v7` | Difference (95% interval) |
 |---|---|---|---|
-| Lord side | 50.4% | 43.0% | +7.3 (+5.0 to +9.7) |
-| Rebels | 51.9% | 46.2% | +5.6 (+3.3 to +7.9) |
-| Traitor | 12.1% | 10.8% | +1.4 (+0.3 to +2.4) |
+| Lord side | 50.0% | 41.0% | +8.9 (+6.5 to +11.3) |
+| Rebels | 52.3% | 48.3% | +4.0 (+1.7 to +6.3) |
+| Traitor | 11.7% | 10.7% | +1.1 (-0.0 to +2.1) |
 
-- **The Lord's attacks at Loyalists:** 3.3% (was 8.2%).
-- **Ally reads:** 95% right over all sides: 99% for Rebels, 85% for the Lord side. The Lord side is weakest at 5 and 6 seats (67% and 71%), where the Traitor looks loyal.
+- **The Lord's attacks at Loyalists:** 2.8% (was 9.1%).
+- **Ally reads:** 95% right over all sides: 99% for Rebels, 86% for the Lord side. The Lord side is weakest at 5 and 6 seats (69% and 71%), where the Traitor looks loyal.
+- **Rebels at 5 seats** may be slightly worse: -4.6 (-8.2 to -1.0) in this round, +0.4 in the first. The gate is pooled, so it passes.
 - **Speed:** About 7% more time per action at 8 seats.
 
 **Lord side by seat count:**
 
 | Seats | New | Old | Difference (95% interval) |
 |---|---|---|---|
-| 5 | 63.4% | 56.6% | +6.8 (+1.9 to +11.7) |
-| 6 | 33.4% | 30.4% | +3.0 (-1.6 to +7.6) |
-| 7 | 66.0% | 57.6% | +8.4 (+3.8 to +13.0) |
-| 8 | 38.6% | 27.4% | +11.2 (+6.5 to +15.9) |
+| 5 | 63.2% | 55.8% | +7.4 (+2.5 to +12.3) |
+| 6 | 35.6% | 28.6% | +7.0 (+2.3 to +11.7) |
+| 7 | 66.2% | 52.8% | +13.4 (+8.8 to +18.0) |
+| 8 | 34.8% | 27.0% | +7.8 (+3.1 to +12.5) |
 
-**Balance.** Every seat on the new bot, `identity-balance 500 4-8 rule-based 10001`:
+**Balance.** Every seat on the new bot, `identity-balance 500 4-8 rule-based 20001`:
 
 | Seats | Lord side | Rebel | Traitor |
 |---|---|---|---|
-| 4 | 12.0% | 60.0% | 28.0% |
-| 5 | 62.0% | 20.4% | 17.6% |
-| 6 | 30.2% | 59.2% | 10.6% |
-| 7 | 54.6% | 35.4% | 10.0% |
-| 8 | 29.8% | 67.2% | 3.0% |
+| 4 | 15.0% | 59.2% | 25.8% |
+| 5 | 62.6% | 21.6% | 15.8% |
+| 6 | 32.8% | 60.0% | 7.2% |
+| 7 | 57.0% | 34.2% | 8.8% |
+| 8 | 31.0% | 65.0% | 4.0% |
 
 Rebels at 5 seats stay above the old 15% line.
 

@@ -35,7 +35,7 @@ Each could hurt players or the game if Identity went to production as it is.
 1. **[One-General seats are only partly checked in a browser](#one-general-seats-are-only-partly-checked-in-a-browser).** Verification: A local game was played into the first rounds on 2026-12-09 and was fine, but none to the end, none online with a second person, and the result screen was not reached.
 2. **[The role leak check misses some shapes](#the-role-leak-check-misses-some-shapes).** Integrity: A hidden role leaking ruins the game. Nothing leaks today, and the check now covers more shapes, but a new shape could still slip past it.
 3. **[Small rough edges in the Lord skills](#small-rough-edges-in-the-lord-skills).** Rules: Mostly resolved on 2026-12-09. What is left is a Lord pass that still tells he holds a card, and the Yuan Shao bot's early Peaches.
-4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 67% at 8 seats and the Lord side wins 12% at 4 seats, so Play vs Bots would feel skewed.
+4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 65% at 8 seats and the Lord side wins 15% at 4 seats, so Play vs Bots would feel skewed.
 5. **[Identity bots are not tuned for Lord skills](#identity-bots-are-not-tuned-for-lord-skills).** Bots: The bots answer the windows legally but do not aim for them, and other under-used skills are not measured.
 6. **[The Vietnamese role names and Identity strings are drafts](#the-vietnamese-role-names-and-identity-strings-are-drafts).** Text: A native speaker needs to review them, the new Rules pages included, and "Vương triều chiến" still names Identity.
 7. **[The Identity Rules pages are not seen in a browser](#the-identity-rules-pages-are-not-seen-in-a-browser).** Verification: Mostly looked at on 2026-12-09. What is left is the Turn page's scenes and the Overview and Glossary on a phone width.
@@ -126,7 +126,7 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - A bot does not use seating, turn order, or what a seat did not do (a pass, a Sha it could have aimed elsewhere).
   - The Traitor does not weaken the stronger side: He attacks likely Rebels first, whoever is ahead.
-  - The Lord side reads its allies right 67% of the time at 5 seats and 71% at 6, because the Traitor looks loyal.
+  - The Lord side reads its allies right 69% of the time at 5 seats and 71% at 6, because the Traitor looks loyal.
   - Recorded on 2026-12-02, updated on 2026-12-25.
 - **Resolved.** On 2026-12-25, in `docs/superpowers/specs/2026-12-25-identity-bot-role-reading-design.md`: Bots weigh every role deal the counts allow, read Peaches and Wuxies on any seat, no longer read an area attack as hostile, and protect the Lord.
 - **Why it waits.**
@@ -139,10 +139,10 @@ Left by Identity work, but not specific to it.
 - **Priority.** Tier 1, rank 4 of 13 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - Sweep `identity-balance 500 4-8 rule-based 10001` on 2026-12-25, after the role reading, gave Lord side, Rebel and Traitor win shares of 12.0, 60.0 and 28.0% at 4 seats; 62.0, 20.4 and 17.6% at 5; 30.2, 59.2 and 10.6% at 6; 54.6, 35.4 and 10.0% at 7; 29.8, 67.2 and 3.0% at 8.
-  - Rebels dominate at 4, 6 and 8 seats, and the Traitor wins 3% at 8.
+  - Sweep `identity-balance 500 4-8 rule-based 20001` on 2026-12-25, after the role reading, gave Lord side, Rebel and Traitor win shares of 15.0, 59.2 and 25.8% at 4 seats; 62.6, 21.6 and 15.8% at 5; 32.8, 60.0 and 7.2% at 6; 57.0, 34.2 and 8.8% at 7; 31.0, 65.0 and 4.0% at 8.
+  - Rebels dominate at 4, 6 and 8 seats, and the Traitor wins 4% at 8.
   - Better reading does not settle it: Even a Lord side that knew every role won 37% at 8 seats.
-  - Games average 140 to 262 actions.
+  - Games average 135 to 267 actions.
 - **Why it waits.**
   - The acceptance criterion (no unfinished game, Lord side and Rebel each at least 15% at every seat count) is met at 5 to 8 seats, and the 2026-12-25 work tuned for play, not balance.
   - Human play has no data yet.

@@ -294,16 +294,16 @@ reports who wins:
   (defaults 100, 5-8, `rule-based`, `rule-based-v7`, 0, all three sides).
 
 <a id="identity-balance"></a>
-Sweep of 2026-12-25, `npm run sim -- identity-balance 500 4-8 rule-based 10001`, with
+Sweep of 2026-12-25, `npm run sim -- identity-balance 500 4-8 rule-based 20001`, with
 no game unfinished or thrown:
 
 | Seats | Lord side | Rebel | Traitor | Avg actions |
 |---|---|---|---|---|
-| 4 | 12.0% | 60.0% | 28.0% | 140 |
-| 5 | 62.0% | 20.4% | 17.6% | 228 |
-| 6 | 30.2% | 59.2% | 10.6% | 215 |
-| 7 | 54.6% | 35.4% | 10.0% | 262 |
-| 8 | 29.8% | 67.2% | 3.0% | 244 |
+| 4 | 15.0% | 59.2% | 25.8% | 135 |
+| 5 | 62.6% | 21.6% | 15.8% | 226 |
+| 6 | 32.8% | 60.0% | 7.2% | 213 |
+| 7 | 57.0% | 34.2% | 8.8% | 267 |
+| 8 | 31.0% | 65.0% | 4.0% | 243 |
 
 - **Acceptance:** Met (no unfinished game, Lord side and Rebel each at least 15% at 5
   to 8 seats). The role reading was tuned for play, not for balance.
