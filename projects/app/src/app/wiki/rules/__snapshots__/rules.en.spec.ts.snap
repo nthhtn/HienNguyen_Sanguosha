@@ -390,6 +390,15 @@ exports[`the rules pages in English strategic-advantage keeps its text and links
     "The wearer’s Kingdom is the only big one.",
     "The wearer draws 1 extra card in the Draw Phase. A skipped or replaced draw gets no extra card.",
     "At the start of their Play Phase, the wearer counts as using Ascertain. It needs a target, cannot be Recast and has no physical card, and Wuxie can cancel it. If no one can be targeted, it is skipped.",
+    "Alliance Marks",
+    "Example: A Marked Card",
+    "Some cards carry an alliance mark, shown as 连. The pack has 13 of them.",
+    "Once per Play Phase, a player who shows a Kingdom may give up to three marked hand cards to one player of a different Kingdom, or with none shown.",
+    "If the receiver shows a Kingdom, the giver draws as many cards as they gave. If not, they draw nothing.",
+    "An Ambitionist may give to anyone.",
+    "Giving is not using a card: Wuxie cannot stop it, and the receiver cannot refuse. A lured player can receive cards.",
+    "Everyone sees how many cards were given. Only the giver and the receiver see which.",
+    "Cards under Wooden Ox are not hand cards, so they cannot be given.",
   ],
 }
 `;

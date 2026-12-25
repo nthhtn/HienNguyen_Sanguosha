@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
+import type { CardInstance } from 'engine';
 import { BigKingdomCrown } from '../../game-board/big-kingdom-crown';
+import { PlayingCard } from '../../game-board/playing-card';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
@@ -7,10 +9,10 @@ import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneSeat, SceneForce } from './scene/scene-seat';
 
-// The add-on pack's rules: what it is, big and small Kingdoms and formations with an example table each, Lure Tiger, and Treasures.
+// The add-on pack's rules: what it is, big and small Kingdoms and formations with an example table each, Lure Tiger, Treasures, and alliance marks.
 @Component({
   selector: 'app-rules-strategic-advantage',
-  imports: [BigKingdomCrown, RichText, TPipe, SceneFrame, SceneGeneral, SceneSeat],
+  imports: [BigKingdomCrown, PlayingCard, RichText, TPipe, SceneFrame, SceneGeneral, SceneSeat],
   styleUrls: ['./rules-page.css', './scene/scene.css'],
   template: `
     <h2>{{ 'nav.rules.strategicAdvantage' | t }}</h2>
@@ -82,6 +84,16 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
         }
       </ul>
     }
+
+    <h3>{{ 'rules.strategicAdvantage.allianceTitle' | t }}</h3>
+    <app-scene caption="rules.strategicAdvantage.allianceCap">
+      <div class="scene-row"><app-playing-card [card]="markedCard" /></div>
+    </app-scene>
+    <ul>
+      @for (rule of allianceRules; track rule) {
+        <li><app-rich [key]="rule" /></li>
+      }
+    </ul>
   `,
   styles: `
     figure { margin: 0; }
@@ -99,6 +111,16 @@ export class RulesStrategicAdvantage {
   ];
   protected readonly formationRules: MessageKey[] = ['rules.strategicAdvantage.formation', 'rules.strategicAdvantage.formationGaps', 'rules.strategicAdvantage.formationAlone'];
   protected readonly lureRules: MessageKey[] = ['rules.strategicAdvantage.lureAway', 'rules.strategicAdvantage.lurePeach', 'rules.strategicAdvantage.lureStill'];
+  protected readonly allianceRules: MessageKey[] = [
+    'rules.strategicAdvantage.allianceMark',
+    'rules.strategicAdvantage.allianceGive',
+    'rules.strategicAdvantage.allianceDraw',
+    'rules.strategicAdvantage.allianceAmbitionist',
+    'rules.strategicAdvantage.allianceNotCard',
+    'rules.strategicAdvantage.allianceSeen',
+    'rules.strategicAdvantage.allianceOx',
+  ];
+  protected readonly markedCard: CardInstance = { instanceId: 'rules-alliance', definitionId: 'lightning-attack', suit: 'spade', rank: 11, alliance: true };
   protected readonly formationSeats: { n: number; general: string; force: SceneForce; row: MessageKey }[] = [
     { n: 1, general: 'cao-cao', force: 'Wei', row: 'rules.strategicAdvantage.inFormation' },
     { n: 2, general: 'guo-jia', force: 'Wei', row: 'rules.strategicAdvantage.inFormation' },
