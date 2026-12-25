@@ -1,4 +1,4 @@
-import type { CardDefinition, Effect, GameState, Target, UsedCard } from 'engine';
+import type { CardDefinition, ContentRegistry, Effect, GameState, Target, UsedCard } from 'engine';
 import { livingSeatOrderFrom, usedCardKey, isInPlay } from 'engine';
 import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
@@ -21,23 +21,44 @@ export interface ShaStepData {
   acted?: string[];
   logFrom?: number; // `sha-damage` time: where in the log this Sha's damage would start
   then?: string; // `sha-aimed`: the step it goes on to (default 'sha-targeted'; a moved Sha's 'sha-armor')
+  blockKey?: string; // the reveal block this Sha put on its targets (Green Dragon Blade)
 }
 
 export const shaData = (step: CardStep) => (step.data ?? {}) as ShaStepData;
 
-// The next step of the same Sha at the same target, keeping its extra damage
-// and whether it can be dodged.
+// The next step of the same Sha at the same target, keeping its extra damage,
+// whether it can be dodged and its reveal block.
 export function shaStep(from: CardStep, step: string, more: ShaStepData = {}): CardStep {
-  const { extra = 0, unblockable } = shaData(from);
-  return cardStep(step, from.card, from.userSeatId, from.target, { extra, ...(unblockable ? { unblockable } : {}), ...more });
+  const { extra = 0, unblockable, blockKey } = shaData(from);
+  return cardStep(step, from.card, from.userSeatId, from.target, { extra, ...(unblockable ? { unblockable } : {}), ...(blockKey ? { blockKey } : {}), ...more });
 }
 
-// A Sha's steps from where it is aimed at each target, in seat order from its user.
-export function shaAt(state: GameState, card: UsedCard, userSeatId: string, targets: Target[], extra = 0): Effect[] {
+// The same Sha moved onto another seat (Displace): aimed at it, so a skill there may cancel it, then on from the
+// armour check. Iron Cavalry's red judgment was about the first target, so it doesn't follow the Sha; a reveal block does.
+export function movedSha(from: CardStep, seatId: string): Effect[] {
+  const { blockKey } = shaData(from);
+  const { unblockable: _ironCavalry, ...data } = shaStep(from, SHA_AIMED_STEP, { then: 'sha-armor' }).data ?? {};
+  const block: Effect[] = blockKey ? [{ kind: 'BlockRevealsEffect', key: blockKey, seatIds: [seatId] }] : [];
+  return [...block, cardStep(SHA_AIMED_STEP, from.card, from.userSeatId, { kind: 'seat', seatId }, data)];
+}
+
+// A Sha's steps from where it is aimed at each target, in seat order from its user. With a weapon that blocks reveals
+// (Green Dragon Blade) every target is blocked first and let go once the last one's steps are done.
+export function shaAt(state: GameState, registry: ContentRegistry, card: UsedCard, userSeatId: string, targets: Target[], extra = 0): Effect[] {
   const order = livingSeatOrderFrom(state, userSeatId);
-  return [...targets]
+  const steps = (more: ShaStepData = {}) => [...targets]
     .sort((a, b) => order.indexOf(a.seatId) - order.indexOf(b.seatId))
-    .map((target) => cardStep(SHA_AIMED_STEP, card, userSeatId, target, { extra }));
+    .map((target) => cardStep(SHA_AIMED_STEP, card, userSeatId, target, { extra, ...more }));
+  const wornZoneId = state.seats.find((s) => s.id === userSeatId)?.equipped.zoneId;
+  const blocker = state.zones.find((z) => z.id === wornZoneId)?.cards.find((c) => registry.cards.get(c.definitionId)?.abilities?.modifiers?.shaBlocksReveals);
+  if (!blocker) return steps();
+  const key = `sha:${state.log.length}`;
+  return [
+    { kind: 'AbilityUsedEffect', owner: { kind: 'equipment', seatId: userSeatId, cardInstanceId: blocker.instanceId }, abilityId: blocker.definitionId, outcome: 'used' },
+    { kind: 'BlockRevealsEffect', key, seatIds: targets.map((t) => t.seatId) },
+    ...steps({ blockKey: key }),
+    { kind: 'UnblockRevealsEffect', key },
+  ];
 }
 
 // The nature of the elemental Sha cards by id: a card converted into one (Fierce Fire) carries no `nature` of its own.
@@ -146,7 +167,7 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const data = shaData(step);
       if (step.step === 'sha-use') {
         const extraTargets: Target[] = (data.picked ?? []).map((seatId) => ({ kind: 'seat', seatId }));
-        return shaAt(state, step.card, step.userSeatId, [step.target, ...extraTargets], data.extra ?? 0);
+        return shaAt(state, registry, step.card, step.userSeatId, [step.target, ...extraTargets], data.extra ?? 0);
       }
       // A target gone before its turn comes is simply skipped.
       if (!isLiving(state, step.target.seatId)) return [];

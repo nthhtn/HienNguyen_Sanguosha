@@ -62,9 +62,9 @@ export const coerceCard: CardDefinition = {
     return [window];
   },
   // The holder's Sha: a Sha at the victim, from step 1, answered like any Sha.
-  onResponse: (state, { pending, seatId, card }) => {
+  onResponse: (state, { pending, seatId, card }, registry) => {
     const victimSeatId = pending.reason?.kind === 'card-effect' ? pending.reason.victimSeatId : undefined;
     const victim = state.seats.find((s) => s.id === victimSeatId && isInPlay(s));
-    return victim ? shaAt(state, card, seatId, [seat(victim.id)]) : [];
+    return victim ? shaAt(state, registry, card, seatId, [seat(victim.id)]) : [];
   },
 };

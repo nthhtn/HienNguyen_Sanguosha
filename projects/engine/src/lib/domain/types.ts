@@ -53,6 +53,9 @@ export interface Turn {
   // Seats away from the table for the rest of this turn (SetAwayEffect; read through isAway). A new turn is built
   // without the field. Absent until a seat goes.
   away?: string[];
+  // Seats that may not reveal a General until what blocks them ends, by its key (BlockRevealsEffect; read by
+  // revealBlockedFor). Absent while nothing blocks.
+  revealBlocks?: { key: string; seatIds: string[] }[];
   // The targets a card being played resolves at, when a skill rewrote them after it was played (Persuade): set by
   // SetCardTargetsEffect, read and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardTargets?: Target[];

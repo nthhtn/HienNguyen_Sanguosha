@@ -52,6 +52,10 @@ export type Effect =
   | { kind: 'RetreatSeatEffect'; seatId: string; turns: number }
   // Puts a seat in play away from the table until the end of the turn (Turn.away). Logs SeatAwayEvent; nothing if it already is.
   | { kind: 'SetAwayEffect'; seatId: string }
+  // `seatIds` may not reveal a General until UnblockRevealsEffect with the same `key` (Turn.revealBlocks). A second block
+  // under one key adds to its seats. Neither logs anything.
+  | { kind: 'BlockRevealsEffect'; key: string; seatIds: string[] }
+  | { kind: 'UnblockRevealsEffect'; key: string }
   // Brings a retreating seat back into play: HP to its max HP, the Retreat cleared, then it draws `draw` cards.
   | { kind: 'RegroupSeatEffect'; seatId: string; draw: number }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
@@ -420,6 +424,18 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (isAway(state, effect.seatId) || !state.seats.some((s) => s.id === effect.seatId && isInPlay(s))) return { state, events: [] };
       const event: EngineEvent = { kind: 'SeatAwayEvent', seatId: effect.seatId };
       return { state: { ...state, turn: { ...state.turn, away: [...(state.turn.away ?? []), effect.seatId] }, log: [...state.log, event] }, events: [event] };
+    }
+    case 'BlockRevealsEffect': {
+      const blocks = state.turn.revealBlocks ?? [];
+      const held = blocks.find((b) => b.key === effect.key);
+      const seatIds = [...new Set([...(held?.seatIds ?? []), ...effect.seatIds])];
+      const revealBlocks = held ? blocks.map((b) => (b === held ? { ...b, seatIds } : b)) : [...blocks, { key: effect.key, seatIds }];
+      return { state: { ...state, turn: { ...state.turn, revealBlocks } }, events: [] };
+    }
+    case 'UnblockRevealsEffect': {
+      const { revealBlocks = [], ...turn } = state.turn;
+      const left = revealBlocks.filter((b) => b.key !== effect.key);
+      return { state: { ...state, turn: left.length > 0 ? { ...turn, revealBlocks: left } : turn }, events: [] };
     }
     case 'SetTurnFlagEffect': {
       const { [effect.flag]: _previous, ...others } = state.turn.flags ?? {};

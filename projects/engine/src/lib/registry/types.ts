@@ -239,6 +239,8 @@ export interface AbilityModifiers {
   doubleAnswersWithFemale?: boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
+  // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
+  shaBlocksReveals?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting
