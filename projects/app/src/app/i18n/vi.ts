@@ -575,7 +575,7 @@ export const vi: Messages = {
   'allianceGift.drawsNothing': 'Bạn không rút bài',
   'allianceGift.give': 'Trao',
   'card.allianceMark': 'Dấu hợp tung',
-  'card.allianceText': 'Dấu hợp tung: Mỗi giai đoạn ra bài một lần, bạn có thể trao tối đa ba lá như vậy cho một người chơi khác thế lực hoặc chưa có thế lực.',
+  'card.allianceText': 'Dấu hợp tung: Mỗi giai đoạn ra bài một lần, nếu đã lộ thế lực, bạn có thể trao tối đa ba lá như vậy trên tay cho một người chơi khác thế lực hoặc chưa có thế lực. Nếu người đó đã lộ thế lực, bạn rút số lá bằng số lá đã trao.',
   'card.category.basic': 'Cơ bản',
   'card.category.tool': 'Cẩm nang',
   'card.category.equipment': 'Trang bị',

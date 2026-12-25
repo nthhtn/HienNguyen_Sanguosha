@@ -18,7 +18,11 @@ describe('CardInfoPane', () => {
     const fixture = TestBed.createComponent(CardInfoPane);
     fixture.componentRef.setInput('card', { ...sha, alliance: true });
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.alliance-text')!.textContent).toContain('Alliance mark: Once per Play Phase');
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.alliance-text')!.textContent;
+    expect(text).toContain('Alliance mark: Once per Play Phase');
+    // Why the button may be missing, and why one would give.
+    expect(text).toContain('if you show a Kingdom');
+    expect(text).toContain('you draw as many');
   });
 
   it('shows the card name, its large art, its kind and its rules text, as the Info popup does', () => {

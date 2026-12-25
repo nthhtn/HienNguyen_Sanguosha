@@ -576,7 +576,7 @@ export const en = {
   'allianceGift.drawsNothing': 'You draw nothing',
   'allianceGift.give': 'Give',
   'card.allianceMark': 'Alliance Mark',
-  'card.allianceText': 'Alliance mark: Once per Play Phase, you may give up to three such cards to one player of another Kingdom, or with none shown.',
+  'card.allianceText': 'Alliance mark: Once per Play Phase, if you show a Kingdom, you may give up to three such hand cards to one player of another Kingdom, or with none shown. If they show a Kingdom, you draw as many cards as you gave.',
   'card.category.basic': 'Basic',
   'card.category.tool': 'Tool',
   'card.category.equipment': 'Equipment',
