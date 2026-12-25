@@ -10,7 +10,7 @@ import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -61,7 +61,7 @@ export interface WikiGeneral {
   gender: 'male' | 'female';
   skills: WikiSkill[];
   skillsInGame: boolean;
-  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF2011' | 'OKF2012' | 'OKF2013' | 'OKF2014'>;
+  expansion: Extract<WikiPack, 'Base' | 'Wind' | 'Fire' | 'Forest' | 'Mountain' | 'OKF2011' | 'OKF2012' | 'OKF2013' | 'OKF2014' | 'OKF2015'>;
   // The add-on content pack the General belongs to (an expansion such as OKF); absent for a base General.
   pack?: string;
 }
@@ -90,10 +90,12 @@ export interface WikiCard {
 const KINGDOM_ORDER: readonly WikiGeneral['kingdom'][] = ['Wei', 'Shu', 'Wu', 'Qun', 'God'];
 const SUBTYPE_ORDER: readonly NonNullable<WikiCard['subtype']>[] = ['weapon', 'armor', 'horse', 'treasure'];
 
-// Each kingdom's Lords (a General with a Lord skill, whether or not it is used
-// in the game) head its list; the rest follow. Each group sorts by pack, then name.
+// Each kingdom lists the base game first, then the add-on expansions by year. Within each of those, its Lords
+// (a General with a Lord skill, whether or not it is used in the game) come first, then pack, then name.
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 const byPack = (a: { expansion: WikiPack }, b: { expansion: WikiPack }) => PACK_ORDER.indexOf(a.expansion) - PACK_ORDER.indexOf(b.expansion);
+// 0 for a base game General, whatever its pack; an add-on's place in the pack order otherwise.
+const releaseRank = (g: { expansion: WikiPack; pack?: string }) => (g.pack === 'okf' ? PACK_ORDER.indexOf(g.expansion) : 0);
 const lordRank = (g: { skills: { lord: boolean }[] }) => (g.skills.some((s) => s.lord) ? 0 : 1);
 const lordsFirst = (a: Parameters<typeof lordRank>[0], b: Parameters<typeof lordRank>[0]) => lordRank(a) - lordRank(b);
 
@@ -126,7 +128,7 @@ function allWikiGenerals(): WikiGeneral[] {
       ...(data.pack ? { pack: data.pack } : {}),
       };
     })
-    .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));
+    .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || releaseRank(a) - releaseRank(b) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));
 }
 
 export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT_DECK_ID): WikiCard[] {

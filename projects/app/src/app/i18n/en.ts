@@ -1082,6 +1082,7 @@ export const en = {
   'wiki.pack.OKF2012': 'OKF2012',
   'wiki.pack.OKF2013': 'OKF2013',
   'wiki.pack.OKF2014': 'OKF2014',
+  'wiki.pack.OKF2015': 'OKF2015',
   'wiki.tab.weapons': 'Weapons',
   'wiki.tab.armors': 'Armors',
   'wiki.tab.defensive-mount': 'Defensive Mount',
