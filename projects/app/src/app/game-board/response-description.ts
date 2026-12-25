@@ -321,6 +321,7 @@ export function waitingLine(state: GameState, tr: Translator = englishTranslator
     return tr('response.waiting.ask', { seat: name(asking.seatId), what: abilityDisplayName(asking.reason.abilityId, tr) });
   }
   const choice = state.pendingChoice;
+  if (choice?.verb === 'pick') return tr('response.waiting.choose', { seat: name(choice.seatId) });
   if (choice) return tr('response.waiting.chooseCard', { seat: name(choice.seatId) });
   const pending = state.pendingResponse;
   if (!pending) return null;

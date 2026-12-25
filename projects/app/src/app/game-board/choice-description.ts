@@ -162,7 +162,7 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
   if (choice.reason.kind !== 'choice') return null;
   const { card, targetSeatId } = choice.reason;
   // A Tool's secret look at another seat (Ascertain): what to look at, then the cards or the General shown.
-  if (choice.verb === 'pick' && choice.secret && targetSeatId) {
+  if (choice.verb === 'pick' && choice.secret && targetSeatId && targetSeatId !== viewerSeatId) {
     const seat = seatName(state.players, targetSeatId, tr);
     const shows = choice.options.map((o) => o.shows.kind);
     const prompt = shows.includes('general')
@@ -176,7 +176,7 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
     const looking = choice.id.startsWith('ascertain-look-');
     return { title: cardName(card.as, tr), prompt, confirmLabel: tr(looking ? 'choice.label.done' : 'choice.confirm.choose') };
   }
-  // A Tool's pick among labels (Drowning's target, Alliance Feast's).
+  // A Tool's pick among labels (Drowning's target, Alliance Feast's, Imperial Order's).
   if (choice.verb === 'pick' && choice.options.length > 0 && choice.options.every((o) => o.shows.kind === 'label')) {
     return { title: cardName(card.as, tr), prompt: tr('choice.pick.one'), confirmLabel: tr('choice.confirm.choose') };
   }

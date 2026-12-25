@@ -276,6 +276,12 @@ describe('Ascertain’s secret look', () => {
     expect(titled(look([{ id: 'general', shows: { kind: 'general', generalId: 'cao-cao' }, effects: [] }, done]))!.prompt).toBe("This is Seat 1's hidden General");
   });
 
+  it('is not a look when the secret pick is about the chooser (Imperial Order)', () => {
+    const own = look([label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-lose-hp', 'Lose 1 HP')]);
+    const order: PendingChoice = { ...own, reason: { kind: 'choice', card: { as: 'imperial-order', colour: 'black', physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' } };
+    expect(describeChoice(state(order), 'seat-0')).toEqual({ title: 'Imperial Order', prompt: 'Choose one', confirmLabel: 'Choose' });
+  });
+
   it('closes the look stage with Done, and the pick stage with Choose', () => {
     stageId = 'ascertain-look-b1-seat-1-1';
     expect(describeChoice(state(look([done])), 'seat-0')!.confirmLabel).toBe('Done');

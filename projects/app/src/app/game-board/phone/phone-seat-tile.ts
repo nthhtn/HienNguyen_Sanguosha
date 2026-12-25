@@ -152,7 +152,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .tile.responding { outline: 2px dashed var(--force, #e0a92e); outline-offset: -4px; }
     .tile.dimmed { opacity: 0.55; }
     /* Lured away: everything but its stamp steps back. */
-    .tile.lured > :not(.stamp):not(.float):not(.callout):not(.badges-across) { opacity: 0.45; }
+    .lured > :not(.stamp, .float, .callout, .badges-across) { opacity: 0.45; }
     .tile.eliminated, .tile.retreating { filter: grayscale(1); }
     .tile.hit { animation: hit 0.4s; }
     @keyframes hit { 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
