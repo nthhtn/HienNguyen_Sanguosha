@@ -66,12 +66,10 @@ describe('the Strategic Advantage pack', () => {
     for (const { cardId } of entries) expect(cardDisplayData(cardId)).not.toBeNull();
   });
 
-  it('deals 51 cards for now; these wait for later parts', () => {
+  it('deals all 52 cards', () => {
     const registry = buildContentRegistry();
-    const missing = entries.filter((e) => !registry.cards.has(e.cardId));
-    expect(missing.map((e) => e.cardId).sort()).toEqual(['strategic-sky-scorcher']);
-    expect(missing.flatMap((e) => e.printings)).toHaveLength(1);
-    expect(copies.length - missing.flatMap((e) => e.printings).length).toBe(51);
+    expect(entries.filter((e) => !registry.cards.has(e.cardId))).toEqual([]);
+    expect(copies).toHaveLength(52);
   });
 
   it('has no cards for a pack without a deck file', () => {

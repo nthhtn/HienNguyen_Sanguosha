@@ -247,14 +247,29 @@ function untargetedAllowed(state: GameState, seatId: string, cardInstanceId: str
 // Whether `targets` fit `pick`: distinct seats, all listed, between min and max, and within its cap.
 export function fitsPick(pick: TargetPick, targets: Target[]): boolean {
   const ids = targets.map((t) => (t.kind === 'seat' ? t.seatId : ''));
-  return new Set(ids).size === ids.length && ids.length >= pick.min && ids.length <= pick.max && ids.every((id) => pick.eligibleIds.includes(id)) && withinCap(pick, ids);
+  return new Set(ids).size === ids.length && ids.length >= pick.min && ids.length <= pick.max && ids.every((id) => pick.eligibleIds.includes(id)) && withinCap(pick, ids) && withinGroups(pick, ids);
 }
 
 const withinCap = (pick: TargetPick, ids: string[]) => !pick.capped || ids.filter((id) => pick.capped!.ids.includes(id)).length <= pick.capped.max;
 
+// Whether no more seats repeat a group than the pick lets. Within a group the first place goes to a far seat, so that near
+// ones use up the repeats only they may take. A pick that fits still fits with a seat removed, so a picker can go seat by seat.
+const withinGroups = ({ groups }: TargetPick, ids: string[]): boolean => {
+  if (!groups) return true;
+  let far = 0;
+  let near = 0;
+  for (const group of new Set(ids.map((id) => groups.of[id]))) {
+    const members = ids.filter((id) => groups.of[id] === group);
+    const farRepeats = Math.max(0, members.filter((id) => groups.far?.ids.includes(id)).length - 1);
+    far += farRepeats;
+    near += members.length - 1 - farRepeats;
+  }
+  return far + near <= groups.extra && far <= (groups.far?.extra ?? groups.extra);
+};
+
 // Whether `id` may join the seats already `chosen` for `pick`: a picker offers only such seats.
 export function pickAllows(pick: TargetPick, chosen: string[], id: string): boolean {
-  return pick.eligibleIds.includes(id) && !chosen.includes(id) && chosen.length < pick.max && withinCap(pick, [...chosen, id]);
+  return pick.eligibleIds.includes(id) && !chosen.includes(id) && chosen.length < pick.max && withinCap(pick, [...chosen, id]) && withinGroups(pick, [...chosen, id]);
 }
 
 // Whether a card may be played at `targets` now: within its pick when it may

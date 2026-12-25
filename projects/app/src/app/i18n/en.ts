@@ -235,6 +235,7 @@ export const en = {
   'history.reshuffled': 'The discard pile ({count}) was shuffled into the draw pile',
   'history.abilityUsed': '{owner} used {ability}',
   'history.upheaval': '{owner} used {ability}: every other seat plays a {sha} or loses 1 HP',
+  'history.shaStopped': "{owner}'s {sha} has no effect on the rest of its targets ({ability})",
   'history.noEffect': "{owner}'s {ability}: {target}'s {sha} has no effect",
   'history.notChained': "{owner}'s {ability}: cannot be chained",
   'history.preventedDamage': "{owner}'s {ability} prevents the damage",

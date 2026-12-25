@@ -1,8 +1,9 @@
-import type { CardDefinition, ContentRegistry, Effect, GameState, Target, UsedCard } from 'engine';
+import type { CardDefinition, ContentRegistry, Effect, GameState, Target, TargetPick, UsedCard } from 'engine';
 import { livingSeatOrderFrom, usedCardKey, isInPlay } from 'engine';
 import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
 import { activeAbilities } from '../shared/abilities';
+import { exposedGroup } from '../shared/kingdom';
 import { CardStep, cardStep } from '../shared/steps';
 import { SHA_AIMED_STEP } from '../shared/cancel';
 import { answersNeededAgainst } from '../shared/abilities';
@@ -21,16 +22,18 @@ export interface ShaStepData {
   acted?: string[];
   logFrom?: number; // `sha-damage` time: where in the log this Sha's damage would start
   then?: string; // `sha-aimed`: the step it goes on to (default 'sha-targeted'; a moved Sha's 'sha-armor')
+  stopFlag?: string; // the turn flag a dodge sets, to end the Sha for the targets after it (Sky Scorcher)
+  left?: string[]; // `sha-next`: the seats the Sha has yet to reach, in order
   blockKey?: string; // the reveal block this Sha put on its targets (Green Dragon Blade)
 }
 
 export const shaData = (step: CardStep) => (step.data ?? {}) as ShaStepData;
 
 // The next step of the same Sha at the same target, keeping its extra damage,
-// whether it can be dodged and its reveal block.
+// whether it can be dodged, its reveal block and what a dodge would stop.
 export function shaStep(from: CardStep, step: string, more: ShaStepData = {}): CardStep {
-  const { extra = 0, unblockable, blockKey } = shaData(from);
-  return cardStep(step, from.card, from.userSeatId, from.target, { extra, ...(unblockable ? { unblockable } : {}), ...(blockKey ? { blockKey } : {}), ...more });
+  const { extra = 0, unblockable, blockKey, stopFlag } = shaData(from);
+  return cardStep(step, from.card, from.userSeatId, from.target, { extra, ...(unblockable ? { unblockable } : {}), ...(blockKey ? { blockKey } : {}), ...(stopFlag ? { stopFlag } : {}), ...more });
 }
 
 // The same Sha moved onto another seat (Displace): aimed at it, so a skill there may cancel it, then on from the
@@ -42,15 +45,32 @@ export function movedSha(from: CardStep, seatId: string): Effect[] {
   return [...block, cardStep(SHA_AIMED_STEP, from.card, from.userSeatId, { kind: 'seat', seatId }, data)];
 }
 
+// The card `seatId` wears whose modifier `key` is on, if any.
+function wornWith(state: GameState, registry: ContentRegistry, seatId: string, key: 'shaBlocksReveals' | 'shaDistinctKingdoms') {
+  const zoneId = state.seats.find((s) => s.id === seatId)?.equipped.zoneId;
+  return state.zones.find((z) => z.id === zoneId)?.cards.find((c) => registry.cards.get(c.definitionId)?.abilities?.modifiers?.[key]);
+}
+
+// The Sha's steps at the first of `seatIds`, then `sha-next` for the rest: a dodge on the way sets `stopFlag`, and the rest
+// are left alone. The last one has nothing after it to stop.
+function shaInTurn(card: UsedCard, userSeatId: string, seatIds: string[], stopFlag: string, data: ShaStepData): Effect[] {
+  const [first, ...left] = seatIds;
+  const at = (step: string, seatId: string, more: ShaStepData) => cardStep(step, card, userSeatId, { kind: 'seat', seatId }, { ...data, ...more });
+  if (left.length === 0) return [at(SHA_AIMED_STEP, first, {})];
+  return [at(SHA_AIMED_STEP, first, { stopFlag }), at('sha-next', left[0], { stopFlag, left })];
+}
+
 // A Sha's steps from where it is aimed at each target, in seat order from its user. With a weapon that blocks reveals
 // (Green Dragon Blade) every target is blocked first and let go once the last one's steps are done.
 export function shaAt(state: GameState, registry: ContentRegistry, card: UsedCard, userSeatId: string, targets: Target[], extra = 0): Effect[] {
   const order = livingSeatOrderFrom(state, userSeatId);
-  const steps = (more: ShaStepData = {}) => [...targets]
-    .sort((a, b) => order.indexOf(a.seatId) - order.indexOf(b.seatId))
-    .map((target) => cardStep(SHA_AIMED_STEP, card, userSeatId, target, { extra, ...more }));
-  const wornZoneId = state.seats.find((s) => s.id === userSeatId)?.equipped.zoneId;
-  const blocker = state.zones.find((z) => z.id === wornZoneId)?.cards.find((c) => registry.cards.get(c.definitionId)?.abilities?.modifiers?.shaBlocksReveals);
+  const sorted = [...targets].sort((a, b) => order.indexOf(a.seatId) - order.indexOf(b.seatId));
+  const inTurn = targets.length > 1 && !!wornWith(state, registry, userSeatId, 'shaDistinctKingdoms');
+  const steps = (more: ShaStepData = {}): Effect[] =>
+    inTurn
+      ? shaInTurn(card, userSeatId, sorted.map((t) => t.seatId), `sha-dodged:${state.log.length}`, { extra, ...more })
+      : sorted.map((target) => cardStep(SHA_AIMED_STEP, card, userSeatId, target, { extra, ...more }));
+  const blocker = wornWith(state, registry, userSeatId, 'shaBlocksReveals');
   if (!blocker) return steps();
   const key = `sha:${state.log.length}`;
   return [
@@ -95,6 +115,17 @@ function shanWindow(step: CardStep): Effect {
       outcome: damageOf(step),
     },
   };
+}
+
+// Any number of targets whose Kingdoms all differ, a player with none shown always differing. `bonus`: how many may repeat a
+// Kingdom by other rules' extra targets; `near`: how many more may, if not among the `far` seats (Close Combat).
+function distinctKingdoms(state: GameState, eligibleIds: string[], bonus: number, near: number, far: string[]): TargetPick | null {
+  const of = Object.fromEntries(eligibleIds.map((id) => [id, exposedGroup(state, id) ?? `none:${id}`]));
+  const kingdoms = [...new Set(Object.values(of))];
+  const farRepeats = kingdoms.reduce((n, k) => n + Math.max(0, far.filter((id) => of[id] === k).length - 1), 0);
+  const nearRepeats = eligibleIds.length - kingdoms.length - farRepeats;
+  const max = kingdoms.length + Math.min(bonus + near, Math.min(bonus, farRepeats) + nearRepeats);
+  return max > 1 ? { eligibleIds, min: 1, max, groups: { of, extra: bonus + near, ...(near > 0 ? { far: { ids: far, extra: bonus } } : {}) } } : null;
 }
 
 const isLiving = (state: GameState, seatId: string) => state.seats.some((s) => s.id === seatId && isInPlay(s));
@@ -143,11 +174,13 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const near = Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraShaTargets ?? 0));
       // A Fire Attack may take more (Fierce Fire): the first target and these may be anywhere in range.
       const fireExtra = nature === 'fire' ? Math.max(0, ...activeAbilities(state, ctx.seatId, registry).map((a) => a.modifiers?.extraFireShaTargets ?? 0)) : 0;
-      const anywhere = 1 + scorcher + extra + fireExtra;
+      const bonus = scorcher + extra + fireExtra;
+      const anywhere = 1 + bonus;
       const max = Math.min(anywhere + near, eligibleIds.length);
       // A "near" seat is within physical distance 1 AND within attack range, even when range is lifted for this Sha (Heaven's Justice).
       const range = attackRange(state, ctx.seatId, registry);
       const far = eligibleIds.filter((id) => !(isPhysicallyNear(state, ctx.seatId, id) && seatDistance(state, ctx.seatId, id, registry) <= range));
+      if (activeAbilities(state, ctx.seatId, registry).some((a) => a.modifiers?.shaDistinctKingdoms)) return distinctKingdoms(state, eligibleIds, bonus, near, far);
       return max > 1 ? { eligibleIds, min: 1, max, ...(near > 0 && far.length > anywhere ? { capped: { ids: far, max: anywhere } } : {}) } : null;
     },
     play: (state, ctx, registry) => {
@@ -169,6 +202,15 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
         const extraTargets: Target[] = (data.picked ?? []).map((seatId) => ({ kind: 'seat', seatId }));
         return shaAt(state, registry, step.card, step.userSeatId, [step.target, ...extraTargets], data.extra ?? 0);
       }
+      if (step.step === 'sha-next') {
+        const { left = [], stopFlag = '', ...rest } = data;
+        if (!state.turn.flags?.[stopFlag]) return shaInTurn(step.card, step.userSeatId, left, stopFlag, rest);
+        const weapon = wornWith(state, registry, step.userSeatId, 'shaDistinctKingdoms');
+        return [
+          { kind: 'SetTurnFlagEffect', flag: stopFlag, value: false },
+          ...(weapon ? [{ kind: 'AbilityUsedEffect' as const, owner: { kind: 'equipment' as const, seatId: step.userSeatId, cardInstanceId: weapon.instanceId }, abilityId: weapon.definitionId, outcome: 'sha-stopped' }] : []),
+        ];
+      }
       // A target gone before its turn comes is simply skipped.
       if (!isLiving(state, step.target.seatId)) return [];
       switch (step.step) {
@@ -185,7 +227,7 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
         case 'sha-shan':
           return (data.provided ?? 0) >= (data.needed ?? 1) ? [shaStep(step, 'sha-dodged')] : [shanWindow(step)];
         case 'sha-dodged':
-          return [];
+          return data.stopFlag ? [{ kind: 'SetTurnFlagEffect', flag: data.stopFlag }] : [];
         case 'sha-hit':
           return [shaStep(step, 'sha-damage')];
         case 'sha-damage':

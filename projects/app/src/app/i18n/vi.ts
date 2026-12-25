@@ -234,6 +234,7 @@ export const vi: Messages = {
   'history.reshuffled': 'Chồng bài bỏ ({count}) đã được xáo vào chồng bài rút',
   'history.abilityUsed': '{owner} dùng {ability}',
   'history.upheaval': '{owner} dùng {ability}: mỗi người chơi khác phải đánh một {sha} hoặc mất 1 Sinh lực',
+  'history.shaStopped': '{sha} của {owner} vô hiệu với các mục tiêu còn lại ({ability})',
   'history.noEffect': '{ability} của {owner}: {sha} của {target} không có hiệu lực',
   'history.notChained': '{ability} của {owner}: không thể bị xích',
   'history.preventedDamage': '{ability} của {owner} ngăn sát thương',

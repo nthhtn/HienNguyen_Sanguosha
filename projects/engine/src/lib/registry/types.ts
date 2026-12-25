@@ -39,6 +39,9 @@ export interface TargetPick {
   // At most `max` of the picked seats may come from `ids` (Close Combat: the first target may be at any
   // distance in range, but each extra one it adds must be near).
   capped?: { ids: string[]; max: number };
+  // At most one seat of each group (`of`: seat id to group), but `extra` of the picked seats may repeat one, of which
+  // `far.extra` may come from `far.ids` (the pack's Sky Scorcher: players whose Kingdoms all differ).
+  groups?: { of: Record<string, string>; extra: number; far?: { ids: string[]; extra: number } };
 }
 
 export interface CardDefinition {
@@ -241,6 +244,9 @@ export interface AbilityModifiers {
   onlyBigKingdom?: true;
   // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
   shaBlocksReveals?: true;
+  // A Sha its wearer uses may take any number of targets whose Kingdoms all differ, and a target that dodges it ends it
+  // for those it has not reached (the pack's Sky Scorcher).
+  shaDistinctKingdoms?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting

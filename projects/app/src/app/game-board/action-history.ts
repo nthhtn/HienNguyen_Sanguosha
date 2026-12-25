@@ -360,6 +360,8 @@ export function actionHistory(
         } else if (event.outcome === 'no-effect' && event.targetSeatId) {
           // The card it stopped: named on the event (a cancelled card), else a Slash (armour).
           action(tr('history.noEffect', { owner, ability, target: name(event.targetSeatId), sha: event.cardId ? cardName(event.cardId, tr) : sha }));
+        } else if (event.outcome === 'sha-stopped') {
+          action(tr('history.shaStopped', { owner, ability, sha }));
         } else if (event.outcome === 'not-chained') {
           action(tr('history.notChained', { owner, ability }));
         } else if (event.outcome === 'prevented-damage') {

@@ -257,3 +257,13 @@ describe('rules/strategic-advantage: Threaten Emperor', () => {
     expect(decide(s)).toMatchObject({ kind: 'SelectAction', ids: ['ax'] });
   });
 });
+
+describe('rules/strategic-advantage: Sky Scorcher', () => {
+  it('strategic-sky-scorcher: aims at every foe it may, never an ally', () => {
+    // Seats a and d Wei; b Shu, c Qun.
+    const s = table({ 'seat-a:hand': [card('s', 'sha')], 'seat-a:equip': [card('ss', 'strategic-sky-scorcher')] }, { kingdoms: { 'seat-b': 'Shu', 'seat-c': 'Qun', 'seat-d': 'Wei' } });
+    const a = decide(s);
+    expect(a).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 's' });
+    expect(a.kind === 'PlayCardAction' && a.targets.map((t) => t.kind === 'seat' && t.seatId).sort()).toEqual(['seat-b', 'seat-c']);
+  });
+});
