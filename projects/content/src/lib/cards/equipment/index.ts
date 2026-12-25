@@ -56,19 +56,20 @@ export const silverLionCard = makeEquipmentCard('silver-lion', 'Silver Lion', 'a
     triggers: [
       {
         point: 'before:DamageEffect',
+        // The amount is not tested here: triggers are gathered on the damage as first dealt, and a skill may
+        // still raise it before the effect runs.
         condition: (state, subject, owner, registry) => {
           const { damage } = subject as DamageStep;
           return (
             owner?.kind === 'equipment' &&
             damage.target.kind === 'seat' &&
             damage.target.seatId === owner.seatId &&
-            damage.amount > 1 &&
             !(registry && armorIgnored(state, damage, registry))
           );
         },
         effect: (_state, subject) => {
           const step = subject as DamageStep;
-          return [{ ...step, damage: { ...step.damage, amount: 1 } }];
+          return step.damage.amount > 1 ? [{ ...step, damage: { ...step.damage, amount: 1 } }] : [step];
         },
       },
     ],
