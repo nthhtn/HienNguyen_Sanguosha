@@ -439,7 +439,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
-  - Wooden Ox and Jade Seal are dealt and playable, and still have none.
+  - All 12 are dealt and playable, and still have none.
   - The pack's two weapons use the pictures the Identity cards have.
 - **Why it waits.**
   - The developer supplies the pictures later.
@@ -460,6 +460,9 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - The bot rules (`projects/bots/src/lib/rules/strategic-advantage.ts`) have not been tuned by simulation.
   - The shipped bots never swap worn armor, except to Iron Armor.
+  - They wear the pack's Green Dragon Blade and Sky Scorcher as any weapon: Only into an empty slot.
+  - With Sky Scorcher a bot aims at every foe it may, and does not weigh that a dodge ends the Sha.
+  - They do not plan a Lure Tiger to split a formation, or to leave a dying foe without a Peach.
   - The Treasure rules (`projects/bots/src/lib/rules/treasures.ts`) are not tuned either. A bot uses Wooden Ox only for a card above its hand limit, and moves it only to an ally with at most 1 hand card.
 - **Why it waits.**
   - The design asks for basic rules only, and swapping other armor would change games without the pack.

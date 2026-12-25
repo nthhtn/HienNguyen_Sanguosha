@@ -1,6 +1,6 @@
 # Strategic Advantage pack — design
 
-Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch and part 2 on `claude/strategic-advantage-part-2-391fdd`; neither is merged. Parts 3 and 4 are not built.
+Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch, part 2 on `claude/strategic-advantage-part-2-391fdd` and part 3 on `claude/strategic-advance-part-3-7c7a59`; none is merged. Part 4 is not built.
 
 ## Intent
 
@@ -411,3 +411,21 @@ Where the build differs from the text above, or settles what it left open.
   - The number on the Ox opens a window that lists them. On a phone the wearer opens it from Seat Details.
 - **Bots:** They store the card they would discard first, by the order they already discard in.
 - **Whole games:** Where the cards lie is now checked after every action. The other end-of-game checks still run at the end, as some give false alarms in the middle of a game.
+
+### Part 3
+
+- **All 52 cards are dealt.** The alliance marks still do nothing.
+- **Lure Tiger:**
+  - Harvest, Peach Garden and Lightning skip a lured player, as they target each player in turn. Ruled on 2026-12-25.
+  - A lured player who is dying is shown as Dying on the board, not as Lured Away.
+- **Burning Camps:**
+  - A player in the row whom it cannot target is left out, and the others still burn. Ruled on 2026-12-25.
+  - Kingdom Wars Behind the Curtain cancels the card for its owner instead: They are a target who takes no damage.
+- **Threaten Emperor:** The ask is a turn flag read by a Guozhan trigger, so two cards in one turn still give one ask.
+- **Green Dragon Blade:** A Sha that Displace moves blocks its new target too, and the first target stays blocked until the Sha is over.
+- **Sky Scorcher:**
+  - A Sha at several targets reaches them one at a time, in seat order from the user.
+  - Close Combat's extra target may repeat a Kingdom only if that player is near.
+  - Armor that stops the Sha is no dodge, so the Sha goes on to the next target.
+- **Play menu:** Only a card whose two targets play different parts (Coerce) asks for them one after the other. Before, Burning Camps at exactly two players would have.
+- **Bots:** They got a `last` play tier for Threaten Emperor.

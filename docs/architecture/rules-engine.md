@@ -98,6 +98,24 @@ A seat may use cards that are not hand cards: Those under its Treasure (Wooden O
 
 New code picks by one question: Does the rule use the card, or does it count, take or show the hand?
 
+### Seats away from the table
+
+Lure Tiger takes a seat away from the table until the end of the turn: `Turn.away` lists such seats, and a new turn is built without the field.
+
+- **`SetAwayEffect`** puts a seat there and logs `SeatAwayEvent`. **`isAway(state, seatId)`** ([away.ts](../../projects/engine/src/lib/domain/away.ts)) is the one test for it.
+- **Uses no card.** `usableHandCards` and `conversionsOf` are empty for the seat, so it can neither play nor answer.
+- **Is no card's target.** Content's `untargetableBy` says so for every card, and `UseCardEffect` drops the seat from a use already on its way. While such a seat is dying, no one is asked for a Peach.
+- **Is not at the table.** Distances and formations pass over it.
+- **Is still in play.** Skills that are not cards and chained damage reach it, and it counts for winning and for Kingdom sizes. `isInPlay` is not changed.
+
+### Reveal blocks
+
+`Turn.revealBlocks` lists seats that may not reveal a General, each list under a key.
+
+- **Setting and lifting.** `BlockRevealsEffect` and `UnblockRevealsEffect` with the same key. Several may hold one seat at once.
+- **Reading.** `revealBlockedFor` ([generalSkills.ts](../../projects/engine/src/lib/skills/generalSkills.ts)) covers these and skills that block others' reveals (Femme Fatale). A blocked seat's hidden Generals offer no skill, conversion or trigger. A death still reveals.
+- **Used by** the pack's Green Dragon Blade: `shaAt` (content) blocks the targets, queues their steps, then lifts the block.
+
 ### Hidden information
 
 Guozhan is a hidden-information game: Hands, the draw pile and unrevealed
