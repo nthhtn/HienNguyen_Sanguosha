@@ -1,4 +1,6 @@
 import type { CardPlayedEvent, DamageDealtEvent, GameState, Seat } from 'engine';
+import { isCertain, roleChances } from './role-deals';
+import { ROLE_READING } from './role-weights';
 
 // What an Identity bot can tell about roles. Pure, and it imports neither helpers nor targeting
 // (helpers imports this file for `isAlly`), so the hostile-card set and the log reading are kept here.
@@ -24,6 +26,12 @@ const seatTarget = (target: { kind: string; seatId?: string } | null | undefined
 const IDENTITY_ROLES: ReadonlySet<string> = new Set(['lord', 'loyalist', 'rebel', 'traitor']);
 
 export const isIdentityView = (_view: GameState, me: Seat): boolean => me.role !== undefined && IDENTITY_ROLES.has(me.role);
+
+// The views a bot reads by role deals (role-deals.ts). Any other view gets the older loyalty score below, which the
+// frozen policies keep. A copy of a marked view is not marked, so bot code passes the view on as it is.
+const dealsViews = new WeakSet<GameState>();
+export const markDealsReading = (view: GameState): void => void dealsViews.add(view);
+export const readsDeals = (view: GameState): boolean => dealsViews.has(view);
 
 // Self, the Lord (public) and any seat whose role was revealed (a dead seat).
 export function knownRoleOf(_view: GameState, me: Seat, other: Seat): string | undefined {
@@ -150,10 +158,15 @@ export function loyaltyScore(view: GameState, seat: Seat): number {
   return score;
 }
 
-// Known roles decide (Lord and Loyalist side with the Lord, Rebel against, Traitor unknown); else the score.
+// Known roles decide (Lord and Loyalist side with the Lord, Rebel against, Traitor unknown); else the role chances on a
+// marked view, or the score.
 export function stanceOf(view: GameState, me: Seat, other: Seat): Stance {
   const known = knownRoleOf(view, me, other);
   if (known !== undefined) return known === 'lord' || known === 'loyalist' ? 'loyal' : known === 'rebel' ? 'rebel' : 'unknown';
+  if (readsDeals(view)) {
+    const chances = roleChances(view, me, other);
+    return chances.loyalist >= ROLE_READING.ally ? 'loyal' : chances.rebel >= ROLE_READING.ally ? 'rebel' : 'unknown';
+  }
   const score = loyaltyScore(view, other);
   return score >= LIKELY_LOYAL ? 'loyal' : score <= LIKELY_REBEL ? 'rebel' : 'unknown';
 }
@@ -162,8 +175,8 @@ export function stanceOf(view: GameState, me: Seat, other: Seat): Stance {
 export function identityAlly(view: GameState, me: Seat, other: Seat): boolean {
   if (other.id === me.id) return true;
   const otherIsLord = knownRoleOf(view, me, other) === 'lord';
-  // A seat that has hit me is a foe, even one that looks loyal.
-  if (hasGrudge(view, me, other)) return false;
+  // A seat that has hit me is a foe, even one that looks loyal; only role chances that leave no doubt outweigh it.
+  if (hasGrudge(view, me, other) && !(readsDeals(view) && isCertain(roleChances(view, me, other)))) return false;
   switch (me.role) {
     case 'lord':
       return stanceOf(view, me, other) === 'loyal';

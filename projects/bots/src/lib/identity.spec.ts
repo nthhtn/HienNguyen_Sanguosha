@@ -1,6 +1,6 @@
 import type { CardPlayedEvent, DamageDealtEvent, EngineEvent, GameState, Seat } from 'engine';
-import { hasGrudge, identityAlly, isIdentityView, knownRoleOf, loyaltyScore, stanceOf } from './identity';
-import { table } from './testing';
+import { hasGrudge, identityAlly, isIdentityView, knownRoleOf, loyaltyScore, markDealsReading, readsDeals, stanceOf } from './identity';
+import { damage, identityTable, play, seatOf, table } from './testing';
 
 // Seats a (Lord), b, c, d, e with the given roles; `roles` of undefined hides it as a bot's view would.
 function game(log: EngineEvent[] = [], roles: Record<string, string | undefined> = {}, eliminated: string[] = []): GameState {
@@ -142,3 +142,62 @@ describe('a grudge against a seat that hit me', () => {
   });
 });
 
+
+describe('the deals reading', () => {
+  const sha = (from: string, to: string): EngineEvent => play(from, 'sha', [to]);
+  const peaches = (from: string, to: string, n = 3): EngineEvent[] => Array<EngineEvent>(n).fill(play(from, 'peach', [to]));
+  const marked = (s: GameState): GameState => {
+    markDealsReading(s);
+    return s;
+  };
+  const ally = (s: GameState, me: string, other: string) => identityAlly(s, seatOf(s, me), seatOf(s, other));
+
+  it('is read only for a marked view', () => {
+    const s = identityTable(5, { a: 'lord' });
+    expect(readsDeals(s)).toBe(false);
+    expect(readsDeals(marked(s))).toBe(true);
+    expect(readsDeals({ ...s })).toBe(false);
+  });
+
+  it('a Rebel sides with a seat that attacked the Lord, never with the Lord', () => {
+    const s = marked(identityTable(5, { a: 'lord', b: 'rebel' }, [sha('c', 'a')]));
+    expect(ally(s, 'b', 'c')).toBe(true);
+    expect(ally(s, 'b', 'd')).toBe(false);
+    expect(ally(s, 'b', 'a')).toBe(false);
+  });
+
+  it('the Lord sides with a seat that helped him three times', () => {
+    const s = marked(identityTable(5, { a: 'lord' }, peaches('c', 'a')));
+    expect(ally(s, 'a', 'c')).toBe(true);
+    expect(ally(s, 'a', 'd')).toBe(false);
+  });
+
+  it('a Loyalist at 5 seats sides with nobody but the Lord, however helpful', () => {
+    const roles5 = { a: 'lord', b: 'loyalist' };
+    const s = marked(identityTable(5, roles5, peaches('c', 'a')));
+    expect(ally(s, 'b', 'c')).toBe(false);
+    expect(ally(s, 'b', 'a')).toBe(true);
+    expect(ally(identityTable(5, roles5, peaches('c', 'a')), 'b', 'c')).toBe(true); // the old reading
+  });
+
+  it('a grudge breaks a likely ally but not a certain one', () => {
+    const likely = marked(identityTable(5, { a: 'lord', b: 'rebel' }, [sha('c', 'a'), damage('c', 'b', { card: { as: 'sha', colour: 'red', physical: [] } })]));
+    expect(ally(likely, 'b', 'c')).toBe(false);
+    const certain = marked(identityTable(5, { a: 'lord', b: 'rebel', d: 'loyalist', e: 'traitor' }, [damage('c', 'b')], ['d', 'e']));
+    expect(ally(certain, 'b', 'c')).toBe(true);
+  });
+
+  it('the Traitor sides with the Lord until the final duel, and with nobody else', () => {
+    const three = marked(identityTable(5, { a: 'lord', b: 'traitor' }, [], ['d', 'e']));
+    expect(ally(three, 'b', 'a')).toBe(true);
+    expect(ally(three, 'b', 'c')).toBe(false);
+    const duel = marked(identityTable(5, { a: 'lord', b: 'traitor' }, [], ['c', 'd', 'e']));
+    expect(ally(duel, 'b', 'a')).toBe(false);
+  });
+
+  it('stanceOf follows the chances', () => {
+    const s = marked(identityTable(5, { a: 'lord', b: 'loyalist' }, [sha('c', 'a')]));
+    const stance = (letter: string) => stanceOf(s, seatOf(s, 'b'), seatOf(s, letter));
+    expect([stance('a'), stance('c'), stance('d')]).toEqual(['loyal', 'rebel', 'unknown']);
+  });
+});

@@ -1,12 +1,16 @@
 import { policyById, policyIds, registerPolicy } from './policies';
-import { ruleBasedPolicy, ruleBasedV1Policy, ruleBasedV3Policy, ruleBasedV4Policy, ruleBasedV5Policy, ruleBasedV6Policy, ruleBasedPicksKwPolicy, ruleBasedWastePolicy, ruleBasedWasteNoCPolicy } from './rule-based';
+import { ruleBasedPolicy, ruleBasedV1Policy, ruleBasedV3Policy, ruleBasedV4Policy, ruleBasedV5Policy, ruleBasedV6Policy, ruleBasedV7Policy, ruleBasedPicksKwPolicy, ruleBasedWastePolicy, ruleBasedWasteNoCPolicy } from './rule-based';
+import { getActiveSeatId, createGame, getLegalActions, resolve } from 'engine';
+import { identityMode } from 'content';
+import { botViewOf } from './bot-view';
 import { isAlly } from './helpers';
+import { readsDeals } from './identity';
 import { bestPair, KINGDOM_WARS_TABLE, GENERAL_VALUES } from './general-values';
 import { act, card, decide, decidePicksKw, decideWith, registry, table } from './testing';
 
 describe('policy registry', () => {
   it('lists the registered policies', () => {
-    expect(policyIds().sort()).toEqual(['rule-based', 'rule-based-cards', 'rule-based-picks', 'rule-based-picks-kw', 'rule-based-responses', 'rule-based-v1', 'rule-based-v2', 'rule-based-v3', 'rule-based-v4', 'rule-based-v5', 'rule-based-v6', 'rule-based-waste', 'rule-based-waste-no-c']);
+    expect(policyIds().sort()).toEqual(['rule-based', 'rule-based-cards', 'rule-based-picks', 'rule-based-picks-kw', 'rule-based-responses', 'rule-based-v1', 'rule-based-v2', 'rule-based-v3', 'rule-based-v4', 'rule-based-v5', 'rule-based-v6', 'rule-based-v7', 'rule-based-waste', 'rule-based-waste-no-c']);
   });
 
   it('looks a policy up by id', () => {
@@ -229,5 +233,45 @@ describe('rule-based-picks-kw: General selection', () => {
   it('rule-based picks the same pair as rule-based-picks-kw, and not the pair rule-based-v6 picks', () => {
     expect(pair(decideWith(ruleBasedPolicy, selection()))).toEqual(pair(decideWith(ruleBasedPicksKwPolicy, selection())));
     expect(pair(decideWith(ruleBasedPolicy, selection()))).not.toEqual(pair(decideWith(ruleBasedV6Policy, selection())));
+  });
+});
+
+describe('rule-based-v7', () => {
+  it('has the id "rule-based-v7"', () => expect(ruleBasedV7Policy.id).toBe('rule-based-v7'));
+
+  // Plays Identity games by v7, handing every decision to `each`.
+  const playV7 = (seeds: number[], each: (view: ReturnType<typeof botViewOf>, seatId: string, legal: ReturnType<typeof getLegalActions>, took: unknown) => void) => {
+    for (const seed of seeds) {
+      let s = createGame(identityMode, registry, Array.from({ length: 6 }, (_, i) => `seat-${i}`), seed);
+      const memories = new Map<string, ReturnType<typeof ruleBasedV7Policy.decide>['memory']>();
+      for (let n = 0; !s.result && n < 5000; n++) {
+        const seatId = getActiveSeatId(s)!;
+        const legal = getLegalActions(s, seatId, registry);
+        const view = botViewOf(s, seatId);
+        const decision = ruleBasedV7Policy.decide(view, seatId, legal, registry, memories.get(seatId) ?? null);
+        each(view, seatId, legal, decision.action);
+        memories.set(seatId, decision.memory);
+        s = resolve(s, decision.action, { registry, mode: identityMode }).state;
+      }
+    }
+  };
+
+  it('keeps the old role reading: it decides as rule-based-picks-kw does, step by step', () => {
+    playV7([1, 2, 3, 4, 5], (view, seatId, legal, took) => {
+      expect(readsDeals(view)).toBe(false);
+      // Memory only caps a turn's actions, and these games never reach the cap.
+      expect(ruleBasedPicksKwPolicy.decide(botViewOf(view, seatId), seatId, legal, registry, null).action).toEqual(took);
+    });
+  });
+
+  it('rule-based reads deals in Identity, and only there', () => {
+    const s = createGame(identityMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], 1);
+    const seatId = getActiveSeatId(s)!;
+    const view = botViewOf(s, seatId);
+    ruleBasedPolicy.decide(view, seatId, getLegalActions(s, seatId, registry), registry, null);
+    expect(readsDeals(view)).toBe(true);
+    const guozhan = botViewOf(table({ 'seat-a:hand': [card('s1', 'sha')] }), 'seat-a');
+    ruleBasedPolicy.decide(guozhan, 'seat-a', [{ kind: 'EndPhaseAction', seatId: 'seat-a' } as never], registry, null);
+    expect(readsDeals(guozhan)).toBe(false);
   });
 });

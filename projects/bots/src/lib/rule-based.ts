@@ -6,6 +6,7 @@ import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelecti
 import { tableRank } from './table-rank';
 import { massAttackWorthIt, relationOf } from './table';
 import { dangerOf } from './danger';
+import { isIdentityView, markDealsReading } from './identity';
 import { CardPlayRules, NO_CARD_PLAY_RULES, discardRank, isEquipUpgrade, peachWorthPlaying, wineWorthPlaying } from './card-play';
 import { fireSelection } from './fire';
 import { bestPair, GENERAL_VALUES, generalValueIn, KINGDOM_WARS_TABLE, PickTables, pickTablesOf } from './general-values';
@@ -94,6 +95,7 @@ function decide(
   const rank: TargetRanker = 'forRegistry' in ranker ? ranker.forRegistry(registry) : ranker;
   // Target templates filled in (several targets in one pick), or dropped when no attackable seat fits.
   const mine = view.seats.find((s) => s.id === seatId);
+  if (features.roleReading === 'deals' && mine && isIdentityView(view, mine)) markDealsReading(view);
   const fromPick = new Set<Action>();
   const filledLegal = offered.flatMap((a): Action[] => {
     if ((a.kind !== 'PlayCardAction' && a.kind !== 'UseConversionAction') || !a.pickTargets) return [a];
@@ -473,8 +475,8 @@ export function createRuleBasedPolicy(id: string, rank: TargetRanker | RankerFac
 // Tools, no reveal for nothing, legacy picks on the ranker; it still answers every hit (answerRule off). Kingdom
 // Wars Part 4 shipped by the developer's decision (2026-11-12): the force-adjusted Kingdom Wars table picks Kingdom
 // Wars Generals, although gate 6 (all-bot force spread) failed on one run (see docs/deferrals.md); Identity keeps
-// GENERAL_VALUES. 'rule-based-picks-kw' keeps the same picks as a reference; 'rule-based-v6' stays frozen.
-export const ruleBasedPolicy: BotPolicy = createRuleBasedPolicy('rule-based', tableRank, NO_CARD_PLAY_RULES, NO_RESPONSE_RULES, { identity: GENERAL_VALUES, kingdomWars: KINGDOM_WARS_TABLE }, { rules: KINGDOM_WARS_RULES, tableReading: true, noWaste: true, answerRule: false });
+// GENERAL_VALUES. In Identity it reads hidden roles by weighing role deals (role-deals.ts). 'rule-based-picks-kw' keeps the same picks as a reference; 'rule-based-v6' stays frozen.
+export const ruleBasedPolicy: BotPolicy = createRuleBasedPolicy('rule-based', tableRank, NO_CARD_PLAY_RULES, NO_RESPONSE_RULES, { identity: GENERAL_VALUES, kingdomWars: KINGDOM_WARS_TABLE }, { rules: KINGDOM_WARS_RULES, tableReading: true, noWaste: true, answerRule: false, roleReading: 'deals' });
 
 // Weakest-first targeting and highest-max-HP General pairs, frozen as a fixed opponent for the tournament
 // harness. 'rule-based-v1' was 'rule-based' before the Stage 4 value table; 'rule-based-v2' is the same bot,
@@ -499,6 +501,9 @@ export const ruleBasedWasteNoCPolicy: BotPolicy = createRuleBasedPolicy('rule-ba
 
 // 'rule-based' as it was at the end of Kingdom Wars Part 3, frozen as the baseline Part 4 is judged against.
 export const ruleBasedV6Policy: BotPolicy = createRuleBasedPolicy('rule-based-v6', tableRank, NO_CARD_PLAY_RULES, NO_RESPONSE_RULES, GENERAL_VALUES, { rules: KINGDOM_WARS_RULES, tableReading: true, noWaste: true, answerRule: false });
+
+// 'rule-based' as it was before the Identity role reading (2026-12-25), frozen as the baseline that is judged against.
+export const ruleBasedV7Policy: BotPolicy = createRuleBasedPolicy('rule-based-v7', tableRank, NO_CARD_PLAY_RULES, NO_RESPONSE_RULES, { identity: GENERAL_VALUES, kingdomWars: KINGDOM_WARS_TABLE }, { rules: KINGDOM_WARS_RULES, tableReading: true, noWaste: true, answerRule: false });
 
 // Part 4 challenger: 'rule-based' picking Kingdom Wars Generals (and choosing for Impetus for Conflicts) by the
 // fitted Kingdom Wars table and pair bonuses; Identity games keep today's table (rule R5).
