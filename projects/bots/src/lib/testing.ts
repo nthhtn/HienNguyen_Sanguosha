@@ -102,7 +102,7 @@ export function identityTable(n: number, roles: Record<string, string>, log: Eng
   const s = table({}, { ...o, seats: n });
   const seats = s.seats.map((x) => {
     const letter = x.id.slice('seat-'.length);
-    return { ...x, ...(roles[letter] ? { role: roles[letter] } : {}), ...(dead.includes(letter) ? { eliminated: true, roleRevealed: true as const } : {}) };
+    return { ...x, ...(roles[letter] ? { role: roles[letter] } : {}), ...(roles[letter] === 'lord' ? { roleRevealed: true as const } : {}), ...(dead.includes(letter) ? { eliminated: true, roleRevealed: true as const } : {}) };
   });
   return { ...s, seats, log };
 }

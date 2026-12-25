@@ -11,6 +11,7 @@ import { CardPlayRules, NO_CARD_PLAY_RULES, discardRank, isEquipUpgrade, peachWo
 import { fireSelection } from './fire';
 import { bestPair, GENERAL_VALUES, generalValueIn, KINGDOM_WARS_TABLE, PickTables, pickTablesOf } from './general-values';
 import { NO_RESPONSE_RULES, ResponseRules, shouldHoldShan, wuxieWorthCancelling } from './responses';
+import { massAttackRisksLord, wuxieForLord } from './guard-lord';
 import { upheavalVictimIsFoe } from './forest';
 import { BotFeatures, BotRule, BotRuleContext, NO_FEATURES } from './rules/registry';
 import { KINGDOM_WARS_RULES } from './rules/kingdom-wars';
@@ -259,7 +260,7 @@ function decide(
         : reason.kind === 'dying'
           ? !!self && !!dying && (dying.id === seatId || isAlly(self, dying, view) || (features.tableReading && relationOf(view, self, dying) === 'truce'))
           : reason.kind === 'wuxie'
-            ? !!self && wuxieWorthCancelling(view, self, reason, responseRules.wuxie)
+            ? !!self && (wuxieWorthCancelling(view, self, reason, responseRules.wuxie) || wuxieForLord(view, self, reason))
             : reason.kind === 'ability' && (baseSkillId(reason.abilityId) === 'upheaval' || reason.abilityId === 'instigate')
               ? !!self && upheavalVictimIsFoe(view, self, reason.targetSeatId, baseSkillId(reason.abilityId) === 'upheaval' ? undefined : legacyRank)
               : false; // never counter a Wuxie Kongjie
@@ -339,8 +340,9 @@ function decide(
     // non-allies are at least as many as allies.
     const others = view.seats.filter((s) => s.id !== seatId && isInPlay(s));
     const allies = others.filter((s) => isAlly(self, s, view)).length;
+    // An Identity bot that protects the Lord plays none while it could kill him.
     // Rule 8 (reading the table): weigh truce partners by HP and danger; the old count otherwise.
-    if (features.tableReading ? massAttackWorthIt(view, self, registry, dangerOf(registry)) : others.length - allies >= allies) {
+    if (!massAttackRisksLord(view, self) && (features.tableReading ? massAttackWorthIt(view, self, registry, dangerOf(registry)) : others.length - allies >= allies)) {
       const massAttack = untargetedOf('barbarians') ?? untargetedOf('hail-of-arrows');
       if (massAttack) return take(massAttack);
       // Random Strike: a Hail of Arrows from 2 same-suit cards.

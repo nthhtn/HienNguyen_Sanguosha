@@ -26,7 +26,7 @@ export function shouldHoldShan(view: GameState, self: Seat): boolean {
   return amount < self.combinedHp && self.combinedHp > 2 && handCount(view, self, 'shan') < 2;
 }
 
-type WuxieReason = Extract<DecisionReason, { kind: 'wuxie' }>;
+export type WuxieReason = Extract<DecisionReason, { kind: 'wuxie' }>;
 
 // Whether to spend a Wuxie on `reason`. Baseline: a harmful Tool aimed at this bot. `extended` adds a
 // harmful Tool on a revealed ally and a helpful Tool on a known foe, never for a Tool this seat or an ally used.
