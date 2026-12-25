@@ -69,7 +69,7 @@ function readingOf(view: GameState): LogReading {
   const log = view.log ?? EMPTY_LOG;
   const cached = readings.get(log);
   if (cached && cached.length === log.length) return cached;
-  const acts = roleActs(log);
+  const acts = roleActs(log, new Set(view.seats.map((s) => s.judgment.zoneId)));
   const tally = new Map<string, { act: RoleAct; times: number }>();
   for (const act of acts) {
     const key = `${act.actorId}|${act.targetId}|${act.kind}`;

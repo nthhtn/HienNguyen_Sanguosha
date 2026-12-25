@@ -418,9 +418,11 @@ weighs each one by what the seats have done:
 - **Hostile:** Sha, Duel, Blaze, Steal, Break, Capture, Starvation or Coerce (against the seat
   its Sha is demanded on) at a chosen seat outside a response, a skill's damage, and a Wuxie
   that cancels a helpful Tool.
-- **Help:** A Peach on another seat, and a Wuxie that cancels a harmful Tool.
+- **Help:** A Peach on another seat, a Wuxie that cancels a harmful Tool, and a Steal or Break
+  that takes a delayed Tool out of its target's judgment area.
 - **No evidence:** Mass cards and Lightning, damage from a card (its play already counted), a
-  Wuxie against a Wuxie, a pass, and the bot's own acts.
+  Wuxie against a Wuxie, a pass, a Sha or Duel another seat forced (Coerce, Sow Discord), and
+  the bot's own acts.
 
 **Who is an ally** (`identityAlly`, which `isAlly` consults in an Identity game):
 - **Lord:** A seat with a chance of 80% or more of being a Loyalist.
@@ -457,7 +459,8 @@ weighs each one by what the seats have done:
 his ally:
 - **Wuxie:** Cancels Duel, Blaze, Capture, Starvation, Lightning, Barbarians or Hail of Arrows
   on the Lord, and Steal or Break only with a second Wuxie in hand.
-- **A friend's Tool** is left alone, unless it is a mass attack with the Lord at 1 HP.
+- **A friend's Tool** is left alone, unless it is a mass attack with the Lord at 1 HP. A
+  delayed Tool on the Lord is always cancelled, because its judgment names him as the user.
 - **Own mass attacks:** None while the Lord is at 1 HP.
 
 **The older reading.** `rule-based-v7` and the other frozen policies keep the loyalty score

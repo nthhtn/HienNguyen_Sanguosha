@@ -79,6 +79,7 @@ Each piece of evidence multiplies a deal's weight by a factor that depends on th
 
 - **Hostile act.**
   - Playing Sha, Duel, Blaze, Steal, Break, Capture or Starvation at a chosen seat, outside a response.
+  - A Steal or Break that takes a delayed Tool out of its target's judgment area is help instead, because it frees that seat.
   - Playing Coerce, which counts against the seat the Sha is demanded on, not the weapon's holder.
   - Damage a seat deals with no card behind it (a skill).
 - **Help.**
@@ -87,7 +88,7 @@ Each piece of evidence multiplies a deal's weight by a factor that depends on th
 - **Never evidence.**
   - The bot's own acts: It learned nothing from its own choice, and counting them would make it surer of its own guess. Acts by others at the bot do count.
   - Barbarians, Hail of Arrows and Lightning, which choose nobody.
-  - The Sha a Coerce forces, because its player did not choose the target.
+  - The Sha a Coerce forces and the Duel Sow Discord forces, because their player did not choose the target.
   - Damage from a card, because the play already counted. This also leaves out the damage a Duel deals back.
   - A Wuxie that counters a Wuxie, a Wuxie whose Tool cannot be found in the log, and anything done to oneself.
   - A pass: The bot cannot know whether the seat held an answer.
@@ -131,7 +132,8 @@ At 5 seats (a Lord, a Loyalist, two Rebels, a Traitor), Seat 1 is the Loyalist:
 - **Wuxie.**
   - Cancel Duel, Blaze, Capture, Starvation, Lightning, Barbarians or Hail of Arrows on the Lord.
   - Cancel Steal or Break on the Lord only with a second Wuxie in hand.
-  - Never cancel a Tool the Lord or an ally used, except Barbarians or Hail of Arrows when the Lord is at 1 HP.
+  - Never cancel a Tool an ally used, except Barbarians or Hail of Arrows when the Lord is at 1 HP.
+  - A delayed Tool on the Lord is always cancelled, a Lightning he placed himself included: The engine names the judged seat as its user, whoever placed it.
 - **Own mass attacks.** Neither plays Barbarians or Hail of Arrows while the Lord is at 1 HP.
 - **Not covered.** Other allies get no Wuxie, and a Rebel's Wuxie stays for himself.
 

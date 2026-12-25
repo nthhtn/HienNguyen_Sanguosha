@@ -29,9 +29,10 @@ export function wuxieForLord(view: GameState, me: Seat, reason: WuxieReason): bo
   const lord = guardsLord(view, me);
   if (!lord || reason.target.kind !== 'seat' || reason.target.seatId !== lord.id) return false;
   const tool = reason.tool.as;
-  // A friend's Tool is his own choice, unless it is a mass attack that could kill the Lord.
+  // A friend's Tool is his own choice, unless it is a mass attack that could kill the Lord. A delayed Tool is judged with
+  // the Lord himself as its user, whoever placed it, so then there is no friend to respect.
   const user = view.seats.find((s) => s.id === reason.toolUserSeatId);
-  if (user && isAlly(me, user, view)) return MASS_ATTACKS.has(tool) && massAttackRisksLord(view, me);
+  if (user && user.id !== lord.id && isAlly(me, user, view)) return MASS_ATTACKS.has(tool) && massAttackRisksLord(view, me);
   if (DANGEROUS_TOOLS.has(tool)) return true;
   return COSTLY_TOOLS.has(tool) && handCards(view, me).filter((c) => COUNTER_CARDS.has(c.definitionId)).length >= 2;
 }

@@ -1,8 +1,12 @@
+import { createGame, getActiveSeatId, getLegalActions, resolve } from 'engine';
 import type { CardInstance, GameState, UsedCard } from 'engine';
+import { identityMode } from 'content';
+import { botViewOf } from './bot-view';
 import { guardsLord, massAttackRisksLord, wuxieForLord } from './guard-lord';
 import { markDealsReading } from './identity';
+import type { BotPolicy } from './policy';
 import { ruleBasedPolicy, ruleBasedV7Policy } from './rule-based';
-import { card, decideWith, identityTable, seatOf } from './testing';
+import { card, decideWith, identityTable, registry, seatOf } from './testing';
 
 const hands = (s: GameState, held: Record<string, CardInstance[]>): GameState =>
   ({ ...s, zones: s.zones.map((z) => (z.kind === 'hand' && held[z.ownerSeatId!] ? { ...z, cards: held[z.ownerSeatId!] } : z)) });
@@ -64,8 +68,9 @@ describe('wuxieForLord', () => {
     expect(cancels({ role: 'rebel', tool: 'duel', user: 'c' })).toBe(false);
   });
 
-  it("leaves the Lord's own Tool alone", () => {
-    expect(cancels({ role: 'loyalist', tool: 'lightning', user: 'a' })).toBe(false);
+  // The engine names the judged seat as the user of its own delayed Tools.
+  it.each(['capture', 'starvation', 'lightning'])('cancels %s when it is judged on the Lord', (tool) => {
+    expect(cancels({ role: 'loyalist', tool, user: 'a' })).toBe(true);
   });
 
   it("cancels an ally's mass attack only when the Lord is at 1 HP", () => {
@@ -102,6 +107,32 @@ describe('massAttackRisksLord', () => {
 });
 
 describe('the rule-based bot protects the Lord', () => {
+  it("a Loyalist cancels Capture in the Lord's real Judgment Phase", () => {
+    const ctx = { registry, mode: identityMode };
+    const move = (s: GameState, policy: BotPolicy): GameState => {
+      const seatId = getActiveSeatId(s)!;
+      return resolve(s, policy.decide(botViewOf(s, seatId), seatId, getLegalActions(s, seatId, registry), registry, null).action, ctx).state;
+    };
+    let s = createGame(identityMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], 1);
+    while (s.phase === 'GeneralSelection') s = move(s, ruleBasedV7Policy);
+    const lord = s.seats.find((x) => x.role === 'lord')!;
+    const loyalist = s.seats.find((x) => x.role === 'loyalist')!;
+    const before = s.seats[(lord.index + 4) % 5];
+    // The seat before the Lord ends its turn: nobody holds a card but the Loyalist's Wuxie, and the Lord holds a Capture.
+    s = {
+      ...s,
+      turn: { ...s.turn, ownerSeatId: before.id },
+      phase: 'Play',
+      pendingChoice: undefined, pendingSelection: undefined, pendingResponse: null,
+      zones: s.zones.map((z) => (z.kind === 'hand' ? { ...z, cards: z.ownerSeatId === loyalist.id ? [card('w0', 'wuxie')] : [] } : z.id === lord.judgment.zoneId ? { ...z, cards: [card('c1', 'capture')] } : z)),
+    };
+    const asked = () => s.pendingResponse?.reason?.kind === 'wuxie' && s.pendingResponse.respondingSeatId === loyalist.id;
+    for (let n = 0; n < 40 && !asked(); n++) s = move(s, ruleBasedV7Policy);
+    expect(asked()).toBe(true);
+    expect(s.pendingResponse!.reason).toMatchObject({ tool: { as: 'capture' }, toolUserSeatId: lord.id });
+    expect(ruleBasedPolicy.decide(botViewOf(s, loyalist.id), loyalist.id, getLegalActions(s, loyalist.id, registry), registry, null).action).toMatchObject({ kind: 'RespondAction', cardInstanceId: 'w0' });
+  });
+
   it('a Loyalist answers a Duel on the Lord with its Wuxie, where v7 passed', () => {
     expect(decideWith(ruleBasedPolicy, ask({ role: 'loyalist', tool: 'duel', user: 'c' }))).toMatchObject({ kind: 'RespondAction', cardInstanceId: 'w0' });
     expect(decideWith(ruleBasedV7Policy, ask({ role: 'loyalist', tool: 'duel', user: 'c' })).kind).toBe('PassAction');

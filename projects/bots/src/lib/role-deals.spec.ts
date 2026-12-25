@@ -104,6 +104,15 @@ describe('roleChances', () => {
   });
 });
 
+describe('freeing the Lord', () => {
+  it('breaking a delayed Tool off the Lord makes a seat look loyal, not hostile', () => {
+    const moved = { kind: 'CardMovedEvent', cardInstanceId: 'c1', fromZoneId: 'seat-a:judgment', toZoneId: 'discardPile' } as EngineEvent;
+    const s = game(5, { a: 'lord' }, [play('c', 'break', ['a']), moved]);
+    expect(chances(s, 'a', 'c').loyalist).toBeGreaterThan(0.25);
+    expect(hasActedAgainst(s, seatOf(s, 'c'), ['seat-a'])).toBe(false);
+  });
+});
+
 describe('isCertain', () => {
   it('is true only when one role is left', () => {
     const s = game(5, { a: 'lord', b: 'rebel', d: 'loyalist', e: 'traitor' }, [], ['d', 'e']);
