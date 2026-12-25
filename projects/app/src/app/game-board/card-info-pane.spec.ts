@@ -13,6 +13,14 @@ function render(over: { showName?: boolean } = {}) {
 }
 
 describe('CardInfoPane', () => {
+  it('says what an alliance mark does, on a marked card only', () => {
+    expect(render().querySelector('.alliance-text')).toBeNull();
+    const fixture = TestBed.createComponent(CardInfoPane);
+    fixture.componentRef.setInput('card', { ...sha, alliance: true });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.alliance-text')!.textContent).toContain('Alliance mark: Once per Play Phase');
+  });
+
   it('shows the card name, its large art, its kind and its rules text, as the Info popup does', () => {
     const el = render();
     expect(el.querySelector('.name')!.textContent).toContain('Slash');

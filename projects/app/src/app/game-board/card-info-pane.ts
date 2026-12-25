@@ -30,6 +30,9 @@ import { TPipe } from '../i18n/t.pipe';
         } @else {
           <p class="text">{{ 'card.noText' | t }}</p>
         }
+        @if (card().alliance) {
+          <p class="alliance-text">{{ 'card.allianceText' | t }}</p>
+        }
       </div>
     </div>
   `,
@@ -40,6 +43,7 @@ import { TPipe } from '../i18n/t.pipe';
     .details { flex: 1; min-width: 180px; }
     .kind { font: var(--mat-sys-label-large); color: var(--mat-sys-primary); margin: 4px 0 8px; }
     .text { margin: 0; font: var(--mat-sys-body-medium); }
+    .alliance-text { margin: 10px 0 0; font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
     :host(.side-by-side) .content { flex-wrap: nowrap; align-items: flex-start; }
     :host(.side-by-side) app-playing-card { flex: none; }
     :host(.side-by-side) .details { min-width: 0; }

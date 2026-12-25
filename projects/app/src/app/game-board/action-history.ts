@@ -193,6 +193,9 @@ export function actionHistory(
         }
         break;
       }
+      case 'AllianceCardsGivenEvent':
+        action(tr(event.count === 1 ? 'history.gaveAlliance.one' : 'history.gaveAlliance.other', { seat: name(event.seatId), n: event.count, target: name(event.toSeatId) }));
+        break;
       case 'ResponsePassedEvent': {
         const seat = name(event.seatId);
         const cardNames = (event.allowedCardIds ?? []).map((id) => cardName(id, tr));
