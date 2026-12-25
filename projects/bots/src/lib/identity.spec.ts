@@ -166,10 +166,12 @@ describe('the deals reading', () => {
     expect(ally(s, 'b', 'a')).toBe(false);
   });
 
-  it('the Lord sides with a seat that helped him three times', () => {
-    const s = marked(identityTable(5, { a: 'lord' }, peaches('c', 'a')));
-    expect(ally(s, 'a', 'c')).toBe(true);
-    expect(ally(s, 'a', 'd')).toBe(false);
+  it('at 5 seats Peaches alone do not win the Lord over, as the Traitor plays them too; attacking his attacker as well does', () => {
+    const helped = marked(identityTable(5, { a: 'lord' }, peaches('c', 'a')));
+    expect(ally(helped, 'a', 'c')).toBe(false);
+    const fought = marked(identityTable(5, { a: 'lord' }, [...peaches('c', 'a'), sha('d', 'a'), sha('c', 'd')]));
+    expect(ally(fought, 'a', 'c')).toBe(true);
+    expect(ally(fought, 'a', 'd')).toBe(false);
   });
 
   it('a Loyalist at 5 seats sides with nobody but the Lord, however helpful', () => {

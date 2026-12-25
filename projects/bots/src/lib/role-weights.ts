@@ -11,7 +11,7 @@ export const ROLE_FACTORS: Record<ActKind, FactorTable> = {
   hostile: {
     lord: { loyalist: 0.6, rebel: 1.5, traitor: 1.2 }, // the Lord guesses too, so his attacks say little
     loyalist: { lord: 0.1, loyalist: 0.4, rebel: 2, traitor: 1.5 },
-    rebel: { lord: 3, loyalist: 1.5, rebel: 0.4, traitor: 1 },
+    rebel: { lord: 4, loyalist: 2, rebel: 0.4, traitor: 1 },
     traitor: { lord: 0.4, loyalist: 1, rebel: 1.5 }, // he guards the Lord until the final duel
   },
   help: {
@@ -24,7 +24,7 @@ export const ROLE_FACTORS: Record<ActKind, FactorTable> = {
 
 export const ROLE_READING = {
   actCap: 3, // the same actor, target and kind of act counts at most this often
-  ally: 0.7, // a seat is an ally from this chance of being on the bot's side
+  ally: 0.8, // a seat is an ally from this chance of being on the bot's side
   holdLoyal: 0.18, // the Lord's side holds fire on a seat from this chance of being a Loyalist...
   provokedHoldLoyal: 0.5, // ...or from this one, once the seat attacked the Lord or the bot
   rebelTargetsLoyal: 0.5, // a Rebel attacks a seat other than the Lord from this chance of being a Loyalist

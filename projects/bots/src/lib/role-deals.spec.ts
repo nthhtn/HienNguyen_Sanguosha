@@ -35,8 +35,8 @@ describe('roleChances', () => {
 
   it("the design's example: a Sha at the Lord", () => {
     const s = game(5, { a: 'lord', b: 'loyalist' }, [sha('c', 'a')]);
-    expect(chances(s, 'b', 'c').rebel).toBeCloseTo(0.9375);
-    expect(chances(s, 'b', 'd').rebel).toBeCloseTo(0.53125);
+    expect(chances(s, 'b', 'c').rebel).toBeCloseTo(20 / 21);
+    expect(chances(s, 'b', 'd').rebel).toBeCloseTo(11 / 21);
   });
 
   it('attacking a likely Rebel makes a seat look more loyal', () => {
