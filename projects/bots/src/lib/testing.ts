@@ -1,6 +1,6 @@
 // The bot specs' shared table and drivers (not exported from the package).
 import { getLegalActions, resolve } from 'engine';
-import type { Action, CardInstance, Effect, GameModeDefinition, GameState, GeneralOwner, Kingdom, PendingChoice } from 'engine';
+import type { Action, CardInstance, CardPlayedEvent, Damage, DamageDealtEvent, Effect, EngineEvent, GameModeDefinition, GameState, GeneralOwner, Kingdom, PendingChoice } from 'engine';
 import { buildContentRegistry } from 'content';
 import { botViewOf } from './bot-view';
 import type { BotPolicy } from './policy';
@@ -87,3 +87,12 @@ export const useSkill = (s: GameState, skillId: string) => {
   return act(s, action);
 };
 
+
+// Identity fixtures. Seats are named by letter ('a' is seat-a).
+const sid = (letter: string): string => `seat-${letter}`;
+type PlayExtra = { physical?: CardInstance[]; inResponseTo?: CardPlayedEvent['inResponseTo'] };
+// `from` played a card as `as` at `to`, in the public log.
+export const play = (from: string, as: string, to: string[], extra: PlayExtra = {}): EngineEvent =>
+  ({ kind: 'CardPlayedEvent', seatId: sid(from), card: { as, colour: 'red', physical: extra.physical ?? [] }, targets: to.map((t) => ({ kind: 'seat' as const, seatId: sid(t) })), ...(extra.inResponseTo ? { inResponseTo: extra.inResponseTo } : {}) }) as CardPlayedEvent;
+export const damage = (from: string, to: string, cause?: Damage['cause'], amount = 1): EngineEvent =>
+  ({ kind: 'DamageDealtEvent', damage: { source: { kind: 'seat', seatId: sid(from) }, target: { kind: 'seat', seatId: sid(to) }, amount, nature: 'normal', ...(cause ? { cause } : {}) } }) as DamageDealtEvent;
