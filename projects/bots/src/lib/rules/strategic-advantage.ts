@@ -103,3 +103,19 @@ export const lureTigerRule: BotRule = {
     },
   },
 };
+
+// Burning Camps (early): when more targets than allies burn, the bot an ally itself. Never when it could die of it,
+// nor when a chained target would pass the fire to its side.
+export const burningCampsRule: BotRule = {
+  id: 'burning-camps',
+  play: {
+    when: 'early',
+    pick: (ctx) =>
+      playsOf(ctx, ctx.legal, 'burning-camps').find((p) => {
+        const burnt = targetSeats(ctx, p.targets);
+        if (ctx.me.combinedHp <= 1 && burnt.some((s) => s.id === ctx.me.id)) return false;
+        if (burnt.some((s) => spreadsToOwnSide(ctx, s))) return false;
+        return burnt.filter((s) => isTarget(ctx, s)).length > burnt.filter((s) => !isFoe(ctx, s)).length;
+      }),
+  },
+};

@@ -191,3 +191,21 @@ describe('rules/strategic-advantage: Lure Tiger', () => {
     expect(lures({ ...used, turn: { ...used.turn, cardPlays: { sha: 1 } } })).toBe(false);
   });
 });
+
+describe('rules/strategic-advantage: Burning Camps', () => {
+  type K = 'Wei' | 'Shu' | 'Wu' | 'Qun';
+  const camps = (ks: K[], o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': [card('bc', 'burning-camps')] }, { kingdoms: Object.fromEntries(ks.map((k, i) => [`seat-${'abcdef'[i]}`, k])), seats: ks.length, ...o });
+  const burns = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'bc'; };
+
+  it('burning-camps: played when more foes than allies burn, itself an ally', () => {
+    expect(burns(camps(['Wei', 'Shu', 'Shu', 'Qun']))).toBe(true);
+    expect(burns(camps(['Wei', 'Wei', 'Wei', 'Qun']))).toBe(false);
+  });
+
+  it('burning-camps: kept when chains would carry the fire to its side, or only a held seat burns', () => {
+    expect(burns(chained(camps(['Wei', 'Shu', 'Shu', 'Wei']), 'seat-b', 'seat-d'))).toBe(false);
+    const held = holdingFire(camps(['Wei', 'Shu', 'Qun', 'Wu']), 'seat-b');
+    expect(held.kind).not.toBe('PlayCardAction');
+  });
+});
