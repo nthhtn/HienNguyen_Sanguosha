@@ -50,6 +50,9 @@ export interface Turn {
   // Skills granted until the end of this turn (Paternal Souls): the General in `slot` holds `skillId` too. A new turn is
   // built without the field, so a grant clears itself.
   grantedSkills?: { seatId: string; slot: 'main' | 'deputy'; skillId: string }[];
+  // Seats away from the table for the rest of this turn (SetAwayEffect; read through isAway). A new turn is built
+  // without the field. Absent until a seat goes.
+  away?: string[];
   // The targets a card being played resolves at, when a skill rewrote them after it was played (Persuade): set by
   // SetCardTargetsEffect, read and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardTargets?: Target[];

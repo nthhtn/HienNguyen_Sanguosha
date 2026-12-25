@@ -9,6 +9,7 @@ import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
 import { skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
+import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { usableHandCards } from '../rules/usableCards';
 
@@ -49,6 +50,8 @@ export type Effect =
   // else on the seat stays (marks, gained skills, awakening, silence, forms; a spent Limited skill stays spent).
   // It is not eliminated: no reveal, no role made public. Logs SeatRetreatedEvent.
   | { kind: 'RetreatSeatEffect'; seatId: string; turns: number }
+  // Puts a seat in play away from the table until the end of the turn (Turn.away). Logs SeatAwayEvent; nothing if it already is.
+  | { kind: 'SetAwayEffect'; seatId: string }
   // Brings a retreating seat back into play: HP to its max HP, the Retreat cleared, then it draws `draw` cards.
   | { kind: 'RegroupSeatEffect'; seatId: string; draw: number }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
@@ -412,6 +415,11 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       }
       return { state: current, events };
     }
+    case 'SetAwayEffect': {
+      if (isAway(state, effect.seatId) || !state.seats.some((s) => s.id === effect.seatId && isInPlay(s))) return { state, events: [] };
+      const event: EngineEvent = { kind: 'SeatAwayEvent', seatId: effect.seatId };
+      return { state: { ...state, turn: { ...state.turn, away: [...(state.turn.away ?? []), effect.seatId] }, log: [...state.log, event] }, events: [event] };
+    }
     case 'SetTurnFlagEffect': {
       const { [effect.flag]: _previous, ...others } = state.turn.flags ?? {};
       const flags = effect.value === false ? others : { ...others, [effect.flag]: true };
@@ -696,7 +704,8 @@ export function applyDying(
   const holdsRescue = (seatId: string) =>
     usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
-  const index = effect.order.findIndex((id) => isLiving(id) && (id === seat.id || holdsRescue(id)));
+  // A rescue is a card at the dying seat: none reaches a seat away from the table, and such a seat uses none.
+  const index = isAway(state, seat.id) ? -1 : effect.order.findIndex((id) => isLiving(id) && !isAway(state, id) && (id === seat.id || holdsRescue(id)));
   if (index === -1) {
     const end = seatDied(state, seat.id, effect.killerSeatId, onUnsavedDeath);
     return logged(end.state, end.events);

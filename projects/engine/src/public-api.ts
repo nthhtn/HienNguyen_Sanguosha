@@ -7,6 +7,7 @@ export * from './lib/domain/factories';
 export * from './lib/domain/redact';
 export * from './lib/domain/seatGenerals';
 export * from './lib/domain/inPlay';
+export * from './lib/domain/away';
 export * from './lib/cards/zones';
 export * from './lib/cards/deck';
 export * from './lib/registry/types';

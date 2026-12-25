@@ -193,6 +193,7 @@ export const vi: Messages = {
   'history.deathPenalty.draw': '{seat} rút 1 lá bài vì phạt trận vong',
   'history.deathPenalty.recover': '{seat} hồi 1 Sinh lực vì phạt trận vong',
   'history.retreated': '{seat} hưu chỉnh',
+  'history.luredAway': '{seat} rời khỏi bàn đến hết lượt',
   'history.regrouped': '{seat} trùng chỉnh',
   'history.partnerReward.draw': '{seat} lật ra Hợp kỹ và rút 2 lá bài',
   'history.partnerReward.recover': '{seat} lật ra Hợp kỹ và hồi 1 Sinh lực',

@@ -9,6 +9,7 @@ import { decisionPending, getActingSeatIds, getActiveSeatId, ownSkillChoice } fr
 import { awaitsAcknowledgement } from './judgmentWait';
 import { getLegalGeneralChoices } from './generalSelection';
 import { discardOwed } from './phaseSequence';
+import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { usableHandCards } from './usableCards';
 
@@ -314,7 +315,7 @@ export function sameAbilityOwner(a: AbilityOwner, b: AbilityOwner): boolean {
 // Deputy), then the cards it wears, in zone order.
 export function conversionsOf(state: GameState, seatId: string, registry: ContentRegistry): OwnedConversion[] {
   const seat = state.seats.find((s) => s.id === seatId);
-  if (!seat || !isInPlay(seat)) return [];
+  if (!seat || !isInPlay(seat) || isAway(state, seatId)) return []; // away from the table: no card at all
   const fromSkills = skillsInPlay(state, seatId, registry).flatMap(({ owner, skill, needsReveal }) =>
     (skill.conversions ?? []).map((conversion): OwnedConversion => ({ owner, abilityId: skill.id, conversion, ...(needsReveal ? { needsReveal } : {}) }))
   );

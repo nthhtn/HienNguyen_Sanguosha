@@ -194,6 +194,7 @@ export const en = {
   'history.deathPenalty.draw': '{seat} drew 1 card as the death penalty',
   'history.deathPenalty.recover': '{seat} recovered 1 HP as the death penalty',
   'history.retreated': '{seat} retreated',
+  'history.luredAway': '{seat} is away from the table until the end of the turn',
   'history.regrouped': '{seat} regrouped',
   'history.partnerReward.draw': '{seat} revealed Synergistic Partners and drew 2 cards',
   'history.partnerReward.recover': '{seat} revealed Synergistic Partners and recovered 1 HP',

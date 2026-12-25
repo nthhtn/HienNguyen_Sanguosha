@@ -164,3 +164,30 @@ describe('rules/strategic-advantage: armor', () => {
     expect(decideWith(swapping, s).kind).toBe('EndPhaseAction');
   });
 });
+
+describe('rules/strategic-advantage: Lure Tiger', () => {
+  const six = (hand: ReturnType<typeof card>[], kingdoms: Record<string, 'Wei' | 'Shu'>, more = {}) => table({ 'seat-a:hand': [card('lt', 'lure-tiger'), ...hand], ...more }, { seats: 6, kingdoms });
+  const sha = card('s', 'sha');
+  // Allies on both sides of the bot; the nearest foes, seat-c and seat-e, sit at distance 2.
+  const flanked = { 'seat-b': 'Wei', 'seat-f': 'Wei' } as const;
+
+  it('lure-tiger: takes away the one player that stands between it and a foe', () => {
+    const action = decide(six([sha], flanked));
+    expect(action).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'lt' });
+    expect(seatIdsOf(action)).toEqual(['seat-b']);
+  });
+
+  it('lure-tiger: takes two away when one is not enough', () => {
+    const action = decide(six([sha], { ...flanked, 'seat-c': 'Wei', 'seat-e': 'Wei' }));
+    expect(action).toMatchObject({ cardInstanceId: 'lt' });
+    expect(seatIdsOf(action)).toEqual(['seat-b', 'seat-c']);
+  });
+
+  it('lure-tiger: kept without a Sha, with a foe already in range, or with its Sha used', () => {
+    const lures = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'lt'; };
+    expect(lures(six([], flanked))).toBe(false);
+    expect(lures(six([sha], { 'seat-b': 'Wei' }))).toBe(false);
+    const used = six([sha], flanked);
+    expect(lures({ ...used, turn: { ...used.turn, cardPlays: { sha: 1 } } })).toBe(false);
+  });
+});

@@ -25,6 +25,7 @@ import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
+import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { REWRITE_TARGETS_FLAG } from '../rules/cardFlags';
 
@@ -347,12 +348,15 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
   // A card used by an effect goes through useCard, which logs and queues its own follow-ups.
   // A skill-driven `answering` use skips the card's answerCondition (nothing uses that path today).
   if (current.kind === 'UseCardEffect') {
+    // Away from the table, a seat uses no card and is the target of none; a card left with no target is not used.
+    const targets = state.turn.away ? current.targets.filter((t) => t.kind !== 'seat' || !isAway(state, t.seatId)) : current.targets;
+    if (isAway(state, current.seatId) || (current.targets.length > 0 && targets.length === 0)) return { state: queueFront(state, rewritten.after), events: [] };
     const counted = !!current.counted;
     const used = useCard(
       state,
       current.seatId,
       current.card,
-      { targets: current.targets, counted, ...(counted ? {} : { free: true }), ...(current.answering ? { respondTo: current.answering } : {}) },
+      { targets, counted, ...(counted ? {} : { free: true }), ...(current.answering ? { respondTo: current.answering } : {}) },
       ctx
     );
     return { state: queueFront(used.state, rewritten.after), events: used.events };

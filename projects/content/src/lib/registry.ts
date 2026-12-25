@@ -35,6 +35,7 @@ import { greenDragonBladeCard } from './cards/equipment/green-dragon-blade';
 import { axeCard } from './cards/equipment/axe';
 import { skyScorcherCard } from './cards/equipment/sky-scorcher';
 import { drowningCard } from './cards/drowning';
+import { lureTigerCard } from './cards/lure-tiger';
 import { fightTogetherCard } from './cards/fight-together';
 import { allianceFeastCard } from './cards/alliance-feast';
 import { blazeCard } from './cards/blaze';
@@ -76,7 +77,7 @@ function buildGenerals(): GeneralDefinition[] {
 }
 
 export function buildContentRegistry(): ContentRegistry {
-  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard];
+  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard, lureTigerCard];
   const generals = buildGenerals();
   return {
     cards: new Map(cards.map((c) => [c.id, c])),

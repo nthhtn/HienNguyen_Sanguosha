@@ -1,8 +1,10 @@
-import { isChained } from 'engine';
-import type { Seat } from 'engine';
+import { isChained, usableHandCards } from 'engine';
+import type { GameState, Seat } from 'engine';
+import { shaTargetIds } from 'content';
 import { isEquipUpgrade } from '../card-play';
+import { isShaCard } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
-import { byRank, isFoe, isTarget, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
+import { byRank, eligibleSeatIds, isFoe, isTarget, pickedPlay, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
 
 // The Strategic Advantage cards the bot knows. Allies, foes and targets are as in tools.ts.
 
@@ -79,4 +81,25 @@ export const ironArmorRule: BotRule = {
 export const breastplateRule: BotRule = {
   id: 'breastplate',
   wantsToUse: () => true,
+};
+
+// Lure Tiger (early): only to bring a target into Sha range, when none is there and the bot holds a Sha it has not
+// used this turn. The fewest seats that do it, in turn order; the lured seats themselves cannot be hit.
+export const lureTigerRule: BotRule = {
+  id: 'lure-tiger',
+  play: {
+    when: 'early',
+    pick: (ctx) => {
+      const { view, me, registry } = ctx;
+      if ((view.turn.cardPlays?.['sha'] ?? 0) > 0 || !usableHandCards(view, me.id).some((c) => isShaCard(registry, c.definitionId))) return undefined;
+      const inRange = (state: GameState) => shaTargetIds(state, me.id, registry).some((id) => isTarget(ctx, seatOf(state, id)!));
+      if (inRange(view)) return undefined;
+      const without = (ids: string[]) => ({ ...view, turn: { ...view.turn, away: [...(view.turn.away ?? []), ...ids] } });
+      const plays = playsOf(ctx, ctx.offered, 'lure-tiger');
+      const eligible = eligibleSeatIds(plays);
+      const picks = [...eligible.map((id) => [id]), ...eligible.flatMap((a, i) => eligible.slice(i + 1).map((b) => [a, b]))];
+      const best = picks.find((ids) => inRange(without(ids)));
+      return best && pickedPlay(plays, best);
+    },
+  },
 };

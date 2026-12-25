@@ -139,6 +139,12 @@ export interface SeatRetreatedEvent {
   seatId: string;
 }
 
+// A seat left the table for the rest of the turn (SetAwayEffect): still in play, but no card reaches it or is used by it.
+export interface SeatAwayEvent {
+  kind: 'SeatAwayEvent';
+  seatId: string;
+}
+
 // A retreating seat regrouped (RegroupSeatEffect): back in play at full HP. Its draw is logged after it.
 export interface SeatRegroupedEvent {
   kind: 'SeatRegroupedEvent';
@@ -320,6 +326,7 @@ export type EngineEvent =
   | SeatEliminatedEvent
   | SeatDiedEvent
   | SeatRetreatedEvent
+  | SeatAwayEvent
   | SeatRegroupedEvent
   | SeatRegroupDueEvent
   | SeatTransformedEvent
