@@ -435,6 +435,13 @@ Left by Identity work, but not specific to it.
 
 ## Strategic Advantage add-on pack
 
+- **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
+- **Before it can be switched on:**
+  - The 12 missing pictures below.
+  - Voices for the new Tools, below, or a decision to go without.
+  - A native speaker's review of the Vietnamese text, which is all draft.
+  - The developer's decision.
+
 ### 12 new cards have no picture
 
 - **What is missing.**
@@ -464,6 +471,7 @@ Left by Identity work, but not specific to it.
   - With Sky Scorcher a bot aims at every foe it may, and does not weigh that a dodge ends the Sha.
   - They do not plan a Lure Tiger to split a formation, or to leave a dying foe without a Peach.
   - The Treasure rules (`projects/bots/src/lib/rules/treasures.ts`) are not tuned either. A bot uses Wooden Ox only for a card above its hand limit, and moves it only to an ally with at most 1 hand card.
+  - The alliance mark rule (`projects/bots/src/lib/rules/alliance-marks.ts`) is not tuned. A bot does not weigh what the cards are worth to the receiver, and gives to no one who would not make it draw.
 - **Why it waits.**
   - The design asks for basic rules only, and swapping other armor would change games without the pack.
 - **Revisit when.**
