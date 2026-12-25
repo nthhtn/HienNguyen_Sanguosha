@@ -29,7 +29,7 @@ function makeSeat(overrides: Partial<Seat> = {}): Seat {
   };
 }
 
-function render(seat: Seat, opts: { bigKingdom?: boolean;  name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
+function render(seat: Seat, opts: { away?: boolean; bigKingdom?: boolean; name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
   const fixture = TestBed.createComponent(SeatTile);
   fixture.componentRef.setInput('seat', seat);
   fixture.componentRef.setInput('name', opts.name ?? 'Seat 1');
@@ -45,6 +45,7 @@ function render(seat: Seat, opts: { bigKingdom?: boolean;  name?: string; handCo
   if (opts.stash) fixture.componentRef.setInput('stash', opts.stash);
   if (opts.dying !== undefined) fixture.componentRef.setInput('dying', opts.dying);
   if (opts.bigKingdom !== undefined) fixture.componentRef.setInput('bigKingdom', opts.bigKingdom);
+  if (opts.away !== undefined) fixture.componentRef.setInput('away', opts.away);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -459,5 +460,21 @@ describe('SeatTile', () => {
       expect(src(lubu({ role: 'vanguard', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).toContain('/lubu.webp');
       expect(src(lubu())).toContain('/lubu.webp');
     });
+  });
+});
+
+describe('SeatTile: a lured player (Lure Tiger)', () => {
+  it('stamps the tile Lured Away and dims it', () => {
+    const el = render(makeSeat(), { away: true });
+    expect(el.querySelector('.tile')!.classList).toContain('lured');
+    expect(el.querySelector('.status')!.textContent).toContain('Lured Away');
+    expect(render(makeSeat()).querySelector('.tile')!.classList).not.toContain('lured');
+  });
+
+  it('says only Eliminated once the player is out, and Dying while they are dying', () => {
+    const out = render(makeSeat({ eliminated: true }), { away: true });
+    expect(out.querySelector('.tile')!.classList).not.toContain('lured');
+    expect([...out.querySelectorAll('.status')].map((s) => s.textContent!.trim())).toEqual(['Eliminated']);
+    expect(render(makeSeat({ combinedHp: 0 }), { away: true }).querySelector('.status')!.textContent).toContain('Dying');
   });
 });

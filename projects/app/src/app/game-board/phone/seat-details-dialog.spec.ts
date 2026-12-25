@@ -176,6 +176,12 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Eliminated');
   });
 
+  it('says Lured Away for a player away from the table (Lure Tiger)', () => {
+    const s = state(revealed());
+    const { el } = render({ ...s, turn: { ...s.turn, away: [revealed().id] } });
+    expect(el.querySelector('.states')!.textContent).toContain('Lured Away');
+  });
+
   it('says Retreat with the turns left instead of Dying, for a retreating seat at 0 HP (Hulao Gate)', () => {
     const { el } = render(state(revealed({ combinedHp: 0, retreat: { turnsLeft: 2 } })));
     const states = el.querySelector('.states')!.textContent!;

@@ -243,6 +243,7 @@ describe('HandView', () => {
     const pair = (first: string, second: string): Action => ({
       kind: 'PlayCardAction', seatId: 'seat-0', cardInstanceId: 'c-peach', targets: [{ kind: 'seat', seatId: first }, { kind: 'seat', seatId: second }],
     });
+    fixture.componentRef.setInput('registry', { ...registry, cards: new Map([...registry.cards, ['peach', { ...registry.cards.get('peach')!, pairedTargets: true as const }]]) });
     fixture.componentRef.setInput('actions', [pair('seat-1', 'seat-0'), pair('seat-1', 'seat-2'), pair('seat-2', 'seat-1')]);
     fixture.detectChanges();
     playButton('c-peach').click();

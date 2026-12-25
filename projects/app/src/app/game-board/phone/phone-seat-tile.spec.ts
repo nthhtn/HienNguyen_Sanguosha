@@ -99,6 +99,15 @@ describe('PhoneSeatTile', () => {
     expect(render(testSeat('seat-3', 3, { retreat: { turnsLeft: 3 } })).querySelector('.retreat-turns')!.textContent).toBe('3 turns left');
   });
 
+  it('stamps a lured player Lured Away, but only Eliminated once they are out (Lure Tiger)', () => {
+    const el = render(testSeat('seat-3', 3), { away: true });
+    expect(el.querySelector('.tile')!.classList).toContain('lured');
+    expect(el.querySelector('.stamp')!.textContent).toContain('Lured Away');
+    const out = render(testSeat('seat-3', 3, { eliminated: true }), { away: true });
+    expect(out.querySelector('.tile')!.classList).not.toContain('lured');
+    expect([...out.querySelectorAll('.stamp')].map((s) => s.textContent!.trim())).toEqual(['Eliminated']);
+  });
+
   it("shows no form title on Lü Bu's tile, in either form", () => {
     expect(render(testSeat('seat-3', 3, { role: 'lubu' })).querySelector('.lubu-form')).toBeNull();
     expect(render(testSeat('seat-3', 3, { role: 'lubu', marks: { [LUBU_FLIPPED_MARK]: 1 } })).textContent).not.toContain('Enraged God of War');

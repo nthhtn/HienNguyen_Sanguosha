@@ -17,6 +17,7 @@ export const coerceCard: CardDefinition = {
   id: 'coerce',
   name: 'Coerce',
   category: 'tool',
+  pairedTargets: true,
   legalPlayTargets: (state, ctx, registry) => {
     const living = state.seats.filter(isInPlay).sort((a, b) => a.index - b.index);
     const wearsWeapon = (holderId: string) => {

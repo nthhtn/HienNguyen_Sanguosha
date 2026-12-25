@@ -82,6 +82,9 @@ export interface CardDefinition {
   // A Tool's rule on one target, once its Wuxie check has passed
   // (ToolRuleEffect). Its effects go to the front of the queue.
   onTarget?(state: GameState, ctx: ToolTargetContext, registry: ContentRegistry): unknown[];
+  // Its plays name two targets with different parts, chosen one after the other (Coerce: who holds the weapon, then who is
+  // attacked). Without it, a play of several targets is one choice.
+  pairedTargets?: true;
   // A delayed Tool: play() puts it in a judgment area, so playing it doesn't
   // send it to the discard pile (like Equipment).
   delayed?: boolean;

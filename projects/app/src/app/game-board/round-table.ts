@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CardInstance, GameState, Seat, isSeatDying } from 'engine';
+import { CardInstance, GameState, Seat, isAway, isSeatDying } from 'engine';
 import { actionHistory, latestSequence } from './action-history';
 import { waitingLine } from './response-description';
 import { seatName } from '../labels';
@@ -90,6 +90,7 @@ const STATUS_HEIGHT = 24;
             [isResponding]="p.seat.id === respondingSeatId(state())"
             [isBot]="botSeatIds().includes(p.seat.id)"
             [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
+            [away]="isAway(state(), p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
             [underCount]="handCount(p.seat.underTreasure?.zoneId ?? '')"
@@ -163,6 +164,7 @@ const STATUS_HEIGHT = 24;
 })
 export class RoundTable {
   protected readonly respondingSeatId = respondingSeatId;
+  protected readonly isAway = isAway;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);

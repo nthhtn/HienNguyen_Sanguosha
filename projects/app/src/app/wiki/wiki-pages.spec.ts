@@ -181,11 +181,11 @@ describe('Wiki pages', () => {
     expect(seal.querySelector('.text')!.textContent).toContain('Ascertain');
   });
 
-  it('marks a Strategic Advantage card that is still missing as not in the game yet', async () => {
+  it('marks every Strategic Advantage Tool as in the game', async () => {
     const { el } = await open('/wiki/kingdom-wars/tools');
-    const badge = el().querySelector('article.entry[data-id="burning-camps"] .badge')!;
-    expect(badge.textContent).not.toBe('');
-    expect(badge.classList).not.toContain('on');
+    for (const id of ['lure-tiger', 'burning-camps', 'imperial-order', 'threaten-emperor']) {
+      expect(el().querySelector(`article.entry[data-id="${id}"] .badge`)!.classList).toContain('on');
+    }
   });
 
   it.each([
@@ -197,7 +197,8 @@ describe('Wiki pages', () => {
     harness.detectChanges();
     const page = el().querySelector('.rules-page')!;
     const headings = [...page.querySelectorAll('h3')].map((h) => h.textContent!.trim());
-    expect(headings[1]).toBe(heading);
+    expect(headings).toHaveLength(4);
+    expect(headings[3]).toBe(heading);
     expect([...page.querySelectorAll('h4')].map((h) => h.textContent!.trim())).toEqual(names);
     expect(page.querySelector('ul')!.textContent).toContain(bigLine);
   });

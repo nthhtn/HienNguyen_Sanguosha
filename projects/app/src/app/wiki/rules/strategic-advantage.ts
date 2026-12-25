@@ -7,7 +7,7 @@ import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneSeat, SceneForce } from './scene/scene-seat';
 
-// The add-on pack's rules: what it is, big and small Kingdoms with one example table, and Treasures.
+// The add-on pack's rules: what it is, big and small Kingdoms and formations with an example table each, Lure Tiger, and Treasures.
 @Component({
   selector: 'app-rules-strategic-advantage',
   imports: [BigKingdomCrown, RichText, TPipe, SceneFrame, SceneGeneral, SceneSeat],
@@ -15,7 +15,6 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
   template: `
     <h2>{{ 'nav.rules.strategicAdvantage' | t }}</h2>
     <p class="lead">{{ 'rules.strategicAdvantage.lead' | t }}</p>
-    <p>{{ 'rules.strategicAdvantage.partial' | t }}</p>
 
     <h3>{{ 'rules.strategicAdvantage.kingdomsTitle' | t }}</h3>
     <ul>
@@ -42,6 +41,37 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
       <p>{{ 'rules.strategicAdvantage.example' | t }}</p>
     </app-scene>
 
+    <h3>{{ 'rules.strategicAdvantage.formationsTitle' | t }}</h3>
+    <ul>
+      @for (rule of formationRules; track rule) {
+        <li><app-rich [key]="rule" /></li>
+      }
+    </ul>
+
+    <app-scene caption="rules.strategicAdvantage.formationCap">
+      <div class="scene-row top">
+        @for (seat of formationSeats; track seat.n) {
+          <figure class="fig">
+            <app-scene-seat [general]="seat.general" [n]="seat.n" [force]="seat.force" />
+            <figcaption class="size">{{ seat.row | t }}</figcaption>
+          </figure>
+        }
+        <figure class="fig">
+          <app-scene-general id="hidden" size="small" />
+          <b>{{ 'label.seat' | t: { n: 4 } }}</b>
+          <figcaption class="size">{{ 'rules.strategicAdvantage.rowOfOne' | t }}</figcaption>
+        </figure>
+      </div>
+      <p>{{ 'rules.strategicAdvantage.formationExample' | t }}</p>
+    </app-scene>
+
+    <h3>{{ 'rules.strategicAdvantage.lureTitle' | t }}</h3>
+    <ul>
+      @for (rule of lureRules; track rule) {
+        <li><app-rich [key]="rule" /></li>
+      }
+    </ul>
+
     <h3>{{ 'rules.strategicAdvantage.treasuresTitle' | t }}</h3>
     <p>{{ 'rules.strategicAdvantage.treasure' | t }}</p>
     @for (treasure of treasures; track treasure.id) {
@@ -66,6 +96,13 @@ export class RulesStrategicAdvantage {
     'rules.strategicAdvantage.jadeSeal',
     'rules.strategicAdvantage.none',
     'rules.strategicAdvantage.when',
+  ];
+  protected readonly formationRules: MessageKey[] = ['rules.strategicAdvantage.formation', 'rules.strategicAdvantage.formationGaps', 'rules.strategicAdvantage.formationAlone'];
+  protected readonly lureRules: MessageKey[] = ['rules.strategicAdvantage.lureAway', 'rules.strategicAdvantage.lurePeach', 'rules.strategicAdvantage.lureStill'];
+  protected readonly formationSeats: { n: number; general: string; force: SceneForce; row: MessageKey }[] = [
+    { n: 1, general: 'cao-cao', force: 'Wei', row: 'rules.strategicAdvantage.inFormation' },
+    { n: 2, general: 'guo-jia', force: 'Wei', row: 'rules.strategicAdvantage.inFormation' },
+    { n: 3, general: 'liu-bei', force: 'Shu', row: 'rules.strategicAdvantage.rowOfOne' },
   ];
   protected readonly treasures: { id: string; rules: MessageKey[] }[] = [
     {

@@ -104,6 +104,16 @@ describe('foldEvent', () => {
     expect(zone(next, 'discardPile').cards).toEqual([face]);
   });
 
+  it('a player lured away is away from that beat until the next turn begins', () => {
+    const start = fourSeats();
+    const lured = foldEvent(start, { kind: 'SeatAwayEvent', seatId: 'b' }, start);
+    expect(lured.turn.away).toEqual(['b']);
+    expect(foldEvent(lured, { kind: 'SeatAwayEvent', seatId: 'c' }, start).turn.away).toEqual(['b', 'c']);
+    const next = foldEvent(lured, { kind: 'TurnAdvancedEvent', seatId: 'b' } as EngineEvent, start);
+    expect(next.turn.ownerSeatId).toBe('b');
+    expect('away' in next.turn).toBe(false);
+  });
+
   it('a Retreat copies the seat’s status from the target: out of play, its chain and HP reset silently', () => {
     const start = fourSeats();
     const before: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, chained: true as const, faceDown: true as const } : s)) };

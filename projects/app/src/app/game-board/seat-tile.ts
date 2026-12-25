@@ -32,6 +32,7 @@ import { SpriteEffect } from './sprite-effect';
       [class.responding]="isResponding()"
       [class.eliminated]="seat().eliminated"
       [class.retreating]="!!seat().retreat"
+      [class.lured]="lured()"
       [class.viewer]="isViewer()"
       [class.dying]="showDying()"
       [class.hit]="cue()?.impact === 'hit'"
@@ -193,6 +194,8 @@ import { SpriteEffect } from './sprite-effect';
         <div class="status force-status retreat-status" role="status" [attr.data-force]="force()" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></div>
       } @else if (showDying()) {
         <div class="status force-status dying" [attr.data-force]="force()">{{ 'seat.dying' | t }}</div>
+      } @else if (lured()) {
+        <div class="status force-status" role="status" [attr.data-force]="force()">{{ 'seat.luredAway' | t }}</div>
       } @else if (isResponding()) {
         <div class="status force-status" [attr.data-force]="force()">{{ 'seat.responding' | t }}</div>
       }
@@ -222,8 +225,10 @@ import { SpriteEffect } from './sprite-effect';
     .tile.responding { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(230 81 0 / 70%); }
     /* Faded, but the status line keeps its force colour. */
     .tile.eliminated > :not(.status):not(.callout):not(.float), .tile.retreating > :not(.status):not(.callout):not(.float) { opacity: 0.45; filter: grayscale(1); }
+    /* Lured away: faded, but in colour, as it is back next turn. */
+    .tile.lured > :not(.status):not(.callout):not(.float) { opacity: 0.45; }
     /* The Eliminated line is stamped over the greyed tile. */
-    .tile.eliminated .status, .tile.retreating .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
+    .tile.eliminated .status, .tile.retreating .status, .tile.lured .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
     .retreat-turns { display: block; font-size: 0.55em; letter-spacing: 0; text-transform: none; text-align: center; }
     /* A seat outside the current resolution steps back. */
     .tile { transition: opacity 0.25s; }
@@ -342,6 +347,9 @@ export class SeatTile {
   readonly isBot = input(false);
   // Whether the seat's Kingdom is a big one, where the game marks it (big-kingdom.ts).
   readonly bigKingdom = input(false);
+  // Whether the seat is away from the table until the end of the turn (Lure Tiger).
+  readonly away = input(false);
+  protected readonly lured = computed(() => this.away() && !this.seat().eliminated);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
   // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
