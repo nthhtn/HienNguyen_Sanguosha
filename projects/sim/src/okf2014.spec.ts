@@ -10,10 +10,10 @@ const rules = { addOnPackIds: ['okf'], deck: 'identity', judgmentNotice: true, l
 const seatIds = (n: number) => Array.from({ length: n }, (_, i) => `seat-${i}`);
 
 // Plays seeded 8-seat games until the General has fired every listed skill, checking the invariants on the way.
-function playUntilFired(generalId: string, skillIds: string[]) {
+function playUntilFired(generalId: string, skillIds: string[], maxSeeds = 1500) {
   const failures: string[] = [];
   const fired = new Set<string>();
-  for (let seed = 1; seed <= 1500 && fired.size < skillIds.length; seed++) {
+  for (let seed = 1; seed <= maxSeeds && fired.size < skillIds.length; seed++) {
     const initial = createGame(identityMode, registry, seatIds(8), seed, rules);
     const { finalState } = runGame(initial, ctx, seed * 71 + 3, 30000, 'rule-based');
     const violations = checkInvariants(finalState, registry);
@@ -74,7 +74,8 @@ describe('simulated Identity games with the OKF 2014 Generals', () => {
   }, 2400000);
 
   it('rule-based bots: Lady Cai, once chosen, fires both skills with no invariant broken', () => {
-    playUntilFired('lady-cai', ['eavesdrop', 'surrender']);
+    // Surrender needs her badly hurt, and she is seldom dealt: with the 2015 pool it first fires at game 1686.
+    playUntilFired('lady-cai', ['eavesdrop', 'surrender'], 2500);
   }, 2400000);
 
   it('rule-based bots: Wu Yi, once chosen, fires Distant Charge with no invariant broken', () => {
