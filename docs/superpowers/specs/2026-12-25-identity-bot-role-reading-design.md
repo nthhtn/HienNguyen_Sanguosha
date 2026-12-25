@@ -1,7 +1,7 @@
 # Identity Bots: Weighing Role Deals and Protecting the Lord
 
 - **Date:** 2026-12-25
-- **Size:** A project. The developer picked the approach ("Weigh role deals", option B); this document awaits approval.
+- **Size:** A project. The developer picked the approach ("Weigh role deals", option B); approved and built on 2026-12-25; see [Results](#results).
 - **Builds on:** `docs/architecture/how-bots-decide.md` (section 10) and `2026-12-07-identity-bot-grudge-design.md`.
 
 ## Intent and why
@@ -169,3 +169,64 @@ At 5 seats (a Lord, a Loyalist, two Rebels, a Traitor), Seat 1 is the Loyalist:
 - Caching.
 - Tuning the tables and thresholds within the shape above. Final values are recorded here under Results.
 - Updating `how-bots-decide.md`, `bots-and-simulation.md` and the Identity bot entries in `docs/deferrals.md`.
+
+## Results
+
+Judged on 2026-12-25, on 500 games at each of 5 to 8 seats (seeds 10001 to 10500), `rule-based` against `rule-based-v7`.
+
+**Final values.** These replace the starting values above:
+
+- **Ally threshold:** 0.8 (was 0.7).
+- **A Rebel's hostile act:** 4 at the Lord (was 3) and 2 at a Loyalist (was 1.5).
+- **The example** now reads 95% Rebel for Seat 2 and 52% for Seats 3 and 4.
+- **Consequence:** At 5 seats the Lord does not trust a seat for its Peaches alone, because the Traitor plays them too. He does once that seat also attacks his attacker.
+
+**Gates.** All met, with 0 unfinished games:
+
+| Side with the new bot | Wins | With `rule-based-v7` | Difference (95% interval) |
+|---|---|---|---|
+| Lord side | 50.4% | 43.0% | +7.3 (+5.0 to +9.7) |
+| Rebels | 51.9% | 46.2% | +5.6 (+3.3 to +7.9) |
+| Traitor | 12.1% | 10.8% | +1.4 (+0.3 to +2.4) |
+
+- **The Lord's attacks at Loyalists:** 3.3% (was 8.2%).
+- **Ally reads:** 95% right over all sides: 99% for Rebels, 85% for the Lord side. The Lord side is weakest at 5 and 6 seats (67% and 71%), where the Traitor looks loyal.
+- **Speed:** About 7% more time per action at 8 seats.
+
+**Lord side by seat count:**
+
+| Seats | New | Old | Difference (95% interval) |
+|---|---|---|---|
+| 5 | 63.4% | 56.6% | +6.8 (+1.9 to +11.7) |
+| 6 | 33.4% | 30.4% | +3.0 (-1.6 to +7.6) |
+| 7 | 66.0% | 57.6% | +8.4 (+3.8 to +13.0) |
+| 8 | 38.6% | 27.4% | +11.2 (+6.5 to +15.9) |
+
+**Balance.** Every seat on the new bot, `identity-balance 500 4-8 rule-based 10001`:
+
+| Seats | Lord side | Rebel | Traitor |
+|---|---|---|---|
+| 4 | 12.0% | 60.0% | 28.0% |
+| 5 | 62.0% | 20.4% | 17.6% |
+| 6 | 30.2% | 59.2% | 10.6% |
+| 7 | 54.6% | 35.4% | 10.0% |
+| 8 | 29.8% | 67.2% | 3.0% |
+
+Rebels at 5 seats stay above the old 15% line.
+
+**Tuning trials.** 300 games at each of 5 to 8 seats (seeds 1 to 300), pooled difference in points. The Traitor's stayed at +0.2 or +0.3 throughout.
+
+| Trial | Lord side | Rebels | Kept |
+|---|---|---|---|
+| Starting values | +9.9 | +1.8 | - |
+| `holdLoyal` 0.15 | +9.6 | +1.8 | No |
+| `holdLoyal` 0.24 | +7.8 | +1.8 | No |
+| `holdLoyal` 0.3 | +4.0 | +1.8 | No |
+| `ally` 0.6 | +9.8 | +1.8 | No |
+| `ally` 0.8 | +10.2 | +1.7 | Yes, and on for every trial below |
+| `rebelTargetsLoyal` 0.35 | +10.2 | -1.8 | No |
+| `rebelTargetsLoyal` 0.65 | +10.2 | +1.8 | No |
+| Loyalist at Rebel 3, Rebel at Rebel 0.25 | +7.2 | +2.1 | No |
+| Weaker evidence from the Lord's attacks | +10.2 | +1.8 | No |
+| Rebel at the Lord 4, at a Loyalist 2 | +10.9 | +2.2 | Yes |
+| Loyalist helps the Lord 4, Traitor 1.5 | +10.4 | +1.7 | No |
