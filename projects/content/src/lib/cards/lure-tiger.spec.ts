@@ -86,6 +86,26 @@ describe('Lure Tiger', () => {
     expect(lightningOutcome(away(two, 'seat-b'), 'seat-a', judged, registry)).toBe('stays');
   });
 
+  it('Amass passes over an away ally', () => {
+    const kingdoms = { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wei', 'seat-e': 'Qun' } as const;
+    let s = play(away(six({ 'seat-a:hand': [card('am', 'amass')], drawPile: Array.from({ length: 8 }, (_, i) => card(`x${i}`, 'shan', 'heart', 2)) }, { kingdoms }), 'seat-b'), 'am');
+    const discarding: string[] = [];
+    while (s.pendingSelection) {
+      discarding.push(s.pendingSelection.seatId);
+      s = kw.select(s, ...s.pendingSelection.eligibleIds.slice(0, 2));
+    }
+    expect(discarding).toEqual(['seat-a', 'seat-c']);
+  });
+
+  it('Sow Discord: an away seat is neither pick, and it is not offered with only one other man left', () => {
+    const her = (seats: number) => away(six({ 'seat-a:hand': [card('k', 'shan')] }, { seats, generals: { 'seat-a': ['diao-chan', 'filler-xu-huang'] } }), 'seat-b');
+    let s = kw.select(useSkill(her(4), 'seat-a', 'sow-discord'), 'k');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-c', 'seat-d']);
+    s = choose(s, 'seat-c');
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(['seat-d']);
+    expect(legal(her(3), 'seat-a').some((a) => a.kind === 'UseSkillAction')).toBe(false);
+  });
+
   it('an away seat is not asked for Wuxie or a rescue, and can convert nothing', () => {
     const s = away(six({ 'seat-a:hand': [card('d', 'draw-two')], 'seat-b:hand': [card('w', 'wuxie')] }), 'seat-b');
     expect(play(s, 'd').pendingResponse).toBeNull();

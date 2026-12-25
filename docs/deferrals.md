@@ -478,6 +478,24 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - Players pick the wrong group, or the play menu is next reworked.
 
+### A dead player still gets an extra turn they were granted
+
+- **What is missing.**
+  - A player who gains an extra turn (Threaten Emperor, Liu Shan) and dies before it starts still has an empty turn. A turn number is spent, and the order then goes on correctly.
+- **Why it waits.**
+  - It is rare, blocks nothing, and is older than the pack.
+- **Revisit when.**
+  - The turn order is next changed: Skip eliminated seats when `advanceTurn` takes one from `extraTurnStack`.
+
+### Descend into Chaos asks a lured player for nothing
+
+- **What is missing.**
+  - A lured player is asked to pick a target and then for a Sha they cannot play. They lose 1 HP either way.
+- **Why it waits.**
+  - The outcome is right; only the two prompts are wasted.
+- **Revisit when.**
+  - The skill or Lure Tiger is next changed.
+
 ### Screen readers miss the crown on a phone seat
 
 - **What is missing.**

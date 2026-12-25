@@ -416,7 +416,8 @@ Where the build differs from the text above, or settles what it left open.
 
 - **All 52 cards are dealt.** The alliance marks still do nothing.
 - **Lure Tiger:**
-  - Harvest, Peach Garden and Lightning skip a lured player, as they target each player in turn. Ruled on 2026-12-25.
+  - Harvest, Peach Garden and Lightning skip a lured player, as they target each player in turn. Ruled on 2026-12-25. Amass does too.
+  - Diao Chan's Sow Discord takes no lured player: One can neither use the Duel nor be its target.
   - A lured player who is dying is shown as Dying on the board, not as Lured Away.
 - **Burning Camps:**
   - A player in the row whom it cannot target is left out, and the others still burn. Ruled on 2026-12-25.
