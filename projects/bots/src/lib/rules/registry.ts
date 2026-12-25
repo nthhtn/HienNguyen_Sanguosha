@@ -55,6 +55,8 @@ export interface BotFeatures {
   noWaste: boolean;
   // Whether the bot decides to answer a hit or take it, and refuses losing Duels (rule C); only with `noWaste`.
   answerRule: boolean;
+  // How an Identity bot reads hidden roles: by weighing role deals; absent, by the older loyalty score.
+  roleReading?: 'deals';
 }
 
 export const NO_FEATURES: BotFeatures = { rules: null, tableReading: false, noWaste: false, answerRule: false };

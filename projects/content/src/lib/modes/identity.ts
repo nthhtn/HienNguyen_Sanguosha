@@ -1,5 +1,6 @@
 import type { ContentRegistry, Effect, GameModeDefinition, GameState, GeneralsChosenEvent, RngState, SeatEliminatedEvent, SkillTrigger } from 'engine';
 import { shuffle, isInPlay } from 'engine';
+import { generalsData } from '../../../data/generals';
 import { generalPool } from './guozhan';
 import { roleModeTable } from './setupHelpers';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, spareDealTrigger } from './commonTriggers';
@@ -28,6 +29,10 @@ const GOD_PACK_ID = 'god';
 export function godGenerals(registry: ContentRegistry, addOnPackIds: readonly string[] = []): string[] {
   return addOnPackIds.includes(GOD_PACK_ID) ? generalPool(registry, 'identity', addOnPackIds).filter((id) => registry.generals.get(id)?.pack === GOD_PACK_ID) : [];
 }
+
+// Whether a General is a God General. Only the Traitor is ever dealt one, so a face-up one names him to everybody.
+export const isGodGeneral = (generalId: string): boolean =>
+  Object.prototype.hasOwnProperty.call(generalsData, generalId) && generalsData[generalId].pack === GOD_PACK_ID;
 
 // Candidates each seat is dealt: other seats get 5, or 3 when the pool is too small for 5 each.
 const OTHERS_FULL = 5;

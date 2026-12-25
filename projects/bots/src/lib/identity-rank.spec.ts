@@ -1,9 +1,9 @@
 import type { CardPlayedEvent, DamageDealtEvent, EngineEvent, GameState, Seat } from 'engine';
 import { HOLD_FIRE } from './helpers';
-import { hostileActsAgainstLord } from './identity';
+import { hostileActsAgainstLord, markDealsReading } from './identity';
 import { identityRankFor } from './identity-rank';
 import { tableRankFor } from './table-rank';
-import { registry, table } from './testing';
+import { identityTable, play, registry, seatOf, table } from './testing';
 
 const rank = identityRankFor(registry);
 const seatT = (seatId: string) => ({ kind: 'seat' as const, seatId });
@@ -104,5 +104,57 @@ describe('identity target ranking', () => {
     const t = tableRankFor(registry);
     expect(t(s, at(s, 'seat-b'), at(s, 'seat-c'))).toBe(HOLD_FIRE);
     expect(t(s, at(s, 'seat-b'), at(s, 'seat-a'))).toBe(score(s, 'seat-b', 'seat-a'));
+  });
+});
+
+describe('identity target ranking by role chances', () => {
+  const at = (n: number, roles: Record<string, string>, log: EngineEvent[] = [], dead: string[] = []): GameState => {
+    const s = identityTable(n, roles, log, dead);
+    markDealsReading(s);
+    return s;
+  };
+  const rankOf = (s: GameState, me: string, target: string) => rank(s, seatOf(s, me), seatOf(s, target));
+
+  it('the Lord holds fire on unknown seats at 5 to 8 seats, and attacks at once at 4', () => {
+    for (const n of [5, 6, 7, 8]) expect(rankOf(at(n, { a: 'lord' }), 'a', 'c')).toBe(HOLD_FIRE);
+    expect(rankOf(at(4, { a: 'lord' }), 'a', 'c')).toBeGreaterThan(HOLD_FIRE);
+  });
+
+  it('a Loyalist attacks at once at 5, 6 and 8 seats, waits at 7, and never at the Lord', () => {
+    for (const n of [5, 6, 8]) expect(rankOf(at(n, { a: 'lord', b: 'loyalist' }), 'b', 'c')).toBeGreaterThan(HOLD_FIRE);
+    expect(rankOf(at(7, { a: 'lord', b: 'loyalist' }), 'b', 'c')).toBe(HOLD_FIRE);
+    expect(rankOf(at(5, { a: 'lord', b: 'loyalist' }), 'b', 'a')).toBe(HOLD_FIRE);
+  });
+
+  it('the Lord attacks a seat that attacked him', () => {
+    expect(rankOf(at(5, { a: 'lord' }, [play('c', 'sha', ['a'])]), 'a', 'c')).toBeGreaterThan(HOLD_FIRE);
+  });
+
+  it('the Lord hits back at a seat that may be loyal only while that chance is under a half', () => {
+    // One attack and two Peaches at 5 seats leave c about 35% loyal: over the usual limit, under the provoked one.
+    const mixed = [play('c', 'sha', ['a']), play('c', 'peach', ['a']), play('c', 'peach', ['a'])];
+    expect(rankOf(at(5, { a: 'lord' }, mixed), 'a', 'c')).toBeGreaterThan(HOLD_FIRE);
+    // At 7 seats with only 2 Loyalists and a Rebel left among c, f and g, the same acts leave c almost surely loyal.
+    const helped = at(7, { a: 'lord', b: 'rebel', d: 'rebel', e: 'traitor' }, [play('c', 'sha', ['a']), play('c', 'peach', ['a']), play('c', 'peach', ['a'])], ['b', 'd', 'e']);
+    expect(rankOf(helped, 'a', 'c')).toBe(HOLD_FIRE);
+  });
+
+  it('the Lord ranks a likely Rebel above the likely Traitor', () => {
+    const s = at(4, { a: 'lord', b: 'rebel' }, [play('c', 'duel', ['a'])], ['b']);
+    expect(rankOf(s, 'a', 'c')).toBeGreaterThan(rankOf(s, 'a', 'd'));
+  });
+
+  it('a Rebel aims at the Lord first, then a likely Loyalist, and holds on the rest', () => {
+    const s = at(5, { a: 'lord', b: 'rebel' }, [play('c', 'peach', ['a']), play('d', 'sha', ['a'])]);
+    expect(rankOf(s, 'b', 'a')).toBeGreaterThan(rankOf(s, 'b', 'c'));
+    expect(rankOf(s, 'b', 'c')).toBeGreaterThan(HOLD_FIRE);
+    expect(rankOf(s, 'b', 'd')).toBe(HOLD_FIRE);
+  });
+
+  it('the Traitor holds on the Lord until he is the last other seat, and prefers likely Rebels', () => {
+    const s = at(5, { a: 'lord', b: 'traitor' }, [play('c', 'sha', ['a'])]);
+    expect(rankOf(s, 'b', 'a')).toBe(HOLD_FIRE);
+    expect(rankOf(s, 'b', 'c')).toBeGreaterThan(rankOf(s, 'b', 'd'));
+    expect(rankOf(at(5, { a: 'lord', b: 'traitor' }, [], ['c', 'd', 'e']), 'b', 'a')).toBeGreaterThan(HOLD_FIRE);
   });
 });
