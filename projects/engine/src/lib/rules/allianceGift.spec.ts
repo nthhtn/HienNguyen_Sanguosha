@@ -96,7 +96,7 @@ describe('giving marked cards: the gift', () => {
     const extra = advanceToDecision({ ...table(undefined, [], 'Start'), turn: { ...table().turn, flags: { [EXTRA_PLAY_FLAG]: true } } }, ctx).state;
     expect('phaseUses' in extra.turn).toBe(false);
     let s = act(extra, give(['m1']));
-    expect(s.turn.phaseUses).toEqual({ 'seat-a/alliance-gift': 1 });
+    expect(s.turn.phaseUses).toEqual({ 'seat-a/marked-gift': 1 });
     expect(offers(s)).toEqual([]);
     expect(() => act(s, give(['m2']))).toThrow('can’t give');
     s = act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });

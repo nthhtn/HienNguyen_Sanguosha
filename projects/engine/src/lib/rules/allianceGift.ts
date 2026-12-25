@@ -6,9 +6,10 @@ import { decisionPending } from './activeSeat';
 
 export type GiveAllianceCards = Extract<Action, { kind: 'GiveAllianceCardsAction' }>;
 
-// The key a seat's gifts are counted under in Turn.phaseUses.
+// The key a seat's gifts are counted under in Turn.phaseUses. Without the word 'alliance': a skill has that id, and views
+// hide a face-down General's skill ids inside keys.
 export function allianceGiftKey(seatId: string): string {
-  return `${seatId}/alliance-gift`;
+  return `${seatId}/marked-gift`;
 }
 
 // The gift of marked cards `seatId` may make now: in its own Play Phase with nothing pending, under the rule's limit, with a
