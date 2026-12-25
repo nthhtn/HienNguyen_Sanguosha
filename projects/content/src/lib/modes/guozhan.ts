@@ -1,4 +1,5 @@
 import type {
+  DeckSpecEntry,
   GameModeDefinition,
   GameState,
   ContentRegistry,
@@ -12,6 +13,7 @@ import type {
 import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle, isInPlay } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { packCardData, packDeckEntries } from '../packs';
+import type { PackPrinting } from '../packs';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
@@ -90,9 +92,10 @@ function dealCandidates(seatIds: string[], registry: ContentRegistry, poolIds: s
 // Cards go in registry order, so a deck's order (and with it a seeded shuffle)
 // does not depend on how its data file is ordered. A card's copies from the ticked
 // add-on packs follow the deck's own.
-export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, addOnPackIds: readonly string[] = []) {
+export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, addOnPackIds: readonly string[] = []): DeckSpecEntry[] {
   const entries = new Map(deck.entries.map((e) => [e.cardId, e]));
   const packEntries = addOnPackIds.flatMap(packDeckEntries);
+  const copyOf = (definitionId: string, { suit, rank, alliance }: PackPrinting): DeckSpecEntry => ({ definitionId, suit, rank, ...(alliance ? { alliance } : {}) });
   return [...registry.cards.keys()].flatMap((cardId) => {
     // A card marked outOfDeck (made only by a skill) is never dealt.
     if (registry.cards.get(cardId)?.outOfDeck) return [];
@@ -102,11 +105,11 @@ export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, a
       // The Identity deck holds every playable card, but none that only the Kingdom Wars deck or a pack has;
       // other decks may hold fewer.
       const elsewhere = deck.id !== 'identity' || !!kingdomWarsCardData(cardId) || !!packCardData(cardId);
-      if (elsewhere) return added.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+      if (elsewhere) return added.map((printing) => copyOf(cardId, printing));
     }
     // A card with no printings would silently never be dealt.
     if (!entry || entry.printings.length === 0) throw new Error(`Card "${cardId}" has no printings in the data, so it cannot be put in the deck`);
-    return [...entry.printings, ...added].map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+    return [...entry.printings, ...added].map((printing) => copyOf(cardId, printing));
   });
 }
 
