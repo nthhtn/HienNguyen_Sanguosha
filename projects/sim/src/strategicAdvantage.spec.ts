@@ -5,8 +5,9 @@ import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
 import { checkCardPlacement, checkInvariants, checkRestingState } from './invariants';
 
-// The pack's cards that work so far and are not in the Kingdom Wars deck without it.
-const PACK_CARDS = ['drowning', 'fight-together', 'alliance-feast', 'iron-armor', 'breastplate', 'jing-fan', 'wooden-ox', 'jade-seal'];
+// The pack's cards that are not in the Kingdom Wars deck without it.
+const PACK_CARDS = ['drowning', 'fight-together', 'alliance-feast', 'iron-armor', 'breastplate', 'jing-fan', 'wooden-ox', 'jade-seal',
+  'lure-tiger', 'burning-camps', 'imperial-order', 'threaten-emperor', 'strategic-green-dragon-blade', 'strategic-sky-scorcher'];
 const RULES = { deck: 'kingdomWars', addOnPackIds: ['strategicAdvantage'] };
 
 const cardsIn = (state: GameState, zoneId: string | undefined) => state.zones.find((z) => z.id === zoneId)?.cards ?? [];
@@ -29,6 +30,8 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
     const played: Record<string, number> = Object.fromEntries(PACK_CARDS.map((id) => [id, 0]));
     // What the two Treasures did, over all the games.
     const treasures = { 'put under': 0, 'played from under': 0, 'Ox moved': 0, 'Seal Ascertain': 0, 'games with a big Kingdom changed': 0 };
+    // What the cards that bend the table's rules did, over all the games.
+    const table = { 'players lured': 0, 'extra turns': 0, 'Sha with Green Dragon Blade': 0, 'Sha at several with Sky Scorcher': 0, 'Sha ended by a dodge': 0 };
     const rows: string[] = [];
     // 20 seeds; every size is met by both bots.
     for (let seed = 1; seed <= 20; seed++) {
@@ -51,10 +54,20 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
           } else if (e.kind === 'CardPlayedEvent') {
             const under = cardsIn(prev, pileOf(e.seatId));
             if (e.card.physical.some((c) => under.some((u) => u.instanceId === c.instanceId))) treasures['played from under']++;
+            const wears = cardsIn(prev, prev.seats.find((s) => s.id === e.seatId)?.equipped.zoneId).map((c) => c.definitionId);
+            if (e.card.as === 'sha' && e.targets.length > 1 && wears.includes('strategic-sky-scorcher')) table['Sha at several with Sky Scorcher']++;
             // Only the Seal uses an Ascertain with no card behind it.
             if (e.card.as === 'ascertain' && e.card.physical.length === 0) treasures['Seal Ascertain']++;
           } else if (e.kind === 'AbilityUsedEvent' && e.abilityId === 'wooden-ox' && e.outcome === 'passed') {
             treasures['Ox moved']++;
+          } else if (e.kind === 'AbilityUsedEvent' && e.abilityId === 'strategic-green-dragon-blade') {
+            table['Sha with Green Dragon Blade']++;
+          } else if (e.kind === 'AbilityUsedEvent' && e.outcome === 'sha-stopped') {
+            table['Sha ended by a dodge']++;
+          } else if (e.kind === 'SeatAwayEvent') {
+            table['players lured']++;
+          } else if (e.kind === 'ExtraTurnGrantedEvent' && e.cardId === 'threaten-emperor') {
+            table['extra turns']++;
           }
         }
         bigChanged ||= sealChangesBigKingdoms(next, registry);
@@ -75,10 +88,10 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
         failures.push(`${where}: engine error ${(e as Error).message}`);
       }
     }
-    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\nTreasures: ${JSON.stringify(treasures)}\n${rows.join('\n')}\n`);
+    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\nTreasures: ${JSON.stringify(treasures)}\ntable: ${JSON.stringify(table)}\n${rows.join('\n')}\n`);
     expect(failures).toEqual([]);
     // The run only means something if the new cards were actually used.
     expect(PACK_CARDS.filter((id) => played[id] === 0)).toEqual([]);
-    expect(Object.entries(treasures).filter(([, count]) => count === 0)).toEqual([]);
+    expect(Object.entries({ ...treasures, ...table }).filter(([, count]) => count === 0)).toEqual([]);
   }, 300_000);
 });

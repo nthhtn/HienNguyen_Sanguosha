@@ -17,7 +17,7 @@ const owners = (s: GameState, turns: number): string[] => {
   for (let i = 0; i < 200 && seen.length <= turns; i++) {
     const owner = s.turn.ownerSeatId;
     const actions = legal(s, owner);
-    const next = actions.find((a) => a.kind === 'EndPhaseAction') ?? actions.find((a) => a.kind === 'DiscardAction') ?? actions[0];
+    const next = actions.find((a) => a.kind === 'EndPhaseAction') ?? actions.find((a) => a.kind === 'DiscardCardAction') ?? actions[0];
     s = act(s, next);
     if (s.turn.turnNumber !== turn) {
       turn = s.turn.turnNumber;
