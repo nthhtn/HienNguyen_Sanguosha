@@ -15,3 +15,6 @@ export * from './lib/table';
 export * from './lib/bot-view';
 export * from './lib/identity';
 export * from './lib/identity-rank';
+export * from './lib/role-evidence';
+export * from './lib/role-deals';
+export * from './lib/role-weights';
