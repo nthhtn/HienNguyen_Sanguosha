@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Guo Tu & Pang Ji",
+  "nameZh": "郭图&逢纪",
+  "pack": "okf",
+  "year": 2015,
+  "skills": [
+    {
+      "name": "Fierce Assault",
+      "nameZh": "急攻",
+      "text": "At the start of your Play Phase, you may draw 2 cards. If you do, your hand limit this turn is X (X is the damage you deal in this phase)."
+    },
+    {
+      "name": "Feign Innocence",
+      "nameZh": "饰非",
+      "text": "When you need to use or play a Shan, you may let the current turn player draw 1 card. Then, if their hand is not the largest, you discard 1 card of a player with the largest hand, and count as using or playing a Shan."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-25",
+    "genderFrom": "developer (2026-12-25)",
+    "statsFrom": "developer (2026-12-25): Qun, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-guo-tu-and-pang-ji"
+  },
+  "title": "Vicious Snake with Two Ends",
+  "titleZh": "凶蛇两端"
+}

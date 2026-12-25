@@ -210,6 +210,12 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return harmable(target) && me.combinedHp >= 3;
     case 'secure':
       return !!target && (target.id === me.id || isAlly(me, target, view)) || others(view, me).some((s) => isAlly(me, s, view));
+    // Fierce Assault: with a Sha to deal damage with, or few cards to lose.
+    case 'fierce-assault':
+      return handSize(view, me) <= 2 || handCards(view, me).some((c) => isShaCard(registry, c.definitionId));
+    // Feign Innocence: only with no Shan of its own.
+    case 'feign-innocence':
+      return !handCards(view, me).some((c) => c.definitionId === 'shan');
     // Rally to the King: with a card to spare.
     case 'rally-to-the-king':
       return ownCards(view, me).some((c) => keepRank(view, registry, c.instanceId) < 3);
@@ -419,6 +425,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'secure': {
       const friend = eligible.map((id) => view.seats.find((s) => s.id === id)!).find((s) => s && (s.id === me.id || isAlly(me, s, view)));
       return friend ? [friend.id] : 'cancel';
+    }
+    // Feign Innocence: a foe with the most cards, else itself; its own least useful card.
+    case 'feign-innocence': {
+      if (selection.of === 'cards') return leastUseful(view, registry, eligible).slice(0, 1);
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!);
+      const foe = seats.find((s) => s.id !== me.id && !isAlly(me, s, view));
+      return foe ? [foe.id] : [eligible.includes(me.id) ? me.id : eligible[0]];
     }
     // Bird Song: a Sha to recast, or the male ally with the fewest cards to reward.
     case 'bird-song': {

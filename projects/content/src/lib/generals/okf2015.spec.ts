@@ -1,3 +1,4 @@
+import { handLimit } from 'engine';
 import { askedAbout, card, harness, handIds, hp, ids, table } from './skills.testing';
 import { RESCUE_CARD_IDS } from '../modes/commonTriggers';
 
@@ -329,5 +330,32 @@ describe('Zhong Yao', () => {
     expect(askedAbout(s)).toBe('secure');
     s = h.select(h.use(s), 'seat-c');
     expect(handIds(s, 'seat-c')).toEqual(['t1']);
+  });
+});
+
+describe('Guo Tu & Pang Ji', () => {
+  const gp = { generals: { 'seat-a': ['guo-tu-and-pang-ji', 'filler-dong-zhuo'] as [string, string] } };
+  const attacked = (extra: Record<string, ReturnType<typeof card>[]>) =>
+    h.play(table({ 'seat-b:hand': [card('b1', 'sha', 'heart', 5)], drawPile: pile, ...extra }, { ...gp, owner: 'seat-b' }), 'b1', 'seat-a');
+
+  it('Feign Innocence: the turn player draws, a card of the largest hand is discarded, and the Sha is dodged', () => {
+    let s = attacked({ 'seat-c:hand': [card('c1', 'peach'), card('c2', 'peach')] });
+    s = h.choose(h.select(h.use(s), 'seat-c'), 'hand');
+    expect(hp(s, 'seat-a')).toBe(4);
+    expect(handIds(s, 'seat-b')).toEqual(['t1']);
+    expect(handIds(s, 'seat-c')).toHaveLength(1);
+  });
+
+  it('Feign Innocence: no Shan when the turn player then holds the most cards', () => {
+    const s = h.use(attacked({}));
+    expect(handIds(s, 'seat-b')).toEqual(['t1']);
+    expect(hp(h.pass(s), 'seat-a')).toBe(3);
+  });
+
+  it('Fierce Assault: with no damage dealt, the hand limit is 0', () => {
+    let s = table({ 'seat-a:hand': [card('a1', 'peach')], drawPile: pile }, gp);
+    s = h.run(s, [{ kind: 'AskUseEffect', owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: 'fierce-assault' }, abilityId: 'fierce-assault', effects: [{ kind: 'SetTurnFlagEffect', flag: 'fierce-assault:seat-a' }], otherwise: [] }]);
+    s = h.use(s);
+    expect(handLimit(s, 'seat-a', h.ctx.registry)).toBe(0);
   });
 });

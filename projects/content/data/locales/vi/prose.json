@@ -156,7 +156,9 @@
     "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1",
     "eavesdrop": "Lượt kết thúc mà không nhắm ai: rút 1 lá, hoặc lấy 1 trang bị",
     "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn",
-    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu"
+    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu",
+    "fierce-assault": "Đầu giai đoạn ra bài: rút 2 lá; giới hạn bài là sát thương gây ra",
+    "feign-innocence": "Cần Thiểm: người trong lượt rút 1 lá, rồi bỏ bài của tay nhiều nhất"
   },
   "selection": {
     "reconsider": {
@@ -436,6 +438,10 @@
     },
     "surrender": {
       "prompt": "Chọn ghế",
+      "confirm": "Chọn"
+    },
+    "feign-innocence": {
+      "prompt": "Chọn người hoặc lá bài để bỏ",
       "confirm": "Chọn"
     }
   },

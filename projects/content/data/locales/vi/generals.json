@@ -1582,5 +1582,19 @@
         "text": "Khi một người chơi khác dùng một lá bài Bích chỉ định mục tiêu trong giai đoạn ra bài của họ, nếu chưa ai chịu sát thương trong giai đoạn này, Chung Do có thể cho một trong các mục tiêu rút 1 lá bài."
       }
     }
+  },
+  "guo-tu-and-pang-ji": {
+    "name": "Quách Đồ & Phùng Kỷ",
+    "title": "Hung xà lưỡng đoan",
+    "skills": {
+      "fierce-assault": {
+        "name": "Cấp công",
+        "text": "Khi giai đoạn ra bài bắt đầu, bạn có thể rút 2 lá bài. Nếu làm vậy, trong lượt này giới hạn bài trên tay của bạn là X (X là số sát thương bạn gây ra trong giai đoạn này)."
+      },
+      "feign-innocence": {
+        "name": "Sức phi",
+        "text": "Khi bạn cần dùng hoặc đánh ra Thiểm, bạn có thể cho người đang trong lượt rút 1 lá bài. Sau đó, nếu người đó không có nhiều bài trên tay nhất, bạn bỏ 1 lá bài của một người có nhiều bài trên tay nhất, và được xem là đã dùng hoặc đánh ra Thiểm."
+      }
+    }
   }
 }

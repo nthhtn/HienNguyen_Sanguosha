@@ -80,4 +80,8 @@ describe('simulated Identity games with the OKF 2015 Generals', () => {
   it('rule-based bots: Zhong Yao, once chosen, fires Living Ink and Secure with no invariant broken', () => {
     playUntilFired('zhong-yao', ['living-ink', 'secure']);
   }, 2400000);
+
+  it('rule-based bots: Guo Tu and Pang Ji, once chosen, fire Fierce Assault and Feign Innocence with no invariant broken', () => {
+    playUntilFired('guo-tu-and-pang-ji', ['fierce-assault', 'feign-innocence']);
+  }, 2400000);
 });

@@ -1,5 +1,5 @@
 import { borrowedCards, usesACard, cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
-import { abilityKey } from '../shared/steps';
+import { abilityKey, actedOn, askAtStep, atStep, type CardStep } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
 import { seatCardOptions } from '../shared/choices';
@@ -657,7 +657,79 @@ export const secure: SkillDefinition = {
   },
 };
 
+// Fierce Assault (Guo Tu and Pang Ji, may): as their Play Phase begins they draw 2, and this turn their hand limit is the damage
+// they deal in that phase.
+const ASSAULT = (seatId: string) => `fierce-assault:${seatId}`;
+const dealtInPlayPhase = (state: GameState, seatId: string) => {
+  const from = state.log.map((e) => e.kind === 'PhaseChangedEvent' && e.phase === 'Play').lastIndexOf(true);
+  const after = state.log.slice(from + 1);
+  const to = after.findIndex((e) => e.kind === 'PhaseChangedEvent');
+  return (to === -1 ? after : after.slice(0, to)).reduce((sum, e) => sum + (e.kind === 'DamageDealtEvent' && e.damage.source?.kind === 'seat' && e.damage.source.seatId === seatId ? e.damage.amount : 0), 0);
+};
+export const fierceAssault: SkillDefinition = {
+  id: 'fierce-assault',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'drew'), { kind: 'SetTurnFlagEffect', flag: ASSAULT(owner.seatId) }, draw(owner.seatId, 2)])],
+    }),
+  ],
+  modifiers: {
+    handLimitBonus: (state, seatId) =>
+      state.turn.ownerSeatId === seatId && state.turn.flags?.[ASSAULT(seatId)] ? dealtInPlayPhase(state, seatId) - state.seats.find((s) => s.id === seatId)!.combinedHp : 0,
+  },
+};
+
+// Feign Innocence (Guo Tu and Pang Ji, may): needing a Shan, they let the turn's player draw 1; unless that player then holds
+// the most hand cards, they discard 1 card of a player who does, and it counts as a Shan.
+const mostCards = (state: GameState) => {
+  const living = state.seats.filter((s) => isLiving(state, s.id)).map((s) => s.id);
+  const most = Math.max(...living.map((id) => handOf(state, id).length));
+  return living.filter((id) => handOf(state, id).length === most);
+};
+export const feignInnocence: SkillDefinition = {
+  id: 'feign-innocence',
+  triggers: [
+    atStep(['sha-shan', 'hail-shan'], {
+      condition: (state, step, owner) => {
+        const { needed = 1, provided = 0 } = (step.data ?? {}) as { needed?: number; provided?: number };
+        return step.target.seatId === owner.seatId && provided < needed && isLiving(state, state.turn.ownerSeatId);
+      },
+      effect: (state, step, owner) =>
+        owner.kind !== 'general'
+          ? [actedOn(step, owner)]
+          : [askAtStep(owner, owner.skillId, step, [used(owner, 'feigned'), draw(state.turn.ownerSeatId, 1), skillStep(owner, 'weigh', { resume: actedOn(step, owner) })])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    const resume = step.data?.['resume'] as CardStep;
+    const { provided = 0 } = (resume.data ?? {}) as { provided?: number };
+    const counted: CardStep = { ...resume, data: { ...resume.data, provided: provided + 1 } };
+    if (step.step === 'weigh') {
+      const holders = mostCards(state);
+      if (!isLiving(state, owner.seatId) || holders.includes(state.turn.ownerSeatId)) return [resume];
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: holders, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'aim', { resume }) }, onCancel: [resume] })];
+    }
+    const picked = (step.data?.['picked'] as string[] | undefined) ?? [];
+    if (step.step === 'aim') {
+      const [target] = picked;
+      if (!target) return [resume];
+      const discardPileId = state.zones.find((z) => z.kind === 'discardPile')!.id;
+      // Their own cards they choose; another seat's hand card is taken unseen.
+      if (target === owner.seatId) {
+        const eligibleIds = ownCards(state, owner.seatId, true).map((c) => c.instanceId);
+        return [selectionOf(state, owner, { of: 'cards', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'own', { resume }) }, onCancel: [resume] })];
+      }
+      const options = seatCardOptions(state, target, discardPileId, { judgment: false }).map((o) => ({ ...o, effects: [...o.effects, counted] }));
+      return options.length === 0 ? [resume] : [choiceOf(state, owner, { verb: 'discard', targetSeatId: target, options })];
+    }
+    return picked.length === 0 ? [resume] : [...discardMoves(state, picked), counted];
+  },
+};
+
 export const OKF_2015_GENERALS: GeneralSkillSet[] = [
+  { id: 'guo-tu-and-pang-ji', skills: [fierceAssault, feignInnocence] },
   { id: 'zhong-yao', skills: [livingInk, secure] },
   { id: 'cao-xiu', skills: [trap] },
   { id: 'quan-cong', skills: [inspireCourage] },
