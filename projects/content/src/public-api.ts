@@ -3,7 +3,7 @@
  */
 export * from './lib/registry';
 export * from './lib/modes/guozhan';
-export { identityMode, identityMaxSeats, identityPool, IDENTITY_EXCLUDED_GENERAL_IDS } from './lib/modes/identity';
+export { identityMode, identityMaxSeats, identityPool, isGodGeneral, IDENTITY_EXCLUDED_GENERAL_IDS } from './lib/modes/identity';
 export { IDENTITY_MIN_SEATS, IDENTITY_MAX_SEATS, roleSet, dealRoles, identityResult } from './lib/modes/identityRules';
 export type { IdentityRole } from './lib/modes/identityRules';
 export { landlordMode, LANDLORD_SKILL_IDS } from './lib/modes/landlord';

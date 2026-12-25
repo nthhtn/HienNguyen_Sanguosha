@@ -28,13 +28,13 @@ export interface Options {
   hp?: Record<string, number>;
   maxHp?: Record<string, number>;
   owner?: string;
-  // How many seats (seat-a ... seat-f): 4 by default.
+  // How many seats (seat-a ... seat-h): 4 by default.
   seats?: number;
 }
 // Four seats (Wei, Shu, Wu, Qun by default) at 4/4 HP, all Generals revealed; seat-a's Play Phase.
 export function table(cards: Record<string, CardInstance[]> = {}, o: Options = {}): GameState {
-  const ids = ['seat-a', 'seat-b', 'seat-c', 'seat-d', 'seat-e', 'seat-f'].slice(0, o.seats ?? 4);
-  const kingdoms: Kingdom[] = ['Wei', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu'];
+  const ids = ['seat-a', 'seat-b', 'seat-c', 'seat-d', 'seat-e', 'seat-f', 'seat-g', 'seat-h'].slice(0, o.seats ?? 4);
+  const kingdoms: Kingdom[] = ['Wei', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu', 'Wu', 'Qun'];
   return {
     seats: ids.map((id, index) => {
       const [main, deputy, revealed = true] = o.generals?.[id] ?? ['filler-xu-huang', 'filler-dong-zhuo'];
@@ -96,3 +96,14 @@ export const play = (from: string, as: string, to: string[], extra: PlayExtra = 
   ({ kind: 'CardPlayedEvent', seatId: sid(from), card: { as, colour: 'red', physical: extra.physical ?? [] }, targets: to.map((t) => ({ kind: 'seat' as const, seatId: sid(t) })), ...(extra.inResponseTo ? { inResponseTo: extra.inResponseTo } : {}) }) as CardPlayedEvent;
 export const damage = (from: string, to: string, cause?: Damage['cause'], amount = 1): EngineEvent =>
   ({ kind: 'DamageDealtEvent', damage: { source: { kind: 'seat', seatId: sid(from) }, target: { kind: 'seat', seatId: sid(to) }, amount, nature: 'normal', ...(cause ? { cause } : {}) } }) as DamageDealtEvent;
+// An Identity table of `n` seats: `roles` by letter (a seat left out is hidden, as a bot's view has it), and the letters
+// of the dead, whose roles are public.
+export function identityTable(n: number, roles: Record<string, string>, log: EngineEvent[] = [], dead: string[] = [], o: Options = {}): GameState {
+  const s = table({}, { ...o, seats: n });
+  const seats = s.seats.map((x) => {
+    const letter = x.id.slice('seat-'.length);
+    return { ...x, ...(roles[letter] ? { role: roles[letter] } : {}), ...(dead.includes(letter) ? { eliminated: true, roleRevealed: true as const } : {}) };
+  });
+  return { ...s, seats, log };
+}
+export const seatOf = (s: GameState, letter: string) => s.seats.find((x) => x.id === sid(letter))!;
