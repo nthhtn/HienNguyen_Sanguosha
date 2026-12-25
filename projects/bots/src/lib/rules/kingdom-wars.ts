@@ -1,6 +1,6 @@
 import { fireFanRule, tridentGlaiveRule } from './equipment';
 import { botRules, BotRuleRegistry } from './registry';
-import { allianceFeastRule, breastplateRule, burningCampsRule, drowningRule, fightTogetherRule, ironArmorRule, lureTigerRule } from './strategic-advantage';
+import { allianceFeastRule, breastplateRule, burningCampsRule, drowningRule, fightTogetherRule, imperialOrderRule, ironArmorRule, lureTigerRule } from './strategic-advantage';
 import { benevolenceRule, femmeFataleRule, impetusForConflictsRule } from './skills';
 import { allyFarAttackNearRule, amassRule, ascertainRule, blazeRule, chainsRule, harvestRule } from './tools';
 import { jadeSealRule, woodenOxRule } from './treasures';
@@ -13,7 +13,7 @@ export const KINGDOM_WARS_RULES: BotRuleRegistry = botRules([
   wuxieKingdomRule, fireFanRule, tridentGlaiveRule,
   femmeFataleRule, impetusForConflictsRule, benevolenceRule,
   drowningRule, fightTogetherRule, allianceFeastRule, ironArmorRule, breastplateRule, jadeSealRule,
-  lureTigerRule, burningCampsRule,
+  lureTigerRule, burningCampsRule, imperialOrderRule,
   // Last: its late play comes after every other rule's.
   woodenOxRule,
 ]);

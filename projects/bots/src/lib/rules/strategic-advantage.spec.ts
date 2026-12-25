@@ -209,3 +209,29 @@ describe('rules/strategic-advantage: Burning Camps', () => {
     expect(held.kind).not.toBe('PlayCardAction');
   });
 });
+
+describe('rules/strategic-advantage: Imperial Order', () => {
+  const none: [string, string, boolean] = ['filler-xu-huang', 'filler-dong-zhuo', false];
+  const order = (hidden: string[], more = {}, o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': [card('io', 'imperial-order')], ...more }, { generals: Object.fromEntries(hidden.map((id) => [id, none])), ...o });
+
+  it('imperial-order: played at players with no Kingdom shown, unless the bot is one', () => {
+    expect(decide(order(['seat-c']))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'io' });
+    const a = decide(order(['seat-a', 'seat-c']));
+    expect(a.kind === 'PlayCardAction' && a.cardInstanceId === 'io').toBe(false);
+  });
+
+  const asked = (more = {}, o: Parameters<typeof table>[1] = {}) => playAt(order(['seat-b'], more, o), 'seat-a', 'io', ['seat-b']);
+  it('imperial-order: as a target it reveals', () => {
+    expect(decide(asked())).toMatchObject({ kind: 'ChooseOptionAction', optionId: 'order-reveal-main' });
+  });
+
+  it('imperial-order: barred from revealing, it discards equipment, else loses HP', () => {
+    const barred = { generals: { 'seat-a': ['kingdomWars:zou-shi', 'filler-dong-zhuo'] as [string, string], 'seat-b': none } };
+    const s = asked({ 'seat-b:hand': [card('cb', 'crossbow')], 'seat-b:equip': [card('ax', 'axe')] }, barred);
+    const discard = decide(s);
+    expect(discard).toMatchObject({ optionId: 'order-discard' });
+    expect(decide(act(s, discard))).toMatchObject({ kind: 'SelectAction', ids: ['cb'] });
+    expect(decide(asked({}, barred))).toMatchObject({ optionId: 'order-lose-hp' });
+  });
+});

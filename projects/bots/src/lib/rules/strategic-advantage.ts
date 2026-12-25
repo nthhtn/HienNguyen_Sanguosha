@@ -2,7 +2,7 @@ import { isChained, usableHandCards } from 'engine';
 import type { GameState, Seat } from 'engine';
 import { shaTargetIds } from 'content';
 import { isEquipUpgrade } from '../card-play';
-import { isShaCard } from '../helpers';
+import { isShaCard, leastUseful } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
 import { byRank, eligibleSeatIds, isFoe, isTarget, pickedPlay, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
 
@@ -118,4 +118,20 @@ export const burningCampsRule: BotRule = {
         return burnt.filter((s) => isTarget(ctx, s)).length > burnt.filter((s) => !isFoe(ctx, s)).length;
       }),
   },
+};
+
+// Imperial Order (early): whenever its targets are not the bot nor an ally known to it. As a target: reveals (Main
+// first), else discards its least useful Equipment, else loses 1 HP.
+export const imperialOrderRule: BotRule = {
+  id: 'imperial-order',
+  play: {
+    when: 'early',
+    pick: (ctx) =>
+      playsOf(ctx, ctx.legal, 'imperial-order').find((p) => {
+        const targets = targetSeats(ctx, p.targets);
+        return targets.some((s) => isFoe(ctx, s)) && !targets.some((s) => s.id === ctx.me.id);
+      }),
+  },
+  choose: (_ctx, choice) => ['order-reveal-main', 'order-reveal-deputy', 'order-discard', 'order-lose-hp'].find((id) => choice.options.some((o) => o.id === id && !o.disabled)),
+  select: (ctx, selection) => leastUseful(ctx.view, ctx.registry, selection.eligibleIds).slice(0, 1),
 };

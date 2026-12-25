@@ -92,6 +92,16 @@ describe('describeChoice', () => {
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Recover 1 HP', 'Draw 1 Card and Unchain']);
   });
 
+  it("Imperial Order's label choice has translated options", () => {
+    const label = (id: string, text: string): ChoiceOption => ({ id, shows: { kind: 'label', text }, effects: [] });
+    const options = [
+      label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-reveal-deputy', 'Reveal Deputy General, Draw 1'),
+      label('order-discard', 'Discard an Equipment Card'), label('order-lose-hp', 'Lose 1 HP'),
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Lật Chủ tướng, rút 1 lá', 'Lật Phó tướng, rút 1 lá', 'Bỏ một lá trang bị', 'Mất 1 Sinh lực']);
+  });
+
   it('is null when the viewer has no choice to make', () => {
     expect(describeChoice(state(choice('steal', 'take', 'seat-1')), 'seat-1')).toBeNull();
     expect(describeChoice(state(), 'seat-0')).toBeNull();
