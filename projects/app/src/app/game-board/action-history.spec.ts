@@ -29,6 +29,10 @@ const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const texts = (log: EngineEvent[]) =>
   actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
 
+it('tells the extra turn a card gave, and leaves one a skill gave to that skill’s line', () => {
+  expect(texts([{ kind: 'ExtraTurnGrantedEvent', seatId: 'seat-1' }, { kind: 'ExtraTurnGrantedEvent', seatId: 'seat-0', cardId: 'threaten-emperor' }])).toEqual(['Seat 0 takes an extra turn (Threaten Emperor)']);
+});
+
 it('tells that a player is away from the table', () => {
   expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
 });

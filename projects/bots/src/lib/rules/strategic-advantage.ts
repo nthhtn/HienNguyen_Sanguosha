@@ -2,7 +2,7 @@ import { isChained, usableHandCards } from 'engine';
 import type { GameState, Seat } from 'engine';
 import { shaTargetIds } from 'content';
 import { isEquipUpgrade } from '../card-play';
-import { isShaCard, leastUseful } from '../helpers';
+import { handCards, isShaCard, leastUseful } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
 import { byRank, eligibleSeatIds, isFoe, isTarget, pickedPlay, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
 
@@ -133,5 +133,12 @@ export const imperialOrderRule: BotRule = {
       }),
   },
   choose: (_ctx, choice) => ['order-reveal-main', 'order-reveal-deputy', 'order-discard', 'order-lose-hp'].find((id) => choice.options.some((o) => o.id === id && !o.disabled)),
+  select: (ctx, selection) => leastUseful(ctx.view, ctx.registry, selection.eligibleIds).slice(0, 1),
+};
+
+// Threaten Emperor (last): when a hand card besides it will be left to discard. Then it discards its least useful one.
+export const threatenEmperorRule: BotRule = {
+  id: 'threaten-emperor',
+  play: { when: 'last', pick: (ctx) => (handCards(ctx.view, ctx.me).length > 1 ? playsOf(ctx, ctx.legal, 'threaten-emperor')[0] : undefined) },
   select: (ctx, selection) => leastUseful(ctx.view, ctx.registry, selection.eligibleIds).slice(0, 1),
 };

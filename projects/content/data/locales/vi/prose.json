@@ -413,6 +413,11 @@
       "prompt": "Chọn một người chơi để dùng Tri Kỷ Tri Bỉ",
       "confirm": "Chọn"
     },
+    "threaten-emperor-turn": {
+      "prompt": "Bỏ một lá trên tay để có thêm một lượt",
+      "confirm": "Bỏ bài",
+      "cancel": "Không thêm lượt"
+    },
     "wooden-ox-store": {
       "prompt": "Chọn một lá trên tay để úp dưới Mộc Ngưu Lưu Mã",
       "confirm": "Úp xuống"

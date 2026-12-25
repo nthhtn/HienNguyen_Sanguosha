@@ -71,8 +71,9 @@ export type Effect =
   | { kind: 'DealSpareGeneralsEffect'; seatId: string; slot: 'main' | 'deputy'; count: number }
   // The seat chooses `skillId` of its spare General `generalId`, which turns face up.
   | { kind: 'ChooseFormSkillEffect'; seatId: string; generalId: string; skillId: string }
-  // Queues an extra turn for `seatId`; the normal order resumes after `resumeAfterSeatId`.
-  | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string }
+  // Queues an extra turn for `seatId`; the normal order resumes after `resumeAfterSeatId`. `cardId`: the card that
+  // gave it, for the history (a skill logs its own use instead).
+  | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string; cardId?: string }
   // Ends the turn in progress once nothing is left to resolve (Turn.cutShort), then `extraSeatId` takes an extra turn,
   // and the normal order resumes after the seat whose normal turn was cut short. Logs ExtraTurnGrantedEvent.
   | { kind: 'CutShortTurnEffect'; extraSeatId: string }
@@ -346,7 +347,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     }
     case 'GrantExtraTurnEffect': {
       const turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.seatId], resumeAfterSeatId: state.turn.resumeAfterSeatId ?? effect.resumeAfterSeatId };
-      const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.seatId };
+      const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.seatId, ...(effect.cardId ? { cardId: effect.cardId } : {}) };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }
     case 'CutShortTurnEffect': {

@@ -175,7 +175,7 @@ export interface SeatSilencedEvent { kind: 'SeatSilencedEvent'; seatId: string; 
 // A seat chose a skill of one of its spare Generals, which turns face up.
 export interface FormChosenEvent { kind: 'FormChosenEvent'; seatId: string; generalId: string; skillId: string }
 // A seat was granted an extra turn.
-export interface ExtraTurnGrantedEvent { kind: 'ExtraTurnGrantedEvent'; seatId: string }
+export interface ExtraTurnGrantedEvent { kind: 'ExtraTurnGrantedEvent'; seatId: string; cardId?: string }
 
 // A seat's max HP went down (Collapse); `maxHp` is what it is now.
 export interface MaxHpReducedEvent {

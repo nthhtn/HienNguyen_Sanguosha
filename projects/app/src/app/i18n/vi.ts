@@ -273,6 +273,7 @@ export const vi: Messages = {
   'history.farmed': '{ability} của {owner}: lá phán xét trở thành Điền',
   'history.awakened': '{owner} thức tỉnh: {ability}',
   'history.paidBasic': '{target} bỏ một lá bài Cơ bản cho {ability} của {owner}',
+  'history.extraTurnBy': '{seat} có thêm một lượt ({card})',
   'history.extraTurn': '{owner} cho {target} thêm một lượt ({ability})',
   'history.drewCard': '{owner} rút một lá bài ({ability})',
   'history.placedEquipment': '{owner} đặt một lá bài Trang bị vào trang bị của {target} ({ability})',

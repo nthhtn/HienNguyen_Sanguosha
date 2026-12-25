@@ -290,6 +290,9 @@ export function actionHistory(
       case 'SeatRetreatedEvent':
         status(event.seatId, tr('history.retreated', { seat: name(event.seatId) }));
         break;
+      case 'ExtraTurnGrantedEvent':
+        if (event.cardId) action(tr('history.extraTurnBy', { seat: name(event.seatId), card: cardName(event.cardId, tr) }));
+        break;
       case 'SeatAwayEvent':
         status(event.seatId, tr('history.luredAway', { seat: name(event.seatId) }));
         break;

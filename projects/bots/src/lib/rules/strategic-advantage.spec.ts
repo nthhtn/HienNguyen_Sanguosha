@@ -235,3 +235,25 @@ describe('rules/strategic-advantage: Imperial Order', () => {
     expect(decide(asked({}, barred))).toMatchObject({ optionId: 'order-lose-hp' });
   });
 });
+
+describe('rules/strategic-advantage: Threaten Emperor', () => {
+  const court = (...hand: ReturnType<typeof card>[]) => table({ 'seat-a:hand': [card('te', 'threaten-emperor'), ...hand] }, { kingdoms: { 'seat-d': 'Wei' } });
+  const threatens = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'te'; };
+
+  it('threaten-emperor: played when nothing else is left and a hand card stays', () => {
+    expect(threatens(court(card('k', 'shan')))).toBe(true);
+    expect(threatens(court())).toBe(false);
+    expect(threatens(court(card('s', 'sha'), card('k', 'shan')))).toBe(false);
+  });
+
+  it('threaten-emperor: discards its least useful card for the turn', () => {
+    const s: GameState = {
+      ...court(card('p', 'peach'), card('ax', 'axe')),
+      pendingSelection: {
+        id: 'x', seatId: 'seat-a', reason: { kind: 'card-effect', card: { as: 'threaten-emperor', colour: 'none', physical: [] }, userSeatId: 'seat-a' },
+        of: 'cards', eligibleIds: ['p', 'ax'], min: 1, max: 1, then: { kind: 'discard' }, onCancel: [],
+      },
+    };
+    expect(decide(s)).toMatchObject({ kind: 'SelectAction', ids: ['ax'] });
+  });
+});

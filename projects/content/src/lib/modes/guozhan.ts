@@ -16,6 +16,7 @@ import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS, spareDealTrigger } from './commonTriggers';
+import { threatenEmperorAsk } from '../cards/threaten-emperor';
 import { isAmbitionist } from '../shared/kingdom';
 import { draw, heal, isHurt } from '../shared/skills';
 import { areSynergisticPartners } from '../synergisticPartners';
@@ -303,6 +304,7 @@ export const guozhanMode: GameModeDefinition = {
     judgmentPhaseTrigger,
     ...revealBonusTriggers,
     discardEliminatedSeatTrigger,
+    threatenEmperorAsk,
     // Kill reward and penalty: the seat whose damage killed another. Another
     // Kingdom (a killer with no revealed General always counts as one) draws one
     // card per living seat of the dead seat's Kingdom, the dead seat included;

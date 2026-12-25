@@ -274,6 +274,7 @@ export const en = {
   'history.farmed': "{owner}'s {ability}: the judged card becomes a Farm",
   'history.awakened': '{owner} awakened: {ability}',
   'history.paidBasic': "{target} discarded a Basic card for {owner}'s {ability}",
+  'history.extraTurnBy': '{seat} takes an extra turn ({card})',
   'history.extraTurn': '{owner} gave {target} an extra turn ({ability})',
   'history.drewCard': '{owner} drew a card ({ability})',
   'history.placedEquipment': "{owner} placed an Equipment card in {target}'s equipment ({ability})",
