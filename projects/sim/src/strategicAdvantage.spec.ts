@@ -32,9 +32,11 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
     const treasures = { 'put under': 0, 'played from under': 0, 'Ox moved': 0, 'Seal Ascertain': 0, 'games with a big Kingdom changed': 0 };
     // What the cards that bend the table's rules did, over all the games.
     const table = { 'players lured': 0, 'extra turns': 0, 'Sha with Green Dragon Blade': 0, 'Sha at several with Sky Scorcher': 0, 'Sha ended by a dodge': 0 };
+    // Gifts of cards with an alliance mark, and whether the giver drew for them.
+    const gifts = { 'gifts that drew': 0, 'gifts that drew nothing': 0 };
     const rows: string[] = [];
-    // 20 seeds; every size is met by both bots.
-    for (let seed = 1; seed <= 20; seed++) {
+    // 26 seeds; every size is met by both bots. Fewer never see a Wooden Ox passed on.
+    for (let seed = 1; seed <= 26; seed++) {
       const numSeats = sizes[(seed - 1) % 4];
       const kind = Math.floor((seed - 1) / 4) % 2 ? 'random' : 'rule-based';
       const where = `seed ${seed} (${numSeats} seats, ${kind})`;
@@ -64,6 +66,9 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
             table['Sha with Green Dragon Blade']++;
           } else if (e.kind === 'AbilityUsedEvent' && e.outcome === 'sha-stopped') {
             table['Sha ended by a dodge']++;
+          } else if (e.kind === 'AllianceCardsGivenEvent') {
+            const drew = next.log.slice(prev.log.length).some((x) => x.kind === 'CardsDrawnEvent' && x.seatId === e.seatId && x.cardInstanceIds.length === e.count);
+            gifts[drew ? 'gifts that drew' : 'gifts that drew nothing']++;
           } else if (e.kind === 'SeatAwayEvent') {
             table['players lured']++;
           } else if (e.kind === 'ExtraTurnGrantedEvent' && e.cardId === 'threaten-emperor') {
@@ -88,10 +93,10 @@ describe('simulation: Guozhan games with the Strategic Advantage pack', () => {
         failures.push(`${where}: engine error ${(e as Error).message}`);
       }
     }
-    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\nTreasures: ${JSON.stringify(treasures)}\ntable: ${JSON.stringify(table)}\n${rows.join('\n')}\n`);
+    if (process.env['SIM_VERBOSE']) process.stdout.write(`\npack card plays: ${JSON.stringify(played)}\nTreasures: ${JSON.stringify(treasures)}\ntable: ${JSON.stringify(table)}\ngifts: ${JSON.stringify(gifts)}\n${rows.join('\n')}\n`);
     expect(failures).toEqual([]);
     // The run only means something if the new cards were actually used.
     expect(PACK_CARDS.filter((id) => played[id] === 0)).toEqual([]);
-    expect(Object.entries({ ...treasures, ...table }).filter(([, count]) => count === 0)).toEqual([]);
+    expect(Object.entries({ ...treasures, ...table, ...gifts }).filter(([, count]) => count === 0)).toEqual([]);
   }, 300_000);
 });

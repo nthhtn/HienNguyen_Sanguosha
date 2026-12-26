@@ -38,6 +38,11 @@ it('tells the extra turn a card gave, and leaves one a skill gave to that skillâ
   expect(texts([{ kind: 'ExtraTurnGrantedEvent', seatId: 'seat-1' }, { kind: 'ExtraTurnGrantedEvent', seatId: 'seat-0', cardId: 'threaten-emperor' }])).toEqual(['Seat 0 takes an extra turn (Threaten Emperor)']);
 });
 
+it('tells how many alliance cards went to whom, and names none', () => {
+  const gift = (count: number): EngineEvent => ({ kind: 'AllianceCardsGivenEvent', seatId: 'seat-0', toSeatId: 'seat-1', count });
+  expect(texts([gift(1), gift(2)])).toEqual(['Seat 0 gave 2 alliance cards to Seat 1', 'Seat 0 gave 1 alliance card to Seat 1']);
+});
+
 it('tells that a player is away from the table', () => {
   expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
 });

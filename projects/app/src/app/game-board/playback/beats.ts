@@ -15,7 +15,8 @@ export type BeatVisual =
   | { kind: 'reveal'; seatId: string; slot: 'main' | 'deputy' }
   | { kind: 'roleReveal'; seatId: string }
   | { kind: 'eliminated'; seatId: string }
-  | { kind: 'ability'; seatId: string; abilityId: string };
+  | { kind: 'ability'; seatId: string; abilityId: string }
+  | { kind: 'gift'; seatId: string; toSeatId: string; count: number };
 
 export interface PlannedBeat {
   logIndex: number;
@@ -61,6 +62,7 @@ export const BEATS: { [K in EngineEvent['kind']]?: BeatDefinition<Extract<Engine
   MaxHpGrantedEvent: { visual: (e) => ({ kind: 'heal', seatId: e.seatId, amount: e.amount }) },
   SeatEliminatedEvent: { visual: (e) => ({ kind: 'eliminated', seatId: e.seatId }) },
   AbilityUsedEvent: { visual: (e) => ({ kind: 'ability', seatId: e.owner.seatId, abilityId: e.abilityId }) },
+  AllianceCardsGivenEvent: { visual: (e) => ({ kind: 'gift', seatId: e.seatId, toSeatId: e.toSeatId, count: e.count }) },
 };
 
 export function planBeat(event: EngineEvent, logIndex: number, context: BeatContext): PlannedBeat {

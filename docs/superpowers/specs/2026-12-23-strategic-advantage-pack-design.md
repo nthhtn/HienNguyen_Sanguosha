@@ -1,6 +1,6 @@
 # Strategic Advantage pack — design
 
-Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch, part 2 on `claude/strategic-advantage-part-2-391fdd` and part 3 on `claude/strategic-advance-part-3-7c7a59`; none is merged. Part 4 is not built.
+Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch, part 2 on `claude/strategic-advantage-part-2-391fdd`, part 3 on `claude/strategic-advance-part-3-7c7a59` and part 4 on `claude/strategic-advantage-part-4-a0832a`; none is merged. All four parts are built, and the pack stays off in production.
 
 ## Intent
 
@@ -430,3 +430,17 @@ Where the build differs from the text above, or settles what it left open.
   - Armor that stops the Sha is no dodge, so the Sha goes on to the next target.
 - **Play menu:** Only a card whose two targets play different parts (Coerce) asks for them one after the other. Before, Burning Camps at exactly two players would have.
 - **Bots:** They got a `last` play tier for Threaten Emperor.
+
+### Part 4
+
+- **One action:** `GiveAllianceCardsAction` is offered as a template and sent filled in. The engine opens no selection for it, as a pending one would tell the table that the player holds marked cards, even if they then cancel.
+- **The rule's place:** Content holds it as `ContentRegistry.allianceGift`: The limits, who may receive, and whether the giver draws.
+- **The protocol schema** did not change. It already takes any action by its kind and seat, and the server accepts only what the engine offered.
+- **Order:** The gift is logged, the cards move, then the giver draws. Whether the receiver shows a Kingdom is read when the gift is made.
+- **The last hand card:** A skill that reacts to an empty hand (Linked Camps) acts as well as the gift's draw.
+- **Wooden Ox:** Marked cards under it cannot be given, as they are not hand cards.
+- **Who sees which cards:** The giver and the receiver. Everyone else sees how many.
+- **Bots:**
+  - They give nothing once a single living player who is not an ally is left. Ruled on 2026-12-25.
+  - They give only to a player who makes them draw: A truce partner first, else the one they would attack last.
+  - They give after their other plays, and before putting a card under a Wooden Ox.

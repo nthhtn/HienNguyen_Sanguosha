@@ -37,6 +37,7 @@ export * from './lib/rules/decisionClock';
 export * from './lib/rules/judgmentWait';
 export * from './lib/rules/defaultActions';
 export * from './lib/rules/offered';
+export * from './lib/rules/allianceGift';
 export * from './lib/rules/dying';
 export * from './lib/rules/usableCards';
 export * from './lib/rules/playbackTiming';

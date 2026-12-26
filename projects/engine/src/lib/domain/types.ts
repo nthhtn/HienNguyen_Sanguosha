@@ -375,6 +375,8 @@ export interface CardInstance {
   definitionId: string;
   suit: 'spade' | 'heart' | 'club' | 'diamond';
   rank: number;
+  // An alliance mark printed on this card (ContentRegistry.allianceGift). Dropped when the card is hidden from a viewer.
+  alliance?: true;
 }
 
 // A card as it is being used: what it counts as, its colour, and the physical

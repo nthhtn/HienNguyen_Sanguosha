@@ -751,3 +751,26 @@ describe('a secret pile', () => {
     expect(JSON.stringify(log)).not.toContain('peach');
   });
 });
+
+describe('an alliance mark', () => {
+  // Every card of the table marked, a card in seat a's secret pile and a queued effect naming a hidden hand card.
+  const markedState = (): GameState => {
+    const s = makeState();
+    const zones = [...s.zones, { id: 'secret-a', kind: 'pile' as const, ownerSeatId: 'seat-a', secret: true as const, cards: [{ instanceId: 'card-7', definitionId: 'wine', suit: 'club' as const, rank: 9 }] }].map((z) => ({
+      ...z,
+      cards: z.cards.map((c) => ({ ...c, alliance: true as const })),
+    }));
+    const handCard = zones.find((z) => z.id === 'hand-a')!.cards[0];
+    return { ...s, zones, resolutionQueue: [{ kind: 'CardStepEffect', step: 'x', userSeatId: 'seat-a', target: { kind: 'seat', seatId: 'seat-b' }, card: { as: 'sha', colour: 'black', physical: [handCard] } }] };
+  };
+  const markedIds = (value: unknown): string[] => [...new Set([...JSON.stringify(value).matchAll(/"instanceId":"(card-\d)"[^{}]*"alliance"/g)].map((m) => m[1]))].sort();
+
+  it('is dropped, key and all, from every card the viewer cannot see', () => {
+    // Seat b sees its own hand, the discard pile and what seat a wears.
+    expect(markedIds(redactStateForSeat(markedState(), 'seat-b'))).toEqual(['card-2', 'card-3', 'card-5', 'card-6']);
+  });
+
+  it('stays for the owner of the hand and of the secret pile', () => {
+    expect(markedIds(redactStateForSeat(markedState(), 'seat-a'))).toEqual(['card-1', 'card-5', 'card-6', 'card-7']);
+  });
+});

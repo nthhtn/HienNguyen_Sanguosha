@@ -53,6 +53,7 @@ export const BEAT_DURATION_MS: { [K in EngineEvent['kind']]?: DurationOf<Extract
   SeatRegroupDueEvent: fixed(0),
   SeatTransformedEvent: fixed(1200),
   AbilityUsedEvent: fixed(700),
+  AllianceCardsGivenEvent: fixed(900),
 };
 
 export function beatDurationMs(event: EngineEvent, context: BeatTimingContext): number {

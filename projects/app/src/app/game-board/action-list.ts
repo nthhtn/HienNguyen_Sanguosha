@@ -1,18 +1,20 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Action, ContentRegistry, GameState, findSkill } from 'engine';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { actionLabel, conversionLabel, registryCardName, targetLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
+import { AllianceGiftDialog, AllianceGiftDialogData, AllianceGiftPicks } from './alliance-gift-dialog';
 import { TargetLabel } from './target-label';
 import { TargetsDialog, TargetsDialogData } from './targets-dialog';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { Translator } from '../i18n/translator';
 
+type GiveAllianceCards = Extract<Action, { kind: 'GiveAllianceCardsAction' }>;
 type UseConversion = Extract<Action, { kind: 'UseConversionAction' }>;
 
 interface LabeledAction {
@@ -20,6 +22,7 @@ interface LabeledAction {
   label: string;
 }
 
+// A gift of alliance cards has a button of its own, which opens its window.
 // Card plays are offered on the cards themselves (HandView), discards in the
 // Discard dialog, responses (Pass included) in the Response dialog, and picks
 // in the Choice dialog, a General's active skills on the seat's avatar, arrangements in the
@@ -35,6 +38,7 @@ function isCardAction(action: Action): boolean {
     action.kind === 'SelectAction' ||
     action.kind === 'CancelSelectionAction' ||
     action.kind === 'UseConversionAction' ||
+    action.kind === 'GiveAllianceCardsAction' ||
     (action.kind === 'UseSkillAction' && action.owner.kind === 'general') ||
     action.kind === 'ConfirmRevealsAction' ||
     action.kind === 'ArrangeCardsAction'
@@ -74,6 +78,9 @@ interface ConversionGroup {
           </mat-menu>
         }
       }
+      @if (giftOffer()) {
+        <button mat-stroked-button type="button" class="alliance-gift" [matTooltip]="'label.action.giveAlliance' | t" [matTooltipDisabled]="!compact()" (click)="giveAllianceCards()">{{ 'label.action.giveAlliance' | t }}</button>
+      }
     </div>
   `,
   styles: `
@@ -112,6 +119,29 @@ export class ActionList {
     }
     return [...groups.values()];
   });
+
+  // The offer to give alliance cards, and its window while open.
+  protected readonly giftOffer = computed(() => this.actions().find((a): a is GiveAllianceCards => a.kind === 'GiveAllianceCardsAction'));
+  private giftWindow: MatDialogRef<AllianceGiftDialog, AllianceGiftPicks> | null = null;
+
+  constructor() {
+    // The offer is gone (the clock ran out, the phase ended): so is its window, and nothing is given.
+    effect(() => {
+      if (!this.giftOffer()) this.giftWindow?.close();
+    });
+    inject(DestroyRef).onDestroy(() => this.giftWindow?.close());
+  }
+
+  protected giveAllianceCards(): void {
+    const offer = this.giftOffer();
+    if (!offer?.pick) return;
+    const { pick, ...gift } = offer;
+    this.giftWindow = this.dialog.open<AllianceGiftDialog, AllianceGiftDialogData, AllianceGiftPicks>(AllianceGiftDialog, { data: { pick, state: this.state() }, width: 'min(92vw, 520px)' });
+    this.giftWindow.beforeClosed().subscribe((picks) => {
+      this.giftWindow = null;
+      if (picks) this.actionChosen.emit({ ...gift, ...picks });
+    });
+  }
 
   // The Choose Targets window, then the conversion at the seats picked (none: nothing is used).
   protected pickTargets(group: ConversionGroup): void {

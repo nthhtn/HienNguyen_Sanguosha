@@ -305,6 +305,12 @@ switches (`ResponseRules` in `responses.ts`) are all off in `rule-based`.
   - **Moving:** To the ally with the fewest hand cards, if that is at most 1. Otherwise the bot keeps it. Never to a foe.
 - **Cards under the Ox** count as cards the bot can play and answer with (`usableHandCards`), not toward its hand count.
 
+**Alliance marks** of the Strategic Advantage pack (`rules/alliance-marks.ts`):
+
+- **When:** Late in the turn, before Wooden Ox, and only if the bot draws in return. Never when a single living player who is not an ally is left.
+- **What:** Up to three marked cards, the least useful first. Never a Peach.
+- **Who:** A truce partner first, else the player the bot would attack last.
+
 **Waste checks** (`waste.ts`, rules A and B, on through `noWaste`). Facts come
 from content (`wouldStop`, `extraCostOf` in
 `projects/content/src/lib/shared/stops.ts`); the bot only reads them.

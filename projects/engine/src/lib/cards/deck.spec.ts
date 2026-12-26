@@ -31,4 +31,10 @@ describe('buildDeck', () => {
     expect(cards.map((c) => c.instanceId)).toEqual(['card-0', 'card-1', 'card-2', 'card-3']);
     for (const c of cards) expect(c.instanceId).not.toContain(c.definitionId);
   });
+
+  it('carries an alliance mark, and gives an unmarked card no such key', () => {
+    const { cards } = buildDeck([...entries(), { definitionId: 'wine', suit: 'spade', rank: 6, alliance: true }], createRng(1));
+    expect(cards.filter((c) => c.alliance).map((c) => c.definitionId)).toEqual(['wine']);
+    expect(cards.filter((c) => 'alliance' in c)).toHaveLength(1);
+  });
 });

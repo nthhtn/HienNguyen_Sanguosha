@@ -3,7 +3,10 @@ import { Action, ContentRegistry, GameState } from 'engine';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
 import { buildContentRegistry } from 'content';
+import { Subject } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
 import { ActionList } from './action-list';
+import { AllianceGiftDialog, AllianceGiftPicks } from './alliance-gift-dialog';
 
 function emptyState(): GameState {
   return {
@@ -234,3 +237,68 @@ describe('ActionList', () => {
   });
 });
 
+describe('ActionList with an offered gift of alliance cards', () => {
+  const pick = { cardIds: ['m1', 'm2'], max: 2, receivers: [{ seatId: 'seat-1', draws: true }] };
+  const offer: Action = { kind: 'GiveAllianceCardsAction', seatId: 'seat-0', cardInstanceIds: [], toSeatId: '', pick };
+  const end: Action = { kind: 'EndPhaseAction', seatId: 'seat-0' };
+
+  function setup(actions: Action[], compact = false) {
+    const closed = new Subject<AllianceGiftPicks | undefined>();
+    const ref = { beforeClosed: () => closed, close: jest.fn(() => { closed.next(undefined); closed.complete(); }) };
+    const open = jest.fn(() => ref);
+    TestBed.configureTestingModule({ providers: [{ provide: MatDialog, useValue: { open } }] });
+    const fixture = TestBed.createComponent(ActionList);
+    const chosen: Action[] = [];
+    fixture.componentInstance.actionChosen.subscribe((a) => chosen.push(a));
+    fixture.componentRef.setInput('actions', actions);
+    fixture.componentRef.setInput('state', emptyState());
+    fixture.componentRef.setInput('registry', emptyRegistry());
+    fixture.componentRef.setInput('compact', compact);
+    fixture.detectChanges();
+    const labels = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].map((b) => b.textContent!.trim());
+    const press = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Give Alliance Cards')!.click();
+    return { fixture, closed, ref, open, chosen, labels, press };
+  }
+
+  it('shows one button for it on both boards, and none without the offer', () => {
+    for (const compact of [false, true]) {
+      expect(setup([end, offer], compact).labels()).toEqual(['End Phase', 'Give Alliance Cards']);
+      TestBed.resetTestingModule();
+    }
+    expect(setup([end]).labels()).toEqual(['End Phase']);
+  });
+
+  it('opens the window, then sends the filled action without its pick', () => {
+    const t = setup([end, offer]);
+    t.press();
+    expect(t.open).toHaveBeenCalledWith(AllianceGiftDialog, expect.objectContaining({ data: { pick, state: emptyState() } }));
+    t.closed.next({ cardInstanceIds: ['m2'], toSeatId: 'seat-1' });
+    expect(t.chosen).toEqual([{ kind: 'GiveAllianceCardsAction', seatId: 'seat-0', cardInstanceIds: ['m2'], toSeatId: 'seat-1' }]);
+  });
+
+  it('sends nothing on Cancel', () => {
+    const t = setup([offer]);
+    t.press();
+    t.closed.next(undefined);
+    expect(t.chosen).toEqual([]);
+  });
+
+  it('closes the window when the offer goes away, and not while it stands', () => {
+    const t = setup([end, offer]);
+    t.press();
+    t.fixture.componentRef.setInput('actions', [end, { ...offer }]);
+    t.fixture.detectChanges();
+    expect(t.ref.close).not.toHaveBeenCalled();
+    t.fixture.componentRef.setInput('actions', [end]);
+    t.fixture.detectChanges();
+    expect(t.ref.close).toHaveBeenCalledTimes(1);
+    expect(t.chosen).toEqual([]);
+  });
+
+  it('closes the window when the list itself goes away', () => {
+    const t = setup([offer]);
+    t.press();
+    t.fixture.destroy();
+    expect(t.ref.close).toHaveBeenCalledTimes(1);
+  });
+});

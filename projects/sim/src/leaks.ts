@@ -80,6 +80,7 @@ export function findViewLeaks(state: GameState, view: object, viewerSeatId: stri
       if (!real || (inLook && look.cards.has(v.instanceId))) return;
       if (v.definitionId !== HIDDEN) leaks.push(`${viewerSeatId}: ${path} shows hidden card ${v.instanceId} as ${v.definitionId}`);
       if (v.rank !== 0) leaks.push(`${viewerSeatId}: ${path} shows hidden card ${v.instanceId}'s rank ${v.rank}`);
+      if ('alliance' in v) leaks.push(`${viewerSeatId}: ${path} tells that hidden card ${v.instanceId} has an alliance mark`);
       if (v.instanceId.includes(real.definitionId)) leaks.push(`${viewerSeatId}: ${path} hidden card id ${v.instanceId} names its card ${real.definitionId}`);
     },
     'view'
@@ -210,7 +211,8 @@ function walkStrings(value: unknown, visit: (text: string, key: string, path: st
   else if (Array.isArray(value)) value.forEach((v, i) => walkStrings(v, visit, `${path}[${i}]`, key));
   else if (value !== null && typeof value === 'object')
     for (const [k, v] of Object.entries(value)) {
-      visit(k, '', `${path} key ${k}`);
+      // A card's `alliance` field is its mark, not the skill of that name (findViewLeaks judges the mark).
+      if (!(k === 'alliance' && isCardInstance(value))) visit(k, '', `${path} key ${k}`);
       walkStrings(v, visit, `${path}.${k}`, k);
     }
 }
