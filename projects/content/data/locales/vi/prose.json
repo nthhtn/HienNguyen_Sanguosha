@@ -125,6 +125,24 @@
     "uphold-unity": "Giai đoạn kết thúc: lật bài trên tay; nếu cùng màu, tối đa bấy nhiêu người chơi rút 1 lá bài",
     "progressive-strategy": "Lá cùng chất hoặc cùng số với lá trước: rút 1 lá bài",
     "arrow-of-the-north": "Sát thương đầu tiên trong lượt: hồi 1 Sinh lực; các lần sau: mất 1 Sinh lực",
+    "stabilize-the-nation": "Giai đoạn ra bài: một người thu về 1 lá trang bị; nếu tầm tấn công giảm, rút 1 lá bài",
+    "warriors-regret": "Giai đoạn ra bài: hai bên lật 1 lá trên tay; Sát gặp không Thiểm gây 1 sát thương, không Sát gặp Thiểm thì lấy 1 lá",
+    "determination": "Còn 1 Sinh lực, Thiểm của bạn chỉ là Sát",
+    "collect-firewood": "Giai đoạn kết thúc của người khác: nếu số bài bằng nhau, cả hai rút 1 lá bài",
+    "bird-song": "Giai đoạn ra bài: đúc lại Sát; đúc từ 2 lá thì 1 người nam rút 2 lá bài",
+    "harbor-suspicion": "Giai đoạn ra bài: lật bài trên tay, bỏ một màu, lấy bài của bấy nhiêu người",
+    "battles-end": "Giai đoạn ra bài: cả tay bài là Quyết Đấu; bạn và người bị sát thương rút 1 lá bài",
+    "rally-to-the-king": "Chủ công: bỏ một lá để nhờ Thục đánh Sát; người giúp rút 1 lá bài",
+    "expand-and-recover": "Sau khi chịu sát thương: một người phán xét; đỏ hồi 1 Sinh lực, đen rút bài",
+    "clear-insight": "Đầu giai đoạn ra bài: đưa hết bài; người đó ra bài thay",
+    "rise-and-decline": "Chủ công, một lần mỗi trận: người Ngụy cho bạn hồi Sinh lực rồi chịu sát thương",
+    "banquet-of-treachery": "Giai đoạn ra bài: một người bỏ 1 lá bài, hoặc nộp hết trang bị",
+    "promote-learning": "Giai đoạn kết thúc: mỗi người rút 1 lá bài rồi đặt 1 lá lên bộ bài",
+    "imperial-command": "Chủ công: người kề bạn nằm trong tầm đánh của Ngô",
+    "inspire-courage": "Đổi bài với tay bài ít hơn để dùng một lá cơ bản",
+    "trap": "Sau khi chỉ định một người: mượn một lá của họ; không dùng thì mất 1 Sinh lực",
+    "living-ink": "Đặt một lá đen không cơ bản lên bộ bài để dùng một lá cơ bản",
+    "secure": "Lá Bích khi chưa ai chịu sát thương: một mục tiêu rút 1 lá bài",
     "lure": "Giai đoạn kết thúc: một người bỏ một lá trên tay bạn; nếu không phải Sát, lấy một lá của họ",
     "loyal-bravery": "Sát bị Thiểm hóa giải: giao lá Thiểm đi, rồi có thể dùng thêm Sát lên cùng người",
     "keen-insight": "Giai đoạn ra bài: lật 1 lá của người khác; dùng lá cùng loại thì có thể rút 1 lá bài",
@@ -138,7 +156,9 @@
     "bold-strategy": "Người trong tầm đánh bắt đầu phán xét: bỏ 1 lá ở đó làm Sát; không gây sát thương thì rút 1",
     "eavesdrop": "Lượt kết thúc mà không nhắm ai: rút 1 lá, hoặc lấy 1 trang bị",
     "surrender": "Một lần mỗi ván: giao toàn bộ trang bị; người nhận hồi cho bạn hoặc gây sát thương người bạn chọn",
-    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu"
+    "distant-charge": "Lượt của bạn: mỗi lá dùng rút ngắn 1 khoảng cách; mọi người cách 1 thì bỏ qua Giáp, Sát thêm 1 mục tiêu",
+    "fierce-assault": "Đầu giai đoạn ra bài: rút 2 lá; giới hạn bài là sát thương gây ra",
+    "feign-innocence": "Cần Thiểm: người trong lượt rút 1 lá, rồi bỏ bài của tay nhiều nhất"
   },
   "selection": {
     "reconsider": {
@@ -328,6 +348,62 @@
       "prompt": "Chọn người chơi rút 1 lá bài",
       "confirm": "Chọn"
     },
+    "stabilize-the-nation": {
+      "prompt": "Chọn người có lá trang bị",
+      "confirm": "Chọn"
+    },
+    "warriors-regret": {
+      "prompt": "Chọn người thách đấu, rồi chọn 1 lá trên tay để lật",
+      "confirm": "Chọn"
+    },
+    "bird-song": {
+      "prompt": "Chọn lá bài hoặc người chơi cho Yến ngữ",
+      "confirm": "Chọn"
+    },
+    "harbor-suspicion": {
+      "prompt": "Chọn người để lấy bài",
+      "confirm": "Chọn"
+    },
+    "battles-end": {
+      "prompt": "Chọn người để Quyết Đấu",
+      "confirm": "Quyết Đấu"
+    },
+    "rally-to-the-king": {
+      "prompt": "Chọn 1 lá bài để bỏ",
+      "confirm": "Bỏ"
+    },
+    "expand-and-recover": {
+      "prompt": "Chọn người phán xét",
+      "confirm": "Chọn"
+    },
+    "clear-insight": {
+      "prompt": "Chọn người để đưa bài",
+      "confirm": "Đưa"
+    },
+    "rise-and-decline": {
+      "prompt": "Cho Tào Duệ hồi Sinh lực?",
+      "confirm": "Chọn"
+    },
+    "banquet-of-treachery": {
+      "prompt": "Chọn người hoặc lá bài",
+      "confirm": "Chọn"
+    },
+    "promote-learning": {
+      "prompt": "Chọn người hoặc lá bài",
+      "confirm": "Chọn"
+    },
+    "inspire-courage": {
+      "prompt": "Chọn người để đổi bài",
+      "confirm": "Đổi"
+    },
+    "living-ink": {
+      "prompt": "Chọn lá đặt lên bộ bài",
+      "confirm": "Đặt"
+    },
+    "secure": {
+      "prompt": "Chọn mục tiêu rút bài",
+      "confirm": "Chọn"
+    },
     "lure": {
       "prompt": "Chọn người chơi để dụ",
       "confirm": "Chọn"
@@ -362,6 +438,10 @@
     },
     "surrender": {
       "prompt": "Chọn ghế",
+      "confirm": "Chọn"
+    },
+    "feign-innocence": {
+      "prompt": "Chọn người hoặc lá bài để bỏ",
       "confirm": "Chọn"
     }
   },
@@ -595,6 +675,10 @@
       "saved": "Đào hoặc Đào Viên Kết Nghĩa: {seat} sống sót",
       "dies": "{seat} chết ngay lập tức"
     },
+    "expand-and-recover": {
+      "heal": "{seat} hồi 1 Sinh lực",
+      "draw": "{seat} rút số lá bằng lượng sát thương"
+    },
     "violent-tyrant": {
       "heal": "{owner} hồi 1 Sinh lực",
       "nothing": "Đổng Trác không được hồi Sinh lực"
@@ -635,6 +719,7 @@
     "kingdomWars:lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
+    "expand-and-recover": "Đỏ: hồi 1 Sinh lực; đen: rút số lá bằng lượng sát thương.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
     "fighting-soul": "Đào hoặc Đào Viên Kết Nghĩa cứu người bị phán xét. Lá khác khiến họ chết.",
     "secret-plan": "Lá đen: rút số lá bài bằng Sinh lực đã mất, rồi đưa hết cho một người chơi.",

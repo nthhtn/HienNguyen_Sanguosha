@@ -1,0 +1,29 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Zhang Yi",
+  "nameZh": "张嶷",
+  "pack": "okf",
+  "year": 2015,
+  "skills": [
+    {
+      "name": "Warrior's Regret",
+      "nameZh": "怃戎",
+      "text": "Once per Play Phase, you may choose 1 other player to show 1 hand card at the same time as you. If you show a Sha and they do not show a Shan, discard your Sha and deal 1 damage to them. If you do not show a Sha and they show a Shan, discard your shown card and take 1 of their cards."
+    },
+    {
+      "name": "Determination",
+      "nameZh": "矢志",
+      "text": "Compulsory. When your HP is 1, all your Shan count as Sha."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-24",
+    "genderFrom": "developer (2026-12-24)",
+    "statsFrom": "developer (2026-12-24): Shu, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhang-yi"
+  },
+  "title": "Strength and Power Surpassing the Ancients",
+  "titleZh": "通壮逾古"
+}

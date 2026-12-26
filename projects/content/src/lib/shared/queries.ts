@@ -64,6 +64,12 @@ export function attackRange(state: GameState, seatId: string, registry: ContentR
   return base + bonus;
 }
 
+// Whether `to` is within `from`'s attack range: by distance, or because a living seat's ability says so.
+export function inAttackRange(state: GameState, from: string, to: string, registry: ContentRegistry): boolean {
+  if (seatDistance(state, from, to, registry) <= attackRange(state, from, registry)) return true;
+  return from !== to && state.seats.filter(isInPlay).some((owner) => activeAbilities(state, owner.id, registry).some((a) => a.modifiers?.putsInRange?.(state, owner.id, from, to, registry)));
+}
+
 // Turn flags that change the turn owner's Sha for the rest of the turn (set by
 // skills: Heaven's Justice). Named for what they do, so any skill may set them.
 export const SHA_FLAGS = {

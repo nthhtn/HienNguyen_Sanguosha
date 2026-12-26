@@ -5,6 +5,7 @@ import { lightningOutcome } from './cards/lightning';
 import { starvationOutcome } from './cards/starvation';
 import { duelingHeroesOutcome } from './generals/fire';
 import { violentTyrantOutcome } from './generals/forest';
+import { colourFor } from './shared/suits';
 import { fightingSoulOutcome } from './generals/wind';
 import { lamentOutcome, militaryFarmOutcome } from './generals/mountain';
 import { ironCavalryOutcome } from './generals/shu';
@@ -73,6 +74,7 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'dueling-heroes': { red: neutral, black: neutral },
   'military-farm': { farm: good(), discard: bad() },
   'violent-tyrant': { heal: good(), nothing: bad() },
+  'expand-and-recover': { heal: good(), draw: good() },
   'fighting-soul': { saved: good(), dies: bad() },
   'secret-plan': { black: good(), red: bad() },
   production: { black: good(), red: neutral },
@@ -120,6 +122,7 @@ const READERS: Record<string, Decide> = {
   'kingdomWars:lightning-strike': (state, view, registry) => ({ key: lightningStrikeOutcome(state, view.seatId, view.card, registry) }),
   'dueling-heroes': (state, view, registry) => ({ key: duelingHeroesOutcome(state, view.seatId, view.card, registry) }),
   'military-farm': (state, view, registry) => ({ key: militaryFarmOutcome(state, view.seatId, view.card, registry) }),
+  'expand-and-recover': (state, view, registry) => ({ key: colourFor(state, view.seatId, view.card, registry) === 'red' ? 'heal' : 'draw' }),
   'violent-tyrant': (state, view, registry) => ({ key: violentTyrantOutcome(state, view.seatId, view.card, registry) }),
   'fighting-soul': (_state, view) => ({ key: fightingSoulOutcome(view.card) }),
   // The judged seat is the victim; the damage source rides in the judgment's data.

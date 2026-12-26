@@ -1,7 +1,7 @@
 import type { CardsTurnedUpEvent, SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
-import { SHA_FLAGS, attackRange, seatDistance, handOf, isShaCard, shaFlag } from '../shared/queries';
+import { inAttackRange, SHA_FLAGS, seatDistance, handOf, isShaCard, shaFlag } from '../shared/queries';
 import { colourFor } from '../shared/suits';
 import { seatCardOptions } from '../shared/choices';
 import { REWRITE_TARGETS_FLAG, requireZoneOfKind } from 'engine';
@@ -546,7 +546,7 @@ export const boldStrategy: SkillDefinition = {
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
       condition: (state, event, owner, registry) =>
         event.phase === 'Judgment' && event.seatId !== owner.seatId && isLiving(state, owner.seatId) && isLiving(state, event.seatId) && judgmentCards(state, event.seatId).length > 0 &&
-        seatDistance(state, owner.seatId, event.seatId, registry) <= attackRange(state, owner.seatId, registry) && !untargetableBy(state, event.seatId, 'sha', registry),
+        inAttackRange(state, owner.seatId, event.seatId, registry) && !untargetableBy(state, event.seatId, 'sha', registry),
       effect: (state, event, owner) => [
         ask(owner, [choiceOf(state, owner, { verb: 'discard', targetSeatId: event.seatId, options: judgmentCards(state, event.seatId).map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: [skillStep(owner, 'strike', { card: card.instanceId, seat: event.seatId })] })) })], [], event.seatId),
       ],
@@ -611,7 +611,7 @@ export const eavesdrop: SkillDefinition = {
 // chooses: she recovers X HP, or it deals 1 damage to each of up to X seats in its attack range, picked by her.
 const SURRENDER_MARK = 'surrender-used';
 const wornIds = (state: GameState, seatId: string) => (state.zones.find((z) => z.id === equipZoneId(state, seatId))?.cards ?? []).map((c) => c.instanceId);
-const inRangeOf = (state: GameState, seatId: string, registry: ContentRegistry) => otherLivingSeatIds(state, seatId).filter((id) => seatDistance(state, seatId, id, registry) <= attackRange(state, seatId, registry));
+const inRangeOf = (state: GameState, seatId: string, registry: ContentRegistry) => otherLivingSeatIds(state, seatId).filter((id) => inAttackRange(state, seatId, id, registry));
 export const surrender: SkillDefinition = {
   id: 'surrender',
   limited: true,

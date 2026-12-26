@@ -686,6 +686,22 @@ describe('Liu Biao (Self Defense)', () => {
     expect(picked(decide(lb(2)))).toBe('use');
     expect(picked(decide(lb(3)))).toBe('decline');
   });
+  it('keeps the Play Phase one on one, so the game can end', () => {
+    const duel = asking(table({}, { seats: 2, generals: { 'seat-a': ['liu-biao', 'filler-dong-zhuo'] }, hp: { 'seat-a': 1 } }), 'self-defense');
+    expect(picked(decide(duel))).toBe('decline');
+  });
+});
+
+describe('Zhu Zhi (Stabilize the Nation)', () => {
+  const zz = { generals: { 'seat-a': ['zhu-zhi', 'filler-dong-zhuo'] as [string, string] } };
+  const pickSeat = (equip: CardInstance[]): GameState => ({
+    ...table({ 'seat-b:equip': equip }, zz),
+    pendingSelection: { id: 'sel', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-a', 'stabilize-the-nation'), abilityId: 'stabilize-the-nation' }, of: 'seats', eligibleIds: ['seat-b'], min: 1, max: 1, then: { kind: 'give', toSeatIds: [] }, onCancel: [] },
+  });
+  it("takes back a foe's armor, and leaves a range 1 weapon alone", () => {
+    expect(decide(pickSeat([card('a1', 'eight-trigrams')]))).toMatchObject({ ids: ['seat-b'] });
+    expect(picked(decide(pickSeat([card('w1', 'crossbow')])))).toBe('CancelSelectionAction');
+  });
 });
 
 describe('Cao Chong (Weigh the Elephant, Benevolence)', () => {

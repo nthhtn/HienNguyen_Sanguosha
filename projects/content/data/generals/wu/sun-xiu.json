@@ -1,0 +1,35 @@
+{
+  "gender": "male",
+  "maxHp": 3,
+  "name": "Sun Xiu",
+  "nameZh": "孙休",
+  "pack": "okf",
+  "year": 2015,
+  "skills": [
+    {
+      "name": "Banquet of Treachery",
+      "nameZh": "宴诛",
+      "text": "Once per Play Phase, you may have another player with cards choose: discard 1 card, or you take all cards in their equipment area and you lose Banquet of Treachery for the rest of the game."
+    },
+    {
+      "name": "Promote Learning",
+      "nameZh": "兴学",
+      "text": "At the start of your End Phase, you may choose up to X players; each in turn draws 1 card, then puts 1 card on top of the deck (X is your HP; if you have lost Banquet of Treachery, X is your maximum HP)."
+    },
+    {
+      "lord": true,
+      "name": "Imperial Command",
+      "nameZh": "诏缚",
+      "text": "King Ability, compulsory: Players at distance 1 from you count as within the attack range of other Wu players."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-25",
+    "genderFrom": "developer (2026-12-25)",
+    "statsFrom": "developer (2026-12-25): Wu, 3 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-sun-xiu"
+  },
+  "title": "The Lord of Lost Glory",
+  "titleZh": "弥殇的景君"
+}

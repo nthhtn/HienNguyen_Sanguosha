@@ -38,3 +38,4 @@ export * from './lib/rules/defaultActions';
 export * from './lib/rules/offered';
 export * from './lib/rules/dying';
 export * from './lib/rules/playbackTiming';
+export * from './lib/rules/borrowed';

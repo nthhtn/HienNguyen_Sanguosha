@@ -201,6 +201,8 @@ export interface AbilityModifiers {
   untargetableBy?: string[];
   // Card ids the owner can't use as themselves (Forbid Drink: Wine), read by those cards' own play and answer checks.
   cannotUseAsSelf?: string[];
+  // A card this seat may use only as the named card while a condition holds (Determination: at 1 HP a Shan is only a Sha).
+  cardOnlyAs?: (state: GameState, seatId: string, card: CardInstance) => string | undefined;
   // Added to the owner's distance to every other seat (Horsemanship: -1); never below 1.
   distanceToOthers?: number;
   // Cards of a suit that can't be used as themselves, only as the named card (War God: hearts are Sha). A card that already plays as it is left alone.
@@ -209,6 +211,8 @@ export interface AbilityModifiers {
   distanceToMe?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
   attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
+  // Whether this ability puts `targetSeatId` within `attackerSeatId`'s attack range whatever the distance (Imperial Command).
+  putsInRange?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string, registry: ContentRegistry): boolean;
   // The owner's Tools ignore distance (Wondrous Talent: Steal, Starvation).
   toolsIgnoreDistance?: boolean;
   // Card ids that can't target the owner while its hand is empty (Empty City: Sha, Duel).
@@ -248,9 +252,9 @@ export interface Conversion {
   // physical card. Or a count read from the game when the conversion is used (Soul of the Dragon: the seat's HP).
   cards: 0 | 1 | 2 | ((state: GameState, seatId: string) => number);
   // Whether the owner can pay `cost` now (a conversion of no cards only; absent: always).
-  payable?(state: GameState, seatId: string): boolean;
+  payable?(state: GameState, seatId: string, registry?: ContentRegistry): boolean;
   // What paying costs, resolved ahead of the card made (a conversion of no cards only).
-  cost?(state: GameState, seatId: string): Effect[];
+  cost?(state: GameState, seatId: string, owner: AbilityOwner): Effect[];
   // Where they come from: the hand (default), or the hand and worn equipment.
   // or only from the seat's stash pile.
   from?: 'hand' | 'hand-and-equipment' | 'stash';

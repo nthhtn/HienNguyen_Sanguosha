@@ -111,6 +111,20 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/wind/wind-cao-ren",
     "width": 661
   },
+  "cao-rui": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/wei/cao-rui",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-cao-rui",
+    "width": 355
+  },
+  "cao-xiu": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wei/cao-xiu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-cao-xiu",
+    "width": 355
+  },
   "cao-zhang": {
     "crawledAt": "2026-12-15",
     "height": 519,
@@ -363,6 +377,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-zhuge-liang-god",
     "width": 443
   },
+  "gongsun-yuan": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/qun/gongsun-yuan",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-gongsun-yuan",
+    "width": 355
+  },
   "green-dragon-blade": {
     "crawledAt": "2026-09-24",
     "height": 656,
@@ -411,6 +432,13 @@
     "localPath": "generals/cards/wei/guo-jia",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-guo-jia",
     "width": 658
+  },
+  "guo-tu-and-pang-ji": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/qun/guo-tu-and-pang-ji",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-guo-tu-and-pang-ji",
+    "width": 355
   },
   "hail-of-arrows": {
     "crawledAt": "2026-10-02",
@@ -538,6 +566,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-lady-cai",
     "width": 355
   },
+  "lady-xiahou": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/lady-xiahou",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-lady-xiahou",
+    "width": 355
+  },
   "li-ru": {
     "crawledAt": "2026-12-21",
     "height": 520,
@@ -585,6 +620,13 @@
     "height": 520,
     "localPath": "generals/cards/qun/liu-biao",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-liu-biao",
+    "width": 355
+  },
+  "liu-chen": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/liu-chen",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-liu-chen",
     "width": 355
   },
   "liu-feng": {
@@ -706,6 +748,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/peach-garden",
     "width": 670
   },
+  "quan-cong": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wu/quan-cong",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-quan-cong",
+    "width": 355
+  },
   "red-hare": {
     "crawledAt": "2026-09-24",
     "height": 977,
@@ -817,6 +866,13 @@
     "localPath": "generals/cards/wu/sun-shangxiang",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-sun-shangxiang",
     "width": 658
+  },
+  "sun-xiu": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wu/sun-xiu",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-sun-xiu",
+    "width": 355
   },
   "taishi-ci": {
     "crawledAt": "2026-10-02",
@@ -1035,6 +1091,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2014/okf2014-zhang-song",
     "width": 355
   },
+  "zhang-yi": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/shu/zhang-yi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhang-yi",
+    "width": 355
+  },
   "zhang-zhao-and-zhang-hong": {
     "crawledAt": "2026-10-02",
     "height": 978,
@@ -1062,6 +1125,13 @@
     "localPath": "generals/cards/wei/zhong-hui",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-zhong-hui",
     "width": 445
+  },
+  "zhong-yao": {
+    "crawledAt": "2026-12-25",
+    "height": 520,
+    "localPath": "generals/cards/wei/zhong-yao",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhong-yao",
+    "width": 355
   },
   "zhou-cang": {
     "crawledAt": "2026-12-23",
@@ -1104,6 +1174,13 @@
     "localPath": "generals/cards/shu/zhu-rong",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-zhu-rong",
     "width": 680
+  },
+  "zhu-zhi": {
+    "crawledAt": "2026-12-24",
+    "height": 520,
+    "localPath": "generals/cards/wu/zhu-zhi",
+    "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-zhu-zhi",
+    "width": 355
   },
   "zhuge-liang": {
     "crawledAt": "2026-09-24",

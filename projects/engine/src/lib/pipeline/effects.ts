@@ -70,7 +70,9 @@ export type Effect =
   | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string }
   // Ends the turn in progress once nothing is left to resolve (Turn.cutShort), then `extraSeatId` takes an extra turn,
   // and the normal order resumes after the seat whose normal turn was cut short. Logs ExtraTurnGrantedEvent.
-  | { kind: 'CutShortTurnEffect'; extraSeatId: string }
+  // A random card of `ownerSeatId`'s hand is shown and becomes one `seatId` may use this turn (Turn.borrowed).
+  | { kind: 'BorrowCardEffect'; seatId: string; ownerSeatId: string; abilityId: string }
+  | { kind: 'CutShortTurnEffect'; extraSeatId: string; playPhaseOnly?: true }
   // Marks the end of a played Tool's queue items; it does nothing itself. A
   // before-trigger on it is "after the Tool has finished resolving".
   | { kind: 'ToolResolvedEffect'; seatId: string; tool: UsedCard }
@@ -344,10 +346,20 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.seatId };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }
+    case 'BorrowCardEffect': {
+      const owner = state.seats.find((s) => s.id === effect.ownerSeatId);
+      const taken = new Set((state.turn.borrowed ?? []).map((b) => b.cardInstanceId));
+      const cards = (state.zones.find((z) => z.id === owner?.hand.zoneId)?.cards ?? []).filter((c) => !taken.has(c.instanceId));
+      if (cards.length === 0) return { state, events: [] };
+      const { value, rng } = nextInt(state.rng, cards.length);
+      const cardInstanceId = cards[value].instanceId;
+      const borrowed = [...(state.turn.borrowed ?? []), { seatId: effect.seatId, ownerSeatId: effect.ownerSeatId, cardInstanceId }];
+      return applyEffect({ ...state, rng, turn: { ...state.turn, borrowed } }, { kind: 'ShowCardEffect', seatId: effect.ownerSeatId, cardInstanceId, abilityId: effect.abilityId });
+    }
     case 'CutShortTurnEffect': {
       // The mark of an extra or regroup turn's normal turn is kept: an extra turn carries it, a normal turn is its own.
       const resumeAfterSeatId = state.turn.resumeAfterSeatId ?? state.turn.ownerSeatId;
-      const turn: Turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.extraSeatId], resumeAfterSeatId, cutShort: true };
+      const turn: Turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.extraSeatId], resumeAfterSeatId, cutShort: true, ...(effect.playPhaseOnly ? { playOnlyNext: true as const } : {}) };
       const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.extraSeatId };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }

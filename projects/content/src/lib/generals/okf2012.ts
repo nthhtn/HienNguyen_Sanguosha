@@ -5,7 +5,7 @@ import { horsemanship } from './shu';
 import type { GeneralOwner } from 'engine';
 import { ask, atDrawPhase, choiceOf, discardMoves, draw, handZoneId, heal, isHurt, isLiving, skillDamage, lastDrawnBy, ownCards, lastMoveBetween, on, otherLivingSeatIds, selectionOf, seatOptions, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { SHA_FLAGS, attackRange, handOf, isShaCard, seatDistance } from '../shared/queries';
+import { inAttackRange, SHA_FLAGS, handOf, isShaCard, seatDistance } from '../shared/queries';
 import { seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf } from '../shared/farm';
 import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
@@ -464,7 +464,7 @@ export const horsebow: SkillDefinition = {
 // can only let it draw.
 const RELIEF_MARK = 'relief-used';
 const reliefInRange = (state: GameState, seatId: string, targetId: string, registry: ContentRegistry) =>
-  seatId !== targetId && isLiving(state, seatId) && seatDistance(state, seatId, targetId, registry) <= attackRange(state, seatId, registry);
+  seatId !== targetId && isLiving(state, seatId) && inAttackRange(state, seatId, targetId, registry);
 const reliefSeats = (state: GameState, ownerSeatId: string, targetId: string, registry: ContentRegistry) => livingSeatOrderFrom(state, ownerSeatId).filter((id) => reliefInRange(state, id, targetId, registry));
 const weaponsOf = (state: GameState, seatId: string, registry: ContentRegistry): CardInstance[] => [...handOf(state, seatId), ...ownCards(state, seatId, true)].filter((c, i, all) => all.findIndex((o) => o.instanceId === c.instanceId) === i && registry.cards.get(c.definitionId)?.equipSlot === 'weapon');
 export const relief: SkillDefinition = {

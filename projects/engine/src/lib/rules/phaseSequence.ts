@@ -66,7 +66,12 @@ export function advancePhaseOrTurn(state: GameState): { phase: Phase; turn: Turn
     throw new Error(`Unrecognized phase: ${state.phase}`);
   }
   if (currentIndex === PHASE_ORDER.length - 1) {
-    return { phase: PHASE_ORDER[0], turn: advanceTurn(state.turn, state.seats), skipped: [] };
+    const turn = advanceTurn(state.turn, state.seats);
+    return { phase: turn.playOnly ? 'Play' : PHASE_ORDER[0], turn, skipped: [] };
+  }
+  // A turn that is a Play Phase alone (Turn.playOnly) ends with it.
+  if (state.phase === 'Play' && state.turn.playOnly) {
+    return advancePhaseOrTurn({ ...state, phase: 'End' });
   }
   const flags = state.turn.flags;
   if (state.phase === 'Start' && flags?.[EXTRA_PLAY_FLAG]) {
@@ -104,6 +109,7 @@ function advanceTurn(turn: Turn, seats: Seat[]): Turn {
       turnNumber: turn.turnNumber + 1,
       ownerSeatId: turn.extraTurnStack[turn.extraTurnStack.length - 1],
       extraTurnStack: turn.extraTurnStack.slice(0, -1),
+      ...(turn.playOnlyNext ? { playOnly: true as const } : {}),
       // The grantor's mark travels with the extra turn (GrantExtraTurnEffect sets it).
       ...(turn.resumeAfterSeatId ? { resumeAfterSeatId: turn.resumeAfterSeatId } : {}),
     };

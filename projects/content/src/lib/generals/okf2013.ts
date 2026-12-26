@@ -4,7 +4,7 @@ import { competeStart, competeStep } from '../shared/compete';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, skillDamage, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { AMBUSH_PLAYS, attackRange, distanceOneFlag, handOf, isShaCard, seatDistance, shaLimit, shaPlaysCounted } from '../shared/queries';
+import { inAttackRange, AMBUSH_PLAYS, distanceOneFlag, handOf, isShaCard, shaLimit, shaPlaysCounted } from '../shared/queries';
 import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { shaAt, shaData } from '../cards/sha';
 import { stashZoneOf } from '../shared/farm';
@@ -259,7 +259,7 @@ export const dragonRoar: SkillDefinition = {
 const BETRAYAL_SHA: UsedCard = { as: 'sha', colour: 'none', physical: [] };
 const betrayals = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
 const betrayalTargets = (state: GameState, userSeatId: string, ownerSeatId: string, registry: ContentRegistry) =>
-  isLiving(state, ownerSeatId) && isLiving(state, userSeatId) && seatDistance(state, userSeatId, ownerSeatId, registry) <= attackRange(state, userSeatId, registry) && !untargetableBy(state, ownerSeatId, 'sha', registry);
+  isLiving(state, ownerSeatId) && isLiving(state, userSeatId) && inAttackRange(state, userSeatId, ownerSeatId, registry) && !untargetableBy(state, ownerSeatId, 'sha', registry);
 export const fallenHeir: SkillDefinition = {
   id: 'fallen-heir',
   triggers: [
@@ -429,7 +429,7 @@ export const silentArrow: SkillDefinition = {
         const { damage, acted } = step;
         if (damage.source?.kind !== 'seat' || damage.source.seatId !== owner.seatId || damage.target.kind !== 'seat' || damage.target.seatId === owner.seatId) return false;
         const victim = damage.target.seatId;
-        return !(acted ?? []).includes(abilityKey(owner)) && isLiving(state, victim) && seatDistance(state, victim, owner.seatId, registry) > attackRange(state, victim, registry);
+        return !(acted ?? []).includes(abilityKey(owner)) && isLiving(state, victim) && !inAttackRange(state, victim, owner.seatId, registry);
       },
       effect: (_state, step, owner): Effect[] => [
         { ...step, damage: { ...step.damage, amount: step.damage.amount + 1 }, acted: [...(step.acted ?? []), abilityKey(owner)] },

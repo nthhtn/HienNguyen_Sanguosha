@@ -1,790 +1,4 @@
 {
-  "classic/qun/caiwenji": [
-    60,
-    40,
-    101,
-    101
-  ],
-  "classic/qun/diaochan": [
-    59,
-    76,
-    112,
-    112
-  ],
-  "classic/qun/dongzhuo": [
-    58,
-    23,
-    154,
-    154
-  ],
-  "classic/qun/huatuo": [
-    63,
-    23,
-    133,
-    133
-  ],
-  "classic/qun/jiaxu": [
-    74,
-    60,
-    101,
-    101
-  ],
-  "classic/qun/jiling": [
-    53,
-    90,
-    154,
-    154
-  ],
-  "classic/qun/kongrong": [
-    103,
-    76,
-    98,
-    98
-  ],
-  "classic/qun/lubu": [
-    80,
-    78,
-    119,
-    119
-  ],
-  "classic/qun/hulao-lu-bu": [
-    28,
-    2,
-    115,
-    115
-  ],
-  "classic/qun/hulao-lu-bu-enraged": [
-    45,
-    5,
-    115,
-    115
-  ],
-  "classic/qun/mateng": [
-    102,
-    52,
-    126,
-    126
-  ],
-  "classic/qun/panfeng": [
-    84,
-    34,
-    112,
-    112
-  ],
-  "classic/qun/pangde": [
-    79,
-    53,
-    119,
-    119
-  ],
-  "classic/qun/tianfeng": [
-    61,
-    41,
-    119,
-    119
-  ],
-  "classic/qun/yanliangwenchou": [
-    0,
-    0,
-    250,
-    250
-  ],
-  "classic/qun/yuanshao": [
-    75,
-    38,
-    119,
-    119
-  ],
-  "classic/qun/yuji": [
-    85,
-    40,
-    126,
-    126
-  ],
-  "classic/qun/zhangjiao": [
-    74,
-    58,
-    101,
-    101
-  ],
-  "classic/qun/zoushi": [
-    79,
-    69,
-    112,
-    112
-  ],
-  "classic/qun/zuoci": [
-    99,
-    49,
-    112,
-    112
-  ],
-  "classic/shu/ganfuren": [
-    72,
-    52,
-    101,
-    101
-  ],
-  "classic/shu/guanyu": [
-    69,
-    34,
-    112,
-    112
-  ],
-  "classic/shu/huangyueying": [
-    97,
-    17,
-    126,
-    126
-  ],
-  "classic/shu/huangzhong": [
-    78,
-    35,
-    119,
-    119
-  ],
-  "classic/shu/jiangwei": [
-    78,
-    62,
-    101,
-    101
-  ],
-  "classic/shu/liubei": [
-    92,
-    52,
-    95,
-    95
-  ],
-  "classic/shu/liushan": [
-    54,
-    34,
-    126,
-    126
-  ],
-  "classic/shu/machao": [
-    75,
-    35,
-    119,
-    119
-  ],
-  "classic/shu/menghuo": [
-    72,
-    30,
-    140,
-    140
-  ],
-  "classic/shu/pangtong": [
-    67,
-    42,
-    126,
-    126
-  ],
-  "classic/shu/weiyan": [
-    69,
-    22,
-    126,
-    126
-  ],
-  "classic/shu/wolong": [
-    90,
-    47,
-    105,
-    105
-  ],
-  "classic/shu/zhangfei": [
-    59,
-    15,
-    126,
-    126
-  ],
-  "classic/shu/zhaoyun": [
-    85,
-    42,
-    105,
-    105
-  ],
-  "classic/shu/zhugeliang": [
-    80,
-    42,
-    105,
-    105
-  ],
-  "classic/shu/zhurong": [
-    69,
-    39,
-    112,
-    112
-  ],
-  "classic/wei/caocao": [
-    71,
-    38,
-    119,
-    119
-  ],
-  "classic/wei/caopi": [
-    65,
-    55,
-    105,
-    105
-  ],
-  "classic/wei/caoren": [
-    90,
-    30,
-    105,
-    105
-  ],
-  "classic/wei/dengai": [
-    75,
-    17,
-    105,
-    105
-  ],
-  "classic/wei/dianwei": [
-    85,
-    32,
-    126,
-    126
-  ],
-  "classic/wei/guojia": [
-    85,
-    35,
-    105,
-    105
-  ],
-  "classic/wei/simayi": [
-    69,
-    54,
-    112,
-    112
-  ],
-  "classic/wei/xiahoudun": [
-    69,
-    42,
-    126,
-    126
-  ],
-  "classic/wei/xiahouyuan": [
-    85,
-    47,
-    105,
-    105
-  ],
-  "classic/wei/xuchu": [
-    75,
-    39,
-    126,
-    126
-  ],
-  "classic/wei/xuhuang": [
-    85,
-    42,
-    105,
-    105
-  ],
-  "classic/wei/xunyu": [
-    70,
-    47,
-    105,
-    105
-  ],
-  "classic/wei/yuejin": [
-    85,
-    75,
-    119,
-    119
-  ],
-  "classic/wei/zhanghe": [
-    80,
-    52,
-    105,
-    105
-  ],
-  "classic/wei/zhangliao": [
-    90,
-    37,
-    105,
-    105
-  ],
-  "classic/wei/zhenji": [
-    75,
-    52,
-    126,
-    126
-  ],
-  "classic/wu/daqiao": [
-    84,
-    29,
-    112,
-    112
-  ],
-  "classic/wu/dingfeng": [
-    90,
-    107,
-    126,
-    126
-  ],
-  "classic/wu/erzhang": [
-    14,
-    81,
-    133,
-    133
-  ],
-  "classic/wu/ganning": [
-    85,
-    45,
-    119,
-    119
-  ],
-  "classic/wu/huanggai": [
-    69,
-    22,
-    126,
-    126
-  ],
-  "classic/wu/lumeng": [
-    91,
-    51,
-    98,
-    98
-  ],
-  "classic/wu/lusu": [
-    71,
-    35,
-    119,
-    119
-  ],
-  "classic/wu/luxun": [
-    69,
-    102,
-    112,
-    112
-  ],
-  "classic/wu/sunce": [
-    81,
-    56,
-    98,
-    98
-  ],
-  "classic/wu/sunjian": [
-    71,
-    38,
-    119,
-    119
-  ],
-  "classic/wu/sunquan": [
-    70,
-    35,
-    105,
-    105
-  ],
-  "classic/wu/sunshangxiang": [
-    80,
-    47,
-    105,
-    105
-  ],
-  "classic/wu/taishici": [
-    81,
-    38,
-    119,
-    119
-  ],
-  "classic/wu/xiaoqiao": [
-    79,
-    46,
-    112,
-    112
-  ],
-  "classic/wu/zhoutai": [
-    85,
-    57,
-    105,
-    105
-  ],
-  "classic/wu/zhouyu": [
-    84,
-    92,
-    112,
-    112
-  ],
-  "ravages-of-time/qun/caiwenji": [
-    149,
-    73,
-    292,
-    292
-  ],
-  "ravages-of-time/wei/caocao": [
-    141,
-    84,
-    247,
-    247
-  ],
-  "ravages-of-time/wei/caoren": [
-    0,
-    48,
-    270,
-    270
-  ],
-  "ravages-of-time/qun/diaochan": [
-    152,
-    76,
-    212,
-    212
-  ],
-  "ravages-of-time/shu/guanyu": [
-    43,
-    78,
-    377,
-    377
-  ],
-  "ravages-of-time/wei/guojia": [
-    96,
-    50,
-    294,
-    294
-  ],
-  "ravages-of-time/wu/huanggai": [
-    95,
-    52,
-    310,
-    310
-  ],
-  "ravages-of-time/shu/huangzhong": [
-    117,
-    72,
-    264,
-    264
-  ],
-  "ravages-of-time/qun/jiaxu": [
-    141,
-    82,
-    221,
-    221
-  ],
-  "ravages-of-time/qun/jiling": [
-    137,
-    48,
-    238,
-    238
-  ],
-  "ravages-of-time/shu/liubei": [
-    160,
-    30,
-    300,
-    300
-  ],
-  "ravages-of-time/qun/lubu": [
-    115,
-    83,
-    221,
-    221
-  ],
-  "ravages-of-time/wu/lumeng": [
-    127,
-    68,
-    247,
-    247
-  ],
-  "ravages-of-time/wu/luxun": [
-    124,
-    69,
-    247,
-    247
-  ],
-  "ravages-of-time/shu/machao": [
-    117,
-    86,
-    256,
-    256
-  ],
-  "ravages-of-time/qun/panfeng": [
-    108,
-    0,
-    250,
-    250
-  ],
-  "ravages-of-time/shu/pangtong": [
-    136,
-    71,
-    229,
-    229
-  ],
-  "ravages-of-time/wei/simayi": [
-    106,
-    6,
-    298,
-    298
-  ],
-  "ravages-of-time/wu/sunjian": [
-    129,
-    64,
-    274,
-    274
-  ],
-  "ravages-of-time/wu/taishici": [
-    111,
-    0,
-    294,
-    294
-  ],
-  "ravages-of-time/qun/tianfeng": [
-    12,
-    0,
-    364,
-    364
-  ],
-  "ravages-of-time/shu/wolong": [
-    43,
-    92,
-    457,
-    457
-  ],
-  "ravages-of-time/wei/xiahoudun": [
-    155,
-    74,
-    238,
-    238
-  ],
-  "ravages-of-time/wei/xuhuang": [
-    256,
-    78,
-    138,
-    138
-  ],
-  "ravages-of-time/wei/xunyu": [
-    96,
-    60,
-    256,
-    256
-  ],
-  "ravages-of-time/qun/yanliangwenchou": [
-    356,
-    56,
-    144,
-    144
-  ],
-  "ravages-of-time/shu/zhangfei": [
-    0,
-    0,
-    306,
-    306
-  ],
-  "ravages-of-time/wei/zhangliao": [
-    186,
-    66,
-    150,
-    150
-  ],
-  "ravages-of-time/shu/zhaoyun": [
-    127,
-    70,
-    247,
-    247
-  ],
-  "ravages-of-time/wei/zhenji": [
-    0,
-    0,
-    500,
-    500
-  ],
-  "ravages-of-time/qun/zoushi": [
-    110,
-    0,
-    282,
-    282
-  ],
-  "ravages-of-time/wu/daqiao": [
-    131,
-    34,
-    317,
-    317
-  ],
-  "ravages-of-time/wu/ganning": [
-    117,
-    60,
-    265,
-    265
-  ],
-  "ravages-of-time/wu/lusu": [
-    103,
-    3,
-    293,
-    293
-  ],
-  "ravages-of-time/qun/mateng": [
-    131,
-    47,
-    237,
-    237
-  ],
-  "ravages-of-time/qun/pangde": [
-    150,
-    71,
-    200,
-    200
-  ],
-  "ravages-of-time/wu/sunquan": [
-    115,
-    57,
-    270,
-    270
-  ],
-  "ravages-of-time/wu/sunshangxiang": [
-    121,
-    9,
-    274,
-    274
-  ],
-  "ravages-of-time/wu/xiaoqiao": [
-    45,
-    37,
-    310,
-    310
-  ],
-  "ravages-of-time/qun/yuanshao": [
-    122,
-    66,
-    255,
-    255
-  ],
-  "ravages-of-time/wei/zhanghe": [
-    118,
-    48,
-    246,
-    246
-  ],
-  "ravages-of-time/qun/zhangjiao": [
-    103,
-    0,
-    294,
-    294
-  ],
-  "ravages-of-time/wu/zhouyu": [
-    131,
-    64,
-    237,
-    237
-  ],
-  "ravages-of-time/shu/liushan": [
-    13,
-    0,
-    468,
-    468
-  ],
-  "ravages-of-time/shu/zhugeliang": [
-    186,
-    64,
-    256,
-    256
-  ],
-  "ravages-of-time/shu/ganfuren": [
-    98,
-    61,
-    325,
-    325
-  ],
-  "ravages-of-time/shu/huangyueying": [
-    59,
-    0,
-    381,
-    381
-  ],
-  "ravages-of-time/qun/kongrong": [
-    80,
-    153,
-    391,
-    391
-  ],
-  "ravages-of-time/wei/xuchu": [
-    75,
-    26,
-    334,
-    334
-  ],
-  "ravages-of-time/wei/caopi": [
-    157,
-    25,
-    165,
-    165
-  ],
-  "ravages-of-time/wei/dianwei": [
-    189,
-    51,
-    179,
-    179
-  ],
-  "ravages-of-time/qun/huatuo": [
-    139,
-    2,
-    278,
-    278
-  ],
-  "ravages-of-time/wu/sunce": [
-    175,
-    99,
-    200,
-    200
-  ],
-  "ravages-of-time/wei/xiahouyuan": [
-    129,
-    0,
-    229,
-    229
-  ],
-  "ravages-of-time/qun/yuji": [
-    131,
-    71,
-    238,
-    238
-  ],
-  "ravages-of-time/qun/zuoci": [
-    0,
-    33,
-    338,
-    338
-  ],
-  "ravages-of-time/wei/dengai": [
-    128,
-    64,
-    214,
-    214
-  ],
-  "ravages-of-time/qun/dongzhuo": [
-    55,
-    0,
-    261,
-    261
-  ],
-  "ravages-of-time/shu/jiangwei": [
-    148,
-    9,
-    204,
-    204
-  ],
-  "ravages-of-time/shu/weiyan": [
-    77,
-    0,
-    346,
-    346
-  ],
-  "ravages-of-time/wu/erzhang": [
-    66,
-    115,
-    434,
-    434
-  ],
-  "ravages-of-time/wu/zhoutai": [
-    142,
-    6,
-    217,
-    217
-  ],
-  "ravages-of-time/wei/yuejin": [
-    71,
-    0,
-    357,
-    357
-  ],
   "alternate1/qun/caiwenji": [
     141,
     110,
@@ -1973,6 +1187,798 @@
     136,
     136
   ],
+  "classic/god/caocao": [
+    120,
+    65,
+    130,
+    130
+  ],
+  "classic/god/guanyu": [
+    115,
+    0,
+    130,
+    130
+  ],
+  "classic/god/lubu": [
+    58,
+    25,
+    150,
+    150
+  ],
+  "classic/god/lumeng": [
+    90,
+    5,
+    140,
+    140
+  ],
+  "classic/god/simayi": [
+    70,
+    25,
+    140,
+    140
+  ],
+  "classic/god/zhaoyun": [
+    78,
+    40,
+    140,
+    140
+  ],
+  "classic/god/zhouyu": [
+    70,
+    0,
+    140,
+    140
+  ],
+  "classic/god/zhugeliang": [
+    65,
+    115,
+    130,
+    130
+  ],
+  "classic/qun/caifuren": [
+    111,
+    59,
+    265,
+    265
+  ],
+  "classic/qun/caiwenji": [
+    60,
+    40,
+    101,
+    101
+  ],
+  "classic/qun/chengong": [
+    77,
+    45,
+    270,
+    270
+  ],
+  "classic/qun/diaochan": [
+    59,
+    76,
+    112,
+    112
+  ],
+  "classic/qun/dongzhuo": [
+    58,
+    23,
+    154,
+    154
+  ],
+  "classic/qun/fuhuanghou": [
+    135,
+    95,
+    210,
+    210
+  ],
+  "classic/qun/gaoshun": [
+    142,
+    48,
+    200,
+    200
+  ],
+  "classic/qun/gongsunyuan": [
+    181,
+    104,
+    265,
+    265
+  ],
+  "classic/qun/guotupangji": [
+    15,
+    0,
+    404,
+    404
+  ],
+  "classic/qun/huatuo": [
+    63,
+    23,
+    133,
+    133
+  ],
+  "classic/qun/huaxiong": [
+    167,
+    38,
+    220,
+    220
+  ],
+  "classic/qun/hulao-lu-bu": [
+    28,
+    2,
+    115,
+    115
+  ],
+  "classic/qun/hulao-lu-bu-enraged": [
+    45,
+    5,
+    115,
+    115
+  ],
+  "classic/qun/jiaxu": [
+    74,
+    60,
+    101,
+    101
+  ],
+  "classic/qun/jiling": [
+    53,
+    90,
+    154,
+    154
+  ],
+  "classic/qun/jushou": [
+    168,
+    0,
+    265,
+    265
+  ],
+  "classic/qun/kongrong": [
+    103,
+    76,
+    98,
+    98
+  ],
+  "classic/qun/liru": [
+    130,
+    105,
+    220,
+    220
+  ],
+  "classic/qun/liubiao": [
+    170,
+    95,
+    200,
+    200
+  ],
+  "classic/qun/lubu": [
+    80,
+    78,
+    119,
+    119
+  ],
+  "classic/qun/mateng": [
+    102,
+    52,
+    126,
+    126
+  ],
+  "classic/qun/panfeng": [
+    84,
+    34,
+    112,
+    112
+  ],
+  "classic/qun/pangde": [
+    79,
+    53,
+    119,
+    119
+  ],
+  "classic/qun/tianfeng": [
+    61,
+    41,
+    119,
+    119
+  ],
+  "classic/qun/yanliangwenchou": [
+    0,
+    0,
+    250,
+    250
+  ],
+  "classic/qun/yuanshao": [
+    75,
+    38,
+    119,
+    119
+  ],
+  "classic/qun/yuji": [
+    85,
+    40,
+    126,
+    126
+  ],
+  "classic/qun/zhangjiao": [
+    74,
+    58,
+    101,
+    101
+  ],
+  "classic/qun/zoushi": [
+    79,
+    69,
+    112,
+    112
+  ],
+  "classic/qun/zuoci": [
+    99,
+    49,
+    112,
+    112
+  ],
+  "classic/shu/fazheng": [
+    177,
+    28,
+    190,
+    190
+  ],
+  "classic/shu/ganfuren": [
+    72,
+    52,
+    101,
+    101
+  ],
+  "classic/shu/guanping": [
+    172,
+    123,
+    235,
+    235
+  ],
+  "classic/shu/guanxingzhangbao": [
+    60,
+    20,
+    390,
+    390
+  ],
+  "classic/shu/guanyu": [
+    69,
+    34,
+    112,
+    112
+  ],
+  "classic/shu/huangyueying": [
+    97,
+    17,
+    126,
+    126
+  ],
+  "classic/shu/huangzhong": [
+    78,
+    35,
+    119,
+    119
+  ],
+  "classic/shu/jiangwei": [
+    78,
+    62,
+    101,
+    101
+  ],
+  "classic/shu/jianyong": [
+    200,
+    56,
+    235,
+    235
+  ],
+  "classic/shu/liaohua": [
+    150,
+    50,
+    260,
+    260
+  ],
+  "classic/shu/liubei": [
+    92,
+    52,
+    95,
+    95
+  ],
+  "classic/shu/liuchen": [
+    138,
+    34,
+    235,
+    235
+  ],
+  "classic/shu/liufeng": [
+    170,
+    70,
+    200,
+    200
+  ],
+  "classic/shu/liushan": [
+    54,
+    34,
+    126,
+    126
+  ],
+  "classic/shu/machao": [
+    75,
+    35,
+    119,
+    119
+  ],
+  "classic/shu/madai": [
+    180,
+    80,
+    230,
+    230
+  ],
+  "classic/shu/masu": [
+    182,
+    73,
+    180,
+    180
+  ],
+  "classic/shu/menghuo": [
+    72,
+    30,
+    140,
+    140
+  ],
+  "classic/shu/pangtong": [
+    67,
+    42,
+    126,
+    126
+  ],
+  "classic/shu/weiyan": [
+    69,
+    22,
+    126,
+    126
+  ],
+  "classic/shu/wolong": [
+    90,
+    47,
+    105,
+    105
+  ],
+  "classic/shu/wuyi": [
+    100,
+    80,
+    210,
+    210
+  ],
+  "classic/shu/xiahoushi": [
+    104,
+    73,
+    235,
+    235
+  ],
+  "classic/shu/xushu": [
+    162,
+    58,
+    190,
+    190
+  ],
+  "classic/shu/zhangfei": [
+    59,
+    15,
+    126,
+    126
+  ],
+  "classic/shu/zhangsong": [
+    185,
+    105,
+    210,
+    210
+  ],
+  "classic/shu/zhangyi": [
+    73,
+    0,
+    235,
+    235
+  ],
+  "classic/shu/zhaoyun": [
+    85,
+    42,
+    105,
+    105
+  ],
+  "classic/shu/zhoucang": [
+    174,
+    40,
+    265,
+    265
+  ],
+  "classic/shu/zhugeliang": [
+    80,
+    42,
+    105,
+    105
+  ],
+  "classic/shu/zhurong": [
+    69,
+    39,
+    112,
+    112
+  ],
+  "classic/wei/caocao": [
+    71,
+    38,
+    119,
+    119
+  ],
+  "classic/wei/caochong": [
+    183,
+    56,
+    258,
+    258
+  ],
+  "classic/wei/caopi": [
+    65,
+    55,
+    105,
+    105
+  ],
+  "classic/wei/caoren": [
+    90,
+    30,
+    105,
+    105
+  ],
+  "classic/wei/caorui": [
+    138,
+    34,
+    235,
+    235
+  ],
+  "classic/wei/caoxiu": [
+    138,
+    34,
+    235,
+    235
+  ],
+  "classic/wei/caozhang": [
+    156,
+    112,
+    224,
+    224
+  ],
+  "classic/wei/caozhen": [
+    231,
+    97,
+    265,
+    265
+  ],
+  "classic/wei/caozhi": [
+    62,
+    23,
+    200,
+    200
+  ],
+  "classic/wei/chenqun": [
+    48,
+    160,
+    265,
+    265
+  ],
+  "classic/wei/dengai": [
+    75,
+    17,
+    105,
+    105
+  ],
+  "classic/wei/dianwei": [
+    85,
+    32,
+    126,
+    126
+  ],
+  "classic/wei/guohuai": [
+    195,
+    85,
+    210,
+    210
+  ],
+  "classic/wei/guojia": [
+    85,
+    35,
+    105,
+    105
+  ],
+  "classic/wei/hanhaoshihuan": [
+    29,
+    0,
+    471,
+    471
+  ],
+  "classic/wei/manchong": [
+    160,
+    90,
+    210,
+    210
+  ],
+  "classic/wei/simayi": [
+    69,
+    54,
+    112,
+    112
+  ],
+  "classic/wei/wangyi": [
+    80,
+    59,
+    253,
+    253
+  ],
+  "classic/wei/xiahoudun": [
+    69,
+    42,
+    126,
+    126
+  ],
+  "classic/wei/xiahouyuan": [
+    85,
+    47,
+    105,
+    105
+  ],
+  "classic/wei/xuchu": [
+    75,
+    39,
+    126,
+    126
+  ],
+  "classic/wei/xuhuang": [
+    85,
+    42,
+    105,
+    105
+  ],
+  "classic/wei/xunyou": [
+    199,
+    135,
+    253,
+    253
+  ],
+  "classic/wei/xunyu": [
+    70,
+    47,
+    105,
+    105
+  ],
+  "classic/wei/yuejin": [
+    85,
+    75,
+    119,
+    119
+  ],
+  "classic/wei/yujin": [
+    162,
+    58,
+    200,
+    200
+  ],
+  "classic/wei/zhangchunhua": [
+    87,
+    48,
+    190,
+    190
+  ],
+  "classic/wei/zhanghe": [
+    80,
+    52,
+    105,
+    105
+  ],
+  "classic/wei/zhangliao": [
+    90,
+    37,
+    105,
+    105
+  ],
+  "classic/wei/zhenji": [
+    75,
+    52,
+    126,
+    126
+  ],
+  "classic/wei/zhonghui": [
+    190,
+    60,
+    240,
+    240
+  ],
+  "classic/wei/zhongyao": [
+    80,
+    90,
+    210,
+    210
+  ],
+  "classic/wu/bulianshi": [
+    200,
+    100,
+    200,
+    200
+  ],
+  "classic/wu/chengpu": [
+    185,
+    55,
+    250,
+    250
+  ],
+  "classic/wu/daqiao": [
+    84,
+    29,
+    112,
+    112
+  ],
+  "classic/wu/dingfeng": [
+    90,
+    107,
+    126,
+    126
+  ],
+  "classic/wu/erzhang": [
+    14,
+    81,
+    133,
+    133
+  ],
+  "classic/wu/ganning": [
+    85,
+    45,
+    119,
+    119
+  ],
+  "classic/wu/guyong": [
+    130,
+    75,
+    210,
+    210
+  ],
+  "classic/wu/handang": [
+    120,
+    55,
+    240,
+    240
+  ],
+  "classic/wu/huanggai": [
+    69,
+    22,
+    126,
+    126
+  ],
+  "classic/wu/lingtong": [
+    152,
+    63,
+    190,
+    190
+  ],
+  "classic/wu/lumeng": [
+    91,
+    51,
+    98,
+    98
+  ],
+  "classic/wu/lusu": [
+    71,
+    35,
+    119,
+    119
+  ],
+  "classic/wu/luxun": [
+    69,
+    102,
+    112,
+    112
+  ],
+  "classic/wu/panzhangmazhong": [
+    5,
+    100,
+    380,
+    380
+  ],
+  "classic/wu/quancong": [
+    99,
+    28,
+    314,
+    314
+  ],
+  "classic/wu/sunce": [
+    81,
+    56,
+    98,
+    98
+  ],
+  "classic/wu/sunjian": [
+    71,
+    38,
+    119,
+    119
+  ],
+  "classic/wu/sunluban": [
+    65,
+    55,
+    210,
+    210
+  ],
+  "classic/wu/sunquan": [
+    70,
+    35,
+    105,
+    105
+  ],
+  "classic/wu/sunshangxiang": [
+    80,
+    47,
+    105,
+    105
+  ],
+  "classic/wu/sunxiu": [
+    80,
+    97,
+    354,
+    354
+  ],
+  "classic/wu/taishici": [
+    81,
+    38,
+    119,
+    119
+  ],
+  "classic/wu/wuguotai": [
+    112,
+    48,
+    200,
+    200
+  ],
+  "classic/wu/xiaoqiao": [
+    79,
+    46,
+    112,
+    112
+  ],
+  "classic/wu/xusheng": [
+    117,
+    45,
+    270,
+    270
+  ],
+  "classic/wu/yufan": [
+    190,
+    110,
+    210,
+    210
+  ],
+  "classic/wu/zhoutai": [
+    85,
+    57,
+    105,
+    105
+  ],
+  "classic/wu/zhouyu": [
+    84,
+    92,
+    112,
+    112
+  ],
+  "classic/wu/zhuhuan": [
+    110,
+    55,
+    210,
+    210
+  ],
+  "classic/wu/zhuran": [
+    190,
+    80,
+    190,
+    190
+  ],
+  "classic/wu/zhuzhi": [
+    83,
+    59,
+    265,
+    265
+  ],
   "dynasty-warriors/qun/caiwenji": [
     208,
     36,
@@ -2297,322 +2303,382 @@
     208,
     208
   ],
-  "classic/wei/caozhi": [
-    62,
-    23,
-    200,
-    200
-  ],
-  "classic/wei/caozhang": [
-    166,
-    160,
-    200,
-    200
-  ],
-  "classic/wei/xunyou": [
-    210,
-    115,
-    200,
-    200
-  ],
-  "classic/wei/wangyi": [
-    115,
-    55,
-    200,
-    200
-  ],
-  "classic/shu/madai": [
-    235,
-    115,
-    200,
-    200
-  ],
-  "classic/shu/liaohua": [
-    175,
-    135,
-    200,
-    200
-  ],
-  "classic/shu/guanxingzhangbao": [
-    185,
-    40,
-    200,
-    200
-  ],
-  "classic/wu/bulianshi": [
-    200,
-    100,
-    200,
-    200
-  ],
-  "classic/wu/chengpu": [
-    165,
-    115,
-    200,
-    200
-  ],
-  "classic/wu/handang": [
-    155,
-    95,
-    200,
-    200
-  ],
-  "classic/qun/huaxiong": [
-    190,
-    100,
-    200,
-    200
-  ],
-  "classic/qun/liubiao": [
-    170,
-    95,
-    200,
-    200
-  ],
-  "classic/wei/zhonghui": [
-    225,
-    75,
-    170,
-    170
-  ],
-  "classic/wei/yujin": [
-    162,
-    58,
-    200,
-    200
-  ],
-  "classic/wei/zhangchunhua": [
-    87,
-    48,
-    190,
-    190
-  ],
-  "classic/shu/fazheng": [
-    177,
-    28,
-    190,
-    190
-  ],
-  "classic/shu/masu": [
-    182,
+  "ravages-of-time/qun/caiwenji": [
+    149,
     73,
-    180,
-    180
+    292,
+    292
   ],
-  "classic/shu/xushu": [
-    162,
-    58,
-    190,
-    190
-  ],
-  "classic/wu/lingtong": [
+  "ravages-of-time/qun/diaochan": [
     152,
-    63,
-    190,
-    190
+    76,
+    212,
+    212
   ],
-  "classic/wu/xusheng": [
-    157,
-    58,
-    190,
-    190
+  "ravages-of-time/qun/dongzhuo": [
+    55,
+    0,
+    261,
+    261
   ],
-  "classic/wu/wuguotai": [
-    112,
+  "ravages-of-time/qun/huatuo": [
+    139,
+    2,
+    278,
+    278
+  ],
+  "ravages-of-time/qun/jiaxu": [
+    141,
+    82,
+    221,
+    221
+  ],
+  "ravages-of-time/qun/jiling": [
+    137,
     48,
+    238,
+    238
+  ],
+  "ravages-of-time/qun/kongrong": [
+    80,
+    153,
+    391,
+    391
+  ],
+  "ravages-of-time/qun/lubu": [
+    115,
+    83,
+    221,
+    221
+  ],
+  "ravages-of-time/qun/mateng": [
+    131,
+    47,
+    237,
+    237
+  ],
+  "ravages-of-time/qun/panfeng": [
+    108,
+    0,
+    250,
+    250
+  ],
+  "ravages-of-time/qun/pangde": [
+    150,
+    71,
     200,
     200
   ],
-  "classic/qun/chengong": [
-    112,
-    58,
-    200,
-    200
+  "ravages-of-time/qun/tianfeng": [
+    12,
+    0,
+    364,
+    364
   ],
-  "classic/qun/gaoshun": [
-    142,
-    48,
-    200,
-    200
+  "ravages-of-time/qun/yanliangwenchou": [
+    356,
+    56,
+    144,
+    144
   ],
-  "classic/god/zhaoyun": [
+  "ravages-of-time/qun/yuanshao": [
+    122,
+    66,
+    255,
+    255
+  ],
+  "ravages-of-time/qun/yuji": [
+    131,
+    71,
+    238,
+    238
+  ],
+  "ravages-of-time/qun/zhangjiao": [
+    103,
+    0,
+    294,
+    294
+  ],
+  "ravages-of-time/qun/zoushi": [
+    110,
+    0,
+    282,
+    282
+  ],
+  "ravages-of-time/qun/zuoci": [
+    0,
+    33,
+    338,
+    338
+  ],
+  "ravages-of-time/shu/ganfuren": [
+    98,
+    61,
+    325,
+    325
+  ],
+  "ravages-of-time/shu/guanyu": [
+    43,
     78,
-    40,
-    140,
-    140
+    377,
+    377
   ],
-  "classic/god/guanyu": [
-    115,
+  "ravages-of-time/shu/huangyueying": [
+    59,
     0,
-    130,
-    130
+    381,
+    381
   ],
-  "classic/god/lumeng": [
-    90,
-    5,
-    140,
-    140
+  "ravages-of-time/shu/huangzhong": [
+    117,
+    72,
+    264,
+    264
   ],
-  "classic/god/zhouyu": [
+  "ravages-of-time/shu/jiangwei": [
+    148,
+    9,
+    204,
+    204
+  ],
+  "ravages-of-time/shu/liubei": [
+    160,
+    30,
+    300,
+    300
+  ],
+  "ravages-of-time/shu/liushan": [
+    13,
+    0,
+    468,
+    468
+  ],
+  "ravages-of-time/shu/machao": [
+    117,
+    86,
+    256,
+    256
+  ],
+  "ravages-of-time/shu/pangtong": [
+    136,
+    71,
+    229,
+    229
+  ],
+  "ravages-of-time/shu/weiyan": [
+    77,
+    0,
+    346,
+    346
+  ],
+  "ravages-of-time/shu/wolong": [
+    43,
+    92,
+    457,
+    457
+  ],
+  "ravages-of-time/shu/zhangfei": [
+    0,
+    0,
+    306,
+    306
+  ],
+  "ravages-of-time/shu/zhaoyun": [
+    127,
     70,
-    0,
-    140,
-    140
+    247,
+    247
   ],
-  "classic/god/zhugeliang": [
-    65,
-    115,
-    130,
-    130
+  "ravages-of-time/shu/zhugeliang": [
+    186,
+    64,
+    256,
+    256
   ],
-  "classic/god/caocao": [
-    120,
-    65,
-    130,
-    130
+  "ravages-of-time/wei/caocao": [
+    141,
+    84,
+    247,
+    247
   ],
-  "classic/god/lubu": [
-    58,
+  "ravages-of-time/wei/caopi": [
+    157,
     25,
+    165,
+    165
+  ],
+  "ravages-of-time/wei/caoren": [
+    0,
+    48,
+    270,
+    270
+  ],
+  "ravages-of-time/wei/dengai": [
+    128,
+    64,
+    214,
+    214
+  ],
+  "ravages-of-time/wei/dianwei": [
+    189,
+    51,
+    179,
+    179
+  ],
+  "ravages-of-time/wei/guojia": [
+    96,
+    50,
+    294,
+    294
+  ],
+  "ravages-of-time/wei/simayi": [
+    106,
+    6,
+    298,
+    298
+  ],
+  "ravages-of-time/wei/xiahoudun": [
+    155,
+    74,
+    238,
+    238
+  ],
+  "ravages-of-time/wei/xiahouyuan": [
+    129,
+    0,
+    229,
+    229
+  ],
+  "ravages-of-time/wei/xuchu": [
+    75,
+    26,
+    334,
+    334
+  ],
+  "ravages-of-time/wei/xuhuang": [
+    256,
+    78,
+    138,
+    138
+  ],
+  "ravages-of-time/wei/xunyu": [
+    96,
+    60,
+    256,
+    256
+  ],
+  "ravages-of-time/wei/yuejin": [
+    71,
+    0,
+    357,
+    357
+  ],
+  "ravages-of-time/wei/zhanghe": [
+    118,
+    48,
+    246,
+    246
+  ],
+  "ravages-of-time/wei/zhangliao": [
+    186,
+    66,
     150,
     150
   ],
-  "classic/god/simayi": [
-    70,
-    25,
-    140,
-    140
+  "ravages-of-time/wei/zhenji": [
+    0,
+    0,
+    500,
+    500
   ],
-  "classic/qun/fuhuanghou": [
-    135,
+  "ravages-of-time/wu/daqiao": [
+    131,
+    34,
+    317,
+    317
+  ],
+  "ravages-of-time/wu/erzhang": [
+    66,
+    115,
+    434,
+    434
+  ],
+  "ravages-of-time/wu/ganning": [
+    117,
+    60,
+    265,
+    265
+  ],
+  "ravages-of-time/wu/huanggai": [
     95,
-    210,
-    210
+    52,
+    310,
+    310
   ],
-  "classic/qun/liru": [
-    130,
-    105,
-    220,
-    220
+  "ravages-of-time/wu/lumeng": [
+    127,
+    68,
+    247,
+    247
   ],
-  "classic/shu/guanping": [
-    180,
-    170,
-    210,
-    210
+  "ravages-of-time/wu/lusu": [
+    103,
+    3,
+    293,
+    293
   ],
-  "classic/shu/jianyong": [
-    205,
-    110,
-    210,
-    210
+  "ravages-of-time/wu/luxun": [
+    124,
+    69,
+    247,
+    247
   ],
-  "classic/shu/liufeng": [
-    170,
-    70,
+  "ravages-of-time/wu/sunce": [
+    175,
+    99,
     200,
     200
   ],
-  "classic/wei/caochong": [
-    190,
-    110,
-    230,
-    230
+  "ravages-of-time/wu/sunjian": [
+    129,
+    64,
+    274,
+    274
   ],
-  "classic/wei/guohuai": [
-    195,
-    85,
-    210,
-    210
+  "ravages-of-time/wu/sunquan": [
+    115,
+    57,
+    270,
+    270
   ],
-  "classic/wei/manchong": [
-    160,
-    90,
-    210,
-    210
+  "ravages-of-time/wu/sunshangxiang": [
+    121,
+    9,
+    274,
+    274
   ],
-  "classic/wu/panzhangmazhong": [
-    5,
-    100,
-    380,
-    380
+  "ravages-of-time/wu/taishici": [
+    111,
+    0,
+    294,
+    294
   ],
-  "classic/wu/guyong": [
-    130,
-    75,
-    210,
-    210
+  "ravages-of-time/wu/xiaoqiao": [
+    45,
+    37,
+    310,
+    310
   ],
-  "classic/qun/jushou": [
-    185,
-    5,
-    210,
-    210
+  "ravages-of-time/wu/zhoutai": [
+    142,
+    6,
+    217,
+    217
   ],
-  "classic/wu/zhuhuan": [
-    110,
-    55,
-    210,
-    210
-  ],
-  "classic/shu/zhoucang": [
-    190,
-    40,
-    210,
-    210
-  ],
-  "classic/shu/zhangsong": [
-    185,
-    105,
-    210,
-    210
-  ],
-  "classic/wei/chenqun": [
-    90,
-    135,
-    210,
-    210
-  ],
-  "classic/wei/caozhen": [
-    235,
-    85,
-    210,
-    210
-  ],
-  "classic/wu/sunluban": [
-    65,
-    55,
-    210,
-    210
-  ],
-  "classic/wei/hanhaoshihuan": [
-    70,
-    40,
-    420,
-    420
-  ],
-  "classic/qun/caifuren": [
-    140,
-    55,
-    210,
-    210
-  ],
-  "classic/shu/wuyi": [
-    100,
-    80,
-    210,
-    210
-  ],
-  "classic/wu/yufan": [
-    190,
-    110,
-    210,
-    210
-  ],
-  "classic/wu/zhuran": [
-    190,
-    80,
-    190,
-    190
+  "ravages-of-time/wu/zhouyu": [
+    131,
+    64,
+    237,
+    237
   ]
 }

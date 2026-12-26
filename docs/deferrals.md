@@ -388,24 +388,23 @@ Left by Identity work, but not specific to it.
 
 ## OKF add-on pack
 
-### The OKF pack is development only and lacks the 2015 slice
+### The OKF pack is development only
 
 - **What is missing.**
-  - **Years.** The 2011 to 2014 slices exist (45 Generals). 2015 is a later slice.
+  - **Years.** All five slices exist, 2011 to 2015 (56 Generals).
   - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
   - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
 - **Why it waits.**
-  - The developer asked for the pack to be development-only until all slices and a browser check are done.
+  - The developer asked for the pack to be development-only until all slices and a browser check are done. The browser check is left.
 - **Revisit when.**
-  - The slices are in and the developer has played them: Flip `production`, and label or hide the pack in the Wiki.
+  - The developer has played the pack: Flip `production`, and label or hide the pack in the Wiki.
 
 ### Reworked Generals and later revisions
 
 - **What is missing.**
-  - **Reworks.** Reworked versions of earlier Generals are skipped in 2014: Only the 11 new Generals are in, in their original 2014 wording.
-  - **Lord skills.** The 2015 Lords (Cao Rui, Liu Chen, Sun Xiu) bring Lord skills for OKF.
+  - **Reworks.** Reworked versions of earlier Generals are skipped in 2014 and 2015: Only the new Generals are in, in their original wording.
 - **Why it waits.**
-  - The developer chose new Generals and original wording for the 2014 slice.
+  - The developer chose new Generals and original wording for the 2014 and 2015 slices.
 - **Revisit when.**
   - A rework or later revision is asked for.
 
@@ -430,6 +429,18 @@ Left by Identity work, but not specific to it.
   - **Browser check.** No 2014 General has been played in the running app.
 - **Why it waits.**
   - Each is a rare case, and the browser check is the developer's.
+- **Revisit when.**
+  - The developer plays the pack.
+
+### OKF 2015 rules limits
+
+- **What is missing.**
+  - **Developer calls.** Clear Insight needs at least 1 hand card, and Banquet of Treachery offers the equipment option only to a seat wearing something.
+  - **Trap.** The borrowed card can be used, or answer a Sha, Coerce or a rescue; it can't be another skill's material.
+  - **Rise and Decline.** Its order against other skills at the same damage is checked in the content tests only, not in a real game.
+  - **Browser check.** No 2015 General has been played in the running app.
+- **Why it waits.**
+  - Each is a rare case or the developer's to check.
 - **Revisit when.**
   - The developer plays the pack.
 

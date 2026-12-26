@@ -18,15 +18,17 @@ describe('Hulao Gate in the simulator', () => {
     }
   });
 
-  // The OKF add-on ticked: each seed below is the first (seeds 1-480) where an Ally plays the OKF General named, so these
-  // games seat all of the 2013 and 2014 ones. Adding Generals to the pool moves them.
+  // The OKF add-on ticked: each seed below is the first (seeds 1-600) where an Ally plays the OKF General named, so these
+  // games seat all of the 2013, 2014 and 2015 ones. Adding Generals to the pool moves them.
   const OKF_SEEDS: Record<string, number> = {
-    'pan-zhang-and-ma-zhong': 8, 'yu-fan': 25, 'liu-feng': 39, 'guan-ping': 49, 'guo-huai': 85, 'li-ru': 111, 'zhu-ran': 116,
-    'man-chong': 179, 'empress-fu': 324, 'jian-yong': 364, 'cao-chong': 480,
-    'zhou-cang': 7, 'zhu-huan': 16, 'lady-cai': 25, 'han-hao-shi-huan': 32, 'wu-yi': 32, 'cao-zhen': 37, 'sun-luban': 55,
-    'chen-qun': 140, 'zhang-song': 152, 'gu-yong': 171, 'ju-shou': 256,
+    'han-hao-shi-huan': 1, 'pan-zhang-and-ma-zhong': 7, 'yu-fan': 166, 'liu-feng': 49, 'guan-ping': 100, 'guo-huai': 40, 'li-ru': 286, 'zhu-ran': 24,
+    'man-chong': 30, 'empress-fu': 183, 'jian-yong': 301, 'cao-chong': 184,
+    'zhou-cang': 4, 'zhu-huan': 6, 'lady-cai': 51, 'wu-yi': 49, 'cao-zhen': 23, 'sun-luban': 51,
+    'chen-qun': 135, 'zhang-song': 104, 'gu-yong': 453, 'ju-shou': 563,
+    'zhu-zhi': 1, 'zhang-yi': 182, 'lady-xiahou': 70, 'gongsun-yuan': 131, 'liu-chen': 22, 'cao-rui': 443,
+    'sun-xiu': 178, 'quan-cong': 13, 'cao-xiu': 65, 'zhong-yao': 16, 'guo-tu-and-pang-ji': 164,
   };
-  it('finishes games with the OKF add-on ticked, seating every OKF 2013 and 2014 General, with no invariant broken', () => {
+  it('finishes games with the OKF add-on ticked, seating every OKF 2013, 2014 and 2015 General, with no invariant broken', () => {
     const registry = buildContentRegistry();
     for (const seed of new Set(Object.values(OKF_SEEDS))) {
       const { finalState, actionsSubmitted } = playHulaoGateGame(seed, 'rule-based', undefined, ['okf']);

@@ -1,4 +1,5 @@
 import { NO_TOOLS_FLAG } from './cardFlags';
+import { borrowedCards, usesACard } from './borrowed';
 import { AbilityOwner, CardInstance, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
@@ -32,6 +33,8 @@ function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry
 export function cardBarredAsSelf(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
   const skills = skillsInPlay(state, seatId, registry).map(({ skill }) => skill);
   for (const skill of skills) {
+    const conditional = skill.modifiers?.cardOnlyAs?.(state, seatId, card);
+    if (conditional && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== conditional) return true;
     const only = skill.modifiers?.suitsOnlyAs;
     if (!only) continue;
     const suit = skills.reduce<CardInstance['suit']>((s, k) => k.modifiers?.suitAs?.[card.suit] ?? s, card.suit);
@@ -117,7 +120,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
     }
     if (pending.allowedActionKinds.includes('RespondAction')) {
       const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
-      for (const card of handZone?.cards ?? []) {
+      for (const card of [...(handZone?.cards ?? []), ...(usesACard(pending) ? borrowedCards(state, seatId) : [])]) {
         if ((!pending.allowedCardIds || answersAs(card.definitionId, pending.allowedCardIds, registry)) && answerConditionMet(state, pending, seatId, card.definitionId, registry) && !(registry && cardBarredAsSelf(state, seatId, card, registry))) {
           actions.push({
             kind: 'RespondAction',
@@ -147,7 +150,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   if (state.phase !== 'Play') return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
   const handZone = state.zones.find((z) => z.id === actingSeat.hand.zoneId);
-  for (const card of handZone?.cards ?? []) {
+  for (const card of [...(handZone?.cards ?? []), ...borrowedCards(state, seatId)]) {
     if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
     // Several targets allowed now: one template carrying the pick, and the
     // card's no-target play beside it when it has one (Chains' Recast).
@@ -335,7 +338,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
 // Whether `owned` can be used now: enough cards, and not barred by whose turn it is.
 function usableNow(state: GameState, seatId: string, owned: OwnedConversion, registry: ContentRegistry): boolean {
   if (owned.conversion.outsideOwnTurnOnly && state.turn.ownerSeatId === seatId) return false;
-  if (owned.conversion.payable && !owned.conversion.payable(state, seatId)) return false;
+  if (owned.conversion.payable && !owned.conversion.payable(state, seatId, registry)) return false;
   return conversionCards(state, seatId, owned.conversion, registry).length >= cardsNeeded(owned.conversion, state, seatId);
 }
 

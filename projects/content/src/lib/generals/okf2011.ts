@@ -9,7 +9,7 @@ import { lastOfInstance } from './wu';
 import { shaAt } from '../cards/sha';
 import { WINE_FLAG } from '../cards/wine';
 import { untargetableBy } from '../shared/abilities';
-import { attackRange, isShaCard, seatDistance } from '../shared/queries';
+import { inAttackRange, isShaCard, seatDistance } from '../shared/queries';
 import { cancelsCardsOnOwner } from '../shared/cancel';
 import { competeStart, competeStep } from '../shared/compete';
 import { SHA_FLAGS, ambushFlagOf } from '../shared/queries';
@@ -614,7 +614,7 @@ const giveable = (state: GameState, seatId: string, registry: ContentRegistry) =
   WORN_OR_HAND(state, seatId).filter((c) => isShaCard(registry, c.definitionId) || registry.cards.get(c.definitionId)?.category === 'equipment');
 const schemeTargets = (state: GameState, receiver: string, registry: ContentRegistry) =>
   state.seats
-    .filter((s) => isInPlay(s) && s.id !== receiver && seatDistance(state, receiver, s.id, registry) <= attackRange(state, receiver, registry) && !untargetableBy(state, s.id, 'sha', registry))
+    .filter((s) => isInPlay(s) && s.id !== receiver && inAttackRange(state, receiver, s.id, registry) && !untargetableBy(state, s.id, 'sha', registry))
     .map((s) => s.id);
 export const brilliantScheme: SkillDefinition = {
   id: 'brilliant-scheme',
