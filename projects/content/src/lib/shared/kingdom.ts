@@ -1,4 +1,4 @@
-import { livingSeatOrderFrom, isInPlay } from 'engine';
+import { isAway, livingSeatOrderFrom, isInPlay } from 'engine';
 import { anyRevealed } from 'engine';
 import type { ContentRegistry, GameState, GeneralOwner, Kingdom, Seat } from 'engine';
 import { activeAbilities } from './abilities';
@@ -96,4 +96,16 @@ export function kingdomSize(state: GameState, seatId: string, registry: ContentR
 /** Living seats of that size, in turn order from `fromSeatId`. */
 export function seatsOfSize(state: GameState, size: KingdomSize, fromSeatId: string, registry: ContentRegistry): string[] {
   return livingSeatOrderFrom(state, fromSeatId).filter((id) => kingdomSize(state, id, registry) === size);
+}
+
+/** The seat's formation: the players of its shown Kingdom who sit in one unbroken row with it, in seat order round the table. The eliminated and those away from the table are passed over. With no Kingdom shown, or as an Ambitionist, a row of one. */
+export function formationOf(state: GameState, seatId: string): string[] {
+  const kingdom = exposedKingdom(state, seatId);
+  if (kingdom === null) return [seatId];
+  const others = livingSeatOrderFrom(state, seatId).filter((id) => id !== seatId && !isAway(state, id));
+  const breaks = (ids: string[]) => ids.findIndex((id) => exposedKingdom(state, id) !== kingdom);
+  const after = breaks(others);
+  if (after === -1) return [seatId, ...others]; // the whole table
+  const before = breaks([...others].reverse());
+  return [...others.slice(others.length - before), seatId, ...others.slice(0, after)];
 }

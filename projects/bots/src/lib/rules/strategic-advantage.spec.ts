@@ -164,3 +164,106 @@ describe('rules/strategic-advantage: armor', () => {
     expect(decideWith(swapping, s).kind).toBe('EndPhaseAction');
   });
 });
+
+describe('rules/strategic-advantage: Lure Tiger', () => {
+  const six = (hand: ReturnType<typeof card>[], kingdoms: Record<string, 'Wei' | 'Shu'>, more = {}) => table({ 'seat-a:hand': [card('lt', 'lure-tiger'), ...hand], ...more }, { seats: 6, kingdoms });
+  const sha = card('s', 'sha');
+  // Allies on both sides of the bot; the nearest foes, seat-c and seat-e, sit at distance 2.
+  const flanked = { 'seat-b': 'Wei', 'seat-f': 'Wei' } as const;
+
+  it('lure-tiger: takes away the one player that stands between it and a foe', () => {
+    const action = decide(six([sha], flanked));
+    expect(action).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'lt' });
+    expect(seatIdsOf(action)).toEqual(['seat-b']);
+  });
+
+  it('lure-tiger: takes two away when one is not enough', () => {
+    const action = decide(six([sha], { ...flanked, 'seat-c': 'Wei', 'seat-e': 'Wei' }));
+    expect(action).toMatchObject({ cardInstanceId: 'lt' });
+    expect(seatIdsOf(action)).toEqual(['seat-b', 'seat-c']);
+  });
+
+  it('lure-tiger: kept without a Sha, with a foe already in range, or with its Sha used', () => {
+    const lures = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'lt'; };
+    expect(lures(six([], flanked))).toBe(false);
+    expect(lures(six([sha], { 'seat-b': 'Wei' }))).toBe(false);
+    const used = six([sha], flanked);
+    expect(lures({ ...used, turn: { ...used.turn, cardPlays: { sha: 1 } } })).toBe(false);
+  });
+});
+
+describe('rules/strategic-advantage: Burning Camps', () => {
+  type K = 'Wei' | 'Shu' | 'Wu' | 'Qun';
+  const camps = (ks: K[], o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': [card('bc', 'burning-camps')] }, { kingdoms: Object.fromEntries(ks.map((k, i) => [`seat-${'abcdef'[i]}`, k])), seats: ks.length, ...o });
+  const burns = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'bc'; };
+
+  it('burning-camps: played when more foes than allies burn, itself an ally', () => {
+    expect(burns(camps(['Wei', 'Shu', 'Shu', 'Qun']))).toBe(true);
+    expect(burns(camps(['Wei', 'Wei', 'Wei', 'Qun']))).toBe(false);
+  });
+
+  it('burning-camps: kept when chains would carry the fire to its side, or only a held seat burns', () => {
+    expect(burns(chained(camps(['Wei', 'Shu', 'Shu', 'Wei']), 'seat-b', 'seat-d'))).toBe(false);
+    const held = holdingFire(camps(['Wei', 'Shu', 'Qun', 'Wu']), 'seat-b');
+    expect(held.kind).not.toBe('PlayCardAction');
+  });
+});
+
+describe('rules/strategic-advantage: Imperial Order', () => {
+  const none: [string, string, boolean] = ['filler-xu-huang', 'filler-dong-zhuo', false];
+  const order = (hidden: string[], more = {}, o: Parameters<typeof table>[1] = {}) =>
+    table({ 'seat-a:hand': [card('io', 'imperial-order')], ...more }, { generals: Object.fromEntries(hidden.map((id) => [id, none])), ...o });
+
+  it('imperial-order: played at players with no Kingdom shown, unless the bot is one', () => {
+    expect(decide(order(['seat-c']))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'io' });
+    const a = decide(order(['seat-a', 'seat-c']));
+    expect(a.kind === 'PlayCardAction' && a.cardInstanceId === 'io').toBe(false);
+  });
+
+  const asked = (more = {}, o: Parameters<typeof table>[1] = {}) => playAt(order(['seat-b'], more, o), 'seat-a', 'io', ['seat-b']);
+  it('imperial-order: as a target it reveals', () => {
+    expect(decide(asked())).toMatchObject({ kind: 'ChooseOptionAction', optionId: 'order-reveal-main' });
+  });
+
+  it('imperial-order: barred from revealing, it discards equipment, else loses HP', () => {
+    const barred = { generals: { 'seat-a': ['kingdomWars:zou-shi', 'filler-dong-zhuo'] as [string, string], 'seat-b': none } };
+    const s = asked({ 'seat-b:hand': [card('cb', 'crossbow')], 'seat-b:equip': [card('ax', 'axe')] }, barred);
+    const discard = decide(s);
+    expect(discard).toMatchObject({ optionId: 'order-discard' });
+    expect(decide(act(s, discard))).toMatchObject({ kind: 'SelectAction', ids: ['cb'] });
+    expect(decide(asked({}, barred))).toMatchObject({ optionId: 'order-lose-hp' });
+  });
+});
+
+describe('rules/strategic-advantage: Threaten Emperor', () => {
+  const court = (...hand: ReturnType<typeof card>[]) => table({ 'seat-a:hand': [card('te', 'threaten-emperor'), ...hand] }, { kingdoms: { 'seat-d': 'Wei' } });
+  const threatens = (s: GameState) => { const a = decide(s); return a.kind === 'PlayCardAction' && a.cardInstanceId === 'te'; };
+
+  it('threaten-emperor: played when nothing else is left and a hand card stays', () => {
+    expect(threatens(court(card('k', 'shan')))).toBe(true);
+    expect(threatens(court())).toBe(false);
+    expect(threatens(court(card('s', 'sha'), card('k', 'shan')))).toBe(false);
+  });
+
+  it('threaten-emperor: discards its least useful card for the turn', () => {
+    const s: GameState = {
+      ...court(card('p', 'peach'), card('ax', 'axe')),
+      pendingSelection: {
+        id: 'x', seatId: 'seat-a', reason: { kind: 'card-effect', card: { as: 'threaten-emperor', colour: 'none', physical: [] }, userSeatId: 'seat-a' },
+        of: 'cards', eligibleIds: ['p', 'ax'], min: 1, max: 1, then: { kind: 'discard' }, onCancel: [],
+      },
+    };
+    expect(decide(s)).toMatchObject({ kind: 'SelectAction', ids: ['ax'] });
+  });
+});
+
+describe('rules/strategic-advantage: Sky Scorcher', () => {
+  it('strategic-sky-scorcher: aims at every foe it may, never an ally', () => {
+    // Seats a and d Wei; b Shu, c Qun.
+    const s = table({ 'seat-a:hand': [card('s', 'sha')], 'seat-a:equip': [card('ss', 'strategic-sky-scorcher')] }, { kingdoms: { 'seat-b': 'Shu', 'seat-c': 'Qun', 'seat-d': 'Wei' } });
+    const a = decide(s);
+    expect(a).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 's' });
+    expect(a.kind === 'PlayCardAction' && a.targets.map((t) => t.kind === 'seat' && t.seatId).sort()).toEqual(['seat-b', 'seat-c']);
+  });
+});

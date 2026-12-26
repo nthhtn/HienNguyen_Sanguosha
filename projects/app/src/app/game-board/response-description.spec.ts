@@ -268,6 +268,14 @@ describe('waitingLine', () => {
     };
     expect(waitingLine(choosing)).toBe('Waiting on Hing to choose a card');
   });
+
+  it('does not call a pick among options a card', () => {
+    const picking: GameState = {
+      ...state([], null),
+      pendingChoice: { id: 'c', seatId: 'seat-0', verb: 'pick', options: [], reason: { kind: 'choice', card: { as: 'imperial-order', colour: 'black', physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' } },
+    };
+    expect(waitingLine(picking)).toBe('Waiting on Hing to choose');
+  });
 });
 
 describe('startsOnNoResponse', () => {

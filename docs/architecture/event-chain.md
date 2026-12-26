@@ -560,11 +560,18 @@ last hand card, Heaven's Justice's +1).
 - The player (or bot) fills the targets
   and submits without `pickTargets`; `resolve` accepts them when `fitsPick` holds
   (distinct, listed, within min..max).
+- **Limits inside a pick:** `capped` holds some of the seats to a number (Close
+  Combat's near ones). `groups` allows one seat of each group and a number of
+  repeats (the pack's Sky Scorcher: one player of each Kingdom). `pickAllows`
+  tells a picker which seats may still join.
 - A conversion asks `targetPick` with `via`
   (how many cards, hand only), so "the last hand cards" can be read before the
   cards are picked.
 - Each target then goes through the card's steps on its own,
   in seat order; the card is counted once.
+- **Ended by a dodge:** With the pack's Sky Scorcher the targets come one at a
+  time, through a `sha-next` step between them. A dodge sets a turn flag, and
+  `sha-next` then clears it and leaves the rest alone.
 
 **Competing** (content, `shared/compete.ts`) runs as the owning skill's steps:
 

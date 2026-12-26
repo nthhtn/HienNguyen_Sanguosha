@@ -2,7 +2,7 @@ import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, GameState, GeneralInstance, isSeatDying, generalSlots } from 'engine';
+import { CardInstance, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
 import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
@@ -208,6 +208,7 @@ export class SeatDetailsDialog {
       const n = seat.retreat.turnsLeft;
       states.push(`${t('seat.retreat')} (${this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n })})`);
     } else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
+    if (!seat.eliminated && isAway(this.state(), seat.id)) states.push(t('seat.luredAway'));
     if (seat.faceDown) states.push(t('seat.faceDown'));
     if (seat.chained) states.push(t('seat.chained'));
     if (seat.silenced) states.push(t('seat.noSkills'));

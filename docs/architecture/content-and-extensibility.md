@@ -92,9 +92,10 @@ An add-on pack can hold cards of its own. Strategic Advantage
 - **Behavior.** A `CardDefinition` in `src/lib/cards/`, added to the card array in `registry.ts`, as for any card.
 - **Dealing.** `buildDeckSpec(registry, deck, addOnPackIds)` (`modes/guozhan.ts`) takes `GameRules.addOnPackIds`:
   - The pack's printings follow the deck's own for the same card.
-  - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` names the missing ones.
+  - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` checks that none is missing.
   - With no pack ticked, the list, its order and the shuffle are those of the deck alone.
-  - Strategic Advantage deals 41 of its 52 cards. Burning Camps, Threaten Emperor, Lure Tiger, Imperial Order, Green Dragon Blade and Sky Scorcher (11 copies) wait for later parts.
+  - Strategic Advantage deals all 52 of its cards. A printing with `alliance: true` keeps the mark on its `CardInstance`.
+- **Alliance marks.** `allianceGiftRule` (`shared/alliance.ts`) is the registry's `allianceGift`: How many marked cards may be given, how often, who may receive them and whether the giver draws. A deck with no marked card is never offered it.
 - **The Treasure slot.** Two cards, Jade Seal and Wooden Ox (`cards/equipment/`), use `equipSlot: 'treasure'`. Guozhan's setup gives each seat the pile under it (`Seat.underTreasure`) only when the deck holds a Treasure.
 - **Bots.** `projects/bots/src/lib/rules/coverage.spec.ts` requires every registered pack card to have a bot rule, the legacy ladder or a stated reason. A new pack is added to its `packIds` helper.
 - **Wiki.** `CARD_PACKS` in `wiki.ts` gives the pack its Wiki name, with a `wiki.pack.<name>` message in the app.

@@ -16,15 +16,17 @@ import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
 import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { usableHandCards } from '../rules/usableCards';
+import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
-import { ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
+import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
+import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { REWRITE_TARGETS_FLAG } from '../rules/cardFlags';
 
@@ -347,12 +349,15 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
   // A card used by an effect goes through useCard, which logs and queues its own follow-ups.
   // A skill-driven `answering` use skips the card's answerCondition (nothing uses that path today).
   if (current.kind === 'UseCardEffect') {
+    // Away from the table, a seat uses no card and is the target of none; a card left with no target is not used.
+    const targets = state.turn.away ? current.targets.filter((t) => t.kind !== 'seat' || !isAway(state, t.seatId)) : current.targets;
+    if (isAway(state, current.seatId) || (current.targets.length > 0 && targets.length === 0)) return { state: queueFront(state, rewritten.after), events: [] };
     const counted = !!current.counted;
     const used = useCard(
       state,
       current.seatId,
       current.card,
-      { targets: current.targets, counted, ...(counted ? {} : { free: true }), ...(current.answering ? { respondTo: current.answering } : {}) },
+      { targets, counted, ...(counted ? {} : { free: true }), ...(current.answering ? { respondTo: current.answering } : {}) },
       ctx
     );
     return { state: queueFront(used.state, rewritten.after), events: used.events };
@@ -665,6 +670,22 @@ function useWornAbility(state: GameState, seatId: string, owner: EquipmentOwner,
   return startUse(state, definitionId, spend, ability.start(state, { seatId, owner }, ctx.registry) as Effect[]);
 }
 
+// Logs a gift of marked cards and queues it: the use is counted, the cards change hands, then the giver draws if the receiver makes it.
+function giveAllianceCards(state: GameState, action: GiveAllianceCards, ctx: EngineContext): ResolveResult {
+  const wrong = validateAllianceGift(state, action, ctx.registry);
+  if (wrong) throw new Error(`Seat ${action.seatId} can’t give those cards: ${wrong}`);
+  const { seatId, toSeatId, cardInstanceIds } = action;
+  const { draws } = allianceGiftPick(state, seatId, ctx.registry)!.receivers.find((r) => r.seatId === toSeatId)!;
+  const toZoneId = state.seats.find((s) => s.id === toSeatId)!.hand.zoneId;
+  const effects: Effect[] = [
+    { kind: 'IncrementEffect', scope: 'phase', key: allianceGiftKey(seatId), by: 1 },
+    ...cardInstanceIds.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId })),
+    ...(draws ? [{ kind: 'DrawCardsEffect' as const, seatId, count: cardInstanceIds.length }] : []),
+  ];
+  const given: AllianceCardsGivenEvent = { kind: 'AllianceCardsGivenEvent', seatId, toSeatId, count: cardInstanceIds.length };
+  return logWithTriggers(queueFront(state, effects), [given], ctx);
+}
+
 // Queues what an active ability's start opens, with `spend`: the effects that count and log the use.
 function startUse(state: GameState, abilityId: string, spend: Effect[], started: Effect[]): ResolveResult {
   const [first, ...rest] = started;
@@ -955,6 +976,9 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (!offered) throw new Error(`Seat ${action.seatId} can’t use that skill now`);
       return action.owner.kind === 'general' ? useGeneralSkill(state, action.seatId, action.owner, ctx) : useWornAbility(state, action.seatId, action.owner, ctx);
     }
+
+    case 'GiveAllianceCardsAction':
+      return giveAllianceCards(state, action, ctx);
 
     case 'CancelSelectionAction': {
       const selection = state.pendingSelection;

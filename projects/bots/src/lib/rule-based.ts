@@ -454,6 +454,8 @@ function decide(
     if (lateRule) return take(lateRule);
     const late = pickActiveSkill(view, self, unruled, registry, 'late', legacyRank);
     if (late) return take(late);
+    const lastRule = rulePlay('last');
+    if (lastRule) return take(lastRule);
     if (endPhase) return take(endPhase);
   }
 

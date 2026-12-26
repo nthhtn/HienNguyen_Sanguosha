@@ -181,23 +181,24 @@ describe('Wiki pages', () => {
     expect(seal.querySelector('.text')!.textContent).toContain('Ascertain');
   });
 
-  it('marks a Strategic Advantage card that is still missing as not in the game yet', async () => {
+  it('marks every Strategic Advantage Tool as in the game', async () => {
     const { el } = await open('/wiki/kingdom-wars/tools');
-    const badge = el().querySelector('article.entry[data-id="burning-camps"] .badge')!;
-    expect(badge.textContent).not.toBe('');
-    expect(badge.classList).not.toContain('on');
+    for (const id of ['lure-tiger', 'burning-camps', 'imperial-order', 'threaten-emperor']) {
+      expect(el().querySelector(`article.entry[data-id="${id}"] .badge`)!.classList).toContain('on');
+    }
   });
 
   it.each([
-    ['en', 'Treasures', ['Wooden Ox', 'Jade Seal'], 'Jade Seal: While its wearer has a face-up General'],
-    ['vi', 'Bảo vật', ['Mộc Ngưu Lưu Mã', 'Ngọc Tỷ'], 'Ngọc Tỷ: Khi người trang bị có Tướng ngửa'],
-  ])('tells the Treasures on the Strategic Advantage rules page (%s)', async (locale, heading, names, bigLine) => {
+    ['en', ['Treasures', 'Alliance Marks'], ['Wooden Ox', 'Jade Seal'], 'Jade Seal: While its wearer has a face-up General'],
+    ['vi', ['Bảo vật', 'Dấu hợp tung'], ['Mộc Ngưu Lưu Mã', 'Ngọc Tỷ'], 'Ngọc Tỷ: Khi người trang bị có Tướng ngửa'],
+  ])('tells the Treasures and the alliance marks on the Strategic Advantage rules page (%s)', async (locale, lastHeadings, names, bigLine) => {
     localStorage.setItem('locale', locale);
     const { el, harness } = await open('/wiki/rules/strategic-advantage');
     harness.detectChanges();
     const page = el().querySelector('.rules-page')!;
     const headings = [...page.querySelectorAll('h3')].map((h) => h.textContent!.trim());
-    expect(headings[1]).toBe(heading);
+    expect(headings).toHaveLength(5);
+    expect(headings.slice(3)).toEqual(lastHeadings);
     expect([...page.querySelectorAll('h4')].map((h) => h.textContent!.trim())).toEqual(names);
     expect(page.querySelector('ul')!.textContent).toContain(bigLine);
   });

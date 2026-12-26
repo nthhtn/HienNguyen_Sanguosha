@@ -318,6 +318,7 @@ tests did not think of:
 | A `GameResult` names known seats once each | A malformed result |
 | A hidden General never fires a compulsory skill (`checkCompulsoryWhileHidden`) | A reveal-to-use bug |
 | The game rests only where someone must decide (`checkRestingState`) | The engine stalling mid-chain |
+| A lured seat is offered no card, and no reveal block is left with nothing resolving (`checkRestingState`) | A lost Lure Tiger or Green Dragon Blade state |
 
 **When they run:**
 

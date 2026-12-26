@@ -1,4 +1,4 @@
-import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
+import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, isAway, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
 import { buildContentRegistry } from 'content';
 
@@ -252,6 +252,15 @@ export function checkRestingState(state: GameState, registry: ContentRegistry = 
   const queued = state.resolutionQueue?.length ?? 0;
   if (!state.result && !decisionPending && queued > 0) {
     return [`Game is resting with ${queued} item(s) still queued and no decision pending`];
+  }
+  // A lured seat (Lure Tiger) uses no card, so none is ever offered to it.
+  const acting = state.result || !state.turn.away ? null : getActiveSeatId(state);
+  if (acting && isAway(state, acting) && getLegalActions(state, acting, registry).some((a) => a.kind === 'PlayCardAction' || a.kind === 'RespondAction' || a.kind === 'UseConversionAction')) {
+    return [`Seat ${acting} is away from the table and is offered a card to use`];
+  }
+  // A reveal block (Green Dragon Blade) ends with the Sha that set it.
+  if (!state.result && !decisionPending && state.turn.revealBlocks) {
+    return [`Game is resting with ${state.turn.revealBlocks.length} reveal block(s) left`];
   }
   if (state.result || decisionPending || state.phase === 'GeneralSelection' || phaseWaitsForPlayer(state, registry)) {
     return [];

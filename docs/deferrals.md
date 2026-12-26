@@ -435,11 +435,18 @@ Left by Identity work, but not specific to it.
 
 ## Strategic Advantage add-on pack
 
+- **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
+- **Before it can be switched on:**
+  - The 12 missing pictures below.
+  - Voices for the new Tools, below, or a decision to go without.
+  - A native speaker's review of the Vietnamese text, which is all draft.
+  - The developer's decision.
+
 ### 12 new cards have no picture
 
 - **What is missing.**
   - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
-  - Wooden Ox and Jade Seal are dealt and playable, and still have none.
+  - All 12 are dealt and playable, and still have none.
   - The pack's two weapons use the pictures the Identity cards have.
 - **Why it waits.**
   - The developer supplies the pictures later.
@@ -460,7 +467,11 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - The bot rules (`projects/bots/src/lib/rules/strategic-advantage.ts`) have not been tuned by simulation.
   - The shipped bots never swap worn armor, except to Iron Armor.
+  - They wear the pack's Green Dragon Blade and Sky Scorcher as any weapon: Only into an empty slot.
+  - With Sky Scorcher a bot aims at every foe it may, and does not weigh that a dodge ends the Sha.
+  - They do not plan a Lure Tiger to split a formation, or to leave a dying foe without a Peach.
   - The Treasure rules (`projects/bots/src/lib/rules/treasures.ts`) are not tuned either. A bot uses Wooden Ox only for a card above its hand limit, and moves it only to an ally with at most 1 hand card.
+  - The alliance mark rule (`projects/bots/src/lib/rules/alliance-marks.ts`) is not tuned. A bot does not weigh what the cards are worth to the receiver, and gives to no one who would not make it draw.
 - **Why it waits.**
   - The design asks for basic rules only, and swapping other armor would change games without the pack.
 - **Revisit when.**
@@ -474,6 +485,24 @@ Left by Identity work, but not specific to it.
   - The menu labels plays by their targets; naming a group needs a label from content.
 - **Revisit when.**
   - Players pick the wrong group, or the play menu is next reworked.
+
+### A dead player still gets an extra turn they were granted
+
+- **What is missing.**
+  - A player who gains an extra turn (Threaten Emperor, Liu Shan) and dies before it starts still has an empty turn. A turn number is spent, and the order then goes on correctly.
+- **Why it waits.**
+  - It is rare, blocks nothing, and is older than the pack.
+- **Revisit when.**
+  - The turn order is next changed: Skip eliminated seats when `advanceTurn` takes one from `extraTurnStack`.
+
+### Descend into Chaos asks a lured player for nothing
+
+- **What is missing.**
+  - A lured player is asked to pick a target and then for a Sha they cannot play. They lose 1 HP either way.
+- **Why it waits.**
+  - The outcome is right; only the two prompts are wasted.
+- **Revisit when.**
+  - The skill or Lure Tiger is next changed.
 
 ### Screen readers miss the crown on a phone seat
 

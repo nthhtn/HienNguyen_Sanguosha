@@ -29,6 +29,24 @@ const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const texts = (log: EngineEvent[]) =>
   actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
 
+it('tells that a dodge ended a Sha for the rest of its targets', () => {
+  const owner = { kind: 'equipment', seatId: 'seat-0', cardInstanceId: 'ss' } as const;
+  expect(texts([{ kind: 'AbilityUsedEvent', owner, abilityId: 'strategic-sky-scorcher', outcome: 'sha-stopped' }])).toEqual(["Seat 0's Slash has no effect on the rest of its targets (Sky Scorcher)"]);
+});
+
+it('tells the extra turn a card gave, and leaves one a skill gave to that skill’s line', () => {
+  expect(texts([{ kind: 'ExtraTurnGrantedEvent', seatId: 'seat-1' }, { kind: 'ExtraTurnGrantedEvent', seatId: 'seat-0', cardId: 'threaten-emperor' }])).toEqual(['Seat 0 takes an extra turn (Threaten Emperor)']);
+});
+
+it('tells how many alliance cards went to whom, and names none', () => {
+  const gift = (count: number): EngineEvent => ({ kind: 'AllianceCardsGivenEvent', seatId: 'seat-0', toSeatId: 'seat-1', count });
+  expect(texts([gift(1), gift(2)])).toEqual(['Seat 0 gave 2 alliance cards to Seat 1', 'Seat 0 gave 1 alliance card to Seat 1']);
+});
+
+it('tells that a player is away from the table', () => {
+  expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
+});
+
 describe('actionHistory for Hulao Gate', () => {
   it('tells the death penalty, a Retreat and a Regroup', () => {
     const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'death-penalty' }, shows: { kind: 'label', text } });

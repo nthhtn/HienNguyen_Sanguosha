@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isSeatDying, generalSlots, usableHandCards } from 'engine';
+import { Action, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isAway, isSeatDying, generalSlots, usableHandCards } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -181,6 +181,7 @@ const FLIP_NOTICE_MS = 6000;
                       [isResponding]="seat.id === respondingSeatId(visible)"
                       [isBot]="gameService.botSeatIds().includes(seat.id)"
                       [bigKingdom]="bigKingdoms().has(seat.id)"
+                      [away]="isAway(visible, seat.id)"
                       [equipment]="zoneCards(seat.equipped.zoneId)"
                       [judgment]="zoneCards(seat.judgment.zoneId)"
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
@@ -383,6 +384,7 @@ const FLIP_NOTICE_MS = 6000;
 export class GameBoard {
   protected readonly anchor = anchor;
   protected readonly respondingSeatId = respondingSeatId;
+  protected readonly isAway = isAway;
   protected readonly hidesAnswerer = hidesAnswerer;
   protected readonly gameService = inject(GameService);
   private readonly router = inject(Router);

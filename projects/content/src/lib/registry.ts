@@ -6,6 +6,7 @@ import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId } from './generalIds';
 import { LANDLORD_SKILLS } from './modes/landlordSkills';
 import { HULAO_GATE_SKILLS } from './modes/hulaoGateSkills';
+import { allianceGiftRule } from './shared/alliance';
 import { fireAttackCard, lightningAttackCard, shaCard } from './cards/sha';
 import { shanCard } from './cards/shan';
 import { peachCard } from './cards/peach';
@@ -35,6 +36,11 @@ import { greenDragonBladeCard } from './cards/equipment/green-dragon-blade';
 import { axeCard } from './cards/equipment/axe';
 import { skyScorcherCard } from './cards/equipment/sky-scorcher';
 import { drowningCard } from './cards/drowning';
+import { burningCampsCard } from './cards/burning-camps';
+import { imperialOrderCard } from './cards/imperial-order';
+import { threatenEmperorCard } from './cards/threaten-emperor';
+import { strategicGreenDragonBladeCard, strategicSkyScorcherCard } from './cards/equipment/strategic-weapons';
+import { lureTigerCard } from './cards/lure-tiger';
 import { fightTogetherCard } from './cards/fight-together';
 import { allianceFeastCard } from './cards/alliance-feast';
 import { blazeCard } from './cards/blaze';
@@ -76,11 +82,12 @@ function buildGenerals(): GeneralDefinition[] {
 }
 
 export function buildContentRegistry(): ContentRegistry {
-  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard];
+  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard, lureTigerCard, burningCampsCard, imperialOrderCard, threatenEmperorCard, strategicGreenDragonBladeCard, strategicSkyScorcherCard];
   const generals = buildGenerals();
   return {
     cards: new Map(cards.map((c) => [c.id, c])),
     generals: new Map(generals.map((g) => [g.id, g])),
+    allianceGift: allianceGiftRule,
     // Skills no General prints, gained in a mode (the Landlord's Soar and Domineer; Hulao Gate's Asura, Divine
     // Wrath, Divine Halberd and the Allies' Reforge).
     skills: new Map([...LANDLORD_SKILLS, ...HULAO_GATE_SKILLS].map((s) => [s.id, s])),

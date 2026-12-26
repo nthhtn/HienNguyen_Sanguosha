@@ -124,6 +124,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         <span class="stamp">{{ 'seat.eliminated' | t }}</span>
       } @else if (seat().retreat) {
         <span class="stamp retreat-stamp" role="status" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></span>
+      } @else if (lured() && !showDying()) {
+        <span class="stamp" role="status">{{ 'seat.luredAway' | t }}</span>
       }
       @if (cue(); as c) {
         @if (c.floatText) {
@@ -149,6 +151,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .tile.turn-owner { border: 2px solid #e0a92e; box-shadow: 0 0 0 2px rgb(224 169 46 / 0.35); }
     .tile.responding { outline: 2px dashed var(--force, #e0a92e); outline-offset: -4px; }
     .tile.dimmed { opacity: 0.55; }
+    /* Lured away: everything but its stamp steps back. */
+    .lured > :not(.stamp, .float, .callout, .badges-across) { opacity: 0.45; }
     .tile.eliminated, .tile.retreating { filter: grayscale(1); }
     .tile.hit { animation: hit 0.4s; }
     @keyframes hit { 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
@@ -227,6 +231,9 @@ export class PhoneSeatTile {
   readonly isViewer = input(false);
   readonly isBot = input(false);
   readonly bigKingdom = input(false);
+  // As SeatTile: away from the table until the end of the turn (Lure Tiger).
+  readonly away = input(false);
+  protected readonly lured = computed(() => this.away() && !this.seat().eliminated);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
   // How many cards lie under the seat's Treasure.
@@ -272,6 +279,7 @@ export class PhoneSeatTile {
       responding: this.isResponding(),
       eliminated: this.seat().eliminated,
       retreating: !!this.seat().retreat,
+      lured: this.lured(),
       dying: this.showDying(),
       dimmed: this.dimmed(),
       hit: cue?.impact === 'hit',

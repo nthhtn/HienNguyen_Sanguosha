@@ -484,7 +484,7 @@ export const whirlwind: SkillDefinition = {
       const targets = whirlwindShaTargets(state, owner.seatId, registry);
       const boosted = state.turn.ownerSeatId === owner.seatId && !!state.turn.flags?.[WINE_FLAG];
       const spend: Effect[] = boosted ? [{ kind: 'SetTurnFlagEffect', flag: WINE_FLAG, value: false }] : [];
-      return targets.length === 0 ? [] : [choiceOf(state, owner, { verb: 'pick', options: seatOptions(targets, (id) => [used(owner, 'attacked', id), ...spend, ...shaAt(state, WHIRLWIND_SHA, owner.seatId, [{ kind: 'seat', seatId: id }], boosted ? 1 : 0)]) })];
+      return targets.length === 0 ? [] : [choiceOf(state, owner, { verb: 'pick', options: seatOptions(targets, (id) => [used(owner, 'attacked', id), ...spend, ...shaAt(state, registry, WHIRLWIND_SHA, owner.seatId, [{ kind: 'seat', seatId: id }], boosted ? 1 : 0)]) })];
     }
     const targets = whirlwindDamageTargets(state, owner.seatId, registry);
     return targets.length === 0 ? [] : [choiceOf(state, owner, { verb: 'pick', options: seatOptions(targets, (id) => [used(owner, 'struck', id), skillDamage(owner, id)]) })];
@@ -654,7 +654,7 @@ export const brilliantScheme: SkillDefinition = {
         verb: 'pick',
         seatId: receiver,
         options: [
-          { id: target, shows: { kind: 'seat' as const, seatId: target }, effects: [used(owner, 'attacked', target), ...shaAt(state, SCHEME_SHA, receiver, [{ kind: 'seat', seatId: target }])] },
+          { id: target, shows: { kind: 'seat' as const, seatId: target }, effects: [used(owner, 'attacked', target), ...shaAt(state, registry, SCHEME_SHA, receiver, [{ kind: 'seat', seatId: target }])] },
           { id: 'scheme-draw', shows: { kind: 'label' as const, text: 'Draw 1 Card' }, effects: [draw(receiver, 1)] },
         ],
       }),

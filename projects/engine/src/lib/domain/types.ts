@@ -50,6 +50,12 @@ export interface Turn {
   // Skills granted until the end of this turn (Paternal Souls): the General in `slot` holds `skillId` too. A new turn is
   // built without the field, so a grant clears itself.
   grantedSkills?: { seatId: string; slot: 'main' | 'deputy'; skillId: string }[];
+  // Seats away from the table for the rest of this turn (SetAwayEffect; read through isAway). A new turn is built
+  // without the field. Absent until a seat goes.
+  away?: string[];
+  // Seats that may not reveal a General until what blocks them ends, by its key (BlockRevealsEffect; read by
+  // revealBlockedFor). Absent while nothing blocks.
+  revealBlocks?: { key: string; seatIds: string[] }[];
   // The targets a card being played resolves at, when a skill rewrote them after it was played (Persuade): set by
   // SetCardTargetsEffect, read and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardTargets?: Target[];
@@ -369,6 +375,8 @@ export interface CardInstance {
   definitionId: string;
   suit: 'spade' | 'heart' | 'club' | 'diamond';
   rank: number;
+  // An alliance mark printed on this card (ContentRegistry.allianceGift). Dropped when the card is hidden from a viewer.
+  alliance?: true;
 }
 
 // A card as it is being used: what it counts as, its colour, and the physical

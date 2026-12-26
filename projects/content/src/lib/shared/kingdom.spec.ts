@@ -1,4 +1,4 @@
-import { exposedKingdom, exposedKingdomCounts, exposedGroup, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
+import { exposedKingdom, exposedKingdomCounts, exposedGroup, formationOf, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
 import type { GameState, Seat } from 'engine';
 
 function seat(id: string, index: number, kingdom: Seat['kingdom'], eliminated = false, revealed = kingdom !== 'hidden'): Seat {
@@ -125,5 +125,37 @@ describe('Ambitionists and the Kingdom cap', () => {
   it('ownKingdom is null for an Ambitionist', () => {
     const s = stateWith([withAllegiance(seat('a', 0, 'Wei'), 'ambitionist')]);
     expect(ownKingdom(s, { kind: 'general', seatId: 'a', slot: 'main', skillId: 'x' }, { cards: new Map(), generals: new Map() })).toBeNull();
+  });
+});
+
+describe('formationOf', () => {
+  const ring = (...kingdoms: Seat['kingdom'][]) => stateWith(kingdoms.map((k, i) => seat('abcdef'[i], i, k)));
+  const change = (s: GameState, id: string, more: Partial<Seat>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === id ? { ...x, ...more } : x)) });
+
+  it('is the unbroken row of the seat’s Kingdom, across the end of the ring, in seat order', () => {
+    const s = ring('Wei', 'Wei', 'Shu', 'Wei');
+    for (const id of ['d', 'a', 'b']) expect(formationOf(s, id)).toEqual(['d', 'a', 'b']);
+    expect(formationOf(s, 'c')).toEqual(['c']);
+  });
+
+  it('stops at another Kingdom on both sides', () => {
+    expect(formationOf(ring('Shu', 'Wei', 'Wei', 'Shu', 'Wei'), 'c')).toEqual(['b', 'c']);
+  });
+
+  it('is a row of one for a seat with no Kingdom shown and for an Ambitionist, also side by side', () => {
+    const s = ring('hidden', 'hidden', 'Wei', 'Wei');
+    expect(formationOf(s, 'a')).toEqual(['a']);
+    const ambitionists = change(change(s, 'c', { allegiance: 'ambitionist' }), 'd', { allegiance: 'ambitionist' });
+    expect(formationOf(ambitionists, 'c')).toEqual(['c']);
+  });
+
+  it('passes over the eliminated and those away from the table', () => {
+    const s = change(ring('Wei', 'Shu', 'Shu', 'Wei', 'Wu'), 'b', { eliminated: true });
+    expect(formationOf({ ...s, turn: { ...s.turn, away: ['c'] } }, 'a')).toEqual(['a', 'd']);
+    expect(formationOf(s, 'a')).toEqual(['a']);
+  });
+
+  it('lists every seat once when all share one Kingdom', () => {
+    expect(formationOf(ring('Wei', 'Wei', 'Wei'), 'b')).toEqual(['b', 'c', 'a']);
   });
 });

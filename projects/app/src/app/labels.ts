@@ -174,6 +174,8 @@ export function actionLabel(action: Action, state: GameState, registry: ContentR
       return registry.cards.get(findCardInstance(state, action.owner.cardInstanceId)?.definitionId ?? '')?.wornActive
         ? tr('label.action.useSkill', { ability: cardDisplayName(state, registry, action.owner.cardInstanceId, tr) })
         : tr('label.action.useSkillGeneric');
+    case 'GiveAllianceCardsAction':
+      return tr('label.action.giveAlliance');
     case 'ArrangeCardsAction':
       return tr('label.action.arrange');
     case 'SelectAction':

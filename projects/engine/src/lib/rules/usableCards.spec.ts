@@ -6,6 +6,7 @@ const card = (instanceId: string): CardInstance => ({ instanceId, definitionId: 
 // Only what the helper reads: one seat and its zones.
 function state(underTreasure?: { zoneId: string }): GameState {
   return {
+    turn: { turnNumber: 1, ownerSeatId: 'a', extraTurnStack: [] },
     seats: [{ id: 'a', hand: { zoneId: 'a:hand' }, ...(underTreasure ? { underTreasure } : {}) }],
     zones: [
       { id: 'a:treasure', kind: 'pile', ownerSeatId: 'a', secret: true, cards: [card('u1'), card('u2')] },

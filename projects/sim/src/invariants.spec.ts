@@ -335,6 +335,25 @@ describe('checkRestingState', () => {
   });
 });
 
+describe('checkRestingState: a lured seat and a reveal block', () => {
+  const registry = buildContentRegistry();
+  const holding = (turn: Partial<GameState['turn']>): GameState => {
+    const base = baseState();
+    return {
+      ...base, phase: 'Play', turn: { turnNumber: 1, ownerSeatId: 'seat-a', extraTurnStack: [], ...turn },
+      zones: [{ id: 'seat-a:hand', kind: 'hand', ownerSeatId: 'seat-a', cards: [{ instanceId: 'w', definitionId: 'wine', suit: 'spade', rank: 3 }] }],
+    };
+  };
+
+  it('accepts a lured seat that is offered no card', () => {
+    expect(checkRestingState(holding({ away: ['seat-a'] }), registry)).toEqual([]);
+  });
+
+  it('flags a reveal block left with nothing resolving', () => {
+    expect(checkRestingState(holding({ revealBlocks: [{ key: 'k', seatIds: ['seat-a'] }] }), registry)).toEqual([expect.stringMatching(/1 reveal block\(s\) left/)]);
+  });
+});
+
 describe('checkRestingState: the resolution queue', () => {
   it('flags a game resting with items still queued and no decision pending', () => {
     const resting = { ...baseState(), phase: 'Play' as const, resolutionQueue: [{ kind: 'SkipNextEffect' as const }] };

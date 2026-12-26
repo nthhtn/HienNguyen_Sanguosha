@@ -187,6 +187,8 @@ describe('HandView in Vietnamese', () => {
 
   it('a two-seat play: the first seat, then "Vào" the second', async () => {
     const { fixture, el } = render(hand, [at('c-peach', 'seat-1', 'seat-0'), at('c-peach', 'seat-1', 'seat-2')]);
+    fixture.componentRef.setInput('registry', { ...registry, cards: new Map([...registry.cards, ['peach', { ...registry.cards.get('peach')!, pairedTargets: true as const }]]) });
+    fixture.detectChanges();
     (card(el, 'c-peach').querySelector('button.play') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();

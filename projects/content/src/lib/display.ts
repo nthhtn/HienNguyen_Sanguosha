@@ -467,6 +467,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },
   'jade-seal-target': { prompt: 'Choose a seat to use Ascertain on', confirm: 'Choose' },
+  'threaten-emperor-turn': { prompt: 'Discard a hand card to take an extra turn', confirm: 'Discard', cancel: 'No Extra Turn' },
   'wooden-ox-store': { prompt: 'Choose a hand card to put under Wooden Ox', confirm: 'Put Under' },
   'wooden-ox-pass': { prompt: 'You may move Wooden Ox to another seat', confirm: 'Move', cancel: 'Keep It' },
   'move-card': { prompt: 'Choose a seat to move a card from', confirm: 'Choose' },

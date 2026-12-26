@@ -193,6 +193,9 @@ export function actionHistory(
         }
         break;
       }
+      case 'AllianceCardsGivenEvent':
+        action(tr(event.count === 1 ? 'history.gaveAlliance.one' : 'history.gaveAlliance.other', { seat: name(event.seatId), n: event.count, target: name(event.toSeatId) }));
+        break;
       case 'ResponsePassedEvent': {
         const seat = name(event.seatId);
         const cardNames = (event.allowedCardIds ?? []).map((id) => cardName(id, tr));
@@ -290,6 +293,12 @@ export function actionHistory(
       case 'SeatRetreatedEvent':
         status(event.seatId, tr('history.retreated', { seat: name(event.seatId) }));
         break;
+      case 'ExtraTurnGrantedEvent':
+        if (event.cardId) action(tr('history.extraTurnBy', { seat: name(event.seatId), card: cardName(event.cardId, tr) }));
+        break;
+      case 'SeatAwayEvent':
+        status(event.seatId, tr('history.luredAway', { seat: name(event.seatId) }));
+        break;
       case 'SeatRegroupedEvent':
         status(event.seatId, tr('history.regrouped', { seat: name(event.seatId) }));
         break;
@@ -354,6 +363,8 @@ export function actionHistory(
         } else if (event.outcome === 'no-effect' && event.targetSeatId) {
           // The card it stopped: named on the event (a cancelled card), else a Slash (armour).
           action(tr('history.noEffect', { owner, ability, target: name(event.targetSeatId), sha: event.cardId ? cardName(event.cardId, tr) : sha }));
+        } else if (event.outcome === 'sha-stopped') {
+          action(tr('history.shaStopped', { owner, ability, sha }));
         } else if (event.outcome === 'not-chained') {
           action(tr('history.notChained', { owner, ability }));
         } else if (event.outcome === 'prevented-damage') {
