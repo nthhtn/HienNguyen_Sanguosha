@@ -5,13 +5,19 @@ import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState,
 const HIDDEN_GENERAL_ID = 'hidden';
 const HIDDEN_CARD_DEFINITION_ID = 'hidden';
 
-function maskCard(card: CardInstance): CardInstance {
+// Drops the alliance mark, key and all: a hidden card must not tell anyone it is marked.
+function maskCard({ alliance: _mark, ...card }: CardInstance): CardInstance {
   return { ...card, definitionId: HIDDEN_CARD_DEFINITION_ID, suit: 'spade', rank: 0 };
 }
 
-// Zones whose cards lie face-up for every seat to see.
+// Zone kinds whose cards lie face-up, unless the zone itself is secret.
 export function isFaceUpZoneKind(kind: CardZone['kind']): boolean {
   return kind !== 'hand' && kind !== 'drawPile';
+}
+
+// Zones whose cards lie face-up for every seat to see.
+export function isFaceUpZone(zone: Pick<CardZone, 'kind' | 'secret'>): boolean {
+  return isFaceUpZoneKind(zone.kind) && !zone.secret;
 }
 
 function redactZone(zone: CardZone, viewerSeatId: string, shown: ReadonlySet<string>): CardZone {
@@ -295,11 +301,32 @@ function maskEvents(events: readonly EngineEvent[], skills: ReadonlySet<string>)
   });
 }
 
+// Each event without its card's face (events are immutable and shared between log copies).
+const facelessMoves = new WeakMap<EngineEvent, EngineEvent>();
+
+function withoutCard(event: Extract<EngineEvent, { kind: 'CardMovedEvent' }>): EngineEvent {
+  let faceless = facelessMoves.get(event);
+  if (!faceless) {
+    const { card: _card, ...rest } = event;
+    facelessMoves.set(event, (faceless = rest));
+  }
+  return faceless;
+}
+
+// `events` without the face of any card moved into a secret zone that is not the
+// viewer's. The log records it (stored games replay by hash), so it is dropped
+// here, on the way out. `events` itself when there is no such zone.
+function hideSecretMoves(events: readonly EngineEvent[], state: GameState, viewerSeatId: string): readonly EngineEvent[] {
+  const secretZoneIds = new Set(state.zones.filter((z) => z.secret && z.ownerSeatId !== viewerSeatId).map((z) => z.id));
+  if (secretZoneIds.size === 0) return events;
+  return events.map((e) => (e.kind === 'CardMovedEvent' && e.card && secretZoneIds.has(e.toZoneId) ? withoutCard(e) : e));
+}
+
 // `events` (usually a slice of `state.log`) as `viewerSeatId` may see them,
 // masked with the same hidden skills as its view of `state`: a copy; the
 // events passed in are never changed.
 export function redactEventsForSeat(state: GameState, events: readonly EngineEvent[], viewerSeatId: string): EngineEvent[] {
-  return [...maskEvents(events, hiddenSkillsFor(state, viewerSeatId, events))];
+  return [...maskEvents(hideSecretMoves(events, state, viewerSeatId), hiddenSkillsFor(state, viewerSeatId, events))];
 }
 
 export function redactStateForSeat(state: GameState, viewerSeatId: string): GameState {
@@ -310,7 +337,7 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
   return {
     ...state,
     ...(state.spareGenerals ? { spareGenerals: [] } : {}),
-    log: maskEvents(state.log, skills) as EngineEvent[],
+    log: maskEvents(hideSecretMoves(state.log, state, viewerSeatId), skills) as EngineEvent[],
     // Once the game is over every seat shows its Generals, Kingdom and allegiance (the Victory window); all else stays redacted.
     seats: state.seats.map((seat) =>
       hideRole(state.result ? redactEndedSeat(seat, viewerSeatId) : redactSeat(maskUnrevealedPick(seat, viewerSeatId, state), viewerSeatId), viewerSeatId, !!state.result)

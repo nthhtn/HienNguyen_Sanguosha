@@ -1,6 +1,6 @@
 # Strategic Advantage pack — design
 
-Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch and not merged; parts 2 to 4 are not built.
+Date: 2026-12-23. Branch: `claude/kingdom-wars-expansion-reuse-fbfdab`. Status: Approved by the developer on 2026-12-23. Part 1 is built on this branch, part 2 on `claude/strategic-advantage-part-2-391fdd`, part 3 on `claude/strategic-advance-part-3-7c7a59` and part 4 on `claude/strategic-advantage-part-4-a0832a`; none is merged. All four parts are built, and the pack stays off in production.
 
 ## Intent
 
@@ -369,7 +369,9 @@ Each part is its own pull request, and each includes its bot rules, Vietnamese d
 
 ## Changes during the build
 
-Where part 1 differs from the text above, or settles what it left open.
+Where the build differs from the text above, or settles what it left open.
+
+### Part 1
 
 - **Iron Armor:** It uses `stopsSha` and its own Tool trigger, not `cancelsCardsOnOwner`, which stays as it was.
 - **Refusing a chain:** It needed no engine change; a `before:SetChainedEffect` trigger is enough.
@@ -382,3 +384,63 @@ Where part 1 differs from the text above, or settles what it left open.
   - They got an `equip` play tier, so Iron Armor is worn ahead of the general equip rule.
   - They avoid Drowning where chains would hurt their side.
 - **Crown:** It is an inline SVG.
+
+### Part 2
+
+- **Dealt so far:** 41 of the 52 cards. Six kinds (11 copies) wait for part 3.
+- **Wooden Ox:**
+  - **Once per Play Phase** is counted by player and card, not by copy. A player who gets the Ox back in the same Play Phase cannot use it again; an extra Play Phase gives a new use.
+  - **Cancelling** the first pick leaves the use available. Declining the move spends it and keeps the Ox.
+  - **Usable** includes answers and rescues: A Peach under the Ox can save someone, and a Wuxie under it can cancel a Tool.
+  - **Replacing a judgment** (Sima Yi, Zhang Jiao) cannot use the cards under the Ox, although Sima Yi's English text says "play". Ruled on 2026-12-25.
+  - **"Last hand card"** rules read the real hand, so a Sha under the Ox is never the last hand card for Sky Scorcher.
+  - **Another card's effect that moves the Ox** to a player (Clever Change) is a loss, so its cards are discarded.
+  - **The Ox used as another card** (Country Scene) is a loss too. Fighting Saint cannot use it, as that skill takes hand cards only.
+  - **A Treasure played from under the Ox** it replaces ends up worn, and only the other cards under the Ox are discarded.
+  - **A former wearer** no longer sees the cards after a move, but their own log still names those they put there.
+- **Jade Seal:**
+  - **One legal target** for its Ascertain: It is used on that player with no question.
+  - **A skipped or replaced draw** gets no extra card.
+  - **A General revealed during the wearer's Play Phase** makes the Kingdom the only big one at once, with no late Ascertain.
+  - **Skills that count seats** are not touched. It changes only which Kingdom is big.
+- **The Stars:** A card put among God Zhuge Liang's Stars was named in every player's log. Now only its owner's log names it, as with cards under a Treasure, and others read that a card was put there.
+- **Lord skills:** The question whether a helper can answer for the Lord reads the real hand only. Lord skills exist only in Identity, whose deck never holds the pack.
+- **Board:**
+  - The fifth slot shows only in games with Treasures. Other games keep four.
+  - The wearer's cards under the Ox lie in the hand's row, after a labelled divider.
+  - The number on the Ox opens a window that lists them. On a phone the wearer opens it from Seat Details.
+- **Bots:** They store the card they would discard first, by the order they already discard in.
+- **Whole games:** Where the cards lie is now checked after every action. The other end-of-game checks still run at the end, as some give false alarms in the middle of a game.
+
+### Part 3
+
+- **All 52 cards are dealt.** The alliance marks still do nothing.
+- **Lure Tiger:**
+  - Harvest, Peach Garden and Lightning skip a lured player, as they target each player in turn. Ruled on 2026-12-25. Amass does too.
+  - Diao Chan's Sow Discord takes no lured player: One can neither use the Duel nor be its target.
+  - A lured player who is dying is shown as Dying on the board, not as Lured Away.
+- **Burning Camps:**
+  - A player in the row whom it cannot target is left out, and the others still burn. Ruled on 2026-12-25.
+  - Kingdom Wars Behind the Curtain cancels the card for its owner instead: They are a target who takes no damage.
+- **Threaten Emperor:** The ask is a turn flag read by a Guozhan trigger, so two cards in one turn still give one ask.
+- **Green Dragon Blade:** A Sha that Displace moves blocks its new target too, and the first target stays blocked until the Sha is over.
+- **Sky Scorcher:**
+  - A Sha at several targets reaches them one at a time, in seat order from the user.
+  - Close Combat's extra target may repeat a Kingdom only if that player is near.
+  - Armor that stops the Sha is no dodge, so the Sha goes on to the next target.
+- **Play menu:** Only a card whose two targets play different parts (Coerce) asks for them one after the other. Before, Burning Camps at exactly two players would have.
+- **Bots:** They got a `last` play tier for Threaten Emperor.
+
+### Part 4
+
+- **One action:** `GiveAllianceCardsAction` is offered as a template and sent filled in. The engine opens no selection for it, as a pending one would tell the table that the player holds marked cards, even if they then cancel.
+- **The rule's place:** Content holds it as `ContentRegistry.allianceGift`: The limits, who may receive, and whether the giver draws.
+- **The protocol schema** did not change. It already takes any action by its kind and seat, and the server accepts only what the engine offered.
+- **Order:** The gift is logged, the cards move, then the giver draws. Whether the receiver shows a Kingdom is read when the gift is made.
+- **The last hand card:** A skill that reacts to an empty hand (Linked Camps) acts as well as the gift's draw.
+- **Wooden Ox:** Marked cards under it cannot be given, as they are not hand cards.
+- **Who sees which cards:** The giver and the receiver. Everyone else sees how many.
+- **Bots:**
+  - They give nothing once a single living player who is not an ally is left. Ruled on 2026-12-25.
+  - They give only to a player who makes them draw: A truce partner first, else the one they would attack last.
+  - They give after their other plays, and before putting a card under a Wooden Ox.

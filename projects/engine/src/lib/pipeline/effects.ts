@@ -9,7 +9,9 @@ import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
 import { skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
+import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
+import { usableHandCards } from '../rules/usableCards';
 
 export type Effect =
   | { kind: 'DrawCardsEffect'; seatId: string; count: number }
@@ -24,9 +26,10 @@ export type Effect =
   // the draw with before-triggers. `acted`: the skills that had their say (an
   // ask's Don't sends it back through its before-triggers).
   | { kind: 'DrawPhaseEffect'; seatId: string; count: number; acted?: string[] }
-  // Adds `by` to a counter: this turn's ability uses (scope 'turn'), or a
-  // seat's game-long marks (scope 'seat', with `seatId`). Logs nothing.
-  | { kind: 'IncrementEffect'; scope: 'turn' | 'seat'; key: string; by: number; seatId?: string }
+  // Adds `by` to a counter: this turn's ability uses (scope 'turn'), this Play
+  // Phase's worn card uses (scope 'phase'), or a seat's game-long marks (scope
+  // 'seat', with `seatId`). Logs nothing.
+  | { kind: 'IncrementEffect'; scope: 'turn' | 'phase' | 'seat'; key: string; by: number; seatId?: string }
   // `forAbilityId`: revealed to use that skill (the history names it).
   | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string }
   // Turns a revealed General face down again (no-op when it already is).
@@ -47,6 +50,12 @@ export type Effect =
   // else on the seat stays (marks, gained skills, awakening, silence, forms; a spent Limited skill stays spent).
   // It is not eliminated: no reveal, no role made public. Logs SeatRetreatedEvent.
   | { kind: 'RetreatSeatEffect'; seatId: string; turns: number }
+  // Puts a seat in play away from the table until the end of the turn (Turn.away). Logs SeatAwayEvent; nothing if it already is.
+  | { kind: 'SetAwayEffect'; seatId: string }
+  // `seatIds` may not reveal a General until UnblockRevealsEffect with the same `key` (Turn.revealBlocks). A second block
+  // under one key adds to its seats. Neither logs anything.
+  | { kind: 'BlockRevealsEffect'; key: string; seatIds: string[] }
+  | { kind: 'UnblockRevealsEffect'; key: string }
   // Brings a retreating seat back into play: HP to its max HP, the Retreat cleared, then it draws `draw` cards.
   | { kind: 'RegroupSeatEffect'; seatId: string; draw: number }
   | { kind: 'ReduceMaxHpEffect'; seatId: string; amount: number }
@@ -66,8 +75,9 @@ export type Effect =
   | { kind: 'DealSpareGeneralsEffect'; seatId: string; slot: 'main' | 'deputy'; count: number }
   // The seat chooses `skillId` of its spare General `generalId`, which turns face up.
   | { kind: 'ChooseFormSkillEffect'; seatId: string; generalId: string; skillId: string }
-  // Queues an extra turn for `seatId`; the normal order resumes after `resumeAfterSeatId`.
-  | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string }
+  // Queues an extra turn for `seatId`; the normal order resumes after `resumeAfterSeatId`. `cardId`: the card that
+  // gave it, for the history (a skill logs its own use instead).
+  | { kind: 'GrantExtraTurnEffect'; seatId: string; resumeAfterSeatId: string; cardId?: string }
   // Ends the turn in progress once nothing is left to resolve (Turn.cutShort), then `extraSeatId` takes an extra turn,
   // and the normal order resumes after the seat whose normal turn was cut short. Logs ExtraTurnGrantedEvent.
   | { kind: 'CutShortTurnEffect'; extraSeatId: string }
@@ -341,7 +351,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
     }
     case 'GrantExtraTurnEffect': {
       const turn = { ...state.turn, extraTurnStack: [...state.turn.extraTurnStack, effect.seatId], resumeAfterSeatId: state.turn.resumeAfterSeatId ?? effect.resumeAfterSeatId };
-      const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.seatId };
+      const event: EngineEvent = { kind: 'ExtraTurnGrantedEvent', seatId: effect.seatId, ...(effect.cardId ? { cardId: effect.cardId } : {}) };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
     }
     case 'CutShortTurnEffect': {
@@ -410,6 +420,23 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       }
       return { state: current, events };
     }
+    case 'SetAwayEffect': {
+      if (isAway(state, effect.seatId) || !state.seats.some((s) => s.id === effect.seatId && isInPlay(s))) return { state, events: [] };
+      const event: EngineEvent = { kind: 'SeatAwayEvent', seatId: effect.seatId };
+      return { state: { ...state, turn: { ...state.turn, away: [...(state.turn.away ?? []), effect.seatId] }, log: [...state.log, event] }, events: [event] };
+    }
+    case 'BlockRevealsEffect': {
+      const blocks = state.turn.revealBlocks ?? [];
+      const held = blocks.find((b) => b.key === effect.key);
+      const seatIds = [...new Set([...(held?.seatIds ?? []), ...effect.seatIds])];
+      const revealBlocks = held ? blocks.map((b) => (b === held ? { ...b, seatIds } : b)) : [...blocks, { key: effect.key, seatIds }];
+      return { state: { ...state, turn: { ...state.turn, revealBlocks } }, events: [] };
+    }
+    case 'UnblockRevealsEffect': {
+      const { revealBlocks = [], ...turn } = state.turn;
+      const left = revealBlocks.filter((b) => b.key !== effect.key);
+      return { state: { ...state, turn: left.length > 0 ? { ...turn, revealBlocks: left } : turn }, events: [] };
+    }
     case 'SetTurnFlagEffect': {
       const { [effect.flag]: _previous, ...others } = state.turn.flags ?? {};
       const flags = effect.value === false ? others : { ...others, [effect.flag]: true };
@@ -443,6 +470,10 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (effect.scope === 'turn') {
         const uses = state.turn.abilityUses ?? {};
         return { state: { ...state, turn: { ...state.turn, abilityUses: { ...uses, [effect.key]: (uses[effect.key] ?? 0) + effect.by } } }, events: [] };
+      }
+      if (effect.scope === 'phase') {
+        const uses = state.turn.phaseUses ?? {};
+        return { state: { ...state, turn: { ...state.turn, phaseUses: { ...uses, [effect.key]: (uses[effect.key] ?? 0) + effect.by } } }, events: [] };
       }
       if (!effect.seatId) throw new Error('IncrementEffect with scope seat needs a seatId');
       const seat = state.seats.find((s) => s.id === effect.seatId);
@@ -666,7 +697,7 @@ export function applyReduceMaxHp(state: GameState, effect: Extract<Effect, { kin
 // One step of the dying round. Saved once above 0 HP; otherwise ask the next
 // seat in `order` that must be asked — the dying seat always, any other seat
 // only while it holds a rescue card; eliminated when no one is left to ask.
-// `mayRescue`: whether a seat with no rescue card in hand could still answer
+// `mayRescue`: whether a seat with no usable rescue card could still answer
 // with one (a conversion into a Peach); the pipeline supplies it, since it
 // needs the registry. `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
 export function applyDying(
@@ -687,13 +718,11 @@ export function applyDying(
   if (seat.combinedHp > 0) return logged(state, [{ kind: 'SeatSavedEvent', seatId: seat.id }]);
 
   // Other seats are asked only while they hold a card that may save someone else.
-  const holdsRescue = (seatId: string) => {
-    const s = state.seats.find((x) => x.id === seatId);
-    const hand = s && state.zones.find((z) => z.id === s.hand.zoneId);
-    return !!hand?.cards.some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
-  };
+  const holdsRescue = (seatId: string) =>
+    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
-  const index = effect.order.findIndex((id) => isLiving(id) && (id === seat.id || holdsRescue(id)));
+  // A rescue is a card at the dying seat: none reaches a seat away from the table, and such a seat uses none.
+  const index = isAway(state, seat.id) ? -1 : effect.order.findIndex((id) => isLiving(id) && !isAway(state, id) && (id === seat.id || holdsRescue(id)));
   if (index === -1) {
     const end = seatDied(state, seat.id, effect.killerSeatId, onUnsavedDeath);
     return logged(end.state, end.events);

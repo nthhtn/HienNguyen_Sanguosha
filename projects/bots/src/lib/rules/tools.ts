@@ -71,9 +71,9 @@ export const ascertainRule: BotRule = {
   play: { when: 'late', pick: (ctx) => untargetedPlay(playsOf(ctx, ctx.legal, 'ascertain')) },
 };
 
-// A Chains play at exactly `seatIds`, built from one card's offers: its pick template, or a single-target
+// A play of a card that picks its targets (Chains, Lure Tiger) at exactly `seatIds`, built from one card's offers: its pick template, or a single-target
 // offer when only one seat is eligible (no pick then). None when the offers do not allow it.
-function chainsAt(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
+export function pickedPlay(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
   const template = plays.find((p) => p.pickTargets);
   if (template?.pickTargets) {
     const pick = template.pickTargets;
@@ -85,8 +85,8 @@ function chainsAt(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
   return plays.find((p) => p.targets.length === 1 && p.targets[0].kind === 'seat' && p.targets[0].seatId === seatIds[0]);
 }
 
-// The seats a card's Chains offers may target.
-const chainsEligible = (plays: PlayCard[]): string[] => {
+// The seats such a card's offers may target.
+export const eligibleSeatIds = (plays: PlayCard[]): string[] => {
   const template = plays.find((p) => p.pickTargets);
   if (template?.pickTargets) return template.pickTargets.eligibleIds;
   return plays.flatMap((p) => (p.targets.length === 1 && p.targets[0].kind === 'seat' ? [p.targets[0].seatId] : []));
@@ -107,24 +107,24 @@ export const chainsRule: BotRule = {
       const offers = playsOf(ctx, ctx.offered, 'chains');
       for (const cardId of new Set(offers.map((p) => p.cardInstanceId))) {
         const plays = offers.filter((p) => p.cardInstanceId === cardId);
-        const eligible = chainsEligible(plays);
+        const eligible = eligibleSeatIds(plays);
         const foes = eligible
           .map((id) => seatOf(ctx.view, id))
           .filter((s): s is Seat => !!s && isTarget(ctx, s) && !isChained(ctx.view, s.id))
           .sort(byRank(ctx));
         if (isChained(ctx.view, ctx.me.id) && eligible.includes(ctx.me.id)) {
-          const withFoe = foes.length > 0 ? chainsAt(plays, [ctx.me.id, foes[0].id]) : undefined;
-          const play = withFoe ?? chainsAt(plays, [ctx.me.id]);
+          const withFoe = foes.length > 0 ? pickedPlay(plays, [ctx.me.id, foes[0].id]) : undefined;
+          const play = withFoe ?? pickedPlay(plays, [ctx.me.id]);
           if (play) return play;
         }
         if (foes.length >= 2) {
-          const play = chainsAt(plays, [foes[0].id, foes[1].id]);
+          const play = pickedPlay(plays, [foes[0].id, foes[1].id]);
           if (play) return play;
         }
         const recast = untargetedPlay(plays);
         if (recast) return recast;
         // Rule D1: a surplus card goes on one foe when no better play exists.
-        const single = ctx.surplus > 0 && foes.length > 0 ? chainsAt(plays, [foes[0].id]) : undefined;
+        const single = ctx.surplus > 0 && foes.length > 0 ? pickedPlay(plays, [foes[0].id]) : undefined;
         if (single) return single;
       }
       return undefined;

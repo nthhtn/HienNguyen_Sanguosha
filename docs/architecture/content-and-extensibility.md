@@ -92,12 +92,15 @@ An add-on pack can hold cards of its own. Strategic Advantage
 - **Behavior.** A `CardDefinition` in `src/lib/cards/`, added to the card array in `registry.ts`, as for any card.
 - **Dealing.** `buildDeckSpec(registry, deck, addOnPackIds)` (`modes/guozhan.ts`) takes `GameRules.addOnPackIds`:
   - The pack's printings follow the deck's own for the same card.
-  - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` names the missing ones.
+  - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` checks that none is missing.
   - With no pack ticked, the list, its order and the shuffle are those of the deck alone.
+  - Strategic Advantage deals all 52 of its cards. A printing with `alliance: true` keeps the mark on its `CardInstance`.
+- **Alliance marks.** `allianceGiftRule` (`shared/alliance.ts`) is the registry's `allianceGift`: How many marked cards may be given, how often, who may receive them and whether the giver draws. A deck with no marked card is never offered it.
+- **The Treasure slot.** Two cards, Jade Seal and Wooden Ox (`cards/equipment/`), use `equipSlot: 'treasure'`. Guozhan's setup gives each seat the pile under it (`Seat.underTreasure`) only when the deck holds a Treasure.
 - **Bots.** `projects/bots/src/lib/rules/coverage.spec.ts` requires every registered pack card to have a bot rule, the legacy ladder or a stated reason. A new pack is added to its `packIds` helper.
 - **Wiki.** `CARD_PACKS` in `wiki.ts` gives the pack its Wiki name, with a `wiki.pack.<name>` message in the app.
 - **Setup and rooms.** The pack needs a `roomPack.<id>` label (`online/room-labels.ts`).
-- **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`).
+- **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`), checks leaks and where the cards lie after every action, and requires each new card to be used.
 
 ## Languages
 
@@ -179,6 +182,7 @@ export const drawTwoCard: CardDefinition = {
 | `onTarget` | A Tool's rule on one target, after its Wuxie check |
 | `onJudged`, `onCleanup` | A delayed Tool read its judgment, or finished its turn in the judgment area |
 | `abilities` | Active while the card is worn: Triggers, modifiers, conversions |
+| `wornActive` | An ability the wearer starts in the Play Phase (Wooden Ox): `usesPerPlayPhase`, `canUse`, `start` |
 | `onUnequip` | The card left an equip slot |
 | `onStep` | One named step of its resolution (a Sha's `sha-shan`) |
 

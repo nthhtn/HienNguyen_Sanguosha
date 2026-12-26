@@ -139,6 +139,12 @@ export interface SeatRetreatedEvent {
   seatId: string;
 }
 
+// A seat left the table for the rest of the turn (SetAwayEffect): still in play, but no card reaches it or is used by it.
+export interface SeatAwayEvent {
+  kind: 'SeatAwayEvent';
+  seatId: string;
+}
+
 // A retreating seat regrouped (RegroupSeatEffect): back in play at full HP. Its draw is logged after it.
 export interface SeatRegroupedEvent {
   kind: 'SeatRegroupedEvent';
@@ -169,7 +175,7 @@ export interface SeatSilencedEvent { kind: 'SeatSilencedEvent'; seatId: string; 
 // A seat chose a skill of one of its spare Generals, which turns face up.
 export interface FormChosenEvent { kind: 'FormChosenEvent'; seatId: string; generalId: string; skillId: string }
 // A seat was granted an extra turn.
-export interface ExtraTurnGrantedEvent { kind: 'ExtraTurnGrantedEvent'; seatId: string }
+export interface ExtraTurnGrantedEvent { kind: 'ExtraTurnGrantedEvent'; seatId: string; cardId?: string }
 
 // A seat's max HP went down (Collapse); `maxHp` is what it is now.
 export interface MaxHpReducedEvent {
@@ -304,6 +310,14 @@ export interface ResponsePassedEvent {
   allowedCardIds?: string[];
 }
 
+// A seat gives `count` cards with an alliance mark to another. Logged before the cards move; it names no card.
+export interface AllianceCardsGivenEvent {
+  kind: 'AllianceCardsGivenEvent';
+  seatId: string;
+  toSeatId: string;
+  count: number;
+}
+
 export type EngineEvent =
   | CardsDrawnEvent
   | DamageDealtEvent
@@ -320,6 +334,7 @@ export type EngineEvent =
   | SeatEliminatedEvent
   | SeatDiedEvent
   | SeatRetreatedEvent
+  | SeatAwayEvent
   | SeatRegroupedEvent
   | SeatRegroupDueEvent
   | SeatTransformedEvent
@@ -344,4 +359,5 @@ export type EngineEvent =
   | ArrangementMadeEvent
   | AbilityUsedEvent
   | SelectionMadeEvent
-  | ResponsePassedEvent;
+  | ResponsePassedEvent
+  | AllianceCardsGivenEvent;

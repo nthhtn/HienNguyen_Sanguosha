@@ -1,5 +1,8 @@
 import { CardInstance, CardZone, EngineEvent, Seat, usedCardFrom, usedCardOf } from 'engine';
+import { makeTranslator, Translator } from '../i18n/translator';
+import { vi } from '../i18n/vi';
 import { actionHistory, latestSequence } from './action-history';
+import { testSeat } from './phone/phone.testing';
 
 const zones: CardZone[] = [
   { id: 'drawPile', kind: 'drawPile', cards: [] },
@@ -25,6 +28,24 @@ const move = (card: CardInstance, fromZoneId: string, toZoneId: string): EngineE
 const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const texts = (log: EngineEvent[]) =>
   actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
+
+it('tells that a dodge ended a Sha for the rest of its targets', () => {
+  const owner = { kind: 'equipment', seatId: 'seat-0', cardInstanceId: 'ss' } as const;
+  expect(texts([{ kind: 'AbilityUsedEvent', owner, abilityId: 'strategic-sky-scorcher', outcome: 'sha-stopped' }])).toEqual(["Seat 0's Slash has no effect on the rest of its targets (Sky Scorcher)"]);
+});
+
+it('tells the extra turn a card gave, and leaves one a skill gave to that skill’s line', () => {
+  expect(texts([{ kind: 'ExtraTurnGrantedEvent', seatId: 'seat-1' }, { kind: 'ExtraTurnGrantedEvent', seatId: 'seat-0', cardId: 'threaten-emperor' }])).toEqual(['Seat 0 takes an extra turn (Threaten Emperor)']);
+});
+
+it('tells how many alliance cards went to whom, and names none', () => {
+  const gift = (count: number): EngineEvent => ({ kind: 'AllianceCardsGivenEvent', seatId: 'seat-0', toSeatId: 'seat-1', count });
+  expect(texts([gift(1), gift(2)])).toEqual(['Seat 0 gave 2 alliance cards to Seat 1', 'Seat 0 gave 1 alliance card to Seat 1']);
+});
+
+it('tells that a player is away from the table', () => {
+  expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
+});
 
 describe('actionHistory for Hulao Gate', () => {
   it('tells the death penalty, a Retreat and a Regroup', () => {
@@ -740,5 +761,66 @@ describe('actionHistory: elemental Slash, Chains and chain toggles', () => {
       'Seat 1 chained Hing',
       'Seat 1 used Chains (Q ♣) on Hing, Seat 1',
     ]);
+  });
+});
+
+describe('actionHistory: cards under a Treasure', () => {
+  const ox: CardInstance = { instanceId: 'ox-1', definitionId: 'wooden-ox', suit: 'diamond', rank: 5 };
+  const oxSeats = ['seat-0', 'seat-1'].map((id, i) => testSeat(id, i, { underTreasure: { zoneId: `${id}:treasure` } }));
+  const oxZones: CardZone[] = [...zones, ...oxSeats.map((s): CardZone => ({ id: s.underTreasure!.zoneId, kind: 'pile', secret: true, ownerSeatId: s.id, cards: [] }))];
+  const wearing = (seatId: string) => oxZones.map((z) => (z.id === `${seatId}:equip` ? { ...z, cards: [ox] } : z));
+  const lines = (log: EngineEvent[], at: CardZone[] = oxZones, tr?: Translator) => actionHistory(log, at, [], oxSeats, tr).map((e) => (e.kind === 'action' ? e.text : 'turn'));
+  const owner = { kind: 'equipment' as const, seatId: 'seat-0', cardInstanceId: 'ox-1' };
+  // The same move in the log of a seat that may not see the card.
+  const faceless = (event: EngineEvent): EngineEvent => {
+    const { card: _card, ...rest } = event as Extract<EngineEvent, { kind: 'CardMovedEvent' }>;
+    return rest;
+  };
+  const wear = move(ox, 'seat-0:hand', 'seat-0:equip');
+  const used: EngineEvent = { kind: 'AbilityUsedEvent', owner, abilityId: 'wooden-ox', outcome: 'used' };
+  const put = move(peach, 'seat-0:hand', 'seat-0:treasure');
+  const pass: EngineEvent[] = [
+    { kind: 'SelectionMadeEvent', seatId: 'seat-0', reason: { kind: 'ability', owner, abilityId: 'wooden-ox' }, of: 'seats', ids: ['seat-1'] },
+    faceless(move(sha, 'seat-0:treasure', 'seat-1:treasure')),
+    faceless(move(peach, 'seat-0:treasure', 'seat-1:treasure')),
+    { kind: 'AbilityUsedEvent', owner, abilityId: 'wooden-ox', outcome: 'passed', targetSeatId: 'seat-1' },
+    move(ox, 'seat-0:equip', 'seat-1:equip'),
+  ];
+
+  it('names the card to its wearer only, in place of the line that the Ox was used', () => {
+    expect(lines([wear, used, put])).toEqual(['Seat 0 put Peach (Q ♥) under Wooden Ox']);
+    expect(lines([wear, used, faceless(put)])).toEqual(['Seat 0 put a card under Wooden Ox']);
+    expect(lines([wear, used, faceless(put)], oxZones, makeTranslator(vi))).toEqual(['Người chơi 0 úp một lá dưới Wooden Ox']);
+  });
+
+  it('keeps the start of a sequence on the line that takes the other’s place', () => {
+    const [entry] = actionHistory([wear, { kind: 'PhaseChangedEvent', seatId: 'seat-0', phase: 'Play' }, used, put], oxZones, [], oxSeats);
+    expect(entry).toMatchObject({ card: peach, starts: true });
+  });
+
+  it('moving the Ox is one line, with none for the cards under it', () => {
+    expect(lines([wear, used, faceless(put), ...pass])).toEqual(['Seat 0 moved Wooden Ox to Seat 1', 'Seat 0 put a card under Wooden Ox']);
+    // The next wearer's line knows the name from that move.
+    expect(lines([wear, ...pass, faceless(move(sha, 'seat-1:hand', 'seat-1:treasure'))])[0]).toBe('Seat 1 put a card under Wooden Ox');
+  });
+
+  it('a General’s skill that passes something on moves no Treasure', () => {
+    const slander: EngineEvent = { kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'ruin-with-slander' }, abilityId: 'ruin-with-slander', outcome: 'passed', targetSeatId: 'seat-1' };
+    expect(lines([slander])).toEqual([]);
+    expect(lines([wear, slander])).toEqual([]);
+  });
+
+  it('takes the name from the table when the log has no move of it, and falls back to the slot’s word', () => {
+    expect(lines([faceless(put)], wearing('seat-0'))).toEqual(['Seat 0 put a card under Wooden Ox']);
+    expect(lines([faceless(put)])).toEqual(['Seat 0 put a card under Treasure']);
+    // Worn only later: not the one the card went under.
+    expect(lines([faceless(put), wear], wearing('seat-0'))).toEqual(['Seat 0 put a card under Treasure']);
+  });
+
+  it('a card put among the Stars has a line for the other seats, without a face', () => {
+    const star = move(sha, 'drawPile', 'seat-0:stash');
+    expect(lines([star])).toEqual(['Seat 0 put Slash (7 ♠) under their General']);
+    expect(lines([faceless(star)])).toEqual(['Seat 0 put a card under their General']);
+    expect(lines([faceless(star)], oxZones, makeTranslator(vi))).toEqual(['Người chơi 0 đặt một lá bài dưới Tướng của mình']);
   });
 });

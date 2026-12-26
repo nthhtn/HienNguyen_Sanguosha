@@ -24,6 +24,10 @@ describe('shouldHoldShan', () => {
   };
   it('holds a lone Dodge against a non-lethal hit at 3+ HP', () => expect(at(3, 1)).toBe(true));
   it('answers when it holds two Dodge', () => expect(at(3, 2)).toBe(false));
+  it('counts a Dodge under its Treasure', () => {
+    const s = shaWindow(table({ 'seat-a:hand': shans(1), 'seat-a:treasure': [card('u', 'shan')] }, { hp: { 'seat-a': 3 }, treasures: true }), 'seat-a');
+    expect(shouldHoldShan(s, seatOf(s, 'seat-a'))).toBe(false);
+  });
   it('answers at 2 HP or less', () => expect(at(2, 1)).toBe(false));
   it('answers a lethal hit', () => expect(at(3, 1, 3)).toBe(false));
   it('answers with no DamageEffect outcome', () => {

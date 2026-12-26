@@ -1,31 +1,24 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Action, CardInstance, EQUIP_SLOTS, EquipSlot, Seat } from 'engine';
+import { Action, CardInstance, Seat } from 'engine';
 import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
+import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
-import type { MessageKey } from '../i18n/messages';
 import { TMsgPipe } from '../i18n/msg';
 import type { SeatCue } from './playback/seat-cues';
 import { ShownDamage } from './damage-effects';
 import { SpriteEffect } from './sprite-effect';
-
-const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
-  weapon: { label: 'slot.weapon', icon: 'gavel' },
-  armor: { label: 'slot.armor', icon: 'shield' },
-  defensiveMount: { label: 'slot.defensiveMount', icon: 'add' },
-  offensiveMount: { label: 'slot.offensiveMount', icon: 'remove' },
-};
 
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
@@ -39,6 +32,7 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
       [class.responding]="isResponding()"
       [class.eliminated]="seat().eliminated"
       [class.retreating]="!!seat().retreat"
+      [class.lured]="lured()"
       [class.viewer]="isViewer()"
       [class.dying]="showDying()"
       [class.hit]="cue()?.impact === 'hit'"
@@ -137,8 +131,8 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         </div>
       </section>
         <section class="panel equipment" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
-          <!-- Weapon, Armor on top; Defensive Mount, Offensive Mount below. -->
-          <div class="equip">
+          <!-- Weapon, Armor on top; Defensive Mount, Offensive Mount below; a Treasure beside both rows. -->
+          <div class="equip" [class.with-treasure]="!!seat().underTreasure">
             @for (s of slots(); track s.slot) {
               <div
                 class="slot"
@@ -151,6 +145,14 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
                   <button type="button" class="slot-card" [attr.aria-label]="'ui.info' | t: { name: cardName(card.definitionId) }" (click)="openInfo(card)">
                     <app-playing-card size="small" [card]="card" />
                   </button>
+                  <!-- How many cards lie under a Treasure: everyone sees the number, only its wearer can open them. -->
+                  @if (s.slot === 'treasure' && underCount() > 0) {
+                    @if (isViewer()) {
+                      <button type="button" class="under-count" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()" (click)="openUnder.emit()">{{ underCount() }}</button>
+                    } @else {
+                      <span class="under-count" role="img" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()">{{ underCount() }}</span>
+                    }
+                  }
                 } @else {
                   <mat-icon>{{ s.icon }}</mat-icon>
                 }
@@ -192,6 +194,8 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
         <div class="status force-status retreat-status" role="status" [attr.data-force]="force()" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></div>
       } @else if (showDying()) {
         <div class="status force-status dying" [attr.data-force]="force()">{{ 'seat.dying' | t }}</div>
+      } @else if (lured()) {
+        <div class="status force-status" role="status" [attr.data-force]="force()">{{ 'seat.luredAway' | t }}</div>
       } @else if (isResponding()) {
         <div class="status force-status" [attr.data-force]="force()">{{ 'seat.responding' | t }}</div>
       }
@@ -221,8 +225,10 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .tile.responding { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(230 81 0 / 70%); }
     /* Faded, but the status line keeps its force colour. */
     .tile.eliminated > :not(.status):not(.callout):not(.float), .tile.retreating > :not(.status):not(.callout):not(.float) { opacity: 0.45; filter: grayscale(1); }
+    /* Lured away: faded, but in colour, as it is back next turn. */
+    .tile.lured > :not(.status):not(.callout):not(.float) { opacity: 0.45; }
     /* The Eliminated line is stamped over the greyed tile. */
-    .tile.eliminated .status, .tile.retreating .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
+    .tile.eliminated .status, .tile.retreating .status, .tile.lured .status { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0 12px; border: 3px solid currentColor; border-radius: 8px; background: rgb(255 255 255 / 88%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 4; font-size: 1.3em; letter-spacing: 0.06em; text-transform: uppercase; animation: stamp 0.35s ease-out; }
     .retreat-turns { display: block; font-size: 0.55em; letter-spacing: 0; text-transform: none; text-align: center; }
     /* A seat outside the current resolution steps back. */
     .tile { transition: opacity 0.25s; }
@@ -293,6 +299,13 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .general { flex: 1; min-width: 0; }
     .equipment, .judgment-section { flex: none; }
     .equip { display: grid; grid-template-columns: repeat(2, 44px); gap: 5px; justify-content: center; }
+    /* A third column for the Treasure, centred over both rows, so the tile keeps its height. */
+    .equip.with-treasure { grid-template-columns: repeat(3, 44px); }
+    .equip .slot[data-slot='treasure'] { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    /* The third column's width comes out of the gaps and side padding: the General pictures keep their size. */
+    .sections:has(.with-treasure) { gap: 3px; }
+    .sections:has(.with-treasure) :is(.equipment, .judgment-section) { padding-inline: 2px; }
+    .equip.with-treasure { column-gap: 2px; }
     .generals { position: relative; }
     .generals.face-down app-seat-avatar { filter: grayscale(0.6) brightness(0.8); }
     .form-badge, .silenced-badge { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
@@ -310,6 +323,12 @@ const SLOT_LABELS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
     .counts-as { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; line-height: 1.2; text-align: center; background: rgb(251 247 236 / 0.9); pointer-events: none; }
     .slot-card { padding: 0; border: none; background: none; cursor: pointer; display: block; }
     .slot-card:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+    .under-count {
+      position: absolute; right: 0; bottom: 0; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box;
+      border: 1px solid #fbf7ec; border-radius: 6px 0 0 0; background: #3b2f2a; color: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center;
+    }
+    button.under-count { cursor: pointer; }
+    button.under-count:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .judgment { display: flex; flex-direction: column; gap: 5px; align-items: center; }
     .slot.empty mat-icon { font-size: 22px; width: 22px; height: 22px; color: #b9a37a; }
   `,
@@ -328,8 +347,15 @@ export class SeatTile {
   readonly isBot = input(false);
   // Whether the seat's Kingdom is a big one, where the game marks it (big-kingdom.ts).
   readonly bigKingdom = input(false);
+  // Whether the seat is away from the table until the end of the turn (Lure Tiger).
+  readonly away = input(false);
+  protected readonly lured = computed(() => this.away() && !this.seat().eliminated);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
+  // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
+  readonly underCount = input(0);
+  readonly openUnder = output<void>();
+  protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // The cards kept face up under the seat's General (Refusing Death).
   readonly pile = input<CardInstance[]>([]);
   // Cards in the seat's stash pile (Deng Ai's Farms), face up.
@@ -391,10 +417,10 @@ export class SeatTile {
 
 
   protected readonly slots = computed(() =>
-    EQUIP_SLOTS.map((slot) => ({
+    shownSlots(this.seat()).map((slot) => ({
       slot,
-      label: this.i18n.t(SLOT_LABELS[slot].label),
-      icon: SLOT_LABELS[slot].icon,
+      label: this.i18n.t(SLOT_ICONS[slot].label),
+      icon: SLOT_ICONS[slot].icon,
       card: this.equipment().find((c) => equipSlotOf(c.definitionId) === slot) ?? null,
     }))
   );

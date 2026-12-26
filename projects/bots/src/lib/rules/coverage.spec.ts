@@ -49,7 +49,8 @@ describe('bot coverage of the Kingdom Wars deck', () => {
   });
 
   it('lists no id that is not in the deck', () => {
-    const known = new Set(required);
+    // 'alliance-marks' plays a rule of the game (ContentRegistry.allianceGift), not a card or a skill.
+    const known = new Set([...required, 'alliance-marks']);
     const listed = [...KINGDOM_WARS_RULES.keys(), ...LEGACY_HANDLED, ...Object.keys(IGNORED)];
     expect(listed.filter((id) => !known.has(id))).toEqual([]);
   });

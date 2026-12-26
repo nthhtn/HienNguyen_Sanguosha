@@ -3,6 +3,7 @@ import { ContentRegistry } from '../registry/types';
 import { lookupCard } from '../registry/lookup';
 import { livingSeatOrderFrom } from '../rules/seatOrder';
 import { answerConditionMet, answeringConversions } from '../rules/legality';
+import { usableHandCards } from '../rules/usableCards';
 import { answersAs, toolKeyOf } from '../domain/usedCard';
 import { ApplyResult, Effect, withToolCancellations } from './effects';
 import { queueFront, withQueue } from './queue';
@@ -117,14 +118,12 @@ function applyWuxieCheck(state: GameState, effect: Extract<Effect, { kind: 'Wuxi
       ],
     };
   };
-  // A counter card in hand that may answer this window, or a conversion that makes one.
+  // A usable counter card that may answer this window, or a conversion that makes one.
   const holdsCounter = (index: number) => {
     const seatId = effect.order[index];
-    const seat = state.seats.find((s) => s.id === seatId);
-    const hand = seat && state.zones.find((z) => z.id === seat.hand.zoneId);
     const window = windowFor(index);
     return (
-      !!hand?.cards.some((c) => answersAs(c.definitionId, effect.counterCardIds, registry) && answerConditionMet(state, window, seatId, c.definitionId, registry)) ||
+      usableHandCards(state, seatId).some((c) => answersAs(c.definitionId, effect.counterCardIds, registry) && answerConditionMet(state, window, seatId, c.definitionId, registry)) ||
       answeringConversions(state, seatId, effect.counterCardIds, registry, { revealedOnly: true }).some((o) => answerConditionMet(state, window, seatId, o.conversion.as, registry))
     );
   };

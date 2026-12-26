@@ -1,8 +1,10 @@
-import { isChained } from 'engine';
-import type { Seat } from 'engine';
+import { isChained, usableHandCards } from 'engine';
+import type { GameState, Seat } from 'engine';
+import { shaTargetIds } from 'content';
 import { isEquipUpgrade } from '../card-play';
+import { handCards, isShaCard, leastUseful } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
-import { byRank, isFoe, isTarget, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
+import { byRank, eligibleSeatIds, isFoe, isTarget, pickedPlay, playsOf, seatOf, spreadsToOwnSide, untargetedPlay } from './tools';
 
 // The Strategic Advantage cards the bot knows. Allies, foes and targets are as in tools.ts.
 
@@ -79,4 +81,64 @@ export const ironArmorRule: BotRule = {
 export const breastplateRule: BotRule = {
   id: 'breastplate',
   wantsToUse: () => true,
+};
+
+// Lure Tiger (early): only to bring a target into Sha range, when none is there and the bot holds a Sha it has not
+// used this turn. The fewest seats that do it, in turn order; the lured seats themselves cannot be hit.
+export const lureTigerRule: BotRule = {
+  id: 'lure-tiger',
+  play: {
+    when: 'early',
+    pick: (ctx) => {
+      const { view, me, registry } = ctx;
+      if ((view.turn.cardPlays?.['sha'] ?? 0) > 0 || !usableHandCards(view, me.id).some((c) => isShaCard(registry, c.definitionId))) return undefined;
+      const inRange = (state: GameState) => shaTargetIds(state, me.id, registry).some((id) => isTarget(ctx, seatOf(state, id)!));
+      if (inRange(view)) return undefined;
+      const without = (ids: string[]) => ({ ...view, turn: { ...view.turn, away: [...(view.turn.away ?? []), ...ids] } });
+      const plays = playsOf(ctx, ctx.offered, 'lure-tiger');
+      const eligible = eligibleSeatIds(plays);
+      const picks = [...eligible.map((id) => [id]), ...eligible.flatMap((a, i) => eligible.slice(i + 1).map((b) => [a, b]))];
+      const best = picks.find((ids) => inRange(without(ids)));
+      return best && pickedPlay(plays, best);
+    },
+  },
+};
+
+// Burning Camps (early): when more targets than allies burn, the bot an ally itself. Never when it could die of it,
+// nor when a chained target would pass the fire to its side.
+export const burningCampsRule: BotRule = {
+  id: 'burning-camps',
+  play: {
+    when: 'early',
+    pick: (ctx) =>
+      playsOf(ctx, ctx.legal, 'burning-camps').find((p) => {
+        const burnt = targetSeats(ctx, p.targets);
+        if (ctx.me.combinedHp <= 1 && burnt.some((s) => s.id === ctx.me.id)) return false;
+        if (burnt.some((s) => spreadsToOwnSide(ctx, s))) return false;
+        return burnt.filter((s) => isTarget(ctx, s)).length > burnt.filter((s) => !isFoe(ctx, s)).length;
+      }),
+  },
+};
+
+// Imperial Order (early): whenever its targets are not the bot nor an ally known to it. As a target: reveals (Main
+// first), else discards its least useful Equipment, else loses 1 HP.
+export const imperialOrderRule: BotRule = {
+  id: 'imperial-order',
+  play: {
+    when: 'early',
+    pick: (ctx) =>
+      playsOf(ctx, ctx.legal, 'imperial-order').find((p) => {
+        const targets = targetSeats(ctx, p.targets);
+        return targets.some((s) => isFoe(ctx, s)) && !targets.some((s) => s.id === ctx.me.id);
+      }),
+  },
+  choose: (_ctx, choice) => ['order-reveal-main', 'order-reveal-deputy', 'order-discard', 'order-lose-hp'].find((id) => choice.options.some((o) => o.id === id && !o.disabled)),
+  select: (ctx, selection) => leastUseful(ctx.view, ctx.registry, selection.eligibleIds).slice(0, 1),
+};
+
+// Threaten Emperor (last): when a hand card besides it will be left to discard. Then it discards its least useful one.
+export const threatenEmperorRule: BotRule = {
+  id: 'threaten-emperor',
+  play: { when: 'last', pick: (ctx) => (handCards(ctx.view, ctx.me).length > 1 ? playsOf(ctx, ctx.legal, 'threaten-emperor')[0] : undefined) },
+  select: (ctx, selection) => leastUseful(ctx.view, ctx.registry, selection.eligibleIds).slice(0, 1),
 };

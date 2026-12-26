@@ -1,6 +1,6 @@
 import type { CardInstance, ContentRegistry, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
 import { activeAbilities, hiddenCompulsorySkills } from './abilities';
-import { isInPlay } from 'engine';
+import { isAway, isInPlay } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
 // Returns Infinity when either seat is missing from the living set (an
@@ -8,7 +8,8 @@ import { isInPlay } from 'engine';
 // "at some distance", and a range check should treat it as out of range instead
 // of crashing mid-resolution.
 export function getSeatDistance(state: GameState, fromSeatId: string, toSeatId: string): number {
-  const living = state.seats.filter(isInPlay).sort((a, b) => a.index - b.index);
+  // A seat away from the table (Lure Tiger) has no place in the ring.
+  const living = state.seats.filter((s) => isInPlay(s) && !isAway(state, s.id)).sort((a, b) => a.index - b.index);
   const fromIdx = living.findIndex((s) => s.id === fromSeatId);
   const toIdx = living.findIndex((s) => s.id === toSeatId);
   if (fromIdx === -1 || toIdx === -1) {
@@ -41,7 +42,7 @@ export function isPhysicallyNear(state: GameState, fromSeatId: string, toSeatId:
 // defensive mount, −1 if the attacker rides an offensive mount, plus the
 // attacker's distance modifiers (Horsemanship), never below 1.
 export function seatDistance(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
-  if (distanceSetToOne(state, fromSeatId, toSeatId)) return 1;
+  if (distanceSetToOne(state, fromSeatId, toSeatId) && !isAway(state, fromSeatId) && !isAway(state, toSeatId)) return 1;
   const base = getSeatDistance(state, fromSeatId, toSeatId);
   if (!Number.isFinite(base)) return base;
   const defensive = equippedSlot(state, toSeatId, 'defensiveMount', registry) ? 1 : 0;

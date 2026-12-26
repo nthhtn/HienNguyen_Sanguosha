@@ -104,6 +104,16 @@ describe('foldEvent', () => {
     expect(zone(next, 'discardPile').cards).toEqual([face]);
   });
 
+  it('a player lured away is away from that beat until the next turn begins', () => {
+    const start = fourSeats();
+    const lured = foldEvent(start, { kind: 'SeatAwayEvent', seatId: 'b' }, start);
+    expect(lured.turn.away).toEqual(['b']);
+    expect(foldEvent(lured, { kind: 'SeatAwayEvent', seatId: 'c' }, start).turn.away).toEqual(['b', 'c']);
+    const next = foldEvent(lured, { kind: 'TurnAdvancedEvent', seatId: 'b' } as EngineEvent, start);
+    expect(next.turn.ownerSeatId).toBe('b');
+    expect('away' in next.turn).toBe(false);
+  });
+
   it('a Retreat copies the seat’s status from the target: out of play, its chain and HP reset silently', () => {
     const start = fourSeats();
     const before: GameState = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, chained: true as const, faceDown: true as const } : s)) };
@@ -224,5 +234,29 @@ describe('foldEvent', () => {
     expect(ids(folded, 'discardPile')).toEqual(ids(target, 'discardPile'));
     expect(zone(folded, 'discardPile').cards).toEqual(zone(target, 'discardPile').cards);
     expect(ids(folded, 'drawPile')).toEqual(ids(target, 'drawPile'));
+  });
+
+  it.each([
+    ['b', 'hidden'],
+    ['a', 'peach'],
+  ])('a card passing through a secret pile shows there to viewer %s as %s', (viewer, shownAs) => {
+    const x = card('x', 'peach', 9);
+    const plain = fourSeats();
+    const start: GameState = {
+      ...plain,
+      zones: [...plain.zones.map((z) => (z.id === 'a:hand' ? { ...z, cards: [x] } : z)), { id: 'a:stars', kind: 'pile', ownerSeatId: 'a', secret: true, cards: [] }],
+    };
+    const log: EngineEvent[] = [
+      { kind: 'CardMovedEvent', cardInstanceId: 'x', fromZoneId: 'a:hand', toZoneId: 'a:stars', card: x },
+      { kind: 'CardMovedEvent', cardInstanceId: 'x', fromZoneId: 'a:stars', toZoneId: 'discardPile', card: x },
+    ];
+    const after: GameState = { ...start, log, zones: start.zones.map((z) => (z.id === 'a:hand' ? { ...z, cards: [] } : z.id === 'discardPile' ? { ...z, cards: [x] } : z)) };
+    const target = redactStateForSeat(after, viewer);
+
+    const filed = foldEvent(redactStateForSeat(start, viewer), target.log[0], target);
+    expect(zone(filed, 'a:stars').cards.map((c) => c.definitionId)).toEqual([shownAs]);
+    const discarded = foldEvent(filed, target.log[1], target);
+    expect(zone(discarded, 'a:stars').cards).toEqual([]);
+    expect(zone(discarded, 'discardPile').cards).toEqual([x]);
   });
 });

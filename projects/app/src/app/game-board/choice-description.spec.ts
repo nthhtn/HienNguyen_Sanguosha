@@ -92,6 +92,16 @@ describe('describeChoice', () => {
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Recover 1 HP', 'Draw 1 Card and Unchain']);
   });
 
+  it("Imperial Order's label choice has translated options", () => {
+    const label = (id: string, text: string): ChoiceOption => ({ id, shows: { kind: 'label', text }, effects: [] });
+    const options = [
+      label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-reveal-deputy', 'Reveal Deputy General, Draw 1'),
+      label('order-discard', 'Discard an Equipment Card'), label('order-lose-hp', 'Lose 1 HP'),
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Lật Chủ tướng, rút 1 lá', 'Lật Phó tướng, rút 1 lá', 'Bỏ một lá trang bị', 'Mất 1 Sinh lực']);
+  });
+
   it('is null when the viewer has no choice to make', () => {
     expect(describeChoice(state(choice('steal', 'take', 'seat-1')), 'seat-1')).toBeNull();
     expect(describeChoice(state(), 'seat-0')).toBeNull();
@@ -264,6 +274,12 @@ describe('Ascertain’s secret look', () => {
     expect(titled(look([{ id: 'b1', shows: { kind: 'card', card: peach }, effects: [] }, done]))!.prompt).toBe("These are Seat 1's hand cards");
     expect(titled(look([done]))!.prompt).toBe('Seat 1 has no hand cards');
     expect(titled(look([{ id: 'general', shows: { kind: 'general', generalId: 'cao-cao' }, effects: [] }, done]))!.prompt).toBe("This is Seat 1's hidden General");
+  });
+
+  it('is not a look when the secret pick is about the chooser (Imperial Order)', () => {
+    const own = look([label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-lose-hp', 'Lose 1 HP')]);
+    const order: PendingChoice = { ...own, reason: { kind: 'choice', card: { as: 'imperial-order', colour: 'black', physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' } };
+    expect(describeChoice(state(order), 'seat-0')).toEqual({ title: 'Imperial Order', prompt: 'Choose one', confirmLabel: 'Choose' });
   });
 
   it('closes the look stage with Done, and the pick stage with Choose', () => {

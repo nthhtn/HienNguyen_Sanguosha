@@ -1,4 +1,5 @@
 import type {
+  DeckSpecEntry,
   GameModeDefinition,
   GameState,
   ContentRegistry,
@@ -12,10 +13,12 @@ import type {
 import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle, isInPlay } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { packCardData, packDeckEntries } from '../packs';
+import type { PackPrinting } from '../packs';
 import { DEFAULT_DECK_ID, deckFor } from '../decks';
 import type { DeckDefinition, DeckId } from '../decks';
 import { baseGeneralId, isKingdomWarsGeneralId } from '../generalIds';
 import { discardEliminatedSeatTrigger, drawPhaseTrigger, hpDropTriggers, judgmentPhaseTrigger, RESCUE_CARD_IDS, spareDealTrigger } from './commonTriggers';
+import { threatenEmperorAsk } from '../cards/threaten-emperor';
 import { isAmbitionist } from '../shared/kingdom';
 import { draw, heal, isHurt } from '../shared/skills';
 import { areSynergisticPartners } from '../synergisticPartners';
@@ -89,9 +92,10 @@ function dealCandidates(seatIds: string[], registry: ContentRegistry, poolIds: s
 // Cards go in registry order, so a deck's order (and with it a seeded shuffle)
 // does not depend on how its data file is ordered. A card's copies from the ticked
 // add-on packs follow the deck's own.
-export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, addOnPackIds: readonly string[] = []) {
+export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, addOnPackIds: readonly string[] = []): DeckSpecEntry[] {
   const entries = new Map(deck.entries.map((e) => [e.cardId, e]));
   const packEntries = addOnPackIds.flatMap(packDeckEntries);
+  const copyOf = (definitionId: string, { suit, rank, alliance }: PackPrinting): DeckSpecEntry => ({ definitionId, suit, rank, ...(alliance ? { alliance } : {}) });
   return [...registry.cards.keys()].flatMap((cardId) => {
     // A card marked outOfDeck (made only by a skill) is never dealt.
     if (registry.cards.get(cardId)?.outOfDeck) return [];
@@ -101,11 +105,11 @@ export function buildDeckSpec(registry: ContentRegistry, deck: DeckDefinition, a
       // The Identity deck holds every playable card, but none that only the Kingdom Wars deck or a pack has;
       // other decks may hold fewer.
       const elsewhere = deck.id !== 'identity' || !!kingdomWarsCardData(cardId) || !!packCardData(cardId);
-      if (elsewhere) return added.map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+      if (elsewhere) return added.map((printing) => copyOf(cardId, printing));
     }
     // A card with no printings would silently never be dealt.
     if (!entry || entry.printings.length === 0) throw new Error(`Card "${cardId}" has no printings in the data, so it cannot be put in the deck`);
-    return [...entry.printings, ...added].map(({ suit, rank }) => ({ definitionId: cardId, suit, rank }));
+    return [...entry.printings, ...added].map((printing) => copyOf(cardId, printing));
   });
 }
 
@@ -211,6 +215,10 @@ export const guozhanMode: GameModeDefinition = {
     }
     const { candidates, spare, rng: afterDeal } = dealCandidates(seatIds, registry, poolIds, deck.id, rng);
 
+    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck, rules?.addOnPackIds), afterDeal);
+    // The secret pile under the Treasure slot exists only where the deck can fill the slot.
+    const holdsTreasure = cards.some((c) => registry.cards.get(c.definitionId)?.equipSlot === 'treasure');
+
     // Generals, kingdom and HP are set when each seat resolves its
     // ChooseGeneralsAction during the GeneralSelection phase.
     const seats: Seat[] = seatIds.map((id, index) => ({
@@ -223,9 +231,9 @@ export const guozhanMode: GameModeDefinition = {
       hand: { zoneId: `${id}:hand` },
       equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
       eliminated: false,
+      ...(holdsTreasure ? { underTreasure: { zoneId: `${id}:treasure` } } : {}),
     }));
 
-    const { cards, rng: afterShuffle } = buildDeck(buildDeckSpec(registry, deck, rules?.addOnPackIds), afterDeal);
     let zones: CardZone[] = [
       { id: 'drawPile', kind: 'drawPile' as const, cards },
       { id: 'discardPile', kind: 'discardPile' as const, cards: [] },
@@ -237,6 +245,7 @@ export const guozhanMode: GameModeDefinition = {
         { id: `${s.id}:pile`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stash`, kind: 'pile' as const, ownerSeatId: s.id, cards: [] },
         { id: `${s.id}:stars`, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] },
+        ...(s.underTreasure ? [{ id: s.underTreasure.zoneId, kind: 'pile' as const, ownerSeatId: s.id, secret: true as const, cards: [] }] : []),
       ]),
     ];
     let currentRng = afterShuffle;
@@ -298,6 +307,7 @@ export const guozhanMode: GameModeDefinition = {
     judgmentPhaseTrigger,
     ...revealBonusTriggers,
     discardEliminatedSeatTrigger,
+    threatenEmperorAsk,
     // Kill reward and penalty: the seat whose damage killed another. Another
     // Kingdom (a killer with no revealed General always counts as one) draws one
     // card per living seat of the dead seat's Kingdom, the dead seat included;

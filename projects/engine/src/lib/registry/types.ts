@@ -1,4 +1,4 @@
-import { AbilityOwner, CardInstance, GeneralOwner, GameState, GameRules, Seat, Target, Kingdom, GameResult, PendingResponse, UsedCard } from '../domain/types';
+import { AbilityOwner, CardInstance, EquipmentOwner, GeneralOwner, GameState, GameRules, Seat, Target, Kingdom, GameResult, PendingResponse, UsedCard } from '../domain/types';
 import { RngState } from '../rng/rng';
 import type { Effect } from '../pipeline/effects';
 
@@ -18,9 +18,9 @@ export interface PlayContext {
   free?: boolean;
 }
 
-// The four equipment slots a seat has. One card per slot.
-export type EquipSlot = 'weapon' | 'armor' | 'defensiveMount' | 'offensiveMount';
-export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor', 'defensiveMount', 'offensiveMount'];
+// The equipment slots a seat has. One card per slot. The Treasure slot is used only in games whose deck holds a Treasure.
+export type EquipSlot = 'weapon' | 'armor' | 'defensiveMount' | 'offensiveMount' | 'treasure';
+export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure'];
 
 export interface PlayOptionsContext {
   seatId: string;
@@ -39,6 +39,9 @@ export interface TargetPick {
   // At most `max` of the picked seats may come from `ids` (Close Combat: the first target may be at any
   // distance in range, but each extra one it adds must be near).
   capped?: { ids: string[]; max: number };
+  // At most one seat of each group (`of`: seat id to group), but `extra` of the picked seats may repeat one, of which
+  // `far.extra` may come from `far.ids` (the pack's Sky Scorcher: players whose Kingdoms all differ).
+  groups?: { of: Record<string, string>; extra: number; far?: { ids: string[]; extra: number } };
 }
 
 export interface CardDefinition {
@@ -79,6 +82,9 @@ export interface CardDefinition {
   // A Tool's rule on one target, once its Wuxie check has passed
   // (ToolRuleEffect). Its effects go to the front of the queue.
   onTarget?(state: GameState, ctx: ToolTargetContext, registry: ContentRegistry): unknown[];
+  // Its plays name two targets with different parts, chosen one after the other (Coerce: who holds the weapon, then who is
+  // attacked). Without it, a play of several targets is one choice.
+  pairedTargets?: true;
   // A delayed Tool: play() puts it in a judgment area, so playing it doesn't
   // send it to the discard pile (like Equipment).
   delayed?: boolean;
@@ -91,6 +97,8 @@ export interface CardDefinition {
   onCleanup?(state: GameState, ctx: DelayedToolContext): unknown[];
   // Active while the card is worn (in an equip zone); the wearer owns them.
   abilities?: Abilities;
+  // Offered to the wearer while the card is worn.
+  wornActive?: WornActive;
   // Resolved for the former wearer right after the card leaves an equip zone,
   // for any reason (Silver Lion's parting heal).
   onUnequip?(state: GameState, ctx: UnequipContext): unknown[];
@@ -235,6 +243,13 @@ export interface AbilityModifiers {
   peachOnlyOwnerAndDyingWhen?(state: GameState, seatId: string): boolean;
   // The owner's Sha needs two Shan against a female, and a female's Sha at the owner needs two (Garden of Lust).
   doubleAnswersWithFemale?: boolean;
+  // While the owner shows a Kingdom, it is the only big one (Jade Seal).
+  onlyBigKingdom?: true;
+  // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
+  shaBlocksReveals?: true;
+  // A Sha its wearer uses may take any number of targets whose Kingdoms all differ, and a target that dodges it ends it
+  // for those it has not reached (the pack's Sky Scorcher).
+  shaDistinctKingdoms?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting
@@ -304,6 +319,14 @@ export interface ActiveSkill {
   start(state: GameState, ctx: ActiveContext, registry: ContentRegistry): unknown[];
 }
 
+// A worn card its wearer uses on purpose in its own Play Phase.
+export interface WornActive {
+  usesPerPlayPhase: number;
+  canUse(state: GameState, ctx: { seatId: string; owner: EquipmentOwner }, registry: ContentRegistry): boolean;
+  // As ActiveSkill.start: a cancellable first selection must be its only effect.
+  start(state: GameState, ctx: { seatId: string; owner: EquipmentOwner }, registry: ContentRegistry): unknown[];
+}
+
 // A General's skill: abilities like a worn card's, owned by the General's seat.
 export interface SkillDefinition extends Abilities {
   id: string;
@@ -352,6 +375,28 @@ export interface ContentRegistry {
   generals: Map<string, GeneralDefinition>;
   // Skills printed on no General (a mode's own skills); findSkill falls back to them.
   skills?: Map<string, SkillDefinition>;
+  // The rule for giving away cards with an alliance mark; without it, marks do nothing.
+  allianceGift?: AllianceGiftRule;
+}
+
+// A seat that may receive marked cards; `draws`: the giver then draws one card for each card given.
+export interface AllianceReceiver {
+  seatId: string;
+  draws: boolean;
+}
+
+export interface AllianceGiftRule {
+  maxCards: number;
+  usesPerPlayPhase: number;
+  // The seats `seatId` may give to now, read from what everyone can see.
+  receivers(state: GameState, seatId: string, registry: ContentRegistry): AllianceReceiver[];
+}
+
+// What an offered gift may be filled with: 1 to `max` of `cardIds`, to one of `receivers`.
+export interface AllianceGiftPick {
+  cardIds: string[];
+  max: number;
+  receivers: AllianceReceiver[];
 }
 
 export interface GameModeDefinition {

@@ -1,6 +1,8 @@
 import { GameState, Seat } from '../domain/types';
 import { createRng } from '../rng/rng';
 import { ContentRegistry, GameModeDefinition, SkillDefinition, SkillTrigger } from '../registry/types';
+import { applyEffect } from '../pipeline/effects';
+import type { Effect } from '../pipeline/effects';
 import { revealBlockedFor, skillOf, skillsInPlay } from './generalSkills';
 import { gatherTriggeredSkills } from './triggers';
 import { conversionsOf } from '../rules/legality';
@@ -145,6 +147,23 @@ describe('a skill that blocks other seats’ reveals', () => {
   it('does nothing while the holder’s General has lost its skills', () => {
     const s = room();
     expect(revealBlockedFor({ ...s, seats: s.seats.map((x) => (x.id === 'z' ? { ...x, silencedSlots: ['main' as const] } : x)) }, 'a', blocking)).toBe(false);
+  });
+
+  it('blocks a seat named by a reveal block, in its own turn too, until every such block ends', () => {
+    let s = room({ owner: 'a', sirenRevealed: false });
+    const apply = (effect: Effect) => { s = applyEffect(s, effect).state; };
+    apply({ kind: 'BlockRevealsEffect', key: 'k1', seatIds: ['z'] });
+    expect(revealBlockedFor(s, 'a', blocking)).toBe(false);
+    apply({ kind: 'BlockRevealsEffect', key: 'k1', seatIds: ['a'] });
+    apply({ kind: 'BlockRevealsEffect', key: 'k2', seatIds: ['a'] });
+    expect(s.turn.revealBlocks).toEqual([{ key: 'k1', seatIds: ['z', 'a'] }, { key: 'k2', seatIds: ['a'] }]);
+    expect(skillsInPlay(s, 'a', blocking, true)).toEqual([]);
+    apply({ kind: 'UnblockRevealsEffect', key: 'k1' });
+    expect(revealBlockedFor(s, 'a', blocking)).toBe(true);
+    expect(revealBlockedFor(s, 'z', blocking)).toBe(false);
+    apply({ kind: 'UnblockRevealsEffect', key: 'k2' });
+    expect(revealBlockedFor(s, 'a', blocking)).toBe(false);
+    expect('revealBlocks' in s.turn).toBe(false);
   });
 
   it('a blocked seat’s hidden Generals offer nothing: no skill, conversion or trigger that would reveal', () => {

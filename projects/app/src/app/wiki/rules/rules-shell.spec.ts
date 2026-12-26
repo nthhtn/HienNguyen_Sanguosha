@@ -182,13 +182,14 @@ describe('the Strategic Advantage Rules page', () => {
     expect(listed).toContain('/wiki/rules/strategic-advantage');
     expect(el.querySelector('.rules-page h2')!.textContent).toBe('Strategic Advantage');
     const text = el.querySelector('.rules-page')!.textContent!;
-    expect(text).toContain('Not all of its cards are in the game yet');
+    expect(text).not.toContain('in the game yet');
+    expect(text).toContain('sit next to each other in an unbroken row');
+    expect(text).toContain('A lured player does not count for distance or seating');
     expect(text).toContain('Kingdoms tied for the most are all big');
-    expect(text).not.toContain('Jade Seal');
     expect(text).toContain('a gold crown marks each player');
     expect(el.querySelector('.rules-page app-big-kingdom-crown')!.getAttribute('aria-label')).toBe('Big Kingdom');
     expect(el.querySelector('.rules-mode a.active')!.getAttribute('href')).toBe('/wiki/rules/strategic-advantage');
-    expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither Big Nor Small']);
+    expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither Big Nor Small', 'In Formation', 'In Formation', 'Row of One', 'Row of One']);
   });
 
   it('is not listed in a production build, and its address goes to the Overview', async () => {

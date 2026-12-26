@@ -190,7 +190,7 @@ function addPackCards(deckCards: WikiCard[], category: WikiCard['category'], add
     const expansion = CARD_PACKS[packId];
     for (const { cardId, printings } of packDeckEntries(packId)) {
       const own = packCardData(cardId);
-      const copies = printings.map(({ suit, rank }) => ({ suit, rank }));
+      const copies = printings.map(({ suit, rank, alliance }) => ({ suit, rank, ...(alliance ? { alliance } : {}) }));
       const existing = cards.get(cardId);
       if (existing) {
         cards.set(cardId, { ...existing, printings: [...existing.printings, ...copies.map((copy) => ({ ...copy, expansion }))] });

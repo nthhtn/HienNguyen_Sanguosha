@@ -1,7 +1,10 @@
 import { cardDisplayData } from './display';
 import { packCardData, packCardIds, packDeckEntries } from './packs';
 import type { PackPrinting } from './packs';
+import { createGame } from 'engine';
+import { guozhanMode } from './modes/guozhan';
 import { buildContentRegistry } from './registry';
+import { wikiCards } from './wiki';
 
 const SUITS: Record<PackPrinting['suit'], string> = { spade: '♠', heart: '♥', club: '♣', diamond: '♦' };
 const RANKS: Record<number, string> = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
@@ -66,12 +69,28 @@ describe('the Strategic Advantage pack', () => {
     for (const { cardId } of entries) expect(cardDisplayData(cardId)).not.toBeNull();
   });
 
-  it('deals 39 cards for now; these wait for later parts', () => {
+  it('deals all 52 cards', () => {
     const registry = buildContentRegistry();
-    const missing = entries.filter((e) => !registry.cards.has(e.cardId));
-    expect(missing.map((e) => e.cardId).sort()).toEqual(['burning-camps', 'imperial-order', 'jade-seal', 'lure-tiger', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'threaten-emperor', 'wooden-ox']);
-    expect(missing.flatMap((e) => e.printings)).toHaveLength(13);
-    expect(copies.length - missing.flatMap((e) => e.printings).length).toBe(39);
+    expect(entries.filter((e) => !registry.cards.has(e.cardId))).toEqual([]);
+    expect(copies).toHaveLength(52);
+  });
+
+  it('deals the 13 marks with the pack, and no mark without it', () => {
+    const registry = buildContentRegistry();
+    const seats = ['seat-a', 'seat-b', 'seat-c', 'seat-d'];
+    const dealt = (deck: 'kingdomWars' | 'identity', addOnPackIds: string[]) => createGame(guozhanMode, registry, seats, 7, { deck, addOnPackIds }).zones.flatMap((z) => z.cards);
+    const named = (cards: { definitionId: string; suit: string; rank: number }[]) => cards.map((c) => `${c.definitionId} ${c.suit} ${c.rank}`).sort();
+    expect(named(dealt('kingdomWars', ['strategicAdvantage']).filter((c) => c.alliance))).toEqual(
+      named(entries.flatMap((e) => e.printings.filter((p) => p.alliance).map((p) => ({ definitionId: e.cardId, ...p }))))
+    );
+    for (const deck of ['kingdomWars', 'identity'] as const) expect(dealt(deck, []).filter((c) => 'alliance' in c)).toEqual([]);
+  });
+
+  it('shows the marks on the Wiki’s printings', () => {
+    const printings = (category: 'basic' | 'tool' | 'equipment') => wikiCards(category, 'kingdomWars', ['strategicAdvantage']).flatMap((c) => c.printings);
+    const all = [...printings('basic'), ...printings('tool'), ...printings('equipment')];
+    expect(all.filter((p) => p.alliance)).toHaveLength(13);
+    expect(all.filter((p) => 'alliance' in p)).toHaveLength(13);
   });
 
   it('has no cards for a pack without a deck file', () => {

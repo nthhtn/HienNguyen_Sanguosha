@@ -65,8 +65,18 @@ describe('Guozhan setup and deal', () => {
     expect(withPack).toHaveLength(108 + dealt.length);
   });
 
+  it('gives seats a secret pile under their Treasure only when the deck holds one', () => {
+    const seats = ['seat-0', 'seat-1'];
+    const withPack = createGame(guozhanMode, registry, seats, 7, { deck: 'kingdomWars', addOnPackIds: ['strategicAdvantage'] });
+    expect(withPack.seats[0].underTreasure).toEqual({ zoneId: 'seat-0:treasure' });
+    expect(withPack.zones.find((z) => z.id === 'seat-0:treasure')).toEqual({ id: 'seat-0:treasure', kind: 'pile', ownerSeatId: 'seat-0', secret: true, cards: [] });
+    const without = createGame(guozhanMode, registry, seats, 7, { deck: 'kingdomWars' });
+    expect(without.seats.some((s) => 'underTreasure' in s)).toBe(false);
+    expect(without.zones.some((z) => z.id.endsWith(':treasure'))).toBe(false);
+  });
+
   it('keeps pack cards out of a game that did not tick the pack, and out of Identity', () => {
-    // The new cards are not registered yet: register stand-ins, so the deck builder has to leave them out itself.
+    // Not every new card is registered yet: register stand-ins, so the deck builder has to leave them out itself.
     const cards = new Map(registry.cards);
     for (const id of packCardIds()) if (!cards.has(id)) cards.set(id, { ...cards.get('sha')!, id });
     for (const deck of ['kingdomWars', 'identity'] as const) {

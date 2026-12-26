@@ -21,6 +21,7 @@ export type AbilityOwner =
   | { kind: 'equipment'; seatId: string; cardInstanceId: string };
 
 export type GeneralOwner = Extract<AbilityOwner, { kind: 'general' }>;
+export type EquipmentOwner = Extract<AbilityOwner, { kind: 'equipment' }>;
 
 export interface Turn {
   turnNumber: number;
@@ -30,6 +31,9 @@ export interface Turn {
   cardPlays?: Record<string, number>;
   // Active skills' uses this turn, by abilityUseKey (seatId/slot/skillId).
   abilityUses?: Record<string, number>;
+  // Worn cards' uses in this Play Phase, by wornUseKey (seatId/worn/definitionId). Dropped when a Play Phase
+  // begins; absent until one is used.
+  phaseUses?: Record<string, number>;
   // Every card the turn owner used this turn, by what it counted as,
   // responses included (Self-Restraint reads 'sha').
   ownerUses?: Record<string, number>;
@@ -46,6 +50,12 @@ export interface Turn {
   // Skills granted until the end of this turn (Paternal Souls): the General in `slot` holds `skillId` too. A new turn is
   // built without the field, so a grant clears itself.
   grantedSkills?: { seatId: string; slot: 'main' | 'deputy'; skillId: string }[];
+  // Seats away from the table for the rest of this turn (SetAwayEffect; read through isAway). A new turn is built
+  // without the field. Absent until a seat goes.
+  away?: string[];
+  // Seats that may not reveal a General until what blocks them ends, by its key (BlockRevealsEffect; read by
+  // revealBlockedFor). Absent while nothing blocks.
+  revealBlocks?: { key: string; seatIds: string[] }[];
   // The targets a card being played resolves at, when a skill rewrote them after it was played (Persuade): set by
   // SetCardTargetsEffect, read and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardTargets?: Target[];
@@ -136,6 +146,8 @@ export interface Seat {
   stash?: CardZoneRef;
   // Cards only their owner sees (God Zhuge Liang's Stars): other seats see how many. Absent in tables without one.
   stars?: CardZoneRef;
+  // Cards under the worn Treasure (Wooden Ox), used as if in hand but not hand cards; secret. Absent in games with no Treasure.
+  underTreasure?: CardZoneRef;
   // Lost every skill for the rest of the game (Heartbroken).
   silenced?: true;
   // The Generals whose skills alone are lost for the rest of the game (Kingdom Wars Sorrow): printed,
@@ -363,6 +375,8 @@ export interface CardInstance {
   definitionId: string;
   suit: 'spade' | 'heart' | 'club' | 'diamond';
   rank: number;
+  // An alliance mark printed on this card (ContentRegistry.allianceGift). Dropped when the card is hidden from a viewer.
+  alliance?: true;
 }
 
 // A card as it is being used: what it counts as, its colour, and the physical

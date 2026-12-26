@@ -5,6 +5,7 @@ import type { CardInstance, CardZone, GameState, Seat } from 'engine';
 import { generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
 import { GeneralInfoDialog } from '../general-info-dialog';
+import { TreasureCardsDialog } from '../treasure-cards-dialog';
 import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
@@ -35,13 +36,13 @@ const revealed = (extra: Partial<Seat> = {}) =>
   });
 
 describe('SeatDetailsDialog', () => {
-  function render(s: GameState) {
+  function render(s: GameState, viewerSeatId?: string) {
     const live = signal(s);
     const open = jest.fn();
     const close = jest.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2' } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2', viewerSeatId } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MatDialog, useValue: { open } },
       ],
@@ -115,6 +116,45 @@ describe('SeatDetailsDialog', () => {
     expect(el.querySelector('.summary')).not.toBeNull();
   });
 
+  it('adds a fifth slot, the Treasure, only for a seat with a pile under one', () => {
+    const { el } = render(state(revealed({ underTreasure: { zoneId: 'seat-2:treasure' } })));
+    const slots = [...el.querySelectorAll('.equipment .slot')];
+    expect(slots.map((s) => s.getAttribute('data-slot'))).toEqual(['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure']);
+    expect(slots[4].textContent).toContain('Treasure');
+    expect(el.querySelector('.equipment')!.classList).toContain('with-treasure');
+  });
+
+  describe('cards under a Treasure', () => {
+    const withUnder = (definitionIds: string[]): GameState => {
+      const s = state(revealed({ underTreasure: { zoneId: 'seat-2:treasure' } }), [card('ox', 'wooden-ox')]);
+      return { ...s, zones: [...s.zones, { id: 'seat-2:treasure', kind: 'pile', secret: true, ownerSeatId: 'seat-2', cards: definitionIds.map((id, i) => card(`u${i}`, id)) }] };
+    };
+
+    it('another seat’s are a number only, which opens nothing', () => {
+      const { el } = render(withUnder(['hidden', 'hidden', 'hidden']), 'seat-0');
+      const count = el.querySelector('.under-count')!;
+      expect(count.textContent!.trim()).toBe('3 cards under Wooden Ox');
+      expect(count.tagName).toBe('P');
+    });
+
+    it('one card is said in the singular', () => {
+      expect(render(withUnder(['hidden']), 'seat-0').el.querySelector('.under-count')!.textContent!.trim()).toBe('1 card under Wooden Ox');
+    });
+
+    it('the viewer’s own open the window that lists them', () => {
+      const { el, open } = render(withUnder(['peach', 'sha', 'shan']), 'seat-2');
+      (el.querySelector('button.under-count') as HTMLButtonElement).click();
+      expect(open).toHaveBeenCalledWith(TreasureCardsDialog, expect.anything());
+      const { data } = open.mock.calls[0][1];
+      expect(data.cards().map((c: CardInstance) => c.definitionId)).toEqual(['peach', 'sha', 'shan']);
+      expect(data.treasure()).toBe('Wooden Ox');
+    });
+
+    it('has no line with none under it', () => {
+      expect(render(withUnder([]), 'seat-2').el.querySelector('.under-count')).toBeNull();
+    });
+  });
+
   it('leaves out Judgment with no cards, but keeps the four empty Equipment slots', () => {
     const { el } = render(state(revealed()));
     expect(el.querySelectorAll('.equipment .slot.empty')).toHaveLength(4);
@@ -134,6 +174,12 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Face Down');
     expect(states).toContain('Chained');
     expect(states).toContain('Eliminated');
+  });
+
+  it('says Lured Away for a player away from the table (Lure Tiger)', () => {
+    const s = state(revealed());
+    const { el } = render({ ...s, turn: { ...s.turn, away: [revealed().id] } });
+    expect(el.querySelector('.states')!.textContent).toContain('Lured Away');
   });
 
   it('says Retreat with the turns left instead of Dying, for a retreating seat at 0 HP (Hulao Gate)', () => {

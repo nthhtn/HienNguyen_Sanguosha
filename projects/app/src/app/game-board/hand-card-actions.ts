@@ -19,7 +19,7 @@ export interface HandCardViewModel {
   card: CardInstance;
   name: string;
   actions: LabeledPlay[];
-  // Two-seat plays (Coerce: the holder, then the victim), grouped by first seat. A play starting at its own player is not one.
+  // Two-seat plays (Coerce: the holder, then the victim), grouped by first seat. Only for a card whose definition says so (`pairedTargets`).
   pairs: { seatId: string; labeled: LabeledPlay; seconds: LabeledPlay[] }[] | null;
   // A lone targeted play is still shown as a menu: the viewer decides whether
   // the only target is really the one they want.
@@ -47,13 +47,6 @@ function cardInstanceIdOf(action: Action): string | undefined {
   return action.kind === 'PlayCardAction' ? action.cardInstanceId : undefined;
 }
 
-// A play of two targets chosen one after the other. One whose first target is the player making it (the user, then
-// the other side) is not: there is nothing to choose first.
-function isPair(play: PlayCard): boolean {
-  const [first] = play.targets;
-  return play.targets.length === 2 && !(first.kind === 'seat' && first.seatId === play.seatId);
-}
-
 // Two-seat plays grouped by their first seat, in order: "Play Coerce
 // Targeting Seat 1", then "At Seat 2".
 function groupPairs(plays: PlayCard[], state: GameState, registry: ContentRegistry, tr: Translator): NonNullable<HandCardViewModel['pairs']> {
@@ -74,7 +67,7 @@ function groupPairs(plays: PlayCard[], state: GameState, registry: ContentRegist
 export function handCardViewModels(cards: CardInstance[], legal: Action[], state: GameState, registry: ContentRegistry, tr: Translator): HandCardViewModel[] {
   return cards.map((card) => {
     const plays = legal.filter((a): a is PlayCard => a.kind === 'PlayCardAction' && a.cardInstanceId === card.instanceId);
-    const pairs = plays.length > 0 && plays.every(isPair) ? groupPairs(plays, state, registry, tr) : null;
+    const pairs = plays.length > 0 && registry.cards.get(card.definitionId)?.pairedTargets ? groupPairs(plays, state, registry, tr) : null;
     const actions = legal.filter((action) => cardInstanceIdOf(action) === card.instanceId).map((action) => labeled(action, state, registry, tr));
     const template = plays.find((p) => !!p.pickTargets) ?? null;
     return {

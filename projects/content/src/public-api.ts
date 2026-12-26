@@ -45,6 +45,7 @@ export { isRecast, isRecastPlay } from './lib/cards/chains';
 export * from './lib/wiki';
 export { BASE_GENERAL_IDS, FIRE_GENERAL_IDS, FOREST_GENERAL_IDS, MOUNTAIN_GENERAL_IDS, OKF_2011_GENERAL_IDS, OKF_2012_GENERAL_IDS, OKF_2013_GENERAL_IDS, OKF_2014_GENERAL_IDS, OKF_GENERAL_IDS, WIND_GENERAL_IDS } from './lib/generals';
 export { attackRange, seatDistance } from './lib/shared/queries';
+export { shaTargetIds } from './lib/shared/shaRules';
 export * from './lib/wikiDistance';
 export * from './lib/skill-danger';
 export { activeAbilities, answersNeededAgainst } from './lib/shared/abilities';

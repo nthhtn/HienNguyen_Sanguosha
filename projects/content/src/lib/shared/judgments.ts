@@ -11,8 +11,9 @@ export const blackCards = (state: GameState, seatId: string, registry: ContentRe
 
 // The skills that may replace a judgment's card, each with the cards its seat
 // may change one with (Devil: a hand card; Dark Magic, stage 8: a black hand or
-// worn card). Each holder is asked in seat order, one at a time (nextToChange).
-// Both are registered here, so a changer needs no General file imported first.
+// worn card). A card under a Treasure is neither (ruled 2026-12-25). Each holder
+// is asked in seat order, one at a time (nextToChange). Both are registered
+// here, so a changer needs no General file imported first.
 export const JUDGMENT_CHANGERS: Map<string, (state: GameState, seatId: string, registry: ContentRegistry) => CardInstance[]> = new Map([
   ['devil', (state: GameState, seatId: string) => handOf(state, seatId)],
   ['dark-magic', blackCards],

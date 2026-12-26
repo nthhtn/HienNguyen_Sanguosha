@@ -195,6 +195,12 @@ describe('WikiCardEntry in the Kingdom Wars deck', () => {
     expect(el.textContent).toContain('1 copies');
   });
 
+  it('marks the copies printed with an alliance mark', () => {
+    const el = renderCard({ ...pommel, count: 2, printings: [{ suit: 'spade', rank: 6 }, { suit: 'club', rank: 2, alliance: true }, { suit: 'heart', rank: 3, expansion: 'Strategic Advantage', alliance: true }] });
+    expect([...el.querySelectorAll('.alliance')].map((m) => m.previousElementSibling!.textContent)).toEqual(['♣2', '♥3']);
+    expect(el.querySelector('.alliance')!.getAttribute('aria-label')).toBe('Alliance Mark');
+  });
+
   it('says the rules text is not available, never a blank, when there is none', () => {
     const el = renderCard({ ...pommel, id: 'sha', name: 'Slash', text: null });
     expect(el.querySelector('.gap')!.textContent!.trim()).toBe('Rules text not available');

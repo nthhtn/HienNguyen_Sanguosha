@@ -1,5 +1,5 @@
 import type { CardDefinition, GameState, Target } from 'engine';
-import { livingSeatOrderFrom } from 'engine';
+import { isAway, livingSeatOrderFrom } from 'engine';
 import { toolOnTargets } from '../shared/tools';
 
 // Every living seat below its max HP, in turn order starting with the user.
@@ -7,7 +7,7 @@ function hurtSeatsFrom(state: GameState, userSeatId: string): Target[] {
   return livingSeatOrderFrom(state, userSeatId)
     .filter((id) => {
       const seat = state.seats.find((s) => s.id === id)!;
-      return seat.combinedHp < seat.maxCombinedHp;
+      return seat.combinedHp < seat.maxCombinedHp && !isAway(state, id);
     })
     .map((id) => ({ kind: 'seat', seatId: id }));
 }
