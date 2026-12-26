@@ -1,7 +1,7 @@
 import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
 import { livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { attackRange, handOf, seatDistance } from '../shared/queries';
+import { inAttackRange, handOf } from '../shared/queries';
 import { competeStart, competeStep } from '../shared/compete';
 import { colourFor, suitOf } from '../shared/suits';
 import { abilityKey, actedOn, askAtStep, atStep } from '../shared/steps';
@@ -23,7 +23,7 @@ const weaponsOf = (state: GameState, seatId: string, registry: ContentRegistry) 
 
 // Other living seats within `seatId`'s attack range, in seat order.
 const inRangeOf = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  otherLivingSeatIds(state, seatId).filter((id) => seatDistance(state, seatId, id, registry) <= attackRange(state, seatId, registry));
+  otherLivingSeatIds(state, seatId).filter((id) => inAttackRange(state, seatId, id, registry));
 
 // 1 damage from `sourceSeatId` to `targetSeatId`, caused by `skillId`.
 const damageFrom = (sourceSeatId: string, targetSeatId: string, skillId: string): Effect => ({

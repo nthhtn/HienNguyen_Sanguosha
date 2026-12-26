@@ -1,7 +1,7 @@
 import type { CardInstance, CardPlayedEvent, CardsTurnedUpEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import { abilityUseKey, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import type { GeneralSkillSet } from './types';
-import { attackRange, handOf, seatDistance } from '../shared/queries';
+import { inAttackRange, handOf, seatDistance } from '../shared/queries';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { cancelsCardsOnOwner } from '../shared/cancel';
 import { ARMOR_OFF } from '../shared/abilities';
@@ -511,7 +511,7 @@ const UPHEAVAL_MARK = 'upheaval-used';
 
 // Other living seats within `seatId`'s attack range that a Sha may target.
 const shaReach = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  otherLivingSeatIds(state, seatId).filter((id) => seatDistance(state, seatId, id, registry) <= attackRange(state, seatId, registry) && !untargetableBy(state, id, 'sha', registry));
+  otherLivingSeatIds(state, seatId).filter((id) => inAttackRange(state, seatId, id, registry) && !untargetableBy(state, id, 'sha', registry));
 
 // The other living seats a Sha may target that are at the least distance from `seatId` (among those); attack range is ignored.
 export const nearestShaTargets = (state: GameState, seatId: string, registry: ContentRegistry): string[] => {

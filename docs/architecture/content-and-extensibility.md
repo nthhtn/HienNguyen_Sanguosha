@@ -302,6 +302,14 @@ keeps three ideas apart, plus two notes:
 - **A mode owns its seat data.** Roles are Identity's; the engine core keeps `Seat.role` an opaque string so a later team or Boss mode can hold its own data.
 - **Rooms.** A room is meant to carry `{ modeId, contentPackIds, rules }`. The app, server and protocol do not do this yet.
 
+### Engine hooks added for OKF 2015
+
+- **`AbilityModifiers.cardOnlyAs`.** A card this seat may use only as another one while a condition holds (Determination).
+- **`AbilityModifiers.putsInRange`.** A target counts as in attack range whatever the distance; every range check goes through `inAttackRange` (`shared/queries.ts`) (Imperial Command).
+- **`CutShortTurnEffect.playPhaseOnly`.** A seat takes a Play Phase alone, then turn order goes on (Clear Insight).
+- **`SkillConversion.cost` and `payable`.** `cost` is told the ability's owner, and `payable` may read the registry (Inspire Courage, Living Ink).
+- **Borrowed cards.** `Turn.borrowed` and `BorrowCardEffect` let a seat use a card in another hand until the turn ends; `borrowedCards` and `usesACard` (`rules/borrowed.ts`) say which and when (Trap).
+
 ### Engine hooks added for OKF 2014
 
 - **`SetCardUserEffect`.** In the window where a played card's targets may be rewritten (`REWRITE_TARGETS_FLAG`), a skill may also change who the card resolves from; `Turn.cardUser` holds it until then (Ruin with Slander).
@@ -361,7 +369,7 @@ skip the spec.
    `ABILITY_HINTS` line for an ask, selection prompts (`stepSelectionText` looks up
    `<skillId>/<step>` before a step name shared by several skills), and a
    `COMPETE_OUTCOMES` entry for a skill that competes.
-4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: one list per year, `OKF_2011_GENERAL_IDS` to `OKF_2014_GENERAL_IDS`, which `OKF_GENERAL_IDS` joins, with `pack` and `year` in its data file and its skills in that year's `okf<year>.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
+4. Add the id to the pack's id list in `generals/index.ts` (an OKF General: one list per year, `OKF_2011_GENERAL_IDS` to `OKF_2015_GENERAL_IDS`, which `OKF_GENERAL_IDS` joins, with `pack` and `year` in its data file and its skills in that year's `okf<year>.ts`). Remove its name from the bot-name pool (`data/botNames.json` and its Vietnamese file) and update the pool-size test.
 5. Add its Vietnamese draft to `data/locales/vi/generals.json` and any new
    prose to `prose.json`.
 6. Extend that pack's simulator spec so a seeded game fires the skill (see

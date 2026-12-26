@@ -11,7 +11,16 @@ describe('wikiGenerals', () => {
   // The God Generals are an add-on, so the full list is asked for with the pack.
   const generals = wikiGenerals(['god']);
 
-  it('lists every general with data, grouped by kingdom, its Lords first, then by pack, then by name', () => {
+  it('lists each kingdom’s base game Generals, then the OKF years from 2011 to 2015', () => {
+    const released = ['base', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015'];
+    for (const tab of wikiGeneralTabs(['okf'])) {
+      const groups = tab.entries.map((g) => (g.pack === 'okf' ? g.expansion : 'base'));
+      expect([...new Set(groups)]).toEqual(released);
+      expect(groups).toEqual([...groups].sort((a, b) => released.indexOf(a) - released.indexOf(b)));
+    }
+  });
+
+  it('lists every general with data, grouped by kingdom, base game before expansions, Lords first in each, then pack, then name', () => {
     expect(generals).toHaveLength(65);
     expect([...new Set(generals.map((g) => g.kingdom))]).toEqual(['Wei', 'Shu', 'Wu', 'Qun', 'God']);
     expect(generals.filter((g) => g.kingdom === 'Wei').map((g) => g.name)).toEqual([

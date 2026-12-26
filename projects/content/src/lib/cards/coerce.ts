@@ -1,5 +1,5 @@
 import type { CardDefinition, Effect, Target } from 'engine';
-import { attackRange, seatDistance } from '../shared/queries';
+import { inAttackRange } from '../shared/queries';
 import { playColour, toolOnTargets } from '../shared/tools';
 import { untargetableBy } from '../shared/abilities';
 import { equipSlotOf } from './equipment';
@@ -28,9 +28,8 @@ export const coerceCard: CardDefinition = {
     return living
       .filter((holder) => holder.id !== ctx.seatId && wearsWeapon(holder.id) && !untargetableBy(state, holder.id, 'coerce', registry, playColour(state, ctx, registry)))
       .flatMap((holder) => {
-        const range = attackRange(state, holder.id, registry);
         return living
-          .filter((victim) => victim.id !== holder.id && seatDistance(state, holder.id, victim.id, registry) <= range && !untargetableBy(state, victim.id, 'sha', registry))
+          .filter((victim) => victim.id !== holder.id && inAttackRange(state, holder.id, victim.id, registry) && !untargetableBy(state, victim.id, 'sha', registry))
           .map((victim) => [seat(holder.id), seat(victim.id)]);
       });
   },

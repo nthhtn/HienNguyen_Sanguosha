@@ -1,8 +1,9 @@
 import { advanceToDecision, getLegalActions, resolve, usedCardOf } from 'engine';
-import type { CardDefinition, CardInstance, ContentRegistry, Damage, GameModeDefinition, GameState, QueueItem } from 'engine';
+import type { CardDefinition, CardInstance, ContentRegistry, Damage, GameModeDefinition, GeneralDefinition, GameState, QueueItem } from 'engine';
 import { blackPommelCard, crossbowCard, equipSlotOf, horseCards, silverLionCard } from './equipment';
 import { greenDragonBladeCard } from './equipment/green-dragon-blade';
 import { shaCard } from './sha';
+import { BARE_THE_CHEST_FLAG, bareTheChest } from '../generals/wei';
 import { attackRange, seatDistance, shaLimit } from '../shared/queries';
 
 const plain = (id: string): CardDefinition => ({ id, name: id, category: 'basic', play: () => [] });
@@ -130,6 +131,33 @@ describe('Silver Lion', () => {
   it('leaves 1 damage, and other seats’ damage, alone', () => {
     expect(hp(run(table({ 'seat-b:equip': [lion()] }), [hit(1)]), 'seat-b')).toBe(3);
     expect(hp(run(table({ 'seat-c:equip': [lion()] }), [hit(2)]), 'seat-b')).toBe(2);
+  });
+
+  // Bare the Chest raises seat-a's Sha damage from 1 to 2 as it lands.
+  describe('damage raised as it lands', () => {
+    const xuChu: GeneralDefinition = { id: 'seat-a-m', kingdom: 'Wei', maxHp: 4, gender: 'male', skills: [bareTheChest] };
+    const raisedCtx = { registry: { ...registry, generals: new Map([[xuChu.id, xuChu]]) }, mode };
+    const raisedHit = (zones: Record<string, CardInstance[]>) => {
+      const s = table({ discardPile: [card('s1', 'sha')], ...zones });
+      const flagged: GameState = { ...s, turn: { ...s.turn, flags: { [BARE_THE_CHEST_FLAG]: true } }, resolutionQueue: [hit(1, card('s1', 'sha'))] };
+      return advanceToDecision(flagged, raisedCtx).state;
+    };
+
+    it('takes the raised 2 without Silver Lion', () => {
+      expect(hp(raisedHit({}), 'seat-b')).toBe(2);
+    });
+
+    it('caps damage that starts at 1 and is raised to 2', () => {
+      expect(hp(raisedHit({ 'seat-b:equip': [lion()] }), 'seat-b')).toBe(3);
+    });
+
+    it('doesn’t cap it when the Slash’s user wears Black Pommel', () => {
+      expect(hp(raisedHit({ 'seat-b:equip': [lion()], 'seat-a:equip': [card('bp', 'black-pommel')] }), 'seat-b')).toBe(2);
+    });
+  });
+
+  it('changes and logs nothing when the damage stays at 1', () => {
+    expect(run(table({ 'seat-b:equip': [lion()] }), [hit(1)]).log).toEqual(run(table(), [hit(1)]).log);
   });
 
   it('doesn’t cap damage from a Slash whose user wears Black Pommel', () => {

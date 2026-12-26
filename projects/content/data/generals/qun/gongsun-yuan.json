@@ -1,0 +1,24 @@
+{
+  "gender": "male",
+  "maxHp": 4,
+  "name": "Gongsun Yuan",
+  "nameZh": "公孙渊",
+  "pack": "okf",
+  "year": 2015,
+  "skills": [
+    {
+      "name": "Harbor Suspicion",
+      "nameZh": "怀异",
+      "text": "Once per Play Phase, you may reveal your whole hand. If it holds more than one colour, choose 1 colour and discard all your hand cards of it, then you may take 1 card from each of up to X other players (X is the number discarded). If you take 2 or more cards this way, lose 1 HP."
+    }
+  ],
+  "source": {
+    "crawledAt": "2026-12-24",
+    "genderFrom": "developer (2026-12-24)",
+    "statsFrom": "developer (2026-12-24): Qun, 4 HP",
+    "site": "English Sanguosha (Jason Keeney and Scott Maresh)",
+    "url": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2015/okf2015-gongsun-yuan"
+  },
+  "title": "Deception Hanging Over the Sea",
+  "titleZh": "狡徒悬海"
+}

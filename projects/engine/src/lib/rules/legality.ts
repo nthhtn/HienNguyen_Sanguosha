@@ -11,7 +11,7 @@ import { getLegalGeneralChoices } from './generalSelection';
 import { discardOwed } from './phaseSequence';
 import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
-import { usableHandCards } from './usableCards';
+import { playableCards, usableHandCards } from './usableCards';
 import { allianceGiftPick } from './allianceGift';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
@@ -35,6 +35,8 @@ function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry
 export function cardBarredAsSelf(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
   const skills = skillsInPlay(state, seatId, registry).map(({ skill }) => skill);
   for (const skill of skills) {
+    const conditional = skill.modifiers?.cardOnlyAs?.(state, seatId, card);
+    if (conditional && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== conditional) return true;
     const only = skill.modifiers?.suitsOnlyAs;
     if (!only) continue;
     const suit = skills.reduce<CardInstance['suit']>((s, k) => k.modifiers?.suitAs?.[card.suit] ?? s, card.suit);
@@ -119,7 +121,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
       actions.push({ kind: 'PassAction', seatId, pendingResponseId: pending.id });
     }
     if (pending.allowedActionKinds.includes('RespondAction')) {
-      for (const card of usableHandCards(state, seatId)) {
+      for (const card of playableCards(state, seatId, pending)) {
         if ((!pending.allowedCardIds || answersAs(card.definitionId, pending.allowedCardIds, registry)) && answerConditionMet(state, pending, seatId, card.definitionId, registry) && !(registry && cardBarredAsSelf(state, seatId, card, registry))) {
           actions.push({
             kind: 'RespondAction',
@@ -148,7 +150,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   // Besides the Start window and a Discard over the limit (above), only the Play phase waits for the turn owner; every other phase passes on its own.
   if (state.phase !== 'Play') return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
-  for (const card of usableHandCards(state, seatId)) {
+  for (const card of playableCards(state, seatId)) {
     if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
     // Several targets allowed now: one template carrying the pick, and the
     // card's no-target play beside it when it has one (Chains' Recast).
@@ -395,7 +397,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
 // Whether `owned` can be used now: enough cards, and not barred by whose turn it is.
 function usableNow(state: GameState, seatId: string, owned: OwnedConversion, registry: ContentRegistry): boolean {
   if (owned.conversion.outsideOwnTurnOnly && state.turn.ownerSeatId === seatId) return false;
-  if (owned.conversion.payable && !owned.conversion.payable(state, seatId)) return false;
+  if (owned.conversion.payable && !owned.conversion.payable(state, seatId, registry)) return false;
   return conversionCards(state, seatId, owned.conversion, registry).length >= cardsNeeded(owned.conversion, state, seatId);
 }
 

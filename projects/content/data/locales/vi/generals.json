@@ -1450,5 +1450,151 @@
         "text": "Kỹ năng bắt buộc. Trong lượt của Ngô Ý, mỗi khi ông dùng 1 lá bài, khoảng cách từ ông tới người chơi khác giảm 1 tới hết lượt. Trong lượt của ông, nếu khoảng cách tới mọi người chơi khác đều là 1, ông bỏ qua Giáp của họ và Sát của ông có thể chỉ định thêm 1 mục tiêu."
       }
     }
+  },
+  "zhu-zhi": {
+    "name": "Chu Trị",
+    "title": "Vương sự mĩ cổ",
+    "skills": {
+      "stabilize-the-nation": {
+        "name": "An quốc",
+        "text": "Một lần mỗi giai đoạn ra bài, Chu Trị có thể chọn 1 lá trang bị của một người chơi khác để người đó thu về tay. Sau đó, nếu số người chơi trong tầm tấn công của họ vì vậy mà giảm, ông rút 1 lá bài."
+      }
+    }
+  },
+  "zhang-yi": {
+    "name": "Trương Nghi",
+    "title": "Thông tráng du cổ",
+    "skills": {
+      "warriors-regret": {
+        "name": "Vũ nhung",
+        "text": "Một lần mỗi giai đoạn ra bài, Trương Nghi có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
+      },
+      "determination": {
+        "name": "Thỉ chí",
+        "text": "Kỹ năng bắt buộc. Khi Sinh lực của Trương Nghi là 1, mọi lá Thiểm của ông được xem là Sát."
+      }
+    }
+  },
+  "lady-xiahou": {
+    "name": "Hạ Hầu thị",
+    "title": "Thải duyên hiệt mục",
+    "skills": {
+      "collect-firewood": {
+        "name": "Tiều thập",
+        "text": "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
+      },
+      "bird-song": {
+        "name": "Yến ngữ",
+        "text": "Trong giai đoạn ra bài, Hạ Hầu thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
+      }
+    }
+  },
+  "gongsun-yuan": {
+    "name": "Công Tôn Uyên",
+    "title": "Giảo đồ huyền hải",
+    "skills": {
+      "harbor-suspicion": {
+        "name": "Hoài dị",
+        "text": "Một lần mỗi giai đoạn ra bài, Công Tôn Uyên có thể lật toàn bộ bài trên tay. Nếu có nhiều hơn một màu, ông chọn 1 màu và bỏ tất cả lá màu đó, rồi có thể lấy 1 lá bài của mỗi người trong tối đa X người chơi khác (X là số lá đã bỏ). Nếu ông lấy được từ 2 lá trở lên theo cách này, ông mất 1 Sinh lực."
+      }
+    }
+  },
+  "liu-chen": {
+    "name": "Lưu Kham",
+    "title": "Huyết tiến Hiên Viên",
+    "skills": {
+      "battles-end": {
+        "name": "Chiến tuyệt",
+        "text": "Trong giai đoạn ra bài, Lưu Kham có thể dùng toàn bộ bài trên tay như Quyết Đấu. Sau khi giải quyết, ông và mỗi người bị sát thương bởi lá này rút 1 lá bài. Nếu trong cùng một giai đoạn ông rút từ 2 lá trở lên theo cách này, kỹ năng này mất hiệu lực đến hết lượt."
+      },
+      "rally-to-the-king": {
+        "name": "Cần vương",
+        "text": "Kỹ năng Chủ công: Lưu Kham có thể bỏ 1 lá bài để phát động Kích tướng. Người đáp ứng rút 1 lá bài khi đánh ra Sát."
+      }
+    }
+  },
+  "cao-rui": {
+    "name": "Tào Duệ",
+    "title": "Thiên tư minh quân",
+    "skills": {
+      "expand-and-recover": {
+        "name": "Khôi thác",
+        "text": "Sau khi Tào Duệ chịu sát thương, ông có thể chọn một người chơi bất kỳ làm phán xét. Nếu kết quả màu đỏ, người đó hồi 1 Sinh lực; nếu màu đen, người đó rút X lá bài (X là lượng sát thương lần này)."
+      },
+      "clear-insight": {
+        "name": "Minh giám",
+        "text": "Tào Duệ có thể bỏ qua giai đoạn ra bài và đưa toàn bộ bài trên tay cho một người chơi khác. Nếu làm vậy, lượt của ông kết thúc, sau đó người đó thực hiện thêm một giai đoạn ra bài."
+      },
+      "rise-and-decline": {
+        "name": "Hưng suy",
+        "text": "Kỹ năng Chủ công, chỉ một lần mỗi trận: Khi Tào Duệ hấp hối, những người thuộc Ngụy khác có thể lần lượt cho ông hồi 1 Sinh lực, sau đó những người này lần lượt chịu 1 sát thương."
+      }
+    }
+  },
+  "sun-xiu": {
+    "name": "Tôn Hưu",
+    "title": "Di thương cảnh quân",
+    "skills": {
+      "banquet-of-treachery": {
+        "name": "Yến tru",
+        "text": "Một lần mỗi giai đoạn ra bài, Tôn Hưu có thể yêu cầu một người chơi khác có bài chọn một: bỏ 1 lá bài, hoặc để ông lấy toàn bộ bài trong khu trang bị của họ và ông mất kỹ năng Yến tru đến hết trận."
+      },
+      "promote-learning": {
+        "name": "Hưng học",
+        "text": "Khi bắt đầu giai đoạn kết thúc, Tôn Hưu có thể chọn tối đa X người chơi; lần lượt mỗi người rút 1 lá bài rồi đặt 1 lá bài lên đỉnh bộ bài (X là Sinh lực của ông; nếu đã mất Yến tru, X là Sinh lực tối đa)."
+      },
+      "imperial-command": {
+        "name": "Chiếu phược",
+        "text": "Kỹ năng Chủ công, bắt buộc: Những người chơi cách Tôn Hưu khoảng cách 1 được xem là nằm trong tầm đánh của những người thuộc Ngô khác."
+      }
+    }
+  },
+  "quan-cong": {
+    "name": "Toàn Tông",
+    "title": "Mộ thế diệu tộc",
+    "skills": {
+      "inspire-courage": {
+        "name": "Chấn thiệm",
+        "text": "Một lần trong lượt của mỗi người chơi, khi Toàn Tông cần dùng hoặc đánh ra một lá bài cơ bản, ông có thể đổi toàn bộ bài trên tay với một người chơi có ít bài trên tay hơn mình. Nếu làm vậy, ông được xem là đã dùng hoặc đánh ra lá bài đó."
+      }
+    }
+  },
+  "cao-xiu": {
+    "name": "Tào Hưu",
+    "title": "Thiên lý kỳ câu",
+    "skills": {
+      "trap": {
+        "name": "Thảo tập",
+        "text": "Một lần mỗi giai đoạn ra bài, sau khi Tào Hưu dùng một lá bài chỉ định một người chơi khác làm mục tiêu duy nhất, ông có thể lật 1 lá bài trên tay người đó đến hết lượt, và trong lượt này có thể dùng lá đó như bài trên tay mình. Khi lượt kết thúc, nếu người đó vẫn còn giữ lá này, Tào Hưu mất 1 Sinh lực."
+      }
+    }
+  },
+  "zhong-yao": {
+    "name": "Chung Do",
+    "title": "Chính khải Tiêu Tào",
+    "skills": {
+      "living-ink": {
+        "name": "Hoạt mặc",
+        "text": "Khi Chung Do cần dùng một lá bài cơ bản mà ông chưa dùng trong lượt này, ông có thể đặt 1 lá bài đen không phải bài cơ bản lên đỉnh bộ bài, và được xem là đã dùng lá bài cơ bản đó."
+      },
+      "secure": {
+        "name": "Tá định",
+        "text": "Khi một người chơi khác dùng một lá bài Bích chỉ định mục tiêu trong giai đoạn ra bài của họ, nếu chưa ai chịu sát thương trong giai đoạn này, Chung Do có thể cho một trong các mục tiêu rút 1 lá bài."
+      }
+    }
+  },
+  "guo-tu-and-pang-ji": {
+    "name": "Quách Đồ & Phùng Kỷ",
+    "title": "Hung xà lưỡng đoan",
+    "skills": {
+      "fierce-assault": {
+        "name": "Cấp công",
+        "text": "Khi giai đoạn ra bài bắt đầu, bạn có thể rút 2 lá bài. Nếu làm vậy, trong lượt này giới hạn bài trên tay của bạn là X (X là số sát thương bạn gây ra trong giai đoạn này)."
+      },
+      "feign-innocence": {
+        "name": "Sức phi",
+        "text": "Khi bạn cần dùng hoặc đánh ra Thiểm, bạn có thể cho người đang trong lượt rút 1 lá bài. Sau đó, nếu người đó không có nhiều bài trên tay nhất, bạn bỏ 1 lá bài của một người có nhiều bài trên tay nhất, và được xem là đã dùng hoặc đánh ra Thiểm."
+      }
+    }
   }
 }

@@ -49,17 +49,22 @@ The rule-based bot's per-pack knowledge sits beside it (`wind.ts`, `fire.ts`,
 
 ### Identity (`identity.ts`, `identity-rank.ts`, `bot-view.ts`)
 
-Identity games add three modules (the rules are in
+Identity games add these modules (the rules are in
 [How the bots decide](how-bots-decide.md#10-identity)):
 
 - **`botViewOf`** (`bot-view.ts`): `redactStateForSeat` with `rng` replaced by a
   fixed placeholder. `runGame`, the server's `GameRunner` and the app's
   `GameService` hand it to a bot, so a view never carries the seed.
-- **`identity.ts`:** Role knowledge (`knownRoleOf`), the evidence (`loyaltyScore`,
-  `hostileActsAgainstLord`), `stanceOf` and `identityAlly`. It is pure and imports
-  neither `helpers.ts` nor `targeting.ts`, because `helpers.ts` imports it.
+- **`role-evidence.ts`, `role-deals.ts`, `role-weights.ts`:** Who attacked or helped whom in
+  the public log, the chance of each hidden role from every deal the counts allow, and
+  every number behind both.
+- **`identity.ts`:** Role knowledge (`knownRoleOf`), `stanceOf` and `identityAlly`, by the
+  role chances on a view marked with `markDealsReading`, else by the older `loyaltyScore`
+  that the frozen policies keep. It is pure and imports neither `helpers.ts` nor `targeting.ts`, because `helpers.ts` imports it.
 - **`identity-rank.ts`:** `identityRankFor`, the Identity ranker, and its
   constants `IDENTITY_WEIGHTS`. `tableRankFor` chooses it when the bot has a role.
+- **`guard-lord.ts`:** When a Loyalist or the Traitor spends a Wuxie on the Lord, or keeps a
+  mass attack.
 
 ### The rule registry (`projects/bots/src/lib/rules`)
 
@@ -270,7 +275,7 @@ challenger's uses of the Kingdom Wars keys (`PART_1_KEYS`) minus the
 baseline's, with a 95% interval over pairs; a key at 0 for the challenger means
 its rule never fires.
 
-### Identity games (`identity.ts`)
+### Identity games (`identity.ts`, `identityVersus.ts`)
 
 [identity.ts](../../projects/sim/src/identity.ts) plays Identity games and
 reports who wins:
@@ -282,20 +287,27 @@ reports who wins:
 - **`formatIdentityBalance`:** Prints the report as a table.
 - **Command:** `identity-balance <games> <seats>|<min>-<max> [policy] [firstSeed]`
   (defaults 100, 5-8, `rule-based`, 0); a bare seat count `N` means `N-N`.
+- **`runIdentityVersus(config)`:** Judges a new bot one side at a time: Each seed is played
+  once with the baseline everywhere, then with the challenger on the Lord side, the Rebels
+  or the Traitor only. It reports the paired win difference, how often the Lord aims at his
+  Loyalists, and how often the challenger's ally reads are right.
+- **Command:** `identity-versus <games> <seats>|<min>-<max> [challenger] [baseline] [firstSeed] [lord|rebel|traitor]`
+  (defaults 100, 5-8, `rule-based`, `rule-based-v7`, 0, all three sides).
 
 <a id="identity-balance"></a>
-Sweep of 2026-12-02, `npm run sim -- identity-balance 200 5-8 rule-based 1`, with
+Sweep of 2026-12-25, `npm run sim -- identity-balance 500 4-8 rule-based 20001`, with
 no game unfinished or thrown:
 
 | Seats | Lord side | Rebel | Traitor | Avg actions |
 |---|---|---|---|---|
-| 5 | 58.0% | 25.0% | 17.0% | 254 |
-| 6 | 25.0% | 66.5% | 8.5% | 230 |
-| 7 | 46.0% | 43.5% | 10.5% | 285 |
-| 8 | 19.0% | 76.0% | 5.0% | 246 |
+| 4 | 15.0% | 59.2% | 25.8% | 135 |
+| 5 | 62.6% | 21.6% | 15.8% | 226 |
+| 6 | 32.8% | 60.0% | 7.2% | 213 |
+| 7 | 57.0% | 34.2% | 8.8% | 267 |
+| 8 | 31.0% | 65.0% | 4.0% | 243 |
 
-- **Acceptance:** Met (no unfinished game, Lord side and Rebel each at least 15% at every
-  seat count), with the weights untuned.
+- **Acceptance:** Met (no unfinished game, Lord side and Rebel each at least 15% at 5
+  to 8 seats). The role reading was tuned for play, not for balance.
 - **Open balance item:** Rebels dominate at 6 and 8 seats and the Traitor rarely wins
   (`docs/deferrals.md`).
 

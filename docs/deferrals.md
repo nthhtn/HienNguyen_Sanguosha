@@ -36,7 +36,7 @@ Each could hurt players or the game if Identity went to production as it is.
 1. **[One-General seats are only partly checked in a browser](#one-general-seats-are-only-partly-checked-in-a-browser).** Verification: A local game was played into the first rounds on 2026-12-09 and was fine, but none to the end, none online with a second person, and the result screen was not reached.
 2. **[The role leak check misses some shapes](#the-role-leak-check-misses-some-shapes).** Integrity: A hidden role leaking ruins the game. Nothing leaks today, and the check now covers more shapes, but a new shape could still slip past it.
 3. **[Small rough edges in the Lord skills](#small-rough-edges-in-the-lord-skills).** Rules: Mostly resolved on 2026-12-09. What is left is a Lord pass that still tells he holds a card, and the Yuan Shao bot's early Peaches.
-4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 73% at 8 seats and the Lord side wins 10% at 4 seats, so Play vs Bots would feel skewed.
+4. **[Identity bot balance: Rebels dominate at even seat counts](#identity-bot-balance-rebels-dominate-at-even-seat-counts).** Bots: Rebels win 65% at 8 seats and the Lord side wins 15% at 4 seats, so Play vs Bots would feel skewed.
 5. **[Identity bots are not tuned for Lord skills](#identity-bots-are-not-tuned-for-lord-skills).** Bots: The bots answer the windows legally but do not aim for them, and other under-used skills are not measured.
 6. **[The Vietnamese role names and Identity strings are drafts](#the-vietnamese-role-names-and-identity-strings-are-drafts).** Text: A native speaker needs to review them, the new Rules pages included, and "Vương triều chiến" still names Identity.
 7. **[The Identity Rules pages are not seen in a browser](#the-identity-rules-pages-are-not-seen-in-a-browser).** Verification: Mostly looked at on 2026-12-09. What is left is the Turn page's scenes and the Overview and Glossary on a phone width.
@@ -45,18 +45,17 @@ Each could hurt players or the game if Identity went to production as it is.
 
 Each is a real gap that does not stop Identity from being turned on.
 
-8. **[Identity bots infer roles only from the public log](#identity-bots-infer-roles-only-from-the-public-log).** Bots: The bots may play too passively or be easy to fool. It is a design limit, not a bug.
-9. **[Identity bots read an area attack on the Lord as hostile](#identity-bots-read-an-area-attack-on-the-lord-as-hostile).** Bots: The measured effect is no more than noise in 100 games.
-10. **[The online mode picker has rough edges](#the-online-mode-picker-has-rough-edges).** Screens: Cosmetic: The Vietnamese room row reads "Quốc chiến" alone, and the other seats have no countdown while the Lord chooses.
-11. **[The Identity deck (`identity`) in Game Setup](#the-identity-deck-identity-in-game-setup).** Setup: It is dev-only for now, and the entry holds the plan for turning it on.
+8. **[Identity bots infer roles only from the public log](#identity-bots-infer-roles-only-from-the-public-log).** Bots: Mostly resolved on 2026-12-25. What is left is a Traitor who does not weaken the stronger side, and no reading of seating or passes.
+9. **[The online mode picker has rough edges](#the-online-mode-picker-has-rough-edges).** Screens: Cosmetic: The Vietnamese room row reads "Quốc chiến" alone, and the other seats have no countdown while the Lord chooses.
+10. **[The Identity deck (`identity`) in Game Setup](#the-identity-deck-identity-in-game-setup).** Setup: It is dev-only for now, and the entry holds the plan for turning it on.
 
 ### Tier 3: Low risk or debt
 
 Gaps left on purpose, or ones nothing can reach today.
 
-12. **[Bloodline has no preview film](#bloodline-has-no-preview-film).** Content: Passive, so it has no film yet; the Wiki and the Lord Skills page show it without a button.
-13. **[There is no Identity Tutorial](#there-is-no-identity-tutorial).** Content: Left out on purpose; the Lord Skills page and the scenes are done.
-14. **[Identity HP lives in the combined HP fields](#identity-hp-lives-in-the-combined-hp-fields).** Debt: The values are right and only the field names are off.
+11. **[Bloodline has no preview film](#bloodline-has-no-preview-film).** Content: Passive, so it has no film yet; the Wiki and the Lord Skills page show it without a button.
+12. **[There is no Identity Tutorial](#there-is-no-identity-tutorial).** Content: Left out on purpose; the Lord Skills page and the scenes are done.
+13. **[Identity HP lives in the combined HP fields](#identity-hp-lives-in-the-combined-hp-fields).** Debt: The values are right and only the field names are off.
 
 ### Not ranked: Shared with other modes
 
@@ -97,7 +96,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity HP lives in the combined HP fields
 
-- **Priority.** Tier 3, rank 14 of 14 (Debt). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 3, rank 13 of 13 (Debt). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The spec says Identity uses plain HP: The General's printed HP.
@@ -123,35 +122,37 @@ Left by Identity work, but not specific to it.
 
 ### Identity bots infer roles only from the public log
 
-- **Priority.** Tier 2, rank 8 of 14 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 8 of 13 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - A bot reads roles from the log's damage and card events, one pass each decision, with no memory beyond the log.
-  - It does not use seating or turn order. Of what was played in a response, it uses only the Peach on a dying Lord and the Wuxie aimed at the Lord.
-  - Recorded on 2026-12-02.
+  - A bot does not use seating, turn order, or what a seat did not do (a pass, a Sha it could have aimed elsewhere).
+  - The Traitor does not weaken the stronger side: He attacks likely Rebels first, whoever is ahead.
+  - The Lord side reads its allies right 69% of the time at 5 seats and 71% at 6, because the Traitor looks loyal.
+  - Recorded on 2026-12-02, updated on 2026-12-25.
+- **Resolved.** On 2026-12-25, in `docs/superpowers/specs/2026-12-25-identity-bot-role-reading-design.md`: Bots weigh every role deal the counts allow, read Peaches and Wuxies on any seat, no longer read an area attack as hostile, and protect the Lord.
 - **Why it waits.**
-  - The simple evidence rule finishes every game and keeps both sides above 15% at 5 to 8 seats.
-  - Memory and seating would need a measured design.
+  - The Traitor's play needs a design of its own; the role chances it would use now exist.
 - **Revisit when.**
-  - Identity bot play is judged too passive or too easy to fool.
+  - The Traitor's play is designed, or Identity bots are judged too easy to fool.
 
 ### Identity bot balance: Rebels dominate at even seat counts
 
-- **Priority.** Tier 1, rank 4 of 14 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 4 of 13 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
-  - Sweep `identity-balance 200 5-8 rule-based 1` on 2026-12-02 gave Lord side, Rebel and Traitor win shares of 58.0, 25.0 and 17.0% at 5 seats; 25.0, 66.5 and 8.5% at 6; 46.0, 43.5 and 10.5% at 7; 19.0, 76.0 and 5.0% at 8.
-  - Rebels dominate at 6 and 8 seats, and the Traitor wins under 10% there.
-  - Games average 231 to 280 actions.
+  - Sweep `identity-balance 500 4-8 rule-based 20001` on 2026-12-25, after the role reading, gave Lord side, Rebel and Traitor win shares of 15.0, 59.2 and 25.8% at 4 seats; 62.6, 21.6 and 15.8% at 5; 32.8, 60.0 and 7.2% at 6; 57.0, 34.2 and 8.8% at 7; 31.0, 65.0 and 4.0% at 8.
+  - Rebels dominate at 4, 6 and 8 seats, and the Traitor wins 4% at 8.
+  - Better reading does not settle it: Even a Lord side that knew every role won 37% at 8 seats.
+  - Games average 135 to 267 actions.
 - **Why it waits.**
-  - The acceptance criterion (no unfinished game, Lord side and Rebel each at least 15% at every seat count) is met with the untuned weights, so nothing was tuned.
+  - The acceptance criterion (no unfinished game, Lord side and Rebel each at least 15% at every seat count) is met at 5 to 8 seats, and the 2026-12-25 work tuned for play, not balance.
   - Human play has no data yet.
 - **Revisit when.**
-  - The developer decides the even-seat balance matters: Tune `IDENTITY_WEIGHTS` in `identity-rank.ts` and re-run the sweep.
+  - The developer decides the even-seat balance matters: Look at tactics or the role mix, tune `role-weights.ts`, and re-run the sweep.
 
 ### The Identity Rules pages are not seen in a browser
 
-- **Priority.** Tier 1, rank 7 of 14 (Verification). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 7 of 13 (Verification). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The mode switch, the Identity pages and the shared pages in Identity mode are covered by specs, and on 2026-12-09 they were looked at in a browser.
@@ -168,7 +169,7 @@ Left by Identity work, but not specific to it.
 
 ### There is no Identity Tutorial
 
-- **Priority.** Tier 3, rank 13 of 14 (Content). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 3, rank 12 of 13 (Content). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - An Identity Tutorial: lessons on the real board against scripted bots, as the Kingdom Wars Tutorial has.
@@ -181,7 +182,7 @@ Left by Identity work, but not specific to it.
 
 ### Bloodline has no preview film
 
-- **Priority.** Tier 3, rank 12 of 14 (Content). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 3, rank 11 of 13 (Content). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The other eight Lord skills have English and Vietnamese films (`assets/preview/`, listed in `index.json`); Yuan Shao's Bloodline, a passive skill, has none, so the Wiki and the Lord Skills page show it without a Play Preview button.
@@ -194,7 +195,7 @@ Left by Identity work, but not specific to it.
 
 ### Small rough edges in the Lord skills
 
-- **Priority.** Tier 1, rank 3 of 14 (Rules). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 3 of 13 (Rules). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The bot Peach rule reads HP, not the hand limit, so a Yuan Shao bot plays Peaches early.
@@ -208,7 +209,7 @@ Left by Identity work, but not specific to it.
 
 ### Identity bots are not tuned for Lord skills
 
-- **Priority.** Tier 1, rank 5 of 14 (Bots). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 5 of 13 (Bots). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The nine Lord skills now exist, but the bots only answer their windows legally: They decline an ask, answer a helper window only for an ally Lord, never use Amber Sky or Takeover, and a bot Sun Ce never refuses a Takeover.
@@ -220,7 +221,7 @@ Left by Identity work, but not specific to it.
 
 ### The role leak check misses some shapes
 
-- **Priority.** Tier 1, rank 2 of 14 (Integrity). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 2 of 13 (Integrity). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - `findRoleLeaks` (`projects/sim/src/leaks.ts`) catches a role on a seat object (`id` beside `role`), in a record that names the seat in another field beside its role (`{ seatId, role }`), in a `['seat-1', 'rebel']` pair, and under a seat id key (widened on 2026-12-09).
@@ -334,7 +335,7 @@ Left by Identity work, but not specific to it.
 
 ### The Identity deck (`identity`) in Game Setup
 
-- **Priority.** Tier 2, rank 11 of 14 (Setup). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 10 of 13 (Setup). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - Identity is on in production since 2026-12-11: `MODE_REGISTRATIONS.identity` and `PACKS.identity` are production, and `FEATURE_FLAGS.identity` is on in every build. Online rooms offer it, and so does Guozhan with the Identity pack.
@@ -373,7 +374,7 @@ Left by Identity work, but not specific to it.
 
 ### The online mode picker has rough edges
 
-- **Priority.** Tier 2, rank 10 of 14 (Screens). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 2, rank 9 of 13 (Screens). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The registry and the server still accept a Guozhan room with the Identity pack (2026-12-08: no screen offers it).
@@ -388,24 +389,23 @@ Left by Identity work, but not specific to it.
 
 ## OKF add-on pack
 
-### The OKF pack is development only and lacks the 2015 slice
+### The OKF pack is development only
 
 - **What is missing.**
-  - **Years.** The 2011 to 2014 slices exist (45 Generals). 2015 is a later slice.
+  - **Years.** All five slices exist, 2011 to 2015 (56 Generals).
   - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
   - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
 - **Why it waits.**
-  - The developer asked for the pack to be development-only until all slices and a browser check are done.
+  - The developer asked for the pack to be development-only until all slices and a browser check are done. The browser check is left.
 - **Revisit when.**
-  - The slices are in and the developer has played them: Flip `production`, and label or hide the pack in the Wiki.
+  - The developer has played the pack: Flip `production`, and label or hide the pack in the Wiki.
 
 ### Reworked Generals and later revisions
 
 - **What is missing.**
-  - **Reworks.** Reworked versions of earlier Generals are skipped in 2014: Only the 11 new Generals are in, in their original 2014 wording.
-  - **Lord skills.** The 2015 Lords (Cao Rui, Liu Chen, Sun Xiu) bring Lord skills for OKF.
+  - **Reworks.** Reworked versions of earlier Generals are skipped in 2014 and 2015: Only the new Generals are in, in their original wording.
 - **Why it waits.**
-  - The developer chose new Generals and original wording for the 2014 slice.
+  - The developer chose new Generals and original wording for the 2014 and 2015 slices.
 - **Revisit when.**
   - A rework or later revision is asked for.
 
@@ -430,6 +430,18 @@ Left by Identity work, but not specific to it.
   - **Browser check.** No 2014 General has been played in the running app.
 - **Why it waits.**
   - Each is a rare case, and the browser check is the developer's.
+- **Revisit when.**
+  - The developer plays the pack.
+
+### OKF 2015 rules limits
+
+- **What is missing.**
+  - **Developer calls.** Clear Insight needs at least 1 hand card, and Banquet of Treachery offers the equipment option only to a seat wearing something.
+  - **Trap.** The borrowed card can be used, or answer a Sha, Coerce or a rescue; it can't be another skill's material.
+  - **Rise and Decline.** Its order against other skills at the same damage is checked in the content tests only, not in a real game.
+  - **Browser check.** No 2015 General has been played in the running app.
+- **Why it waits.**
+  - Each is a rare case or the developer's to check.
 - **Revisit when.**
   - The developer plays the pack.
 
@@ -865,7 +877,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 ### One-General seats are only partly checked in a browser
 
-- **Priority.** Tier 1, rank 1 of 14 (Verification). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 1 of 13 (Verification). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - **Seen and fine** (2026-12-02, development server, Vietnamese UI):
@@ -899,7 +911,7 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
 
 ### The Vietnamese role names and Identity strings are drafts
 
-- **Priority.** Tier 1, rank 6 of 14 (Text). See [Identity by priority](#identity-by-priority).
+- **Priority.** Tier 1, rank 6 of 13 (Text). See [Identity by priority](#identity-by-priority).
 
 - **What is missing.**
   - The role names (Chủ công, Trung thần, Phản tặc, Nội gián) and every other new Identity string in `projects/app/src/app/i18n/vi.ts` await a native speaker.
@@ -917,19 +929,6 @@ From the art sets work (spec `docs/superpowers/specs/2026-11-25-art-sets-design.
   - Hiding it needs a uniform clock for every seat, a design change on the server and the protocol.
 - **Revisit when.**
   - Online play is judged on fairness, or the skip experiment is turned on.
-
-### Identity bots read an area attack on the Lord as hostile
-
-- **Priority.** Tier 2, rank 9 of 14 (Bots). See [Identity by priority](#identity-by-priority).
-
-- **What is missing.**
-  - An area attack (Barbarians, Hail of Arrows) that damages the Lord counts as a hostile act against the Lord.
-  - A Loyalist or Traitor who plays one therefore reads as a likely rebel after one landed hit.
-  - `massAttackWorthIt` also ignores a 1-HP Lord ally.
-- **Why it waits.**
-  - The measured effect is none beyond noise in 100 games.
-- **Revisit when.**
-  - Identity bot play is judged to mistake area attacks for rebellion, or the sweep shows the effect.
 
 ### The bot view uses seed 0 as its placeholder
 

@@ -14,8 +14,8 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
-import { usableHandCards } from '../rules/usableCards';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
+import { playableCards } from '../rules/usableCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
@@ -216,7 +216,7 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
       next = advancePhaseOrTurn(current);
       continue;
     }
-    if (retreat === 'regroup' || !owner?.faceDown) break;
+    if (retreat === 'regroup' || !owner?.faceDown || next.turn.playOnly) break;
     const { faceDown: _up, ...faceUp } = owner;
     current = { ...current, seats: current.seats.map((s) => (s.id === owner.id ? faceUp : s)), turn: next.turn, phase: 'End' };
     const passed: TurnAdvancedEvent = { kind: 'TurnAdvancedEvent', seatId: owner.id, turnNumber: next.turn.turnNumber };
@@ -733,7 +733,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
     case 'PlayCardAction': {
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
-      const cardInHand = usableHandCards(state, seat.id).find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = playableCards(state, seat.id).find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }
@@ -776,11 +776,11 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       }
       const seat = state.seats.find((s) => s.id === action.seatId);
       if (!seat) throw new Error(`Unknown seat: ${action.seatId}`);
-      const cardInHand = usableHandCards(state, seat.id).find((c) => c.instanceId === action.cardInstanceId);
+      const cardInHand = playableCards(state, seat.id, pending).find((c) => c.instanceId === action.cardInstanceId);
       if (!cardInHand) {
         throw new Error(`Seat ${action.seatId} does not hold card ${action.cardInstanceId}`);
       }
-      if ((pending.allowedCardIds && !answersAs(cardInHand.definitionId, pending.allowedCardIds, ctx.registry)) || !answerConditionMet(state, pending, action.seatId, cardInHand.definitionId, ctx.registry)) {
+      if ((pending.allowedCardIds && !answersAs(cardInHand.definitionId, pending.allowedCardIds, ctx.registry)) || !answerConditionMet(state, pending, action.seatId, cardInHand.definitionId, ctx.registry) || cardBarredAsSelf(state, action.seatId, cardInHand, ctx.registry)) {
         throw new Error(`Card ${cardInHand.definitionId} is not a legal response here`);
       }
       return useCard(state, action.seatId, usedCardOf(cardInHand, ctx.registry), { targets: [], respondTo: pending, counted: false }, ctx);
@@ -912,7 +912,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         const made = usedCardFrom([], owned.conversion.as, { owner: owned.owner, abilityId: owned.abilityId, conversionId: owned.conversion.id });
         // The card is used now (an answer closes its window); the cost and any reveal resolve ahead of what it does.
         const usedNow = useCard(state, action.seatId, made, { targets: action.targets, counted: !action.pendingResponseId, ...(pending ? { respondTo: pending } : {}) }, ctx);
-        return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId) ?? [])]), events: usedNow.events };
+        return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId, owned.owner) ?? [])]), events: usedNow.events };
       }
       const selection: PendingSelection = {
         id: `convert-${owned.conversion.id}-${action.seatId}-${state.log.length}`,

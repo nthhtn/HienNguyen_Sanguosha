@@ -90,6 +90,7 @@ const NO_DEATH_VOICE = new Set([
   'cao-zhang', 'xun-you', 'wang-yi', 'ma-dai', 'liao-hua', 'guan-xing-and-zhang-bao', 'bu-lianshi', 'cheng-pu', 'han-dang', 'hua-xiong', 'liu-biao', 'zhong-hui',
   'cao-chong', 'guo-huai', 'man-chong', 'guan-ping', 'liu-feng', 'jian-yong', 'pan-zhang-and-ma-zhong', 'zhu-ran', 'yu-fan', 'empress-fu', 'li-ru',
   'gu-yong', 'wu-yi', 'lady-cai', 'han-hao-shi-huan', 'sun-luban', 'cao-zhen', 'chen-qun', 'zhang-song', 'zhou-cang', 'zhu-huan', 'ju-shou',
+  'zhu-zhi', 'guo-tu-and-pang-ji', 'zhong-yao', 'cao-xiu', 'quan-cong', 'sun-xiu', 'cao-rui', 'liu-chen', 'gongsun-yuan', 'lady-xiahou', 'zhang-yi',
 ]);
 
 // A General's death voice: /audio/death/generals/<skin>.ogg, named like the skin by its pinyin and

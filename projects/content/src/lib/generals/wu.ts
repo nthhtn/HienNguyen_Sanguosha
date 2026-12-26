@@ -2,7 +2,7 @@ import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, 
 import { cardsOverHandLimit, skipFlagOf } from 'engine';
 import { colourFor, suitOf } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
-import { attackRange, handOf, rescuePlayedFor, seatDistance } from '../shared/queries';
+import { inAttackRange, handOf, rescuePlayedFor } from '../shared/queries';
 import { untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
 import { seatForce } from '../shared/force';
@@ -128,9 +128,8 @@ const without = (state: GameState, cardInstanceId: string): GameState => ({
 // Where Da Qiao could move the Sha: other living seats in her attack range,
 // not its user, that a Sha may target.
 function displaceTargets(state: GameState, step: CardStep, ownerSeatId: string, registry: ContentRegistry): string[] {
-  const range = attackRange(state, ownerSeatId, registry);
   return otherLivingSeatIds(state, ownerSeatId).filter(
-    (id) => id !== step.userSeatId && seatDistance(state, ownerSeatId, id, registry) <= range && !untargetableBy(state, id, 'sha', registry)
+    (id) => id !== step.userSeatId && inAttackRange(state, ownerSeatId, id, registry) && !untargetableBy(state, id, 'sha', registry)
   );
 }
 

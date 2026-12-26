@@ -399,12 +399,13 @@ in `projects/sim`. Only `rule-based` plays people.
 | `rule-based-v4` | End of Part 1 (registry, no table reading) |
 | `rule-based-v5` | End of Part 2 (table reading, no waste rules) |
 | `rule-based-v6` | End of Part 3, with Identity-table picks for every deck; frozen as Part 4's baseline |
+| `rule-based-v7` | Before the Identity role reading (2026-12-25); frozen as its baseline |
 | `rule-based-cards` | Stage 1 experiment: Every card-play rule on |
 | `rule-based-responses` | Stage 2 experiment: Shan hold and extended Wuxie on |
 | `rule-based-picks` | Stage 4 value table on the original bot |
 | `rule-based-waste` | Part 3 with rule C on (failed: Fewer seats won) |
 | `rule-based-waste-no-c` | Part 3 without rule C; what shipped |
-| `rule-based-picks-kw` | Part 4 Kingdom Wars value table; `rule-based` now decides the same |
+| `rule-based-picks-kw` | Part 4 Kingdom Wars value table; `rule-based` now decides the same outside Identity |
 
 The random bot (`random.ts`) is not a registered policy; the simulator uses it
 to explore odd lines of play.
@@ -412,9 +413,9 @@ to explore odd lines of play.
 ## 10. Identity
 
 An Identity game (a Lord, Loyalists, Rebels and a Traitor) runs the same ladder,
-with role knowledge replacing Kingdom reading. The code is `identity.ts`
-(what a bot knows and its evidence) and `identity-rank.ts` (whom it attacks) in
-`projects/bots/src/lib`.
+with role knowledge replacing Kingdom reading. The code is `role-evidence.ts`,
+`role-deals.ts` and `role-weights.ts` (what a bot works out), `identity.ts` (who is an
+ally), `identity-rank.ts` (whom it attacks) and `guard-lord.ts` in `projects/bots/src/lib`.
 
 **What a bot knows about roles.**
 - **Known:** Its own role, the Lord's role (public from the start) and the role of
@@ -425,52 +426,71 @@ with role knowledge replacing Kingdom reading. The code is `identity.ts`
   placeholder, so it cannot re-derive the deal. The simulator's `findRoleLeaks`
   checks that no view shows a hidden role.
 
-**Evidence.** A seat's **loyalty score** toward the Lord is built from the public log
-alone (`loyaltyScore`):
-- **+1** for each Peach it played on the Lord (or to save the dying Lord), and for
-  each Wuxie it played that was aimed at the Lord. The Wuxie evidence ignores
-  whether the cancelled Tool was hostile.
-- **-2** for each hostile act at the Lord: Damage it dealt to the Lord, or a hostile
-  card it played at the Lord outside a response.
-- **-1** for each hostile act at a likely-loyal seat (one whose score from help and
-  hits on the Lord alone is 2 or more).
-- **Stance:** A score of 2 or more reads as likely loyal, -2 or less as likely rebel,
-  anything else as unknown. A known role decides instead: Lord and Loyalist read as
-  loyal, Rebel as rebel, Traitor as unknown.
-- **Known approximation:** A landed hostile card counts twice, once for the card
-  played and once for the damage it dealt, so one landed hit on the Lord scores -4.
-  This is kept as it is.
+**Role chances** (`roleChances`, `role-deals.ts`). The bot lists every way the public role
+counts allow the hidden roles to be dealt (at most 105, for the Lord at 8 seats) and
+weighs each one by what the seats have done:
+- **Fixed roles:** Its own, the Lord's, a dead seat's, and the Traitor's behind a face-up
+  God General, because only he is dealt one.
+- **Counts:** They speak from the start. At 5 seats a Loyalist knows that no hidden seat is
+  a Loyalist.
+- **Weight:** Each act multiplies a deal by a factor for the actor's and the target's role in
+  that deal (`ROLE_FACTORS`, `role-weights.ts`). The same actor, target and kind counts at
+  most 3 times, and no factor is 0.
+- **Result:** Each seat's chance of being a Loyalist, a Rebel or the Traitor.
+
+**Evidence** (`roleActs`, `role-evidence.ts`), from the public log alone:
+- **Hostile:** Sha, Duel, Blaze, Steal, Break, Capture, Starvation or Coerce (against the seat
+  its Sha is demanded on) at a chosen seat outside a response, a skill's damage, and a Wuxie
+  that cancels a helpful Tool.
+- **Help:** A Peach on another seat, a Wuxie that cancels a harmful Tool, and a Steal or Break
+  that takes a delayed Tool out of its target's judgment area.
+- **No evidence:** Mass cards and Lightning, damage from a card (its play already counted), a
+  Wuxie against a Wuxie, a pass, a Sha or Duel another seat forced (Coerce, Sow Discord), and
+  the bot's own acts.
 
 **Who is an ally** (`identityAlly`, which `isAlly` consults in an Identity game):
-- **Lord:** A likely-loyal seat.
-- **Loyalist:** The Lord, and likely-loyal seats.
-- **Rebel:** Likely-rebel seats. The Lord is never an ally.
+- **Lord:** A seat with a chance of 80% or more of being a Loyalist.
+- **Loyalist:** The Lord, and such seats.
+- **Rebel:** A seat with a chance of 80% or more of being a Rebel. The Lord is never an ally.
 - **Traitor:** The Lord, while at least one seat other than the Lord and the Traitor
   still lives; nobody else. The Rebels win if the Lord dies while anyone but the
   Traitor lives, so he guards the Lord until the final duel, when the Lord is a foe.
+- **Grudge:** A seat that has dealt the bot damage (mass cards aside) is no ally, unless its
+  role is certain. The Lord is exempt.
 
 **Whom each role attacks** (`identityRankFor`; `HOLD_FIRE` means never):
 
 | Role | Ranks high | Never attacked (`HOLD_FIRE`) |
 |---|---|---|
-| Lord | Likely-rebel seats (+300) | Unknown and likely-loyal seats, unless they made a hostile act at the Lord or at the bot (all but the last other seat) |
-| Loyalist | Likely-rebel seats (+300) | The Lord; unknown and likely-loyal seats, unless as above (all but the last other seat) |
-| Rebel | The Lord (+1000), then likely-loyal seats (+300) | Unknown seats |
-| Traitor | Likely-rebel seats (+300), then unknown seats | The Lord, until he is the last other seat (+1000) |
+| Lord, Loyalist | 300 × the chance of Rebel + 150 × the chance of Traitor | The Lord; a seat with a chance of Loyalist of 18% or more (50% once it attacked the Lord or the bot) |
+| Rebel | The Lord (+1000), then 300 × the chance of Loyalist | A seat with a chance of Loyalist under 50% |
+| Traitor | 300 × the chance of Rebel | The Lord, until he is the last other seat (+1000) |
 
+- **The opening:** The Lord waits for evidence at 5 to 8 seats. At 4 there is no Loyalist, so
+  he attacks at once. A Loyalist waits only at 7 seats.
 - **Last other seat:** When only one other seat lives, no role holds fire on it, so the
   final duel always plays out. The one literal exception is a Loyalist's Lord check,
   which comes first; it is unreachable in practice, because a Loyalist alone with the
   Lord has already won.
-- **Traitor stances:** The Traitor gives likely-loyal seats the same 0 as unknown seats;
-  only likely-rebel seats rank higher (+300).
 - **Usual terms:** The shared terms of section 5 still apply on top (a kill +500,
   20 per danger, 30 per hostile act up to 3, less 10 per HP, less 0.01 per seat index
   as a seat-order tiebreak). `HOLD_FIRE` overrides
   them all.
-- **Constants:** The role terms are `IDENTITY_WEIGHTS` in `identity-rank.ts`.
-- **Passive start:** Every seat starts unknown, so early play is passive until
-  evidence appears. A turn still ends.
+- **Constants:** The chances and terms are `ROLE_READING` in `role-weights.ts`; the two +1000
+  terms are `IDENTITY_WEIGHTS` in `identity-rank.ts`.
+
+**Protecting the Lord** (`guard-lord.ts`). A Loyalist always, and the Traitor while the Lord is
+his ally:
+- **Wuxie:** Cancels Duel, Blaze, Capture, Starvation, Lightning, Barbarians or Hail of Arrows
+  on the Lord, and Steal or Break only with a second Wuxie in hand.
+- **A friend's Tool** is left alone, unless it is a mass attack with the Lord at 1 HP. A
+  delayed Tool on the Lord is always cancelled, because its judgment names him as the user.
+- **Own mass attacks:** None while the Lord is at 1 HP.
+
+**The older reading.** `rule-based-v7` and the other frozen policies keep the loyalty score
+(`loyaltyScore`): A sum of help and hits on the Lord, with a stance at 2 and -2. A policy's
+`roleReading: 'deals'` feature marks the view it decides on (`markDealsReading`), and every
+reader of roles checks that mark, so one bot never mixes the two.
 
 **Rescue.** A dying seat is saved by its allies under the usual Peach rules, which
 read `isAlly`: A Loyalist saves the Lord, a Rebel never does, and a Traitor does
@@ -479,7 +499,7 @@ while the Lord is its ally.
 **General selection.** A one-General choice scores the General's value from
 `GENERAL_VALUES` plus the max HP tiebreak, with no Deputy.
 
-**Balance.** The sweep of 2026-12-02 is in
+**Balance.** The sweep of 2026-12-25 is in
 [Bots and simulation](bots-and-simulation.md#identity-balance); Rebels win far more
 often than the Lord's side at even seat counts, which is an open item in
 `docs/deferrals.md`.
@@ -503,7 +523,7 @@ often than the Lord's side at even seat counts, which is an open item in
   when a part touches them.
 - **No reading of hidden Kingdoms.** A hidden seat is always a foe; the bot
   does not infer sides from behaviour.
-- **No protecting allies with Wuxie,** and Wuxie Kingdom is only spent on mass
+- **No protecting allies with Wuxie,** except the Lord in Identity, and Wuxie Kingdom is only spent on mass
   Tools.
 - **Never reveals at the start of a turn,** so a bot's Generals stay hidden
   until it uses a skill or conversion.

@@ -1,6 +1,6 @@
 import type { CardDefinition, ContentRegistry, Effect, GameState, Target, TargetPick, UsedCard } from 'engine';
 import { livingSeatOrderFrom, usedCardKey, isInPlay } from 'engine';
-import { AMBUSH_PLAYS, ambushTarget, attackRange, handOf, isPhysicallyNear, seatDistance, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
+import { inAttackRange, AMBUSH_PLAYS, ambushTarget, handOf, isPhysicallyNear, SHA_FLAGS, shaFlag, shaLimit, shaPlayRevealOwner, shaPlaysCounted } from '../shared/queries';
 import { shaTargetIds } from '../shared/shaRules';
 import { activeAbilities } from '../shared/abilities';
 import { exposedGroup } from '../shared/kingdom';
@@ -178,8 +178,7 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       const anywhere = 1 + bonus;
       const max = Math.min(anywhere + near, eligibleIds.length);
       // A "near" seat is within physical distance 1 AND within attack range, even when range is lifted for this Sha (Heaven's Justice).
-      const range = attackRange(state, ctx.seatId, registry);
-      const far = eligibleIds.filter((id) => !(isPhysicallyNear(state, ctx.seatId, id) && seatDistance(state, ctx.seatId, id, registry) <= range));
+      const far = eligibleIds.filter((id) => !(isPhysicallyNear(state, ctx.seatId, id) && inAttackRange(state, ctx.seatId, id, registry)));
       if (activeAbilities(state, ctx.seatId, registry).some((a) => a.modifiers?.shaDistinctKingdoms)) return distinctKingdoms(state, eligibleIds, bonus, near, far);
       return max > 1 ? { eligibleIds, min: 1, max, ...(near > 0 && far.length > anywhere ? { capped: { ids: far, max: anywhere } } : {}) } : null;
     },

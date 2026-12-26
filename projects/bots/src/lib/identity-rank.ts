@@ -1,7 +1,9 @@
 import type { ContentRegistry, GameState, Seat } from 'engine';
 import { dangerOf } from './danger';
 import { HOLD_FIRE, TargetRanker } from './helpers';
-import { hostileActsAgainstLord, knownRoleOf, stanceOf } from './identity';
+import { hostileActsAgainstLord, knownRoleOf, readsDeals, stanceOf } from './identity';
+import { hasActedAgainst, roleChances } from './role-deals';
+import { ROLE_READING } from './role-weights';
 import { TABLE_WEIGHTS } from './table-weights';
 import { seatDanger } from './table';
 import { hostileActs } from './targeting';
@@ -15,6 +17,30 @@ export const IDENTITY_WEIGHTS = {
 } as const;
 
 const DAMAGE = 1;
+
+// The role term on a view read by role deals: the target's chances instead of a stance.
+function dealsTerm(view: GameState, me: Seat, target: Seat, lastOther: boolean): number {
+  const isLord = knownRoleOf(view, me, target) === 'lord';
+  const chances = roleChances(view, me, target);
+  const r = ROLE_READING;
+  switch (me.role) {
+    case 'lord':
+    case 'loyalist': {
+      if (isLord) return HOLD_FIRE;
+      const lordId = view.seats.find((s) => s.role === 'lord')?.id ?? me.id;
+      const limit = hasActedAgainst(view, target, [lordId, me.id]) ? r.provokedHoldLoyal : r.holdLoyal;
+      return chances.loyalist >= limit && !lastOther ? HOLD_FIRE : chances.rebel * r.rebelTerm + chances.traitor * r.traitorTerm;
+    }
+    case 'rebel':
+      if (isLord) return IDENTITY_WEIGHTS.lordForRebel;
+      return chances.loyalist < r.rebelTargetsLoyal && !lastOther ? HOLD_FIRE : chances.loyalist * r.loyalTerm;
+    case 'traitor':
+      if (isLord) return lastOther ? IDENTITY_WEIGHTS.lastLord : HOLD_FIRE;
+      return chances.rebel * r.rebelTerm;
+    default:
+      return 0;
+  }
+}
 
 // HOLD_FIRE overrides every term. Allies and the bot itself are filtered out by the callers, but a seat that
 // is an ally by the role rules is held anyway. The one living other seat is never held (the final duel).
@@ -56,7 +82,7 @@ export function identityRankFor(registry: ContentRegistry): TargetRanker {
   return (view, me, target) => {
     const others = view.seats.filter((s) => !s.eliminated && s.id !== me.id);
     const lastOther = others.length === 1 && others[0].id === target.id;
-    const term = roleTerm(view, me, target, lastOther);
+    const term = readsDeals(view) ? dealsTerm(view, me, target, lastOther) : roleTerm(view, me, target, lastOther);
     return term === HOLD_FIRE ? HOLD_FIRE : term + usual(view, me, target);
   };
 }

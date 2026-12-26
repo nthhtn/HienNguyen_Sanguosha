@@ -2,7 +2,7 @@ import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActio
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
-import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, godGenerals, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
+import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, godGenerals, isGodGeneral, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
 import { roleSet } from './identityRules';
 import type { IdentityRole } from './identityRules';
 import { guozhanMode } from './guozhan';
@@ -439,6 +439,12 @@ describe('God Generals in Identity', () => {
     expect(godGenerals(registry, ['okf'])).toEqual([]);
     expect(godGenerals(registry, ['god'])).toHaveLength(8);
     expect(identityMaxSeats(registry, ['god'])).toBe(identityMaxSeats(registry));
+  });
+
+  it('isGodGeneral is true for the eight and for nothing in the pool', () => {
+    expect(godGenerals(registry, ['god']).every(isGodGeneral)).toBe(true);
+    expect(identityPool(registry, ['god', 'okf']).some(isGodGeneral)).toBe(false);
+    expect(isGodGeneral('no-such-general')).toBe(false);
   });
 
   it('the Lord is never dealt a God General', () => {
