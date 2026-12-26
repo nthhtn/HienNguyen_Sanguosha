@@ -323,6 +323,26 @@ describe('GameBoard', () => {
     overlay.replaceChildren();
   });
 
+  // A card borrowed from another hand (Trap) can be used this turn, but the engine takes only own cards as discards.
+  it('leaves a borrowed card out of the Discard dialog', async () => {
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
+    finishSelection(gameService);
+    const seatId = gameService.activeSeatId()!;
+    gameService.submit(gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
+    const state = gameService.state()!;
+    const handOf = (id: string) => state.zones.find((z) => z.id === state.seats.find((s) => s.id === id)!.hand.zoneId)!.cards;
+    const ownerSeatId = state.seats.find((s) => s.id !== seatId)!.id;
+    const borrowed = { seatId, ownerSeatId, cardInstanceId: handOf(ownerSeatId)[0].instanceId };
+    gameService.startFromState({ ...state, turn: { ...state.turn, borrowed: [borrowed] } });
+
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const overlay = document.querySelector('.cdk-overlay-container') as HTMLElement;
+    expect(overlay.querySelectorAll('app-discard-dialog button.card')).toHaveLength(handOf(seatId).length);
+    overlay.replaceChildren();
+  });
+
   // A two-seat deal where Seat 1's aimed Slash or Duel waits on Seat 0's own answer.
   function dealResponse(): void {
     seedWhereSeat0Answers(gameService);

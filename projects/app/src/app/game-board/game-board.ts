@@ -959,7 +959,8 @@ export class GameBoard {
   // each submitted as the engine's own legal DiscardCardAction.
   private openDiscardDialog(count: number): void {
     if (this.discardDialog) return;
-    const hand = this.usableHand();
+    // Own hand cards only: a borrowed card (Trap) can be used, never discarded.
+    const hand = this.ownHand();
     // A timeout discards the ticked cards, topped up from the start of the hand.
     const timeoutChoice = (ticked: string[]) => {
       const fill = hand.map((c) => c.instanceId).filter((id) => !ticked.includes(id));
