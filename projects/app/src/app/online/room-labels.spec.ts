@@ -63,4 +63,12 @@ describe('room labels', () => {
     expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars'] }, viTr)).toBe('Quốc chiến');
     expect(roomSetupLabel({ modeId: 'identity', contentPackIds: [] })).toBe('Identity');
   });
+
+  it('lists the add-on packs after the base pack', () => {
+    const viTr = makeTranslator(vi, 'vi');
+    expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] })).toBe('Guozhan · Kingdom Wars + Strategic Advantage');
+    expect(roomSetupLabel({ modeId: 'identity', contentPackIds: ['identity', 'okf'] })).toBe('Identity + OKF');
+    expect(roomSetupLabel({ modeId: 'identity', contentPackIds: ['identity', 'okf', 'god'] })).toBe('Identity + OKF + God Generals');
+    expect(roomPackLabel('strategicAdvantage', viTr)).toBe('Thế Bị Thiên');
+  });
 });

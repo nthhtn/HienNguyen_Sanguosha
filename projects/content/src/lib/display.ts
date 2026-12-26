@@ -2,12 +2,14 @@ import type { SkillTrait } from './skillTraits';
 import { cardsData, CardData } from '../../data/cards';
 import { generalsData } from '../../data/generals';
 import { kingdomWarsCardData } from './kingdomWarsCards';
+import { packCardData } from './packs';
 import { kingdomWarsDifferenceNote, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { skillIdOf } from './skillId';
 import { baseSkillId, lookupWithBase } from './kingdomWarsBase';
 import { kingdomWarsGeneralId, baseGeneralId, isKingdomWarsGeneralId } from './generalIds';
 import viCards from '../../data/locales/vi/cards.json';
 import viKingdomWarsCards from '../../data/locales/vi/kingdom-wars-cards.json';
+import viPackCards from '../../data/locales/vi/pack-cards.json';
 import viGenerals from '../../data/locales/vi/generals.json';
 import viKingdomWarsGenerals from '../../data/locales/vi/kingdom-wars-generals.json';
 import viProse from '../../data/locales/vi/prose.json';
@@ -31,6 +33,9 @@ const KINGDOM_WARS_CARD_TEXT: Record<string, Record<string, CardTranslation>> = 
 export function kingdomWarsCardTranslation(id: string, locale: string): CardTranslation | null {
   return lookup(KINGDOM_WARS_CARD_TEXT, locale)?.[id] ?? null;
 }
+
+// Names and text of the cards only an add-on pack has.
+const PACK_CARD_TEXT: Record<string, Record<string, CardTranslation>> = { vi: viPackCards };
 
 // The Kingdom Wars deck's Generals, by their id (which is Identity's id when Identity has the General, so the
 // two tables never mix: a Kingdom Wars entry always reads its own file). Everything a translation can hold
@@ -145,7 +150,7 @@ export function cardDisplayData(id: string, locale = 'en'): CardDisplayData | nu
 }
 function kingdomWarsDisplayData(id: string, locale: string): CardDisplayData | null {
   const data = kingdomWarsCardData(id);
-  if (!data) return null;
+  if (!data) return packDisplayData(id, locale);
   const translated = kingdomWarsCardTranslation(id, locale);
   return {
     name: translated?.name ?? data.name,
@@ -157,10 +162,25 @@ function kingdomWarsDisplayData(id: string, locale: string): CardDisplayData | n
   };
 }
 
+function packDisplayData(id: string, locale: string): CardDisplayData | null {
+  const data = packCardData(id);
+  if (!data) return null;
+  const translated = lookup(PACK_CARD_TEXT, locale)?.[id];
+  return {
+    name: translated?.name ?? data.name,
+    category: data.category,
+    subtype: data.subtype,
+    range: data.range,
+    mount: data.mount,
+    text: translated?.text ?? data.text,
+  };
+}
+
 // What an optional ability does, for its ask, in the game's own terms.
 // '{target}' stands for the seat it is aimed at.
 const ABILITY_HINTS: Record<string, string> = {
   'eight-trigrams': 'Judge: on red, it counts as a Dodge',
+  breastplate: 'Discard it to prevent the damage',
   'gender-swords': "{target} discards a hand card or lets you draw 1 card",
   axe: 'Discard 2 cards to make your Slash hit {target}',
   'green-dragon-blade': 'Play another Slash at {target}',
@@ -481,6 +501,10 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'alliance/swap': { prompt: 'Choose cards to discard for Alliance', confirm: 'Discard' },
   'brilliant-scheme/recipient': { prompt: 'Choose a seat to give the card to', confirm: 'Give' },
   'draw-take': { prompt: 'Choose up to 2 seats to take a hand card from', confirm: 'Take' },
+  'jade-seal-target': { prompt: 'Choose a seat to use Ascertain on', confirm: 'Choose' },
+  'threaten-emperor-turn': { prompt: 'Discard a hand card to take an extra turn', confirm: 'Discard', cancel: 'No Extra Turn' },
+  'wooden-ox-store': { prompt: 'Choose a hand card to put under Wooden Ox', confirm: 'Put Under' },
+  'wooden-ox-pass': { prompt: 'You may move Wooden Ox to another seat', confirm: 'Move', cancel: 'Keep It' },
   'move-card': { prompt: 'Choose a seat to move a card from', confirm: 'Choose' },
   'kingdomWars:swift-and-deadly/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:dauntless/discarded': { prompt: 'Choose a Basic card from your hand to discard', confirm: 'Discard' },

@@ -103,7 +103,8 @@ the new state, so one turn walks down the ladder many times.
 1. **Peach** when below max HP (always; the Stage 1 "only at 2 HP or with
    more cards than HP" rule is off).
 2. **Equipment** into an empty slot. It never swaps a worn weapon or armour
-   (the upgrade rule is off).
+   (the upgrade rule is off). Registry rules may go first: Iron Armor may
+   replace other armour, and Jade Seal a Wooden Ox with no other card under it.
 3. **Draw Two**, then **Peach Garden** when hurt.
 4. **Early registry rules** (Amass, Ally Far Attack Near, Harvest, Femme
    Fatale), then early legacy active skills (`ACTIVE_ORDER.early` in
@@ -125,7 +126,8 @@ the new state, so one turn walks down the ladder many times.
 11. **Coerce** when both the weapon holder and the victim are attackable.
 12. **Late registry rules** (Ascertain, Chains, Blaze, Impetus for Conflicts,
     Benevolence), then late legacy active skills (`ACTIVE_ORDER.late`).
-13. **End the phase.**
+13. **Last registry rules** (Threaten Emperor, which ends the phase itself).
+14. **End the phase.**
 
 A conversion is used only if the least useful cards it would take contain no
 Peach (`conversionSpare`). A bluffing claim (Bewilder) is made only with more
@@ -286,6 +288,28 @@ switches (`ResponseRules` in `responses.ts`) are all off in `rule-based`.
 | Femme Fatale | Whenever offered |
 | Impetus for Conflicts | When a foe shows both Generals and the bot holds an Equipment card it would not equip; picks the higher-valued General |
 | Benevolence | When an ally exists and it holds more than 3 cards, or is hurt and can reach 3 given this turn |
+
+**The table-rule Tools** of the Strategic Advantage pack (`rules/strategic-advantage.ts`):
+
+- **Lure Tiger:** Early, only when the bot holds a Sha with no target in range and luring brings a foe into range. It lures as few seats as that takes.
+- **Burning Camps:** When more foes than allies burn, itself counted as an ally. Never when it could die, or when chains would carry the fire to its side.
+- **Imperial Order:** When its targets are neither the bot nor a known ally. As a target the bot reveals, else discards Equipment, else loses 1 HP.
+- **Threaten Emperor:** Last in the turn, if a hand card will be left. It then discards its least useful card for the extra turn.
+- **Sky Scorcher:** A Sha goes at every foe the pick allows, best first.
+
+**The Treasures** of the Strategic Advantage pack (`rules/treasures.ts`):
+
+- **Jade Seal:** Worn early. Its Ascertain looks at a foe with a hidden General, else another foe, else an ally.
+- **Wooden Ox:**
+  - **Storing:** Late in the turn, and only while the bot holds more cards than its hand limit. It stores the card it would discard first.
+  - **Moving:** To the ally with the fewest hand cards, if that is at most 1. Otherwise the bot keeps it. Never to a foe.
+- **Cards under the Ox** count as cards the bot can play and answer with (`usableHandCards`), not toward its hand count.
+
+**Alliance marks** of the Strategic Advantage pack (`rules/alliance-marks.ts`):
+
+- **When:** Late in the turn, before Wooden Ox, and only if the bot draws in return. Never when a single living player who is not an ally is left.
+- **What:** Up to three marked cards, the least useful first. Never a Peach.
+- **Who:** A truce partner first, else the player the bot would attack last.
 
 **Waste checks** (`waste.ts`, rules A and B, on through `noWaste`). Facts come
 from content (`wouldStop`, `extraCostOf` in

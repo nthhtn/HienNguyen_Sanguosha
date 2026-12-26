@@ -8,6 +8,8 @@ export const TABLE_RADIUS_Y = 38;
 // A seat tile's size at scale 1, in px (seat-tile.ts), rounded up.
 export const TILE_WIDTH = 455;
 export const TILE_HEIGHT = 270;
+// How much wider a tile with a Treasure slot is, in px, rounded up.
+export const TREASURE_COLUMN_WIDTH = 24;
 // Space kept between tiles, and between a tile and the table's edge, in px.
 const EDGE_GAP = 6;
 // Room kept between a tile and the table's border, in px: a turn owner's
@@ -47,12 +49,12 @@ interface Box { left: number; right: number; top: number; bottom: number }
 // The viewer's own seat is not on the table (it sits in the board's corner), so
 // it takes no room here. Sizes the other seat tiles to a table of `width` x `height` px: the largest
 // scale at which every tile stays inside the table, no two tiles overlap, and
-// the centre keeps room for the current action sequence.
-export function fitTable(width: number, height: number, seatCount: number, room: CentreRoom = DEFAULT_CENTRE, maxScale = 1): TableFit {
+// the centre keeps room for the current action sequence. `tileWidth`: a tile's width at scale 1.
+export function fitTable(width: number, height: number, seatCount: number, room: CentreRoom = DEFAULT_CENTRE, maxScale = 1, tileWidth = TILE_WIDTH): TableFit {
   const seats = Array.from({ length: seatCount }, (_, index) => ({ id: String(index), index }));
-  let fit = layoutAt(MIN_SCALE, width, height, seats, room);
+  let fit = layoutAt(MIN_SCALE, width, height, seats, room, tileWidth);
   for (let scale = Math.min(1, maxScale); scale > MIN_SCALE; scale -= SCALE_STEP) {
-    const candidate = layoutAt(scale, width, height, seats, room);
+    const candidate = layoutAt(scale, width, height, seats, room, tileWidth);
     if (candidate.fits) {
       fit = candidate;
       break;
@@ -61,8 +63,8 @@ export function fitTable(width: number, height: number, seatCount: number, room:
   return { scale: fit.scale, radiusX: fit.radiusX, radiusY: fit.radiusY, centreWidth: fit.centreWidth, centreHeight: fit.centreHeight, centreY: fit.centreY };
 }
 
-function layoutAt(scale: number, width: number, height: number, seats: { id: string; index: number }[], room: CentreRoom): TableFit & { fits: boolean } {
-  const tileW = TILE_WIDTH * scale;
+function layoutAt(scale: number, width: number, height: number, seats: { id: string; index: number }[], room: CentreRoom, tileWidth = TILE_WIDTH): TableFit & { fits: boolean } {
+  const tileW = tileWidth * scale;
   const tileH = TILE_HEIGHT * scale;
   const radiusX = 50 - ((tileW / 2 + BORDER_PAD_X) / width) * 100;
   const radiusY = 50 - ((tileH / 2 + BORDER_PAD_Y) / height) * 100;

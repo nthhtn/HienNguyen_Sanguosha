@@ -80,6 +80,15 @@ describe('RoundTable', () => {
     expect(render(state({ seats: seats(6) })).querySelector('.table')!.classList).not.toContain('crowded');
   });
 
+  it('plans wider tiles once a seat has a Treasure slot, so they stay clear of the edge', () => {
+    // The middle of the leftmost seat, in percent: further in for a wider tile.
+    const leftmost = (s: GameState) => Math.min(...[...render(s, 'seat-0').querySelectorAll<HTMLElement>('.seat')].map((e) => parseFloat(e.style.left)));
+    const four = [0, 1, 2, 3].map((i) => seat(`seat-${i}`, i));
+    const plain = leftmost(state({ seats: four }));
+    const withTreasure = leftmost(state({ seats: four.map((x) => ({ ...x, underTreasure: { zoneId: `${x.id}:treasure` } })) }));
+    expect(withTreasure).toBeGreaterThan(plain);
+  });
+
   it('renders a tile for every seat but the viewer’s, which sits in the board corner', () => {
     const el = render(state(), 'seat-1');
     expect(el.querySelectorAll('app-seat-tile')).toHaveLength(2);

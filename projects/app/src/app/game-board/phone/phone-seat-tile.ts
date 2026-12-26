@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { BOT_NAME_PREFIX } from 'protocol';
-import { CardInstance, EQUIP_SLOTS, EquipSlot, GeneralInstance, Seat, generalSlots } from 'engine';
+import { CardInstance, GeneralInstance, Seat, generalSlots } from 'engine';
 import { AMBITIONIST_ICON_URL, equipSlotOf, generalFaceUrl, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, seatForce } from '../../labels';
@@ -14,16 +14,12 @@ import type { SeatCue } from '../playback/seat-cues';
 import { ShownDamage } from '../damage-effects';
 import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
+import { shownSlots, SLOT_ICONS, underCountText } from '../equip-slots';
+import { BigKingdomCrown } from '../big-kingdom-crown';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
 
-export const SLOT_ICONS: Record<EquipSlot, { label: MessageKey; icon: string }> = {
-  weapon: { label: 'slot.weapon', icon: 'gavel' },
-  armor: { label: 'slot.armor', icon: 'shield' },
-  defensiveMount: { label: 'slot.defensiveMount', icon: 'add' },
-  offensiveMount: { label: 'slot.offensiveMount', icon: 'remove' },
-};
 // The HP ramp has this many icons (hpIconUrls in content).
 const MAX_HP_ICONS = 8;
 // Face crops are at most this many px square (spec 3g). Larger on screen uses the portrait instead of upscaling.
@@ -39,16 +35,20 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 }
 
 // One seat on the phone board, laid out to be read at arm's length (spec, "The phone board"): the name with up to three
-// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes. Nothing in it is
-// scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that opens Seat Details.
+// Judgment boxes, both Generals, HP and hand count with the chained mark, and four Equipment boxes (five with a
+// Treasure slot). Nothing in it is scaled down; a slim tile is narrower, not smaller. Every tile is one tap target that
+// opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
-  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <ng-template #body>
       <div class="name-row">
         @if (seat().allegiance === 'ambitionist') {
           <img class="ambitionist-mark" [src]="ambitionistIcon" [alt]="'label.kingdom.Ambitionist' | t" />
+        }
+        @if (bigKingdom()) {
+          <app-big-kingdom-crown />
         }
         <span class="name" [attr.title]="name()">{{ shownName() }}</span>
         @if (isBot()) {
@@ -104,7 +104,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
           <mat-icon class="chain-mark" [appTutorialAnchor]="anchor.chainBadge(seat().id)" role="img" [attr.aria-label]="'seat.chained' | t">link</mat-icon>
         }
       </div>
-      <div class="equipment" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
+      <div class="equipment" [class.with-treasure]="!!seat().underTreasure" [appTutorialAnchor]="anchor.equipment(seat().id)" [attr.aria-label]="'seat.equipment' | t">
         @for (s of slots(); track s.slot) {
           <span
             class="equip-box filled"
@@ -113,6 +113,10 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
             [attr.title]="'seat.slotTitle' | t: { slot: s.label, card: cardName(s.card) }"
           >
             <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon>
+            <!-- How many cards lie under a Treasure; the wearer opens them from Seat Details. -->
+            @if (s.slot === 'treasure' && underCount() > 0) {
+              <span class="under-count" role="img" [attr.aria-label]="underCountLabel()" [attr.title]="underCountLabel()">{{ underCount() }}</span>
+            }
           </span>
         }
       </div>
@@ -120,6 +124,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         <span class="stamp">{{ 'seat.eliminated' | t }}</span>
       } @else if (seat().retreat) {
         <span class="stamp retreat-stamp" role="status" [attr.aria-label]="'seat.retreatAria' | t">{{ 'seat.retreat' | t }} <small class="retreat-turns">{{ retreatTurns() }}</small></span>
+      } @else if (lured() && !showDying()) {
+        <span class="stamp" role="status">{{ 'seat.luredAway' | t }}</span>
       }
       @if (cue(); as c) {
         @if (c.floatText) {
@@ -145,6 +151,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .tile.turn-owner { border: 2px solid #e0a92e; box-shadow: 0 0 0 2px rgb(224 169 46 / 0.35); }
     .tile.responding { outline: 2px dashed var(--force, #e0a92e); outline-offset: -4px; }
     .tile.dimmed { opacity: 0.55; }
+    /* Lured away: everything but its stamp steps back. */
+    .lured > :not(.stamp, .float, .callout, .badges-across) { opacity: 0.45; }
     .tile.eliminated, .tile.retreating { filter: grayscale(1); }
     .tile.hit { animation: hit 0.4s; }
     @keyframes hit { 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
@@ -157,6 +165,8 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .role { flex: 0 0 auto; }
     .ambitionist-mark { flex: none; width: 14px; height: 14px; }
     .bot { flex: none; width: 16px; height: 16px; font-size: 16px; }
+    /* On the name row, which is the Kingdom's colour. */
+    app-big-kingdom-crown { flex: none; width: 16px; height: 16px; }
     .judgment { flex: none; display: inline-flex; gap: 2px; }
     .judgment-box { width: 12px; height: 16px; border: 1px solid rgb(255 255 255 / 0.8); border-radius: 3px; box-sizing: border-box; background: #e9d49a; }
     .generals { position: relative; flex: 1 1 auto; min-height: 0; display: flex; gap: 2px; padding: 0 5px; }
@@ -176,13 +186,17 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .hand { display: inline-flex; align-items: center; }
     .hand mat-icon { width: 14px; height: 14px; font-size: 14px; }
     .chain-mark { margin-left: auto; width: 16px; height: 16px; font-size: 16px; color: #4a443d; }
-    /* Four columns, one per slot; the row keeps its height when no slot holds a card. */
+    /* One column per slot, four or five; the row keeps its height when no slot holds a card. */
     .equipment { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-height: 18px; padding: 0 5px 4px; box-sizing: content-box; }
+    .equipment.with-treasure { grid-template-columns: repeat(5, 1fr); }
     .equip-box {
       min-width: 0; height: 18px; display: flex; align-items: center; justify-content: center;
       border: 1px solid #b9a37a; border-radius: 3px; box-sizing: border-box; background: #efe7d4; color: #2b2520;
     }
     .equip-box mat-icon { width: 14px; height: 14px; font-size: 14px; }
+    .under-count { font-size: 12px; font-weight: 700; line-height: 1; }
+    /* A slim tile's box has room for one of the two: the number. */
+    .slim .equip-box:has(.under-count) mat-icon { display: none; }
     .stamp {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
       padding: 0 6px; border: 2px solid #b23a2e; border-radius: 6px; background: rgb(251 247 236 / 0.9);
@@ -216,8 +230,15 @@ export class PhoneSeatTile {
   readonly isResponding = input(false);
   readonly isViewer = input(false);
   readonly isBot = input(false);
+  readonly bigKingdom = input(false);
+  // As SeatTile: away from the table until the end of the turn (Lure Tiger).
+  readonly away = input(false);
+  protected readonly lured = computed(() => this.away() && !this.seat().eliminated);
   readonly equipment = input<CardInstance[]>([]);
   readonly judgment = input<CardInstance[]>([]);
+  // How many cards lie under the seat's Treasure.
+  readonly underCount = input(0);
+  protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // As SeatTile: whether the seat is dying, when the parent knows; null: judged by its HP.
   readonly dying = input<boolean | null>(null);
   readonly cue = input<SeatCue | null>(null);
@@ -258,6 +279,7 @@ export class PhoneSeatTile {
       responding: this.isResponding(),
       eliminated: this.seat().eliminated,
       retreating: !!this.seat().retreat,
+      lured: this.lured(),
       dying: this.showDying(),
       dimmed: this.dimmed(),
       hit: cue?.impact === 'hit',
@@ -272,7 +294,7 @@ export class PhoneSeatTile {
   });
   // Only the slots that hold a card, each in its own fixed column so a lone mount does not slide to the left.
   protected readonly slots = computed(() =>
-    EQUIP_SLOTS.flatMap((slot, i) => {
+    shownSlots(this.seat()).flatMap((slot, i) => {
       const card = this.equipment().find((c) => equipSlotOf(c.definitionId) === slot);
       return card ? [{ slot, column: i + 1, label: this.i18n.t(SLOT_ICONS[slot].label), icon: SLOT_ICONS[slot].icon, card }] : [];
     })

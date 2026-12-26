@@ -1,6 +1,6 @@
 import { baseSkillId, equipSlotOf } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
@@ -1058,7 +1058,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     case 'dazzle':
       return spare.some((c) => c.suit === 'heart') && others(view, me).length > 0;
     case 'sow-discord': {
-      const males = others(view, me).filter((s) => genderOf(s, registry) === 'male');
+      const males = others(view, me).filter((s) => genderOf(s, registry) === 'male' && !isAway(view, s.id));
       return males.length >= 2 && males.some((s) => mayHarm(view, me, s, rank));
     }
     case 'kindness': {

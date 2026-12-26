@@ -29,7 +29,7 @@ export function wineWorthPlaying(shaTarget: Seat | undefined): boolean {
 }
 
 // R3: worth of a weapon or armor within its slot (higher is better). Crossbow lifts the Sha limit, which this bot uses.
-const ARMOR_ORDER = ['eight-trigrams', 'silver-lion', 'black-shield', 'wood-armor'];
+const ARMOR_ORDER = ['iron-armor', 'eight-trigrams', 'silver-lion', 'breastplate', 'black-shield', 'wood-armor'];
 const CROSSBOW_VALUE = 4;
 
 function equipValue(registry: ContentRegistry, definitionId: string): number {

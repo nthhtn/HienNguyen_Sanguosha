@@ -63,7 +63,8 @@ export function givenByEitherGeneral(view: GameState, seatId: string, skillId: s
   return (['main', 'deputy'] as const).reduce((n, slot) => n + givenThisTurn(view, { kind: 'general', seatId, slot, skillId }), 0);
 }
 
-// A seat's hand, as the bot's view has it (its own face up).
+// A seat's hand, as the bot's view has it (its own face up): for counts and costs. What the bot can play or answer
+// with also counts the cards under its Treasure (the engine's usableHandCards).
 export function handCards(view: GameState, seat: Seat): CardInstance[] {
   return view.zones.find((z) => z.id === seat.hand.zoneId)?.cards ?? [];
 }

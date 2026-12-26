@@ -86,6 +86,10 @@ export function seatCues(beat: PlannedBeat | null, centre: ResolutionCentre, tr:
     case 'ability':
       cue(visual.seatId)!.callout = { text: { text: abilityName(visual.abilityId, localeOf(tr)) }, tone: 'play' };
       break;
+    case 'gift':
+      cue(visual.seatId)!.callout = { text: msg(visual.count === 1 ? 'cue.gaveAlliance.one' : 'cue.gaveAlliance.other', { n: visual.count }), tone: 'play' };
+      cue(visual.toSeatId);
+      break;
     case 'saved':
       cue(visual.seatId);
       break;

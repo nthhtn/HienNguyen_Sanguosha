@@ -3,7 +3,7 @@ import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Action, CardInstance, ContentRegistry, GameState, Seat, isSeatDying } from 'engine';
+import { Action, CardInstance, ContentRegistry, GameState, Seat, isAway, isSeatDying } from 'engine';
 import { BattlefieldBackgrounds, battlefieldBackgroundCss } from '../../battlefield-background.service';
 import { I18n } from '../../i18n/i18n.service';
 import { Layout } from '../../layout.service';
@@ -41,8 +41,11 @@ const OWN_TILE_WIDTH = 150;
         [isTurnOwner]="seat.id === state().turn.ownerSeatId"
         [isResponding]="seat.id === respondingSeatId(state())"
         [isBot]="botSeatIds().includes(seat.id)"
+        [bigKingdom]="bigKingdomSeatIds().has(seat.id)"
+        [away]="isAway(state(), seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
+        [underCount]="zoneCards(seat.underTreasure?.zoneId ?? '').length"
         [dying]="dyingOf(seat)"
         [cue]="cues()[seat.id] ?? null"
         [damageEffect]="damageEffects()[seat.id] ?? null"
@@ -89,6 +92,8 @@ const OWN_TILE_WIDTH = 150;
           class="hand"
           fit="overlap"
           [cards]="hand()"
+          [underCards]="underCards()"
+          [underLabel]="underLabel()"
           [actions]="handActions()"
           [state]="state()"
           [registry]="registry()"
@@ -170,14 +175,19 @@ const OWN_TILE_WIDTH = 150;
 })
 export class PhoneBoard {
   protected readonly respondingSeatId = respondingSeatId;
+  protected readonly isAway = isAway;
   protected readonly ownTileWidth = OWN_TILE_WIDTH;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);
+  readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
   readonly resolving = input(false);
   readonly hand = input<CardInstance[]>([]);
+  // The cards under the viewer's Treasure, after the hand (see HandView).
+  readonly underCards = input<CardInstance[]>([]);
+  readonly underLabel = input('');
   readonly handActions = input<Action[]>([]);
   readonly boardActions = input<Action[]>([]);
   readonly skills = input<AvatarSkill[]>([]);
@@ -207,9 +217,9 @@ export class PhoneBoard {
   protected readonly sizes = computed(() => phoneSizes(this.room().width, this.room().height, this.seats()));
   protected readonly viewerSeat = computed(() => this.state().seats.find((s) => s.id === this.viewerSeatId()) ?? null);
   // Only the skills the engine offers now; the others would be disabled buttons taking room.
-  // The hand card picked with a tap; none once it has left the hand.
+  // The card of the hand row picked with a tap; none once it has left the row.
   protected readonly picked = signal<string | null>(null);
-  protected readonly pickedCard = computed(() => this.hand().find((c) => c.instanceId === this.picked()) ?? null);
+  protected readonly pickedCard = computed(() => [...this.hand(), ...this.underCards()].find((c) => c.instanceId === this.picked()) ?? null);
   protected readonly pickedCardVm = computed(() => {
     const card = this.pickedCard();
     return card ? handCardViewModels([card], this.handActions(), this.state(), this.registry(), this.i18n.translator)[0] : null;

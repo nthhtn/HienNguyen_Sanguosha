@@ -4,13 +4,14 @@ import { skillTraits, type SkillTrait } from './skillTraits';
 import { GENERAL_SKILLS } from './generals';
 import { buildContentRegistry } from './registry';
 import { DEFAULT_DECK_ID } from './decks';
+import { packCardData, packDeckEntries } from './packs';
 import type { DeckId } from './decks';
 import kingdomWarsCards from '../../data/decks/kingdom-wars/cards.json';
 import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015', 'StrategicAdvantage'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -80,8 +81,8 @@ export interface WikiCard {
   printings: NonNullable<CardData['printings']>;
   mount: NonNullable<CardData['mount']> | null;
   delayed: boolean;
-  // The pack an Identity card belongs to; null on a Kingdom Wars card, which has no pack.
-  expansion: Extract<WikiPack, 'Base' | 'EX' | 'Army'> | null;
+  // The pack an Identity card belongs to, or the add-on pack of a Kingdom Wars card; null on a card of the Kingdom Wars deck itself.
+  expansion: Extract<WikiPack, 'Base' | 'EX' | 'Army' | 'StrategicAdvantage'> | null;
   // Whether the game has behaviour for the card (in the Kingdom Wars deck, the same test).
   inGame: boolean;
   deck: DeckId;
@@ -131,9 +132,14 @@ function allWikiGenerals(): WikiGeneral[] {
     .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || releaseRank(a) - releaseRank(b) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));
 }
 
-export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT_DECK_ID): WikiCard[] {
-  return deck === 'kingdomWars' ? kingdomWarsWikiCards(category) : identityWikiCards(category);
+// `addOnPackIds` are the add-on packs the build shows (`libraryAddOnPackIds`): those with cards of their own add them to the
+// Kingdom Wars deck's. None of them changes the Identity deck.
+export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT_DECK_ID, addOnPackIds: readonly string[] = []): WikiCard[] {
+  return deck === 'kingdomWars' ? kingdomWarsWikiCards(category, addOnPackIds) : identityWikiCards(category);
 }
+
+// The Wiki's name for each add-on pack that has cards (wiki.spec.ts fails for a pack with cards and none here).
+export const CARD_PACKS: Record<string, 'StrategicAdvantage'> = { strategicAdvantage: 'StrategicAdvantage' };
 
 interface KingdomWarsCardData {
   nameZh: string;
@@ -149,12 +155,12 @@ interface KingdomWarsCardData {
 
 // The Kingdom Wars deck's cards. A card Identity also has takes its English name and
 // text from Identity's data; a card it lacks takes its name from ids.json and its text from texts.en.json.
-function kingdomWarsWikiCards(category: WikiCard['category']): WikiCard[] {
+function kingdomWarsWikiCards(category: WikiCard['category'], addOnPackIds: readonly string[]): WikiCard[] {
   const registry = buildContentRegistry();
   const english = kingdomWarsEnglish as Record<string, string>;
   const ids = kingdomWarsIds as Record<string, { id: string; name: string }>;
   const subtypeRank = (c: WikiCard) => (c.subtype === null ? -1 : SUBTYPE_ORDER.indexOf(c.subtype));
-  return (kingdomWarsCards.cards as KingdomWarsCardData[])
+  const deckCards = (kingdomWarsCards.cards as KingdomWarsCardData[])
     .filter((card) => card.category === category)
     .map((card): WikiCard => {
       const fromIdentity: CardData | undefined = card.identityCardId ? cardsData[card.identityCardId] : undefined;
@@ -174,8 +180,43 @@ function kingdomWarsWikiCards(category: WikiCard['category']): WikiCard[] {
         inGame: registry.cards.has(card.cardId),
         deck: 'kingdomWars',
       };
-    })
-    .sort((a, b) => subtypeRank(a) - subtypeRank(b) || byName(a, b));
+    });
+  return addPackCards(deckCards, category, addOnPackIds, registry).sort((a, b) => subtypeRank(a) - subtypeRank(b) || byName(a, b));
+}
+
+// The deck's cards with each shown pack's added: more printings, tagged with the pack, on a card the deck already has,
+// and an entry of its own for a card only the pack has.
+function addPackCards(deckCards: WikiCard[], category: WikiCard['category'], addOnPackIds: readonly string[], registry: ReturnType<typeof buildContentRegistry>): WikiCard[] {
+  const cards = new Map(deckCards.map((card) => [card.id, card]));
+  for (const packId of addOnPackIds) {
+    const expansion = CARD_PACKS[packId];
+    for (const { cardId, printings } of packDeckEntries(packId)) {
+      const own = packCardData(cardId);
+      const copies = printings.map(({ suit, rank, alliance }) => ({ suit, rank, ...(alliance ? { alliance } : {}) }));
+      const existing = cards.get(cardId);
+      if (existing) {
+        cards.set(cardId, { ...existing, printings: [...existing.printings, ...copies.map((copy) => ({ ...copy, expansion }))] });
+      } else if (own?.category === category) {
+        cards.set(cardId, {
+          id: own.id,
+          name: own.name,
+          nameZh: own.nameZh,
+          category: own.category,
+          subtype: own.subtype,
+          text: own.text,
+          range: own.range,
+          count: copies.length,
+          printings: copies,
+          mount: own.mount,
+          delayed: false,
+          expansion,
+          inGame: registry.cards.has(own.id),
+          deck: 'kingdomWars',
+        });
+      }
+    }
+  }
+  return [...cards.values()];
 }
 
 function identityWikiCards(category: WikiCard['category']): WikiCard[] {
@@ -277,6 +318,6 @@ const CARD_TABS: Record<WikiCard['category'], (cards: WikiCard[]) => WikiTab<Wik
   tool: toolTabs,
 };
 
-export function wikiCardTabs(category: WikiCard['category'], deck: DeckId = DEFAULT_DECK_ID): WikiTab<WikiCard>[] {
-  return CARD_TABS[category](wikiCards(category, deck));
+export function wikiCardTabs(category: WikiCard['category'], deck: DeckId = DEFAULT_DECK_ID, addOnPackIds: readonly string[] = []): WikiTab<WikiCard>[] {
+  return CARD_TABS[category](wikiCards(category, deck, addOnPackIds));
 }

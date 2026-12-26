@@ -1,6 +1,7 @@
-import { livingSeatOrderFrom, isInPlay } from 'engine';
+import { isAway, livingSeatOrderFrom, isInPlay } from 'engine';
 import { anyRevealed } from 'engine';
 import type { ContentRegistry, GameState, GeneralOwner, Kingdom, Seat } from 'engine';
+import { activeAbilities } from './abilities';
 
 /** The seat's exposed Kingdom, or null while it has none: hidden, or no General revealed yet. Read live from the Seat. */
 export function exposedKingdom(state: GameState, seatId: string): Exclude<Kingdom, 'hidden'> | null {
@@ -40,15 +41,20 @@ export function isAmbitionist(state: GameState, seat: Seat): boolean {
   return seat.kingdom !== 'hidden' && seatsInKingdom(state, seat.kingdom) >= kingdomCap(state);
 }
 
-/** Living exposed seats per Kingdom (an Ambitionist has no exposed Kingdom, so is no group's member). */
-export function exposedKingdomCounts(state: GameState): Map<string, number> {
+/** Living seats per group, as `groupOf` names each seat's; a seat with none (null) is not counted. */
+function countSeats(state: GameState, groupOf: (seatId: string) => string | null): Map<string, number> {
   const counts = new Map<string, number>();
   for (const seat of state.seats) {
     if (!isInPlay(seat)) continue;
-    const kingdom = exposedKingdom(state, seat.id);
-    if (kingdom !== null) counts.set(kingdom, (counts.get(kingdom) ?? 0) + 1);
+    const group = groupOf(seat.id);
+    if (group !== null) counts.set(group, (counts.get(group) ?? 0) + 1);
   }
   return counts;
+}
+
+/** Living exposed seats per Kingdom (an Ambitionist has no exposed Kingdom, so is no group's member). */
+export function exposedKingdomCounts(state: GameState): Map<string, number> {
+  return countSeats(state, (seatId) => exposedKingdom(state, seatId));
 }
 
 /** The Kingdom a General's own skill reads for its owner: the seat's own once it has one, else the slot General's (a hidden General's skill reveals it on use). */
@@ -63,4 +69,43 @@ export function ownKingdom(state: GameState, owner: GeneralOwner, registry: Cont
 /** Like `ownKingdom`, but an Ambitionist's group of one (the same string `exposedGroup` gives its seat) instead of null. */
 export function ownGroup(state: GameState, owner: GeneralOwner, registry: ContentRegistry): string | null {
   return state.seats.find((x) => x.id === owner.seatId)?.allegiance === 'ambitionist' ? `ambitionist:${owner.seatId}` : ownKingdom(state, owner, registry);
+}
+
+export type KingdomSize = 'big' | 'small';
+
+/** The groups (exposedGroup strings) that are big Kingdoms now: the largest shown, if it has 2 or more living players; ties are all big. A shown player with an `onlyBigKingdom` ability (Jade Seal) makes its own the only one. */
+export function bigKingdoms(state: GameState, registry: ContentRegistry): ReadonlySet<string> {
+  for (const seat of state.seats) {
+    const group = isInPlay(seat) ? exposedGroup(state, seat.id) : null;
+    if (group !== null && activeAbilities(state, seat.id, registry).some((a) => a.modifiers?.onlyBigKingdom)) return new Set([group]);
+  }
+  const counts = countSeats(state, (seatId) => exposedGroup(state, seatId));
+  const largest = Math.max(0, ...counts.values());
+  return new Set(largest < 2 ? [] : [...counts.keys()].filter((group) => counts.get(group) === largest));
+}
+
+/** Whether the seat's shown Kingdom is big or small; null for a seat out of play, with no Kingdom shown, or while no Kingdom is big. */
+export function kingdomSize(state: GameState, seatId: string, registry: ContentRegistry): KingdomSize | null {
+  if (!state.seats.some((s) => s.id === seatId && isInPlay(s))) return null;
+  const group = exposedGroup(state, seatId);
+  const big = bigKingdoms(state, registry);
+  if (group === null || big.size === 0) return null;
+  return big.has(group) ? 'big' : 'small';
+}
+
+/** Living seats of that size, in turn order from `fromSeatId`. */
+export function seatsOfSize(state: GameState, size: KingdomSize, fromSeatId: string, registry: ContentRegistry): string[] {
+  return livingSeatOrderFrom(state, fromSeatId).filter((id) => kingdomSize(state, id, registry) === size);
+}
+
+/** The seat's formation: the players of its shown Kingdom who sit in one unbroken row with it, in seat order round the table. The eliminated and those away from the table are passed over. With no Kingdom shown, or as an Ambitionist, a row of one. */
+export function formationOf(state: GameState, seatId: string): string[] {
+  const kingdom = exposedKingdom(state, seatId);
+  if (kingdom === null) return [seatId];
+  const others = livingSeatOrderFrom(state, seatId).filter((id) => id !== seatId && !isAway(state, id));
+  const breaks = (ids: string[]) => ids.findIndex((id) => exposedKingdom(state, id) !== kingdom);
+  const after = breaks(others);
+  if (after === -1) return [seatId, ...others]; // the whole table
+  const before = breaks([...others].reverse());
+  return [...others.slice(others.length - before), seatId, ...others.slice(0, after)];
 }

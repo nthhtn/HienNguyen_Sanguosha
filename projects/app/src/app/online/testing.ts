@@ -40,6 +40,11 @@ export const MODE_OFFERS: ModeOffer[] = [
   { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 8 } },
 ];
 
+// Guozhan as a development server offers it, with the Strategic Advantage add-on beside Kingdom Wars.
+export const EXPANSION_OFFERS: ModeOffer[] = MODE_OFFERS.map((offer) =>
+  offer.id === 'guozhan' ? { ...offer, packs: [...offer.packs, { id: 'strategicAdvantage', developmentOnly: true, addOn: true }] } : offer
+);
+
 // The development-only Landlord mode, as the server offers it: three seats, no add-ons.
 export const LANDLORD_OFFER: ModeOffer = { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } };
 

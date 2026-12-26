@@ -1,5 +1,5 @@
 import type { Abilities, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState } from 'engine';
-import { skillsInPlay } from 'engine';
+import { isAway, skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
 
@@ -44,10 +44,11 @@ export function armorIgnored(state: GameState, damage: Damage, registry: Content
   return activeAbilities(state, damage.source.seatId, registry).some((a) => a.modifiers?.ignoresArmor) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
 }
 
-// Whether `cardId` can't target `seatId`: an ability of its says so (Wood
+// Whether `cardId` can't target `seatId`: it is away from the table (Lure Tiger), or an ability of its says so (Wood
 // Armor, Humility), says so while its hand is empty (Empty City), or says so
 // of black Tools (Curtain; `colour` is the colour the Tool is used as).
 export function untargetableBy(state: GameState, seatId: string, cardId: string, registry: ContentRegistry, colour?: 'red' | 'black' | 'none'): boolean {
+  if (isAway(state, seatId)) return true;
   const seat = state.seats.find((s) => s.id === seatId);
   const handEmpty = !seat || (state.zones.find((z) => z.id === seat.hand.zoneId)?.cards.length ?? 0) === 0;
   const isTool = registry.cards.get(cardId)?.category === 'tool';
@@ -85,6 +86,13 @@ export function peachLockedTo(state: GameState, registry: ContentRegistry): stri
 // Whether `seatId`'s Tools ignore distance (Wondrous Talent).
 export function toolsIgnoreDistance(state: GameState, seatId: string, registry: ContentRegistry): boolean {
   return activeAbilities(state, seatId, registry).some((a) => a.modifiers?.toolsIgnoreDistance);
+}
+
+// Whether `owner`'s card is still worn by its seat.
+export function isWornBy(state: GameState, owner: AbilityOwner): boolean {
+  if (owner.kind !== 'equipment') return false;
+  const zoneId = state.seats.find((s) => s.id === owner.seatId)?.equipped.zoneId;
+  return !!state.zones.find((z) => z.id === zoneId)?.cards.some((c) => c.instanceId === owner.cardInstanceId);
 }
 
 // The worn card behind an equipment owner, wherever it now lies.

@@ -1,4 +1,4 @@
-import { CardInstance, Effect, EngineEvent, GameState } from 'engine';
+import { CardInstance, Effect, EngineEvent, GameState, usableHandCards } from 'engine';
 import { baseSkillId, cardDisplayData } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, judgmentReaderName, seatName, shownCardId, targetLabel } from '../labels';
@@ -33,7 +33,7 @@ function askedCardName(state: GameState, tr: Translator, viewerSeatId?: string):
   const pending = state.pendingResponse;
   const allowed = pending?.allowedCardIds;
   if (!allowed?.length) return tr('response.anyCard');
-  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? (state.zones.find((z) => z.kind === 'hand' && z.ownerSeatId === viewerSeatId)?.cards ?? []) : [];
+  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? usableHandCards(state, viewerSeatId) : [];
   return cardName({ definitionId: allowed.find((id) => hand.some((c) => c.definitionId === id)) ?? allowed[0] }, tr);
 }
 
@@ -147,8 +147,7 @@ export function describeResponse(
     const self = dyingId === viewerSeatId;
     const needed = 1 - hp;
     // Wine is offered only to the dying seat itself; name it when you hold one.
-    const viewerHand = state.zones.find((z) => z.kind === 'hand' && z.ownerSeatId === viewerSeatId)?.cards ?? [];
-    const canDrink = self && !!pending.allowedCardIds?.includes('wine') && viewerHand.some((c) => c.definitionId === 'wine');
+    const canDrink = self && !!pending.allowedCardIds?.includes('wine') && usableHandCards(state, viewerSeatId).some((c) => c.definitionId === 'wine');
     const peach = cardName({ definitionId: 'peach' }, tr);
     const who = self ? tr('response.yourself') : name(dyingId);
     const ask = canDrink
@@ -322,6 +321,7 @@ export function waitingLine(state: GameState, tr: Translator = englishTranslator
     return tr('response.waiting.ask', { seat: name(asking.seatId), what: abilityDisplayName(asking.reason.abilityId, tr) });
   }
   const choice = state.pendingChoice;
+  if (choice?.verb === 'pick') return tr('response.waiting.choose', { seat: name(choice.seatId) });
   if (choice) return tr('response.waiting.chooseCard', { seat: name(choice.seatId) });
   const pending = state.pendingResponse;
   if (!pending) return null;

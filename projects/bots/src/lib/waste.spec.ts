@@ -23,6 +23,10 @@ describe('waste: a visible stop (A1)', () => {
     const s = table({ 'seat-a:hand': [card('s1', 'sha', 'spade')], 'seat-b:equip': shield }, { kingdoms: alone });
     expect(decideWaste(s).kind).toBe('EndPhaseAction');
   });
+  it('is dropped the same when the Sha lies under a Treasure', () => {
+    const s = table({ 'seat-a:treasure': [card('s1', 'sha', 'spade')], 'seat-b:equip': shield }, { kingdoms: alone, treasures: true });
+    expect(decideWaste(s).kind).toBe('EndPhaseAction');
+  });
   it('the switch off still plays the Sha on the wearer', () => {
     const s = table({ 'seat-a:hand': [card('s1', 'sha', 'spade')], 'seat-b:equip': shield }, { kingdoms: alone });
     expect(decideWith(ruleBasedV5Policy, s)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 's1', targets: [{ kind: 'seat', seatId: 'seat-b' }] });

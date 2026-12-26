@@ -67,6 +67,14 @@ describe('MyGamesList', () => {
     expect(el.querySelectorAll('li.game button, li.game a')).toHaveLength(0);
   });
 
+  it('names the mode and packs on a line of their own, and leaves it out for an older game without them', async () => {
+    games.set([{ ...WON, setup: { modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] } }, LOST]);
+    const { el } = await render();
+    const rows = [...el.querySelectorAll('li.game')];
+    expect(rows[0].querySelector('.setup')?.textContent?.trim()).toBe('Guozhan · Kingdom Wars + Strategic Advantage');
+    expect(rows[1].querySelector('.setup')).toBeNull();
+  });
+
   it('shows why when it could not load', async () => {
     error.set(msg('error.registered_only'));
     const { el } = await render();

@@ -552,11 +552,11 @@ export const boldStrategy: SkillDefinition = {
       ],
     }),
   ],
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
     const { owner } = step;
     const seat = step.data?.['seat'] as string;
     if (step.step === 'strike') {
-      return [...discardMoves(state, [step.data?.['card'] as string]), used(owner, 'struck', seat), ...shaAt(state, BOLD_SHA, owner.seatId, [{ kind: 'seat', seatId: seat }], 0), skillStep(owner, 'spoils', { seat, since: state.log.length })];
+      return [...discardMoves(state, [step.data?.['card'] as string]), used(owner, 'struck', seat), ...shaAt(state, registry, BOLD_SHA, owner.seatId, [{ kind: 'seat', seatId: seat }], 0), skillStep(owner, 'spoils', { seat, since: state.log.length })];
     }
     const hurt = state.log.slice(step.data?.['since'] as number).some((e) => e.kind === 'DamageDealtEvent' && e.damage.source?.kind === 'seat' && e.damage.source.seatId === owner.seatId && e.damage.cause?.card?.as === 'sha');
     return !hurt && isLiving(state, owner.seatId) ? [used(owner, 'drew'), draw(owner.seatId, 1)] : [];

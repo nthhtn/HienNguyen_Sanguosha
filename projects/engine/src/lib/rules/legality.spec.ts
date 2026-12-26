@@ -186,3 +186,25 @@ describe('a target pick with a cap on some seats', () => {
     expect(pickAllows(pick, ['a'], 'a')).toBe(false); // already picked
   });
 });
+
+describe('a pick whose groups may not repeat', () => {
+  const seats = (...ids: string[]) => ids.map((seatId): Target => ({ kind: 'seat', seatId }));
+  const pick = (groups: { extra: number; far?: { ids: string[]; extra: number } }) =>
+    ({ eligibleIds: ['b', 'c', 'd', 'e'], min: 1, max: 4, groups: { of: { b: 'Wei', c: 'Wei', d: 'Shu', e: 'own:e' }, ...groups } });
+
+  it('takes one seat of each group', () => {
+    expect(fitsPick(pick({ extra: 0 }), seats('b', 'd', 'e'))).toBe(true);
+    expect(fitsPick(pick({ extra: 0 }), seats('b', 'c'))).toBe(false);
+    expect(pickAllows(pick({ extra: 0 }), ['b'], 'c')).toBe(false);
+    expect(pickAllows(pick({ extra: 0 }), ['b'], 'd')).toBe(true);
+  });
+
+  it('lets as many repeat a group as it has extras', () => {
+    expect(fitsPick(pick({ extra: 1 }), seats('b', 'c', 'd', 'e'))).toBe(true);
+  });
+
+  it('holds far seats to their own extras, a group’s first place going to a far one', () => {
+    expect(fitsPick(pick({ extra: 1, far: { ids: ['c'], extra: 0 } }), seats('b', 'c'))).toBe(true);
+    expect(fitsPick(pick({ extra: 1, far: { ids: ['b', 'c'], extra: 0 } }), seats('b', 'c'))).toBe(false);
+  });
+});

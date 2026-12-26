@@ -19,6 +19,8 @@ export interface GameSummary {
   result: GameResult | null;
   // The seat you played.
   yourSeat: string;
+  // The mode and content packs it was played with; absent on an older game that did not store them.
+  setup?: { modeId: string; contentPackIds: string[] };
 }
 
 // GET /api/me/games: your finished games, newest first.

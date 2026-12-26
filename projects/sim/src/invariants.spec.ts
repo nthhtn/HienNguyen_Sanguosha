@@ -1,5 +1,5 @@
 import { buildContentRegistry } from 'content';
-import { checkCompulsoryWhileHidden, checkInvariants, checkRestingState } from './invariants';
+import { checkCardPlacement, checkCompulsoryWhileHidden, checkInvariants, checkRestingState } from './invariants';
 import type { CardInstance, GameState, PendingArrangement, PendingSelection } from 'engine';
 
 function card(instanceId: string): CardInstance {
@@ -254,6 +254,54 @@ describe('equipment slot invariant', () => {
   });
 });
 
+describe('cards under a Treasure', () => {
+  const registry = buildContentRegistry();
+  const treasureState = (worn: string[], under: number) => {
+    const state = baseState({
+      zones: [
+        { id: 'seat-a:equip', kind: 'equip', ownerSeatId: 'seat-a', cards: worn.map((id) => ({ ...card(id), definitionId: id })) },
+        { id: 'seat-a:treasure', kind: 'pile', ownerSeatId: 'seat-a', secret: true, cards: Array.from({ length: under }, (_, i) => card(`under-${i}`)) },
+      ],
+    });
+    state.seats[0].underTreasure = { zoneId: 'seat-a:treasure' };
+    return state;
+  };
+
+  it('accepts a Wooden Ox with five cards under it, and a seat with no Treasure and nothing there', () => {
+    expect(checkCardPlacement(treasureState(['wooden-ox'], 5), registry)).toEqual([]);
+    expect(checkCardPlacement(treasureState([], 0), registry)).toEqual([]);
+  });
+
+  it('flags six cards under a Treasure', () => {
+    expect(checkCardPlacement(treasureState(['wooden-ox'], 6), registry)).toEqual(['Seat seat-a has 6 cards under its Treasure, over the limit of 5']);
+  });
+
+  it('flags a card under a seat that wears no Treasure', () => {
+    expect(checkCardPlacement(treasureState(['breastplate'], 1), registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+  });
+
+  it('flags cards left under while a Jade Seal is worn: it holds none', () => {
+    expect(checkCardPlacement(treasureState(['jade-seal'], 1), registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+    expect(checkCardPlacement(treasureState(['jade-seal'], 0), registry)).toEqual([]);
+  });
+
+  it('accepts cards left under in a finished game, which drops what was still queued', () => {
+    expect(checkCardPlacement({ ...treasureState([], 1), result: { endedAt: 1, winningSeatIds: ['seat-a'], losingSeatIds: [] } }, registry)).toEqual([]);
+  });
+
+  it('accepts cards still on their way out from under a lost Treasure, but only those', () => {
+    const state = treasureState([], 2);
+    state.resolutionQueue = [{ kind: 'MoveCardEffect', cardInstanceId: 'under-0', toZoneId: 'discardPile' }];
+    expect(checkCardPlacement(state, registry)).toEqual(['Seat seat-a has 1 card(s) under a Treasure it does not wear']);
+    state.resolutionQueue.push({ kind: 'MoveCardEffect', cardInstanceId: 'under-1', toZoneId: 'discardPile' });
+    expect(checkCardPlacement(state, registry)).toEqual([]);
+  });
+
+  it('is part of checkInvariants', () => {
+    expect(checkInvariants(treasureState(['wooden-ox'], 6), registry)).toContain('Seat seat-a has 6 cards under its Treasure, over the limit of 5');
+  });
+});
+
 describe('checkRestingState', () => {
   function restingState(phase: GameState['phase'], handSize = 0, combinedHp = 4): GameState {
     const base = baseState();
@@ -284,6 +332,25 @@ describe('checkRestingState', () => {
 
   it('accepts any phase once the game has ended', () => {
     expect(checkRestingState({ ...restingState('Draw'), result: { endedAt: 3, winningSeatIds: [], losingSeatIds: [] } })).toEqual([]);
+  });
+});
+
+describe('checkRestingState: a lured seat and a reveal block', () => {
+  const registry = buildContentRegistry();
+  const holding = (turn: Partial<GameState['turn']>): GameState => {
+    const base = baseState();
+    return {
+      ...base, phase: 'Play', turn: { turnNumber: 1, ownerSeatId: 'seat-a', extraTurnStack: [], ...turn },
+      zones: [{ id: 'seat-a:hand', kind: 'hand', ownerSeatId: 'seat-a', cards: [{ instanceId: 'w', definitionId: 'wine', suit: 'spade', rank: 3 }] }],
+    };
+  };
+
+  it('accepts a lured seat that is offered no card', () => {
+    expect(checkRestingState(holding({ away: ['seat-a'] }), registry)).toEqual([]);
+  });
+
+  it('flags a reveal block left with nothing resolving', () => {
+    expect(checkRestingState(holding({ revealBlocks: [{ key: 'k', seatIds: ['seat-a'] }] }), registry)).toEqual([expect.stringMatching(/1 reveal block\(s\) left/)]);
   });
 });
 

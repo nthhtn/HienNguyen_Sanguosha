@@ -187,4 +187,11 @@ export const BEAT_ANIMATIONS: LabAnimation[] = [
         },
       ]),
   }),
+  beat({
+    id: 'beat-gift',
+    title: 'preview.beat-gift.title',
+    description: 'preview.beat-gift.description',
+    params: [seatParam('seat', 'preview.param.seat', 'seat-0'), seatParam('target', 'preview.param.target', 'seat-1'), numberParam('count', 'preview.param.cards', 2)],
+    play: (t, p) => withEvents(t, [{ kind: 'AllianceCardsGivenEvent', seatId: seat(p, 'seat'), toSeatId: seat(p, 'target'), count: num(p, 'count') }]),
+  }),
 ];

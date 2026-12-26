@@ -1,5 +1,6 @@
-// Which Kingdom Wars cards and skills the bot knows how to play, other than through KINGDOM_WARS_RULES.
-// Every id in the deck must be in exactly one of KINGDOM_WARS_RULES, LEGACY_HANDLED or IGNORED (coverage.spec.ts).
+// Which Kingdom Wars (and Strategic Advantage) cards and skills the bot knows how to play, other than through
+// KINGDOM_WARS_RULES. Every id in the deck, and every registered pack card, must be in exactly one of
+// KINGDOM_WARS_RULES, LEGACY_HANDLED or IGNORED (coverage.spec.ts).
 
 // Handled by the existing ladder (rule-based.ts) or by skills.ts, fire.ts, forest.ts, mountain.ts, wind.ts,
 // responses.ts and card-play.ts. Passive equipment is here because the generic equip rule wears it.
@@ -10,9 +11,9 @@ export const LEGACY_HANDLED: readonly string[] = [
   'lightning', 'capture', 'starvation', 'break', 'steal', 'duel', 'coerce', 'draw-two', 'wuxie',
   'hail-of-arrows', 'barbarians', 'peach-garden',
   // Cards: Weapon, Armor and Mount; none asks for a decision, or the ladder handles the ask.
-  'crossbow', 'black-pommel', 'gender-swords', 'ice-sword', 'wu-six-swords', 'axe', 'serpent-spear', 'longbow',
+  'crossbow', 'black-pommel', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'gender-swords', 'ice-sword', 'wu-six-swords', 'axe', 'serpent-spear', 'longbow',
   'eight-trigrams', 'black-shield', 'silver-lion', 'wood-armor',
-  'shadow-runner', 'storm-runner', 'di-lu', 'da-yuan', 'red-hare', 'zi-xing',
+  'shadow-runner', 'storm-runner', 'di-lu', 'da-yuan', 'red-hare', 'zi-xing', 'jing-fan',
   // Skills (not compulsory, not Lord) with an active, a conversion or a trigger.
   'astrology', 'fire-strategy', 'see-through', 'fighting-saint',
   'kingdomWars:assembling-wisdom', 'kingdomWars:prudence', 'kingdomWars:divine-wisdom',

@@ -1,4 +1,4 @@
-import { fitTable, seatPlacements, TABLE_RADIUS_X, TABLE_RADIUS_Y, TILE_HEIGHT, TILE_WIDTH } from './table-layout';
+import { fitTable, seatPlacements, TABLE_RADIUS_X, TABLE_RADIUS_Y, TILE_HEIGHT, TILE_WIDTH, TREASURE_COLUMN_WIDTH } from './table-layout';
 
 const seats = (n: number) => Array.from({ length: n }, (_, index) => ({ id: `seat-${index}`, index }));
 
@@ -187,6 +187,30 @@ describe('fitTable', () => {
   ])('never leaves a %ix%i table with %i seats a smaller centre than before (was %i px²)', (width, height, n, before) => {
     const { fit } = centreAndTiles(width, height, n);
     expect(fit.centreWidth * fit.centreHeight).toBeGreaterThanOrEqual(before - 1);
+  });
+});
+
+describe('fitTable with a Treasure column', () => {
+  const wide = TILE_WIDTH + TREASURE_COLUMN_WIDTH;
+
+  it.each([
+    [1600, 700, 4],
+    [1440, 612, 5],
+    [1280, 520, 8],
+  ])('keeps the wider tiles inside a %ix%i table with %i seats, where the plain fit cuts them', (width, height, n) => {
+    // How far the wide tiles reach past the room kept for a turn owner's ring at the table's sides, in px.
+    const pastRing = (fit: ReturnType<typeof fitTable>) =>
+      Math.max(...seatPlacements(seats(n), 'seat-0', fit).map((p) => Math.abs(p.x / 100 - 0.5) * width + (wide * fit.scale) / 2)) - (width / 2 - 28);
+    expect(pastRing(fitTable(width, height, n, undefined, 1, wide))).toBeLessThanOrEqual(1e-6);
+    expect(pastRing(fitTable(width, height, n))).toBeGreaterThan(1);
+  });
+
+  it('is the same as today for the plain tile width', () => {
+    for (const [width, height, n] of [[1600, 700, 4], [1280, 432, 8], [900, 600, 8]]) {
+      expect(fitTable(width, height, n, undefined, 1, TILE_WIDTH)).toEqual(fitTable(width, height, n));
+    }
+    // Pinned: a table with no Treasure slot must not move.
+    expect(fitTable(1600, 700, 4)).toEqual({ scale: 1, radiusX: 34.03125, radiusY: 28.714285714285715, centreWidth: 622, centreHeight: 404, centreY: 492 });
   });
 });
 

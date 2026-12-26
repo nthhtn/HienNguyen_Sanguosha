@@ -12,6 +12,7 @@ export function toGameSummary({ game, yourSeatId }: UserGameRecord): GameSummary
     players: game.seats.map((s) => ({ seatId: s.seatId, name: s.name, kind: s.kind, ...(s.botNameId === undefined ? {} : { botNameId: s.botNameId }) })),
     result: game.result,
     yourSeat: yourSeatId,
+    ...(game.modeId === null || game.contentPackIds === null ? {} : { setup: { modeId: game.modeId, contentPackIds: [...game.contentPackIds] } }),
   };
 }
 

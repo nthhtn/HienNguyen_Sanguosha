@@ -43,10 +43,39 @@ describe('PhoneSeatTile', () => {
     expect(el.querySelector('.equipment')).not.toBeNull();
   });
 
+  it('has a column for a Treasure only for a seat with a pile under one', () => {
+    const equipment = [card('t1', 'jade-seal')];
+    const plain = render(testSeat('seat-3', 3));
+    expect(plain.querySelector('.equipment')!.classList).not.toContain('with-treasure');
+    const el = render(testSeat('seat-3', 3, { underTreasure: { zoneId: 'seat-3:treasure' } }), { equipment });
+    expect(el.querySelector('.equipment')!.classList).toContain('with-treasure');
+    const box = el.querySelector('.equip-box[data-slot="treasure"]') as HTMLElement;
+    expect(box.style.gridColumn).toBe('5');
+    expect(box.getAttribute('title')).toContain('Treasure');
+  });
+
+  it('shows how many cards lie under the Treasure, and nothing at 0', () => {
+    const seat = testSeat('seat-3', 3, { underTreasure: { zoneId: 'seat-3:treasure' } });
+    const equipment = [card('ox', 'wooden-ox')];
+    const count = render(seat, { equipment, underCount: 3 }).querySelector('.equip-box[data-slot="treasure"] .under-count')!;
+    expect(count.textContent!.trim()).toBe('3');
+    expect(count.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+    expect(render(seat, { equipment, underCount: 1 }).querySelector('.under-count')!.getAttribute('aria-label')).toBe('1 card under Wooden Ox');
+    expect(render(seat, { equipment }).querySelector('.under-count')).toBeNull();
+  });
+
   it('shows the chained mark only for a chained seat, with an accessible name', () => {
     expect(render(testSeat('seat-3', 3)).querySelector('.chain-mark')).toBeNull();
     const mark = render(testSeat('seat-3', 3, { chained: true })).querySelector('.chain-mark')!;
     expect(mark.getAttribute('aria-label')).toBe('Chained');
+  });
+
+  it('crowns a seat of a big Kingdom beside its name, and no other', () => {
+    const crown = render(testSeat('seat-3', 3), { bigKingdom: true }).querySelector('.name-row .big-kingdom')!;
+    expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(crown.getAttribute('role')).toBe('img');
+    expect(crown.querySelector('svg')).not.toBeNull();
+    expect(render(testSeat('seat-3', 3)).querySelector('.big-kingdom')).toBeNull();
   });
 
   it('marks an Ambitionist', () => {
@@ -68,6 +97,15 @@ describe('PhoneSeatTile', () => {
     expect(stamp.querySelector('.retreat-turns')!.textContent).toBe('1 turn left');
     expect(el.querySelector('.badges-across')).toBeNull();
     expect(render(testSeat('seat-3', 3, { retreat: { turnsLeft: 3 } })).querySelector('.retreat-turns')!.textContent).toBe('3 turns left');
+  });
+
+  it('stamps a lured player Lured Away, but only Eliminated once they are out (Lure Tiger)', () => {
+    const el = render(testSeat('seat-3', 3), { away: true });
+    expect(el.querySelector('.tile')!.classList).toContain('lured');
+    expect(el.querySelector('.stamp')!.textContent).toContain('Lured Away');
+    const out = render(testSeat('seat-3', 3, { eliminated: true }), { away: true });
+    expect(out.querySelector('.tile')!.classList).not.toContain('lured');
+    expect([...out.querySelectorAll('.stamp')].map((s) => s.textContent!.trim())).toEqual(['Eliminated']);
   });
 
   it("shows no form title on Lü Bu's tile, in either form", () => {

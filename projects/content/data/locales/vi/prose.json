@@ -1,6 +1,7 @@
 {
   "hints": {
     "eight-trigrams": "Phán xét: nếu là lá đỏ, nó tính là một Thiểm",
+    "breastplate": "Bỏ lá này để ngăn sát thương",
     "gender-swords": "{target} bỏ một lá bài trên tay hoặc để bạn rút 1 lá bài",
     "axe": "Bỏ 2 lá bài để Sát của bạn trúng {target}",
     "green-dragon-blade": "Đánh thêm một Sát vào {target}",
@@ -488,6 +489,24 @@
     "surrender": "Để {target} hồi Sinh lực, hoặc gây sát thương cho người trong tầm đánh của bạn"
   },
   "stepSelection": {
+    "jade-seal-target": {
+      "prompt": "Chọn một người chơi để dùng Tri Kỷ Tri Bỉ",
+      "confirm": "Chọn"
+    },
+    "threaten-emperor-turn": {
+      "prompt": "Bỏ một lá trên tay để có thêm một lượt",
+      "confirm": "Bỏ bài",
+      "cancel": "Không thêm lượt"
+    },
+    "wooden-ox-store": {
+      "prompt": "Chọn một lá trên tay để úp dưới Mộc Ngưu Lưu Mã",
+      "confirm": "Úp xuống"
+    },
+    "wooden-ox-pass": {
+      "prompt": "Bạn có thể chuyển Mộc Ngưu Lưu Mã cho người chơi khác",
+      "confirm": "Chuyển",
+      "cancel": "Giữ lại"
+    },
     "divine-anger/discarded": {
       "prompt": "Chọn 4 lá bài trên tay để bỏ",
       "confirm": "Bỏ bài"

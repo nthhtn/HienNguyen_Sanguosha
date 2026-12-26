@@ -122,8 +122,8 @@ export class PlayVsBotsDialog {
     try {
       const id = await this.rooms.createSolo({
         seatCount,
-        // Guozhan with Kingdom Wars is what the server assumes: say nothing about the mode then.
-        ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID ? {} : { modeId: this.modeId(), contentPackIds: [this.packId(), ...this.addOnPackIds()] }),
+        // Guozhan with Kingdom Wars and no add-on is what the server assumes: say nothing about the mode then.
+        ...(this.guozhan() && this.packId() === DEFAULT_DECK_ID && this.addOnPackIds().length === 0 ? {} : { modeId: this.modeId(), contentPackIds: [this.packId(), ...this.addOnPackIds()] }),
         rules: {
           ...(this.firstRevealDraw() ? { firstRevealDraw: true } : {}),
         },

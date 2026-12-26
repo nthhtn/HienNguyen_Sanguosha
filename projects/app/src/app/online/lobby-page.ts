@@ -13,7 +13,7 @@ import type { RoomMemberView, RoomRules, RoomSnapshot } from 'protocol';
 import { playerName } from '../labels';
 import { LobbySides, sidesNeededParams } from './lobby-sides';
 import { ModePicker } from './mode-picker';
-import { roomModeLabel } from './room-labels';
+import { roomModeLabel, roomPackLabel } from './room-labels';
 import { I18n } from '../i18n/i18n.service';
 import { TMsgPipe } from '../i18n/msg';
 import { TPipe } from '../i18n/t.pipe';
@@ -259,7 +259,10 @@ export class LobbyPage {
   protected readonly rulesSummary = computed(() => {
     const room = this.lobby.room();
     if (!room) return '';
-    const setup = this.i18n.t('lobby.setupSummary', { mode: roomModeLabel(room.modeId, this.i18n.translator) });
+    // The add-on packs follow the base pack; a guest has no picker to see them in.
+    const addOns = room.contentPackIds.slice(1).map((id) => roomPackLabel(id, this.i18n.translator));
+    const mode = [roomModeLabel(room.modeId, this.i18n.translator), ...addOns].join(' + ');
+    const setup = this.i18n.t('lobby.setupSummary', { mode });
     const seats = `${this.i18n.t('lobby.seats', { n: room.seatCount })} · ${setup}`;
     if (room.modeId !== 'guozhan' || room.seatCount < FIRST_REVEAL_MIN_SEATS) return seats;
     return this.i18n.t('lobby.rulesSummary', { seats, state: this.i18n.t(room.rules.firstRevealDraw ? 'lobby.on' : 'lobby.off') });

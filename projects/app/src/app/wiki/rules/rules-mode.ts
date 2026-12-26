@@ -13,6 +13,8 @@ export const SHARED_RULES_PAGES = ['overview', 'setup', 'turn', 'attack', 'judgm
 
 // The pages Identity has beyond the shared ones.
 const IDENTITY_OWN_PAGES = ['winning', 'lord-skills'];
+// The pages only Guozhan has.
+const GUOZHAN_OWN_PAGES = ['strategic-advantage'];
 const RULES_ROOT = '/wiki/rules';
 
 // The address of `page` in the mode `target` ('guozhan', 'identity' or 'other'), or that mode's Overview when it has no such page:
@@ -21,7 +23,8 @@ const RULES_ROOT = '/wiki/rules';
 export function rulesModeLink(target: string, page: string): string {
   if (target === 'other') return OTHER_RULES_ROOT;
   const root = target === 'identity' ? `${RULES_ROOT}/identity` : RULES_ROOT;
-  const has = (SHARED_RULES_PAGES as readonly string[]).includes(page) || (target === 'identity' && IDENTITY_OWN_PAGES.includes(page));
+  const own = target === 'identity' ? IDENTITY_OWN_PAGES : GUOZHAN_OWN_PAGES;
+  const has = (SHARED_RULES_PAGES as readonly string[]).includes(page) || own.includes(page);
   return `${root}/${has ? page : 'overview'}`;
 }
 
