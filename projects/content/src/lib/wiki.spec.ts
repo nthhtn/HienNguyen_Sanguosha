@@ -1,7 +1,7 @@
 import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { CARD_PACKS, equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { CARD_PACKS, equipmentTabs, generalSkillsInGame, inWikiGeneralOrder, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
 import { PACKS } from './modes/registry';
 import { packDeckEntries } from './packs';
 import { libraryAddOnPackIds } from './modes/registry';
@@ -40,7 +40,7 @@ describe('wikiGenerals', () => {
 
   it('puts Qun’s Lords first, by pack, then its other Generals by pack', () => {
     expect(generals.filter((g) => g.kingdom === 'Qun').map((g) => g.name)).toEqual([
-      'Zhang Jiao', 'Yuan Shao', 'Dong Zhuo', 'Diao Chan', 'Hua Tuo', 'Lu Bu', 'Yu Ji', 'Pang De', 'Yan Liang and Wen Chou', 'Jia Xu', 'Cai Wenji', 'Zuo Ci',
+      'Zhang Jiao', 'Yuan Shao', 'Dong Zhuo', 'Diao Chan', 'Hua Tuo', 'Lu Bu', 'Yu Ji', 'Pang De', 'Yan Liang & Wen Chou', 'Jia Xu', 'Cai Wenji', 'Zuo Ci',
     ]);
   });
 
@@ -101,6 +101,19 @@ describe('wikiGenerals', () => {
     expect([count('Base'), count('Wind'), count('Fire'), count('Forest'), count('Mountain')]).toEqual([25, 10, 10, 10, 10]);
     expect(generals.find((g) => g.id === 'cao-cao')!.expansion).toBe('Base');
     expect(generals.find((g) => g.id === 'dong-zhuo')!.expansion).toBe('Forest');
+  });
+});
+
+describe('inWikiGeneralOrder', () => {
+  it('orders Generals as the Identity Wiki does, whatever order they come in', () => {
+    const wiki = wikiGeneralTabs(['okf', 'god']).flatMap((t) => t.entries);
+    const wei = wiki.filter((g) => g.kingdom === 'Wei').map((g) => g.id);
+    expect(inWikiGeneralOrder([...wei].sort())).toEqual(wei);
+  });
+
+  it('puts a General only Kingdom Wars has after the base game and before the expansions', () => {
+    expect(wikiGenerals(['okf']).some((g) => g.id === 'yue-jin')).toBe(false);
+    expect(inWikiGeneralOrder(['cao-zhi', 'yue-jin', 'cao-cao'])).toEqual(['cao-cao', 'yue-jin', 'cao-zhi']);
   });
 });
 
@@ -403,6 +416,19 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
     expect(tabs.map((t) => t.key)).not.toContain('other');
     expect(tabs.find((t) => t.key === 'treasures')!.entries.map((c) => c.id)).toEqual(['jade-seal', 'wooden-ox']);
     expect(wikiCardTabs('equipment', 'kingdomWars').map((t) => t.key)).not.toContain('treasures');
+  });
+
+  it('lists the deck’s own cards before the pack’s in every tab, by name in each', () => {
+    for (const category of ['tool', 'equipment'] as const) {
+      const own = new Map(wikiCardTabs(category, 'kingdomWars').map((t) => [t.key, t.entries.map((c) => c.id)]));
+      for (const tab of wikiCardTabs(category, 'kingdomWars', PACK)) {
+        const base = own.get(tab.key) ?? [];
+        expect(tab.entries.slice(0, base.length).map((c) => c.id)).toEqual(base);
+        const extra = tab.entries.slice(base.length);
+        expect(extra.every((c) => c.expansion === 'StrategicAdvantage')).toBe(true);
+        expect(extra.map((c) => c.name)).toEqual(extra.map((c) => c.name).sort((a, b) => a.localeCompare(b)));
+      }
+    }
   });
 
   it('gives Slash the pack’s copies as extra ones, its own count unchanged', () => {

@@ -16,7 +16,7 @@ Rules for the Identity General Liu Feng (pack `okf`, year 2013). Written for the
 | Item | Vietnamese |
 |---|---|
 | Name | Lưu Phong |
-| Title | Hổ nhục đi đến cái chết |
+| Title | Kỵ hổ chi thương |
 | Fallen Heir | **Hãm tự:** Khi lượt của Lưu Phong bắt đầu, ông có thể chọn tối đa 2 người chơi khác, lấy từ mỗi người 1 lá bài và đặt lên thẻ Tướng của mình, gọi là "Nghịch". Người chơi khác có thể bỏ 2 lá "Nghịch" để tấn công Lưu Phong. |
 | Hint | Lấy 1 lá bài của tối đa 2 người chơi khác làm "Nghịch"; người khác bỏ 2 "Nghịch" để dùng Sát vào ông |
 

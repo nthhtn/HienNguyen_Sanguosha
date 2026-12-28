@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { artSetProvenance, DEFAULT_ART_SET, generalSkinForce, generalSkinUrl, type GeneralForce } from 'content';
+import { artSetProvenance, DEFAULT_ART_SET, generalSkinForce, generalSkinUrl, inWikiGeneralOrder, type GeneralForce } from 'content';
 import { artGeneralName } from '../art-general-name';
 import { ArtSets } from '../art-sets.service';
 import { I18n } from '../i18n/i18n.service';
@@ -9,8 +9,8 @@ import { TPipe } from '../i18n/t.pipe';
 
 const FORCES: readonly GeneralForce[] = ['Wei', 'Shu', 'Wu', 'Qun', 'God'];
 
-// One art set on the Art Sets page: its artwork as a gallery of the Generals it covers, grouped by Force, with a button
-// that makes it the global set. It only shows: one General's art is changed from that General's Wiki entry.
+// One art set on the Art Sets page: its artwork as a gallery of the Generals it covers, grouped by Force
+// in the Wiki's order (base game, then expansions), with a button that makes it the global set. It only shows: one General's art is changed from that General's Wiki entry.
 @Component({
   selector: 'app-art-set-gallery',
   imports: [MatButtonModule, TPipe],
@@ -80,9 +80,10 @@ export class ArtSetGallery {
     if (!entry) return null;
     const locale = this.i18n.locale();
     const total = catalog.sets[DEFAULT_ART_SET].portraits.length;
+    const portraits = inWikiGeneralOrder(entry.portraits);
     const groups = FORCES.map((force) => ({
       force,
-      generals: entry.portraits
+      generals: portraits
         .filter((general) => generalSkinForce(general) === force)
         .map((general) => ({
           id: general,

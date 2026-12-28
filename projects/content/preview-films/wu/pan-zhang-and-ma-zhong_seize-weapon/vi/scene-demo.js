@@ -1,4 +1,4 @@
-// Seize Weapon (Pan Zhang and Ma Zhong, Wu): damaged by a Sha, they discard 1 card and take the attacker's Weapon.
+// Seize Weapon (Pan Zhang & Ma Zhong, Wu): damaged by a Sha, they discard 1 card and take the attacker's Weapon.
 // Seats, cards, HP and ranges are made up (see the hand-over).
 const { seg, eo, eio, lerp } = kit;
 const place = (st, x, y, s, r, sx) => { st.transform = 'translate(' + (x - 65) + 'px,' + (y - 91) + 'px) rotate(' + r + 'deg) scale(' + s * (sx === undefined ? 1 : sx) + ',' + s + ')'; };
@@ -11,7 +11,7 @@ const W9 = [[0.2, 0.6, 2.0, 2.3], [2.3, 2.7, 3.9, 4.2], [4.2, 4.6, 99, 100]];
 kit.scene('demo', {
   init(kit) {
     kit.stage.append(kit.h('<div class="ground">' +
-      '<div class="seat demo-pz" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:44px">Phan Chương và Mã Trung</p>' +
+      '<div class="seat demo-pz" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:44px">Phan Chương & Mã Trung</p>' +
       '<p class="lbl" style="left:36px;top:124px">Sinh lực</p><div class="pips" style="left:36px;top:164px">' + PIP + PIP + PIP + PIP + '</div>' +
       '<div class="chip" style="left:36px;top:236px">Đoạt đao</div><div class="chip lit demo-lit" style="left:36px;top:236px">Đoạt đao</div>' +
 '<p class="lbl demo-h2" style="left:36px;top:306px">Bài 2</p><p class="lbl demo-h3" style="left:36px;top:306px">Bài 3</p>' +

@@ -449,21 +449,20 @@ Left by Identity work, but not specific to it.
 
 - **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
 - **Before it can be switched on:**
-  - The 12 missing pictures below.
+  - The rights to the 12 card pictures: They are most likely the publisher's, and no source states a licence.
   - Voices for the new Tools, below, or a decision to go without.
   - A native speaker's review of the Vietnamese text, which is all draft.
   - The developer's decision.
 
-### 12 new cards have no picture
+### Some of the new card pictures are small
 
 - **What is missing.**
-  - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
-  - All 12 are dealt and playable, and still have none.
-  - The pack's two weapons use the pictures the Identity cards have.
+  - All 12 new cards have a picture since 2026-12-28, but the full card faces are only 200 px wide (the other cards ship at 320), so their Chinese text is soft. Only the Rules scenes draw full faces, and none uses these cards yet.
+  - Wooden Ox's art for the Play screen and the Wiki is 190 px wide; the other 11 are at full size.
 - **Why it waits.**
-  - The developer supplies the pictures later.
+  - No larger pictures without a watermark were found.
 - **Revisit when.**
-  - The pictures arrive. Missing art blocks switching the pack on for players (`PACKS.strategicAdvantage.production`).
+  - Better scans turn up: replace the masters in `projects/content/assets-src/playing-cards/` and build.
 
 ### The new Tools have no voice
 

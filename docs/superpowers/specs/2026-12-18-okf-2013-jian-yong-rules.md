@@ -16,7 +16,7 @@ Rules for the Identity General Jian Yong (pack `okf`, year 2013). Written for th
 | Item | Vietnamese |
 |---|---|
 | Name | Giản Ung |
-| Title | Ung dung bàn luận như gió |
+| Title | Ung dung đàm luận |
 | Persuade | **Xảo thuyết:** Khi giai đoạn ra bài của Giản Ung bắt đầu, ông có thể đấu điểm với một người chơi khác. Nếu thắng, ông có thể tăng hoặc giảm 1 số mục tiêu của lá bài Cơ bản hoặc Tool không trì hoãn kế tiếp ông dùng trong lượt này. Mục tiêu thêm không bị giới hạn khoảng cách. Nếu thua, ông không thể dùng Tool trong phần còn lại của lượt. |
 | Ignore Formalities | **Túng thích:** Mỗi khi Giản Ung đấu điểm, ông có thể lấy lá bài đấu điểm của người thua. |
 

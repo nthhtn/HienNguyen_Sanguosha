@@ -160,8 +160,11 @@ class RepoCropData(unittest.TestCase):
             self.skipTest('masters are not in assets-src yet')
         boxes = json.loads((REPO / 'asset-crops.json').read_text())
         cards = {p.relative_to(full).with_suffix('').as_posix(): p for p in full.rglob('*.jpg')}
+        # A card with art of its own is cut from that, so its box is in that picture's pixels.
+        art = REPO / 'assets-src/playing-cards/art'
+        cards.update({p.relative_to(art).with_suffix('').as_posix(): p for p in art.rglob('*.jpg')})
         self.assertEqual(sorted(boxes), sorted(cards))
-        self.assertEqual(len(boxes), 49)
+        self.assertEqual(len(boxes), 61)
         for card, (x, y, w, h) in boxes.items():
             with Image.open(cards[card]) as image:
                 width, height = image.size
@@ -212,3 +215,40 @@ class CropsWithTheirOwnBoxFile(unittest.TestCase):
         self.assertIn('wei/nobody', str(ctx.exception))
         self.assertIn('faces.json', str(ctx.exception))
 
+
+class CropsFromSeparateArt(unittest.TestCase):
+    """A card may have its art as a picture of its own; the crop is then cut from that, not from the full card."""
+    RECIPES = {
+        'playing-cards/art': {'op': 'master-only'},
+        'playing-cards/full': {'op': 'copy'},
+        'playing-cards/cropped': {'op': 'crop', 'from': 'playing-cards/full', 'art': 'playing-cards/art', 'ext': 'webp', 'quality': 85},
+    }
+
+    def make(self, art_name):
+        layout = make_layout({}, self.RECIPES, {'tool/duel': [2, 3, 4, 5], 'tool/feast': [2, 3, 4, 5]})
+        full = layout.src / 'playing-cards/full/tool'
+        art = layout.src / 'playing-cards/art/tool'
+        full.mkdir(parents=True)
+        art.mkdir(parents=True)
+        marked_image(full / 'duel.png')
+        marked_image(full / 'feast.png')
+        marked_image(art / art_name)
+        return layout
+
+    def test_cuts_a_card_from_its_own_art_and_the_others_from_the_full_card(self):
+        from assetlib.plan import plan_outputs
+        layout = self.make('feast.png')
+        sources = {o.path: o.sources for o in plan_outputs(layout) if o.op == 'crop'}
+        self.assertEqual(sources, {
+            'playing-cards/cropped/tool/duel.webp': ('playing-cards/full/tool/duel.png',),
+            'playing-cards/cropped/tool/feast.webp': ('playing-cards/art/tool/feast.png',),
+        })
+        build(layout)
+        self.assertFalse((layout.out / 'playing-cards/art').exists())
+        self.assertEqual(check(layout), [])
+
+    def test_art_for_a_card_with_no_full_card_is_refused(self):
+        from assetlib.plan import PlanError, plan_outputs
+        with self.assertRaises(PlanError) as ctx:
+            plan_outputs(self.make('nobody.png'))
+        self.assertIn('tool/nobody', str(ctx.exception))

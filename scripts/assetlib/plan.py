@@ -97,6 +97,15 @@ def _crop_outputs(layout: Layout, key: str, recipe: dict) -> List[Output]:
         for rel in files_under(layout.src / from_dir)
         if Path(rel).suffix.lower() in CROP_SOURCES
     }
+    # A card may also have its art as a picture of its own (`art`); it is cut from that, and its box is in that picture's pixels.
+    if 'art' in recipe:
+        for rel in files_under(layout.src / recipe['art']):
+            if Path(rel).suffix.lower() not in CROP_SOURCES:
+                continue
+            card = Path(rel).with_suffix('').as_posix()
+            if card not in full:
+                raise PlanError('art {} in {} has no full card in {}'.format(card, recipe['art'], from_dir))
+            full[card] = '{}/{}'.format(recipe['art'], rel)
     for card, box in boxes.items():
         if card not in full:
             raise PlanError('crop box for {} in {} has no art in {}'.format(card, boxes_file.name, from_dir))

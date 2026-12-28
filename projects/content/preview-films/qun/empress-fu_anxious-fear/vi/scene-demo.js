@@ -11,7 +11,7 @@ const W14 = [[0.2, 0.6, 2.1, 2.4], [2.4, 2.8, 4.6, 4.9], [4.9, 5.3, 99, 100]];
 kit.scene('demo', {
   init(kit) {
     kit.stage.append(kit.h('<div class="ground">' +
-      '<div class="seat demo-ef" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:52px">Phục Hoàng hậu</p>' +
+      '<div class="seat demo-ef" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:52px">Phục Hoàng Hậu</p>' +
       '<p class="lbl" style="left:36px;top:124px">Sinh lực</p><div class="pips" style="left:36px;top:164px">' + PIP + PIP + '<span class="pip"></span>' + '</div>' +
       '<div class="chip" style="left:36px;top:236px">Chuế khủng</div><div class="chip lit demo-lit" style="left:36px;top:236px">Chuế khủng</div>' +
       '<div class="cback demo-b0" style="left:36px;top:346px"></div></div>' +
@@ -21,7 +21,7 @@ kit.scene('demo', {
       '<svg style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"><path class="demo-x" pathLength="1" style="stroke-dasharray:1 1" d="M 810 331 L 1100 331" stroke="#C9483F" stroke-width="6" fill="none"/></svg>' +
       '<div class="sha bk demo-ka"></div><div class="sha bk demo-kb"></div>' + CARD('demo-ua', '♠', 'K', false) + CARD('demo-ub', '♥', '5', true) +
       '<p class="lbl demo-win" style="position:absolute;margin:0;left:760px;top:700px;width:500px;text-align:center;font-size:40px;color:var(--accent)">Thắng</p>' +
-      '<p class="cap demo-c0" style="font-size:52px">Lượt của Người chơi 2 bắt đầu; Phục Hoàng hậu đã mất Sinh lực</p>' + '<p class="cap demo-c1" style="font-size:52px">Bà đấu điểm với Người chơi 2: K hơn 5</p>' + '<p class="cap demo-c2" style="font-size:52px">Bà thắng: Người chơi 2 bỏ giai đoạn ra bài</p>' + '</div>'));
+      '<p class="cap demo-c0" style="font-size:52px">Lượt của Người chơi 2 bắt đầu; Phục Hoàng Hậu đã mất Sinh lực</p>' + '<p class="cap demo-c1" style="font-size:52px">Bà đấu điểm với Người chơi 2: K hơn 5</p>' + '<p class="cap demo-c2" style="font-size:52px">Bà thắng: Người chơi 2 bỏ giai đoạn ra bài</p>' + '</div>'));
     const q = (s) => kit.stage.querySelector(s);
     this.lit = q('.demo-lit').style; this.t2 = q('.demo-t2').style; this.st = q('.demo-st').style; this.pp = q('.demo-pp').style; this.x = q('.demo-x').style; this.win = q('.demo-win').style; this.b0 = q('.demo-b0').style;
     this.ka = q('.demo-ka').style; this.kb = q('.demo-kb').style; this.ua = q('.demo-ua').style; this.ub = q('.demo-ub').style;
