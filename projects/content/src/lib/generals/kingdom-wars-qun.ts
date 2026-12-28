@@ -512,7 +512,11 @@ const thousandIllusions: SkillDefinition = {
 const POISONED_WINE = 'kingdomWars:poisoned-wine';
 const POISON: UsedCard = { as: 'wine', colour: 'none', physical: [] };
 type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
-const canPoison = (state: GameState, ownerSeatId: string, target: string) => isLiving(state, ownerSeatId) && isLiving(state, target) && handOf(state, ownerSeatId).length > 0;
+// Whether she can poison `target`: she lives with her General's skills and a hand card, and the target lives.
+const canPoison = (state: GameState, { seatId, slot }: GeneralOwner, target: string) => {
+  const her = state.seats.find((s) => s.id === seatId)!;
+  return isLiving(state, seatId) && !slotSilenced(her, slot) && isLiving(state, target) && handOf(state, seatId).length > 0;
+};
 
 const poisonedWine: SkillDefinition = {
   id: POISONED_WINE,
@@ -520,7 +524,7 @@ const poisonedWine: SkillDefinition = {
     // Behind the skills of the phase's owner, who may skip the phase as it begins: a skipped Play Phase never started.
     {
       ...on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-        condition: (state, event, owner) => event.phase === 'Play' && event.seatId !== owner.seatId && isLiving(state, event.seatId),
+        condition: (state, event, owner) => event.phase === 'Play' && event.seatId !== owner.seatId && canPoison(state, owner, event.seatId),
         effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'pick', { target: event.seatId })], [], event.seatId)],
       }),
       afterSkills: true,
@@ -528,7 +532,7 @@ const poisonedWine: SkillDefinition = {
     // Her ask, when its turn comes: dropped if the phase was skipped meanwhile, or there is nothing to discard or nobody to poison.
     on<AskUse>('before:AskUseEffect', {
       condition: (state, asked, owner, registry) =>
-        asked.abilityId === POISONED_WINE && asked.owner.seatId === owner.seatId && (!canPoison(state, owner.seatId, asked.targetSeatId!) || playPhaseSkipped(state, asked.targetSeatId!, registry)),
+        asked.abilityId === POISONED_WINE && asked.owner.seatId === owner.seatId && (!canPoison(state, owner, asked.targetSeatId!) || playPhaseSkipped(state, asked.targetSeatId!, registry)),
       effect: () => [],
     }),
   ],
@@ -536,7 +540,7 @@ const poisonedWine: SkillDefinition = {
   onStep: (state, step) => {
     const { owner } = step;
     const target = step.data?.['target'] as string;
-    if (!canPoison(state, owner.seatId, target)) return [];
+    if (!canPoison(state, owner, target)) return [];
     if (step.step === 'pick') {
       return [selectionOf(state, owner, { of: 'cards', eligibleIds: handOf(state, owner.seatId).map((c) => c.instanceId), min: 1, max: 1, targetSeatId: target, then: { kind: 'skill-step', step: skillStep(owner, 'discarded', { target }) }, onCancel: [] })];
     }

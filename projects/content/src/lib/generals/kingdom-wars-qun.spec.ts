@@ -1965,6 +1965,28 @@ describe('Kingdom Wars Empress He', () => {
       expect(askedAbout(s)).toBeNull();
     });
 
+    it('with no hand card nothing of hers waits behind the skills of the phase’s owner', () => {
+      const withLiuShan = (cards: Cards) => begun(cards, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-b': ['kingdomWars:liu-shan', 'filler-dong-zhuo'] } });
+      const waits = (s: GameState) => JSON.stringify(s.resolutionQueue ?? []).includes(wineId);
+      expect(waits(withLiuShan({}))).toBe(true);
+      expect(askedAbout(withLiuShan({ 'seat-a:hand': [] }))).toBe('decentralization');
+      expect(waits(withLiuShan({ 'seat-a:hand': [] }))).toBe(false);
+    });
+
+    it('a General who has lost her skills poisons nobody, asked or picking already', () => {
+      const silenced = (s: GameState) => seated(s, 'seat-a', { silencedSlots: ['main'] });
+      const asked = h.use(silenced(begun()));
+      expect(asked.pendingSelection ?? null).toBeNull();
+      const picked = h.select(silenced(h.use(begun())), 'h1');
+      for (const s of [asked, picked]) {
+        expect(handIds(s, 'seat-a')).toEqual(['h1', 'h2']);
+        expect(plays(s)).toEqual([]);
+        expect(hp(s, 'seat-b')).toBe(4);
+      }
+      // The other slot's skills are not hers.
+      expect(hp(poisoned(seated(begun(), 'seat-a', { silencedSlots: ['deputy'] })), 'seat-b')).toBe(3);
+    });
+
     describe('when it brings them to 0 HP', () => {
       const low = (cards: Cards = {}) => k.select(k.use(k.settle(at(cards, { hp: { 'seat-b': 1 } }))), 'h1');
 
