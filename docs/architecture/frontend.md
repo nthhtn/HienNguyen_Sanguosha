@@ -65,6 +65,15 @@ the pages are not in the bundle.
   group's test. `scenarios.spec.ts` builds every board scenario and fails, naming
   its id, if the window is no longer reached.
 
+### Test game
+
+`/preview/test-game` (`dev/test-game/`) starts a game against bots with the Generals and roles
+named in its form, for any mode.
+
+- **What is allowed:** `line-up.ts` asks `content` for each seat's pool and the table's roles, so only a line-up a real deal could produce is offered. A change that makes a pick illegal puts it back to Random.
+- **How it starts:** `start-line-up.ts` creates a normal game, offers each seat its named Generals and resolves the engine's own `ChooseGeneralsAction`, so the mode's setup rules run. Identity's roles come from trying seeds until the deal matches.
+- **The game:** `GameService.startFromState` on the real `GameBoard`, with Restart (same line-up, new shuffle) and Change Line-Up. The last line-up is kept in local storage (`dev.testLineUp`).
+
 ### Animation lab
 
 `/preview/animations` plays every animation on the real board, one button each
