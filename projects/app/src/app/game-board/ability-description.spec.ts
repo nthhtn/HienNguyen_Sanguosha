@@ -1,4 +1,6 @@
 import { Action, CardInstance, GameState, PendingChoice, PendingSelection } from 'engine';
+import { makeTranslator } from '../i18n/translator';
+import { vi } from '../i18n/vi';
 import { describeArrangement, describeAsk, describeSelection } from './ability-description';
 
 const axe: CardInstance = { instanceId: 'ax', definitionId: 'axe', suit: 'diamond', rank: 5 };
@@ -156,6 +158,18 @@ describe('describeSelection', () => {
     expect(describe2(sel('assault', 'cards'))).toMatchObject({ prompt: 'Choose a Weapon to discard, or none to lose 1 HP', confirmLabel: 'Confirm' });
     expect(describe2(sel('rouse-the-tiger', 'seats'))).toMatchObject({ prompt: 'Choose a seat with more HP to compete with', confirmLabel: 'Choose' });
     expect(describe2(sel('heavens-justice', 'seats'))).toMatchObject({ prompt: 'Choose a seat to compete with', confirmLabel: 'Choose' });
+  });
+
+  it('Guardian Aid: what each of its picks is for, in both languages', () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-0', slot: 'main' as const, skillId: 'kingdomWars:guardian-aid' };
+    const pick = (step: string, tr?: ReturnType<typeof makeTranslator>) =>
+      describeSelection(
+        state({ pendingSelection: { id: 'g', seatId: 'seat-0', reason: { kind: 'ability', owner, abilityId: owner.skillId }, of: 'cards', eligibleIds: [], min: 1, max: 1, then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner, step } } } }),
+        'seat-0', [{ kind: 'SelectAction', seatId: 'seat-0', selectionId: 'g', ids: [] }], tr
+      );
+    const steps = ['receiver', 'place', 'discard', 'discard-own'];
+    expect(steps.map((s) => pick(s)!.prompt)).toEqual(['Choose an Equipment card', 'Choose who receives it', 'Choose whose card to discard', 'Choose a card to discard']);
+    expect(steps.map((s) => pick(s, makeTranslator(vi, 'vi'))!.prompt)).toEqual(['Chọn một lá Trang bị', 'Chọn người nhận trang bị', 'Chọn người bị bỏ bài', 'Chọn một lá bài để bỏ']);
   });
 
   it('has no Cancel when the engine offers none, and is null for another seat', () => {

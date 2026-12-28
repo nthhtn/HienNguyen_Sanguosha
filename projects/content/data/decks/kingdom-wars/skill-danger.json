@@ -94,5 +94,7 @@
   "kingdomWars:femme-fatale": "low",
   "kingdomWars:horsemanship": "low",
   "military-farm": "low",
-  "kingdomWars:grain-supply": "low"
+  "kingdomWars:grain-supply": "low",
+  "kingdomWars:guardian-aid": "medium",
+  "kingdomWars:crane-wing": "low"
 }

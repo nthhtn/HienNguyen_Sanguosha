@@ -6,7 +6,7 @@ import { wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 import { wikiGenerals } from './wiki';
 import { libraryAddOnPackIds } from './modes/registry';
 import { generalsData } from '../../data/generals';
-import { kingdomWarsGeneralIds } from './kingdomWarsGenerals';
+import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
 import { ART_SET_CATALOG, ArtChoice, ArtSetCatalog } from './artSets';
 import { AMBITIONIST_ICON_URL, assetFile, SPRITE_IDS, CARD_BACK_ART_URL, kingdomBannerUrl, spriteSheet, cardArtUrl, GENERAL_PLACEHOLDER_ART_URL, generalDeathVoiceUrl, generalFaceUrl, generalSkinForce, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls, skillFileId, skillPreviewUrl } from './assets';
@@ -181,8 +181,8 @@ describe('Kingdom Wars General art', () => {
     expect(generalDeathVoiceUrl('kingdomWars:zhang-fei')).toBe(generalDeathVoiceUrl('zhang-fei'));
   });
 
-  it('gives each new General its own skin and its own death voice, whose file ships', () => {
-    const fresh = kingdomWarsGeneralIds().filter((id) => !Object.prototype.hasOwnProperty.call(generalsData, id));
+  it('gives each new General of the base deck its own skin and its own death voice, whose file ships', () => {
+    const fresh = kingdomWarsGeneralRecords().filter((g) => !g.pack).map((g) => g.id).filter((id) => !Object.prototype.hasOwnProperty.call(generalsData, id));
     expect(fresh).toHaveLength(9);
     for (const id of fresh) {
       expect(generalSkinUrl(kingdomWarsGeneralId(id))).toMatch(/^\/images\/generals\/skins\/classic\/\w+\/\w+\.webp$/);

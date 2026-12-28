@@ -1,7 +1,7 @@
 import { baseSkillId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
 import { cardCountsAs, isInPlay, skillsInPlay } from 'engine';
-import { handCards, isAlly, keepRank, leastUseful, mayHarm, rankHarmTargets, TargetRanker } from './helpers';
+import { equipmentForAllies, handCards, isAlly, keepRank, leastUseful, mayHarm, rankHarmTargets, TargetRanker } from './helpers';
 
 // The stage 11 spec's bot rules for the Mountain skills.
 
@@ -91,13 +91,8 @@ export function wantsMountainActive(view: GameState, me: Seat, skillId: string, 
   switch (baseSkillId(skillId)) {
     case 'instigate':
       return others(view, me).some((s) => mayHarm(view, me, s, rank) && handSize(view, s) <= 1);
-    case 'direct-instruction': {
-      const slotOf = (id: string) => registry.cards.get(id)?.equipSlot;
-      const equipment = handCards(view, me).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment');
-      return equipment.some((c) =>
-        others(view, me).some((s) => isAlly(me, s, view) && !(zoneOf(view, s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w.definitionId) === slotOf(c.definitionId)))
-      );
-    }
+    case 'direct-instruction':
+      return equipmentForAllies(view, me, registry).length > 0;
     default:
       return null;
   }

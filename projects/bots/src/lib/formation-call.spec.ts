@@ -4,7 +4,7 @@ import type { Action, GameState, Kingdom, SkillDefinition } from 'engine';
 import { ruleBasedPolicy } from './rule-based';
 import { act, card, decideWaste, decideWith, registry, table } from './testing';
 
-// Stand-in formation Generals, until a real General has a formation skill.
+// Stand-in formation Generals: The call alone, with no other skill beside it.
 const wing = withFormationCall({ id: 'wing' }, 'row');
 // Stands in for a siege: its owner's Sha at seat-a needs two Shan.
 const birds: SkillDefinition = {

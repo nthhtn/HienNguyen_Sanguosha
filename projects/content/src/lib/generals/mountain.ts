@@ -12,6 +12,7 @@ import { suitOf } from '../shared/suits';
 import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
 import { competeStart, competeStep } from '../shared/compete';
 import { seatForce } from '../shared/force';
+import { freeSlotSeats } from '../shared/equipment';
 import { farmCount, stashMove } from '../shared/farm';
 import { formSkillOptions } from '../shared/forms';
 import { abilityName, generalTextData } from '../display';
@@ -489,11 +490,6 @@ export const takeover: SkillDefinition = {
 
 // ── Zhang Zhao and Zhang Hong ──────────────────────────────────────────────
 
-// The seats whose slot for `card` is empty, other than `seatId`.
-const freeSlotSeats = (state: GameState, seatId: string, card: CardInstance) => {
-  const slot = equipSlotOf(card.definitionId);
-  return slot ? otherLivingSeatIds(state, seatId).filter((id) => !cardsIn(state, seatOf(state, id)!.equipped.zoneId).some((w) => equipSlotOf(w.definitionId) === slot)) : [];
-};
 const equipmentInHand = (state: GameState, seatId: string, registry: ContentRegistry) =>
   handOf(state, seatId).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment' && freeSlotSeats(state, seatId, c).length > 0);
 

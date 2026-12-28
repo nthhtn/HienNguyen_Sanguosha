@@ -875,3 +875,39 @@ describe('Li Ru (Vanishing Act, Extermination, Burn the City)', () => {
     expect(picked(decide(asking(table({}, lr), 'extermination')))).toBe('use');
   });
 });
+
+describe('Kingdom Wars Cao Hong, Guardian Aid', () => {
+  const id = 'kingdomWars:guardian-aid';
+  const bow = card('bow', 'longbow');
+  const allies = { kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Qun' } } as const;
+  const select = (s: GameState, step: string, of: 'cards' | 'seats', eligibleIds: string[], cancels = true): GameState => ({
+    ...s,
+    pendingSelection: {
+      id: 'sel', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-a', id), abilityId: id }, of, eligibleIds, min: 1, max: 1,
+      then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner: general('seat-a', id), step } }, ...(cancels ? { onCancel: [] } : {}),
+    },
+  });
+
+  it('is used only for a hand Equipment that fits an ally', () => {
+    const asked = (cards: Record<string, CardInstance[]>, o: Parameters<typeof table>[1] = allies) => picked(decide(asking(table(cards, o), id)));
+    expect(asked({ 'seat-a:hand': [bow] })).toBe('use');
+    expect(asked({ 'seat-a:equip': [bow] })).toBe('decline');
+    expect(asked({ 'seat-a:hand': [bow], 'seat-c:equip': [card('w', 'crossbow')] })).toBe('decline');
+    expect(asked({ 'seat-a:hand': [bow] }, { kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } })).toBe('decline');
+  });
+
+  it('gives that card to that ally', () => {
+    const s = table({ 'seat-a:hand': [card('w1', 'crossbow'), card('ar', 'black-shield')], 'seat-a:equip': [bow], 'seat-c:equip': [card('w', 'crossbow')] }, allies);
+    expect(picked(decide(select(s, 'receiver', 'cards', ['w1', 'ar', 'bow'])))).toEqual(['ar']);
+    expect(picked(decide(select(s, 'place', 'seats', ['seat-a', 'seat-b', 'seat-c', 'seat-d'])))).toEqual(['seat-c']);
+  });
+
+  it('discards from a foe only, never from an ally or himself', () => {
+    const s = table({ 'seat-b:hand': [card('b1', 'sha')], 'seat-a:hand': [card('a1', 'sha')] }, allies);
+    expect(picked(decide(select(s, 'discard', 'seats', ['seat-a', 'seat-b', 'seat-c'])))).toEqual(['seat-b']);
+    expect(picked(decide(select(s, 'discard', 'seats', ['seat-a', 'seat-c'])))).toBe('CancelSelectionAction');
+    const cards = [card('e1', 'crossbow'), card('e2', 'black-shield')].map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [] }));
+    const choice: PendingChoice = { id: 'p', seatId: 'seat-a', verb: 'discard', reason: { kind: 'ability', owner: general('seat-a', id), abilityId: id, targetSeatId: 'seat-b' }, options: cards };
+    expect(picked(decide({ ...s, pendingChoice: choice }))).toBe('e1');
+  });
+});

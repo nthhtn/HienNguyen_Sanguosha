@@ -235,6 +235,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:insanity-axe': 'After your Sha damages {target}, move a card of its equipment area into yours, or discard it',
   'kingdomWars:dauntless': 'Discard a Basic card from your hand; {target} then discards an Equipment card or takes 1 damage from you',
   'kingdomWars:grain-supply': 'Give {target} one of your Farms',
+  'kingdomWars:guardian-aid': "Put one of your Equipment cards into a player's free slot; then you may discard a card of a player at distance 1 from them",
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -513,6 +514,10 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:impetus-for-conflicts/discarded': { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
   'kingdomWars:impetus-for-conflicts/chosen': { prompt: 'Choose a seat whose Generals are both revealed', confirm: 'Choose' },
   'kingdomWars:dauntless/paid': { prompt: 'Choose an Equipment card to discard, or take 1 damage', confirm: 'Discard', cancel: 'Take the Damage' },
+  'kingdomWars:guardian-aid/receiver': { prompt: 'Choose an Equipment card', confirm: 'Choose' },
+  'kingdomWars:guardian-aid/place': { prompt: 'Choose who receives it', confirm: 'Place' },
+  'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
+  'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
 };
 
 // A skill's own step ("alliance/swap") is found before a step name shared by any skill.

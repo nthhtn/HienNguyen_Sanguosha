@@ -55,6 +55,7 @@
     "kingdomWars:insanity-axe": "Sau khi Sát của bạn gây sát thương cho {target}, chuyển một lá trong khu trang bị của họ sang khu trang bị của bạn, hoặc bỏ nó",
     "kingdomWars:dauntless": "Bỏ một lá bài Cơ bản trên tay; {target} bỏ một lá Trang bị hoặc chịu 1 sát thương từ bạn",
     "kingdomWars:grain-supply": "Đưa cho {target} một Điền của bạn",
+    "kingdomWars:guardian-aid": "Đặt một lá Trang bị của bạn vào ô trống của một người chơi; sau đó bạn có thể bỏ một lá bài của một người có khoảng cách 1 tính từ người đó",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
@@ -585,6 +586,22 @@
       "prompt": "Chọn một lá Trang bị để bỏ, hoặc chịu 1 sát thương",
       "confirm": "Bỏ bài",
       "cancel": "Chịu sát thương"
+    },
+    "kingdomWars:guardian-aid/receiver": {
+      "prompt": "Chọn một lá Trang bị",
+      "confirm": "Chọn"
+    },
+    "kingdomWars:guardian-aid/place": {
+      "prompt": "Chọn người nhận trang bị",
+      "confirm": "Đặt"
+    },
+    "kingdomWars:guardian-aid/discard": {
+      "prompt": "Chọn người bị bỏ bài",
+      "confirm": "Chọn"
+    },
+    "kingdomWars:guardian-aid/discard-own": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
     },
     "alliance/swap": {
       "prompt": "Chọn các lá bài để bỏ cho Alliance",

@@ -43,8 +43,9 @@ describe('The Kingdom Wars Generals page', () => {
     expect(entryIds(await open('/wiki/kingdom-wars/generals'))).not.toContain('deng-ai');
     TestBed.resetTestingModule();
     const el = await open('/wiki/kingdom-wars/generals', []);
-    const traits = [...el.querySelectorAll('article.entry[data-id="deng-ai"] .trait')].map((t) => text(t));
-    expect(traits).toEqual(['Main-Only', 'Deputy-Only']);
+    const traits = (id: string) => [...el.querySelectorAll(`article.entry[data-id="${id}"] .trait`)].map((t) => text(t));
+    expect(traits('deng-ai')).toEqual(['Main-Only', 'Deputy-Only']);
+    expect(traits('cao-hong')).toEqual(['Formation Skill']);
   });
 
   it('opens a tab from the tab query parameter', async () => {

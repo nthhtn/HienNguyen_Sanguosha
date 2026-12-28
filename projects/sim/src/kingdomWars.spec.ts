@@ -159,6 +159,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
+    { name: 'cao-hong', slot: 'main', partner: 'cao-ren', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'] },
+    { name: 'cao-hong', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'] },
   ];
 
   it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills }) => {

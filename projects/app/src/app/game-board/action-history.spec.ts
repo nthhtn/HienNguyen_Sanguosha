@@ -670,6 +670,8 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('decentralization', 'extra-turn', 'seat-1')).toEqual(['Seat 0 gave Seat 1 an extra turn (Decentralization)']);
       expect(line('passion', 'drew')).toEqual(['Seat 0 drew a card (Passion)']);
       expect(line('direct-instruction', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Direct Instruction)"]);
+      expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);
+      expect(line('kingdomWars:guardian-aid', 'discarded', 'seat-1')).toEqual(["Seat 0's Guardian Aid: discards one of Seat 1's cards"]);
       expect(line('stubborn', 'gave-back', 'seat-1')).toEqual(['Seat 0 gave a discarded card back to Seat 1 and took the rest (Stubborn)']);
       expect(line('lament', 'lamented', 'seat-1')).toEqual(["Seat 0's Lament: Seat 1 judges"]);
       expect(line('heartbroken', 'silenced', 'seat-1')).toEqual(['Seat 1 loses all skills (Heartbroken)']);

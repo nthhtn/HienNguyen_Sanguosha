@@ -1,4 +1,4 @@
-import { abilityUseKey, pickAllows } from 'engine';
+import { abilityUseKey, isInPlay, pickAllows } from 'engine';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
 import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
@@ -74,6 +74,13 @@ export function ownCards(view: GameState, seat: Seat): CardInstance[] {
   return [...handCards(view, seat), ...(view.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [])];
 }
 
+// The cards in the bot's hand it could put in an ally's free equipment slot (Direct Instruction, Guardian Aid).
+export function equipmentForAllies(view: GameState, me: Seat, registry: ContentRegistry): CardInstance[] {
+  const slotOf = (c: CardInstance) => registry.cards.get(c.definitionId)?.equipSlot;
+  const allies = view.seats.filter((s) => s.id !== me.id && isInPlay(s) && isAlly(me, s, view));
+  return handCards(view, me).filter((c) => slotOf(c) && allies.some((s) => !(view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w) === slotOf(c))));
+}
+
 // The first `selection.min` of `ordered` (eligible ids, best first) that the
 // selection accepts: for a same-suit pick, the first suit with enough cards.
 export function fillSelection(view: GameState, selection: PendingSelection, ordered: readonly string[]): string[] {
@@ -133,6 +140,7 @@ export const lowestHpFirst = (a: Seat, b: Seat): number => a.combinedHp - b.comb
 //   skills.ts   devilCard dark-magic (a harmful Judgment)
 //   skills.ts   skillSelection kingdomWars:swift-and-deadly (the seat its Sha will reach)
 //   skills.ts   skillSelection sow-revolt
+//   skills.ts   skillSelection kingdomWars:guardian-aid (whose card to discard)
 //   skills.ts   skillChoice kingdomWars:deathly-counsel
 //   skills.ts   skillChoice kingdomWars:double-edged (its Sha)
 //   skills.ts   skillChoice displace

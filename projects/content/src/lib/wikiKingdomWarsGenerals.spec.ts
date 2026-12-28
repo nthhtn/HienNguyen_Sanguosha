@@ -71,6 +71,18 @@ describe('Deng Ai of the Formation pack', () => {
   });
 });
 
+describe('Cao Hong of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his formation skill tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('cao-hong');
+    const caoHong = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'cao-hong')!;
+    expect(caoHong).toMatchObject({ kingdom: 'Wei', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Cao Ren 曹仁'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(caoHong.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Guardian Aid', 'worksAsKingdomWars', []],
+      ['Crane Wing', 'worksAsKingdomWars', ['formation']],
+    ]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

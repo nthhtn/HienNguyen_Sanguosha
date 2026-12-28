@@ -42,7 +42,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tào Hồng"
+    ]
   },
   "dian-wei": {
     "name": "Điển Vi",
@@ -191,6 +193,24 @@
     },
     "differenceNote": "Đồn điền giữ nguyên. Kỹ năng thức tỉnh được thay bằng Cấp tập và Tư lương.",
     "partners": []
+  },
+  "cao-hong": {
+    "name": "Tào Hồng",
+    "title": "Phúc tướng nước Ngụy",
+    "skills": {
+      "guardian-aid": {
+        "name": "Hộ viện",
+        "text": "Vào giai đoạn kết thúc, bạn có thể đặt một lá trang bị vào khu trang bị của một người chơi. Sau đó bạn có thể bỏ một lá bài của một người có khoảng cách 1 tính từ người đó."
+      },
+      "crane-wing": {
+        "name": "Hạc dực",
+        "text": "Kỹ năng trận pháp. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Tào Nhân"
+    ]
   },
   "zhang-he": {
     "name": "Trương Cáp",

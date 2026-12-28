@@ -2,7 +2,7 @@ import { baseSkillId, equipSlotOf } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
-import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
+import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { wantsWind, windChoice, windSelection } from './wind';
 import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
@@ -231,6 +231,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Grain Supply: a Farm only for himself or an ally.
     case 'kingdomWars:grain-supply':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Guardian Aid: only to equip an ally, from the hand.
+    case 'kingdomWars:guardian-aid':
+      return equipmentForAllies(view, me, registry).length > 0;
     // Enemy Foresight: a free card to file; spend one only on a foe's Play Phase (the ask naming it).
     case 'enemy-foresight':
       return !target || (target.id !== me.id && !isAlly(me, target, view));
@@ -527,6 +530,23 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       if (step === 'discarded') return [least];
       return me.combinedHp <= 1 || keepRank(view, registry, least) < 3 ? [least] : 'cancel';
     }
+    // Guardian Aid: a hand Equipment that fits an ally, then that ally; then a foe to discard from, or nobody.
+    case 'kingdomWars:guardian-aid': {
+      const step = selection.then.kind === 'skill-step' ? selection.then.step.step : '';
+      if (step === 'receiver') {
+        const card = equipmentForAllies(view, me, registry).find((c) => eligible.includes(c.instanceId));
+        return card ? [card.instanceId] : 'cancel';
+      }
+      if (step === 'place') {
+        const ally = others(view, me).find((s) => eligible.includes(s.id) && isAlly(me, s, view));
+        return ally ? [ally.id] : 'cancel';
+      }
+      if (step === 'discard') {
+        const foe = rankHarmTargets(view, me, eligible.filter((id) => others(view, me).some((s) => s.id === id && !isAlly(me, s, view))), rank, lowestHpFirst)[0];
+        return foe ? [foe.id] : 'cancel';
+      }
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    }
     // Swift and Deadly: his own pick is the least useful card; the seat is the weakest far foe, else the weakest foe.
     case 'kingdomWars:swift-and-deadly': {
       if (selection.of === 'cards') return [leastUseful(view, registry, eligible)[0]];
@@ -751,6 +771,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Deathly Counsel: a non-ally to discard from (the seat pick), then its first offered card.
     case 'kingdomWars:deathly-counsel':
       return seats.length > 0 ? (firstNonAlly ?? seats[0]).id : (choice.options[0]?.id ?? null);
+    // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
+    case 'kingdomWars:guardian-aid':
+      return choice.options[0]?.id ?? null;
     // Comity: an ally takes the cards (never offered a choice without one: it declines).
     case 'kingdomWars:comity':
       return ally?.id ?? null;

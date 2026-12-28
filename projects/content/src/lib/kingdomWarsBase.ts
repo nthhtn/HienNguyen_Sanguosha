@@ -61,6 +61,9 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:impetus-for-conflicts',
   // Deng Ai's Grain Supply is new in Kingdom Wars: Identity has no skill like it.
   'kingdomWars:grain-supply',
+  // Cao Hong is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:guardian-aid',
+  'kingdomWars:crane-wing',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.
