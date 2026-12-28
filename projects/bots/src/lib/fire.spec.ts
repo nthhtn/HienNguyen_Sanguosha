@@ -98,6 +98,19 @@ describe('Assault', () => {
   });
 });
 
+describe('a distance skill tied to one slot', () => {
+  for (const slot of ['main', 'deputy'] as const) {
+    registry.generals.set(`rider-${slot}`, { id: `rider-${slot}`, kingdom: 'Wei', maxHp: 4, skills: [{ id: `stride-${slot}`, slotOnly: slot, modifiers: { distanceToOthers: -1 } }] });
+  }
+  // seat-d rides Di Lu, so it is in Dian Wei's reach only with the stand-in's -1; the stand-in is the Deputy General.
+  const withDeputy = (deputy: string) => table({ 'seat-d:equip': [card('dl', 'di-lu', 'club', 5)] }, { generals: g('seat-a', 'dian-wei', deputy), kingdoms: { 'seat-b': 'Wei' } });
+
+  it('counts in its own slot only', () => {
+    expect(skillOf(decide(withDeputy('rider-deputy')))).toBe('assault');
+    expect(skillOf(decide(withDeputy('rider-main')))).toBe('EndPhaseAction');
+  });
+});
+
 describe('who takes damage', () => {
   it('Rouse the Tiger’s victim: never itself while another seat can be picked', () => {
     const owner = { kind: 'general' as const, seatId: 'seat-a', slot: 'main' as const, skillId: 'rouse-the-tiger' };

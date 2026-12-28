@@ -1,6 +1,6 @@
 import { baseSkillId } from 'content';
 import type { CardInstance, ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { isInPlay, livingSeatOrderFrom, slotSilenced } from 'engine';
+import { isInPlay, livingSeatOrderFrom, slotSilenced, slotSkills } from 'engine';
 import { definitionIdOf, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf } from './waste';
 
@@ -26,9 +26,10 @@ const rides = (view: GameState, seat: Seat, registry: ContentRegistry, slot: 'de
 const skillDistance = (from: Seat, registry: ContentRegistry) =>
   (['main', 'deputy'] as const)
     .filter((slot) => !slotSilenced(from, slot))
-    .map((slot) => from.generals?.[slot])
-    .filter((g) => !!g?.revealed)
-    .flatMap((g) => registry.generals.get(g!.generalDefinitionId)?.skills ?? [])
+    .flatMap((slot) => {
+      const general = from.generals?.[slot];
+      return general?.revealed ? slotSkills(registry.generals.get(general.generalDefinitionId), slot) : [];
+    })
     .reduce((sum, s) => sum + (s.modifiers?.distanceToOthers ?? 0), 0);
 
 // The distance from `from` to `to`, as content measures it for targeting.

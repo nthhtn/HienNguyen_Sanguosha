@@ -1,4 +1,4 @@
-import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots } from 'engine';
+import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots, slotSkills } from 'engine';
 import { abilityDisplayName } from '../labels';
 import { englishTranslator, Translator } from '../i18n/translator';
 
@@ -45,7 +45,7 @@ export function avatarSkills(generals: SeatGenerals | null, registry: ContentReg
 function ownSkills(generals: SeatGenerals, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[], tr: Translator): AvatarSkill[] {
   return generalSlots(generals).flatMap((slot) => {
     const general = generals[slot]!;
-    const skills = [...(registry.generals.get(general.generalDefinitionId)?.skills ?? []), ...extra.filter((e) => e.slot === slot).map((e) => e.skill)];
+    const skills = [...slotSkills(registry.generals.get(general.generalDefinitionId), slot), ...extra.filter((e) => e.slot === slot).map((e) => e.skill)];
     return skills
       .filter((skill) => skill.active && !skill.lord)
       .map((skill): AvatarSkill => {

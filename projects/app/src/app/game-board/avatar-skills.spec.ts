@@ -58,3 +58,14 @@ describe('avatarSkills', () => {
     expect(avatarSkills(null, registry, [])).toEqual([]);
   });
 });
+
+describe('a skill tied to one slot', () => {
+  const tied: ContentRegistry = { ...registry, generals: new Map(registry.generals).set('pang', { id: 'pang', kingdom: 'Shu', maxHp: 3, skills: [{ id: 'kindness', slotOnly: 'main', active }] }) };
+  const pang = { generalDefinitionId: 'pang', revealed: true };
+  const other = { generalDefinitionId: 'none', revealed: true };
+
+  it('has a button in its own slot only', () => {
+    expect(avatarSkills({ main: pang, deputy: other }, tied, []).map((s) => [s.slot, s.skillId])).toEqual([['main', 'kindness']]);
+    expect(avatarSkills({ main: other, deputy: pang }, tied, [])).toEqual([]);
+  });
+});

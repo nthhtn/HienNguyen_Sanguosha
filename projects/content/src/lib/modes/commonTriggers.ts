@@ -12,7 +12,7 @@ import type {
 } from 'engine';
 import { judgmentPhaseTrigger } from '../shared/delayed';
 import { peachLockedTo } from '../shared/abilities';
-import { isInPlay } from 'engine';
+import { isInPlay, slotSkills } from 'engine';
 
 // Triggers every game mode shares.
 export { judgmentPhaseTrigger };
@@ -22,7 +22,7 @@ export function spareDeals(state: GameState, seatId: string, registry?: ContentR
   const generals = state.seats.find((s) => s.id === seatId)?.generals;
   if (!generals || !registry) return [];
   return (['main', 'deputy'] as const).flatMap((slot) =>
-    (registry.generals.get(generals[slot]?.generalDefinitionId ?? '')?.skills ?? []).flatMap((s) =>
+    slotSkills(registry.generals.get(generals[slot]?.generalDefinitionId ?? ''), slot).flatMap((s) =>
       s.spareGenerals ? [{ kind: 'DealSpareGeneralsEffect' as const, seatId, slot, count: s.spareGenerals }] : []
     )
   );

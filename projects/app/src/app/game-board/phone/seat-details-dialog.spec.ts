@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
-import type { CardInstance, CardZone, GameState, Seat } from 'engine';
+import type { CardInstance, CardZone, ContentRegistry, GameState, Seat } from 'engine';
 import { generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
 import { GeneralInfoDialog } from '../general-info-dialog';
@@ -10,6 +10,7 @@ import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
 
+const noSkills: ContentRegistry = { cards: new Map(), generals: new Map() };
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 7 });
 
 function state(seat: Seat, equip: CardInstance[] = [], judgment: CardInstance[] = []): GameState {
@@ -36,13 +37,13 @@ const revealed = (extra: Partial<Seat> = {}) =>
   });
 
 describe('SeatDetailsDialog', () => {
-  function render(s: GameState, viewerSeatId?: string) {
+  function render(s: GameState, viewerSeatId?: string, registry: ContentRegistry = noSkills) {
     const live = signal(s);
     const open = jest.fn();
     const close = jest.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2', viewerSeatId } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2', viewerSeatId, registry } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MatDialog, useValue: { open } },
       ],
@@ -60,6 +61,14 @@ describe('SeatDetailsDialog', () => {
     const main = el.querySelector('.general[data-slot="main"]')!;
     expect(main.querySelector('.general-name')!.textContent!.trim().length).toBeGreaterThan(0);
     expect(main.querySelectorAll('.skill').length).toBeGreaterThan(0);
+  });
+
+  it('leaves out a skill tied to the slot the General is not in', () => {
+    const tied = (slotOnly: 'main' | 'deputy'): ContentRegistry => ({ cards: new Map(), generals: new Map([['cao-cao', { id: 'cao-cao', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'evil-hero', slotOnly }] }]]) });
+    const names = (el: HTMLElement) => [...el.querySelectorAll('.general[data-slot="main"] .skill')].map((s) => s.textContent!.trim());
+    expect(names(render(state(revealed()), undefined, tied('main')).el)).toContain('Evil Hero');
+    TestBed.resetTestingModule();
+    expect(names(render(state(revealed()), undefined, tied('deputy')).el)).not.toContain('Evil Hero');
   });
 
   it('opens the General info window from a revealed General', () => {
@@ -224,7 +233,7 @@ describe('SeatDetailsDialog art sets', () => {
     TestBed.configureTestingModule({
       providers: [
         ...provideFakeArtSets(),
-        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2' } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2', registry: noSkills } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close: jest.fn() } },
         { provide: MatDialog, useValue: { open: jest.fn() } },
       ],
@@ -240,7 +249,7 @@ describe('SeatDetailsDialog in an Identity game', () => {
   function render(seat: Seat, viewerSeatId?: string) {
     TestBed.configureTestingModule({
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state: signal(state(seat)), seatId: seat.id, viewerSeatId } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: signal(state(seat)), seatId: seat.id, viewerSeatId, registry: noSkills } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close: jest.fn() } },
         { provide: MatDialog, useValue: { open: jest.fn() } },
       ],

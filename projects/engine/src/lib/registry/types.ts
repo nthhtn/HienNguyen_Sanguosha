@@ -336,6 +336,7 @@ export interface SkillDefinition extends Abilities {
   id: string;
   // Applies without asking. Off while its General is hidden (see skillsInPlay).
   compulsory?: boolean;
+  slotOnly?: 'main' | 'deputy'; // In the other slot the skill does not exist.
   // A Lord skill: never in play, since Guozhan has no Lord.
   lord?: boolean;
   // Fires once, compulsorily, when its condition holds at its owner's turn

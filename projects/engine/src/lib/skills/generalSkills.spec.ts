@@ -3,7 +3,7 @@ import { createRng } from '../rng/rng';
 import { ContentRegistry, GameModeDefinition, SkillDefinition, SkillTrigger } from '../registry/types';
 import { applyEffect } from '../pipeline/effects';
 import type { Effect } from '../pipeline/effects';
-import { revealBlockedFor, skillOf, skillsInPlay } from './generalSkills';
+import { heldSkills, revealBlockedFor, skillOf, skillsInPlay } from './generalSkills';
 import { gatherTriggeredSkills } from './triggers';
 import { conversionsOf } from '../rules/legality';
 
@@ -176,5 +176,36 @@ describe('a skill that blocks other seats’ reveals', () => {
 
   it('a blocked seat’s revealed Generals keep their skills', () => {
     expect(skillsInPlay(room({ aRevealed: true }), 'a', blocking).map((x) => x.owner.skillId)).toEqual(['iron', 'hint']);
+  });
+});
+
+describe.each(['main', 'deputy'] as const)('a %s-only skill', (tied) => {
+  const other = tied === 'main' ? 'deputy' : 'main';
+  const sited: SkillDefinition = { id: 'sited', slotOnly: tied };
+  const plain: SkillDefinition = { id: 'plain' };
+  const withTied: ContentRegistry = { ...registry, generals: new Map([['pair', { id: 'pair', kingdom: 'Wei', maxHp: 4, skills: [sited, plain] }]]) };
+  // Seat a holds Pair in `slot` (and in no other).
+  function seated(slot: 'main' | 'deputy', revealed = true): GameState {
+    const t = table(true, true);
+    const pair = { generalDefinitionId: 'pair', revealed };
+    const none = { generalDefinitionId: 'none', revealed: true };
+    t.seats[0].generals = slot === 'main' ? { main: pair, deputy: none } : { main: none, deputy: pair };
+    return t;
+  }
+  const inPlay = (t: GameState) => skillsInPlay(t, 'a', withTied).map((s) => s.owner.skillId);
+  const held = (t: GameState) => heldSkills(t, 'a', withTied).map((s) => s.owner.skillId);
+
+  it(`exists in the ${tied} slot, and not in the ${other} slot`, () => {
+    expect(inPlay(seated(tied))).toEqual(['sited', 'plain']);
+    expect(held(seated(tied))).toEqual(['sited', 'plain']);
+    expect(skillOf(seated(tied), owner(tied, 'sited'), withTied)).toBe(sited);
+    expect(inPlay(seated(other))).toEqual(['plain']);
+    expect(held(seated(other))).toEqual(['plain']);
+    expect(skillOf(seated(other), owner(other, 'sited'), withTied)).toBeUndefined();
+  });
+
+  it('is never offered from a hidden General in the wrong slot, so it cannot reveal the General', () => {
+    expect(skillsInPlay(seated(other, false), 'a', withTied, true).map((s) => s.owner.skillId)).toEqual(['plain']);
+    expect(skillsInPlay(seated(tied, false), 'a', withTied, true).map((s) => s.owner.skillId)).toEqual(['sited', 'plain']);
   });
 });

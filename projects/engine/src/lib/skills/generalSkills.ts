@@ -4,6 +4,7 @@ import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
 import { lordSkillInert } from '../domain/seatGenerals';
 import { isInPlay } from '../domain/inPlay';
+import { slotSkills } from './slotSkills';
 
 // One skill of a seat's Generals that is in play, and whether using it
 // reveals its General first (the General is hidden).
@@ -46,7 +47,7 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
     found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: !general.revealed });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
+    for (const skill of slotSkills(registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? ''), slot)) add(slot, skill);
   }
   // Skills gained for good, then the chosen spare General's skill.
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId), true);
@@ -86,7 +87,7 @@ export function heldSkills(state: GameState, seatId: string, registry: ContentRe
     held.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
+    for (const skill of slotSkills(registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? ''), slot)) add(slot, skill);
   }
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId));
   if (seat.forms?.chosen) {
@@ -102,7 +103,7 @@ export function skillOf(state: GameState, owner: GeneralOwner, registry: Content
   // A silenced seat holds nothing; a silenced General holds nothing.
   if (seat && slotSilenced(seat, owner.slot)) return undefined;
   const general = seat?.generals?.[owner.slot];
-  const own = general && registry.generals.get(general.generalDefinitionId)?.skills.find((s) => s.id === owner.skillId);
+  const own = general && slotSkills(registry.generals.get(general.generalDefinitionId), owner.slot).find((s) => s.id === owner.skillId);
   if (own || !seat) return own;
   // A skill the General gained, or borrowed from the Form chosen by its slot.
   if (seat.gainedSkills?.some((g) => g.slot === owner.slot && g.skillId === owner.skillId)) return findSkill(registry, owner.skillId);
