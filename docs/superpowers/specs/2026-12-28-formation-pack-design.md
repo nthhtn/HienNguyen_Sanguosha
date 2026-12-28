@@ -325,6 +325,7 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Losing it** means it leaves your hand and equipment, whoever causes it. Wearing it from your hand is not a loss. Putting it under the Wooden Ox is. **(call)**
 - **Spent as another card or as a cost:** That effect still happens, and the weapon goes to the bottom. **(call)**
 - **Once you are dead** neither part applies.
+- **Another skill wants the same card** (Comity, Evil Hero): Zhangwu takes it first. Confirmed on 2026-12-28.
 
 **Bestowed Command (Thụ việt, 授钺)** — Lord skill, compulsory
 
@@ -363,6 +364,8 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **EN:** When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards.
 - **The discard** is their choice, from hand or equipment. It comes before the Shan.
 - **The card you take** is picked unseen, before anyone is asked for a Peach. With an empty hand there is nothing to take. **(call)**
+- **Against Lord Liu Bei:** You take the card before he is asked about Stirring Edict. Confirmed on 2026-12-28.
+- **A Sha moved to another player** (Da Qiao): Both effects count the new target. Confirmed on 2026-12-28.
 - **In the deck** whenever the pack is ticked, even with no Lord. Anyone may wear it.
 
 ## How it is built
