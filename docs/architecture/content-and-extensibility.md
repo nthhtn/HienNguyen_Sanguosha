@@ -102,6 +102,33 @@ An add-on pack can hold cards of its own. Strategic Advantage
 - **Setup and rooms.** The pack needs a `roomPack.<id>` label (`online/room-labels.ts`).
 - **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`), checks leaks and where the cards lie after every action, and requires each new card to be used.
 
+## Kingdom Wars packs that bring Generals
+
+An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formation`) is the first. Its rules are built; its Generals come in later parts. Spec: [Trận (Formation) pack](../superpowers/specs/2026-12-28-formation-pack-design.md).
+
+- **Data.** A Kingdom Wars record with a `pack` field, written by hand in two places: `data/decks/kingdom-wars/generals/<force>/<id>.json` and the identical object in `generals.json`. The `add-general` skill has the steps.
+- **Registration.** The pack is an add-on in `PACKS`, as a pack with cards is. `kingdomWarsGeneralDefinition` ([registry.ts](../../projects/content/src/lib/registry.ts)) copies the record's `pack` to the `GeneralDefinition`.
+- **Dealing.** `generalPool` (`modes/guozhan.ts`) leaves out a General whose pack is not in `GameRules.addOnPackIds`. The seat limit (`guozhanMaxSeats`) counts the ticked packs' Generals.
+- **Wiki.** The Generals Wiki shows a pack's Generals only in a build that offers the pack (`libraryAddOnPackIds`).
+- **Skill flags.** Three fields of `SkillDefinition`, with no General id anywhere in the engine or in shared code. What they do in play is in [the rules engine](rules-engine.md#skills-tied-to-one-slot).
+
+| Flag | Meaning |
+|---|---|
+| `slotOnly` | `'main'` or `'deputy'`: In the other slot the skill does not exist |
+| `halfHpCost` | Beside `slotOnly`: In that slot the General counts half an HP less |
+| `formation` | `'row'` or `'siege'`: A formation skill, set by `withFormationCall` |
+
+- **Formation helpers.** All count seats live and skip the eliminated and those away from the table:
+  - `formationOf` and `besiegersOf` (`shared/kingdom.ts`) give a seat's row and the two seats besieging it.
+  - `formationMates` and `besiegedSeatIds` (`shared/formation.ts`) give the others in its row, and the seats to mark on the board.
+- **Table-wide modifiers.** Two let a skill reach other seats, each told its owner:
+  - `distanceTo` adds to the distance between any two seats.
+  - `doubleShanFor` makes a Sha need two Shan.
+  - `activeWithModifier` (`shared/abilities.ts`) finds them and skips seats that cannot have one. A new source of skills or abilities must also be covered by its checks, `mayHaveInSkills` and `wornWithModifier`.
+- **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only and Formation Skill.
+- **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.
+- **Whole games.** `projects/sim/src/formation.spec.ts` plays seeded games with 24 stand-in Generals, and requires calls, joins, refusals, sieges and a paid half HP to happen.
+
 ## Languages
 
 Vietnamese data lives in `data/locales/vi/`: `cards.json`, `generals.json`,
@@ -203,6 +230,8 @@ conversions) and adds:
 | Field | Meaning |
 |---|---|
 | `compulsory` | Applies without asking; off while its General is hidden |
+| `slotOnly`, `halfHpCost` | Tied to the Main or the Deputy slot, and what it costs there |
+| `formation` | Works through where players sit: `'row'` or `'siege'` |
 | `lord` | A Lord skill: In play only while its holder is the Lord (Identity); never in Guozhan |
 | `awakening`, `limited` | once-per-game rules |
 | `active` | A skill used on purpose in the Play Phase: `canUse`, `start`, `usesPerTurn` |
@@ -291,7 +320,7 @@ keeps three ideas apart, plus two notes:
 - **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
 - **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.
   - **Base pack.** Names a deck (`PACKS[*].deckId`) and decides the deck of a room: `kingdomWars` and `identity`.
-  - **Add-on pack.** Extends one deck (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) was the first, and it extends the `identity` deck only. `okf` and `god` add Generals; `strategicAdvantage` adds cards to the Kingdom Wars deck (see "Add-on packs that bring cards").
+  - **Add-on pack.** Extends one deck (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) was the first, and it extends the `identity` deck only. `okf` and `god` add Generals; `strategicAdvantage` adds cards to the Kingdom Wars deck (see "Add-on packs that bring cards"), and `formation` adds Generals to it (see "Kingdom Wars packs that bring Generals").
   - **Tagging.** A General of an add-on pack has `pack: 'okf'` and a release `year` in its data file; an untagged General is a base Identity General.
   - **Choosing.** `GameRules.addOnPackIds` lists the enabled add-ons; `identityPool(registry, addOnPackIds)` and the seat limits read it, and a game without it deals the base pool, so stored games keep their pool.
   - **Acceptance.** Identity accepts `okf`; Guozhan does not (`checkRoomSetup` answers `pack_not_accepted`); `okf` is development only (`production: false`) until the developer says otherwise.
@@ -381,6 +410,7 @@ wording, add the Chinese skill name to `CLEARED_WORDING`, and the Identity skill
 runs. When the rules differ, write a variant in the matching
 `generals/kingdom-wars-<force>.ts`, add it to that file's variants map, and add its
 `kingdomWarsBase` entry if it shares prompts or bot behaviour with an Identity skill.
+For a General of an add-on pack, see "Kingdom Wars packs that bring Generals".
 
 **A Resolution Notice for a card or skill** is made of these parts:
 

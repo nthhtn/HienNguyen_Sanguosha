@@ -67,6 +67,8 @@ down (`combinedMaxHp`). Damage and healing apply to that pool; the rounding
 bonus and the Main and Deputy reveal thresholds are rules in the Guozhan
 mode, not in the engine core.
 
+- **Before halving.** A General whose skill has `halfHpCost` counts 1 lower than its printed HP in that skill's slot. 4 HP with the cost and 4 HP make 7, so 3 max HP.
+- **One place.** `pairMaxHp` and `pairHpSum` ([slotSkills.ts](../../projects/engine/src/lib/skills/slotSkills.ts)) work out the max HP and the sum before halving. The engine, the mode's rounding bonus, the bots and the app all read them, so they agree.
 - **One-General seats.** A seat with no Deputy keeps the same fields: `combinedHp` and `maxCombinedHp` hold its one General's printed HP.
 - **`GrantMaxHpEffect`.** Raises a seat's max HP and its HP by an amount (Identity's Lord bonus). It logs no event.
 
@@ -80,6 +82,43 @@ The engine supports a seat with one General as well as two:
 - **`Seat.role`.** An opaque string a mode may set (Identity's `lord`, `loyalist`, `rebel`, `traitor`); the engine core never reads its meaning, with one exception:
   - **Lord skills.** `lordSkillInert(skill, seat)` (`seatGenerals.ts`) is the single place the engine knows the Lord role. A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
 - **`Seat.roleRevealed`.** Set when a role is public: By the mode at setup (the Identity Lord), and by the engine when the seat is eliminated. No event is logged for it.
+
+### Skills tied to one slot
+
+A skill with `slotOnly` exists only while its General is the Main General, or only while it is the Deputy General.
+
+- **`slotSkills(general, slot)`** ([slotSkills.ts](../../projects/engine/src/lib/skills/slotSkills.ts)) lists the skills a General has in a slot. `skillsInPlay`, `heldSkills` and `skillOf` read printed skills through it.
+- **In the other slot** the skill is not offered, fires nothing, has no modifiers and cannot be used to reveal its General.
+- **Not covered.** Skills gained, granted for a turn or taken from a chosen Form are not filtered by slot.
+
+### Formation skills and sieges
+
+A formation skill works through where players sit. `SkillDefinition.formation` is `'row'` (players of one Kingdom side by side) or `'siege'` (both neighbours of a player are of one other Kingdom).
+
+- **In play** (`skillsInPlay`) only while both hold:
+  - Its General is face up. The skill never asks to reveal it.
+  - At least 4 players are alive (`FORMATION_MIN_LIVING`). Players away from the table count, as they are alive.
+- **Who sits where** is content's to say: `formationOf` and `besiegersOf` read it live from the seats, and store nothing.
+  - The eliminated and those away from the table are passed over.
+  - A player who shows no Kingdom is in no formation and cannot be besieged.
+  - An Ambitionist can be besieged, but never besieges.
+
+### The formation call
+
+The owner of a formation skill may call on players who show no Kingdom to reveal a General and join. It is content alone (`withFormationCall`, [formation.ts](../../projects/content/src/lib/shared/formation.ts)): An `active` skill and a step of its own.
+
+1. **The offer.** Once per Play Phase for the seat, whatever number of formation skills it has (`Turn.phaseUses`). There must be someone to ask, and the caller's Kingdom must have room.
+2. **Who is asked.** One player at a time, first on the side after the caller, then on the side before:
+   - **Row:** The first player past the end of the caller's row. If they join, the next one past them.
+   - **Siege:** The player two seats away, when the one between shows another Kingdom or is an Ambitionist.
+3. **The question.** A `PendingChoice` whose id starts with `formation-call/`, marked `secret`:
+   - A player who would join the caller's Kingdom may reveal the Main General, reveal the Deputy General or refuse.
+   - Anyone else, a would-be Ambitionist included, may only refuse. Other seats see no options, so they cannot tell the two apart.
+4. **Joining** queues a normal `RevealGeneralEffect`, with its usual bonuses.
+5. **The next one** is worked out afresh from the state after each answer. A refusal ends that side.
+6. **The end.** Both sides are done, or the caller can no longer call: Dead, away, the skill out of play, or the Kingdom full.
+
+When the clock runs out, the answer is to refuse.
 
 ### Cards usable as if in hand
 

@@ -19,6 +19,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Game setup](#game-setup)
 - [OKF add-on pack](#okf-add-on-pack)
 - [Strategic Advantage add-on pack](#strategic-advantage-add-on-pack)
+- [Trận (Formation) add-on pack](#trận-formation-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -571,6 +572,70 @@ Left by Identity work, but not specific to it.
   - It is a rare case, it was there before the pack for Silver Lion, and he can still give the cards discarded after it.
 - **Revisit when.**
   - Comity is next changed, or a player reports it.
+
+## Trận (Formation) add-on pack
+
+- **Part 1 of 4, the rules, is built.** It is tested with stand-in Generals only. The pack is off in production (`PACKS.formation.production`), and ticking it changes no deal yet.
+
+### The parts still to come
+
+- **What is missing.**
+  - **Generals (part 2).** The 8 Generals, with bots, Vietnamese and films, and skills held only while a condition lasts.
+  - **Lord (part 3).** The Lord rules, Lord Liu Bei and Dragon Phoenix.
+  - **Finishing (part 4).** The rules page, missing pictures and voices, bot-only runs, a look in the running app and the native Vietnamese review.
+- **Why it waits.**
+  - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
+- **Revisit when.**
+  - Part 1 is merged.
+
+### The new Vietnamese is draft
+
+- **What is missing.**
+  - A native speaker's review of the pack's name, the skill tags, the siege mark and the formation call (question, button and Action History line).
+- **Why it waits.**
+  - The review is part 4, with the Generals' text.
+- **Revisit when.**
+  - The Vietnamese review begins.
+
+### The siege mark was not seen with a real General
+
+- **What is missing.**
+  - The mark on a besieged player's tile was measured with a stand-in General. It is subtle, and nobody has judged it in a real game.
+  - The slot tags and the formation call are also seen first with a real General.
+- **Why it waits.**
+  - No General in the game uses the new rules yet.
+- **Revisit when.**
+  - Part 2 adds Jiang Qin, the first siege General.
+
+### Bots and formations
+
+- **What is missing.**
+  - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
+  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
+  - **Showing the General.** A bot gets no reveal window, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
+- **Why it waits.**
+  - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
+  - No General of the pack has a formation skill alone.
+- **Revisit when.**
+  - Part 2 fills `slotValues`, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+
+### A chosen Form is not filtered by slot
+
+- **What is missing.**
+  - `skillsInPlay`, `heldSkills` and `skillOf` read the skill of a chosen Form (Zuo Ci) without looking at `slotOnly`, and the choice offers such skills in either slot.
+- **Why it waits.**
+  - Zuo Ci is not in Kingdom Wars yet. He comes with Biến.
+- **Revisit when.**
+  - Biến is designed: Decide whether a Form may give a skill of the other slot.
+
+### The history line of a call is keyed on the flag
+
+- **What is missing.**
+  - The Action History says "made a formation call" for any use of a skill with the `formation` flag (`action-history.ts`). A formation skill with a trigger would be described as a call.
+- **Why it waits.**
+  - No planned formation skill has a trigger.
+- **Revisit when.**
+  - A formation skill with a trigger is added: Give it wording of its own.
 
 ## Deployment
 

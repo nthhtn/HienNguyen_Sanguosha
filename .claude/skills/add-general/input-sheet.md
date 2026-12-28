@@ -7,6 +7,7 @@ Copy this table into the reply. Origin is `dev`, a source URL with the date fetc
 | Deck (Kingdom Wars, Identity) | | |
 | Counterpart found (deck and id, or none) | | |
 | Deck or decks to change | | |
+| Add-on pack (its id and the deck it extends, or none) | | |
 | English name | | |
 | Chinese name | | |
 | Vietnamese name (draft, approved at the Vietnamese gate) | | |
@@ -16,7 +17,10 @@ Copy this table into the reply. Origin is `dev`, a source URL with the date fetc
 | Max HP | | |
 | Gender | | |
 | Skill 1: English name, Chinese name, wording | | |
-| Skill 2 (and so on) | | |
+| Skill 1: slot (Main-only, Deputy-only or both) | | |
+| Skill 1: half-HP cost in that slot (yes or no) | | |
+| Skill 1: formation kind (row, siege or none) | | |
+| Skill 2 (and so on, with the same rows) | | |
 | Synergistic Partners (General ids and the relation of each, or none) | | |
 | Skin image (the full-size original) | | |
 | Death voice (the original recording) | | |
@@ -24,6 +28,8 @@ Copy this table into the reply. Origin is `dev`, a source URL with the date fetc
 Rules for the sheet:
 - A value from a source is shown as that source's text, not paraphrased. Conflicts between sources are listed, not resolved.
 - An `empty` Max HP, gender or Kingdom blocks the build until the developer answers.
+- Max HP is the printed value. A half-HP cost goes in its own row and is never taken off here.
+- The slot, half-HP cost and formation rows are Kingdom Wars only: For an Identity-only General they say `n/a`.
 - A skin or voice is the original file, not a shrunk or re-encoded one: the build makes the small shipped copy, and it needs the original to do that.
 - Synergistic Partners are Kingdom Wars only for now: for an Identity-only General the row says `n/a`. A partner who is not in the deck yet is still listed, by the id it will have (kebab-case, as the other ids).
 - An `empty` skin or voice does not block. The General ships with the placeholder or its Kingdom's cry and the PR lists the gap.
