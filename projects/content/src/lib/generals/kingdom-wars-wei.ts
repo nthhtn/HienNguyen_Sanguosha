@@ -187,7 +187,7 @@ const grainSupply: SkillDefinition = {
 // player, himself included. Then he may discard a card, unseen from the hand or worn, of a player at distance 1 from
 // the receiver, himself included but not the receiver. With no Equipment that fits anywhere he is not asked.
 const placeableEquipment = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  equipmentOf(state, seatId, registry).filter((c) => freeSlotSeats(state, seatId, c, { withOwner: true }).length > 0);
+  equipmentOf(state, seatId, registry).filter((c) => freeSlotSeats(state, seatId, c, registry, { withOwner: true }).length > 0);
 
 const guardianAid: SkillDefinition = {
   id: 'kingdomWars:guardian-aid',
@@ -212,7 +212,7 @@ const guardianAid: SkillDefinition = {
         return pick('cards', placeableEquipment(state, me, registry).map((c) => c.instanceId), 'receiver');
       case 'receiver': {
         const card = ownCards(state, me, true).find((c) => c.instanceId === picked);
-        return card ? pick('seats', freeSlotSeats(state, me, card, { withOwner: true }), 'place', { card: picked }) : [];
+        return card ? pick('seats', freeSlotSeats(state, me, card, registry, { withOwner: true }), 'place', { card: picked }) : [];
       }
       case 'place': {
         const card = step.data?.['card'] as string;

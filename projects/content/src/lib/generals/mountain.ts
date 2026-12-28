@@ -493,7 +493,7 @@ export const takeover: SkillDefinition = {
 // ── Zhang Zhao and Zhang Hong ──────────────────────────────────────────────
 
 const equipmentInHand = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  handOf(state, seatId).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment' && freeSlotSeats(state, seatId, c).length > 0);
+  handOf(state, seatId).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment' && freeSlotSeats(state, seatId, c, registry).length > 0);
 
 // Direct Instruction (active, any number of times in your Play Phase): place an
 // equipment card from your hand in another seat's empty slot, then draw 1.
@@ -512,11 +512,11 @@ export const directInstruction: SkillDefinition = {
       }),
     ],
   },
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
     const { owner } = step;
     const card = handOf(state, owner.seatId).find((c) => c.instanceId === picked(step)[0]);
     if (!card) return [];
-    const seats = freeSlotSeats(state, owner.seatId, card);
+    const seats = freeSlotSeats(state, owner.seatId, card, registry);
     return seats.length === 0
       ? []
       : [
