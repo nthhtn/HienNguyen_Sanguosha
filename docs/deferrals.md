@@ -575,71 +575,113 @@ Left by Identity work, but not specific to it.
 
 ## Trận (Formation) add-on pack
 
-- **Part 1 of 4, the rules, is built.** It is tested with stand-in Generals only. The pack is off in production (`PACKS.formation.production`), and ticking it changes no deal yet.
+- **Parts 1 and 2 of 4, the rules and the 8 Generals, are built.** The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
 ### The parts still to come
 
 - **What is missing.**
-  - **Generals (part 2).** The 8 Generals, with bots, Vietnamese and films, and skills held only while a condition lasts.
   - **Lord (part 3).** The Lord rules, Lord Liu Bei and Dragon Phoenix.
-  - **Finishing (part 4).** The rules page, missing pictures and voices, bot-only runs, a look in the running app and the native Vietnamese review.
+  - **Finishing (part 4).** The rules page, preview films, missing pictures and voices, bot-only runs, a look in the running app and the native Vietnamese review.
 - **Why it waits.**
   - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
 - **Revisit when.**
-  - Part 1 is merged.
+  - Part 2 is merged.
+
+### Pictures, voices and films of the 8 Generals
+
+- **What is missing.**
+  - **Films.** All 17 skills, in 2 languages: 34 films. They are made in pull request 4.
+  - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
+
+| General | Picture | Death voice |
+|---|---|---|
+| Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
+| Xu Sheng | Identity's | None wired: `wu/xusheng.ogg` ships, but `NO_DEATH_VOICE` lists him |
+| Cao Hong, Jiang Qin, Empress He | Missing | A file ships, but is found only through a picture's entry in `skins.json` |
+| Jiang Wan and Fei Yi | Missing | Missing |
+
+- **Why it waits.**
+  - The developer supplies the pictures; films were moved to part 4 on 2026-12-28.
+- **Revisit when.**
+  - The pictures arrive, or part 4 starts. Listen to the four unused voice files before wiring them.
 
 ### The new Vietnamese is draft
 
 - **What is missing.**
-  - A native speaker's review of the pack's name, the skill tags, the siege mark and the formation call (question, button and Action History line).
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals with their skills, difference notes, prompts and Action History lines.
 - **Why it waits.**
-  - The review is part 4, with the Generals' text.
+  - The review is part 4.
 - **Revisit when.**
   - The Vietnamese review begins.
 
-### The siege mark was not seen with a real General
+### The pack was not judged in a real game
 
 - **What is missing.**
-  - The mark on a besieged player's tile was measured with a stand-in General. It is subtle, and nobody has judged it in a real game.
-  - The slot tags and the formation call are also seen first with a real General.
+  - **The siege mark** on a besieged player's tile is subtle. It was measured with a stand-in General, and nobody has judged it in play.
+  - **The phone board** was not seen in a game with the pack ticked, with its marks, slot tags, looks and formation call.
 - **Why it waits.**
-  - No General in the game uses the new rules yet.
+  - The look in the running app is part 4.
 - **Revisit when.**
-  - Part 2 adds Jiang Qin, the first siege General.
+  - The pack is played by people for the first time.
 
-### The phone board was not seen in play with the pack
-
-- **What is missing.**
-  - Nobody has looked at the phone board in a game with the pack ticked.
-  - Seen in the running app: The checkbox, its name in both languages, the start of a desktop game and the phone's General Selection.
-- **Why it waits.**
-  - The new marks and tags need a General of the pack.
-- **Revisit when.**
-  - Part 2 adds the first Generals.
-
-### Bots and formations
+### Bots and the pack
 
 - **What is missing.**
   - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
   - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
-  - **Farms.** The bots' own `distance` (`projects/bots/src/lib/fire.ts`) ignores `distanceToOthersFrom`, so it does not count Deng Ai's Farms.
   - **Showing the General.** A bot gets no reveal window, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
+  - **Wuxie for others.** Kingdom Wars bots play Wuxie only for themselves, so Heaven's Cover rarely helps a mate.
+  - **Instigate** is rated low in `skill-danger.json`, although Jiang Wei is stronger here: Ratings go by skill id, and a higher one would change Identity games.
 - **Why it waits.**
   - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
   - No General of the pack has a formation skill alone.
 - **Revisit when.**
-  - Deng Ai is added (part 2): Fix the bots' distance.
-  - Part 2 fills `slotValues`, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+  - `slotValues` is filled, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
 
-### Star Gazing twice, and always 5 cards
+### Star Gazing with a short draw pile
 
 - **What is missing.**
-  - Jiang Wei as Deputy with Zhuge Liang as Main should have one Star Gazing that always looks at 5 cards. Today two would fire.
-  - The skill (`astrology`) cannot be told "always 5".
+  - Star Gazing and Inherited Will show fewer than 5 cards when the draw pile holds fewer. The discard pile is not shuffled in first.
 - **Why it waits.**
-  - Both need a small hook, and Jiang Wei comes in part 2.
+  - Star Gazing has always worked so.
 - **Revisit when.**
-  - Jiang Wei is built.
+  - The skill is next changed, or a player reports it.
+
+### Guardian Aid misses Equipment drawn by Entrench
+
+- **What is missing.**
+  - Entrench (Cao Ren) and Guardian Aid (Cao Hong) act at the same moment. With no Equipment card before the draw, Cao Hong is not asked about one that Entrench draws. The two are Synergistic Partners, so they meet often.
+- **Why it waits.**
+  - Every skill of one moment is gathered before any of them acts.
+- **Revisit when.**
+  - The way skills of one moment are gathered is next changed.
+
+### Partners of a hidden pack show in the Wiki
+
+- **What is missing.**
+  - The Wiki pages of Cao Ren, Zhou Tai and Ding Feng name Cao Hong, Jiang Qin and Xu Sheng as partners in production, where the pack is hidden.
+- **Why it waits.**
+  - The lists must be mutual, and nothing filters partners by pack. One name shown early does no harm.
+- **Revisit when.**
+  - The pack is switched on, which closes this, or another pack stays hidden for long.
+
+### Noble Candour's choice does not name the player
+
+- **What is missing.**
+  - "Look at Their Hand" and "Look at Their Generals" do not say whose they are.
+- **Why it waits.**
+  - The two labels are approved text, and Jiang Qin has just picked that player.
+- **Revisit when.**
+  - The choice window is next changed, or a player is confused by it.
+
+### Palace Revolt's line stands under the next turn
+
+- **What is missing.**
+  - The Action History lists Palace Revolt under the heading of the turn after the one with the kill.
+- **Why it waits.**
+  - The skill acts after the turn ends, when the next one is already logged.
+- **Revisit when.**
+  - The Action History's turn headings are next changed.
 
 ### Crowded seat tiles on the round table
 
@@ -669,21 +711,24 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A formation skill with a trigger is added: Give it wording of its own.
 
-### Comity offers a black Capture that Jia Xu cancelled
+### Comity offers a black delayed Tool that Jia Xu cancelled
 
 - **What is missing.**
-  - Kong Rong (Comity) may give away his own Capture after Jia Xu's Behind the Curtain cancels it. The card was used, not discarded, so he should not be asked.
+  - Kong Rong (Comity) may give away his own black delayed Tool (Capture or Starvation) after Jia Xu's Behind the Curtain cancels it. The card was used, not discarded, so he should not be asked.
 - **Why it waits.**
   - It happens without the pack too, and a fix changes the stored states of games already played.
 - **Revisit when.**
   - The rules of the base deck next change: Let `cancelledAsUsed` in `kingdom-wars-qun.ts` also read the `no-effect` log entry of the cancel, and pin the games anew.
 
-### A hidden General's ask hints at its skill in raw data
+### The redacted view still gives hints in raw data
 
-- **What is missing.**
-  - The redacted view hides the skill and the General, but the ask's queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`). Someone who reads the raw data can guess the skill.
+- **What is missing.** The app shows none of this, and no card face or General is given away. Someone who reads the raw data can learn:
+  - **A hidden General's ask.** The skill and the General are masked, but the queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`), so the skill can be guessed.
+  - **An ask that waits.** The queued ask of a hidden General is seen even if its phase is then skipped and nobody is asked.
+  - **Eligible receivers** in another seat's pick: Who has the slot free hints at the kind of Equipment card (Guardian Aid, Direct Instruction).
+  - **A hidden card's id.** The target of a Compete gets the id of the other's face-down card while choosing, and a Bewilder doubter that of the claimed card. The faces are masked.
 - **Why it waits.**
-  - Every skill has it, so it belongs in the engine's redaction, once for all of them.
+  - Skills of every deck share this, so it belongs in the engine's redaction, once for all of them.
 - **Revisit when.**
   - The redaction is next changed, or online play is judged on fairness.
 

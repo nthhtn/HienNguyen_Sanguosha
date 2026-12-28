@@ -167,6 +167,36 @@ Lure Tiger takes a seat away from the table until the end of the turn: `Turn.awa
 - **Reading.** `revealBlockedFor` ([generalSkills.ts](../../projects/engine/src/lib/skills/generalSkills.ts)) covers these and skills that block others' reveals (Femme Fatale). A blocked seat's hidden Generals offer no skill, conversion or trigger. A death still reveals.
 - **Used by** the pack's Green Dragon Blade: `shaAt` (content) blocks the targets, queues their steps, then lifts the block.
 
+### The end of the Play Phase
+
+A skill may act as the Play Phase ends, before the Discard Phase counts the hand (Quiet Growth).
+
+- **The cue.** Leaving Play gathers triggers on `after:PhaseEndingEvent`. The event is never logged, and with nothing listening the state is as without it.
+- **While a skill acts,** `Turn.playPhaseOver` is set. It is still the Play Phase, but nobody may play or end the phase again.
+- **Secret.** Only the turn owner sees the flag: To the others it would tell which hidden General is asked.
+- **Details** in [the event chain](event-chain.md), under "The end of the Play Phase".
+
+### Private looks
+
+A look shows cards or Generals to one seat and changes nothing (Noble Candour, Ascertain).
+
+- **The form.** A `PendingChoice` with `secret` and `look`: Its options are what is shown, plus Done. It runs on the `look` clock, and a timeout closes it.
+- **Who sees it.** The chooser alone. Every other seat gets the choice with no options, also after reconnecting, as the view is made anew from the state.
+- **One step each.** A skill opens every look by a step of its own that reads the cards then. No face or card id waits in the queue, where another seat could read it.
+- **A look that may discard** is an ordinary secret choice. Its Done has the id `decline`, so a timeout never discards.
+
+### Cancelling a card at its only target
+
+A skill may cancel a Basic or Tool card whose only target is a given player (Thousand Illusions). It is content alone: `mayCancelOnlyTarget` ([cancel.ts](../../projects/content/src/lib/shared/cancel.ts)).
+
+- **When.** As the card is used, before Wuxie. A Sha where it is aimed, so again if it is moved to another player.
+- **Only target.**
+  - Counted when the card is used. A card aimed at several never has one, even if the others drop out.
+  - A card that names no target has its user (Peach, Wine, Draw Two, Lightning) or the dying player.
+  - Shan and Wuxie have none.
+- **Nothing marks the card.** The answer is read from the card's own effects and the log, so games without such a skill store the same states.
+- **Cancelling.** `DropQueuedEffect` takes the card's waiting effect out of the queue. The card counts as used; a delayed Tool goes to the discard pile. When a rescue Peach is cancelled, the dying round goes on.
+
 ### Hidden information
 
 Guozhan is a hidden-information game: Hands, the draw pile and unrevealed
@@ -261,6 +291,7 @@ How long a person has is a rule, so the engine owns it, in
 | `quick` (a decision a skill marks quick: Exaltation, Violent Tyrant, the Lord's Escort and Fierce General windows) | 10 | One per decision |
 | `giveCard` (picking a card to hand over: Amber Sky) | 20 | One per decision |
 | `pick` (a card, seat, suit or recipient: Steal, Break, Harvest, Compete) | 30 | One per decision |
+| `look` (cards or Generals shown to one seat, closed with Done) | 30 | One per decision |
 | `arrange` (Astrology) | 90 | One per decision |
 | `start` (the Start window's reveal) | 20 | One per window |
 | `discard` | 30 | One per decision |
@@ -358,7 +389,7 @@ A `SkillTrigger` is `{ point, condition, effect }`, where `point` is
 deterministic:
 
 1. The mode's triggers first.
-2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy).
+2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine).
 3. Then worn equipment.
 
 - A hidden General's *compulsory* skills are off; its optional skills still trigger
