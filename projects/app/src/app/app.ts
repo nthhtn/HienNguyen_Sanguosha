@@ -36,11 +36,11 @@ export class App {
   private readonly library = signal<LibraryMode | null>(null);
   // The Library menu's pages, in order; each opens in the remembered mode.
   protected readonly libraryPages: { id: LibraryPage; label: MessageKey }[] = [
-    { id: 'generals', label: 'nav.cards.generals' },
+    { id: 'rules', label: 'nav.rules' },
     { id: 'basic', label: 'nav.cards.basic' },
     { id: 'equipment', label: 'nav.cards.equipment' },
     { id: 'tools', label: 'nav.cards.tools' },
-    { id: 'rules', label: 'nav.rules' },
+    { id: 'generals', label: 'nav.cards.generals' },
   ];
 
   private readonly router = inject(Router);

@@ -723,7 +723,7 @@ A viewer chooses which art set the General portraits come from. Nothing about it
 
 ## Wiki
 
-The Wiki holds Generals, Basic Cards, Equipment, Tools and Rules, reached from the toolbar's Wiki menu. Each page shows a mode switch, and the Generals and card pages a tab per pack of the mode: its own deck, then its expansion packs. The code calls it the Library (`library/`). Design: `docs/superpowers/specs/2026-12-11-navigation-bar-restructure-design.md`.
+The Wiki holds Rules, Basic Cards, Equipment, Tools and Generals (in that order in the menu), reached from the toolbar's Wiki menu. Each page shows a mode switch, and the Generals and card pages a tab per pack of the mode: its own deck, then its expansion packs. The code calls it the Library (`library/`). Design: `docs/superpowers/specs/2026-12-11-navigation-bar-restructure-design.md`.
 
 - **Packs and modes.** Which packs a mode accepts comes from `MODE_REGISTRATIONS` and `PACKS` in `content`. `LIBRARY_PACKS` in `library/library-mode.ts` adds only what the UI needs: each pack's address segment. `LIBRARY_REGISTRY` bundles both, so a test can add a pack.
 - **A mode's packs.** Its own deck's pack (`defaultPackId`), then each expansion pack it accepts. A pack that is another mode's own deck is left out, even when the mode can be played with it: Guozhan shows no Identity tab. `LIBRARY_RULES_ROOT` gives each mode's Rules address.
