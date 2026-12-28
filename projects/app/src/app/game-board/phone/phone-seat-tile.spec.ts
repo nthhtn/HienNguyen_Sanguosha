@@ -70,6 +70,14 @@ describe('PhoneSeatTile', () => {
     expect(mark.getAttribute('aria-label')).toBe('Chained');
   });
 
+  it('marks a besieged seat in its name row, and no other', () => {
+    const mark = render(testSeat('seat-3', 3), { besieged: true }).querySelector('.name-row .siege-mark')!;
+    expect(mark.getAttribute('aria-label')).toBe('Besieged');
+    expect(mark.getAttribute('role')).toBe('img');
+    expect(mark.querySelector('svg')).not.toBeNull();
+    expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
+  });
+
   it('crowns a seat of a big Kingdom beside its name, and no other', () => {
     const crown = render(testSeat('seat-3', 3), { bigKingdom: true }).querySelector('.name-row .big-kingdom')!;
     expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');

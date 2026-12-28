@@ -1,5 +1,5 @@
 import { Action, ChoiceOption, GameState, PendingChoice, Player, Seat } from 'engine';
-import { abilityName, cardDisplayData, choicePromptText, generalDisplayData, seatPickText } from 'content';
+import { abilityName, cardDisplayData, choicePromptText, generalDisplayData, isFormationCallChoice, seatPickText } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, seatForce, generalDisplayName, seatName, suitLabel } from '../labels';
 import type { MessageKey } from '../i18n/messages';
@@ -56,6 +56,9 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'surrender-heal': { key: 'choice.label.surrenderHeal', params: () => ({}) },
   'surrender-damage': { key: 'choice.label.surrenderDamage', params: () => ({}) },
   'defense-recover': { key: 'choice.label.defenseRecover', params: () => ({}) },
+  'join-main': { key: 'choice.label.joinMain', params: () => ({}) },
+  'join-deputy': { key: 'choice.label.joinDeputy', params: () => ({}) },
+  decline: { key: 'choice.label.refuse', params: () => ({}) },
 };
 
 // The language's wording of a label the engine sent, found from its English text alone (the
@@ -124,6 +127,11 @@ const chooseCardTo = (tr: Translator, verb: PendingChoice['verb'], from: string 
 export function describeChoice(state: GameState, viewerSeatId: string, tr: Translator = englishTranslator): ChoiceDescription | null {
   const choice = state.pendingChoice;
   if (!choice || choice.seatId !== viewerSeatId) return null;
+  // A formation call: the caller is named, and nothing tells what may be answered.
+  if (choice.reason.kind === 'ability' && isFormationCallChoice(choice)) {
+    const seat = seatName(state.players, choice.reason.owner.seatId, tr);
+    return { title: tr('choice.formationCall.title'), prompt: tr('choice.formationCall.prompt', { seat }), confirmLabel: tr('choice.confirm.choose') };
+  }
   // A claim to believe or doubt (Bewilder).
   if (choice.reason.kind === 'ability' && choice.reason.cardId && choice.verb === 'pick') {
     const claimer = seatName(state.players, choice.reason.owner.seatId, tr);

@@ -42,6 +42,7 @@ const OWN_TILE_WIDTH = 150;
         [isResponding]="seat.id === respondingSeatId(state())"
         [isBot]="botSeatIds().includes(seat.id)"
         [bigKingdom]="bigKingdomSeatIds().has(seat.id)"
+        [besieged]="besiegedSeatIds().has(seat.id)"
         [away]="isAway(state(), seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
@@ -81,7 +82,7 @@ const OWN_TILE_WIDTH = 150;
           <div class="seat" [attr.data-seat-id]="seat.id"><ng-container *ngTemplateOutlet="tile; context: { $implicit: seat, slim: sizes().slim, tileWidth: sizes().sideWidth, tileHeight: sizes().tileHeight }" /></div>
         }
       </div>
-      <app-phone-centre-band class="centre" [state]="state()" [viewerSeatId]="viewerSeatId()" />
+      <app-phone-centre-band class="centre" [registry]="registry()" [state]="state()" [viewerSeatId]="viewerSeatId()" />
       <div class="bottom">
         <div class="own">
           @if (viewerSeat(); as seat) {
@@ -181,6 +182,7 @@ export class PhoneBoard {
   readonly viewerSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);
   readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
+  readonly besiegedSeatIds = input<ReadonlySet<string>>(new Set());
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
   readonly resolving = input(false);

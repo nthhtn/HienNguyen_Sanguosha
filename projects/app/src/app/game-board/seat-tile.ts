@@ -10,6 +10,7 @@ import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
+import { SiegeMark } from './siege-mark';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
@@ -23,7 +24,7 @@ import { SpriteEffect } from './sprite-effect';
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -115,6 +116,9 @@ import { SpriteEffect } from './sprite-effect';
             <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
             @if (bigKingdom()) {
               <app-big-kingdom-crown />
+            }
+            @if (besieged()) {
+              <app-siege-mark />
             }
           </span>
           @if (hpIcons().length) {
@@ -290,7 +294,9 @@ import { SpriteEffect } from './sprite-effect';
     .kingdom-Ambitionist { background: #e6dcf7; }
     .hand-count { display: inline-flex; align-items: center; gap: 2px; }
     /* The Kingdom name and its crown wrap as one. */
-    .kingdom-name { display: inline-flex; align-items: center; gap: 2px; }
+    .kingdom-name { display: inline-flex; align-items: center; gap: 2px; position: relative; }
+    /* Over the Kingdom name's corner, taking no room: the stats row must not wrap when a siege starts. */
+    app-siege-mark { position: absolute; left: -4px; bottom: calc(100% - 4px); }
     .hand-count mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .status { font-weight: bold; margin-top: 2px; }
     .sections { flex: 1; min-height: 0; display: flex; gap: 6px; align-items: stretch; }
@@ -347,6 +353,8 @@ export class SeatTile {
   readonly isBot = input(false);
   // Whether the seat's Kingdom is a big one, where the game marks it (big-kingdom.ts).
   readonly bigKingdom = input(false);
+  // Whether the seat is besieged, as content works it out.
+  readonly besieged = input(false);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).
   readonly away = input(false);
   protected readonly lured = computed(() => this.away() && !this.seat().eliminated);

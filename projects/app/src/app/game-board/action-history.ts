@@ -1,4 +1,4 @@
-import { CardInstance, CardZone, ChoiceMadeEvent, EngineEvent, Player, Seat, UsedCard } from 'engine';
+import { CardInstance, CardZone, ChoiceMadeEvent, ContentRegistry, EngineEvent, findSkill, Player, Seat, UsedCard } from 'engine';
 import { baseSkillId, cardDisplayData, equipSlotOf, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
@@ -24,13 +24,15 @@ const faceOf = (used: UsedCard): CardInstance | null => (used.physical.length ==
 // What happened at the table, read off the public log, most recent first, with
 // a marker at the start of each turn. Phase changes are left out, and so is a
 // used card's own trip to the discard pile: the "used" line already says it.
-// Sentences are built through `tr`, English unless a translator is passed.
+// Sentences are built through `tr`, English unless a translator is passed. `registry` tells a formation call apart
+// from any other use of an ability.
 export function actionHistory(
   log: EngineEvent[],
   zones: CardZone[],
   players: readonly Player[] = [],
   seats: readonly Seat[] = [],
-  tr: Translator = englishTranslator
+  tr: Translator = englishTranslator,
+  registry?: ContentRegistry
 ): ActionHistoryEntry[] {
   const name = (seatId: string) => seatName(players, seatId, tr);
   const target = (t: Parameters<typeof targetLabel>[0]) => targetLabel(t, players, tr);
@@ -355,7 +357,8 @@ export function actionHistory(
         const shan = cardName('shan', tr);
         const duel = cardName('duel', tr);
         if (event.outcome === 'used') {
-          action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
+          if (registry && findSkill(registry, event.abilityId)?.formation) action(tr('history.formationCall', { owner, ability }));
+          else action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
           if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
         } else if (event.outcome === 'passed' && event.owner.kind === 'equipment' && event.targetSeatId) {
           // A worn Treasure moved by its own ability; a General's skill may log the same outcome.

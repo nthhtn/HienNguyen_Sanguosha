@@ -76,6 +76,15 @@ describe('PhoneBoard', () => {
     expect(crowned.sort()).toEqual(['seat-0', 'seat-2']);
   });
 
+  it('marks the besieged seats, and no other', () => {
+    const { fixture, el } = render(4);
+    expect(el.querySelector('.siege-mark')).toBeNull();
+    fixture.componentRef.setInput('besiegedSeatIds', new Set(['seat-1']));
+    fixture.detectChanges();
+    const marked = [...el.querySelectorAll('.siege-mark')].map((mark) => mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
+    expect(marked).toEqual(['seat-1']);
+  });
+
   it('picks and plays a card that lies under the Treasure, which is not in the hand count', () => {
     const { fixture, el } = render(4);
     const hand = ['peach', 'sha'].map((id, i) => ({ instanceId: `h${i}`, definitionId: id, suit: 'heart' as const, rank: 3 }));

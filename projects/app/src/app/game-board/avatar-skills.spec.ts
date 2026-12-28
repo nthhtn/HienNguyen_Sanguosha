@@ -1,5 +1,7 @@
 import { Action, ContentRegistry, SeatGenerals } from 'engine';
 import { avatarSkills, extraSkillsOf } from './avatar-skills';
+import { makeTranslator } from '../i18n/translator';
+import { vi } from '../i18n/vi';
 
 const active = { canUse: () => true, start: () => [] };
 const registry: ContentRegistry = {
@@ -67,5 +69,24 @@ describe('a skill tied to one slot', () => {
   it('has a button in its own slot only', () => {
     expect(avatarSkills({ main: pang, deputy: other }, tied, []).map((s) => [s.slot, s.skillId])).toEqual([['main', 'kindness']]);
     expect(avatarSkills({ main: other, deputy: pang }, tied, [])).toEqual([]);
+  });
+});
+
+describe('avatarSkills: a formation call', () => {
+  const caller: ContentRegistry = {
+    cards: new Map(),
+    generals: new Map([['jiang-wei', { id: 'jiang-wei', kingdom: 'Shu', maxHp: 4, skills: [{ id: 'kindness', formation: 'row', active }, { id: 'reconsider', active }] }]]),
+  };
+  const held = (revealed: boolean): SeatGenerals => ({ main: { generalDefinitionId: 'jiang-wei', revealed } });
+  const call: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'kindness' } };
+
+  it('is labelled as the call and carries the engine’s action', () => {
+    expect(avatarSkills(held(true), caller, [call])[0]).toEqual({ slot: 'main', skillId: 'kindness', label: 'Formation Call: Kindness', action: call });
+    expect(avatarSkills(held(true), caller, [call], [], makeTranslator(vi))[0].label).toContain('Kêu gọi lập trận: ');
+  });
+
+  it('has no button while the engine does not offer it; the other skills keep theirs, disabled', () => {
+    expect(avatarSkills(held(true), caller, [])).toEqual([{ slot: 'main', skillId: 'reconsider', label: 'Reconsider', action: null }]);
+    expect(avatarSkills(held(false), caller, []).map((s) => s.label)).toEqual(['Reveal: Reconsider']);
   });
 });

@@ -1,6 +1,6 @@
 import { Action, ChoiceOption, GameState, PendingChoice } from 'engine';
 import { vi } from '../i18n/vi';
-import { makeTranslator } from '../i18n/translator';
+import { makeTranslator, Translator } from '../i18n/translator';
 import { choiceDialogOptions, choiceOptionLabel, describeChoice } from './choice-description';
 
 const players = [
@@ -330,5 +330,31 @@ describe('the Synergistic Partners reward', () => {
   it('shows a disabled option that has no legal action, next to the enabled one', () => {
     const shown = choiceDialogOptions(reward.options, [pick('draw')], players);
     expect(shown.map((o) => [o.id, o.label, o.disabled ?? false])).toEqual([['recover', 'Recover 1 HP', true], ['draw', 'Draw 2 Cards', false]]);
+  });
+});
+
+describe('a formation call’s question', () => {
+  const asked = (ids: readonly string[]): PendingChoice => {
+    const texts: Record<string, string> = { 'join-main': 'Reveal Main General', 'join-deputy': 'Reveal Deputy General', decline: 'Refuse' };
+    return {
+      id: 'formation-call/seat-0/seat-1/4', seatId: 'seat-1', verb: 'pick', secret: true,
+      reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 't-wing' }, abilityId: 't-wing', targetSeatId: 'seat-1' },
+      options: ids.map((id) => ({ id, shows: { kind: 'label', text: texts[id] }, effects: [] })),
+    };
+  };
+  const table = (choice: PendingChoice): GameState => ({ ...state(choice), players: [{ ...players[0], name: 'Seat 0' }, players[1]] });
+
+  it.each([[['join-main', 'join-deputy', 'decline']], [['decline']]])('names who calls, with %j on offer', (ids) => {
+    expect(describeChoice(table(asked(ids)), 'seat-1')).toEqual({ title: 'Formation Call', prompt: 'Seat 0 calls on you to reveal a General and join their formation', confirmLabel: 'Choose' });
+  });
+
+  it('is nobody else’s to read', () => {
+    expect(describeChoice(table(asked(['decline'])), 'seat-0')).toBeNull();
+  });
+
+  it('words its options in both languages', () => {
+    const labels = (tr?: Translator) => asked(['join-main', 'join-deputy', 'decline']).options.map((o) => choiceOptionLabel(o.shows, players, undefined, tr, o.id));
+    expect(labels()).toEqual(['Reveal Main General', 'Reveal Deputy General', 'Refuse']);
+    expect(labels(makeTranslator(vi))).toEqual(['Lật Chủ tướng', 'Lật Phó tướng', 'Từ chối']);
   });
 });

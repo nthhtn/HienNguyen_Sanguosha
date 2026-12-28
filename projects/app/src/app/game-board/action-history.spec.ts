@@ -824,3 +824,11 @@ describe('actionHistory: cards under a Treasure', () => {
     expect(lines([faceless(star)], oxZones, makeTranslator(vi))).toEqual(['Người chơi 0 đặt một lá bài dưới Tướng của mình']);
   });
 });
+
+it('tells a formation call apart from any other use of an ability', () => {
+  const registry = { cards: new Map(), generals: new Map([['t', { id: 't', kingdom: 'Wei' as const, maxHp: 4, skills: [{ id: 'kindness', formation: 'row' as const }, { id: 'reconsider' }] }]]) };
+  const used = (skillId: string): EngineEvent => ({ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId }, abilityId: skillId, outcome: 'used' });
+  const lines = (tr?: Translator) => actionHistory([used('reconsider'), used('kindness')], zones, [], [], tr, registry).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  expect(lines()).toEqual(['Seat 0 made a formation call with Kindness', 'Seat 0 used Reconsider']);
+  expect(lines(makeTranslator(vi))[0]).toContain('kêu gọi lập trận bằng');
+});
