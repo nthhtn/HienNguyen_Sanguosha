@@ -49,10 +49,11 @@ export function generalPool(registry: ContentRegistry, deck: DeckId, addOnPackId
 }
 
 // The pool a Guozhan table deals from: the deck's, less the God Generals, who have no Kingdom to pair under and play in Identity only.
-const guozhanPool = (registry: ContentRegistry, deck: DeckId): string[] => generalPool(registry, deck).filter((id) => registry.generals.get(id)?.kingdom !== 'God');
+const guozhanPool = (registry: ContentRegistry, deck: DeckId, addOnPackIds: readonly string[] = []): string[] =>
+  generalPool(registry, deck, addOnPackIds).filter((id) => registry.generals.get(id)?.kingdom !== 'God');
 
-export function guozhanMaxSeats(registry: ContentRegistry, deck: DeckId = DEFAULT_DECK_ID): number {
-  const poolSize = guozhanPool(registry, deck).length;
+export function guozhanMaxSeats(registry: ContentRegistry, deck: DeckId = DEFAULT_DECK_ID, addOnPackIds: readonly string[] = []): number {
+  const poolSize = guozhanPool(registry, deck, addOnPackIds).length;
   // The deal is not monotonic (a 9th seat gets fewer Generals each than an 8th), so take the largest table that fits.
   const cap = deck === 'identity' ? MAX_IDENTITY_SEATS : MAX_GUOZHAN_SEATS;
   for (let seats = cap; seats > 2; seats--) {
@@ -202,12 +203,12 @@ const revealBonusTriggers: SkillTrigger[] = [
 
 export const guozhanMode: GameModeDefinition = {
   id: 'guozhan',
-  maxSeats: (registry) => guozhanMaxSeats(registry),
+  maxSeats: (registry, rules) => guozhanMaxSeats(registry, DEFAULT_DECK_ID, rules?.addOnPackIds),
 
   setup: (seatIds, registry, rng, rules) => {
     const deck = deckFor(rules?.deck);
-    const poolIds = guozhanPool(registry, deck.id);
-    const limit = guozhanMaxSeats(registry, deck.id);
+    const poolIds = guozhanPool(registry, deck.id, rules?.addOnPackIds);
+    const limit = guozhanMaxSeats(registry, deck.id, rules?.addOnPackIds);
     if (seatIds.length < 2 || seatIds.length > limit) {
       throw new Error(
         `Guozhan needs between 2 and ${limit} seats with ${poolIds.length} generals; got ${seatIds.length}`

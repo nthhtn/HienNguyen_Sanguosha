@@ -82,7 +82,7 @@ describe('the Nil Generals', () => {
 describe('the whole Kingdom Wars deck', () => {
   it('has a ready skill for every skill of all 60 Generals', () => {
     const records = kingdomWarsGeneralRecords();
-    expect(records).toHaveLength(60);
+    expect(records.filter((r) => !r.pack)).toHaveLength(60);
     const unresolved = records.flatMap((r) => r.skills.filter((s) => kingdomWarsSkillFor(r, s) === undefined).map((s) => `${r.id}/${s.name}`));
     expect(unresolved).toEqual([]);
     for (const r of records) expect(readyKingdomWarsSkills(r)).toHaveLength(r.skills.length);

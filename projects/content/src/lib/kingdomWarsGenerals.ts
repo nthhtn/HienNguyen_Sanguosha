@@ -22,6 +22,7 @@ export interface KingdomWarsGeneralRecord {
   skills: KingdomWarsGeneralSkillRecord[];
   synergisticPartners: string[];
   differenceFromNormal: string | null;
+  pack?: string; // The add-on pack the General belongs to. Absent: the base deck.
 }
 
 const RECORDS = aggregate.generals as KingdomWarsGeneralRecord[];

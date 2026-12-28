@@ -37,8 +37,14 @@ export function kingdomWarsSkillStatus(record: KingdomWarsGeneralRecord, skill: 
 const KINGDOMS: Record<KingdomWarsGeneralRecord['force'], WikiKingdomWarsGeneral['kingdom']> = { wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Qun' };
 const KINGDOM_ORDER: readonly WikiKingdomWarsGeneral['kingdom'][] = ['Wei', 'Shu', 'Wu', 'Qun'];
 
-export function wikiKingdomWarsGenerals(): WikiKingdomWarsGeneral[] {
-  return kingdomWarsGeneralRecords()
+// The records a build shows: the base deck's, and those of the add-on packs in `addOnPackIds`.
+export function recordsShown(records: readonly KingdomWarsGeneralRecord[], addOnPackIds: readonly string[]): KingdomWarsGeneralRecord[] {
+  return records.filter((rec) => rec.pack === undefined || addOnPackIds.includes(rec.pack));
+}
+
+// `addOnPackIds` are the add-on packs the build shows (`libraryAddOnPackIds`).
+export function wikiKingdomWarsGenerals(addOnPackIds: readonly string[] = []): WikiKingdomWarsGeneral[] {
+  return recordsShown(kingdomWarsGeneralRecords(), addOnPackIds)
     .map((rec): WikiKingdomWarsGeneral => {
       const skills = rec.skills.map((s) => ({ name: s.name, nameZh: s.nameZh ?? null, text: s.text, traits: skillTraits(kingdomWarsSkillFor(rec, s)), status: kingdomWarsSkillStatus(rec, s) }));
       return {
@@ -58,9 +64,9 @@ export function wikiKingdomWarsGenerals(): WikiKingdomWarsGeneral[] {
     .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || a.name.localeCompare(b.name));
 }
 
-export function wikiKingdomWarsGeneralTabs(): WikiTab<WikiKingdomWarsGeneral>[] {
+export function wikiKingdomWarsGeneralTabs(addOnPackIds: readonly string[] = []): WikiTab<WikiKingdomWarsGeneral>[] {
   return splitIntoTabs(
-    wikiKingdomWarsGenerals(),
+    wikiKingdomWarsGenerals(addOnPackIds),
     KINGDOM_ORDER.map((k) => ({ key: k.toLowerCase(), label: k, holds: (g: WikiKingdomWarsGeneral) => g.kingdom === k })),
   );
 }

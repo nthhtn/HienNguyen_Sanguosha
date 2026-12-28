@@ -52,5 +52,6 @@ export function roomPackLabel(packId: string, tr: Translator = englishTranslator
   if (packId === 'okf') return tr('roomPack.okf');
   if (packId === 'god') return tr('roomPack.god');
   if (packId === 'strategicAdvantage') return tr('roomPack.strategicAdvantage');
+  if (packId === 'formation') return tr('roomPack.formation');
   return titleCaseId(packId);
 }

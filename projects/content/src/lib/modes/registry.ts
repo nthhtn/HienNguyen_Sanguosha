@@ -1,4 +1,5 @@
 import type { ContentRegistry, GameModeDefinition, GameRules } from 'engine';
+import { DEFAULT_DECK_ID } from '../decks';
 import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
 import { landlordMode } from './landlord';
@@ -44,6 +45,8 @@ export const PACKS: Record<string, ContentPackRegistration> = {
   god: { id: 'god', deckId: 'identity', production: false, addOn: true },
   // The Strategic Advantage cards, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
   strategicAdvantage: { id: 'strategicAdvantage', deckId: 'kingdomWars', production: false, addOn: true },
+  // The Formation Generals, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
+  formation: { id: 'formation', deckId: 'kingdomWars', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -51,11 +54,11 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     id: 'guozhan',
     style: 'dual',
     mode: guozhanMode,
-    packIds: ['kingdomWars', 'identity', 'strategicAdvantage'],
+    packIds: ['kingdomWars', 'identity', 'strategicAdvantage', 'formation'],
     defaultPackId: 'kingdomWars',
     production: true,
     minSeats: 2,
-    maxSeats: (registry) => guozhanMaxSeats(registry),
+    maxSeats: (registry, rules) => guozhanMaxSeats(registry, DEFAULT_DECK_ID, rules?.addOnPackIds),
   },
   identity: {
     id: 'identity',

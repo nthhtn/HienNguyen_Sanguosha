@@ -4,7 +4,7 @@ import { buildContentRegistry } from './registry';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
 import { generalDisplayData } from './generalDisplay';
 import { kingdomWarsGeneralIds, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
-import { kingdomWarsSkillStatus, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
+import { kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 
 const record = (id: string) => kingdomWarsGeneralRecords().find((r) => r.id === id)!;
 const skillOf = (id: string, name: string) => record(id).skills.find((s) => s.name === name)!;
@@ -46,6 +46,15 @@ describe('kingdomWarsSkillStatus', () => {
         if (def) expect(registered).toContain(def.id);
       }
     }
+  });
+});
+
+describe('recordsShown', () => {
+  it('shows a pack’s Generals only when the build shows the pack', () => {
+    const base = kingdomWarsGeneralRecords()[0];
+    const packed = { ...base, id: 'zz', pack: 'formation' };
+    expect(recordsShown([base, packed], [])).toEqual([base]);
+    expect(recordsShown([base, packed], ['formation'])).toEqual([base, packed]);
   });
 });
 
@@ -169,7 +178,8 @@ describe('wikiKingdomWarsGenerals', () => {
     );
     const sort = (list: { id: string }[]) => [...list].sort((a, b) => a.id.localeCompare(b.id));
     expect(sort(kingdomWarsGeneralRecords())).toEqual(sort(files));
-    expect(kingdomWarsGeneralIds()).toHaveLength(60);
+    expect(kingdomWarsGeneralRecords().filter((r) => !r.pack)).toHaveLength(60);
+    expect(kingdomWarsGeneralIds()).toHaveLength(kingdomWarsGeneralRecords().length);
   });
 });
 

@@ -134,7 +134,7 @@ describe('the preview videos', () => {
   const index = previewIndex as Record<string, string[]>;
   const entries = Object.entries(index);
   // A video belongs to a skill of a Kingdom Wars General, of an add-on pack's General (OKF) or, for a Lord skill (Identity only), of a base General.
-  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(), ...wikiGenerals(libraryAddOnPackIds(false))];
+  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(libraryAddOnPackIds(false)), ...wikiGenerals(libraryAddOnPackIds(false))];
   const skillOf = (key: string) => {
     for (const g of generals) {
       const skill = g.skills.find((s) => key === `${g.id}_${skillFileId(s.name)}`);

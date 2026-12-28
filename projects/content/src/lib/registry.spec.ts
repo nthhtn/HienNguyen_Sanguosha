@@ -4,7 +4,7 @@ import { lookupGeneral } from 'engine';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId, isKingdomWarsGeneralId } from './generalIds';
-import { buildContentRegistry } from './registry';
+import { buildContentRegistry, kingdomWarsGeneralDefinition } from './registry';
 import { isRecastPlay } from './cards/chains';
 
 const identityGenerals = () => [...buildContentRegistry().generals.values()].filter((g) => !isKingdomWarsGeneralId(g.id));
@@ -70,13 +70,19 @@ describe('buildContentRegistry', () => {
   });
 
   describe('Kingdom Wars Generals', () => {
+    it('carries a record’s add-on pack onto its definition, and none when it has none', () => {
+      const base = kingdomWarsGeneralRecords()[0];
+      expect(kingdomWarsGeneralDefinition({ ...base, pack: 'formation' }).pack).toBe('formation');
+      expect('pack' in kingdomWarsGeneralDefinition(base)).toBe(false);
+    });
+
     const registry = buildContentRegistry();
     const kingdomWarsGenerals = () => [...registry.generals.values()].filter((g) => isKingdomWarsGeneralId(g.id));
 
     it('registers all 60 under the kingdomWars: prefix, beside the Identity ids (65 base, plus the OKF 2011 Generals so far)', () => {
-      expect(kingdomWarsGenerals().length).toBe(60);
+      expect(kingdomWarsGenerals().filter((g) => !g.pack).length).toBe(60);
       expect(kingdomWarsGenerals().map((g) => g.id).sort()).toEqual(kingdomWarsGeneralRecords().map((r) => kingdomWarsGeneralId(r.id)).sort());
-      expect(registry.generals.size).toBe(60 + 65 + OKF_GENERAL_IDS.length);
+      expect([...registry.generals.values()].filter((g) => !(isKingdomWarsGeneralId(g.id) && g.pack)).length).toBe(60 + 65 + OKF_GENERAL_IDS.length);
     });
 
     it('takes kingdom, HP and gender from the record', () => {

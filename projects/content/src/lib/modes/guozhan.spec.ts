@@ -4,6 +4,7 @@ import { guozhanMode, guozhanMaxSeats, generalPool, generalsPerSeat, buildDeckSp
 import { deckFor } from '../decks';
 import { packCardData, packCardIds, packDeckEntries } from '../packs';
 import { buildContentRegistry } from '../registry';
+import { seatLimitsFor } from './registry';
 import { createGame, resolve, advanceToDecision, getActiveSeatId, getLegalActions, combinedMaxHp } from 'engine';
 import type { GameState, CardDefinition, CardInstance, ContentRegistry, Effect } from 'engine';
 import { cardsData } from '../../../data/cards';
@@ -132,9 +133,42 @@ describe('Guozhan setup and deal', () => {
     expect(c.generalSelection).not.toEqual(a.generalSelection);
   });
 
+  const pool = (n: number, prefix: string) => ({ cards: new Map(), generals: new Map(Array.from({ length: n }, (_, i) => [`${prefix}g${i}`, {} as never])) });
+  const kw = (n: number) => pool(n, 'kingdomWars:');
+
+  // The real registry plus n stand-in Generals of the Formation pack, their Kingdoms in rotation.
+  const withStandIns = (n: number): ContentRegistry => {
+    const kingdoms = ['Wei', 'Shu', 'Wu', 'Qun'] as const;
+    const generals = new Map(registry.generals);
+    for (let i = 0; i < n; i++) generals.set(`kingdomWars:zz-${i}`, { id: `kingdomWars:zz-${i}`, kingdom: kingdoms[i % 4], maxHp: 4, pack: 'formation', skills: [] });
+    return { ...registry, generals };
+  };
+  const SEATS_8 = Array.from({ length: 8 }, (_, i) => `seat-${i}`);
+
+  it('deals a ticked pack’s Generals, and none without it', () => {
+    const ids = (addOnPackIds?: string[]) => {
+      const s = createGame(guozhanMode, withStandIns(40), SEATS_8, 7, { deck: 'kingdomWars', ...(addOnPackIds ? { addOnPackIds } : {}) });
+      return Object.values(s.generalSelection!.candidates).flat();
+    };
+    expect(ids(['formation']).some((id) => id.startsWith('kingdomWars:zz-'))).toBe(true);
+    expect(ids(['strategicAdvantage']).some((id) => id.startsWith('kingdomWars:zz-'))).toBe(false);
+  });
+
+  it('plays the same game when the pack is not ticked', () => {
+    const rules = { deck: 'kingdomWars' };
+    expect(createGame(guozhanMode, withStandIns(40), SEATS_8, 7, rules)).toEqual(createGame(guozhanMode, registry, SEATS_8, 7, rules));
+  });
+
+  it('counts a ticked pack’s Generals for the seat limit', () => {
+    // 50 base Generals seat 10. Ten more, all in the pack, seat 12.
+    const reg = kw(50);
+    for (let i = 0; i < 10; i++) reg.generals.set(`kingdomWars:zz-${i}`, { id: `kingdomWars:zz-${i}`, kingdom: 'Wei', maxHp: 4, pack: 'formation', skills: [] } as never);
+    expect(guozhanMaxSeats(reg, 'kingdomWars')).toBe(10);
+    expect(guozhanMaxSeats(reg, 'kingdomWars', ['formation'])).toBe(12);
+    expect(seatLimitsFor('guozhan', reg, ['kingdomWars', 'formation']).max).toBe(12);
+  });
+
   it('caps a Kingdom Wars table at 12 seats and an Identity table at 10, however large the pool grows', () => {
-    const pool = (n: number, prefix: string) => ({ cards: new Map(), generals: new Map(Array.from({ length: n }, (_, i) => [`${prefix}g${i}`, {} as never])) });
-    const kw = (n: number) => pool(n, 'kingdomWars:');
     expect(MAX_GUOZHAN_SEATS).toBe(12);
     expect(guozhanMaxSeats(kw(14), 'kingdomWars')).toBe(2);
     expect(guozhanMaxSeats(kw(50), 'kingdomWars')).toBe(10);
