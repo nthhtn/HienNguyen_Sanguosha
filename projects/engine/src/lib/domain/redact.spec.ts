@@ -382,6 +382,14 @@ describe('redactStateForSeat: ability keys in `acted` lists and use counters (fi
     expect(forB).toContain('seat-b:main:refusing-death');
   });
 
+  it('masks the `acted` key of a skill whose id has a colon (a Kingdom Wars variant)', () => {
+    const state = makeState();
+    state.resolutionQueue = [{ ...dying(), acted: ['seat-b:main:kingdomWars:decoy'] }] as unknown as GameState['resolutionQueue'];
+    const [forA, forB] = views(state);
+    expect(forA).toContain('"seat-b:main:hidden"');
+    expect(forB).toContain('seat-b:main:kingdomWars:decoy');
+  });
+
   it('masks the use counter key in a cancellable active skill’s onSelect', () => {
     const state = makeState();
     const benevolence = { ...owner, skillId: 'benevolence' };

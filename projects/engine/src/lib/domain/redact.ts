@@ -95,11 +95,12 @@ function isGeneralOwner(o: Partial<GeneralOwner> | undefined): o is GeneralOwner
   return !!o && o.kind === 'general' && typeof o.seatId === 'string' && (o.slot === 'main' || o.slot === 'deputy') && typeof o.skillId === 'string';
 }
 
-// An ability's key in an `acted` list (content's abilityKey): `<seatId>:<slot>:<skillId>`.
+// An ability's key in an `acted` list (content's abilityKey): `<seatId>:<slot>:<skillId>`. The skill id may hold a colon itself (a deck's variant).
 function actedOwner(key: unknown): GeneralOwner | null {
   if (typeof key !== 'string') return null;
-  const [seatId, slot, skillId, ...rest] = key.split(':');
-  return rest.length === 0 && seatId && skillId && (slot === 'main' || slot === 'deputy') ? { kind: 'general', seatId, slot, skillId } : null;
+  const [seatId, slot, ...rest] = key.split(':');
+  const skillId = rest.join(':');
+  return seatId && skillId && (slot === 'main' || slot === 'deputy') ? { kind: 'general', seatId, slot, skillId } : null;
 }
 
 function ownerMentions(value: unknown, found: OwnerMention[] = []): OwnerMention[] {
