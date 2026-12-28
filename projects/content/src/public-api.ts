@@ -40,7 +40,7 @@ export * from './lib/resolutionNotice';
 export { seatGender } from './lib/shared/gender';
 export { bigKingdoms, kingdomSize, seatsOfSize } from './lib/shared/kingdom';
 export type { KingdomSize } from './lib/shared/kingdom';
-export { besiegedSeatIds } from './lib/shared/formation';
+export { besiegedSeatIds, FORMATION_CALL_OPTIONS, isFormationCallChoice, withFormationCall } from './lib/shared/formation';
 export { equipSlotOf } from './lib/cards/equipment';
 export { isRecast, isRecastPlay } from './lib/cards/chains';
 export * from './lib/wiki';

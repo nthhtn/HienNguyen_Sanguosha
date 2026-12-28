@@ -35,10 +35,15 @@ export function seatsInKingdom(state: GameState, kingdom: Exclude<Kingdom, 'hidd
   return state.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === kingdom).length;
 }
 
-/** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom is at the cap. */
+/** Whether one more seat may still play for `kingdom`: it holds fewer than its cap. */
+export function kingdomHasRoom(state: GameState, kingdom: Exclude<Kingdom, 'hidden'>): boolean {
+  return seatsInKingdom(state, kingdom) < kingdomCap(state);
+}
+
+/** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom has no room. */
 export function isAmbitionist(state: GameState, seat: Seat): boolean {
   if (seat.allegiance) return seat.allegiance === 'ambitionist';
-  return seat.kingdom !== 'hidden' && seatsInKingdom(state, seat.kingdom) >= kingdomCap(state);
+  return seat.kingdom !== 'hidden' && !kingdomHasRoom(state, seat.kingdom);
 }
 
 /** Living seats per group, as `groupOf` names each seat's; a seat with none (null) is not counted. */
