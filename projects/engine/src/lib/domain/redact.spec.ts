@@ -774,3 +774,48 @@ describe('an alliance mark', () => {
     expect(markedIds(redactStateForSeat(markedState(), 'seat-a'))).toEqual(['card-1', 'card-5', 'card-6', 'card-7']);
   });
 });
+
+describe('redactStateForSeat: bare ids of hidden cards', () => {
+  const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'aid' };
+  const reason = { kind: 'ability', owner, abilityId: 'aid' };
+  // seat-b has chosen card-2 of its hand; card-6 lies face up.
+  const step = { kind: 'SkillStepEffect', owner, step: 'place', data: { card: 'card-2', cards: ['card-2', 'card-6'], worn: 'card-6', target: 'seat-a' } };
+  const move = (cardInstanceId: string) => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: 'equip-a' });
+  const selection = {
+    id: 'sel-1', seatId: 'seat-b', reason, of: 'seats', eligibleIds: ['seat-a'], min: 1, max: 1,
+    then: { kind: 'skill-step', step }, onCancel: [move('card-3')], onSelect: [],
+  };
+
+  it('leaves none in what another seat’s selection leads to; its own view keeps them', () => {
+    const state = { ...makeState(), pendingSelection: selection } as unknown as GameState;
+    const before = JSON.stringify(state);
+    const forA = redactStateForSeat(state, 'seat-a').pendingSelection!;
+    expect(forA.then).toMatchObject({ kind: 'skill-step', step: { step: 'place', data: { card: 'hidden', cards: ['card-6'], worn: 'card-6', target: 'seat-a' } } });
+    expect(forA.onCancel).toEqual([move('hidden')]);
+    expect(forA.eligibleIds).toEqual(['seat-a']);
+    expect(redactStateForSeat(state, 'seat-b').pendingSelection).toEqual(selection);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('leaves none in another seat’s choice: its options, their effects and the picks they open', () => {
+    const card = { instanceId: 'card-3', definitionId: 'peach', suit: 'club', rank: 9 };
+    const choice = {
+      id: 'choice-1', seatId: 'seat-b', reason, verb: 'pick',
+      options: [
+        { id: 'card-3', shows: { kind: 'card', card }, effects: [move('card-3')] },
+        { id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'OpenSelectionEffect', selection: { ...selection, of: 'cards', eligibleIds: ['card-2', 'card-6'] } }] },
+      ],
+    };
+    const state = { ...makeState(), pendingChoice: choice } as unknown as GameState;
+    const forA = JSON.stringify(redactStateForSeat(state, 'seat-a').pendingChoice);
+    expect(forA).not.toMatch(/card-[23]/);
+    expect(forA).toContain('"eligibleIds":["card-6"]');
+    expect(redactStateForSeat(state, 'seat-b').pendingChoice).toEqual(choice);
+  });
+
+  it('leaves none in the queue', () => {
+    const state = { ...makeState(), resolutionQueue: [move('card-2'), move('card-6'), step] } as unknown as GameState;
+    expect(redactStateForSeat(state, 'seat-a').resolutionQueue).toMatchObject([move('hidden'), move('card-6'), { data: { card: 'hidden', cards: ['card-6'] } }]);
+    expect(redactStateForSeat(state, 'seat-b').resolutionQueue).toEqual(state.resolutionQueue);
+  });
+});

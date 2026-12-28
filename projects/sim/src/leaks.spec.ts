@@ -90,6 +90,18 @@ describe('findViewLeaks', () => {
     expect((sentView(state, 'seat-1') as GameState).pendingChoice!.options).toEqual([]);
   });
 
+  it("reports a hidden card's bare id in another seat's selection or choice and in the queue, not in the viewer's own", () => {
+    const step = { kind: 'SkillStepEffect', step: 'place', data: { card: 'card-4' } };
+    const selection = { id: 'sel', seatId: 'seat-1', of: 'seats', eligibleIds: ['seat-0'], min: 1, max: 1, then: { kind: 'skill-step', step } };
+    const choice = { id: 'c', seatId: 'seat-1', verb: 'pick', options: [{ id: 'use', shows: { kind: 'use' }, effects: [step] }] };
+    for (const [key, value] of [['pendingSelection', selection], ['pendingChoice', choice], ['resolutionQueue', [step]]] as const) {
+      const state = table({ [key]: value } as unknown as Partial<GameState>);
+      const leaky = { ...sentView(state, 'seat-0'), [key]: value };
+      expect(findViewLeaks(state, leaky, 'seat-0')).toEqual([expect.stringContaining('names hidden card card-4')]);
+      for (const seatId of ['seat-0', 'seat-1']) expect(findViewLeaks(state, sentView(state, seatId), seatId)).toEqual([]);
+    }
+  });
+
   it('does not report draw-pile cards the viewer is arranging', () => {
     const state = table({
       pendingArrangement: { id: 'arr', seatId: 'seat-0', cardInstanceIds: ['card-0'], reason: { kind: 'decline' } },

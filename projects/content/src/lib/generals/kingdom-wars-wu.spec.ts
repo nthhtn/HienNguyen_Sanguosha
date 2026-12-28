@@ -1,4 +1,5 @@
 import type { GameState } from 'engine';
+import { redactStateForSeat } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { askedAbout, card, handIds, harness, hp, table, TableOptions } from './skills.testing';
 import { seatDistance } from '../shared/queries';
@@ -347,6 +348,13 @@ describe('Kingdom Wars Ding Feng, Swift and Deadly', () => {
     expect(seatDistance(s, 'seat-d', 'seat-a', reg)).toBe(3);
     expect(seatDistance(s, 'seat-a', 'seat-c', reg)).toBe(2);
     expect(handIds(s, 'seat-a')).toEqual(['st']);
+  });
+
+  it('never tells the others which hand card he is discarding, while he picks the seat', () => {
+    const s = h.select(h.useSkill(six(), 'seat-a', id), 'k1');
+    expect(JSON.stringify(s.pendingSelection)).toContain('"k1"');
+    expect(JSON.stringify(redactStateForSeat(s, 'seat-b').pendingSelection)).not.toContain('"k1"');
+    expect(redactStateForSeat(s, 'seat-a').pendingSelection).toEqual(s.pendingSelection);
   });
 
   it('makes Steal legal on a far seat', () => {

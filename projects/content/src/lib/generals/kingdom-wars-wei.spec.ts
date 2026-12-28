@@ -843,6 +843,22 @@ describe('Kingdom Wars Cao Hong', () => {
       expect(ids(h.select(s, 'x'), 'discardPile')).toEqual(['x']);
     });
 
+    it('never tells the others which hand card he is placing, while he picks the receiver', () => {
+      const s = h.select(h.use(at({ ...loaded, 'seat-a:hand': [bow, card('x', 'sha')], 'seat-a:equip': [red] })), 'bow');
+      expect(JSON.stringify(s.pendingSelection)).toContain('"bow"');
+      for (const seatId of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(redactStateForSeat(s, seatId).pendingSelection)).not.toContain('"bow"');
+      expect(redactStateForSeat(s, 'seat-a').pendingSelection).toEqual(s.pendingSelection);
+    });
+
+    it('moving his own Silver Lion while hurt heals him first, then the distance is read', () => {
+      const hurt = seated(at({ ...loaded, 'seat-a:hand': [card('x', 'sha')], 'seat-a:equip': [card('sl', 'silver-lion', 'club', 1)] }), 'seat-a', { combinedHp: 2 });
+      const s = place(hurt, 'sl', 'seat-b');
+      expect(hp(s, 'seat-a')).toBe(3);
+      expect(ids(s, 'seat-b:equip')).toEqual(['sl']);
+      expect(eligible(s)).toEqual(['seat-a', 'seat-c']);
+      expect(hp(h.cancel(s), 'seat-a')).toBe(3);
+    });
+
     it('a Wooden Ox moved by it needs a free Treasure slot, and leaves the cards under it behind', () => {
       const ox = card('ox', 'wooden-ox', 'diamond', 5);
       const cards = { 'seat-a:equip': [ox], 'seat-a:treasure': [card('u1', 'sha')], 'seat-c:equip': [card('js', 'jade-seal', 'spade', 1)] };

@@ -4,6 +4,7 @@ import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState,
 
 const HIDDEN_GENERAL_ID = 'hidden';
 const HIDDEN_CARD_DEFINITION_ID = 'hidden';
+const HIDDEN_CARD_ID = 'hidden';
 
 // Drops the alliance mark, key and all: a hidden card must not tell anyone it is marked.
 function maskCard({ alliance: _mark, ...card }: CardInstance): CardInstance {
@@ -194,11 +195,29 @@ function maskSkills<T>(value: T, skills: ReadonlySet<string>): T {
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskField(k, v)])) as T;
 }
 
-// A pending selection as the viewer may see it: hidden cards masked, and no
-// eligible id of a card it can't see (which cards a skill accepts would tell).
-function redactPendingSelection(selection: PendingSelection, hidden: ReadonlySet<string>): PendingSelection {
+// `value` with every id of a hidden card taken out, wherever it stands: dropped from a list,
+// 'hidden' anywhere else. A masked card keeps its instance id in its zone, so a bare id (in a
+// step's data, a queued move, the list a queued pick accepts) would tell which hidden card is meant.
+function hideCardIds<T>(value: T, hidden: ReadonlySet<string>): T {
+  if (typeof value === 'string') return (hidden.has(value) ? HIDDEN_CARD_ID : value) as T;
+  if (Array.isArray(value)) return value.filter((v) => typeof v !== 'string' || !hidden.has(v)).map((v) => hideCardIds(v, hidden)) as T;
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, hideCardIds(v, hidden)])) as T;
+}
+
+// A pending selection as the viewer may see it: hidden cards masked, and no eligible id of a card
+// it can't see (which cards a skill accepts would tell). For every seat but the one choosing, no
+// such id in what the picks or a Cancel lead to either (the card a skill has already chosen).
+function redactPendingSelection(selection: PendingSelection, viewerSeatId: string, hidden: ReadonlySet<string>): PendingSelection {
   const masked = maskHiddenCards(selection, hidden);
+  if (selection.seatId !== viewerSeatId) return hideCardIds(masked, hidden);
   return { ...masked, eligibleIds: masked.eligibleIds.filter((id) => !hidden.has(id)) };
+}
+
+// A pending choice as the viewer may see it: the same, its options leading on to effects.
+function redactPendingChoice(choice: PendingChoice, viewerSeatId: string, hidden: ReadonlySet<string>): PendingChoice {
+  const masked = maskHiddenCards(choice, hiddenInChoice(choice, viewerSeatId, hidden));
+  return choice.seatId === viewerSeatId ? masked : hideCardIds(masked, hidden);
 }
 
 function isKingdomRevealed(generals: SeatGenerals): boolean {
@@ -348,11 +367,11 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
     generalSelection: redactSelection(state.generalSelection, viewerSeatId),
     pendingResponse: maskSkills(maskHiddenCards(hideSecrets(state.pendingResponse), hidden), skills),
     ...(state.pendingChoice
-      ? { pendingChoice: maskSkills(maskHiddenCards(hideSecrets(state.pendingChoice), hiddenInChoice(state.pendingChoice, viewerSeatId, hidden)), skills) }
+      ? { pendingChoice: maskSkills(redactPendingChoice(hideSecrets(state.pendingChoice), viewerSeatId, hidden), skills) }
       : {}),
-    ...(state.pendingSelection ? { pendingSelection: maskSkills(redactPendingSelection(hideSecrets(state.pendingSelection), hidden), skills) } : {}),
+    ...(state.pendingSelection ? { pendingSelection: maskSkills(redactPendingSelection(hideSecrets(state.pendingSelection), viewerSeatId, hidden), skills) } : {}),
     ...(state.pendingArrangement ? { pendingArrangement: maskSkills(state.pendingArrangement, skills) } : {}),
     ...(state.judgmentView ? { judgmentView: maskSkills(state.judgmentView, skills) } : {}),
-    ...(state.resolutionQueue ? { resolutionQueue: maskSkills(maskHiddenCards(hideSecrets(state.resolutionQueue), hidden), skills) } : {}),
+    ...(state.resolutionQueue ? { resolutionQueue: maskSkills(hideCardIds(maskHiddenCards(hideSecrets(state.resolutionQueue), hidden), hidden), skills) } : {}),
   };
 }

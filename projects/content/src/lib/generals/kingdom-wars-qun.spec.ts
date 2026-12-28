@@ -1178,6 +1178,13 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
     expect(inPlay(s, 'seat-b')).toEqual([]);
   });
 
+  it('never tells the others which hand card she is discarding, while she picks the seat', () => {
+    const s = h.select(h.useSkill(scene(), 'seat-a', id), 'e1');
+    expect(JSON.stringify(s.pendingSelection)).toContain('"e1"');
+    expect(JSON.stringify(redactStateForSeat(s, 'seat-b').pendingSelection)).not.toContain('"e1"');
+    expect(redactStateForSeat(s, 'seat-a').pendingSelection).toEqual(s.pendingSelection);
+  });
+
   it('a hidden Zou Shi may use it, which exposes her', () => {
     const s = hide(scene({}, { zouShi: false }), 'e1', 'seat-b', 'deputy');
     expect(seatOf(s, 'seat-a').generals!.main.revealed).toBe(true);

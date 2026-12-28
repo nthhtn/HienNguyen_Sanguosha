@@ -61,6 +61,19 @@ function ownSecretLook(state: GameState, viewerSeatId: string): { cards: Set<str
   };
 }
 
+// Where another seat's selection or choice, or the queue, names a hidden card by its bare id: the masked
+// card keeps that id in its zone, so the viewer could tell which card is meant. The viewer's own decisions are not judged.
+function findCardIdLeaks(view: object, cards: ReadonlyMap<string, CardInstance>, viewerSeatId: string): string[] {
+  const { pendingSelection, pendingChoice, resolutionQueue } = view as Partial<GameState>;
+  const leaks: string[] = [];
+  const judge = (value: unknown, path: string): void =>
+    walk(value, (v, at) => void (typeof v === 'string' && cards.has(v) && leaks.push(`${viewerSeatId}: ${at} names hidden card ${v}`)), path);
+  if (pendingSelection && pendingSelection.seatId !== viewerSeatId) judge(pendingSelection, 'view.pendingSelection');
+  if (pendingChoice && pendingChoice.seatId !== viewerSeatId) judge(pendingChoice, 'view.pendingChoice');
+  judge(resolutionQueue, 'view.resolutionQueue');
+  return leaks;
+}
+
 // What `view` (as sent to `viewerSeatId`) gives away that it must not.
 export function findViewLeaks(state: GameState, view: object, viewerSeatId: string): string[] {
   const leaks: string[] = [];
@@ -85,6 +98,7 @@ export function findViewLeaks(state: GameState, view: object, viewerSeatId: stri
     },
     'view'
   );
+  leaks.push(...findCardIdLeaks(view, cards, viewerSeatId));
   return leaks;
 }
 
