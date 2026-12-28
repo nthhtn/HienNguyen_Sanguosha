@@ -1,4 +1,5 @@
 import { registry as skillRegistry, table as skillTable } from '../generals/skills.testing';
+import { ARMOR_OFF } from './abilities';
 import { addFormationGenerals } from './formation.testing';
 import { distanceAura, distanceOneFlag, getSeatDistance, seatDistance, shaLimit } from './queries';
 import type { ContentRegistry, GameState, Seat } from 'engine';
@@ -85,6 +86,36 @@ describe('distanceAura (what formation skills add between other seats)', () => {
     const lured = (main: string) => { const s = row(main); return { ...s, turn: { ...s.turn, away: ['seat-a'] } }; };
     expect(distanceAura(lured('t-wing'), 'seat-d', 'seat-b', skillRegistry)).toBe(0);
     expect(seatDistance(lured('t-wing'), 'seat-d', 'seat-b', skillRegistry)).toBe(seatDistance(lured('filler-xu-huang'), 'seat-d', 'seat-b', skillRegistry));
+  });
+
+  // Every other place an active ability can come from: seat-e holds one that adds 1 to every distance.
+  describe('from a source other than a General’s printed skills', () => {
+    const everywhere = { distanceTo: () => 1 };
+    beforeAll(() => {
+      skillRegistry.generals.set('t-far', { id: 't-far', kingdom: 'Qun', maxHp: 4, skills: [{ id: 'far', modifiers: everywhere }] });
+      skillRegistry.cards.set('t-far-armor', { id: 't-far-armor', name: 'Far', category: 'equipment', equipSlot: 'armor', abilities: { modifiers: everywhere }, play: () => [] });
+    });
+    const plain = () => row('filler-xu-huang');
+    const seatE = (more: Partial<Seat>): GameState => { const s = plain(); return { ...s, seats: s.seats.map((x) => (x.id === 'seat-e' ? { ...x, ...more } : x)) }; };
+    const granted = (): GameState => { const s = plain(); return { ...s, turn: { ...s.turn, grantedSkills: [{ seatId: 'seat-e', slot: 'main', skillId: 'far' }] } }; };
+    const wearing = (): GameState => { const s = plain(); return { ...s, zones: s.zones.map((z) => (z.id === 'seat-e:equip' ? { ...z, cards: [{ instanceId: 'x', definitionId: 't-far-armor', suit: 'club', rank: 2 }] } : z)) }; };
+    const gained = (more: Partial<Seat> = {}) => seatE({ gainedSkills: [{ slot: 'main', skillId: 'far' }], ...more });
+    const aura = (s: GameState) => distanceAura(s, 'seat-d', 'seat-b', skillRegistry);
+
+    it('counts a gained skill, one granted for the turn, a chosen Form’s and a worn card’s', () => {
+      expect(aura(plain())).toBe(0);
+      expect(aura(gained())).toBe(1);
+      expect(aura(granted())).toBe(1);
+      expect(aura(seatE({ forms: { slot: 'main', held: ['t-far'], chosen: { generalId: 't-far', skillId: 'far' } } }))).toBe(1);
+      expect(aura(wearing())).toBe(1);
+    });
+
+    it('does not count one that is switched off: silenced, an Armor off for the turn, or its owner dead', () => {
+      expect(aura(gained({ silenced: true }))).toBe(0);
+      const s = wearing();
+      expect(aura({ ...s, turn: { ...s.turn, flags: { [ARMOR_OFF('seat-e')]: true } } })).toBe(0);
+      expect(aura(gained({ eliminated: true }))).toBe(0);
+    });
   });
 
   it('gives way to a distance set to 1', () => {

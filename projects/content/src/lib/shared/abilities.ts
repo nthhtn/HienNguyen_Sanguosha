@@ -1,4 +1,4 @@
-import type { Abilities, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState } from 'engine';
+import type { Abilities, AbilityModifiers, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState, Seat } from 'engine';
 import { isAway, isInPlay, skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
@@ -22,6 +22,39 @@ export function activeAbilities(state: GameState, seatId: string, registry: Cont
       return abilities ? [abilities] : [];
     }),
   ];
+}
+
+// Whether any worn card has the modifier `key`, on or not. One pass over the zones, not a search per seat.
+function wornWithModifier(state: GameState, key: keyof AbilityModifiers, registry: ContentRegistry): boolean {
+  for (const zone of state.zones) {
+    if (zone.kind !== 'equip') continue;
+    for (const card of zone.cards) if (registry.cards.get(card.definitionId)?.abilities?.modifiers?.[key]) return true;
+  }
+  return false;
+}
+
+// Whether `seat`'s skills might have the modifier `key`, on or not: true for any seat with a gained, granted or chosen
+// skill, which are rare and cost as much to find as its abilities do to build.
+function mayHaveInSkills(state: GameState, seat: Seat, key: keyof AbilityModifiers, registry: ContentRegistry): boolean {
+  if (seat.gainedSkills?.length || seat.forms?.chosen || state.turn.grantedSkills?.some((g) => g.seatId === seat.id)) return true;
+  if (!seat.generals) return false;
+  for (const general of [seat.generals.main, seat.generals.deputy]) {
+    for (const skill of (general && registry.generals.get(general.generalDefinitionId)?.skills) ?? []) if (skill.modifiers?.[key]) return true;
+  }
+  return false;
+}
+
+// The active abilities at the table that have the modifier `key`, with their owners, for modifiers that reach other seats.
+// Read on every distance query, so a seat that cannot have one is passed over before its abilities are built. The two
+// checks above must cover every source activeAbilities reads; whether an ability is on is left to it.
+export function activeWithModifier(state: GameState, key: keyof AbilityModifiers, registry: ContentRegistry): { ownerSeatId: string; modifiers: AbilityModifiers }[] {
+  const found: { ownerSeatId: string; modifiers: AbilityModifiers }[] = [];
+  const worn = wornWithModifier(state, key, registry);
+  for (const seat of state.seats) {
+    if (!isInPlay(seat) || !(worn || mayHaveInSkills(state, seat, key, registry))) continue;
+    for (const { modifiers } of activeAbilities(state, seat.id, registry)) if (modifiers?.[key]) found.push({ ownerSeatId: seat.id, modifiers });
+  }
+  return found;
 }
 
 // The hidden Generals' compulsory skills of a seat (not active: their modifiers are off until
@@ -70,7 +103,7 @@ export function answersNeededAgainst(state: GameState, seatId: string, registry:
   const garden = (holder: string, other: string) =>
     seatGender(state, other, registry) === 'female' && activeAbilities(state, holder, registry).some((a) => a.modifiers?.doubleAnswersWithFemale);
   if (garden(seatId, versus) || garden(versus, seatId)) return 2;
-  const doubled = state.seats.filter(isInPlay).some((owner) => activeAbilities(state, owner.id, registry).some((a) => a.modifiers?.doubleShanFor?.(state, owner.id, seatId, versus)));
+  const doubled = activeWithModifier(state, 'doubleShanFor', registry).some((a) => a.modifiers.doubleShanFor?.(state, a.ownerSeatId, seatId, versus));
   return doubled ? 2 : 1;
 }
 

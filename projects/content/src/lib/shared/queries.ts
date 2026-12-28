@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
-import { activeAbilities, hiddenCompulsorySkills } from './abilities';
+import { activeAbilities, activeWithModifier, hiddenCompulsorySkills } from './abilities';
 import { isAway, isInPlay } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
@@ -58,9 +58,7 @@ export function seatDistance(state: GameState, fromSeatId: string, toSeatId: str
 
 /** What the table's formation-like abilities add to the distance from one seat to another. */
 export function distanceAura(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
-  return state.seats
-    .filter(isInPlay)
-    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.distanceTo?.(state, owner.id, fromSeatId, toSeatId) ?? 0), 0), 0);
+  return activeWithModifier(state, 'distanceTo', registry).reduce((sum, a) => sum + (a.modifiers.distanceTo?.(state, a.ownerSeatId, fromSeatId, toSeatId) ?? 0), 0);
 }
 
 // How far the seat can attack: its weapon's reach, or 1 unarmed.
