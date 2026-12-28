@@ -1,6 +1,6 @@
 import { baseGeneralId, pairKey } from 'content';
 import { pairHpSum } from 'engine';
-import type { Action, ContentRegistry } from 'engine';
+import type { Action, ContentRegistry, GeneralSlot } from 'engine';
 import { GENERAL_VALUES } from './general-values.data';
 import { KINGDOM_WARS_PAIR_BONUSES, KINGDOM_WARS_VALUES } from './general-values.kingdom-wars.data';
 
@@ -12,10 +12,12 @@ export const HP_TIEBREAK = 0.0001;
 // The tables are generated into their own files so regenerating them never touches this code.
 export { GENERAL_VALUES };
 
-// One deck's table: values by full General id, and the extra lift of a pair by `pairKey`.
+// One deck's table: values by full General id, the extra lift of a pair by `pairKey`, and what a General is
+// worth in one slot where that differs.
 export interface DeckTable {
   values: Readonly<Record<string, number>>;
   pairBonuses: Readonly<Record<string, number>>;
+  slotValues?: Readonly<Record<string, { main?: number; deputy?: number }>>;
 }
 
 // The tables a policy picks Generals by: the Identity table (by base id), and a Kingdom Wars table or none.
@@ -34,9 +36,10 @@ export function pickTablesOf(v: Readonly<Record<string, number>> | PickTables): 
 }
 
 // Rule R5: a `kingdomWars:` id reads the Kingdom Wars table by full id when there is one; any other id reads
-// the Identity table by base id. Absent ids count 0.
-export function generalValueIn(tables: PickTables, generalId: string): number {
-  if (tables.kingdomWars && generalId.startsWith(KINGDOM_WARS_PREFIX)) return tables.kingdomWars.values[generalId] ?? 0;
+// the Identity table by base id. Absent ids count 0. With a `slot`, a Kingdom Wars value for that slot wins.
+export function generalValueIn(tables: PickTables, generalId: string, slot?: GeneralSlot): number {
+  const deck = tables.kingdomWars;
+  if (deck && generalId.startsWith(KINGDOM_WARS_PREFIX)) return (slot ? deck.slotValues?.[generalId]?.[slot] : undefined) ?? deck.values[generalId] ?? 0;
   return tables.identity[baseGeneralId(generalId)] ?? 0;
 }
 
@@ -54,7 +57,7 @@ export function pairScore(tables: Readonly<Record<string, number>> | PickTables,
   const deputyId = choice.deputyId ?? '';
   const bothKw = choice.mainId.startsWith(KINGDOM_WARS_PREFIX) && deputyId.startsWith(KINGDOM_WARS_PREFIX);
   const bonus = t.kingdomWars && bothKw ? (t.kingdomWars.pairBonuses[pairKey(choice.mainId, deputyId)] ?? 0) : 0;
-  return generalValueIn(t, choice.mainId) + generalValueIn(t, deputyId) + bonus + HP_TIEBREAK * choiceHp(registry, choice);
+  return generalValueIn(t, choice.mainId, 'main') + generalValueIn(t, deputyId, 'deputy') + bonus + HP_TIEBREAK * choiceHp(registry, choice);
 }
 
 // The highest-scoring choice; the first one on a tie.

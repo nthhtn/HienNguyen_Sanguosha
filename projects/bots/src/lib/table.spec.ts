@@ -138,6 +138,13 @@ describe('seatDanger and isDangerous (rule 4)', () => {
     expect(seatDanger(hidden, seat(hidden, 'seat-a'), registry, danger)).toBe(0);
   });
 
+  it('rates each General in the slot it holds', () => {
+    const s = game(['Wei', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu']);
+    const slots: unknown[] = [];
+    seatDanger(s, seat(s, 'seat-a'), registry, (_id, slot) => { slots.push(slot); return 0; });
+    expect(slots).toEqual(['main', 'deputy']);
+  });
+
   it('a seat is dangerous at 2 or more', () => {
     expect(isDangerous(2)).toBe(true);
     expect(isDangerous(1.99)).toBe(false);

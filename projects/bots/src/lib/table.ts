@@ -1,4 +1,4 @@
-import type { ContentRegistry, GameState, Seat } from 'engine';
+import type { ContentRegistry, GameState, GeneralSlot, Seat } from 'engine';
 import { anyRevealed, isInPlay } from 'engine';
 import { isAlly } from './helpers';
 
@@ -72,13 +72,14 @@ export function relationOf(view: GameState, me: Seat, other: Seat): Relation {
 }
 
 // Rule 4: a seat's danger is the summed danger of its revealed Generals; a hidden General counts 0.
-// `danger` rates one General (Task 4's generalDanger); `registry` is passed for it.
+// `danger` rates one General in its slot (Task 4's generalDanger); `registry` is passed for it.
 export function seatDanger(
-  _view: GameState, seat: Seat, _registry: ContentRegistry, danger: (generalId: string) => number,
+  _view: GameState, seat: Seat, _registry: ContentRegistry, danger: (generalId: string, slot?: GeneralSlot) => number,
 ): number {
   if (!seat.generals) return 0;
   const { main, deputy } = seat.generals;
-  return [main, deputy].reduce((sum, g) => sum + (g?.revealed ? danger(g.generalDefinitionId) : 0), 0);
+  const worth = (g: typeof deputy, slot: GeneralSlot) => (g?.revealed ? danger(g.generalDefinitionId, slot) : 0);
+  return worth(main, 'main') + worth(deputy, 'deputy');
 }
 
 // Rule 4: dangerous at 2 or more.

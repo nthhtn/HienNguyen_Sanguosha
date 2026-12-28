@@ -1,6 +1,6 @@
 import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } from 'engine';
 import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
-import { baseSkillId } from 'content';
+import { baseSkillId, FORMATION_CALL_OPTIONS, isFormationCallChoice } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
 import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, RankerFactory, TargetRanker, weakestFirst } from './helpers';
 import { tableRank } from './table-rank';
@@ -178,6 +178,11 @@ function decide(
   const choiceNow = view.pendingChoice;
   const choiceActions = legal.filter((a): a is ChooseOption => a.kind === 'ChooseOptionAction');
   if (choiceNow && me && choiceActions.length > 0) {
+    // A formation call: join when the engine offers it (only to a player of the caller's Kingdom), else decline.
+    if (isFormationCallChoice(choiceNow)) {
+      const pick = choiceActions.find((a) => a.optionId === FORMATION_CALL_OPTIONS.main) ?? choiceActions.find((a) => a.optionId === FORMATION_CALL_OPTIONS.refuse);
+      if (pick) return take(pick);
+    }
     // The Synergistic Partners reward: recover when it is on offer (the engine leaves it out at full HP), else draw.
     if (choiceNow.reason.kind === 'partner-reward') {
       const pick = choiceActions.find((a) => a.optionId === 'recover') ?? choiceActions.find((a) => a.optionId === 'draw');
@@ -339,6 +344,10 @@ function decide(
 
     // The legacy active skills, without any skill a registry rule owns.
     const unruled = features.rules ? legal.filter((a) => !(a.kind === 'UseSkillAction' && a.owner.kind === 'general' && ruled(a.owner.skillId))) : legal;
+
+    // A formation call, before any attack: whoever joins changes the table.
+    const call = features.rules && legal.find((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && !!findSkill(registry, a.owner.skillId)?.formation);
+    if (call) return take(call);
 
     const earlyRule = rulePlay('early');
     if (earlyRule) return take(earlyRule);

@@ -33,3 +33,15 @@ describe('generalDanger', () => {
     expect(dangerOf(registry)(id)).toBe(generalDanger(id, registry));
   });
 });
+
+describe('generalDanger by slot', () => {
+  // skillDanger rates by skill id, so the stand-in borrows the id of a skill rated high.
+  const high = kw.flatMap((g) => g.skills).find((s) => !s.lord && skillDanger(s.id) === 'high')!;
+  const standIns = { ...registry, generals: new Map([...registry.generals, ['main-only', { id: 'main-only', kingdom: 'Wei' as const, maxHp: 4, skills: [{ id: high.id, slotOnly: 'main' as const }] }]]) };
+
+  it('counts only the skills the General has in that slot', () => {
+    expect(generalDanger('main-only', standIns, 'main')).toBe(2);
+    expect(generalDanger('main-only', standIns, 'deputy')).toBe(0);
+    expect(dangerOf(standIns)('main-only', 'deputy')).toBe(0);
+  });
+});

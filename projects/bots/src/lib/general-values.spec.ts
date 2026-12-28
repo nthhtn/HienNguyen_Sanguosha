@@ -92,3 +92,19 @@ describe('a half-HP cost', () => {
     expect(bestPair({}, withStandIns, [choose('cost', 'four'), choose('four', 'cost')])).toEqual(choose('four', 'cost'));
   });
 });
+
+describe('slot values', () => {
+  const G = 'kingdomWars:g';
+  const H = 'kingdomWars:h';
+  const tables: PickTables = { identity: {}, kingdomWars: { values: { [G]: 0.2, [H]: 0.5 }, pairBonuses: {}, slotValues: { [G]: { main: 1, deputy: 0 } } } };
+
+  it('reads the slot value first, then the plain value', () => {
+    expect(generalValueIn(tables, G, 'main')).toBe(1);
+    expect(generalValueIn(tables, G, 'deputy')).toBe(0);
+    expect(generalValueIn(tables, H, 'main')).toBe(0.5);
+    expect(generalValueIn(tables, G)).toBe(0.2);
+  });
+  it('seats each General where the pair is worth most', () => {
+    expect(bestPair(tables, registry, [choose(H, G), choose(G, H)])).toEqual(choose(G, H));
+  });
+});
