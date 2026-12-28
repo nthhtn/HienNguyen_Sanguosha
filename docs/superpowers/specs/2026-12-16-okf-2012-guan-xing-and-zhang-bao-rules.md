@@ -1,10 +1,10 @@
-# OKF 2012 Guan Xing and Zhang Bao Rules
+# OKF 2012 Guan Xing & Zhang Bao Rules
 
-Rules for the Identity General Guan Xing and Zhang Bao (pack `okf`, year 2012), one card showing two people. Written for the `add-general` gate on 2026-12-16; the developer confirms each block with "Correct" before any code.
+Rules for the Identity General Guan Xing & Zhang Bao (pack `okf`, year 2012), one card showing two people. Written for the `add-general` gate on 2026-12-16; the developer confirms each block with "Correct" before any code.
 
 ## General
 
-- **Name.** Guan Xing and Zhang Bao (关兴 & 张苞), title "General Family's Tiger Sons" (将门虎子).
+- **Name.** Guan Xing & Zhang Bao (关兴 & 张苞), title "General Family's Tiger Sons" (将门虎子).
 - **Force, HP, gender.** Shu, 4 HP, male (developer's answer, 2026-12-16).
 - **Deck.** Identity, add-on pack `okf`, `year: 2012`. Id `guan-xing-and-zhang-bao`, as `yan-liang-and-wen-chou`. No counterpart in either deck. Roar is Zhang Fei's skill and Fighting Saint is Guan Yu's; both are reused as they are.
 - **Sources.** Wording and rulings: English Sanguosha, okf2012-guan-xing-and-zhang-bao (the data file's English text follows the page with digits). Chinese names: the same page and Baidu Baike.
@@ -18,7 +18,7 @@ Rules for the Identity General Guan Xing and Zhang Bao (pack `okf`, year 2012), 
 |---|---|
 | Name | Quan Hưng & Trương Bao |
 | Title | Hổ tử nhà tướng |
-| Paternal Souls | **Phụ hồn:** Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt. |
+| Paternal Souls | **Phụ hồn:** Trong giai đoạn rút bài, Quan Hưng & Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt. |
 
 English wording for the data file:
 
@@ -32,7 +32,7 @@ New text, also a draft for approval:
 
 ## Paternal Souls (父魂)
 
-- **Wording.** "Guan Xing and Zhang Bao can skip their drawing phase to flip over the top two cards of the deck. If the two cards are not the same color, they acquire 'Roar' and 'Fighting Saint' for the rest of their turn. Regardless of the result, they keep the cards they revealed."
+- **Wording.** "Guan Xing & Zhang Bao can skip their drawing phase to flip over the top two cards of the deck. If the two cards are not the same color, they acquire 'Roar' and 'Fighting Saint' for the rest of their turn. Regardless of the result, they keep the cards they revealed."
 - **Table.** Optional trigger at his Draw Phase draw (`atDrawPhase`, once per Draw Phase), built from Resurgence's reveal and take. Developer's decision (gap, 2026-12-16): a small engine hook for skills that last until the end of the turn.
 - **Sequence.** If he uses it instead of drawing:
   1. The top 2 cards of the draw pile are turned face up for every seat.

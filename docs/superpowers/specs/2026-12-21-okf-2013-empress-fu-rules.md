@@ -16,7 +16,7 @@ Rules for the Identity General Empress Fu (pack `okf`, year 2013). Written for t
 | Item | Vietnamese |
 |---|---|
 | Name | Phục Hoàng hậu |
-| Title | Canh bạc cuối cùng |
+| Title | Dốc toàn lực cược |
 | Anxious Fear | **Chuế khủng:** Khi một người chơi khác bắt đầu lượt của họ, nếu Phục Hoàng hậu đã mất Sinh lực, bà có thể đấu điểm với người đó. Nếu thắng, người đó bỏ qua giai đoạn ra bài. Nếu không thắng, khoảng cách của người đó đến bà được tính là 1 cho đến hết lượt. |
 | Plead | **Cầu viện:** Khi Phục Hoàng hậu là mục tiêu của một lá Sát, bà có thể chọn một người chơi thứ ba có bài trên tay. Người đó phải cho xem 1 lá bài và đưa nó cho bà. Nếu lá bài đó không phải Thiểm, người đó cũng trở thành mục tiêu của lá Sát. |
 

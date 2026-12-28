@@ -111,7 +111,7 @@
     "skills": {
       "dueling-heroes": {
         "name": "Song hùng",
-        "text": "Trong giai đoạn rút bài, Nhan Lương và Văn Xú có thể không rút bài. Thay vào đó, họ phán xét. Lá bài đó được đưa vào bài trên tay họ. Trong phần còn lại của lượt, mọi lá bài trên tay có màu ngược lại đều có thể dùng làm Quyết Đấu."
+        "text": "Trong giai đoạn rút bài, Nhan Lương & Văn Xú có thể không rút bài. Thay vào đó, họ phán xét. Lá bài đó được đưa vào bài trên tay họ. Trong phần còn lại của lượt, mọi lá bài trên tay có màu ngược lại đều có thể dùng làm Quyết Đấu."
       }
     }
   },
@@ -709,11 +709,11 @@
     "skills": {
       "direct-instruction": {
         "name": "Trực gián",
-        "text": "Trong lượt của mình, Trương Chiêu và Trương Hoành có thể đặt một lá trang bị từ bài trên tay vào khu trang bị của người chơi khác, bao nhiêu lần tùy ý. Họ không thể thay thế một lá trang bị. Với mỗi lá trang bị họ đặt vào khu trang bị của người chơi khác, Trương Chiêu và Trương Hoành rút một lá bài."
+        "text": "Trong lượt của mình, Trương Chiêu & Trương Hoành có thể đặt một lá trang bị từ bài trên tay vào khu trang bị của người chơi khác, bao nhiêu lần tùy ý. Họ không thể thay thế một lá trang bị. Với mỗi lá trang bị họ đặt vào khu trang bị của người chơi khác, Trương Chiêu & Trương Hoành rút một lá bài."
       },
       "stubborn": {
         "name": "Cố chấp",
-        "text": "Vào cuối giai đoạn bỏ bài của một người chơi khác, Trương Chiêu và Trương Hoành có thể trả một trong các lá bài đã bỏ về bài trên tay mình. Sau đó họ có thể đưa tất cả các lá bài đã bỏ còn lại vào bài trên tay."
+        "text": "Vào cuối giai đoạn bỏ bài của một người chơi khác, Trương Chiêu & Trương Hoành có thể trả một trong các lá bài đã bỏ về bài trên tay mình. Sau đó họ có thể đưa tất cả các lá bài đã bỏ còn lại vào bài trên tay."
       }
     }
   },
@@ -1083,7 +1083,7 @@
     "skills": {
       "paternal-souls": {
         "name": "Phụ hồn",
-        "text": "Trong giai đoạn rút bài, Quan Hưng và Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt."
+        "text": "Trong giai đoạn rút bài, Quan Hưng & Trương Bao có thể bỏ qua việc rút bài để lật 2 lá trên cùng của chồng bài rút, và lấy cả hai vào bài trên tay. Nếu 2 lá khác màu, họ có Bào hao và Võ thánh cho đến hết lượt."
       }
     }
   },
@@ -1197,7 +1197,7 @@
   },
   "man-chong": {
     "name": "Mãn Sủng",
-    "title": "Mưu sĩ chính trị và quân sự",
+    "title": "Chính pháp binh mưu",
     "skills": {
       "corporal-punishment": {
         "name": "Tuấn hình",
@@ -1221,7 +1221,7 @@
   },
   "liu-feng": {
     "name": "Lưu Phong",
-    "title": "Hổ nhục đi đến cái chết",
+    "title": "Kỵ hổ chi thương",
     "skills": {
       "fallen-heir": {
         "name": "Hãm tự",
@@ -1231,7 +1231,7 @@
   },
   "jian-yong": {
     "name": "Giản Ung",
-    "title": "Ung dung bàn luận như gió",
+    "title": "Ung dung đàm luận",
     "skills": {
       "persuade": {
         "name": "Xảo thuyết",
@@ -1244,22 +1244,22 @@
     }
   },
   "pan-zhang-and-ma-zhong": {
-    "name": "Phan Chương và Mã Trung",
+    "name": "Phan Chương & Mã Trung",
     "title": "Bắt rồng hàng hổ",
     "skills": {
       "seize-weapon": {
         "name": "Đoạt đao",
-        "text": "Khi Phan Chương và Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay."
+        "text": "Khi Phan Chương & Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay."
       },
       "silent-arrow": {
         "name": "Ám tiễn",
-        "text": "Kỹ năng bắt buộc. Khi Phan Chương và Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1."
+        "text": "Kỹ năng bắt buộc. Khi Phan Chương & Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1."
       }
     }
   },
   "zhu-ran": {
     "name": "Chu Nhiên",
-    "title": "Đô đốc bất động",
+    "title": "Đô đốc bàn thạch",
     "skills": {
       "nerves-of-steel": {
         "name": "Đảm thủ",
@@ -1283,7 +1283,7 @@
   },
   "empress-fu": {
     "name": "Phục Hoàng hậu",
-    "title": "Canh bạc cuối cùng",
+    "title": "Dốc toàn lực cược",
     "skills": {
       "anxious-fear": {
         "name": "Chuế khủng",
@@ -1343,7 +1343,7 @@
   },
   "zhu-huan": {
     "name": "Chu Hoàn",
-    "title": "Trung châu cự thiên nhân",
+    "title": "Đẩy lùi Thiên Nhân",
     "skills": {
       "lure": {
         "name": "Dụ địch",
@@ -1401,7 +1401,7 @@
   },
   "sun-luban": {
     "name": "Tôn Lỗ Ban",
-    "title": "Vi hổ tác trành",
+    "title": "Nối giáo cho hổ",
     "skills": {
       "ruin-with-slander": {
         "name": "Trấm hủy",
@@ -1453,7 +1453,7 @@
   },
   "zhu-zhi": {
     "name": "Chu Trị",
-    "title": "Vương sự mĩ cổ",
+    "title": "Việc nước không ngơi",
     "skills": {
       "stabilize-the-nation": {
         "name": "An quốc",
@@ -1462,16 +1462,16 @@
     }
   },
   "zhang-yi": {
-    "name": "Trương Nghi",
+    "name": "Trương Dực",
     "title": "Thông tráng du cổ",
     "skills": {
       "warriors-regret": {
         "name": "Vũ nhung",
-        "text": "Một lần mỗi giai đoạn ra bài, Trương Nghi có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
+        "text": "Một lần mỗi giai đoạn ra bài, Trương Dực có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
       },
       "determination": {
         "name": "Thỉ chí",
-        "text": "Kỹ năng bắt buộc. Khi Sinh lực của Trương Nghi là 1, mọi lá Thiểm của ông được xem là Sát."
+        "text": "Kỹ năng bắt buộc. Khi Sinh lực của Trương Dực là 1, mọi lá Thiểm của ông được xem là Sát."
       }
     }
   },
@@ -1585,7 +1585,7 @@
   },
   "guo-tu-and-pang-ji": {
     "name": "Quách Đồ & Phùng Kỷ",
-    "title": "Hung xà lưỡng đoan",
+    "title": "Rắn độc hai đầu",
     "skills": {
       "fierce-assault": {
         "name": "Cấp công",

@@ -40,7 +40,7 @@ describe('wikiGenerals', () => {
 
   it('puts Qun’s Lords first, by pack, then its other Generals by pack', () => {
     expect(generals.filter((g) => g.kingdom === 'Qun').map((g) => g.name)).toEqual([
-      'Zhang Jiao', 'Yuan Shao', 'Dong Zhuo', 'Diao Chan', 'Hua Tuo', 'Lu Bu', 'Yu Ji', 'Pang De', 'Yan Liang and Wen Chou', 'Jia Xu', 'Cai Wenji', 'Zuo Ci',
+      'Zhang Jiao', 'Yuan Shao', 'Dong Zhuo', 'Diao Chan', 'Hua Tuo', 'Lu Bu', 'Yu Ji', 'Pang De', 'Yan Liang & Wen Chou', 'Jia Xu', 'Cai Wenji', 'Zuo Ci',
     ]);
   });
 
