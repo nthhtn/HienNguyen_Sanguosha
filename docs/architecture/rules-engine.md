@@ -115,7 +115,10 @@ The owner of a formation skill may call on players who show no Kingdom to reveal
    - A player who would join the caller's Kingdom may reveal the Main General, reveal the Deputy General or refuse.
    - Anyone else, a would-be Ambitionist included, may only refuse. Other seats see no options, so they cannot tell the two apart.
 4. **Joining** queues a normal `RevealGeneralEffect`, with its usual bonuses.
-5. **The next one** is worked out afresh from the state after each answer. A refusal ends that side.
+5. **The next one** is worked out afresh from the state after each answer. A side ends when:
+   - The player asked refuses.
+   - The next seat already shows a Kingdom, or is an Ambitionist.
+   - The next player may not reveal a General now (`revealBlockedFor`).
 6. **The end.** Both sides are done, or the caller can no longer call: Dead, away, the skill out of play, or the Kingdom full.
 
 When the clock runs out, the answer is to refuse.

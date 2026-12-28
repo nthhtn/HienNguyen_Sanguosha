@@ -30,7 +30,8 @@ A General is developer-owned facts (stats, wording, art, voice) plus rules the d
      - **`hpFrom`:** `identity` when the Identity General with the same id has the same HP and gender. Otherwise `manual`, with an entry in `generals-manual.json` (force, HP and gender).
      - **`maxHp`:** The printed value, also for a General with a half-HP cost. The engine takes the cost off in its slot.
      - **Skills:** A skill with Identity's wording needs only its Chinese name added to `CLEARED_WORDING` in `src/lib/kingdomWarsSkills.ts`. A skill with different rules, or with no Identity counterpart, is a variant in `src/lib/generals/kingdom-wars-<force>.ts`. Every skill of a record must be ready (`kingdomWarsAudit.spec.ts`).
-     - **Vietnamese:** In `data/locales/vi/kingdom-wars-generals.json`.
+     - **Difference note:** When the General differs from the Identity one, write what differs in `data/decks/kingdom-wars/differences.json`, keyed by the General's id. The Wiki shows this note, not the record's `differenceFromNormal`.
+     - **Vietnamese:** In `data/locales/vi/kingdom-wars-generals.json`, with the note as `differenceNote`.
    - **Skills tied to a slot, and formation skills (Kingdom Wars):** Flags on the `SkillDefinition`, never a check of the slot or a General id in the skill's own code.
      - **`slotOnly`:** `'main'` for a Main-only skill, `'deputy'` for a Deputy-only one. Test the General in both slots, with the max HP: In the other slot the skill is not offered and cannot reveal the General.
      - **`halfHpCost`:** `true` when the General counts half an HP less in that slot. Only beside `slotOnly` (`registry.spec.ts` checks it).

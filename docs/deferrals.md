@@ -607,17 +607,49 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - Part 2 adds Jiang Qin, the first siege General.
 
+### The phone board was not seen in play with the pack
+
+- **What is missing.**
+  - Nobody has looked at the phone board in a game with the pack ticked.
+  - Seen in the running app: The checkbox, its name in both languages, the start of a desktop game and the phone's General Selection.
+- **Why it waits.**
+  - The new marks and tags need a General of the pack.
+- **Revisit when.**
+  - Part 2 adds the first Generals.
+
 ### Bots and formations
 
 - **What is missing.**
   - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
   - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
+  - **Farms.** The bots' own `distance` (`projects/bots/src/lib/fire.ts`) ignores `distanceToOthersFrom`, so it does not count Deng Ai's Farms.
   - **Showing the General.** A bot gets no reveal window, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
 - **Why it waits.**
   - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
   - No General of the pack has a formation skill alone.
 - **Revisit when.**
+  - Deng Ai is added (part 2): Fix the bots' distance.
   - Part 2 fills `slotValues`, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+
+### Star Gazing twice, and always 5 cards
+
+- **What is missing.**
+  - Jiang Wei as Deputy with Zhuge Liang as Main should have one Star Gazing that always looks at 5 cards. Today two would fire.
+  - The skill (`astrology`) cannot be told "always 5".
+- **Why it waits.**
+  - Both need a small hook, and Jiang Wei comes in part 2.
+- **Revisit when.**
+  - Jiang Wei is built.
+
+### Crowded seat tiles on the round table
+
+- **What is missing.**
+  - Tiles overlap at 1280x800 and can hide part of a neighbor's stats row.
+  - The big Kingdom crown can wrap the stats row onto a second line.
+- **Why it waits.**
+  - Both are older than this pack.
+- **Revisit when.**
+  - The round table's layout is next changed.
 
 ### A chosen Form is not filtered by slot
 
