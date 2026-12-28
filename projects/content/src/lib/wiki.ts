@@ -94,7 +94,9 @@ const SUBTYPE_ORDER: readonly NonNullable<WikiCard['subtype']>[] = ['weapon', 'a
 // Each kingdom lists the base game first, then the add-on expansions by year. Within each of those, its Lords
 // (a General with a Lord skill, whether or not it is used in the game) come first, then pack, then name.
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-const byPack = (a: { expansion: WikiPack }, b: { expansion: WikiPack }) => PACK_ORDER.indexOf(a.expansion) - PACK_ORDER.indexOf(b.expansion);
+// A card with no pack (the Kingdom Wars deck's own) comes before every pack.
+const packRank = (e: { expansion: WikiPack | null }) => (e.expansion === null ? -1 : PACK_ORDER.indexOf(e.expansion));
+const byPack = (a: { expansion: WikiPack | null }, b: { expansion: WikiPack | null }) => packRank(a) - packRank(b);
 // 0 for a base game General, whatever its pack; an add-on's place in the pack order otherwise.
 const releaseRank = (g: { expansion: WikiPack; pack?: string }) => (g.pack === 'okf' ? PACK_ORDER.indexOf(g.expansion) : 0);
 const lordRank = (g: { skills: { lord: boolean }[] }) => (g.skills.some((s) => s.lord) ? 0 : 1);
@@ -130,6 +132,15 @@ function allWikiGenerals(): WikiGeneral[] {
       };
     })
     .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || releaseRank(a) - releaseRank(b) || lordsFirst(a, b) || byPack(a, b) || byName(a, b));
+}
+
+// General ids in the order the Identity Wiki lists them: base game first, then the expansions. A General only the Kingdom
+// Wars deck has is not in that list; those go after the base game and before the expansions, in the order given.
+export function inWikiGeneralOrder(ids: readonly string[]): string[] {
+  const generals = allWikiGenerals();
+  const place = new Map(generals.map((g, i) => [g.id, { release: releaseRank(g), index: i }]));
+  const placeOf = (id: string) => place.get(id) ?? { release: 0, index: generals.length };
+  return [...ids].sort((a, b) => placeOf(a).release - placeOf(b).release || placeOf(a).index - placeOf(b).index);
 }
 
 // `addOnPackIds` are the add-on packs the build shows (`libraryAddOnPackIds`): those with cards of their own add them to the
@@ -181,7 +192,7 @@ function kingdomWarsWikiCards(category: WikiCard['category'], addOnPackIds: read
         deck: 'kingdomWars',
       };
     });
-  return addPackCards(deckCards, category, addOnPackIds, registry).sort((a, b) => subtypeRank(a) - subtypeRank(b) || byName(a, b));
+  return addPackCards(deckCards, category, addOnPackIds, registry).sort((a, b) => subtypeRank(a) - subtypeRank(b) || byPack(a, b) || byName(a, b));
 }
 
 // The deck's cards with each shown pack's added: more printings, tagged with the pack, on a card the deck already has,
