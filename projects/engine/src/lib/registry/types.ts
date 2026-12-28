@@ -221,6 +221,8 @@ export interface AbilityModifiers {
   attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
   // Whether this ability puts `targetSeatId` within `attackerSeatId`'s attack range whatever the distance (Imperial Command).
   putsInRange?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string, registry: ContentRegistry): boolean;
+  // Added to the distance from one seat to another, whoever they are (a formation's +1 for those outside it).
+  distanceTo?(state: GameState, ownerSeatId: string, fromSeatId: string, toSeatId: string): number;
   // The owner's Tools ignore distance (Wondrous Talent: Steal, Starvation).
   toolsIgnoreDistance?: boolean;
   // Card ids that can't target the owner while its hand is empty (Empty City: Sha, Duel).
@@ -247,6 +249,8 @@ export interface AbilityModifiers {
   peachOnlyOwnerAndDyingWhen?(state: GameState, seatId: string): boolean;
   // The owner's Sha needs two Shan against a female, and a female's Sha at the owner needs two (Garden of Lust).
   doubleAnswersWithFemale?: boolean;
+  // Whether `attackerSeatId`'s Sha at `targetSeatId` needs two Shan, whoever they are (the besiegers of a siege). A Duel is unchanged.
+  doubleShanFor?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string): boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
   // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
@@ -338,6 +342,9 @@ export interface SkillDefinition extends Abilities {
   compulsory?: boolean;
   slotOnly?: 'main' | 'deputy'; // In the other slot the skill does not exist.
   halfHpCost?: true; // Only beside slotOnly. In its slot, its General counts half an HP less.
+  // A skill that works through where players sit: a row of one Kingdom, or a siege. In play only while its General is
+  // face up and at least 4 players are alive (FORMATION_MIN_LIVING); it never asks to reveal.
+  formation?: 'row' | 'siege';
   // A Lord skill: never in play, since Guozhan has no Lord.
   lord?: boolean;
   // Fires once, compulsorily, when its condition holds at its owner's turn

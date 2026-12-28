@@ -1,4 +1,6 @@
-import { getSeatDistance, shaLimit } from './queries';
+import { registry as skillRegistry, table as skillTable } from '../generals/skills.testing';
+import { addFormationGenerals } from './formation.testing';
+import { distanceAura, distanceOneFlag, getSeatDistance, seatDistance, shaLimit } from './queries';
 import type { ContentRegistry, GameState, Seat } from 'engine';
 
 function seat(id: string, index: number, eliminated = false): Seat {
@@ -64,5 +66,29 @@ describe('shaLimit extraShaPlays', () => {
   it('adds extraShaPlays on top of the highest shaLimit', () => {
     expect(shaLimit(table(false), 'a', registry)).toBe(2);
     expect(shaLimit(table(true), 'a', registry)).toBe(Infinity);
+  });
+});
+
+describe('distanceAura (what formation skills add between other seats)', () => {
+  beforeAll(addFormationGenerals);
+  // seat-a and seat-b show Wei side by side; every other seat shows another Kingdom.
+  const row = (main: string) => skillTable({}, { seats: 6, generals: { 'seat-a': [main, 'filler-dong-zhuo'] }, kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Shu', 'seat-e': 'Qun', 'seat-f': 'Wu' } });
+  const distances = (s: GameState) => [['seat-d', 'seat-b'], ['seat-d', 'seat-a'], ['seat-a', 'seat-b']].map(([from, to]) => seatDistance(s, from, to, skillRegistry));
+
+  it('reaches seats other than its owner, from the owner too', () => {
+    expect(distances(row('filler-xu-huang'))).toEqual([2, 3, 1]);
+    expect(distances(row('t-wing'))).toEqual([3, 3, 2]);
+    expect(distanceAura(row('t-wing'), 'seat-d', 'seat-b', skillRegistry)).toBe(1);
+  });
+
+  it('adds nothing while its owner is away', () => {
+    const lured = (main: string) => { const s = row(main); return { ...s, turn: { ...s.turn, away: ['seat-a'] } }; };
+    expect(distanceAura(lured('t-wing'), 'seat-d', 'seat-b', skillRegistry)).toBe(0);
+    expect(seatDistance(lured('t-wing'), 'seat-d', 'seat-b', skillRegistry)).toBe(seatDistance(lured('filler-xu-huang'), 'seat-d', 'seat-b', skillRegistry));
+  });
+
+  it('gives way to a distance set to 1', () => {
+    const s = row('t-wing');
+    expect(seatDistance({ ...s, turn: { ...s.turn, flags: { [distanceOneFlag('seat-d', 'seat-b')]: true } } }, 'seat-d', 'seat-b', skillRegistry)).toBe(1);
   });
 });

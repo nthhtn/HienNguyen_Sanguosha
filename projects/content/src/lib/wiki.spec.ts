@@ -439,6 +439,8 @@ describe('skill traits', () => {
     expect(skillTraits({ id: 'b', limited: true })).toEqual(['limited']);
     expect(skillTraits({ id: 'e', compulsory: true, awakening: true })).toEqual(['awakened']);
     expect(skillTraits({ id: 'c', compulsory: true, limited: true, active: { usesPerTurn: 1 } as never })).toEqual(['locked', 'limited', 'oncePerTurn']);
+    expect(skillTraits({ id: 'd', slotOnly: 'main', formation: 'row' })).toEqual(['mainOnly', 'formation']);
+    expect(skillTraits({ id: 'f', slotOnly: 'deputy', compulsory: true })).toEqual(['deputyOnly', 'locked']);
     expect(skillTraits(undefined)).toEqual([]);
     expect(traitsOf('xiahou-yuan', 'Godspeed')).toEqual([]);
   });

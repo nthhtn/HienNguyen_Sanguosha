@@ -16,6 +16,9 @@ export interface SkillInPlay {
 
 const SLOTS = ['main', 'deputy'] as const;
 
+// A formation skill is off while fewer players than this are alive (those away from the table are alive).
+export const FORMATION_MIN_LIVING = 4;
+
 // Whether the General in `slot` has lost its skills: the whole seat silenced (Heartbroken), or that
 // General alone (Kingdom Wars Sorrow). Its printed skills, those gained under it and a Form it chose.
 export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slot: 'main' | 'deputy'): boolean {
@@ -28,7 +31,8 @@ export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slo
 // reveals it. Lord skills never are: Guozhan has no Lord. A seat out of play
 // (eliminated or retreating) has none, nor a silenced General (slotSilenced), hidden or not. While
 // another seat's skill blocks its reveals (revealBlockedFor), a hidden General
-// offers nothing at all: no skill of it can be used, asked or fired.
+// offers nothing at all: no skill of it can be used, asked or fired. A formation skill needs its General
+// face up and FORMATION_MIN_LIVING players alive.
 // `withHiddenCompulsory`: also a hidden General's compulsory skills (needsReveal), for the triggers that ask
 // to reveal it (gatherTriggeredSkills); their modifiers stay off, so queries leave this out.
 export function skillsInPlay(state: GameState, seatId: string, registry: ContentRegistry, withHiddenCompulsory = false): SkillInPlay[] {
@@ -42,6 +46,7 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
     const general = seat.generals![slot];
     if (!general) return;
     if (!skill || lordSkillInert(skill, seat) || slotSilenced(seat, slot) || (!general.revealed && skill.compulsory && !withHiddenCompulsory)) return;
+    if (skill.formation && (!general.revealed || state.seats.filter(isInPlay).length < FORMATION_MIN_LIVING)) return;
     if (!general.revealed && blocked()) return;
     if (found.some((f) => f.skill.id === skill.id && (unique || f.owner.slot === slot))) return;
     found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: !general.revealed });

@@ -1,5 +1,5 @@
 import type { Abilities, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState } from 'engine';
-import { isAway, skillsInPlay } from 'engine';
+import { isAway, isInPlay, skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
 
@@ -62,13 +62,16 @@ export function untargetableBy(state: GameState, seatId: string, cardId: string,
 
 // How many answers `seatId`'s attacks need: Shan to dodge its Sha, Sha each
 // time in a Duel with it. Two with Matchless; two for a Sha against (or by) a
-// female with Garden of Lust (`versus` is the other seat); else one.
+// female with Garden of Lust, or where any seat's ability says so (a siege); else
+// one. `versus` is the other seat, given for a Sha only.
 export function answersNeededAgainst(state: GameState, seatId: string, registry: ContentRegistry, versus?: string): 1 | 2 {
   if (activeAbilities(state, seatId, registry).some((a) => a.modifiers?.doubleAnswers || a.modifiers?.doubleAnswersWhen?.(state, seatId))) return 2;
   if (!versus) return 1;
   const garden = (holder: string, other: string) =>
     seatGender(state, other, registry) === 'female' && activeAbilities(state, holder, registry).some((a) => a.modifiers?.doubleAnswersWithFemale);
-  return garden(seatId, versus) || garden(versus, seatId) ? 2 : 1;
+  if (garden(seatId, versus) || garden(versus, seatId)) return 2;
+  const doubled = state.seats.filter(isInPlay).some((owner) => activeAbilities(state, owner.id, registry).some((a) => a.modifiers?.doubleShanFor?.(state, owner.id, seatId, versus)));
+  return doubled ? 2 : 1;
 }
 
 // The extra reach `seatId` has for using the card `cardId` (Blockade).

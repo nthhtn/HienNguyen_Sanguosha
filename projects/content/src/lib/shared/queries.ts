@@ -40,7 +40,8 @@ export function isPhysicallyNear(state: GameState, fromSeatId: string, toSeatId:
 
 // Distance for targeting: living-seat ring distance, +1 if the target rides a
 // defensive mount, −1 if the attacker rides an offensive mount, plus the
-// attacker's distance modifiers (Horsemanship), never below 1.
+// attacker's distance modifiers (Horsemanship) and those of the whole table
+// (distanceAura), never below 1.
 export function seatDistance(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
   if (distanceSetToOne(state, fromSeatId, toSeatId) && !isAway(state, fromSeatId) && !isAway(state, toSeatId)) return 1;
   const base = getSeatDistance(state, fromSeatId, toSeatId);
@@ -52,7 +53,14 @@ export function seatDistance(state: GameState, fromSeatId: string, toSeatId: str
     0
   );
   const toMe = activeAbilities(state, toSeatId, registry).reduce((sum, a) => sum + (a.modifiers?.distanceToMe ?? 0), 0);
-  return Math.max(1, base + defensive - offensive + skills + toMe);
+  return Math.max(1, base + defensive - offensive + skills + toMe + distanceAura(state, fromSeatId, toSeatId, registry));
+}
+
+/** What the table's formation-like abilities add to the distance from one seat to another. */
+export function distanceAura(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
+  return state.seats
+    .filter(isInPlay)
+    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.distanceTo?.(state, owner.id, fromSeatId, toSeatId) ?? 0), 0), 0);
 }
 
 // How far the seat can attack: its weapon's reach, or 1 unarmed.

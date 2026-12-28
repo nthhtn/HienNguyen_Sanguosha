@@ -1,4 +1,4 @@
-import { baseSkillId } from 'content';
+import { baseSkillId, distanceAura } from 'content';
 import type { CardInstance, ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
 import { isInPlay, livingSeatOrderFrom, slotSilenced, slotSkills } from 'engine';
 import { definitionIdOf, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
@@ -7,7 +7,8 @@ import { harmTargetsOf } from './waste';
 // The stage 9 spec's bot rules for the Fire skills. Bots don't read content's
 // range rules, so distance is worked out here the same way: seats round the
 // table, +1 to a seat riding a defensive horse, -1 riding an offensive one,
-// plus the bot's own revealed Generals' distance modifiers (Horsemanship).
+// plus the bot's own revealed Generals' distance modifiers (Horsemanship) and
+// what the whole table's add (content's distanceAura).
 
 const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 // With nobody else to pick, the one best able to take a hit.
@@ -39,7 +40,7 @@ function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegist
   if (i < 0) return Infinity;
   const ring = Math.min(i, order.length - i);
   const horses = (rides(view, to, registry, 'defensiveMount') ? 1 : 0) - (rides(view, from, registry, 'offensiveMount') ? 1 : 0);
-  return Math.max(1, ring + horses + skillDistance(from, registry));
+  return Math.max(1, ring + horses + skillDistance(from, registry) + distanceAura(view, from.id, to.id, registry));
 }
 
 // How far `seat` reaches: its worn Weapon's range, else 1.

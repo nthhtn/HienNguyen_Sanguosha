@@ -111,6 +111,17 @@ describe('a distance skill tied to one slot', () => {
   });
 });
 
+describe('a distance skill that reaches other seats', () => {
+  // Test-only: +1 to everyone's distance to seat-d.
+  registry.generals.set('far', { id: 'far', kingdom: 'Qun', maxHp: 4, skills: [{ id: 'far', modifiers: { distanceTo: (_s, _owner, _from, to) => (to === 'seat-d' ? 1 : 0) } }] });
+
+  it('counts, whoever holds it', () => {
+    const withSeatC = (main: string) => table({}, { generals: { ...g('seat-a', 'dian-wei', 'filler-xu-huang'), ...g('seat-c', main, 'filler-dong-zhuo') }, kingdoms: { 'seat-b': 'Wei' } });
+    expect(skillOf(decide(withSeatC('filler-dong-zhuo')))).toBe('assault');
+    expect(skillOf(decide(withSeatC('far')))).toBe('EndPhaseAction');
+  });
+});
+
 describe('who takes damage', () => {
   it('Rouse the Tiger’s victim: never itself while another seat can be picked', () => {
     const owner = { kind: 'general' as const, seatId: 'seat-a', slot: 'main' as const, skillId: 'rouse-the-tiger' };

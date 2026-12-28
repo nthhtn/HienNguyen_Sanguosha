@@ -109,3 +109,15 @@ export function formationOf(state: GameState, seatId: string): string[] {
   const before = breaks([...others].reverse());
   return [...others.slice(others.length - before), seatId, ...others.slice(0, after)];
 }
+
+/** The two neighbours besieging `seatId`, [before, after] in seat order, or null: both of one shown Kingdom, and the player of another (or an Ambitionist). The eliminated and those away from the table are passed over. */
+export function besiegersOf(state: GameState, seatId: string): [string, string] | null {
+  const ring = livingSeatOrderFrom(state, seatId).filter((id) => !isAway(state, id));
+  if (ring[0] !== seatId || ring.length < 3) return null;
+  const before = ring[ring.length - 1];
+  const after = ring[1];
+  const kingdom = exposedKingdom(state, before);
+  if (kingdom === null || exposedKingdom(state, after) !== kingdom) return null;
+  const group = exposedGroup(state, seatId);
+  return group === null || group === kingdom ? null : [before, after];
+}
