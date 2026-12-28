@@ -1,6 +1,7 @@
-import type { CardUse, ContentRegistry, Effect, GameState, GeneralOwner, SkillTrigger, UsedCard } from 'engine';
-import { atStep, CardStep } from './steps';
-import { discardMoves, on, used } from './skills';
+import type { CardPlayedEvent, CardUse, ContentRegistry, Effect, GameState, GeneralOwner, SkillTrigger, UsedCard } from 'engine';
+import { lookupCard, sameValue, usedCardKey } from 'engine';
+import { actedOn, askAtStep, atStep, CardStep } from './steps';
+import { ask, discardMoves, on, skillStep, used } from './skills';
 
 type ToolOnTarget = Extract<Effect, { kind: 'ToolOnTargetEffect' }>;
 
@@ -42,4 +43,81 @@ export function cancelsCardsOnOwner(cancels: CancelsCard): SkillTrigger[] {
     }),
   ];
   return triggers.map((trigger) => ({ ...trigger, stops }));
+}
+
+// A card used at one target, before it does anything there. `waiting`: what it will do there, still queued as it stands here.
+export interface OnlyTargetUse {
+  card: UsedCard;
+  target: string;
+  waiting: Effect;
+}
+
+// The only target of a Basic or Tool card just used, read as it is used: a card with a single target then, though it may have named
+// none (Peach, Draw Two and Lightning target their user, a rescue the dying player, an area Tool everyone it reaches). Null for any
+// other card, for one that answers without a target (Shan, Wuxie), and for a Sha, whose targets are aimed at one by one (SHA_AIMED_STEP).
+function onlyTargetOf(state: GameState, event: CardPlayedEvent, registry: ContentRegistry): OnlyTargetUse | null {
+  const { card, seatId } = event;
+  const definition = lookupCard(registry, card.as);
+  if (card.as === 'sha' || definition.category === 'equipment') return null;
+  if (event.inResponseTo) {
+    // The dying round heals, not the card: applyDying queues this same effect behind the answer.
+    const dying = event.inResponseTo.dyingSeatId;
+    return dying ? { card, target: dying, waiting: { kind: 'HealEffect', target: { kind: 'seat', seatId: dying }, amount: 1 } } : null;
+  }
+  const effects = definition.play(state, { seatId, cardInstanceId: card.physical[0]?.instanceId ?? '', card, targets: event.targets }, registry) as Effect[];
+  // A Tool may do more around its targets (Harvest, Lure Tiger): only its one target's part is cancelled.
+  const aimed = definition.category === 'tool' && !definition.delayed ? effects.filter((e) => e.kind === 'ToolOnTargetEffect') : effects;
+  if (aimed.length !== 1) return null;
+  const [waiting] = aimed;
+  return { card, target: waiting.kind === 'ToolOnTargetEffect' || waiting.kind === 'CardStepEffect' ? waiting.target.seatId : seatId, waiting };
+}
+
+// Whether the Sha of `step` had one target when it was used, read off the log: what it was played at, or no target named when it
+// answers for one (Coerce, Instigate). A moved Sha keeps the answer of its use.
+function shaHadOneTarget(state: GameState, step: CardStep): boolean {
+  const key = usedCardKey(step.card);
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i];
+    if (e.kind === 'CardPlayedEvent' && e.seatId === step.userSeatId && e.card.as === step.card.as && usedCardKey(e.card) === key) return e.targets.length <= 1;
+  }
+  return false;
+}
+
+// "When a player is the only target of a Basic or Tool card, you may ... to cancel it": the owner is asked before the card does
+// anything there, and before Wuxie; a Sha where it is aimed, so once more if it is moved. Use leads to the step `step` of the
+// skill with an OnlyTargetUse, the card still waiting in the queue: the step checks its condition again (his reveal may have
+// changed it) and cancels with cancelWaiting, or leaves the card to go on. Don't lets it go on, and it is not asked about again.
+// Nothing marks the card, so a game without such a skill is the same to the last queued effect.
+export function mayCancelOnlyTarget({ step, applies }: { step: string; applies(state: GameState, target: string, owner: GeneralOwner, registry: ContentRegistry): boolean }): SkillTrigger[] {
+  const cancelStep = (owner: GeneralOwner, use: OnlyTargetUse) => skillStep(owner, step, { ...use });
+  const about = (asked: Effect, card: UsedCard): Effect => ({ ...(asked as Extract<Effect, { kind: 'AskUseEffect' }>), cardId: card.as });
+  return [
+    atStep([SHA_AIMED_STEP], {
+      condition: (state, s, owner, registry) => owner.kind === 'general' && applies(state, s.target.seatId, owner, registry) && shaHadOneTarget(state, s),
+      effect: (_state, s, owner) => {
+        const waiting = actedOn(s, owner);
+        const use = { card: s.card, target: s.target.seatId, waiting };
+        return [about(askAtStep(owner, (owner as GeneralOwner).skillId, s, [cancelStep(owner as GeneralOwner, use), waiting]), s.card)];
+      },
+    }),
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => {
+        const use = onlyTargetOf(state, event, registry);
+        return !!use && applies(state, use.target, owner, registry);
+      },
+      effect: (state, event, owner, registry) => {
+        const use = onlyTargetOf(state, event, registry)!;
+        return [about(ask(owner, [cancelStep(owner, use)], [], use.target), use.card)];
+      },
+    }),
+  ];
+}
+
+// Whether the card is still to do its part (nothing else has cancelled it meanwhile).
+export const stillWaiting = (state: GameState, use: OnlyTargetUse): boolean => (state.resolutionQueue ?? []).some((item) => sameValue(item, use.waiting));
+
+// Cancels it: its part never comes. A delayed Tool, not placed yet, goes to the discard pile.
+export function cancelWaiting(state: GameState, use: OnlyTargetUse, registry: ContentRegistry): Effect[] {
+  const { card } = use;
+  return [{ kind: 'DropQueuedEffect', effect: use.waiting }, ...(lookupCard(registry, card.as).delayed ? discardMoves(state, card.physical.map((c) => c.instanceId)) : [])];
 }

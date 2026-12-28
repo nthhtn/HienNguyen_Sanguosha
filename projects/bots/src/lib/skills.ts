@@ -1,9 +1,10 @@
-import { baseSkillId, equipSlotOf } from 'content';
+import { baseSkillId, equipSlotOf, wouldStop } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
+import { HARMFUL_TOOLS } from './responses';
 import { wantsWind, windChoice, windSelection } from './wind';
 import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
 import { forestChoice, forestSelection, wantsForest, wantsForestActive } from './forest';
@@ -105,6 +106,21 @@ export function devilCard(view: GameState, me: Seat, judgment: Judgment, registr
 }
 
 const declined = (choice: PendingChoice): Effect | undefined => choice.options.find((o) => o.id === 'decline')?.effects[0];
+
+// Cards that hurt their target, over the Tools worth a Wuxie: what an Illusion is spent on.
+const WORTH_AN_ILLUSION: ReadonlySet<string> = new Set([...HARMFUL_TOOLS, 'sha', 'blaze', 'coerce']);
+
+// Whether to cancel the card being used at `target`: a harmful one at the bot or an ally that nothing visible stops anyway. Not one
+// its target used on itself, nor an ally's Steal or Break, which is meant to help (it takes away a delayed Tool).
+function worthCancelling(view: GameState, me: Seat, target: Seat, cardId: string, registry: ContentRegistry): boolean {
+  if ((target.id !== me.id && !isAlly(me, target, view)) || !WORTH_AN_ILLUSION.has(cardId)) return false;
+  const use = [...view.log].reverse().find((e): e is CardPlayedEvent => e.kind === 'CardPlayedEvent' && e.card.as === cardId);
+  const user = view.seats.find((s) => s.id === use?.seatId);
+  if (!use || !user) return true;
+  if (user.id === target.id) return false;
+  if ((cardId === 'steal' || cardId === 'break') && (user.id === me.id || isAlly(me, user, view))) return false;
+  return !wouldStop(view, { card: use.card, userSeatId: user.id, targetSeatId: target.id }, registry);
+}
 
 // Whether to use a General's optional skill (an ask); null: not a skill ask.
 export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, registry: ContentRegistry, rank?: TargetRanker): boolean | null {
@@ -234,6 +250,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:keep-the-realm':
     case 'kingdomWars:decoy-walls':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
+    case 'kingdomWars:thousand-illusions':
+      return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;
     // Guardian Aid: only to equip an ally, from the hand.
     case 'kingdomWars:guardian-aid':
       return equipmentForAllies(view, me, registry).length > 0;
@@ -774,6 +793,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Grain Supply: the most useful Farm.
     case 'kingdomWars:grain-supply':
       return leastUseful(view, registry, choice.options.map((o) => o.id)).at(-1) ?? null;
+    // Thousand Illusions: any Illusion will do.
+    case 'kingdomWars:thousand-illusions':
+      return choice.options[0]?.id ?? null;
     // Winning Hearts: every heart is worth taking.
     case 'winning-hearts':
       return 'take';

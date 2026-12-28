@@ -1,9 +1,10 @@
 import type { GameState, QueueItem } from 'engine';
 import { getActiveSeatId, redactStateForSeat, skillsInPlay } from 'engine';
 import { seatDistance } from '../shared/queries';
-import { askedAbout, card, handIds, harness, hp, kwMode, registry, table, TableOptions } from './skills.testing';
+import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 import { readyKingdomWarsSkills } from '../kingdomWarsSkills';
 import { kingdomWarsGeneralRecords } from '../kingdomWarsGenerals';
+import { areSynergisticPartners } from '../synergisticPartners';
 
 const h = harness();
 const at = (seatId: string, general: string): TableOptions['generals'] => ({ [seatId]: [general, 'filler-jia-xu', true] });
@@ -1309,5 +1310,533 @@ describe('Kingdom Wars Zhang Jiao, Lightning Strike', () => {
 
   it('is what Kingdom Wars Zhang Jiao plays for 雷击, beside Identity Dark Magic', () => {
     expect(readyKingdomWarsSkills(kingdomWarsGeneralRecords().find((g) => g.id === 'zhang-jiao')!).map((x) => x.id)).toEqual([id, 'dark-magic']);
+  });
+});
+
+describe('Kingdom Wars Yu Ji, Thousand Illusions', () => {
+  const YU = 'kingdomWars:yu-ji';
+  const id = 'kingdomWars:thousand-illusions';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  const k = harness(kwMode);
+  const i1 = card('i1', 'shan', 'heart');
+  const i2 = card('i2', 'sha', 'spade');
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const faceDown = (s: GameState, seatId = 'seat-a'): GameState => {
+    const g = s.seats.find((x) => x.id === seatId)!.generals!;
+    return seated(s, seatId, { generals: { main: { ...g.main, revealed: false }, deputy: { ...g.deputy!, revealed: false } } });
+  };
+  // seat-a is Yu Ji (Qun), seat-c of his Kingdom; seat-b (Shu) and seat-d (Wu) are not. seat-b's turn.
+  const at = (cards: Cards = {}, o: TableOptions = {}) =>
+    table({ 'seat-a:stash': [i1], ...cards }, { owner: 'seat-b', generals: { 'seat-a': [YU, 'filler-jia-xu'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Shu', 'seat-c': 'Qun', 'seat-d': 'Wu' }, ...o });
+  const illusions = (s: GameState) => ids(s, 'seat-a:stash');
+  const cancelling = (s: GameState) => askedAbout(s) === id && !!s.pendingChoice && s.pendingChoice.reason.kind === 'ability' && !!s.pendingChoice.reason.cardId;
+  // He is asked about `cardId` at `target`; the two ways on.
+  const expectAsked = (s: GameState, target: string, cardId: string) =>
+    expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: id, targetSeatId: target, cardId } });
+  const cancelledLog = (s: GameState) => abilityLog(s).filter((e) => e.outcome === 'cancelled');
+
+  it('is one skill, in both slots, at 3 HP, with Zuo Ci as Synergistic Partner', () => {
+    const record = kingdomWarsGeneralRecords().find((g) => g.id === 'yu-ji')!;
+    expect(record).toMatchObject({ maxHp: 3, gender: 'male', force: 'qun', pack: 'formation' });
+    expect(readyKingdomWarsSkills(record).map((s) => s.id)).toEqual([id]);
+    expect(areSynergisticPartners('yu-ji', 'zuo-ci')).toBe(true);
+    for (const generals of [[YU, 'filler-jia-xu'], ['filler-jia-xu', YU]] as [string, string][]) {
+      expect(skillsInPlay(at({}, { generals: { 'seat-a': generals } }), 'seat-a', registry).map((x) => x.skill.id)).toContain(id);
+    }
+  });
+
+  describe('storing', () => {
+    const damage = (seatId: string, amount = 1, nature: 'normal' | 'fire' = 'normal') => ({ kind: 'DamageEffect' as const, damage: { source: null, target: { kind: 'seat' as const, seatId }, amount, nature, cause: {} } });
+    const top = (...suits: ('heart' | 'spade' | 'club' | 'diamond')[]) => suits.map((suit, i) => card(`t${i + 1}`, 'sha', suit));
+    const bare = (cards: Cards = {}, o: TableOptions = {}) => at({ 'seat-a:stash': [], drawPile: top('heart', 'spade', 'club', 'diamond', 'heart'), ...cards }, o);
+
+    it('after a player of his Kingdom takes damage, he may put the top card face up on his General', () => {
+      const s = h.run(bare(), [damage('seat-c')]);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: id, targetSeatId: 'seat-c' } });
+      const stored = h.use(s);
+      expect(illusions(stored)).toEqual(['t1']);
+      expect(abilityLog(stored)).toMatchObject([{ outcome: 'stored-illusion' }]);
+      expect(redactStateForSeat(stored, 'seat-d').zones.find((z) => z.id === 'seat-a:stash')!.cards).toEqual([card('t1', 'sha', 'heart')]);
+      expect(illusions(h.decline(s))).toEqual([]);
+      expect(ids(h.decline(s), 'drawPile')).toHaveLength(5);
+    });
+
+    it('his own damage too; not a foe’s, HP loss, an unshown player’s or an Ambitionist’s', () => {
+      expect(askedAbout(h.run(bare(), [damage('seat-a')]))).toBe(id);
+      expect(askedAbout(h.run(bare(), [damage('seat-b')]))).toBeNull();
+      expect(askedAbout(h.run(bare(), [{ kind: 'LoseHpEffect', seatId: 'seat-c', amount: 1 }]))).toBeNull();
+      expect(askedAbout(h.run(faceDown(bare(), 'seat-c'), [damage('seat-c')]))).toBeNull();
+      expect(askedAbout(h.run(seated(bare(), 'seat-c', { allegiance: 'ambitionist' }), [damage('seat-c')]))).toBeNull();
+      const lone = seated(bare(), 'seat-a', { allegiance: 'ambitionist' });
+      expect(askedAbout(h.run(lone, [damage('seat-c')]))).toBeNull();
+      expect(askedAbout(h.run(lone, [damage('seat-a')]))).toBe(id);
+    });
+
+    it('stores once for 2 damage', () => {
+      const s = h.use(h.run(bare(), [damage('seat-c', 2)]));
+      expect(illusions(s)).toEqual(['t1']);
+      expect(s.pendingChoice).toBeUndefined();
+    });
+
+    it('holds one of each suit: a fourth suit is kept, a fifth card repeats one and is discarded', () => {
+      let s = bare();
+      for (const hurt of ['seat-a', 'seat-c', 'seat-a', 'seat-c']) s = h.use(h.run(s, [damage(hurt)]));
+      expect(illusions(s)).toEqual(['t1', 't2', 't3', 't4']);
+      s = h.use(h.run(s, [damage('seat-c')]));
+      expect(illusions(s)).toEqual(['t1', 't2', 't3', 't4']);
+      expect(ids(s, 'discardPile')).toEqual(['t5']);
+      expect(ids(s, 'processing')).toEqual([]);
+      expect(abilityLog(s).at(-1)).toMatchObject({ outcome: 'repeated-suit' });
+    });
+
+    it('damage that kills stores none', () => {
+      const s = k.pass(k.run(bare({}, { hp: { 'seat-c': 1 } }), [damage('seat-c')]));
+      expect(s.seats[2].eliminated).toBe(true);
+      expect(askedAbout(s)).toBeNull();
+      expect(illusions(s)).toEqual([]);
+    });
+
+    it('asks after the rescue, once, when he himself is saved', () => {
+      let s = k.run(bare({ 'seat-a:hand': [card('p', 'peach', 'heart')] }, { hp: { 'seat-a': 1 } }), [damage('seat-a')]);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'dying', seatId: 'seat-a' });
+      expect(s.pendingChoice).toBeUndefined();
+      s = k.respond(s, 'p');
+      expect(hp(s, 'seat-a')).toBe(1);
+      expect(askedAbout(s)).toBe(id);
+      s = k.use(s);
+      expect(illusions(s)).toEqual(['t1']);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('a chain that hits two players of his Kingdom asks once for each', () => {
+      let s = seated(seated(bare(), 'seat-a', { chained: true }), 'seat-c', { chained: true });
+      s = h.run(s, [damage('seat-c', 1, 'fire')]);
+      expect(s.pendingChoice!.reason).toMatchObject({ abilityId: id, targetSeatId: 'seat-c' });
+      s = h.use(s);
+      expect(s.pendingChoice!.reason).toMatchObject({ abilityId: id, targetSeatId: 'seat-a' });
+      s = h.use(s);
+      expect(illusions(s)).toEqual(['t1', 't2']);
+      expect(s.pendingChoice).toBeUndefined();
+    });
+
+    it('an area Tool that hits two players of his Kingdom asks once for each', () => {
+      let s = h.play(bare({ 'seat-b:hand': [card('ba', 'barbarians', 'spade')] }), 'ba');
+      const asked: string[] = [];
+      for (let i = 0; i < 9 && (s.pendingResponse || s.pendingChoice); i++) {
+        const reason = s.pendingChoice?.reason;
+        if (reason?.kind === 'ability') asked.push(reason.targetSeatId!);
+        s = s.pendingChoice ? h.use(s) : h.pass(s);
+      }
+      expect(asked).toEqual(['seat-c', 'seat-a']);
+      expect(illusions(s)).toEqual(['t1', 't2']);
+    });
+
+    it('damage that brings to dying, then a second damage in the same resolution, asks once for each', () => {
+      let s = k.run(bare({ 'seat-c:hand': [card('p', 'peach', 'heart')] }, { hp: { 'seat-c': 1 }, maxHp: { 'seat-c': 4 } }), [damage('seat-c'), { kind: 'HealEffect', target: { kind: 'seat', seatId: 'seat-c' }, amount: 1 }, damage('seat-c')]);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'dying', seatId: 'seat-c' });
+      s = k.use(k.respond(s, 'p')); // saved at 1 HP: the first damage
+      expect(illusions(s)).toEqual(['t1']);
+      expect(hp(s, 'seat-c')).toBe(1); // healed to 2, hit again
+      expect(s.pendingChoice!.reason).toMatchObject({ abilityId: id, targetSeatId: 'seat-c' });
+      s = k.use(s);
+      expect(illusions(s)).toEqual(['t1', 't2']);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('a face-down Yu Ji is asked, and using it reveals him; one who turns out an Ambitionist stores for himself only', () => {
+      const s = h.run(faceDown(bare()), [damage('seat-c')]);
+      expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      const shown = h.use(s);
+      expect(shown.seats[0].generals!.main.revealed).toBe(true);
+      expect(illusions(shown)).toEqual(['t1']);
+      const late: GameState = seated(s, 'seat-a', { allegiance: 'ambitionist' });
+      expect(illusions(h.use(late))).toEqual([]);
+    });
+
+    it('his death discards the Illusions', () => {
+      const s = k.pass(k.run(at({ 'seat-a:stash': [i1, i2] }, { hp: { 'seat-a': 1 } }), [damage('seat-a')]));
+      expect(s.seats[0].eliminated).toBe(true);
+      expect(illusions(s)).toEqual([]);
+      expect(ids(s, 'discardPile')).toEqual(expect.arrayContaining(['i1', 'i2']));
+    });
+  });
+
+  describe('cancelling a Sha', () => {
+    const sha = card('s', 'sha', 'spade');
+    const aimed = (target: string, cards: Cards = {}, o: TableOptions = {}) => h.play(at({ 'seat-b:hand': [sha, card('s2', 'sha')], 'seat-b:equip': [card('lb', 'longbow', 'heart', 5)], ...cards }, o), 's', target);
+
+    it('at a player of his Kingdom or himself: he may discard an Illusion, and it has no effect', () => {
+      for (const target of ['seat-c', 'seat-a']) {
+        const s = aimed(target);
+        expectAsked(s, target, 'sha');
+        const done = h.use(s);
+        expect(done.pendingResponse).toBeNull();
+        expect(hp(done, target)).toBe(4);
+        expect(illusions(done)).toEqual([]);
+        expect(ids(done, 'discardPile')).toEqual(['s', 'i1']);
+        expect(cancelledLog(done)).toMatchObject([{ targetSeatId: target, cardId: 'sha' }]);
+        expect(done.resolutionQueue).toBeUndefined();
+        // It still counts toward the limit.
+        expect(done.turn.cardPlays).toEqual({ sha: 1 });
+        expect(h.legal(done, 'seat-b').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 's2')).toBe(false);
+      }
+    });
+
+    it('Don’t: the Sha goes on, and he is not asked again for it', () => {
+      const s = h.decline(aimed('seat-c'));
+      expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c', allowedCardIds: ['shan'] });
+      const hit = h.pass(s);
+      expect(hp(hit, 'seat-c')).toBe(3);
+      expect(cancelling(hit)).toBe(false);
+      expect(illusions(hit)).toEqual(['i1']);
+    });
+
+    it('lets him choose which Illusion', () => {
+      const s = h.use(aimed('seat-c', { 'seat-a:stash': [i1, i2] }));
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'discard' });
+      expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['i1', 'i2']);
+      const done = h.choose(s, 'i2');
+      expect(illusions(done)).toEqual(['i1']);
+      expect(done.pendingResponse).toBeNull();
+      expect(done.pendingChoice).toBeUndefined();
+    });
+
+    it('is not offered for a foe, with no Illusion, for a player with no Kingdom shown, or for another player as an Ambitionist', () => {
+      expect(askedAbout(aimed('seat-d'))).toBeNull();
+      expect(askedAbout(aimed('seat-c', { 'seat-a:stash': [] }))).toBeNull();
+      const play = (s: GameState, target: string) => h.play(s, 's', target);
+      const base = at({ 'seat-b:hand': [sha], 'seat-b:equip': [card('lb', 'longbow', 'heart', 5)] });
+      expect(askedAbout(play(faceDown(base, 'seat-c'), 'seat-c'))).toBeNull();
+      const lone = seated(base, 'seat-a', { allegiance: 'ambitionist' });
+      expect(askedAbout(play(lone, 'seat-c'))).toBeNull();
+      expect(askedAbout(play(lone, 'seat-a'))).toBe(id);
+    });
+
+    it('a friend’s and his own card can be cancelled', () => {
+      const mate = h.play(at({ 'seat-c:hand': [card('du', 'duel', 'heart')] }, { owner: 'seat-c' }), 'du', 'seat-a');
+      expectAsked(mate, 'seat-a', 'duel');
+      const own = h.play(at({ 'seat-a:hand': [card('st', 'steal', 'spade')], 'seat-c:hand': [card('c', 'sha')], 'seat-b:hand': [] }, { owner: 'seat-a', seats: 3, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Shu', 'seat-c': 'Qun' } }), 'st', 'seat-c');
+      expectAsked(own, 'seat-c', 'steal');
+      expect(handIds(h.use(own), 'seat-c')).toEqual(['c']);
+    });
+
+    it('Wine spent on it stays spent, and the next Sha has no extra damage', () => {
+      const s = h.use(aimed('seat-c', {}, { flags: { wine: true } }));
+      expect(s.turn.flags?.['wine']).toBeUndefined();
+    });
+
+    it('a Sha at 2 targets is not offered at either, even once one is out', () => {
+      const two = h.play(at({ 'seat-b:hand': [sha], 'seat-b:equip': [card('ss', 'sky-scorcher', 'diamond', 12)] }), 's', 'seat-c', 'seat-a');
+      expect(two.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c' });
+      const one = h.pass(seated(two, 'seat-c', { eliminated: true }));
+      expect(one.pendingResponse).toMatchObject({ respondingSeatId: 'seat-a' });
+      expect(cancelling(one)).toBe(false);
+    });
+
+    it('a converted Sha and one a skill uses with no card are offered too', () => {
+      const guan = h.select(h.convert(at({ 'seat-b:hand': [card('r', 'peach', 'heart')] }, { generals: { 'seat-a': [YU, 'filler-jia-xu'], 'seat-b': ['kingdomWars:guan-yu', 'filler-meng-huo'] } }), 'seat-b', 'fighting-saint', 'seat-c'), 'r');
+      expectAsked(guan, 'seat-c', 'sha');
+      expect(h.use(guan).pendingResponse).toBeNull();
+      const bare = h.run(at(), [{ kind: 'UseCardEffect', seatId: 'seat-b', card: { as: 'sha', colour: 'none', physical: [] }, targets: [{ kind: 'seat', seatId: 'seat-c' }] }]);
+      expectAsked(bare, 'seat-c', 'sha');
+      expect(h.use(bare).pendingResponse).toBeNull();
+    });
+
+    describe('moved by Da Qiao', () => {
+      // seat-d is Da Qiao, in reach of seat-c and seat-a. seat-b's Sha at her.
+      const daQiao: TableOptions = { generals: { 'seat-a': [YU, 'filler-jia-xu'], 'seat-d': ['kingdomWars:da-qiao', 'filler-sun-jian'] } };
+      const move = (s: GameState, to: string) => h.choose(h.select(h.use(s), 'x'), to);
+      const hand = { 'seat-d:hand': [card('x', 'shan')] };
+
+      it('its new target is its only target: he may cancel it there', () => {
+        const s = aimed('seat-d', hand, daQiao);
+        expect(askedAbout(s)).toBe('displace');
+        const moved = move(s, 'seat-c');
+        expectAsked(moved, 'seat-c', 'sha');
+        const done = h.use(moved);
+        expect(hp(done, 'seat-c')).toBe(4);
+        expect(done.pendingResponse).toBeNull();
+        expect(h.decline(moved).pendingResponse).toMatchObject({ respondingSeatId: 'seat-c' });
+      });
+
+      it('a Sha at 2 targets that is moved still has no only target', () => {
+        const s = h.play(at({ 'seat-b:hand': [sha], 'seat-b:equip': [card('ss', 'sky-scorcher', 'diamond', 12)], ...hand }, daQiao), 's', 'seat-d', 'seat-a');
+        let next = s;
+        for (let i = 0; i < 4 && askedAbout(next) !== 'displace'; i++) next = h.pass(next);
+        const moved = move(next, 'seat-c');
+        expect(cancelling(moved)).toBe(false);
+        expect(moved.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c' });
+      });
+    });
+
+    it('the Sha a Coerce asks for is offered at its target, and the Coerce at its holder', () => {
+      const cards: Cards = { 'seat-b:hand': [card('co', 'coerce', 'club')], 'seat-d:hand': [sha], 'seat-d:equip': [card('lb', 'longbow', 'heart', 5)] };
+      const s = h.respond(h.play(at(cards), 'co', 'seat-d', 'seat-c'), 's');
+      expectAsked(s, 'seat-c', 'sha');
+      expect(h.use(s).pendingResponse).toBeNull();
+      const held = h.play(at({ 'seat-b:hand': [card('co', 'coerce', 'club')], 'seat-c:equip': [card('lb', 'longbow', 'heart', 5)] }), 'co', 'seat-c', 'seat-d');
+      expectAsked(held, 'seat-c', 'coerce');
+      const done = h.use(held);
+      expect(ids(done, 'seat-c:equip')).toEqual(['lb']);
+      expect(done.pendingResponse).toBeNull();
+    });
+  });
+
+  describe('cancelling a Tool', () => {
+    const wuxie = card('wx', 'wuxie', 'club');
+    const duelled = (target: string, cards: Cards = {}, o: TableOptions = {}) => h.play(at({ 'seat-b:hand': [card('du', 'duel', 'spade')], ...cards }, o), 'du', target);
+
+    it('is asked before Wuxie; the Tool is used and has no effect', () => {
+      const s = duelled('seat-c', { 'seat-d:hand': [wuxie] });
+      expectAsked(s, 'seat-c', 'duel');
+      const done = h.use(s);
+      expect(done.pendingResponse).toBeNull();
+      expect(hp(done, 'seat-c')).toBe(4);
+      expect(ids(done, 'discardPile')).toEqual(['du', 'i1']);
+      expect(h.decline(s).pendingResponse?.reason).toMatchObject({ kind: 'wuxie' });
+    });
+
+    it('Don’t: the Tool goes on, and he is not asked again for it', () => {
+      const s = h.decline(duelled('seat-c'));
+      expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c', allowedCardIds: ['sha'] });
+      expect(cancelling(h.pass(s))).toBe(false);
+    });
+
+    it('a Tool at 2 targets is not offered at either, even once one is out', () => {
+      const cards: Cards = { 'seat-b:hand': [card('ch', 'chains', 'club')], 'seat-d:hand': [wuxie] };
+      let s = h.play(at(cards), 'ch', 'seat-c', 'seat-a');
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'wuxie', target: { seatId: 'seat-c' } });
+      s = h.pass(seated(s, 'seat-c', { eliminated: true }));
+      expect(cancelling(s)).toBe(false);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'wuxie', target: { seatId: 'seat-a' } });
+      expect(cancelling(h.play(at({ 'seat-b:hand': [card('ch', 'chains', 'club')] }), 'ch', 'seat-c'))).toBe(true);
+    });
+
+    it('Draw Two targets its user', () => {
+      const s = h.play(at({ 'seat-c:hand': [card('dt', 'draw-two', 'heart')], drawPile: [card('d1', 'sha'), card('d2', 'sha')] }, { owner: 'seat-c' }), 'dt');
+      expectAsked(s, 'seat-c', 'draw-two');
+      expect(handIds(h.use(s), 'seat-c')).toEqual([]);
+      expect(handIds(h.decline(s), 'seat-c')).toEqual(['d1', 'd2']);
+    });
+
+    it('a Tool at everyone is offered only when it had one target as it was used', () => {
+      const garden = (hurt: Record<string, number>) => h.play(at({ 'seat-b:hand': [card('pg', 'peach-garden', 'heart')] }, { hp: hurt }), 'pg');
+      const one = garden({ 'seat-c': 2 });
+      expectAsked(one, 'seat-c', 'peach-garden');
+      expect(hp(h.use(one), 'seat-c')).toBe(2);
+      expect(hp(h.decline(one), 'seat-c')).toBe(3);
+      expect(askedAbout(garden({ 'seat-c': 2, 'seat-a': 2 }))).toBeNull();
+      // 3 alive, 2 targets; the first is out before the second is reached.
+      const barbarians = { 'seat-b:hand': [card('ba', 'barbarians', 'spade')] };
+      const three = h.play(seated(at(barbarians), 'seat-d', { eliminated: true }), 'ba');
+      const last = h.pass(seated(three, 'seat-c', { eliminated: true }));
+      expect(cancelling(last)).toBe(false);
+      const duel = seated(seated(at(barbarians), 'seat-d', { eliminated: true }), 'seat-c', { eliminated: true });
+      const two = h.play(duel, 'ba');
+      expectAsked(two, 'seat-a', 'barbarians');
+      expect(h.use(two).pendingResponse).toBeNull();
+    });
+
+    it('Strategic Advantage: Lure Tiger at one player is cancelled for them, and its user still draws', () => {
+      const s = h.play(at({ 'seat-b:hand': [card('lt', 'lure-tiger', 'heart')], drawPile: [card('d1', 'sha')] }), 'lt', 'seat-c');
+      expectAsked(s, 'seat-c', 'lure-tiger');
+      const done = h.use(s);
+      expect(done.turn.away).toBeUndefined();
+      expect(handIds(done, 'seat-b')).toEqual(['d1']);
+    });
+
+    it('a Tool a skill makes with no card is offered too, though no Wuxie can stop it', () => {
+      const s = h.run(at(), [{ kind: 'UseCardEffect', seatId: 'seat-b', card: { as: 'duel', colour: 'none', physical: [], noWuxie: true }, targets: [{ kind: 'seat', seatId: 'seat-c' }] }]);
+      expectAsked(s, 'seat-c', 'duel');
+      expect(h.use(s).pendingResponse).toBeNull();
+    });
+
+    it('a Recast, an Equipment, a Shan and a Wuxie have no target he could guard', () => {
+      const recast = h.play(at({ 'seat-c:hand': [card('ch', 'chains', 'club')] }, { owner: 'seat-c' }), 'ch');
+      expect(askedAbout(recast)).toBeNull();
+      const horse = h.play(at({ 'seat-c:hand': [card('ho', 'red-hare', 'heart')] }, { owner: 'seat-c' }), 'ho');
+      expect(askedAbout(horse)).toBeNull();
+      const shan = h.respond(h.decline(h.play(at({ 'seat-b:hand': [card('s', 'sha')], 'seat-a:hand': [card('sh', 'shan', 'heart')] }), 's', 'seat-a')), 'sh');
+      expect(askedAbout(shan)).toBeNull();
+      const countered = h.respond(h.decline(duelled('seat-c', { 'seat-c:hand': [wuxie] })), 'wx');
+      expect(askedAbout(countered)).toBeNull();
+    });
+
+    describe('beside Kong Rong, who may give away what he discards', () => {
+      const comity = 'kingdomWars:comity';
+      const kong = (cards: Cards, general = YU, o: TableOptions = {}) => at(cards, { owner: 'seat-c', generals: { 'seat-a': [general, 'filler-meng-huo'], 'seat-c': ['kingdomWars:kong-rong', 'filler-zhu-rong'] }, ...o });
+      const lightning = card('l', 'lightning', 'spade', 1);
+      const capture = card('t', 'capture', 'club');
+      const spare = card('x1', 'shan', 'heart');
+      const discardSpare = { kind: 'MoveCardEffect' as const, cardInstanceId: 'x1', toZoneId: 'discardPile' };
+
+      it.each([['Lightning', lightning, undefined], ['Capture', capture, 'seat-a']] as const)('his cancelled %s was used, not discarded: he is not asked about it', (_name, tool, target) => {
+        for (const stash of [[i1], [i1, i2]]) {
+          const s = h.use(h.play(kong({ 'seat-c:hand': [tool], 'seat-a:stash': stash }), tool.instanceId, ...(target ? [target] : [])));
+          const done = stash.length > 1 ? h.choose(s, 'i2') : s;
+          expect(done.pendingChoice).toBeUndefined();
+          expect(ids(done, 'discardPile')).toContain(tool.instanceId);
+        }
+      });
+
+      it('a card he then discards is offered, alone, and so is the same card once he holds it again', () => {
+        const used = h.play(kong({ 'seat-c:hand': [lightning, spare] }), 'l');
+        // Right behind the cancelled card, in one run of moves to the pile.
+        const s = h.use({ ...used, resolutionQueue: [...(used.resolutionQueue ?? []), discardSpare] });
+        expect(askedAbout(s)).toBe(comity);
+        const given = h.choose(h.use(s), 'seat-d');
+        expect(handIds(given, 'seat-d')).toEqual(['x1']);
+        expect(ids(given, 'discardPile')).toContain('l');
+        const again = h.run(given, [{ kind: 'MoveCardEffect', cardInstanceId: 'l', toZoneId: 'seat-c:hand' }, { kind: 'MoveCardEffect', cardInstanceId: 'l', toZoneId: 'discardPile' }]);
+        expect(askedAbout(again)).toBe(comity);
+      });
+
+      // Known, and left as it is: docs/deferrals.md, "Comity offers a black Capture that Jia Xu cancelled".
+      it('his Capture that Jia Xu cancels is still offered', () => {
+        expect(askedAbout(h.play(kong({ 'seat-c:hand': [capture], 'seat-a:stash': [] }, 'kingdomWars:jia-xu'), 't', 'seat-a'))).toBe(comity);
+      });
+    });
+
+    describe('beside Jia Xu, who cancels black Tools at himself', () => {
+      const jia: TableOptions['generals'] = { 'seat-a': [YU, 'filler-jia-xu'], 'seat-c': ['kingdomWars:jia-xu', 'filler-zhu-rong'] };
+      const both: TableOptions['generals'] = { 'seat-a': ['kingdomWars:jia-xu', YU] };
+
+      it('it is cancelled once: by an Illusion, or after Don’t by Jia Xu', () => {
+        for (const [generals, target] of [[jia, 'seat-c'], [both, 'seat-a']] as const) {
+          const s = duelled(target, {}, { generals });
+          const byIllusion = h.use(s);
+          expect(abilityLog(byIllusion).map((e) => e.outcome)).toEqual(['cancelled']);
+          expect(byIllusion.resolutionQueue).toBeUndefined();
+          const byJia = h.decline(s);
+          expect(abilityLog(byJia).map((e) => e.outcome)).toEqual(['no-effect']);
+          expect(illusions(byJia)).toEqual(['i1']);
+          expect(byJia.pendingChoice).toBeUndefined();
+        }
+      });
+    });
+  });
+
+  describe('cancelling a delayed Tool', () => {
+    it.each(['capture', 'starvation'])('%s goes to the discard pile, or is placed', (tool) => {
+      const s = h.play(at({ 'seat-b:hand': [card('t', tool, 'club')] }), 't', 'seat-c');
+      expectAsked(s, 'seat-c', tool);
+      const done = h.use(s);
+      expect(ids(done, 'seat-c:judgment')).toEqual([]);
+      expect(ids(done, 'discardPile')).toEqual(['i1', 't']);
+      const placed = h.decline(s);
+      expect(ids(placed, 'seat-c:judgment')).toEqual(['t']);
+      expect(askedAbout(placed)).toBeNull();
+    });
+
+    it('a card used as Capture', () => {
+      const s = h.select(h.convert(at({ 'seat-b:hand': [card('r', 'peach', 'diamond')] }, { generals: { 'seat-a': [YU, 'filler-jia-xu'], 'seat-b': ['kingdomWars:da-qiao', 'filler-sun-jian'] } }), 'seat-b', 'country-scene', 'seat-c'), 'r');
+      expectAsked(s, 'seat-c', 'capture');
+      expect(ids(h.use(s), 'discardPile')).toEqual(['i1', 'r']);
+    });
+
+    it('its judgment asks nothing', () => {
+      const s = k.run(at({ 'seat-c:judgment': [card('t', 'capture', 'club')], drawPile: Array.from({ length: 6 }, (_, i) => card(`d${i}`, 'sha', 'spade')) }, { owner: 'seat-c', phase: 'Judgment' }), []);
+      const judged = k.run({ ...s, log: [] }, [{ kind: 'ToolOnTargetEffect', tool: { as: 'capture', colour: 'black', physical: [card('t', 'capture', 'club')] }, userSeatId: 'seat-c', target: { kind: 'seat', seatId: 'seat-c' }, counterCardIds: ['wuxie'] }]);
+      expect(judged.log.some((e) => e.kind === 'ChoiceMadeEvent') || cancelling(judged)).toBe(false);
+    });
+
+    it('Lightning targets its user when used, and is placed or discarded', () => {
+      const s = h.play(at({ 'seat-c:hand': [card('l', 'lightning', 'spade', 1)] }, { owner: 'seat-c' }), 'l');
+      expectAsked(s, 'seat-c', 'lightning');
+      expect(ids(h.decline(s), 'seat-c:judgment')).toEqual(['l']);
+      const done = h.use(s);
+      expect(ids(done, 'seat-c:judgment')).toEqual([]);
+      expect(ids(done, 'discardPile')).toEqual(['i1', 'l']);
+    });
+
+    it('Lightning that moves on to a player of his Kingdom asks nothing', () => {
+      const l = card('l', 'lightning', 'spade', 1);
+      const s = h.run(at({ 'seat-b:judgment': [l] }), [{ kind: 'DelayedCleanupEffect', tool: { as: 'lightning', colour: 'black', physical: [l] }, ownerSeatId: 'seat-b' }]);
+      expect(ids(s, 'seat-c:judgment')).toEqual(['l']);
+      expect(askedAbout(s)).toBeNull();
+    });
+  });
+
+  describe('cancelling a Peach or a Wine', () => {
+    it('a Peach on oneself', () => {
+      const s = h.play(at({ 'seat-c:hand': [card('p', 'peach', 'heart')] }, { owner: 'seat-c', hp: { 'seat-c': 2 } }), 'p');
+      expectAsked(s, 'seat-c', 'peach');
+      expect(hp(h.decline(s), 'seat-c')).toBe(3);
+      const done = h.use(s);
+      expect(hp(done, 'seat-c')).toBe(2);
+      expect(ids(done, 'discardPile')).toEqual(['p', 'i1']);
+      expect(done.resolutionQueue).toBeUndefined();
+    });
+
+    it('a Wine on oneself: no boost, and the use of the turn is spent', () => {
+      const s = h.play(at({ 'seat-c:hand': [card('w', 'wine', 'spade'), card('w2', 'wine', 'spade')] }, { owner: 'seat-c' }), 'w');
+      expectAsked(s, 'seat-c', 'wine');
+      expect(h.decline(s).turn.flags).toEqual({ wine: true });
+      const done = h.use(s);
+      expect(done.turn.flags).toBeUndefined();
+      expect(done.turn.cardPlays).toEqual({ wine: 1 });
+      expect(h.legal(done, 'seat-c').some((a) => a.kind === 'PlayCardAction')).toBe(false);
+    });
+
+    describe('that rescues', () => {
+      const dying = (cards: Cards, o: TableOptions = {}) => k.run(at(cards, { hp: { 'seat-c': 1 }, ...o }), [{ kind: 'LoseHpEffect', seatId: 'seat-c', amount: 1 }]);
+
+      it('targets the dying player; cancelled, it does not heal and the round asks the same player, then the next', () => {
+        const s = k.respond(dying({ 'seat-c:hand': [card('p1', 'peach', 'heart'), card('p2', 'peach', 'heart')], 'seat-d:hand': [card('p3', 'peach', 'heart')] }), 'p1');
+        expectAsked(s, 'seat-c', 'peach');
+        expect(hp(k.decline(s), 'seat-c')).toBe(1);
+        const done = k.use(s);
+        expect(hp(done, 'seat-c')).toBe(0);
+        expect(ids(done, 'discardPile')).toEqual(['p1', 'i1']);
+        expect(done.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c', reason: { kind: 'dying', seatId: 'seat-c' } });
+        // The second Peach is not offered: no Illusion is left.
+        expect(hp(k.respond(done, 'p2'), 'seat-c')).toBe(1);
+        const next = k.pass(done);
+        expect(next.pendingResponse).toMatchObject({ respondingSeatId: 'seat-d', reason: { kind: 'dying', seatId: 'seat-c' } });
+        expect(k.pass(next).seats[2].eliminated).toBe(true);
+      });
+
+      it('from another player, and a Wine on oneself', () => {
+        const other = k.respond(k.pass(dying({ 'seat-d:hand': [card('p3', 'peach', 'heart')] })), 'p3');
+        expectAsked(other, 'seat-c', 'peach');
+        expect(k.use(other).seats[2].eliminated).toBe(true);
+        const wine = k.respond(dying({ 'seat-c:hand': [card('w', 'wine', 'spade')] }), 'w');
+        expectAsked(wine, 'seat-c', 'wine');
+        expect(hp(k.decline(wine), 'seat-c')).toBe(1);
+        expect(hp(k.use(wine), 'seat-c')).toBe(0);
+      });
+
+      it('a foe who dies is not his to guard', () => {
+        const s = k.run(at({ 'seat-d:hand': [card('p', 'peach', 'heart')] }, { hp: { 'seat-d': 1 } }), [{ kind: 'LoseHpEffect', seatId: 'seat-d', amount: 1 }]);
+        expect(askedAbout(k.respond(s, 'p'))).toBeNull();
+      });
+    });
+  });
+
+  describe('while he is face down', () => {
+    const hidden = () => h.play(faceDown(at({ 'seat-b:hand': [card('du', 'duel', 'spade')] })), 'du', 'seat-c');
+
+    it('cancelling reveals him', () => {
+      const s = hidden();
+      expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      const done = h.use(s);
+      expect(done.seats[0].generals!.main.revealed).toBe(true);
+      expect(done.seats[0].generals!.deputy!.revealed).toBe(false);
+      expect(illusions(done)).toEqual([]);
+      expect(done.pendingResponse).toBeNull();
+    });
+
+    it('revealed as an Ambitionist, he spends no Illusion and the card goes on', () => {
+      const done = h.use(seated(hidden(), 'seat-a', { allegiance: 'ambitionist' }));
+      expect(illusions(done)).toEqual(['i1']);
+      expect(done.pendingResponse).toMatchObject({ respondingSeatId: 'seat-c', allowedCardIds: ['sha'] });
+    });
+
+    it('nobody else reads the skill or the General, asked or after Don’t', () => {
+      const sha = h.play(faceDown(at({ 'seat-b:hand': [card('s', 'sha')] })), 's', 'seat-a');
+      for (const s of [hidden(), h.decline(hidden()), sha, h.decline(sha)]) {
+        for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(redactStateForSeat(s, viewer))).not.toMatch(/thousand-illusions|yu-ji/);
+      }
+    });
   });
 });

@@ -669,6 +669,24 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A formation skill with a trigger is added: Give it wording of its own.
 
+### Comity offers a black Capture that Jia Xu cancelled
+
+- **What is missing.**
+  - Kong Rong (Comity) may give away his own Capture after Jia Xu's Behind the Curtain cancels it. The card was used, not discarded, so he should not be asked.
+- **Why it waits.**
+  - It happens without the pack too, and a fix changes the stored states of games already played.
+- **Revisit when.**
+  - The rules of the base deck next change: Let `cancelledAsUsed` in `kingdom-wars-qun.ts` also read the `no-effect` log entry of the cancel, and pin the games anew.
+
+### A hidden General's ask hints at its skill in raw data
+
+- **What is missing.**
+  - The redacted view hides the skill and the General, but the ask's queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`). Someone who reads the raw data can guess the skill.
+- **Why it waits.**
+  - Every skill has it, so it belongs in the engine's redaction, once for all of them.
+- **Revisit when.**
+  - The redaction is next changed, or online play is judged on fairness.
+
 ## Deployment
 
 ### The phone app as an APK or a store listing

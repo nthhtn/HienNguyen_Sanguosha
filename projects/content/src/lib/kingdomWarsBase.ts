@@ -76,6 +76,8 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:soaring-birds',
   // Xu Sheng's Decoy Walls is new in Kingdom Wars: Identity's Xu Sheng has another skill (Broken Arms).
   'kingdomWars:decoy-walls',
+  // Yu Ji's Thousand Illusions is new in Kingdom Wars: Identity's Yu Ji has another skill (Bewilder).
+  'kingdomWars:thousand-illusions',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

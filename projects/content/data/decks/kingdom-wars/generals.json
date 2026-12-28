@@ -1869,6 +1869,33 @@
       }
     },
     {
+      "id": "yu-ji",
+      "name": "Yu Ji",
+      "nameZh": "于吉",
+      "force": "qun",
+      "title": "The Haunting Spirit",
+      "maxHp": 3,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Thousand Illusions",
+          "nameZh": "千幻",
+          "text": "After a player of your Kingdom takes damage and survives, you may put the top card of the draw pile on this General as an Illusion. If it has the suit of an Illusion already there, discard it. When a player of your Kingdom is the only target of a Basic or Tool card, you may discard an Illusion to cancel that target."
+        }
+      ],
+      "synergisticPartners": [
+        "Zuo Ci 左慈"
+      ],
+      "differenceFromNormal": "His skill is different from Identity's.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "zou-shi",
       "name": "Zou Shi (Lady Zou)",
       "nameZh": "邹氏",

@@ -456,6 +456,12 @@ export function actionHistory(
           action(tr('history.movedCard', { owner, target: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'farmed') {
           action(tr('history.farmed', { owner, ability }));
+        } else if (event.outcome === 'stored-illusion') {
+          action(tr('history.storedIllusion', { owner, ability }));
+        } else if (event.outcome === 'repeated-suit') {
+          action(tr('history.repeatedSuit', { owner, ability }));
+        } else if (event.outcome === 'cancelled' && event.targetSeatId && event.cardId) {
+          action(tr('history.cancelledCard', { owner, ability, card: cardName(event.cardId, tr), target: name(event.targetSeatId) }));
         } else if (event.outcome === 'gave-farm' && event.targetSeatId) {
           action(tr('history.gaveFarm', { owner, ability, target: name(event.targetSeatId) }));
         } else if ((event.outcome === 'looked-hand' || event.outcome === 'looked-generals') && event.targetSeatId) {

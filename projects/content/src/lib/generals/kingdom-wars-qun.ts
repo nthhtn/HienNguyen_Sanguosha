@@ -1,12 +1,16 @@
 import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, UsedCard } from 'engine';
 import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
+import { cancelWaiting, mayCancelOnlyTarget, stillWaiting } from '../shared/cancel';
+import type { OnlyTargetUse } from '../shared/cancel';
 import { seatCardOptions } from '../shared/choices';
-import { exposedGroup, exposedKingdom, exposedKingdomCounts, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
+import { stashMove, stashZoneOf, turnedUpCard } from '../shared/farm';
+import { exposedGroup, exposedKingdom, exposedKingdomCounts, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
 import { abilityKey } from '../shared/steps';
 import { handOf } from '../shared/queries';
 import { equipSlotOf } from '../cards/equipment';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { competeStart, competeStep } from '../shared/compete';
+import { afterSurvivedDamage } from '../shared/survivedDamage';
 import { makeCurtain, makeUpheaval } from './forest';
 import { makeEclipseTheMoon, sowDiscord } from './qun';
 import { makeLightningStrike } from './wind';
@@ -241,6 +245,7 @@ const isOwnDiscard = (event: { kind: string }, state: GameState, seatId: string,
 // The cards of the instance that has just ended: the unbroken run of his discards at the end of the log
 // that are still in the pile. A card he uses leaves his hand for the pile at once, right behind its
 // CardPlayedEvent, so the cards that event names are left out: using a card is not discarding it.
+// So is a card cancelled before it did anything (cancelledAsUsed), which goes there only then.
 const discardedRun = (state: GameState, seatId: string): string[] => {
   const pile = requireZoneOfKind(state.zones, 'discardPile');
   const run: string[] = [];
@@ -251,8 +256,23 @@ const discardedRun = (state: GameState, seatId: string): string[] => {
   }
   const before = state.log[i];
   const usedIds = before?.kind === 'CardPlayedEvent' ? before.card.physical.map((c) => c.instanceId) : [];
-  return run.filter((id) => !usedIds.includes(id));
+  return run.filter((id) => !usedIds.includes(id) && !cancelledAsUsed(state, id));
 };
+
+// Whether the last move of `cardInstanceId` took it to the pile as a card he used that was cancelled: since its CardPlayedEvent
+// it has moved once only, and an ability has logged that it cancelled that card.
+function cancelledAsUsed(state: GameState, cardInstanceId: string): boolean {
+  const { log } = state;
+  let moves = 0;
+  let cancelled: string | undefined;
+  for (let i = log.length - 1; i >= 0 && moves <= 1; i--) {
+    const e = log[i];
+    if (e.kind === 'CardMovedEvent' && e.cardInstanceId === cardInstanceId) moves++;
+    else if (e.kind === 'AbilityUsedEvent' && e.outcome === 'cancelled') cancelled ??= e.cardId;
+    else if (e.kind === 'CardPlayedEvent' && e.card.physical.some((c) => c.instanceId === cardInstanceId)) return cancelled === e.card.as;
+  }
+  return false;
+}
 
 const comity: SkillDefinition = {
   id: 'kingdomWars:comity',
@@ -448,6 +468,43 @@ const impetusForConflicts: SkillDefinition = {
   },
 };
 
+// Thousand Illusions (may, twice over). After a player of his Kingdom, himself included, takes damage and survives, he may put the
+// top card of the draw pile face up on his General (his stash) as an Illusion, or discard it when its suit is there already: one
+// of each suit, at most 4. When such a player is the only target of a Basic or Tool card, whoever used it, he may discard an
+// Illusion: the card has been used and has no effect. The Illusions are discarded with his other cards when he is eliminated.
+const illusionsOf = (state: GameState, seatId: string) => stashZoneOf(state, seatId)?.cards ?? [];
+
+const thousandIllusions: SkillDefinition = {
+  id: 'kingdomWars:thousand-illusions',
+  triggers: [
+    ...afterSurvivedDamage({ step: 'store', condition: (state, seatId, owner, registry) => !!stashZoneOf(state, owner.seatId) && isOfOwnersKingdom(state, owner, seatId, registry) }),
+    ...mayCancelOnlyTarget({ step: 'cancel', applies: (state, target, owner, registry) => illusionsOf(state, owner.seatId).length > 0 && isLiving(state, target) && isOfOwnersKingdom(state, owner, target, registry) }),
+  ],
+  // 'store' turns the top card up, 'file' puts it away; 'cancel' asks which Illusion goes. 'store' and 'cancel' check his Kingdom
+  // again, as his reveal may have made him an Ambitionist.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const me = owner.seatId;
+    const data = step.data ?? {};
+    if (step.step === 'file') {
+      const card = turnedUpCard(state);
+      if (!card) return [];
+      if (!isLiving(state, me)) return discardMoves(state, [card.instanceId]);
+      return illusionsOf(state, me).some((c) => c.suit === card.suit)
+        ? [used(owner, 'repeated-suit'), ...discardMoves(state, [card.instanceId])]
+        : [used(owner, 'stored-illusion'), stashMove(state, me, card.instanceId, requireZoneOfKind(state.zones, 'processing').id)];
+    }
+    if (!isLiving(state, me)) return [];
+    if (step.step === 'store') return isOfOwnersKingdom(state, owner, data['seatId'] as string, registry) ? [{ kind: 'RevealToProcessingEffect', count: 1 }, skillStep(owner, 'file')] : [];
+    const use = data as unknown as OnlyTargetUse;
+    const illusions = illusionsOf(state, me);
+    if (illusions.length === 0 || !isOfOwnersKingdom(state, owner, use.target, registry) || !stillWaiting(state, use)) return [];
+    const spend = (cardInstanceId: string): Effect[] => [used(owner, 'cancelled', use.target, use.card.as), ...discardMoves(state, [cardInstanceId]), ...cancelWaiting(state, use, registry)];
+    if (illusions.length === 1) return spend(illusions[0].instanceId);
+    return [choiceOf(state, owner, { verb: 'discard', options: illusions.map((card) => ({ id: card.instanceId, shows: { kind: 'card' as const, card }, effects: spend(card.instanceId) })) })];
+  },
+};
+
 // Kingdom Wars Qun skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -476,4 +533,6 @@ export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<
   'jia-xu': { 帷幕: { ...makeCurtain(true), id: 'kingdomWars:behind-the-curtain' }, 乱武: { ...makeUpheaval(true), id: 'kingdomWars:descend-into-chaos' } },
   // Femme Fatale, Impetus for Conflicts: Zou Shi is new to Kingdom Wars (Identity has no such General).
   'zou-shi': { 祸水: femmeFatale, 倾城: impetusForConflicts },
+  // Thousand Illusions: Identity's Yu Ji has another skill.
+  'yu-ji': { 千幻: thousandIllusions },
 };

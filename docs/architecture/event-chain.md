@@ -247,6 +247,9 @@ it without naming a card:
    `ToolRuleEffect`. A Wuxie on that Wuxie queues its own check and skip, and
    its skip removes the first Wuxie's skip, so the Tool goes ahead. Any length
    of Wuxie-on-Wuxie chain falls out of queue order this way.
+   A skill that cancels a card already used (Thousand Illusions) queues a
+   **`DropQueuedEffect`** instead: It removes the first queued effect equal to
+   the one it names, wherever that waits.
 5. **`ToolRuleEffect`** calls the Tool's `CardDefinition.onTarget`, whose
    effects go to the front of the queue. That is where a Tool's own rule
    lives.

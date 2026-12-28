@@ -1,4 +1,4 @@
-import type { CardsTurnedUpEvent, SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { SeatEliminatedEvent, ChainToggledEvent, SeatTurnedEvent, ContentRegistry, PhaseSkippedEvent, CardInstance, GeneralOwner, CardMovedEvent, CardPlayedEvent, DamageDealtEvent, Effect, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
 import type { GeneralSkillSet } from './types';
 import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { inAttackRange, SHA_FLAGS, seatDistance, handOf, isShaCard, shaFlag } from '../shared/queries';
@@ -10,7 +10,7 @@ import { equipSlotOf } from '../cards/equipment';
 import { holdsDelayed, placeInJudgmentArea } from '../shared/delayed';
 import { ARMOR_OFF, untargetableBy } from '../shared/abilities';
 import { seatGender } from '../shared/gender';
-import { stashMove, stashZoneOf } from '../shared/farm';
+import { stashMove, stashZoneOf, turnedUpCard } from '../shared/farm';
 import { CardStep, abilityKey, actedOn, askAtStep, atStep } from '../shared/steps';
 import { shaTargetIds } from '../shared/shaRules';
 
@@ -391,11 +391,9 @@ export const enemyForesight: SkillDefinition = {
   onStep: (state, step) => {
     const { owner } = step;
     if (step.step === 'file') {
-      const processing = requireZoneOfKind(state.zones, 'processing');
-      const turnedUp = [...state.log].reverse().find((e): e is CardsTurnedUpEvent => e.kind === 'CardsTurnedUpEvent');
-      const card = turnedUp?.cards.find((c) => processing.cards.some((p) => p.instanceId === c.instanceId));
+      const card = turnedUpCard(state);
       if (!card) return [];
-      return isLiving(state, owner.seatId) ? [used(owner, 'filed'), stashMove(state, owner.seatId, card.instanceId, processing.id)] : discardMoves(state, [card.instanceId]);
+      return isLiving(state, owner.seatId) ? [used(owner, 'filed'), stashMove(state, owner.seatId, card.instanceId, requireZoneOfKind(state.zones, 'processing').id)] : discardMoves(state, [card.instanceId]);
     }
     const seat = step.data?.['seat'] as string;
     return [...discardMoves(state, [step.data?.['card'] as string]), used(owner, 'barred', seat), { kind: 'SetTurnFlagEffect', flag: SHA_FLAGS.oneFewer }];

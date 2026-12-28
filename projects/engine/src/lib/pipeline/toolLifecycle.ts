@@ -6,12 +6,13 @@ import { answerConditionMet, answeringConversions } from '../rules/legality';
 import { usableHandCards } from '../rules/usableCards';
 import { answersAs, toolKeyOf } from '../domain/usedCard';
 import { ApplyResult, Effect, withToolCancellations } from './effects';
+import { sameValue } from '../rules/offered';
 import { queueFront, withQueue } from './queue';
 import { isInPlay } from '../domain/inPlay';
 
-type LifecycleEffect = Extract<Effect, { kind: 'ToolOnTargetEffect' | 'ToolRuleEffect' | 'WuxieCheckEffect' | 'SkipNextEffect' | 'CancelToolForKingdomEffect' }>;
+type LifecycleEffect = Extract<Effect, { kind: 'ToolOnTargetEffect' | 'ToolRuleEffect' | 'WuxieCheckEffect' | 'SkipNextEffect' | 'DropQueuedEffect' | 'CancelToolForKingdomEffect' }>;
 
-const LIFECYCLE_KINDS: readonly string[] = ['ToolOnTargetEffect', 'ToolRuleEffect', 'WuxieCheckEffect', 'SkipNextEffect', 'CancelToolForKingdomEffect'];
+const LIFECYCLE_KINDS: readonly string[] = ['ToolOnTargetEffect', 'ToolRuleEffect', 'WuxieCheckEffect', 'SkipNextEffect', 'DropQueuedEffect', 'CancelToolForKingdomEffect'];
 
 export function isLifecycleEffect(effect: Effect): effect is LifecycleEffect {
   return LIFECYCLE_KINDS.includes(effect.kind);
@@ -71,6 +72,11 @@ export function applyLifecycleEffect(state: GameState, effect: LifecycleEffect, 
       return applyWuxieCheck(state, effect, registry);
     case 'SkipNextEffect':
       return { state: withQueue(state, (state.resolutionQueue ?? []).slice(1)), events: [] };
+    case 'DropQueuedEffect': {
+      const queue = state.resolutionQueue ?? [];
+      const at = queue.findIndex((item) => sameValue(item, effect.effect));
+      return { state: at === -1 ? state : withQueue(state, queue.filter((_, i) => i !== at)), events: [] };
+    }
     case 'CancelToolForKingdomEffect': {
       // Recorded only while a later target of this Tool is still queued (a
       // delayed Tool's judgment has none): nothing else would read it.

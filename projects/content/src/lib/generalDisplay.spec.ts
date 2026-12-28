@@ -80,6 +80,12 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     expect(generalDisplayData('xu-sheng')!.skills.map((s) => s.name)).toEqual(['Broken Arms']);
   });
 
+  it('has Yu Ji with a skill of his own, not Identity’s', () => {
+    expect(generalDisplayData('kingdomWars:yu-ji')).toMatchObject({ name: 'Yu Ji', title: 'The Haunting Spirit', skills: [{ name: 'Thousand Illusions', inGame: true, traits: [] }] });
+    expect(generalDisplayData('kingdomWars:yu-ji', 'vi')).toMatchObject({ name: 'Vu Cát', title: 'Hồn quanh quẩn bên người', skills: [{ name: 'Thiên huyễn' }] });
+    expect(generalDisplayData('yu-ji')!.skills.map((s) => s.name)).not.toContain('Thousand Illusions');
+  });
+
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });

@@ -1021,6 +1021,20 @@
       "Viên Thiệu (Chủ công)"
     ]
   },
+  "yu-ji": {
+    "name": "Vu Cát",
+    "title": "Hồn quanh quẩn bên người",
+    "skills": {
+      "thousand-illusions": {
+        "name": "Thiên huyễn",
+        "text": "Sau khi một người cùng thế lực chịu sát thương và còn sống, bạn có thể đặt lá trên cùng của chồng bài rút lên Tướng này làm Huyễn. Nếu lá đó trùng chất với một lá Huyễn đã có, bỏ lá đó. Khi một người cùng thế lực là mục tiêu duy nhất của một lá bài Cơ bản hoặc Cẩm nang, bạn có thể bỏ một lá Huyễn để hủy mục tiêu đó."
+      }
+    },
+    "differenceNote": "Kỹ năng khác với Vương triều chiến.",
+    "partners": [
+      "Tả Từ"
+    ]
+  },
   "zou-shi": {
     "name": "Trâu Thị",
     "title": "Yêu cơ quyến rũ",

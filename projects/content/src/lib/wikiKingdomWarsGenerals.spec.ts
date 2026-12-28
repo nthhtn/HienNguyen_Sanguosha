@@ -131,6 +131,15 @@ describe('Xu Sheng of the Formation pack', () => {
   });
 });
 
+describe('Yu Ji of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zuo Ci, who is not in the deck yet', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('yu-ji');
+    const yuJi = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'yu-ji')!;
+    expect(yuJi).toMatchObject({ kingdom: 'Qun', maxHp: 3, gender: 'male', skillsWorking: true, partners: ['Zuo Ci 左慈'], differenceNote: "His skill is different from Identity's." });
+    expect(yuJi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Thousand Illusions', 'worksAsKingdomWars', []]]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

@@ -240,6 +240,9 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:keep-the-realm': 'A player of your Kingdom lost their last hand card; they draw 1 card',
   'kingdomWars:noble-candour': 'Show another player your hand; then look at theirs and you may discard a black card of it, or look at their face-down Generals',
   'kingdomWars:decoy-walls': 'The target of the Sha draws 1 card, then discards 1 card',
+  'kingdomWars:thousand-illusions': 'Put the top card of the draw pile on this General as an Illusion; if its suit is already there, it is discarded',
+  // `<ability>/card`: what an ask about a card says, as its question ({card} at {target}).
+  'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',

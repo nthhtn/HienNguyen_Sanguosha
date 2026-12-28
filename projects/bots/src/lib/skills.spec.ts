@@ -911,6 +911,47 @@ describe('Kingdom Wars Xu Sheng, Decoy Walls', () => {
   });
 });
 
+describe('Kingdom Wars Yu Ji, Thousand Illusions', () => {
+  const id = 'kingdomWars:thousand-illusions';
+  // `user` plays `c` (at `target`, if it names one); Yu Ji is seat-a with 2 Illusions, his mate seat-c.
+  const played = (c: CardInstance, user: string, target: string | null, cards: Record<string, CardInstance[]> = {}): GameState => {
+    const s = table(
+      { [`${user}:hand`]: [c], [`${user}:equip`]: [card('lb', 'longbow', 'heart', 5)], 'seat-a:stash': [card('i1', 'sha', 'heart'), card('i2', 'sha', 'club')], ...cards },
+      { owner: user, generals: { 'seat-a': ['kingdomWars:yu-ji', 'filler-jia-xu'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Qun', 'seat-d': 'Wu' }, hp: { 'seat-c': 2 } }
+    );
+    const next = act(s, { kind: 'PlayCardAction', seatId: user, cardInstanceId: c.instanceId, targets: target ? [{ kind: 'seat', seatId: target }] : [] });
+    expect(next.pendingChoice!.reason).toMatchObject({ abilityId: id, cardId: c.definitionId });
+    return next;
+  };
+
+  it('always takes a free Illusion', () => {
+    const s = played(card('s', 'sha'), 'seat-d', 'seat-c');
+    const reason = { ...s.pendingChoice!.reason } as { cardId?: string };
+    delete reason.cardId;
+    expect(picked(decide({ ...s, pendingChoice: { ...s.pendingChoice!, reason: reason as never } }))).toBe('use');
+  });
+
+  it('spends one on a harmful card at himself or an ally, and picks an Illusion', () => {
+    const s = played(card('s', 'sha'), 'seat-d', 'seat-c');
+    expect(picked(decide(s))).toBe('use');
+    expect(picked(decide(played(card('du', 'duel', 'heart'), 'seat-d', 'seat-a')))).toBe('use');
+    const pick = act(s, decide(s));
+    expect(['i1', 'i2']).toContain(picked(decide(pick)));
+  });
+
+  it('never on a card that helps, nor on an ally’s Break', () => {
+    const worn = { 'seat-a:equip': [card('w', 'axe', 'diamond', 5)] };
+    expect(picked(decide(played(card('p', 'peach', 'heart'), 'seat-c', null)))).toBe('decline');
+    expect(picked(decide(played(card('dt', 'draw-two', 'heart'), 'seat-c', null)))).toBe('decline');
+    expect(picked(decide(played(card('st', 'break', 'heart'), 'seat-c', 'seat-a', worn)))).toBe('decline');
+    expect(picked(decide(played(card('st', 'break', 'heart'), 'seat-d', 'seat-a', worn)))).toBe('use');
+  });
+
+  it('nor on a card that armor already stops', () => {
+    expect(picked(decide(played(card('s', 'sha', 'spade'), 'seat-d', 'seat-c', { 'seat-c:equip': [card('bs', 'black-shield', 'club', 2)] })))).toBe('decline');
+  });
+});
+
 describe('Kingdom Wars Jiang Qin, Noble Candour', () => {
   const id = 'kingdomWars:noble-candour';
   const own = card('a1', 'shan', 'heart', 2);

@@ -102,6 +102,9 @@ export type Effect =
   | { kind: 'WuxieCheckEffect'; subject: WuxieSubject; order: string[]; counterCardIds: string[] }
   // Removes the next queued item: a counter card's way of cancelling what it guards.
   | { kind: 'SkipNextEffect' }
+  // Removes the first queued item equal to `effect`, wherever it waits; nothing when there is none. A skill's way of cancelling what
+  // a card already used was still going to do.
+  | { kind: 'DropQueuedEffect'; effect: Effect }
   // Wuxie Kingdom: `tool` is cancelled for every later target whose Kingdom is
   // `kingdom` (read live as each comes). `targetSeatId` is the target it was
   // played about, whose own cancel goes through the usual counter check.
@@ -158,7 +161,8 @@ export type Effect =
   // Asks `owner`'s seat whether to use an optional ability: Use queues
   // `effects`, Don't queues `otherwise`.
   // `judgmentChange`: a skill that may change a judgment's card is asking (counts a round of the judgment).
-  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true; clock?: ClockHint }
+  // `cardId`: the card the ask is about.
+  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; cardId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
   | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
@@ -510,7 +514,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const choice: PendingChoice = {
         id: `ask-${effect.abilityId}-${owner.id}-${state.log.length}`,
         seatId: owner.id,
-        reason: { kind: 'ability', owner: effect.owner, abilityId: effect.abilityId, ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}) },
+        reason: { kind: 'ability', owner: effect.owner, abilityId: effect.abilityId, ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}), ...(effect.cardId ? { cardId: effect.cardId } : {}) },
         verb: 'use',
         options: [
           { id: 'use', shows: { kind: 'use', ...(hidden ? { reveals: hidden } : {}) }, effects: [...reveal, ...skillTokenPayment(state, effect.owner), ...effect.effects] },

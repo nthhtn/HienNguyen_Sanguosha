@@ -161,7 +161,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   // The Formation pack's Generals, each in every slot its skills need, until each skill of that slot has fired.
   // `shown`: face up from the start in the rule-based games. Crane Wing leaves a trace only by its call, and few players are
   // still hidden to be called by the time bots show him themselves.
-  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; shown?: true }[] = [
+  // `outcomes`: what else one of its abilities must have logged, for a skill that does more than one thing.
+  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true }[] = [
     { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
@@ -176,6 +177,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'jiang-qin', slot: 'deputy', partner: 'lu-meng', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
     { name: 'xu-sheng', slot: 'main', partner: 'ding-feng', skills: ['kingdomWars:decoy-walls', 'kingdomWars:swift-and-deadly'] },
     { name: 'xu-sheng', slot: 'deputy', partner: 'da-qiao', skills: ['kingdomWars:decoy-walls', 'displace'] },
+    { name: 'yu-ji', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:thousand-illusions'], outcomes: ['stored-illusion', 'cancelled'] },
+    { name: 'yu-ji', slot: 'deputy', partner: 'jia-xu', skills: ['kingdomWars:thousand-illusions', 'kingdomWars:behind-the-curtain'], outcomes: ['stored-illusion', 'cancelled'] },
   ];
 
   // The registry with the skill `id` taken off every General.
@@ -191,7 +194,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     return needed(registry) === 2 && needed(plain) === 1;
   };
 
-  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, shown }) => {
+  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, outcomes = [], shown }) => {
+    const wanted = [...skills, ...outcomes];
     const registry = buildContentRegistry();
     const plain = withoutSkill(registry, SOARING_BIRDS);
     const ctx = { registry, mode: guozhanMode };
@@ -200,7 +204,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     const pair: [string, string] = slot === 'main' ? [own, other] : [other, own];
     const failures: string[] = [];
     const fired = new Set<string>();
-    for (let seed = 1; seed <= MAX_SEEDS && (seed <= 4 || skills.some((id) => !fired.has(id))); seed++) {
+    for (let seed = 1; seed <= MAX_SEEDS && (seed <= 4 || wanted.some((id) => !fired.has(id))); seed++) {
       const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
       const chosen = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
       const initial = shown && seed % 2 ? withShownGeneral(chosen, 'seat-0', slot, seed, ctx) : chosen;
@@ -217,13 +221,14 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
         if (!finalState.result) broken.add('no result');
         checkInvariants(finalState, registry).forEach((v) => broken.add(v));
         firedSkills(finalState, 'seat-0').forEach((id) => id !== SOARING_BIRDS && fired.add(id));
+        for (const e of finalState.log) if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
       } catch (e) {
         broken.add(`engine error ${(e as Error).message}`);
       }
       for (const problem of broken) failures.push(`seed ${seed}: ${problem}`);
     }
     expect(failures).toEqual([]);
-    expect(skills.filter((id) => !fired.has(id))).toEqual([]);
+    expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
   }, 600_000);
 
   // Games without an add-on pack, with the final states they had before the Formation pack's Jiang Wan and Fei Yi (commit

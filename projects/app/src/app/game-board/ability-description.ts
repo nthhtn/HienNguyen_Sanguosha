@@ -34,7 +34,7 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const use = legal.find((a) => a.kind === 'ChooseOptionAction' && a.optionId === 'use');
   const decline = legal.find((a) => a.kind === 'ChooseOptionAction' && a.optionId === 'decline');
   if (!use || !decline) return null;
-  const { abilityId, owner, targetSeatId } = choice.reason;
+  const { abilityId, owner, targetSeatId, cardId } = choice.reason;
   const name = abilityDisplayName(abilityId, tr);
   const target = targetSeatId && targetSeatId !== viewerSeatId ? seatName(state.players, targetSeatId, tr) : null;
   const shows = choice.options.find((o) => o.id === 'use')?.shows;
@@ -42,12 +42,17 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const generalId = owner.kind === 'general' ? (state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId ?? null) : null;
   const generalName = generalId ? (generalDisplayData(generalId, localeOf(tr))?.name ?? generalDisplayName(generalId, tr)) : null;
   const hint = abilityHint(abilityId, localeOf(tr));
+  // An ask about a card (Thousand Illusions) has its own question, naming the card and whoever it is aimed at, the viewer too.
+  // It is the prompt; while using it reveals a General, that is the prompt and the question says what it does.
+  const cardQuestion = cardId && targetSeatId
+    ? (abilityHint(`${abilityId}/card`, localeOf(tr))?.replace('{card}', () => cardName(cardId, tr)).replace('{target}', () => seatName(state.players, targetSeatId, tr)) ?? null)
+    : null;
   return {
     title: name,
-    prompt: reveals && generalName
+    prompt: cardQuestion && !reveals ? cardQuestion : reveals && generalName
       ? target ? tr('ask.reveal.on', { general: generalName, ability: name, target }) : tr('ask.reveal', { general: generalName, ability: name })
       : target ? tr('ask.use.on', { ability: name, target }) : tr('ask.use', { ability: name }),
-    hint: hint ? hint.replace('{target}', target ?? tr('ask.theTarget')) : null,
+    hint: cardQuestion ? (reveals ? cardQuestion : null) : hint ? hint.replace('{target}', target ?? tr('ask.theTarget')) : null,
     card: owner.kind === 'equipment' ? (findCard(state, owner.cardInstanceId) ?? null) : null,
     generalId,
     useLabel: reveals ? tr('ask.button.revealAndUse') : tr('ask.button.use'),

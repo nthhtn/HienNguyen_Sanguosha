@@ -243,7 +243,7 @@ export type DecisionReason =
   | { kind: 'choice'; card: UsedCard; userSeatId: string; targetSeatId?: string }
   // An ability's say: whether to use it (an ask), or what to pick for it (a
   // selection). `targetSeatId`: the seat it is aimed at, if any.
-  // `cardId`: the card the decision is about (Bewilder's claim).
+  // `cardId`: the card the decision is about (Bewilder's claim, the card Thousand Illusions may cancel).
   | { kind: 'ability'; owner: AbilityOwner; abilityId: string; targetSeatId?: string; cardId?: string }
   // The mode's reward for two Synergistic Partners (Guozhan): the choosing seat picks draw or recover.
   | { kind: 'partner-reward' }

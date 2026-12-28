@@ -60,6 +60,8 @@
     "kingdomWars:keep-the-realm": "Một người cùng thế lực vừa mất hết bài trên tay; người đó rút 1 lá bài",
     "kingdomWars:noble-candour": "Cho một người chơi khác xem bài trên tay của bạn; sau đó xem bài trên tay của họ và có thể bỏ một lá đen trong đó, hoặc xem các Tướng đang úp của họ",
     "kingdomWars:decoy-walls": "Người bị Sát nhắm tới rút 1 lá bài, rồi bỏ 1 lá bài",
+    "kingdomWars:thousand-illusions": "Đặt lá trên cùng của chồng bài rút lên Tướng này làm Huyễn; nếu trùng chất với một lá Huyễn đã có, lá đó bị bỏ",
+    "kingdomWars:thousand-illusions/card": "Bỏ một Huyễn để hủy {card} nhắm vào {target}?",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
