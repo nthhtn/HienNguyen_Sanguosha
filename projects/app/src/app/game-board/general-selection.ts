@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ChooseGeneralsAction, ContentRegistry, Kingdom, combinedMaxHp } from 'engine';
+import { ChooseGeneralsAction, ContentRegistry, Kingdom, pairMaxHp } from 'engine';
 import { GeneralDisplayData, generalDisplayData } from 'content';
 import { MatDialog } from '@angular/material/dialog';
 import { CardArt } from './card-art';
@@ -396,7 +396,7 @@ export class GeneralSelection {
     const deputy = this.registry().generals.get(action.deputyId ?? '');
     if (!main || !deputy) return null;
     // The engine decides the seat's max HP; the screen only shows it.
-    const hp = combinedMaxHp(main.maxHp, deputy.maxHp);
+    const hp = pairMaxHp(main, deputy);
     return { kingdom: main.kingdom, hp };
   });
 

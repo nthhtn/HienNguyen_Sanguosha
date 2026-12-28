@@ -3,11 +3,11 @@ import {
   ContentRegistry,
   GameState,
   Phase,
-  combinedMaxHp,
   createGame,
   getActiveSeatId,
   getLegalActions,
   moveCard,
+  pairMaxHp,
   resolve,
 } from 'engine';
 import { BotTurnMemory, botViewOf, ruleBasedPolicy } from 'bots';
@@ -169,7 +169,7 @@ export function setGenerals(state: GameState, registry: ContentRegistry, seatId:
   const main = registry.generals.get(mainId);
   const deputy = registry.generals.get(deputyId);
   if (!main || !deputy) throw new Error(`Unknown General ${main ? deputyId : mainId}`);
-  const maxHp = combinedMaxHp(main.maxHp, deputy.maxHp);
+  const maxHp = pairMaxHp(main, deputy);
   return {
     ...state,
     seats: state.seats.map((s) =>

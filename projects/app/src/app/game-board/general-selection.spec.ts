@@ -125,6 +125,20 @@ describe('GeneralSelection', () => {
     expect(el.querySelector('.summary img')).toBeNull(); // HP is text only here
   });
 
+  it('summarises a half-HP cost by the slot its General takes, and keeps the card at its printed HP', () => {
+    const costly: GeneralDefinition = { id: 'w2', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'costly', slotOnly: 'main', halfHpCost: true }] };
+    fixture.componentRef.setInput('registry', { ...registry, generals: new Map([...registry.generals, ['w2', costly]]) });
+    fixture.detectChanges();
+    const summary = () => el.querySelector('.summary')!.textContent;
+    expect(card('w2').textContent).toContain('HP 4');
+    click('w2');
+    click('w1');
+    expect(summary()).toContain('Combined HP: 3');
+    button('swap').click();
+    fixture.detectChanges();
+    expect(summary()).toContain('Combined HP: 4');
+  });
+
   it('fills the Main and Deputy slots in the bottom bar as cards are picked', () => {
     const slot = (role: string) => el.querySelector(`.slot.${role}`)!.textContent!;
     expect(slot('main')).toContain('Pick a General');

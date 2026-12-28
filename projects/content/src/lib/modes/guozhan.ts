@@ -10,7 +10,7 @@ import type {
   Seat,
   RngState,
 } from 'engine';
-import { allRevealed, anyRevealed, generalInstances, buildDeck, drawTop, shuffle, isInPlay } from 'engine';
+import { allRevealed, anyRevealed, buildDeck, drawTop, shuffle, isInPlay, pairHpSum } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { packCardData, packDeckEntries } from '../packs';
 import type { PackPrinting } from '../packs';
@@ -150,7 +150,7 @@ const revealBonusTriggers: SkillTrigger[] = [
       state.log.filter((e) => e.kind === 'GeneralRevealedEvent' && !e.onDeath).length === 1,
     effect: (_state, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as GeneralRevealedEvent).seatId, count: 2 }],
   },
-  // A combined max HP that was rounded down (the printed sum is odd): revealing
+  // A combined max HP that was rounded down (the pair's HP sum is odd): revealing
   // the second General draws 1 card.
   {
     point: 'after:GeneralRevealedEvent',
@@ -160,8 +160,9 @@ const revealBonusTriggers: SkillTrigger[] = [
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
       if (!generals?.deputy || !allRevealed(generals) || !registry) return false;
       if (!firstTimeBothRevealed(state, event.seatId)) return false;
-      const printed = generalInstances(generals).map((g) => registry.generals.get(g.generalDefinitionId)?.maxHp ?? 0);
-      return (printed[0] + printed[1]) % 2 === 1;
+      const main = registry.generals.get(generals.main.generalDefinitionId);
+      const deputy = registry.generals.get(generals.deputy.generalDefinitionId);
+      return !!main && !!deputy && pairHpSum(main, deputy) % 2 === 1;
     },
     effect: (_state, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as GeneralRevealedEvent).seatId, count: 1 }],
   },

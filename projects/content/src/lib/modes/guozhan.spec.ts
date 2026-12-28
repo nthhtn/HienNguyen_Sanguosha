@@ -1,5 +1,5 @@
 import { withFillers } from '../generals/fillers.testing';
-import { table, kwMode, harness, card } from '../generals/skills.testing';
+import { table, kwMode, harness, card, registry as tableRegistry } from '../generals/skills.testing';
 import { guozhanMode, guozhanMaxSeats, generalPool, generalsPerSeat, buildDeckSpec, MAX_GUOZHAN_SEATS } from './guozhan';
 import { deckFor } from '../decks';
 import { packCardData, packCardIds, packDeckEntries } from '../packs';
@@ -630,6 +630,17 @@ describe('Guozhan reveal bonuses', () => {
   it('draws nothing on the second reveal when the HP sum is even', () => {
     const s = makeTable({ drawPile: deck }, { seats: 4, generals: hidden.generals });
     expect(handSize(reveal(reveal(s, 'seat-b', 'main'), 'seat-b', 'deputy'), 'seat-b')).toBe(0);
+  });
+
+  it('counts a half-HP cost in its slot, when working out whether the sum is odd', () => {
+    tableRegistry.generals.set('cost', { id: 'cost', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'costly', slotOnly: 'main', halfHpCost: true }] });
+    const drawn = (main: string, deputy: string) => {
+      const s = makeTable({ drawPile: deck }, { seats: 4, generals: { ...hidden.generals, 'seat-b': [main, deputy, false] } });
+      return handSize(reveal(reveal(s, 'seat-b', 'main'), 'seat-b', 'deputy'), 'seat-b');
+    };
+    expect(drawn('cost', 'filler-xu-huang')).toBe(1); // 3 + 4
+    expect(drawn('cost', 'filler-jia-xu')).toBe(0); // 3 + 3
+    expect(drawn('filler-xu-huang', 'cost')).toBe(0); // 4 + 4
   });
 
   it('a General hidden and revealed again draws no second bonus', () => {

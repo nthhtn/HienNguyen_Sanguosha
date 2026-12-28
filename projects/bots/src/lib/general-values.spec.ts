@@ -76,3 +76,19 @@ describe('pairScore with per-deck tables', () => {
     expect(bestPair({ ...t, kingdomWars: { ...t.kingdomWars!, pairBonuses: {} } }, registry, [choose(CAO, XU), choose(CAO, LIAO)])).toEqual(choose(CAO, XU));
   });
 });
+
+describe('a half-HP cost', () => {
+  const stand = { kingdom: 'Wei' as const, maxHp: 4 };
+  const withStandIns = {
+    ...registry,
+    generals: new Map([
+      ...registry.generals,
+      ['cost', { id: 'cost', ...stand, skills: [{ id: 'costly', slotOnly: 'main' as const, halfHpCost: true as const }] }],
+      ['four', { id: 'four', ...stand, skills: [] }],
+    ]),
+  };
+
+  it('counts in the max HP tiebreak, so the pair without the cost wins', () => {
+    expect(bestPair({}, withStandIns, [choose('cost', 'four'), choose('four', 'cost')])).toEqual(choose('four', 'cost'));
+  });
+});

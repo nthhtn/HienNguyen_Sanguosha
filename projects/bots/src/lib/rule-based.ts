@@ -9,7 +9,7 @@ import { dangerOf } from './danger';
 import { isIdentityView, markDealsReading } from './identity';
 import { CardPlayRules, NO_CARD_PLAY_RULES, discardRank, isEquipUpgrade, peachWorthPlaying, wineWorthPlaying } from './card-play';
 import { fireSelection } from './fire';
-import { bestPair, GENERAL_VALUES, generalValueIn, KINGDOM_WARS_TABLE, PickTables, pickTablesOf } from './general-values';
+import { bestPair, choiceHp, GENERAL_VALUES, generalValueIn, KINGDOM_WARS_TABLE, PickTables, pickTablesOf } from './general-values';
 import { NO_RESPONSE_RULES, ResponseRules, shouldHoldShan, wuxieWorthCancelling } from './responses';
 import { massAttackRisksLord, wuxieForLord } from './guard-lord';
 import { upheavalVictimIsFoe } from './forest';
@@ -131,8 +131,7 @@ function decide(
   // 1. General selection: highest combined max HP, first on ties.
   if (view.phase === 'GeneralSelection') {
     const choices = legal.filter((a): a is ChooseGenerals => a.kind === 'ChooseGeneralsAction');
-    const hp = (a: ChooseGenerals) =>
-      (registry.generals.get(a.mainId)?.maxHp ?? 0) + (registry.generals.get(a.deputyId ?? '')?.maxHp ?? 0);
+    const hp = (a: ChooseGenerals) => choiceHp(registry, a);
     if (choices.length > 0) return take(generalValues ? bestPair(generalValues, registry, choices) : choices.reduce((best, a) => (hp(a) > hp(best) ? a : best)));
   }
 

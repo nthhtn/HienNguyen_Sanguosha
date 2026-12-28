@@ -1,4 +1,5 @@
 import { baseGeneralId, pairKey } from 'content';
+import { pairHpSum } from 'engine';
 import type { Action, ContentRegistry } from 'engine';
 import { GENERAL_VALUES } from './general-values.data';
 import { KINGDOM_WARS_PAIR_BONUSES, KINGDOM_WARS_VALUES } from './general-values.kingdom-wars.data';
@@ -39,15 +40,21 @@ export function generalValueIn(tables: PickTables, generalId: string): number {
   return tables.identity[baseGeneralId(generalId)] ?? 0;
 }
 
+// The HP a choice is ranked by: the pair's sum before halving, or a lone General's printed HP.
+export function choiceHp(registry: ContentRegistry, choice: Choice): number {
+  const main = registry.generals.get(choice.mainId);
+  const deputy = registry.generals.get(choice.deputyId ?? '');
+  return main && deputy ? pairHpSum(main, deputy) : (main?.maxHp ?? 0);
+}
+
 // Rule R5: value(main) + value(deputy) + the pair's bonus (Kingdom Wars pairs only) + the max HP tiebreak.
 export function pairScore(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choice: Choice): number {
   const t = pickTablesOf(tables);
-  const hp = (id: string) => registry.generals.get(id)?.maxHp ?? 0;
   // Guozhan choices always carry a Deputy; a one-General choice (a later mode) scores the Main alone.
   const deputyId = choice.deputyId ?? '';
   const bothKw = choice.mainId.startsWith(KINGDOM_WARS_PREFIX) && deputyId.startsWith(KINGDOM_WARS_PREFIX);
   const bonus = t.kingdomWars && bothKw ? (t.kingdomWars.pairBonuses[pairKey(choice.mainId, deputyId)] ?? 0) : 0;
-  return generalValueIn(t, choice.mainId) + generalValueIn(t, deputyId) + bonus + HP_TIEBREAK * (hp(choice.mainId) + hp(deputyId));
+  return generalValueIn(t, choice.mainId) + generalValueIn(t, deputyId) + bonus + HP_TIEBREAK * choiceHp(registry, choice);
 }
 
 // The highest-scoring choice; the first one on a tie.
