@@ -24,6 +24,14 @@ export interface PhaseSkippedEvent {
   phase: Phase;
 }
 
+// A phase is about to end: skills that act "when the phase ends" listen here, so what they draw counts in the Discard
+// Phase. Raised for the Play Phase only. A cue for triggers alone: it is never logged, so it is no EngineEvent.
+export interface PhaseEndingEvent {
+  kind: 'PhaseEndingEvent';
+  seatId: string;
+  phase: Phase;
+}
+
 export interface TurnAdvancedEvent {
   kind: 'TurnAdvancedEvent';
   seatId: string;

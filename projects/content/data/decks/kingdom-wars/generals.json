@@ -276,6 +276,38 @@
       }
     },
     {
+      "id": "jiang-wan-and-fei-yi",
+      "name": "Jiang Wan and Fei Yi",
+      "nameZh": "蒋琬&费祎",
+      "force": "shu",
+      "title": "Pillars of the State",
+      "maxHp": 3,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Quiet Growth",
+          "nameZh": "生息",
+          "text": "When your Play Phase ends, if you dealt no damage during it, you may draw 2 cards."
+        },
+        {
+          "name": "Keep the Realm",
+          "nameZh": "守成",
+          "text": "After a player of your Kingdom loses their last hand card outside their own turn, you may have them draw 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Wang Ping 王平"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "liu-shan",
       "name": "Liu Shan",
       "nameZh": "刘禅",

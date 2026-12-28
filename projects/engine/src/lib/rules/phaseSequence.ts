@@ -12,8 +12,8 @@ export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play
 // once its entry triggers have resolved.
 export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry): boolean {
   if (state.phase === 'Start') return !!state.turn.startWindow;
-  // A Play Phase flagged to end (Godspeed, endFlagOf) stops waiting at once.
-  if (state.phase === 'Play') return !state.turn.flags?.[endFlagOf('Play')];
+  // A Play Phase flagged to end (Godspeed, endFlagOf) stops waiting at once, and one that is over waits for nothing more.
+  if (state.phase === 'Play') return !state.turn.playPhaseOver && !state.turn.flags?.[endFlagOf('Play')];
   if (state.phase === 'Discard') return discardOwed(state, state.turn.ownerSeatId, registry) > 0;
   return false;
 }

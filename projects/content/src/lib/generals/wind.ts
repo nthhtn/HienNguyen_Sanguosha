@@ -45,6 +45,7 @@ const equipmentOf = (state: GameState, seatId: string, registry: ContentRegistry
 // distance.
 export const godspeed: SkillDefinition = {
   id: 'godspeed',
+  skipsPlayPhase: true,
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
       condition: (state, event, owner, registry) => event.phase === 'Start' && event.seatId === owner.seatId && anyShaTarget(state, owner.seatId, registry).length > 0,

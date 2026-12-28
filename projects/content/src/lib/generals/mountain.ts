@@ -78,6 +78,7 @@ const takeableSeats = (state: GameState, seatId: string) => otherLivingSeatIds(s
 // delayed Tool to another seat. Each is offered only when it can matter.
 export const cleverChange: SkillDefinition = {
   id: 'clever-change',
+  skipsPlayPhase: true,
   triggers: [
     // Judgment: asked as the turn starts (the Judgment Phase judges on entry).
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
@@ -274,6 +275,7 @@ export const pleasure: SkillDefinition = {
 // extra turn; the order resumes after you.
 export const decentralization: SkillDefinition = {
   id: 'decentralization',
+  skipsPlayPhase: true,
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
       condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && otherLivingSeatIds(state, owner.seatId).length > 0,

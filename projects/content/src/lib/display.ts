@@ -236,6 +236,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:dauntless': 'Discard a Basic card from your hand; {target} then discards an Equipment card or takes 1 damage from you',
   'kingdomWars:grain-supply': 'Give {target} one of your Farms',
   'kingdomWars:guardian-aid': "Put one of your Equipment cards into a player's free slot; then you may discard a card of a player at distance 1 from them",
+  'kingdomWars:quiet-growth': 'Draw 2 cards; they count toward your hand limit',
+  'kingdomWars:keep-the-realm': 'A player of your Kingdom lost their last hand card; they draw 1 card',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',

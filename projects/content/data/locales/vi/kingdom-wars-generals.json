@@ -410,6 +410,24 @@
     "differenceNote": "Khiêu hấn giữ nguyên. Kỹ năng thức tỉnh được thay bằng Thiên phúc và Di chí.",
     "partners": []
   },
+  "jiang-wan-and-fei-yi": {
+    "name": "Tưởng Uyển & Phí Y",
+    "title": "Trụ cột xã tắc",
+    "skills": {
+      "quiet-growth": {
+        "name": "Sinh tức",
+        "text": "Khi giai đoạn ra bài của bạn kết thúc, nếu bạn không gây sát thương trong giai đoạn đó, bạn có thể rút hai lá."
+      },
+      "keep-the-realm": {
+        "name": "Thủ thành",
+        "text": "Sau khi một người cùng thế lực mất hết bài trên tay ngoài lượt của họ, bạn có thể cho người đó rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Vương Bình"
+    ]
+  },
   "liu-shan": {
     "name": "Lưu Thiện",
     "title": "Vô vi chân mệnh chủ",

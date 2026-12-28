@@ -546,6 +546,17 @@ hand or worn card). A card under a Treasure is neither.
 as the phase began (`Turn.discardsLeft`), so a card drawn mid-phase (Linked
 Camps) isn't owed too.
 
+**The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
+then count in the Discard Phase.
+
+- **Never logged:** The event is a cue for triggers only. With nothing listening, the log and the state are the same as
+  without it.
+- **When a skill acts,** `Turn.playPhaseOver` is set until its effects are resolved. It is still the Play Phase, but
+  nobody may play or end the phase again.
+- **No such moment** for a skipped Play Phase, a turn owner who dies, or a turn cut short (`Turn.cutShort`).
+- **Skipped as it begins:** A skill that skips a phase already entered (Godspeed) has `skipsPlayPhase`. The event still
+  comes, and content reads the flag (`playPhaseSkipped`).
+
 **Rescuing through a conversion.** The dying round asks a seat with no rescue
 card in hand when one of its conversions could make one (First Aid); the
 pipeline supplies that check to `applyDying`.

@@ -363,6 +363,9 @@ export interface SkillDefinition extends Abilities {
   // While revealed, in its owner's turn: no other seat may reveal a General by
   // choice or by an ask (revealBlockedFor). A death's reveal still happens.
   blocksOtherReveals?: true;
+  // Used as its owner's Play Phase begins, it skips that phase, though the phase is already entered (Godspeed): a skill
+  // that acts as a Play Phase ends then gets nothing. Read by content only.
+  skipsPlayPhase?: true;
   // Spare Generals dealt to its owner's seat when Generals are chosen.
   spareGenerals?: number;
   active?: ActiveSkill;

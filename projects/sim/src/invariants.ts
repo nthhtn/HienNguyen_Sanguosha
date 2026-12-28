@@ -262,6 +262,10 @@ export function checkRestingState(state: GameState, registry: ContentRegistry = 
   if (!state.result && !decisionPending && state.turn.revealBlocks) {
     return [`Game is resting with ${state.turn.revealBlocks.length} reveal block(s) left`];
   }
+  // The Play Phase's end (Turn.playPhaseOver) is left as soon as its skills are resolved.
+  if (!state.result && state.turn.playPhaseOver && (state.phase !== 'Play' || !decisionPending)) {
+    return [`Game is resting in ${state.phase} with the Play Phase still marked over`];
+  }
   if (state.result || decisionPending || state.phase === 'GeneralSelection' || phaseWaitsForPlayer(state, registry)) {
     return [];
   }

@@ -148,7 +148,7 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   if (state.phase === 'Start' && state.turn.startWindow) return [{ kind: 'ConfirmRevealsAction', seatId, slots: [] }];
 
   // Besides the Start window and a Discard over the limit (above), only the Play phase waits for the turn owner; every other phase passes on its own.
-  if (state.phase !== 'Play') return [];
+  if (state.phase !== 'Play' || state.turn.playPhaseOver) return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
   for (const card of playableCards(state, seatId)) {
     if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;

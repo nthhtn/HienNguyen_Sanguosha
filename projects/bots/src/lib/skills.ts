@@ -149,6 +149,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'reckless-abandon': // a free Starvation (the seat is picked next, foes only)
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
+    case 'kingdomWars:quiet-growth': // 2 free cards
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -228,8 +229,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Justice and Mercy: a card only for himself or an ally.
     case 'justice-and-mercy':
       return !!target && (target.id === me.id || isAlly(me, target, view));
-    // Grain Supply: a Farm only for himself or an ally.
+    // Grain Supply (a Farm), Keep the Realm (a card): only for himself or an ally.
     case 'kingdomWars:grain-supply':
+    case 'kingdomWars:keep-the-realm':
       return !!target && (target.id === me.id || isAlly(me, target, view));
     // Guardian Aid: only to equip an ally, from the hand.
     case 'kingdomWars:guardian-aid':

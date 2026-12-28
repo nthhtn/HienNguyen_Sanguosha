@@ -56,6 +56,8 @@
     "kingdomWars:dauntless": "Bỏ một lá bài Cơ bản trên tay; {target} bỏ một lá Trang bị hoặc chịu 1 sát thương từ bạn",
     "kingdomWars:grain-supply": "Đưa cho {target} một Điền của bạn",
     "kingdomWars:guardian-aid": "Đặt một lá Trang bị của bạn vào ô trống của một người chơi; sau đó bạn có thể bỏ một lá bài của một người có khoảng cách 1 tính từ người đó",
+    "kingdomWars:quiet-growth": "Rút 2 lá bài; các lá này tính vào giới hạn bài trên tay",
+    "kingdomWars:keep-the-realm": "Một người cùng thế lực vừa mất hết bài trên tay; người đó rút 1 lá bài",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",

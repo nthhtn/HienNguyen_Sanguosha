@@ -19,7 +19,7 @@ import { playableCards } from '../rules/usableCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
-import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
+import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
@@ -195,10 +195,26 @@ function logWithTriggers(state: GameState, events: GameEvent[], ctx: EngineConte
   return { state: queueFront(withLog, afterTriggerFollowUps(withLog, events, ctx)), events };
 }
 
+// The skills that act as the Play Phase ends, queued with the phase marked over (Turn.playPhaseOver): enterNextPhase runs
+// again once they are resolved. Null when none acts, or when they have had their say.
+function endPlayPhase(state: GameState, ctx: EngineContext): GameState | null {
+  if (state.phase !== 'Play' || state.turn.playPhaseOver) return null;
+  const ending: PhaseEndingEvent = { kind: 'PhaseEndingEvent', seatId: state.turn.ownerSeatId, phase: 'Play' };
+  const followUps = afterTriggerFollowUps(state, [ending], ctx);
+  return followUps.length > 0 ? queueFront({ ...state, turn: { ...state.turn, playPhaseOver: true } }, followUps) : null;
+}
+
 // Moves to the next phase (or the next turn's Start) and enters it. Phases
-// flagged to skip are logged as skipped and never entered.
+// flagged to skip are logged as skipped and never entered. A Play Phase first
+// lets the skills act that listen for its end.
 function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
+  const ending = endPlayPhase(state, ctx);
+  if (ending) return { state: ending, events: [] };
   let current = state;
+  if (state.turn.playPhaseOver) {
+    const { playPhaseOver: _left, ...turn } = state.turn;
+    current = { ...state, turn };
+  }
   let next = advancePhaseOrTurn(current);
   const events: GameEvent[] = [];
   // A face-down seat's turn: it turns face up instead, and the turn passes on.

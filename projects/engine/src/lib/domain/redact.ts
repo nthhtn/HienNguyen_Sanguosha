@@ -350,6 +350,14 @@ export function redactEventsForSeat(state: GameState, events: readonly EngineEve
   return [...maskEvents(hideSecretMoves(events, state, viewerSeatId), hiddenSkillsFor(state, viewerSeatId, events))];
 }
 
+// The turn as `viewerSeatId` sees it. `playPhaseOver` is there only while a skill acts as the Play Phase ends, so it would
+// tell the others which hidden General is being asked: the turn owner alone sees it.
+function redactTurn(turn: GameState['turn'], viewerSeatId: string): GameState['turn'] {
+  if (!turn?.playPhaseOver || turn.ownerSeatId === viewerSeatId) return turn;
+  const { playPhaseOver: _secret, ...rest } = turn;
+  return rest;
+}
+
 export function redactStateForSeat(state: GameState, viewerSeatId: string): GameState {
   const shown = shownToViewer(state, viewerSeatId);
   const hidden = hiddenInstanceIds(state, viewerSeatId, shown);
@@ -357,6 +365,7 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
   const hideSecrets = <T>(value: T): T => hideOthersSecretChoices(value, viewerSeatId);
   return {
     ...state,
+    turn: redactTurn(state.turn, viewerSeatId),
     ...(state.spareGenerals ? { spareGenerals: [] } : {}),
     log: maskEvents(hideSecretMoves(state.log, state, viewerSeatId), skills) as EngineEvent[],
     // Once the game is over every seat shows its Generals, Kingdom and allegiance (the Victory window); all else stays redacted.

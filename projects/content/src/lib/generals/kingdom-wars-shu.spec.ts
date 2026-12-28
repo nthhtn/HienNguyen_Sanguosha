@@ -1,4 +1,4 @@
-import type { GameState } from 'engine';
+import type { GameState, QueueItem } from 'engine';
 import { createGame, redactStateForSeat, resolve, skillsInPlay } from 'engine';
 import { guozhanMode } from '../modes/guozhan';
 import { isFormationCallChoice } from '../shared/formation';
@@ -571,6 +571,233 @@ describe('Kingdom Wars Jiang Wei', () => {
       const s = h.use(start('filler-meng-huo', 4, ['main', 'deputy']));
       expect(s.seats[0].generals).toMatchObject({ main: { revealed: false }, deputy: { revealed: true } });
       expect(looksAt(s)).toBe(4);
+    });
+  });
+});
+
+describe('Kingdom Wars Jiang Wan and Fei Yi', () => {
+  const PAIR = 'kingdomWars:jiang-wan-and-fei-yi';
+  const growth = 'kingdomWars:quiet-growth';
+  const realm = 'kingdomWars:keep-the-realm';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  const asMain: [string, string] = [PAIR, 'filler-meng-huo'];
+  const asDeputy: [string, string] = ['filler-meng-huo', PAIR];
+  const pile = Array.from({ length: 10 }, (_, i) => card(`d${i}`, 'shan', 'heart', 2));
+  const hearts = (n: number, id = 'h') => Array.from({ length: n }, (_, i) => card(`${id}${i}`, 'peach', 'heart', 3));
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const faceDown = (s: GameState, seatId = 'seat-a'): GameState => {
+    const g = s.seats.find((x) => x.id === seatId)!.generals!;
+    return seated(s, seatId, { generals: { main: { ...g.main, revealed: false }, deputy: { ...g.deputy!, revealed: false } } });
+  };
+  const usedSkills = (s: GameState) => s.log.filter((e) => e.kind === 'AbilityUsedEvent').map((e) => [e.abilityId, e.outcome, e.targetSeatId]);
+
+  it('is a General of 3 HP with both skills in either slot', () => {
+    for (const pair of [asMain, asDeputy]) {
+      expect(skillsInPlay(table({}, { generals: { 'seat-a': pair } }), 'seat-a', registry).map((x) => x.skill.id)).toEqual([growth, realm]);
+    }
+    expect(registry.generals.get(PAIR)).toMatchObject({ kingdom: 'Shu', maxHp: 3, gender: 'male', pack: 'formation' });
+  });
+
+  describe('Quiet Growth', () => {
+    // seat-a's Play Phase, begun in the log as a real one is.
+    const playing = (cards: Cards = {}, o: TableOptions = {}): GameState => ({
+      ...table({ drawPile: pile, ...cards }, { ...o, generals: { 'seat-a': asMain, ...o.generals } }),
+      log: [{ kind: 'PhaseChangedEvent', seatId: 'seat-a', phase: 'Play' }],
+    });
+    const over = (s: GameState) => h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    const damageBy = (seatId: string, target: string, amount = 1, nature: 'normal' | 'fire' = 'normal'): QueueItem =>
+      ({ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId }, target: { kind: 'seat', seatId: target }, amount, nature } });
+
+    it.each([['Main', asMain], ['Deputy', asDeputy]] as [string, [string, string]][])('as his Play Phase ends he may draw 2, from the %s slot', (_slot, pair) => {
+      const asked = over(playing({}, { generals: { 'seat-a': pair } }));
+      expect(asked.phase).toBe('Play');
+      expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use' });
+      expect(askedAbout(asked)).toBe(growth);
+      const s = h.use(asked);
+      expect(handIds(s, 'seat-a')).toEqual(['d0', 'd1']);
+      expect(usedSkills(s)).toEqual([[growth, 'used', undefined]]);
+      expect(handIds(h.decline(asked), 'seat-a')).toEqual([]);
+    });
+
+    it('the cards count toward the hand limit: at the limit he discards 2', () => {
+      let s = h.use(over(playing({ 'seat-a:hand': hearts(4) })));
+      expect(s).toMatchObject({ phase: 'Discard', turn: { ownerSeatId: 'seat-a', discardsLeft: 2 } });
+      s = h.act(s, { kind: 'DiscardCardAction', seatId: 'seat-a', cardInstanceId: 'd0' });
+      s = h.act(s, { kind: 'DiscardCardAction', seatId: 'seat-a', cardInstanceId: 'd1' });
+      expect(s.turn.ownerSeatId).toBe('seat-b');
+      expect(handIds(s, 'seat-a')).toHaveLength(4);
+    });
+
+    it('his damage stops it: to another, to himself, and passed along a chain', () => {
+      const after = (...queue: QueueItem[]) => askedAbout(over(h.run(playing(), queue)));
+      expect(after(damageBy('seat-a', 'seat-b'))).toBeNull();
+      expect(after(damageBy('seat-a', 'seat-a'))).toBeNull();
+      const chained = seated(seated(playing(), 'seat-b', { chained: true }), 'seat-c', { chained: true });
+      const burnt = h.run(chained, [damageBy('seat-a', 'seat-b', 1, 'fire')]);
+      const waves = burnt.log.filter((e) => e.kind === 'DamageDealtEvent');
+      expect(waves).toHaveLength(2);
+      // The passed-on damage alone is enough.
+      expect(askedAbout(over({ ...burnt, log: burnt.log.filter((e) => e !== waves[0]) }))).toBeNull();
+    });
+
+    it('neither lost HP nor another player’s damage stops it, nor his damage before this phase', () => {
+      expect(askedAbout(over(h.run(playing(), [{ kind: 'LoseHpEffect', seatId: 'seat-b', amount: 1 }, { kind: 'LoseHpEffect', seatId: 'seat-a', amount: 1 }])))).toBe(growth);
+      expect(askedAbout(over(h.run(playing(), [damageBy('seat-b', 'seat-a')])))).toBe(growth);
+      const earlier = h.run(playing(), [damageBy('seat-a', 'seat-b')]);
+      expect(askedAbout(over({ ...earlier, log: [...earlier.log, { kind: 'PhaseChangedEvent', seatId: 'seat-a', phase: 'Play' }] }))).toBe(growth);
+    });
+
+    it('comes only at the end of his own Play Phase', () => {
+      const s = playing({}, { owner: 'seat-b' });
+      const later = h.act({ ...s, log: [{ kind: 'PhaseChangedEvent', seatId: 'seat-b', phase: 'Play' }] }, { kind: 'EndPhaseAction', seatId: 'seat-b' });
+      expect(askedAbout(later)).toBeNull();
+      expect(later.turn.ownerSeatId).toBe('seat-c');
+    });
+
+    it('a phase cut short by Threaten Emperor ends too, before the extra turn is offered', () => {
+      const s = playing({ 'seat-a:hand': [card('te', 'threaten-emperor', 'club', 1)] }, { kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Qun' } });
+      const asked = kw.play(s, 'te', 'seat-a');
+      expect(asked.phase).toBe('Play');
+      expect(askedAbout(asked)).toBe(growth);
+      const bought = kw.use(asked);
+      expect(handIds(bought, 'seat-a')).toEqual(['d0', 'd1']);
+      expect(bought).toMatchObject({ phase: 'End', pendingSelection: { reason: { kind: 'card-effect', card: { as: 'threaten-emperor' } } } });
+    });
+
+    it('a skipped Play Phase gives nothing: by a Capture, or by Decentralization as it begins', () => {
+      const captured = table({ drawPile: pile }, { generals: { 'seat-a': asMain }, phase: 'Draw', flags: { skipPlay: true } });
+      expect(h.settle(captured)).toMatchObject({ turn: { ownerSeatId: 'seat-b' } });
+      const start = (): GameState => table({ drawPile: pile }, { generals: { 'seat-a': [PAIR, 'kingdomWars:liu-shan'] }, phase: 'Draw' });
+      const asked = h.settle(start());
+      expect(askedAbout(asked)).toBe('decentralization');
+      const skipped = h.use(asked);
+      expect(usedSkills(skipped).filter(([id]) => id === growth)).toEqual([]);
+      expect(askedAbout(skipped)).toBe('decentralization'); // at the end of his turn: who takes the extra one
+      expect(skipped.phase).toBe('End');
+      // Declined, the phase is played and ends as any other.
+      expect(askedAbout(over(h.decline(asked)))).toBe(growth);
+    });
+
+    it('his death in his Play Phase ends the turn with no ask', () => {
+      const s = h.run(playing(), [{ kind: 'EliminateSeatEffect', seatId: 'seat-a' }]);
+      expect(askedAbout(s)).toBeNull();
+      expect(s.turn.ownerSeatId).toBe('seat-b');
+    });
+
+    it('face down, using it reveals him first', () => {
+      const asked = over(faceDown(playing()));
+      expect(asked.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      const s = h.use(asked);
+      expect(s.seats[0].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+      expect(handIds(s, 'seat-a')).toEqual(['d0', 'd1']);
+      // Only Quiet Growth acts at this moment, so the marker of the moment would name him as well.
+      for (const other of ['seat-b', 'seat-c', 'seat-d']) {
+        expect(JSON.stringify(redactStateForSeat(asked, other))).not.toMatch(/quiet-growth|jiang-wan|playPhaseOver/);
+      }
+    });
+  });
+
+  describe('Keep the Realm', () => {
+    // seat-a is Jiang Wan and Fei Yi, and seat-c is of his Kingdom; seat-b has the turn.
+    const KINGDOMS: TableOptions['kingdoms'] = { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' };
+    const home = (cards: Cards, o: TableOptions = {}) =>
+      table({ drawPile: pile, ...cards }, { owner: 'seat-b', ...o, generals: { 'seat-a': asMain, ...o.generals }, kingdoms: { ...KINGDOMS, ...o.kingdoms } });
+    const lose = (s: GameState, ...cards: string[]) => h.run(s, cards.map((cardInstanceId) => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: 'discardPile' })));
+
+    it.each([['Main', asMain], ['Deputy', asDeputy]] as [string, [string, string]][])('one of his Kingdom losing their last hand card draws 1, from the %s slot', (_slot, pair) => {
+      const asked = lose(home({ 'seat-c:hand': hearts(1) }, { generals: { 'seat-a': pair } }), 'h0');
+      expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { abilityId: realm, targetSeatId: 'seat-c' } });
+      const s = h.use(asked);
+      expect(handIds(s, 'seat-c')).toEqual(['d0']);
+      expect(usedSkills(s)).toEqual([[realm, 'used', 'seat-c']]);
+      expect(handIds(h.decline(asked), 'seat-c')).toEqual([]);
+    });
+
+    it('works for himself', () => {
+      expect(handIds(h.use(lose(home({ 'seat-a:hand': hearts(1) }), 'h0')), 'seat-a')).toEqual(['d0']);
+    });
+
+    it('asks for the last card only, and once for a whole hand, however many steps it takes', () => {
+      expect(askedAbout(lose(home({ 'seat-c:hand': hearts(2) }), 'h0'))).toBeNull();
+      const cards = { 'seat-c:hand': hearts(3) };
+      const inSteps = lose(home(cards), 'h0', 'h1', 'h2');
+      const atOnce = h.run(home(cards), [{ kind: 'DiscardZoneEffect', zoneId: 'seat-c:hand' }]);
+      for (const asked of [inSteps, atOnce]) {
+        expect(askedAbout(asked)).toBe(realm);
+        const s = h.use(asked);
+        expect(askedAbout(s)).toBeNull();
+        expect(handIds(s, 'seat-c')).toEqual(['d0']);
+      }
+    });
+
+    it('asks when the last Shan is played, and the Shan still works', () => {
+      const s = h.play(home({ 'seat-b:hand': [card('sha', 'sha')], 'seat-c:hand': [card('shan', 'shan', 'heart', 2)] }), 'sha', 'seat-c');
+      const asked = h.respond(s, 'shan');
+      expect(askedAbout(asked)).toBe(realm);
+      const done = h.use(asked);
+      expect(handIds(done, 'seat-c')).toEqual(['d0']);
+      expect(hp(done, 'seat-c')).toBe(4);
+    });
+
+    it('asks when the last card is stolen', () => {
+      const s = h.play(home({ 'seat-b:hand': [card('st', 'steal', 'spade', 3)], 'seat-c:hand': hearts(1) }), 'st', 'seat-c');
+      const asked = s.pendingChoice?.verb === 'use' ? s : h.choose(s, 'hand');
+      expect(askedAbout(asked)).toBe(realm);
+      const done = h.use(asked);
+      expect(handIds(done, 'seat-b')).toEqual(['h0']);
+      expect(handIds(done, 'seat-c')).toEqual(['d0']);
+    });
+
+    it('does not ask in the loser’s own turn, and does ask in his own turn for another', () => {
+      expect(askedAbout(lose(home({ 'seat-c:hand': hearts(1) }, { owner: 'seat-c' }), 'h0'))).toBeNull();
+      expect(askedAbout(lose(home({ 'seat-a:hand': hearts(1) }, { owner: 'seat-a' }), 'h0'))).toBeNull();
+      expect(askedAbout(lose(home({ 'seat-c:hand': hearts(1) }, { owner: 'seat-a' }), 'h0'))).toBe(realm);
+    });
+
+    it('leaves out another Kingdom, a player with none shown, an Ambitionist, and a card lost from elsewhere', () => {
+      expect(askedAbout(lose(home({ 'seat-d:hand': hearts(1) }), 'h0'))).toBeNull();
+      expect(askedAbout(lose(faceDown(home({ 'seat-c:hand': hearts(1) }), 'seat-c'), 'h0'))).toBeNull();
+      expect(askedAbout(lose(seated(home({ 'seat-c:hand': hearts(1) }), 'seat-c', { allegiance: 'ambitionist' }), 'h0'))).toBeNull();
+      expect(askedAbout(lose(home({ 'seat-c:equip': [card('w', 'crossbow')] }), 'w'))).toBeNull();
+      // As an Ambitionist he keeps it for himself alone.
+      const alone = seated(home({ 'seat-a:hand': hearts(1), 'seat-c:hand': hearts(1, 'k') }), 'seat-a', { allegiance: 'ambitionist' });
+      expect(askedAbout(lose(alone, 'k0'))).toBeNull();
+      expect(askedAbout(lose(alone, 'h0'))).toBe(realm);
+    });
+
+    it('does not ask about an eliminated player, whose cards are discarded', () => {
+      const s = kw.run(home({ 'seat-c:hand': hearts(2) }), [{ kind: 'EliminateSeatEffect', seatId: 'seat-c' }]);
+      expect(ids(s, 'discardPile').sort()).toEqual(['h0', 'h1']);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('face down, using it reveals him; made an Ambitionist by it, he gives nothing', () => {
+      const s = faceDown(home({ 'seat-c:hand': hearts(1) }));
+      const shown = h.use(lose(s, 'h0'));
+      expect(shown.seats[0].generals!.main.revealed).toBe(true);
+      expect(handIds(shown, 'seat-c')).toEqual(['d0']);
+
+      // seat-c and seat-d already hold both places of Shu.
+      const full = seated(seated(home({ 'seat-c:hand': hearts(1) }, { kingdoms: { 'seat-d': 'Shu' } }), 'seat-c', { allegiance: 'kingdom' }), 'seat-d', { allegiance: 'kingdom' });
+      const asked = kw.run(faceDown(full), [{ kind: 'MoveCardEffect', cardInstanceId: 'h0', toZoneId: 'discardPile' }]);
+      expect(askedAbout(asked)).toBe(realm);
+      const after = kw.use(asked);
+      expect(after.seats[0]).toMatchObject({ allegiance: 'ambitionist', generals: { main: { revealed: true } } });
+      expect(handIds(after, 'seat-c')).toEqual([]);
+      expect(usedSkills(after)).toEqual([]);
+    });
+
+    it('in the middle of a hand swap, the drawn card stays with the player who gave their hand away', () => {
+      const s = home({ 'seat-c:hand': hearts(2, 'c'), 'seat-d:hand': hearts(1, 'q') });
+      const swap = h.run(s, [
+        ...['c0', 'c1'].map((cardInstanceId) => ({ kind: 'MoveCardEffect' as const, cardInstanceId, toZoneId: 'seat-d:hand' })),
+        { kind: 'MoveCardEffect', cardInstanceId: 'q0', toZoneId: 'seat-c:hand' },
+      ]);
+      expect(askedAbout(swap)).toBe(realm);
+      const done = h.use(swap);
+      expect(handIds(done, 'seat-c').sort()).toEqual(['d0', 'q0']);
+      expect(handIds(done, 'seat-d').sort()).toEqual(['c0', 'c1']);
+      expect(askedAbout(done)).toBeNull();
     });
   });
 });

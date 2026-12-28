@@ -77,6 +77,9 @@ export interface Turn {
   // A retreating seat's turn with no turns left (Seat.retreat): SeatRegroupDueEvent has been raised and the turn waits
   // before its Start Phase until that event's triggers resolve, so a mode can regroup the seat first. Absent otherwise.
   regroupDue?: true;
+  // The turn owner's Play Phase has ended, and the skills that act at that moment (PhaseEndingEvent) are being resolved
+  // before the next phase begins. Set only when one acts, and gone once the phase is left. Absent otherwise.
+  playPhaseOver?: true;
 }
 
 export type Phase = 'GeneralSelection' | 'Start' | 'Judgment' | 'Draw' | 'Play' | 'Discard' | 'End';

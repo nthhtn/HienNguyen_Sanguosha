@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { createGame, createRng, getActiveSeatId, getLegalActions, redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
 import type { Action } from 'engine';
 import { pickRandomAction } from 'bots';
@@ -166,6 +167,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'jiang-wei', slot: 'main', partner: 'zhao-yun', skills: ['instigate', 'kingdomWars:heavens-cover'] },
     { name: 'jiang-wei', slot: 'deputy', partner: 'zhao-yun', skills: ['instigate', 'kingdomWars:inherited-will'] },
     { name: 'jiang-wei', slot: 'deputy', partner: 'zhuge-liang', skills: ['instigate', 'astrology', 'kingdomWars:inherited-will'] },
+    { name: 'jiang-wan-and-fei-yi', slot: 'main', partner: 'zhao-yun', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm'] },
+    { name: 'jiang-wan-and-fei-yi', slot: 'deputy', partner: 'liu-shan', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'decentralization'] },
   ];
 
   it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, shown }) => {
@@ -200,6 +203,27 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     expect(failures).toEqual([]);
     expect(skills.filter((id) => !fired.has(id))).toEqual([]);
   }, 600_000);
+
+  // Games without an add-on pack, with the final states they had before the Formation pack's Jiang Wan and Fei Yi (commit
+  // c81ecf07). A pack or a new engine moment must not change them. A deliberate change to a base rule or to the bots does: pin anew then.
+  const PINNED_GAMES = [
+    { deck: 'kingdomWars', seats: 4, seed: 38, botSeed: 1, actions: 127, hash: 'fdaee1e0e455' },
+    { deck: 'kingdomWars', seats: 6, seed: 100, botSeed: 3, actions: 545, hash: '3f91886473af' },
+    { deck: 'identity', seats: 4, seed: 38, botSeed: 1, actions: 125, hash: '238dfb3d8063' },
+  ] as const;
+
+  it.each(PINNED_GAMES)('plays and replays the $deck game of seed $seed to its pinned final state', ({ deck, seats, seed, botSeed, actions: count, hash }) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const hashOf = (s: GameState) => createHash('sha1').update(JSON.stringify(s)).digest('hex').slice(0, 12);
+    const initial = createGame(guozhanMode, registry, Array.from({ length: seats }, (_, i) => `seat-${i}`), seed, { deck });
+    const actions: Action[] = [];
+    const { finalState } = runGame(initial, ctx, botSeed, 20000, 'rule-based', undefined, undefined, ({ action }) => actions.push(action));
+    expect([actions.length, hashOf(finalState)]).toEqual([count, hash]);
+    // As a stored game does: the first state and the actions, through JSON.
+    const stored = JSON.parse(JSON.stringify({ initial, actions })) as { initial: GameState; actions: Action[] };
+    expect(hashOf(stored.actions.reduce((s, action) => resolve(s, action, ctx).state, stored.initial))).toBe(hash);
+  });
 
   // The bots never use Zou Shi's skills, so GeneralHiddenEvent never shows in a bot-driven game: script it.
   it('scripted: Femme Fatale then Impetus for Conflicts hide a General with no leak to any viewer', () => {

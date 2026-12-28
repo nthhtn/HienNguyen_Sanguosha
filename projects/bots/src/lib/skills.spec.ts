@@ -876,6 +876,18 @@ describe('Li Ru (Vanishing Act, Extermination, Burn the City)', () => {
   });
 });
 
+describe('Kingdom Wars Jiang Wan and Fei Yi', () => {
+  it('Quiet Growth is always used', () => {
+    expect(picked(decide(asking(table(), 'kingdomWars:quiet-growth')))).toBe('use');
+  });
+
+  it('Keep the Realm is used for himself and an ally, never for anyone else', () => {
+    const s = table({}, { kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } });
+    const asked = (target: string) => picked(decide(asking(s, 'kingdomWars:keep-the-realm', target)));
+    expect(['seat-a', 'seat-b', 'seat-c', 'seat-d'].map(asked)).toEqual(['use', 'decline', 'use', 'decline']);
+  });
+});
+
 describe('Kingdom Wars Cao Hong, Guardian Aid', () => {
   const id = 'kingdomWars:guardian-aid';
   const bow = card('bow', 'longbow');

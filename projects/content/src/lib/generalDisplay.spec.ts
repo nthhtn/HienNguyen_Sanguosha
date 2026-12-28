@@ -61,6 +61,11 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     expect(generalDisplayData('kingdomWars:jiang-wei', 'vi')!.skills.map((s) => s.name)).toEqual(['Khiêu hấn', 'Thiên phúc', 'Di chí']);
   });
 
+  it('has Jiang Wan and Fei Yi as one General, with no tag', () => {
+    expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi')).toMatchObject({ name: 'Jiang Wan and Fei Yi', skills: [{ name: 'Quiet Growth', inGame: true, traits: [] }, { name: 'Keep the Realm', inGame: true, traits: [] }] });
+    expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi', 'vi')).toMatchObject({ name: 'Tưởng Uyển & Phí Y', skills: [{ name: 'Sinh tức' }, { name: 'Thủ thành' }] });
+  });
+
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });

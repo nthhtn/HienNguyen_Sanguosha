@@ -1,11 +1,12 @@
-import type { ContentRegistry, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, SkillDefinition } from 'engine';
+import type { CardMovedEvent, ContentRegistry, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
 import { makeNirvana, ofColour } from './fire';
 import { makeIntenseEdge } from './forest';
 import { makeAstrology, makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
 import { formationMates, withFormationCall } from '../shared/formation';
-import { exposedKingdom, ownKingdom } from '../shared/kingdom';
+import { exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom';
+import { damageDealtInPlayPhase, playPhaseSkipped } from '../shared/playPhase';
 import { handOf } from '../shared/queries';
-import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLastMoveOfStep, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
 import { isInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
@@ -77,6 +78,49 @@ const heavensCover = withFormationCall(
 // makeAstrology), and the Main General's always looks at 5 cards while both are face up.
 const inheritedWill: SkillDefinition = { ...makeAstrology('kingdomWars:inherited-will', { full: true }), slotOnly: 'deputy', halfHpCost: true };
 
+// Quiet Growth (may): as his Play Phase ends, if he dealt no damage in it, he may draw 2, which count toward his hand limit. A
+// phase cut short (Threaten Emperor) ends too; one he skipped as it began (Decentralization) gives nothing.
+const quietGrowth: SkillDefinition = {
+  id: 'kingdomWars:quiet-growth',
+  triggers: [
+    on<PhaseEndingEvent>('after:PhaseEndingEvent', {
+      condition: (state, event, owner, registry) =>
+        event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId) &&
+        damageDealtInPlayPhase(state, owner.seatId) === 0 && !playPhaseSkipped(state, owner.seatId, registry),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner), draw(owner.seatId, 2)])],
+    }),
+  ],
+};
+
+// Keep the Realm (may): after a player of his Kingdom, himself included, loses their last hand card outside their own turn,
+// however it happens, he may have them draw 1. A whole hand lost in one step asks once (isLastMoveOfStep).
+const handOwnerId = (state: GameState, zoneId: string): string | undefined => state.seats.find((x) => x.hand.zoneId === zoneId)?.id;
+
+const keepTheRealm: SkillDefinition = {
+  id: 'kingdomWars:keep-the-realm',
+  triggers: [
+    on<CardMovedEvent>('after:CardMovedEvent', {
+      condition: (state, event, owner, registry) => {
+        const seatId = handOwnerId(state, event.fromZoneId);
+        return (
+          !!seatId && event.toZoneId !== event.fromZoneId && seatId !== state.turn.ownerSeatId && handOf(state, seatId).length === 0 && isLastMoveOfStep(state, event) &&
+          isLiving(state, seatId) && isLiving(state, owner.seatId) && isOfOwnersKingdom(state, owner, seatId, registry)
+        );
+      },
+      effect: (state, event, owner) => {
+        const seatId = handOwnerId(state, event.fromZoneId)!;
+        return [ask(owner, [skillStep(owner, 'draw', { seatId })], [], seatId)];
+      },
+    }),
+  ],
+  // 'draw': checked again, as his reveal may have made him an Ambitionist.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const seatId = step.data?.['seatId'] as string;
+    return isLiving(state, seatId) && isOfOwnersKingdom(state, owner, seatId, registry) ? [used(owner, 'used', seatId), draw(seatId, 1)] : [];
+  },
+};
+
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -94,4 +138,6 @@ export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<
   'zhuge-liang': { 空城: { ...makeEmptyCity(true), id: 'kingdomWars:empty-city' } },
   // Heaven's Cover, Inherited Will: they replace Identity's awakened Follow the Master. Instigate is unchanged (cleared wording).
   'jiang-wei': { 天覆: heavensCover, 遗志: inheritedWill },
+  // Quiet Growth, Keep the Realm: Jiang Wan and Fei Yi are new to Kingdom Wars (Identity has no such General).
+  'jiang-wan-and-fei-yi': { 生息: quietGrowth, 守成: keepTheRealm },
 };
