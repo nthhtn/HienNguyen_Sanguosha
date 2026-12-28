@@ -5,6 +5,7 @@
   "yue-jin": { "force": "wei", "maxHp": 4, "gender": "male" },
   "jiang-wan-and-fei-yi": { "force": "shu", "maxHp": 3, "gender": "male" },
   "cao-hong": { "force": "wei", "maxHp": 4, "gender": "male" },
+  "jiang-qin": { "force": "wu", "maxHp": 4, "gender": "male" },
   "ding-feng": { "force": "wu", "maxHp": 4, "gender": "male" },
   "ji-ling": { "force": "qun", "maxHp": 4, "gender": "male" },
   "kong-rong": { "force": "qun", "maxHp": 3, "gender": "male" },

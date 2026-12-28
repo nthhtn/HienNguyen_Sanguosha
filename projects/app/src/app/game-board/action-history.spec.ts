@@ -674,6 +674,9 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('kingdomWars:keep-the-realm', 'used', 'seat-1')).toEqual(['Seat 0 used Keep the Realm']);
       expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);
       expect(line('kingdomWars:guardian-aid', 'discarded', 'seat-1')).toEqual(["Seat 0's Guardian Aid: discards one of Seat 1's cards"]);
+      expect(line('kingdomWars:noble-candour', 'looked-hand', 'seat-1')).toEqual(["Seat 0 looked at Seat 1's hand (Noble Candour)"]);
+      expect(line('kingdomWars:noble-candour', 'looked-generals', 'seat-1')).toEqual(["Seat 0 looked at Seat 1's face-down Generals (Noble Candour)"]);
+      expect(line('kingdomWars:noble-candour', 'discarded', 'seat-1')).toEqual(["Seat 0's Noble Candour: discards one of Seat 1's cards"]);
       expect(line('stubborn', 'gave-back', 'seat-1')).toEqual(['Seat 0 gave a discarded card back to Seat 1 and took the rest (Stubborn)']);
       expect(line('lament', 'lamented', 'seat-1')).toEqual(["Seat 0's Lament: Seat 1 judges"]);
       expect(line('heartbroken', 'silenced', 'seat-1')).toEqual(['Seat 1 loses all skills (Heartbroken)']);

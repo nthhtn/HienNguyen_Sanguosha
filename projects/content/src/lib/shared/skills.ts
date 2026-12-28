@@ -110,6 +110,8 @@ interface ChoiceSpec {
   cardId?: string;
   // Only the choosing seat sees the options.
   secret?: true;
+  // It only shows something and is closed (PendingChoice.look).
+  look?: true;
   // A shorter clock for this choice (Exaltation, Violent Tyrant).
   clock?: ClockHint;
 }
@@ -119,7 +121,7 @@ export function choiceOf(state: GameState, owner: GeneralOwner, spec: ChoiceSpec
   const seatId = spec.seatId ?? owner.seatId;
   return {
     kind: 'OpenChoiceEffect',
-    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.clock ? { clock: spec.clock } : {}), ...(spec.secret ? { secret: true as const } : {}) },
+    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.clock ? { clock: spec.clock } : {}), ...(spec.secret ? { secret: true as const } : {}), ...(spec.look ? { look: true as const } : {}) },
   };
 }
 

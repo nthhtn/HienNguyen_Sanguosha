@@ -2,7 +2,7 @@ import { baseSkillId, equipSlotOf } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
-import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
+import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { wantsWind, windChoice, windSelection } from './wind';
 import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
@@ -549,6 +549,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       }
       return leastUseful(view, registry, eligible).slice(0, 1);
     }
+    // Noble Candour: a foe whose hand he can look at, else one with a face-down General.
+    case 'kingdomWars:noble-candour': {
+      const foe = candourTarget(view, me, eligible, rank);
+      return foe ? [foe.id] : 'cancel';
+    }
     // Swift and Deadly: his own pick is the least useful card; the seat is the weakest far foe, else the weakest foe.
     case 'kingdomWars:swift-and-deadly': {
       if (selection.of === 'cards') return [leastUseful(view, registry, eligible)[0]];
@@ -773,6 +778,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Deathly Counsel: a non-ally to discard from (the seat pick), then its first offered card.
     case 'kingdomWars:deathly-counsel':
       return seats.length > 0 ? (firstNonAlly ?? seats[0]).id : (choice.options[0]?.id ?? null);
+    // Noble Candour: the hand rather than the Generals, then its best black card; a look, his own or the target's, is closed.
+    case 'kingdomWars:noble-candour': {
+      const id = (wanted: string) => choice.options.find((o) => o.id === wanted)?.id;
+      if (choice.look) return id('done') ?? null;
+      const black = choice.options.flatMap((o) => (o.shows.kind === 'card' && !o.disabled ? [{ id: o.id, keep: keepRankOfCard(registry, o.shows.card.definitionId) }] : []));
+      return id('look-hand') ?? black.sort((a, b) => b.keep - a.keep)[0]?.id ?? id('decline') ?? null;
+    }
     // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
     case 'kingdomWars:guardian-aid':
       return choice.options[0]?.id ?? null;
@@ -976,6 +988,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
   }
 }
 
+// Whom Noble Candour is used on: the first foe with a hand to look at, else with a face-down General. Never an ally.
+function candourTarget(view: GameState, me: Seat, ids: readonly string[], rank: TargetRanker | undefined): Seat | undefined {
+  const foes = rankHarmTargets(view, me, ids.filter((id) => others(view, me).some((s) => s.id === id && !isAlly(me, s, view))), rank, lowestHpFirst);
+  const faceDown = (s: Seat) => !!s.generals && (!s.generals.main.revealed || s.generals.deputy?.revealed === false);
+  return foes.find((s) => handSize(view, s) > 0) ?? foes.find(faceDown);
+}
+
 // Whether the bot uses `skillId` now, in its Play Phase.
 function wantsActive(view: GameState, me: Seat, skillId: string, registry: ContentRegistry, rank: TargetRanker | undefined): boolean {
   const hand = handCards(view, me);
@@ -994,6 +1013,8 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const sha = hand.find((c) => isShaCard(registry, c.definitionId));
       return !!sha && swiftTargets(view, me, registry, rank).length > 0 && ownCards(view, me).some((c) => c.instanceId !== sha.instanceId && keepRank(view, registry, c.instanceId) < 3);
     }
+    case 'kingdomWars:noble-candour':
+      return !!candourTarget(view, me, others(view, me).map((s) => s.id), rank);
     // Call of Valour: once per game, so only when it pays: he is hurt, or an ally of his Kingdom draws too. (Its own Kingdom is a bot's seat's.)
     case 'kingdomWars:call-of-valour':
       return hurt(me) || allies.length > 0;
@@ -1103,7 +1124,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
+  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'kingdomWars:noble-candour', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
   late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 

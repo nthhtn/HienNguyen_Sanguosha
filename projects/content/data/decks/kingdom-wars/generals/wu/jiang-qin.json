@@ -1,0 +1,32 @@
+{
+  "id": "jiang-qin",
+  "name": "Jiang Qin",
+  "nameZh": "蒋钦",
+  "force": "wu",
+  "title": "As Fair as Qi Xi",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "manual",
+  "pack": "formation",
+  "skills": [
+    {
+      "name": "Noble Candour",
+      "nameZh": "尚义",
+      "text": "Once per Play Phase, you may show another player your whole hand. Then choose: Look at their hand and you may discard a black card from it; or look at their face-down Generals."
+    },
+    {
+      "name": "Soaring Birds",
+      "nameZh": "鸟翔",
+      "text": "Formation skill. While you are a besieger, a Sha that you or the other besieger uses on the besieged player needs two Shan to dodge."
+    }
+  ],
+  "synergisticPartners": [
+    "Zhou Tai 周泰"
+  ],
+  "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+  "source": {
+    "url": "https://zhangshenxing.github.io/LTKGeneralList",
+    "listedUnder": "wu",
+    "crawledAt": "2026-12-28"
+  }
+}

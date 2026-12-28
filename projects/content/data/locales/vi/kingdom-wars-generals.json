@@ -618,6 +618,24 @@
       "Chu Du (Đối tác trong kế “Khổ nhục”)"
     ]
   },
+  "jiang-qin": {
+    "name": "Tưởng Khâm",
+    "title": "Độ lượng như Kỳ Hề",
+    "skills": {
+      "noble-candour": {
+        "name": "Thượng nghĩa",
+        "text": "Mỗi giai đoạn ra bài một lần, bạn có thể cho một người chơi khác xem toàn bộ bài trên tay của bạn. Sau đó chọn: xem bài trên tay của họ và có thể bỏ một lá đen trong đó; hoặc xem các Tướng đang úp của họ."
+      },
+      "soaring-birds": {
+        "name": "Điểu tường",
+        "text": "Kỹ năng trận pháp. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Chu Thái"
+    ]
+  },
   "lu-meng": {
     "name": "Lã Mông",
     "title": "Bạch y độ giang",
@@ -748,7 +766,8 @@
     },
     "differenceNote": "Không có khác biệt.",
     "partners": [
-      "Tôn Quyền (Chủ công)"
+      "Tôn Quyền (Chủ công)",
+      "Tưởng Khâm"
     ]
   },
   "zhou-yu": {

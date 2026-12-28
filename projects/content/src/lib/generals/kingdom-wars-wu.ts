@@ -1,9 +1,12 @@
-import type { SkillDefinition } from 'engine';
+import type { ChoiceOption, Effect, GameState, SkillDefinition } from 'engine';
+import { abilityUseKey } from 'engine';
 import { colourFor } from '../shared/suits';
 import { makeStubborn } from './mountain';
 import { makeArmedConsorts, makeHumility, makeReconsider } from './wu';
-import { distanceOneFlag } from '../shared/queries';
-import { discardMoves, isLiving, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { withFormationCall } from '../shared/formation';
+import { besiegersOf } from '../shared/kingdom';
+import { distanceOneFlag, handOf } from '../shared/queries';
+import { choiceOf, discardMoves, isLiving, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 
 // Close Combat (may): when he uses a Sha he may add one more target, who must be within physical distance 1
 // of him and a legal Sha target (so within his attack range, weapon included). The Sha's target pick reads
@@ -37,6 +40,93 @@ const swiftAndDeadly: SkillDefinition = {
   },
 };
 
+// Noble Candour (active, once per Play Phase): he shows another player his whole hand. Then he looks at theirs and may
+// discard a black card of it, or at their face-down Generals: he chooses when there is something to see in both. Each look
+// is a secret choice opened by a step of its own, so no face ever waits in the queue; the others learn only which it was.
+type CandourLook = 'hand' | 'generals';
+const faceDownSlots = (state: GameState, seatId: string) => {
+  const generals = state.seats.find((s) => s.id === seatId)?.generals;
+  return (['main', 'deputy'] as const).filter((slot) => generals?.[slot] && !generals[slot]!.revealed);
+};
+const candourLooks = (state: GameState, seatId: string): CandourLook[] => [
+  ...(handOf(state, seatId).length > 0 ? (['hand'] as const) : []),
+  ...(faceDownSlots(state, seatId).length > 0 ? (['generals'] as const) : []),
+];
+const CANDOUR_LABELS: Record<CandourLook, string> = { hand: 'Look at Their Hand', generals: 'Look at Their Generals' };
+const DONE: ChoiceOption = { id: 'done', shows: { kind: 'label', text: 'Done' }, effects: [] };
+
+const nobleCandour: SkillDefinition = {
+  id: 'kingdomWars:noble-candour',
+  active: {
+    canUse: (state, { seatId, owner }) =>
+      !state.turn.phaseUses?.[abilityUseKey(owner)] && handOf(state, seatId).length > 0 && otherLivingSeatIds(state, seatId).some((id) => candourLooks(state, id).length > 0),
+    start: (state, { seatId, owner }) => [
+      selectionOf(state, owner, {
+        of: 'seats',
+        eligibleIds: otherLivingSeatIds(state, seatId).filter((id) => candourLooks(state, id).length > 0),
+        min: 1,
+        max: 1,
+        then: { kind: 'skill-step', step: skillStep(owner, 'picked') },
+        onCancel: [],
+      }),
+    ],
+  },
+  // 'picked' counts the use, 'show' opens his hand to the player, 'choose' asks what he looks at; 'hand' and 'generals' are the looks.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const target = (step.data?.['target'] as string | undefined) ?? (step.data?.['picked'] as string[])[0];
+    if (!isLiving(state, target)) return [];
+    const next = (name: string) => skillStep(owner, name, { target });
+    switch (step.step) {
+      case 'picked':
+        return [{ kind: 'IncrementEffect', scope: 'phase', key: abilityUseKey(owner), by: 1 }, next('show')];
+      case 'show': {
+        const cards = handOf(state, owner.seatId).map((card): ChoiceOption => ({ id: card.instanceId, shows: { kind: 'card', card }, effects: [] }));
+        return [choiceOf(state, owner, { seatId: target, verb: 'pick', targetSeatId: target, secret: true, look: true, options: [...cards, DONE] }), next('choose')];
+      }
+      case 'choose': {
+        const look = (what: CandourLook): Effect[] => [used(owner, `looked-${what}`, target), next(what)];
+        const looks = candourLooks(state, target);
+        if (looks.length < 2) return looks.flatMap(look);
+        // Secret, as the outcome tells everyone which it was.
+        const options = looks.map((what): ChoiceOption => ({ id: `look-${what}`, shows: { kind: 'label', text: CANDOUR_LABELS[what] }, effects: look(what) }));
+        return [choiceOf(state, owner, { verb: 'pick', targetSeatId: target, secret: true, options })];
+      }
+      case 'hand': {
+        const cards = handOf(state, target).map((card): ChoiceOption => {
+          const shown = { id: card.instanceId, shows: { kind: 'card' as const, card } };
+          return colourFor(state, target, card, registry) === 'black'
+            ? { ...shown, effects: [used(owner, 'discarded', target), ...discardMoves(state, [card.instanceId])] }
+            : { ...shown, disabled: true, effects: [] };
+        });
+        // Done as `decline`: what a timeout picks (defaultActionsFor), so it never discards.
+        return [choiceOf(state, owner, { verb: 'pick', targetSeatId: target, secret: true, options: [...cards, { ...DONE, id: 'decline' }] })];
+      }
+      case 'generals': {
+        const generals = state.seats.find((s) => s.id === target)!.generals!;
+        const shown = faceDownSlots(state, target).map((slot): ChoiceOption => ({ id: slot, shows: { kind: 'general', generalId: generals[slot]!.generalDefinitionId }, effects: [] }));
+        return [choiceOf(state, owner, { verb: 'pick', targetSeatId: target, secret: true, look: true, options: [...shown, DONE] })];
+      }
+      default:
+        throw new Error(`Noble Candour has no step ${step.step}`);
+    }
+  },
+};
+
+// Soaring Birds (formation skill): while he besieges a player, a Sha of either besieger at that player needs two Shan.
+const soaringBirds = withFormationCall(
+  {
+    id: 'kingdomWars:soaring-birds',
+    modifiers: {
+      doubleShanFor: (state, ownerSeatId, attackerSeatId, targetSeatId) => {
+        const besiegers = besiegersOf(state, targetSeatId);
+        return !!besiegers && besiegers.includes(ownerSeatId) && besiegers.includes(attackerSeatId);
+      },
+    },
+  },
+  'siege'
+);
+
 // Kingdom Wars Wu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -67,4 +157,6 @@ export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<s
   'zhang-zhao-and-zhang-hong': { 固政: { ...makeStubborn(1), id: 'kingdomWars:stabilization' } },
   // Close Combat and Swift and Deadly: Ding Feng is new to Kingdom Wars (Identity has no such General).
   'ding-feng': { 短兵: closeCombat, 奋迅: swiftAndDeadly },
+  // Noble Candour, Soaring Birds: Jiang Qin is new to Kingdom Wars (Identity has no such General).
+  'jiang-qin': { 尚义: nobleCandour, 鸟翔: soaringBirds },
 };

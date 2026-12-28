@@ -40,7 +40,11 @@ export function isShaCard(registry: ContentRegistry, definitionId: string | unde
 
 // Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks.
 export function keepRank(view: GameState, registry: ContentRegistry, cardInstanceId: string): number {
-  const definitionId = definitionIdOf(view, cardInstanceId);
+  return keepRankOfCard(registry, definitionIdOf(view, cardInstanceId));
+}
+
+// The same for a card the bot is shown elsewhere than in a zone it sees (a look at a foe's hand).
+export function keepRankOfCard(registry: ContentRegistry, definitionId: string | undefined): number {
   if (definitionId === 'peach') return 4;
   if (definitionId === 'shan') return 3;
   if (isShaCard(registry, definitionId) || definitionId === 'wine' || definitionId === 'draw-two') return 2;
@@ -141,11 +145,13 @@ export const lowestHpFirst = (a: Seat, b: Seat): number => a.combinedHp - b.comb
 //   skills.ts   skillSelection kingdomWars:swift-and-deadly (the seat its Sha will reach)
 //   skills.ts   skillSelection sow-revolt
 //   skills.ts   skillSelection kingdomWars:guardian-aid (whose card to discard)
+//   skills.ts   skillSelection kingdomWars:noble-candour (whom to look at)
 //   skills.ts   skillChoice kingdomWars:deathly-counsel
 //   skills.ts   skillChoice kingdomWars:double-edged (its Sha)
 //   skills.ts   skillChoice displace
 //   skills.ts   skillChoice sow-discord (the first pick)
 //   skills.ts   wantsActive kingdomWars:swift-and-deadly (a seat exists)
+//   skills.ts   wantsActive kingdomWars:noble-candour (a seat exists)
 //   skills.ts   wantsActive sow-revolt (a seat exists)
 //   skills.ts   wantsActive sow-discord (a seat exists)
 //   wind.ts     wantsWind godspeed (a seat exists)

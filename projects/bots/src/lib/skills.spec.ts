@@ -888,6 +888,48 @@ describe('Kingdom Wars Jiang Wan and Fei Yi', () => {
   });
 });
 
+describe('Kingdom Wars Jiang Qin, Noble Candour', () => {
+  const id = 'kingdomWars:noble-candour';
+  const own = card('a1', 'shan', 'heart', 2);
+  const at = (cards: Record<string, CardInstance[]> = {}, o: Parameters<typeof table>[1] = {}, hidden: string[] = []): GameState => {
+    const s = table({ 'seat-a:hand': [own], ...cards }, { generals: { 'seat-a': ['kingdomWars:jiang-qin', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Shu', 'seat-d': 'Qun' }, ...o });
+    return { ...s, seats: s.seats.map((x) => (hidden.includes(x.id) ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: x.generals!.deputy } } : x)) };
+  };
+  const uses = (s: GameState) => {
+    const a = decide(s);
+    return a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === id;
+  };
+  const used = (s: GameState) => useSkill(s, id);
+
+  it('is used on a foe holding cards, else on one with a face-down General, never on an ally', () => {
+    expect(uses(at({ 'seat-c:hand': [card('c1', 'sha')] }))).toBe(true);
+    expect(uses(at({}, {}, ['seat-d']))).toBe(true);
+    expect(uses(at({ 'seat-b:hand': [card('b1', 'sha')] }, {}, ['seat-b']))).toBe(false);
+    expect(picked(decide(used(at({ 'seat-b:hand': [card('b1', 'sha')], 'seat-d:hand': [card('d1', 'sha')] }, { hp: { 'seat-c': 1 } }, ['seat-c']))))).toEqual(['seat-d']);
+    expect(picked(decide(used(at({ 'seat-b:hand': [card('b1', 'sha')] }, {}, ['seat-d']))))).toEqual(['seat-d']);
+  });
+
+  it('closes the look at his hand, takes the hand to look at, and discards its best black card', () => {
+    let s = used(at({ 'seat-c:hand': [card('c1', 'peach', 'heart'), card('c2', 'crossbow', 'club'), card('c3', 'wine', 'spade'), card('c4', 'lightning', 'spade')] }, {}, ['seat-c']));
+    s = act(s, decide(s));
+    expect(s.pendingChoice).toMatchObject({ seatId: 'seat-c', look: true });
+    expect(picked(decide(s))).toBe('done');
+    s = act(s, decide(s));
+    expect(picked(decide(s))).toBe('look-hand');
+    s = act(s, decide(s));
+    expect(picked(decide(s))).toBe('c3');
+    s = act(s, decide(s));
+    expect(s.zones.find((z) => z.id === 'discardPile')!.cards.map((c) => c.instanceId)).toEqual(['c3']);
+    expect(uses(s)).toBe(false);
+  });
+
+  it('closes a hand with no black card, and a look at Generals', () => {
+    const go = (s: GameState, n: number): GameState => (n === 0 ? s : go(act(s, decide(s)), n - 1));
+    expect(picked(decide(go(used(at({ 'seat-c:hand': [card('c1', 'peach', 'heart')] })), 2)))).toBe('decline');
+    expect(picked(decide(go(used(at({}, {}, ['seat-c'])), 2)))).toBe('done');
+  });
+});
+
 describe('Kingdom Wars Cao Hong, Guardian Aid', () => {
   const id = 'kingdomWars:guardian-aid';
   const bow = card('bow', 'longbow');

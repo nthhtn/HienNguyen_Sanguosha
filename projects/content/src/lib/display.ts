@@ -238,6 +238,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:guardian-aid': "Put one of your Equipment cards into a player's free slot; then you may discard a card of a player at distance 1 from them",
   'kingdomWars:quiet-growth': 'Draw 2 cards; they count toward your hand limit',
   'kingdomWars:keep-the-realm': 'A player of your Kingdom lost their last hand card; they draw 1 card',
+  'kingdomWars:noble-candour': 'Show another player your hand; then look at theirs and you may discard a black card of it, or look at their face-down Generals',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -399,6 +400,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   raid: { prompt: 'Choose 1 or 2 seats to take a hand card from', confirm: 'Take' },
   'sow-revolt': { prompt: 'Choose a seat', confirm: 'Choose' },
   'strike-at-the-heart': { prompt: 'Choose a seat to look at', confirm: 'Look' },
+  'kingdomWars:noble-candour': { prompt: 'Choose a seat to show your hand to', confirm: 'Show' },
   unprecedented: { prompt: 'Choose a seat whose Armor to switch off', confirm: 'Choose' },
   fantasy: { prompt: 'Choose a heart card to discard', confirm: 'Discard' },
   godspeed: { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
@@ -478,6 +480,8 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'kingdomWars:grain-supply': 'Choose a Farm to give {target}',
   'kingdomWars:sorrow': "Choose which of {target}'s Generals loses its skills",
   'kingdomWars:impetus-for-conflicts': "Choose which of {target}'s Generals to hide",
+  // Beside another seat's cards it may pick from ("skill/cards").
+  'kingdomWars:noble-candour/cards': 'You may discard a black card',
 };
 
 export function choicePromptText(abilityId: string, locale = 'en'): string | null {

@@ -458,6 +458,8 @@ export function actionHistory(
           action(tr('history.farmed', { owner, ability }));
         } else if (event.outcome === 'gave-farm' && event.targetSeatId) {
           action(tr('history.gaveFarm', { owner, ability, target: name(event.targetSeatId) }));
+        } else if ((event.outcome === 'looked-hand' || event.outcome === 'looked-generals') && event.targetSeatId) {
+          action(tr(event.outcome === 'looked-hand' ? 'history.lookedAtHand' : 'history.lookedAtGenerals', { owner, target: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'awakened') {
           action(tr('history.awakened', { owner, ability }));
         } else if (event.outcome === 'paid' && event.targetSeatId) {

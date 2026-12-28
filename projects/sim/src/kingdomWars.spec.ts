@@ -2,8 +2,8 @@ import { createHash } from 'crypto';
 import { createGame, createRng, getActiveSeatId, getLegalActions, redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
 import type { Action } from 'engine';
 import { pickRandomAction } from 'bots';
-import type { GameState } from 'engine';
-import { buildContentRegistry, guozhanMode } from 'content';
+import type { ContentRegistry, GameState } from 'engine';
+import { answersNeededAgainst, buildContentRegistry, guozhanMode } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks, secretGeneralIds, secretSkillIds } from './leaks';
 import { checkInvariants, checkRestingState } from './invariants';
@@ -155,6 +155,9 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     expect(Object.fromEntries(Object.entries(neverFired).filter(([, ids]) => ids.length > 0))).toEqual(EXEMPT);
   }, 1_800_000);
 
+  // Its call alone does not count as Soaring Birds at work: a Sha must have asked for 2 Shan because of it.
+  const SOARING_BIRDS = 'kingdomWars:soaring-birds';
+
   // The Formation pack's Generals, each in every slot its skills need, until each skill of that slot has fired.
   // `shown`: face up from the start in the rule-based games. Crane Wing leaves a trace only by its call, and few players are
   // still hidden to be called by the time bots show him themselves.
@@ -169,10 +172,26 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'jiang-wei', slot: 'deputy', partner: 'zhuge-liang', skills: ['instigate', 'astrology', 'kingdomWars:inherited-will'] },
     { name: 'jiang-wan-and-fei-yi', slot: 'main', partner: 'zhao-yun', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm'] },
     { name: 'jiang-wan-and-fei-yi', slot: 'deputy', partner: 'liu-shan', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'decentralization'] },
+    { name: 'jiang-qin', slot: 'main', partner: 'zhou-tai', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
+    { name: 'jiang-qin', slot: 'deputy', partner: 'lu-meng', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
   ];
+
+  // The registry with the skill `id` taken off every General.
+  const withoutSkill = (registry: ContentRegistry, id: string): ContentRegistry => ({
+    ...registry, generals: new Map([...registry.generals].map(([key, g]) => [key, { ...g, skills: g.skills.filter((s) => s.id !== id) }])),
+  });
+  // Whether a Sha is asking for 2 Shan that would ask for 1 without Soaring Birds. (Only one seat of these games has it.)
+  const askedByBirds = (state: GameState, registry: ContentRegistry, plain: ContentRegistry): boolean => {
+    const window = state.pendingResponse;
+    const step = window?.onAnswer?.[0];
+    if (!window || step?.kind !== 'CardStepEffect' || step.step !== 'sha-shan' || step.data?.['needed'] !== 2) return false;
+    const needed = (r: ContentRegistry) => answersNeededAgainst(state, step.userSeatId, r, window.respondingSeatId);
+    return needed(registry) === 2 && needed(plain) === 1;
+  };
 
   it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, shown }) => {
     const registry = buildContentRegistry();
+    const plain = withoutSkill(registry, SOARING_BIRDS);
     const ctx = { registry, mode: guozhanMode };
     const own = `kingdomWars:${name}`;
     const other = `kingdomWars:${partner}`;
@@ -188,13 +207,14 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
       const record = (next: GameState) => {
         findStepLeaks(prev, next, registry).forEach((leak) => broken.add(leak));
         checkRestingState(next, registry).forEach((v) => broken.add(v));
+        if (askedByBirds(next, registry, plain)) fired.add(SOARING_BIRDS);
         prev = next;
       };
       try {
         const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, seed % 2 ? 'rule-based' : 'random', record);
         if (!finalState.result) broken.add('no result');
         checkInvariants(finalState, registry).forEach((v) => broken.add(v));
-        firedSkills(finalState, 'seat-0').forEach((id) => fired.add(id));
+        firedSkills(finalState, 'seat-0').forEach((id) => id !== SOARING_BIRDS && fired.add(id));
       } catch (e) {
         broken.add(`engine error ${(e as Error).message}`);
       }

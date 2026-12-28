@@ -66,6 +66,14 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi', 'vi')).toMatchObject({ name: 'Tưởng Uyển & Phí Y', skills: [{ name: 'Sinh tức' }, { name: 'Thủ thành' }] });
   });
 
+  it('tags Jiang Qin’s formation skill', () => {
+    expect(generalDisplayData('kingdomWars:jiang-qin')!.skills).toMatchObject([
+      { name: 'Noble Candour', inGame: true, traits: [] },
+      { name: 'Soaring Birds', inGame: true, traits: ['formation'] },
+    ]);
+    expect(generalDisplayData('kingdomWars:jiang-qin', 'vi')).toMatchObject({ name: 'Tưởng Khâm', title: 'Độ lượng như Kỳ Hề', skills: [{ name: 'Thượng nghĩa' }, { name: 'Điểu tường' }] });
+  });
+
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });

@@ -108,6 +108,18 @@ describe('Jiang Wan and Fei Yi of the Formation pack', () => {
   });
 });
 
+describe('Jiang Qin of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-qin');
+    const jiangQin = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-qin')!;
+    expect(jiangQin).toMatchObject({ kingdom: 'Wu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Zhou Tai 周泰'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(jiangQin.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Noble Candour', 'worksAsKingdomWars', []],
+      ['Soaring Birds', 'worksAsKingdomWars', ['formation']],
+    ]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

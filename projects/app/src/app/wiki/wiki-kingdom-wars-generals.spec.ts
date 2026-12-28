@@ -54,6 +54,11 @@ describe('The Kingdom Wars Generals page', () => {
     expect(traits.sort()).toEqual(['Deputy-Only', 'Formation Skill', 'Main-Only', 'Once Per Turn']);
   });
 
+  it('lists Jiang Qin among the Wu Generals of a development build', async () => {
+    const el = await open('/wiki/kingdom-wars/generals?tab=wu', []);
+    expect([...el.querySelectorAll('article.entry[data-id="jiang-qin"] .trait')].map((t) => text(t))).toEqual(['Formation Skill']);
+  });
+
   it('opens a tab from the tab query parameter', async () => {
     const wu = await open('/wiki/kingdom-wars/generals?tab=wu');
     expect(selectedTab(wu)).toBe('Wu (15)');
