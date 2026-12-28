@@ -21,7 +21,7 @@ Answered by the developer:
 
 Settled in this plan:
 
-- **Bots:** A bot's reveal window opens only when it can become the Lord, and it always does, so the window tells nobody anything. A bot playing for an absent player follows the same rule. A timeout reveals nothing, as today.
+- **Bots:** With the pack on, a bot's reveal window opens on its first turn whenever its Main General is face down, so the window tells nobody anything. A bot that can become the Lord always does; any other reveals nothing. A bot playing for an absent player follows the same rule. A timeout reveals nothing, as today.
 - **First turn:** The seat has had no `PhaseChangedEvent` in the log. An extra turn before its first normal turn counts as its first.
 - **Max HP:** The difference between the two pairs is added, so an earlier change of max HP stays.
 - **Stacking his seat** ("Chồng Tướng") is allowed: It hides no General.
@@ -89,7 +89,7 @@ Tested with a stand-in Lord in the specs' own registries, as part 1 did for form
 - `livingLordOf(state, kingdom)` and `lordFallen(state, kingdom)` in `C/shared/kingdom.ts`.
 
 - [ ] **Pool:** `generalPool` (`C/modes/guozhan.ts`) leaves out every `lordOf` General, so he is never dealt, spare or counted for the seat limit.
-- [ ] **Window:** `startWindowOpens` takes the registry. For a human it opens as today; for a bot only when `canBecomeLord`. `legality.ts` offers the plain template first, and `{ slots: ['main'], asLord: true }` second when `canBecomeLord`. `asLord` is not a free key. The resolver refuses it without `main` or when `canBecomeLord` is false.
+- [ ] **Window:** `startWindowOpens` takes the registry. For a human it opens as today; for a bot on its first turn with a face-down Main General, when a ticked pack has any Lord version. `legality.ts` offers the plain template first, and `{ slots: ['main'], asLord: true }` second when `canBecomeLord`. `asLord` is not a free key. The resolver refuses it without `main` or when `canBecomeLord` is false.
 - [ ] **Replacing:** One `RevealGeneralEffect` reveals and replaces: The id, the `lord` mark, and the `pairMaxHp` difference on max and current HP. One reveal event, so the first-reveal and rounding draws are unchanged.
 - [ ] **Kingdom size:** `kingdomHasRoom` is true while the Kingdom's Lord lives and false once he is dead. `isAlly` (`B/helpers.ts`) uses the same answer instead of its own copy of the cap.
 - [ ] **Rejoining:** A mode trigger on the reveal of a Lord, before the reveal bonuses, sets every living Ambitionist whose Kingdom is his to `kingdom`, himself included, in seat order.

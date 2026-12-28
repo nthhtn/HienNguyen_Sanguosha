@@ -126,7 +126,7 @@ Checked on 2026-12-28 against the same two sources.
 - **Where:** In the reveal window at the start of your turn, as a choice beside Liu Bei: "Reveal as Lord".
 - **Only a face-down Main General.** If Liu Bei was already revealed before your first turn, the chance is gone.
 - **Only your first turn.** Revealing him later gives the ordinary Liu Bei. A turn lost because you were face down does not use up the chance.
-- **Bots** normally get no reveal window. One opens for a bot on its first turn only, when its face-down Main General has a Lord version.
+- **Bots** normally get no reveal window. With the pack on, one opens for every bot on its first turn while its Main General is face down, so the window itself does not give a future Lord away. A bot without a Lord version reveals nothing in it.
 - **What changes:** The General and his skills. Damage already taken stays, and max HP is worked out again from the Lord's printed HP. For Liu Bei nothing moves, as both are 4 HP.
 - **Secret until it happens:** Only the owner sees that the choice exists.
 
