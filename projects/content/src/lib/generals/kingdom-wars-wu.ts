@@ -1,12 +1,14 @@
-import type { ChoiceOption, Effect, GameState, SkillDefinition } from 'engine';
+import type { ChoiceOption, Effect, GameState, GeneralOwner, SkillDefinition } from 'engine';
 import { abilityUseKey } from 'engine';
 import { colourFor } from '../shared/suits';
 import { makeStubborn } from './mountain';
 import { makeArmedConsorts, makeHumility, makeReconsider } from './wu';
+import { SHA_MOVED_STEP } from '../cards/sha';
 import { withFormationCall } from '../shared/formation';
-import { besiegersOf } from '../shared/kingdom';
+import { besiegersOf, isOfOwnersKingdom } from '../shared/kingdom';
 import { distanceOneFlag, handOf } from '../shared/queries';
-import { choiceOf, discardMoves, isLiving, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { actedOn, askAtStep, atStep } from '../shared/steps';
+import { choiceOf, discardMoves, draw, isLiving, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 
 // Close Combat (may): when he uses a Sha he may add one more target, who must be within physical distance 1
 // of him and a legal Sha target (so within his attack range, weapon included). The Sha's target pick reads
@@ -127,6 +129,30 @@ const soaringBirds = withFormationCall(
   'siege'
 );
 
+// Decoy Walls (may): when a player of his Kingdom, himself included, becomes the target of a Sha, he may have them draw 1,
+// then they must discard 1 from hand or equipment, before their Armor and the Shan. Asked for each target on its own, and
+// for the new target of a moved Sha. The Sha waits in the queue behind these steps, marked as having had his say.
+const decoyWalls: SkillDefinition = {
+  id: 'kingdomWars:decoy-walls',
+  triggers: [
+    atStep(['sha-targeted', SHA_MOVED_STEP], {
+      condition: (state, step, owner, registry) => owner.kind === 'general' && isOfOwnersKingdom(state, owner, step.target.seatId, registry),
+      effect: (_state, step, owner) => [askAtStep(owner, 'kingdomWars:decoy-walls', step, [skillStep(owner as GeneralOwner, 'draw', { target: step.target.seatId }), actedOn(step, owner)])],
+    }),
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    if (step.step === 'discarded') return discardMoves(state, step.data?.['picked'] as string[]);
+    const target = step.data?.['target'] as string;
+    if (!isLiving(state, target)) return [];
+    // 'draw': checked again, as his reveal may have made him an Ambitionist.
+    if (step.step === 'draw') return isOfOwnersKingdom(state, owner, target, registry) ? [used(owner, 'used', target), draw(target, 1), skillStep(owner, 'discard', { target })] : [];
+    const cards = ownCards(state, target, true).map((c) => c.instanceId);
+    if (cards.length === 0) return [];
+    return [selectionOf(state, owner, { of: 'cards', seatId: target, eligibleIds: cards, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'discarded') } })];
+  },
+};
+
 // Kingdom Wars Wu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -159,4 +185,6 @@ export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<s
   'ding-feng': { 短兵: closeCombat, 奋迅: swiftAndDeadly },
   // Noble Candour, Soaring Birds: Jiang Qin is new to Kingdom Wars (Identity has no such General).
   'jiang-qin': { 尚义: nobleCandour, 鸟翔: soaringBirds },
+  // Decoy Walls: Identity's Xu Sheng has another skill.
+  'xu-sheng': { 疑城: decoyWalls },
 };

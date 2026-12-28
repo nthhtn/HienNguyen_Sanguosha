@@ -120,6 +120,17 @@ describe('Jiang Qin of the Formation pack', () => {
   });
 });
 
+describe('Xu Sheng of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Ding Feng both ways', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('xu-sheng');
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    const xuSheng = generals.find((g) => g.id === 'xu-sheng')!;
+    expect(xuSheng).toMatchObject({ kingdom: 'Wu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Ding Feng 丁奉'], differenceNote: "His skill is different from Identity's." });
+    expect(xuSheng.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Decoy Walls', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'ding-feng')!.partners).toEqual(['Xu Sheng 徐盛']);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

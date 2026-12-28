@@ -1065,7 +1065,9 @@
           "text": "During your action phase, you can discard a card and select a player. The physical distance between you and that player is viewed as 1 till the end of your turn. Limited to once per phase."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Xu Sheng 徐盛"
+      ],
       "differenceFromNormal": "He is a brand new character specially created for Kingdom Wars.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ding-feng.html",
@@ -1346,6 +1348,33 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/xiao-qiao.html",
         "listedUnder": "wu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "xu-sheng",
+      "name": "Xu Sheng",
+      "nameZh": "徐盛",
+      "force": "wu",
+      "title": "Iron Arm of Jiang Dong",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Decoy Walls",
+          "nameZh": "疑城",
+          "text": "When a player of your Kingdom becomes the target of a Sha, you may have them draw 1 card, then discard 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Ding Feng 丁奉"
+      ],
+      "differenceFromNormal": "His skill is different from Identity's.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-28"
       }
     },
     {

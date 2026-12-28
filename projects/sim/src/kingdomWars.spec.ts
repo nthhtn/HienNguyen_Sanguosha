@@ -174,6 +174,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'jiang-wan-and-fei-yi', slot: 'deputy', partner: 'liu-shan', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'decentralization'] },
     { name: 'jiang-qin', slot: 'main', partner: 'zhou-tai', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
     { name: 'jiang-qin', slot: 'deputy', partner: 'lu-meng', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
+    { name: 'xu-sheng', slot: 'main', partner: 'ding-feng', skills: ['kingdomWars:decoy-walls', 'kingdomWars:swift-and-deadly'] },
+    { name: 'xu-sheng', slot: 'deputy', partner: 'da-qiao', skills: ['kingdomWars:decoy-walls', 'displace'] },
   ];
 
   // The registry with the skill `id` taken off every General.

@@ -888,6 +888,29 @@ describe('Kingdom Wars Jiang Wan and Fei Yi', () => {
   });
 });
 
+describe('Kingdom Wars Xu Sheng, Decoy Walls', () => {
+  const id = 'kingdomWars:decoy-walls';
+  // seat-d's Sha at `target`; Xu Sheng is seat-a, his mate seat-c.
+  const shaAt = (target: string): GameState => {
+    const s = table(
+      { 'seat-d:hand': [card('s', 'sha')], 'seat-d:equip': [card('lb', 'longbow', 'heart', 5)], 'seat-a:hand': [card('a1', 'peach', 'heart')], 'seat-c:hand': [card('c1', 'peach', 'heart'), card('c2', 'steal')], drawPile: [card('d1', 'shan', 'heart')] },
+      { owner: 'seat-d', generals: { 'seat-a': ['kingdomWars:xu-sheng', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Qun' } }
+    );
+    return act(s, { kind: 'PlayCardAction', seatId: 'seat-d', cardInstanceId: 's', targets: [{ kind: 'seat', seatId: target }] });
+  };
+
+  it('is used for himself and an ally, never for anyone else', () => {
+    expect(['seat-a', 'seat-c'].map((target) => picked(decide(shaAt(target))))).toEqual(['use', 'use']);
+    expect(['seat-b', 'seat-d'].map((target) => picked(decide(asking(shaAt('seat-a'), id, target))))).toEqual(['decline', 'decline']);
+  });
+
+  it('the target discards its least useful card', () => {
+    const s = act(shaAt('seat-c'), decide(shaAt('seat-c')));
+    expect(s.pendingSelection).toMatchObject({ seatId: 'seat-c', eligibleIds: ['c1', 'c2', 'd1'] });
+    expect(picked(decide(s))).toEqual(['c2']);
+  });
+});
+
 describe('Kingdom Wars Jiang Qin, Noble Candour', () => {
   const id = 'kingdomWars:noble-candour';
   const own = card('a1', 'shan', 'heart', 2);

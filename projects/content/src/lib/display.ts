@@ -239,6 +239,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:quiet-growth': 'Draw 2 cards; they count toward your hand limit',
   'kingdomWars:keep-the-realm': 'A player of your Kingdom lost their last hand card; they draw 1 card',
   'kingdomWars:noble-candour': 'Show another player your hand; then look at theirs and you may discard a black card of it, or look at their face-down Generals',
+  'kingdomWars:decoy-walls': 'The target of the Sha draws 1 card, then discards 1 card',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -524,6 +525,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:guardian-aid/place': { prompt: 'Choose who receives it', confirm: 'Place' },
   'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
   'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
+  'kingdomWars:decoy-walls/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
 };
 
 // A skill's own step ("alliance/swap") is found before a step name shared by any skill.

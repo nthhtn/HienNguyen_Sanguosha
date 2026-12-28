@@ -24,6 +24,15 @@ describe('Da Qiao — Displace', () => {
     expect(hp(h.pass(s), 'seat-d')).toBe(3);
   });
 
+  it('its pick holds the moved Sha as stored games have it: a running game is replayed and checked by the hash of its states', () => {
+    const s = h.select(h.use(shaAtHer({ 'seat-a:hand': [card('x', 'peach', 'heart')] })), 'x');
+    const sha = { as: 'sha', colour: 'black', physical: [card('s1', 'sha')] };
+    expect(s.pendingChoice!.options[0].effects).toEqual([
+      expect.objectContaining({ kind: 'AbilityUsedEffect', outcome: 'moved' }),
+      { kind: 'CardStepEffect', step: 'sha-aimed', card: expect.objectContaining(sha), userSeatId: 'seat-b', target: { kind: 'seat', seatId: 'seat-d' }, data: { extra: 0, then: 'sha-armor' } },
+    ]);
+  });
+
   it('range is worked out after the discard: a horse she needs to reach the seat is not offered', () => {
     const horses = { 'seat-a:equip': [card('oh', 'red-hare', 'heart', 5)], 'seat-d:equip': [card('dh', 'di-lu', 'club', 5)] };
     const s = h.use(shaAtHer({ 'seat-a:hand': [card('x', 'shan')], ...horses }));

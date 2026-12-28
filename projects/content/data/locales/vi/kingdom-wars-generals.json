@@ -590,7 +590,9 @@
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
-    "partners": []
+    "partners": [
+      "Từ Thịnh"
+    ]
   },
   "gan-ning": {
     "name": "Cam Ninh",
@@ -737,6 +739,20 @@
     "partners": [
       "Chu Du (Chồng)",
       "Đại Kiều (Chị em)"
+    ]
+  },
+  "xu-sheng": {
+    "name": "Từ Thịnh",
+    "title": "Cánh tay sắt Giang Đông",
+    "skills": {
+      "decoy-walls": {
+        "name": "Nghi thành",
+        "text": "Khi một người cùng thế lực trở thành mục tiêu của Sát, bạn có thể cho người đó rút một lá, rồi họ bỏ một lá."
+      }
+    },
+    "differenceNote": "Kỹ năng khác với Vương triều chiến.",
+    "partners": [
+      "Đinh Phụng"
     ]
   },
   "zhang-zhao-and-zhang-hong": {

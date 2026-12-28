@@ -229,9 +229,10 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Justice and Mercy: a card only for himself or an ally.
     case 'justice-and-mercy':
       return !!target && (target.id === me.id || isAlly(me, target, view));
-    // Grain Supply (a Farm), Keep the Realm (a card): only for himself or an ally.
+    // Grain Supply (a Farm), Keep the Realm (a card), Decoy Walls (a better card): only for himself or an ally.
     case 'kingdomWars:grain-supply':
     case 'kingdomWars:keep-the-realm':
+    case 'kingdomWars:decoy-walls':
       return !!target && (target.id === me.id || isAlly(me, target, view));
     // Guardian Aid: only to equip an ally, from the hand.
     case 'kingdomWars:guardian-aid':
@@ -471,6 +472,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'dragon-roar':
     case 'seize-weapon':
+    case 'kingdomWars:decoy-walls': // the Sha's target discards
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
     // it values least (they are the foe's, so any 2).

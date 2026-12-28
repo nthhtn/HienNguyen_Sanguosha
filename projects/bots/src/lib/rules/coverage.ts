@@ -35,6 +35,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'instigate', 'kingdomWars:heavens-cover', 'kingdomWars:inherited-will',
   'kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'kingdomWars:noble-candour',
   'kingdomWars:soaring-birds', // its formation call
+  'kingdomWars:decoy-walls',
 ];
 
 // Ids the bot deliberately has no rule for, each with a one-line reason. Empty: nothing in the deck is unplayed.

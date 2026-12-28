@@ -74,6 +74,12 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     expect(generalDisplayData('kingdomWars:jiang-qin', 'vi')).toMatchObject({ name: 'Tưởng Khâm', title: 'Độ lượng như Kỳ Hề', skills: [{ name: 'Thượng nghĩa' }, { name: 'Điểu tường' }] });
   });
 
+  it('has Xu Sheng with a skill of his own, not Identity’s Broken Arms', () => {
+    expect(generalDisplayData('kingdomWars:xu-sheng')).toMatchObject({ name: 'Xu Sheng', title: 'Iron Arm of Jiang Dong', skills: [{ name: 'Decoy Walls', inGame: true, traits: [] }] });
+    expect(generalDisplayData('kingdomWars:xu-sheng', 'vi')).toMatchObject({ name: 'Từ Thịnh', title: 'Cánh tay sắt Giang Đông', skills: [{ name: 'Nghi thành' }] });
+    expect(generalDisplayData('xu-sheng')!.skills.map((s) => s.name)).toEqual(['Broken Arms']);
+  });
+
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });

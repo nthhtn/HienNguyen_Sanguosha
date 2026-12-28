@@ -672,6 +672,7 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('direct-instruction', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Direct Instruction)"]);
       expect(line('kingdomWars:quiet-growth', 'used')).toEqual(['Seat 0 used Quiet Growth']);
       expect(line('kingdomWars:keep-the-realm', 'used', 'seat-1')).toEqual(['Seat 0 used Keep the Realm']);
+      expect(line('kingdomWars:decoy-walls', 'used', 'seat-1')).toEqual(['Seat 0 used Decoy Walls']);
       expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);
       expect(line('kingdomWars:guardian-aid', 'discarded', 'seat-1')).toEqual(["Seat 0's Guardian Aid: discards one of Seat 1's cards"]);
       expect(line('kingdomWars:noble-candour', 'looked-hand', 'seat-1')).toEqual(["Seat 0 looked at Seat 1's hand (Noble Candour)"]);
