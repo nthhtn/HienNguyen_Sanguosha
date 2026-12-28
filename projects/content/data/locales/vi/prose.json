@@ -54,6 +54,7 @@
     "kingdomWars:double-edged": "Đấu điểm với một người chơi khác; nếu thắng, dùng Sát lên người thua hoặc một người chơi cùng thế lực với họ, bất kể khoảng cách; nếu không, giai đoạn ra bài của bạn kết thúc",
     "kingdomWars:insanity-axe": "Sau khi Sát của bạn gây sát thương cho {target}, chuyển một lá trong khu trang bị của họ sang khu trang bị của bạn, hoặc bỏ nó",
     "kingdomWars:dauntless": "Bỏ một lá bài Cơ bản trên tay; {target} bỏ một lá Trang bị hoặc chịu 1 sát thương từ bạn",
+    "kingdomWars:grain-supply": "Đưa cho {target} một Điền của bạn",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
@@ -466,6 +467,7 @@
     "kingdomWars:swift-and-deadly": "Chọn một người chơi để ở khoảng cách 1 với bạn đến hết lượt"
   },
   "choicePrompt": {
+    "kingdomWars:grain-supply": "Chọn một Điền để đưa cho {target}",
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
     "element-of-surprise": "Chọn một cẩm nang để dùng bằng toàn bộ bài trên tay",
     "brilliant-scheme": "Tấn công người chơi đã chọn, hoặc rút 1 lá bài",

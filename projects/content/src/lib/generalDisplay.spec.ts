@@ -33,3 +33,14 @@ describe('generalDisplayData: A skill tied to one slot', () => {
     expect(generalDisplayData('kingdomWars:zhang-fei')!.skills[0]).not.toHaveProperty('slotOnly');
   });
 });
+
+describe('generalDisplayData: Deng Ai of the Formation pack', () => {
+  it('tags each skill with its slot', () => {
+    expect(generalDisplayData('kingdomWars:deng-ai')!.skills).toMatchObject([
+      { name: 'Military Farm', inGame: true, traits: [] },
+      { name: 'Swift Raid', inGame: true, traits: ['mainOnly'], slotOnly: 'main' },
+      { name: 'Grain Supply', inGame: true, traits: ['deputyOnly'], slotOnly: 'deputy' },
+    ]);
+    expect(generalDisplayData('kingdomWars:deng-ai', 'vi')!.skills.map((s) => s.name)).toEqual(['Đồn điền', 'Cấp tập', 'Tư lương']);
+  });
+});

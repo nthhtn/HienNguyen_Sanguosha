@@ -773,6 +773,41 @@
       }
     },
     {
+      "id": "deng-ai",
+      "name": "Deng Ai",
+      "nameZh": "邓艾",
+      "force": "wei",
+      "title": "Warrior Gaining Strength",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Military Farm",
+          "nameZh": "屯田",
+          "text": "After you lose cards outside your turn, you may judge. If the result is not a heart, put that card on this General as a Farm. Each Farm makes your distance to other players 1 less."
+        },
+        {
+          "name": "Swift Raid",
+          "nameZh": "急袭",
+          "text": "Main-only. This General counts half an HP less. You may use a Farm as Steal."
+        },
+        {
+          "name": "Grain Supply",
+          "nameZh": "资粮",
+          "text": "Deputy-only. After a player of your Kingdom takes damage, you may give them a Farm."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "Military Farm is the same. Swift Raid and Grain Supply replace the awakened skill.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wei",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "zhang-he",
       "name": "Zhang He",
       "nameZh": "张郃",

@@ -28,6 +28,8 @@ export const KINGDOM_WARS_VARIANT_BASE: Readonly<Record<string, string>> = {
   'kingdomWars:resurrection': 'nirvana',
   // Ma Teng's Horsemanship is Ma Chao's: same texts and modifier.
   'kingdomWars:horsemanship': 'horsemanship',
+  // Same bot behaviour as Strategic Pass once awakened: a Farm as Steal.
+  'kingdomWars:swift-raid': 'strategic-pass',
 };
 
 // Variants with no Identity counterpart, which therefore have no base entry (and need their own texts and bot support).
@@ -57,6 +59,8 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   // Zou Shi is new in Kingdom Wars: both her skills have no Identity counterpart.
   'kingdomWars:femme-fatale',
   'kingdomWars:impetus-for-conflicts',
+  // Deng Ai's Grain Supply is new in Kingdom Wars: Identity has no skill like it.
+  'kingdomWars:grain-supply',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

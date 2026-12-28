@@ -5,8 +5,8 @@ import type { GameState } from 'engine';
 import { buildContentRegistry, guozhanMode } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks, secretGeneralIds, secretSkillIds } from './leaks';
-import { checkInvariants } from './invariants';
-import { firedSkills, partnerOf, withForcedPairing } from './forcedPairing';
+import { checkInvariants, checkRestingState } from './invariants';
+import { firedSkills, partnerOf, withChosenPair, withForcedPairing } from './forcedPairing';
 
 const NEW_CARDS = ['wuxie-guo', 'amass', 'ascertain', 'ally-far-attack-near', 'wu-six-swords', 'trident-glaive'];
 
@@ -153,6 +153,45 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     // Exact: the skills that never fired are exactly the exempt ones.
     expect(Object.fromEntries(Object.entries(neverFired).filter(([, ids]) => ids.length > 0))).toEqual(EXEMPT);
   }, 1_800_000);
+
+  // The Formation pack's Generals, each in every slot its skills need, until each skill of that slot has fired.
+  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[] }[] = [
+    { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
+    { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
+    { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
+  ];
+
+  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills }) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const own = `kingdomWars:${name}`;
+    const other = `kingdomWars:${partner}`;
+    const pair: [string, string] = slot === 'main' ? [own, other] : [other, own];
+    const failures: string[] = [];
+    const fired = new Set<string>();
+    for (let seed = 1; seed <= MAX_SEEDS && (seed <= 4 || skills.some((id) => !fired.has(id))); seed++) {
+      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const initial = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
+      const broken = new Set<string>();
+      let prev: GameState = initial;
+      const record = (next: GameState) => {
+        findStepLeaks(prev, next, registry).forEach((leak) => broken.add(leak));
+        checkRestingState(next, registry).forEach((v) => broken.add(v));
+        prev = next;
+      };
+      try {
+        const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, seed % 2 ? 'rule-based' : 'random', record);
+        if (!finalState.result) broken.add('no result');
+        checkInvariants(finalState, registry).forEach((v) => broken.add(v));
+        firedSkills(finalState, 'seat-0').forEach((id) => fired.add(id));
+      } catch (e) {
+        broken.add(`engine error ${(e as Error).message}`);
+      }
+      for (const problem of broken) failures.push(`seed ${seed}: ${problem}`);
+    }
+    expect(failures).toEqual([]);
+    expect(skills.filter((id) => !fired.has(id))).toEqual([]);
+  }, 600_000);
 
   // The bots never use Zou Shi's skills, so GeneralHiddenEvent never shows in a bot-driven game: script it.
   it('scripted: Femme Fatale then Impetus for Conflicts hide a General with no leak to any viewer', () => {

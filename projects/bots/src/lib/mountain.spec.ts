@@ -164,6 +164,39 @@ describe('Strategic Pass', () => {
   });
 });
 
+describe('Kingdom Wars Deng Ai', () => {
+  const deng = 'kingdomWars:deng-ai';
+  it('Swift Raid: uses a Farm as Steal at a non-ally holding cards, one only the Farm brings into reach included; never at an ally', () => {
+    const farm = [card('f1', 'shan', 'spade', 3)];
+    const at = (seatId: string, o: Parameters<typeof table>[1] = {}) => table({ 'seat-a:stash': farm, [`${seatId}:hand`]: [card('x', 'sha')] }, { generals: generals(deng), ...o });
+    for (const seatId of ['seat-b', 'seat-c']) {
+      const s = at(seatId, { kingdoms: { 'seat-a': 'Wei' } });
+      const action = decide(s);
+      expect(action).toMatchObject({ kind: 'UseConversionAction', targets: [{ kind: 'seat', seatId }] });
+      const picking = act(s, action);
+      expect(picked(decide(picking))).toEqual(['f1']);
+    }
+    expect(decide(at('seat-b', { kingdoms: { 'seat-a': 'Wei', 'seat-b': 'Wei' } })).kind).toBe('EndPhaseAction');
+  });
+
+  it('Grain Supply: for himself and an ally, not another; the most useful Farm', () => {
+    const id = 'kingdomWars:grain-supply';
+    const s = table({}, { kingdoms: { 'seat-a': 'Wei', 'seat-c': 'Wei' } });
+    expect(picked(decide(asking(s, id, 'seat-a')))).toBe('use');
+    expect(picked(decide(asking(s, id, 'seat-c')))).toBe('use');
+    expect(picked(decide(asking(s, id, 'seat-b')))).toBe('decline');
+    const farms = [card('f1', 'lightning'), card('f2', 'peach', 'club'), card('f3', 'sha')];
+    const pick: GameState = {
+      ...table({ 'seat-a:stash': farms }, { kingdoms: { 'seat-c': 'Wei' } }),
+      pendingChoice: {
+        id: 'farm', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', id), abilityId: id, targetSeatId: 'seat-c' },
+        options: farms.map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [] })),
+      },
+    };
+    expect(picked(decide(pick))).toBe('f2');
+  });
+});
+
 describe('Kingdom Wars Sorrow', () => {
   // seat-a (Cai Wenji) is out and picks which of seat-c's Generals loses its skills.
   const sorrow = (main: string, deputy: string, offered: ('main' | 'deputy')[] = ['main', 'deputy']): GameState => {

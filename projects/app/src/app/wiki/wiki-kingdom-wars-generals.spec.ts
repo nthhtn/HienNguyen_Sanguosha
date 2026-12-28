@@ -1,11 +1,16 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
-async function open(url: string) {
+// The base deck: what a production build shows while no Kingdom Wars add-on is in production.
+const baseDeckOnly = { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) };
+
+async function open(url: string, providers: Provider[] = [baseDeckOnly]) {
   localStorage.clear();
-  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  TestBed.configureTestingModule({ providers: [provideRouter(routes), ...providers] });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   await harness.fixture.whenStable();
@@ -34,6 +39,14 @@ describe('The Kingdom Wars Generals page', () => {
     expect(text(el.querySelector('.summary'))).toMatch(/^60 Generals · \d+ with skills in the game$/);
   });
 
+  it('adds the Generals of the add-on packs in a development build, with their slot tags', async () => {
+    expect(entryIds(await open('/wiki/kingdom-wars/generals'))).not.toContain('deng-ai');
+    TestBed.resetTestingModule();
+    const el = await open('/wiki/kingdom-wars/generals', []);
+    const traits = [...el.querySelectorAll('article.entry[data-id="deng-ai"] .trait')].map((t) => text(t));
+    expect(traits).toEqual(['Main-Only', 'Deputy-Only']);
+  });
+
   it('opens a tab from the tab query parameter', async () => {
     const wu = await open('/wiki/kingdom-wars/generals?tab=wu');
     expect(selectedTab(wu)).toBe('Wu (15)');
@@ -55,7 +68,7 @@ describe('The Kingdom Wars Generals page', () => {
 
   it('shows the page in Vietnamese', async () => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), baseDeckOnly] });
     const { I18n } = await import('../i18n/i18n.service');
     await TestBed.inject(I18n).setLocale('vi');
     const harness = await RouterTestingHarness.create();

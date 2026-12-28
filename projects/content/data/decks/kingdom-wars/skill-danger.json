@@ -43,6 +43,7 @@
   "sudden-attack": "medium",
   "kingdomWars:deathly-counsel": "medium",
   "dueling-heroes": "medium",
+  "kingdomWars:swift-raid": "medium",
   "astrology": "low",
   "eight-arrays": "low",
   "see-through": "low",
@@ -91,5 +92,7 @@
   "kingdomWars:comity": "low",
   "kingdomWars:with-the-tide": "low",
   "kingdomWars:femme-fatale": "low",
-  "kingdomWars:horsemanship": "low"
+  "kingdomWars:horsemanship": "low",
+  "military-farm": "low",
+  "kingdomWars:grain-supply": "low"
 }

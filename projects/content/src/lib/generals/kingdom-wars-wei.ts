@@ -3,8 +3,10 @@ import { requireZoneOfKind, isInPlay } from 'engine';
 import { makeEternalLoyalty } from './fire';
 import { riverGoddessOutcome } from './wei';
 import { stashMove, stashZoneOf } from '../shared/farm';
+import { isOfOwnersKingdom } from '../shared/kingdom';
 import { handOf } from '../shared/queries';
 import { ask, choiceOf, discardMoves, handZoneId, isLiving, on, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { afterSurvivedDamage } from '../shared/survivedDamage';
 
 // Bequeathed Strategy (may): after each 1 damage he suffers he may look at the top 2 cards of the draw
 // pile (he does not draw them), give one to any player (himself included), then give the remaining one
@@ -63,7 +65,9 @@ const bequeathedStrategy: SkillDefinition = {
 // and no Dismantle or Steal can reach it, and Guozhan's elimination discards the stash with her other
 // zones. `held` (the judgment's data) lists the ids she holds, so a Deng Ai partner's Farms in the same stash
 // are left alone. (With Deng Ai as her partner, Military Farm's distance bonus counts the stash, held cards
-// included, for the length of the process; nothing in her Start Phase measures distance.)
+// included, for the length of the process; nothing in her Start Phase measures distance. Swift Raid and Grain
+// Supply read the same pile, but never see a held card: the first is for the Play Phase, and no damage falls
+// between two of her judgments.)
 const GODDESS_LUO_ID = 'kingdomWars:goddess-luo';
 const heldOf = (data: Record<string, unknown> | undefined): string[] => (data?.['held'] as string[] | undefined) ?? [];
 const goddessLuoEnd = (owner: GeneralOwner, held: string[]): Effect => skillStep(owner, 'end', { held });
@@ -141,6 +145,41 @@ const dauntless: SkillDefinition = {
   },
 };
 
+// Swift Raid (Main General only, half an HP): a Farm may be used as Steal. Its distance counts that Farm, which
+// leaves only as the card is used.
+const SWIFT_RAID_ID = 'kingdomWars:swift-raid';
+const swiftRaid: SkillDefinition = {
+  id: SWIFT_RAID_ID,
+  slotOnly: 'main',
+  halfHpCost: true,
+  conversions: [{ id: SWIFT_RAID_ID, as: 'steal', cards: 1, from: 'stash', when: 'play' }],
+};
+
+// Grain Supply (Deputy General only, may): after a player of his Kingdom, himself included, takes damage and
+// survives, once per damage, he may give them one of his Farms, which goes to their hand. With no Farm he is not asked.
+const farmsOf = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
+const canSupply = (state: GameState, seatId: string, owner: GeneralOwner, registry: ContentRegistry): boolean =>
+  farmsOf(state, owner.seatId).length > 0 && isOfOwnersKingdom(state, owner, seatId, registry);
+
+const grainSupply: SkillDefinition = {
+  id: 'kingdomWars:grain-supply',
+  slotOnly: 'deputy',
+  triggers: afterSurvivedDamage({ step: 'farm', condition: canSupply }),
+  // 'farm': which one. Checked again, as his reveal may have made him an Ambitionist.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const seatId = step.data?.['seatId'] as string;
+    if (!isLiving(state, owner.seatId) || !isLiving(state, seatId) || !canSupply(state, seatId, owner, registry)) return [];
+    const onlyFrom = stashZoneOf(state, owner.seatId)!.id;
+    const options = farmsOf(state, owner.seatId).map((card): ChoiceOption => ({
+      id: card.instanceId,
+      shows: { kind: 'card', card },
+      effects: [used(owner, 'gave-farm', seatId), { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: handZoneId(state, seatId), onlyFrom }],
+    }));
+    return [choiceOf(state, owner, { verb: 'pick', targetSeatId: seatId, options })];
+  },
+};
+
 // Kingdom Wars Wei skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -152,4 +191,6 @@ export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<
   'zhen-ji': { 洛神: goddessLuo },
   // Dauntless: Yue Jin is new to Kingdom Wars (Identity has no such General).
   'yue-jin': { 骁果: dauntless },
+  // Swift Raid, Grain Supply: they replace Identity's awakened Strategic Pass. Military Farm is unchanged (cleared wording).
+  'deng-ai': { 急袭: swiftRaid, 资粮: grainSupply },
 };

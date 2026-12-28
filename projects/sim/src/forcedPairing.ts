@@ -1,4 +1,5 @@
-import type { ContentRegistry, GameState } from 'engine';
+import { resolve } from 'engine';
+import type { ContentRegistry, EngineContext, GameState } from 'engine';
 import { BASE_GENERAL_IDS } from 'content';
 
 // The registry with only the Generals in `ids`.
@@ -33,6 +34,11 @@ export function withForcedPairing(state: GameState, seatId: string, pair: [strin
     // A forced General must not also be a spare one.
     ...(state.spareGenerals ? { spareGenerals: state.spareGenerals.filter((id) => !pair.includes(id)) } : {}),
   };
+}
+
+// `seatId`, dealt `pair` by withForcedPairing, takes them now: the first as Main General, whatever its bot would pick.
+export function withChosenPair(state: GameState, seatId: string, [mainId, deputyId]: [string, string], ctx: EngineContext): GameState {
+  return resolve(state, { kind: 'ChooseGeneralsAction', seatId, mainId, deputyId }, ctx).state;
 }
 
 // The skills of `seatId`'s Generals that left a trace in the log: an ask

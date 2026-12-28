@@ -169,7 +169,7 @@ function decide(
       if (ids.length >= selection.min) return take({ ...selectTemplate, ids });
       if (cancel) return take(cancel);
     }
-    const known = selection.reason.kind === 'ability' && SELECTS_FOR.has(selection.reason.abilityId);
+    const known = selection.reason.kind === 'ability' && SELECTS_FOR.has(baseSkillId(selection.reason.abilityId));
     if (cancel && !known) return take(cancel);
     return take({ ...selectTemplate, ids: fillSelection(view, selection, leastUseful(view, registry, selection.eligibleIds)) });
   }
@@ -389,7 +389,7 @@ function decide(
       );
     const [breakVia] = conversionsAs('break');
     if (breakVia) return take(breakVia);
-    // Strategic Pass: a Farm as Steal.
+    // Strategic Pass and Swift Raid: a Farm as Steal.
     const [stealVia] = conversionsAs('steal');
     if (stealVia) return take(stealVia);
     const [captureVia] = conversionsAs('capture').sort((x, y) => targetSeat(y).combinedHp - targetSeat(x).combinedHp);

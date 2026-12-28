@@ -285,6 +285,7 @@ export const en = {
   'history.collapsedMax': '{owner} reduced their max HP with {ability}',
   'history.skippedOwnPhase': '{owner} skipped their {phase} Phase with {ability}',
   'history.movedCard': '{owner} moved a card to {target} ({ability})',
+  'history.gaveFarm': "{owner}'s {ability}: {target} takes a Farm into their hand",
   'history.farmed': "{owner}'s {ability}: the judged card becomes a Farm",
   'history.awakened': '{owner} awakened: {ability}',
   'history.paidBasic': "{target} discarded a Basic card for {owner}'s {ability}",

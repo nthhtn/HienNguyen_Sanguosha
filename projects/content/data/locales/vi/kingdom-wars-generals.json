@@ -172,6 +172,26 @@
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
     "partners": []
   },
+  "deng-ai": {
+    "name": "Đặng Ngải",
+    "title": "Kiểu nhiên tráng sĩ",
+    "skills": {
+      "military-farm": {
+        "name": "Đồn điền",
+        "text": "Sau khi bạn mất bài ngoài lượt của mình, bạn có thể phán xét. Nếu kết quả không phải cơ, đặt lá đó lên Tướng này làm Điền. Mỗi Điền giảm 1 khoảng cách từ bạn đến người khác."
+      },
+      "swift-raid": {
+        "name": "Cấp tập",
+        "text": "Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương."
+      },
+      "grain-supply": {
+        "name": "Tư lương",
+        "text": "Kỹ năng Phó tướng. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó."
+      }
+    },
+    "differenceNote": "Đồn điền giữ nguyên. Kỹ năng thức tỉnh được thay bằng Cấp tập và Tư lương.",
+    "partners": []
+  },
   "zhang-he": {
     "name": "Trương Cáp",
     "title": "Liệu địch cơ tiên",

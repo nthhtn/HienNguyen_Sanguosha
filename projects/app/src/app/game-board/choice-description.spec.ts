@@ -120,6 +120,13 @@ describe('describeChoice', () => {
     expect(describeChoice(state(skill('brave-spirit', 'pick', 'seat-1', labels)), 'seat-0')).toEqual({ title: 'Brave Spirit', prompt: 'Choose how Seat 1 draws and discards', confirmLabel: 'Choose' });
   });
 
+  it('Grain Supply: which Farm, and who gets it', () => {
+    const farms: ChoiceOption[] = [{ id: 'f1', shows: { kind: 'card', card: { instanceId: 'f1', definitionId: 'shan', suit: 'spade', rank: 3 } }, effects: [] }];
+    const pick = state(skill('kingdomWars:grain-supply', 'pick', 'seat-1', farms));
+    expect(describeChoice(pick, 'seat-0')).toEqual({ title: 'Grain Supply', prompt: 'Choose a Farm to give Seat 1', confirmLabel: 'Choose' });
+    expect(describeChoice(pick, 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Tư lương', prompt: 'Chọn một Điền để đưa cho Người chơi 1' });
+  });
+
   it('Kingdom Wars Sorrow: which of the killer’s Generals, offered as Main and Deputy, never by name', () => {
     const slots: ChoiceOption[] = [
       { id: 'main', shows: { kind: 'label', text: 'Main General' }, effects: [] },

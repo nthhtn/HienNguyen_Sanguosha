@@ -1,6 +1,8 @@
 import type { GameState, GeneralOwner } from 'engine';
-import { awaitsAcknowledgement, getActiveSeatId, redactStateForSeat } from 'engine';
-import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, table, TableOptions } from './skills.testing';
+import { awaitsAcknowledgement, createGame, getActiveSeatId, getLegalActions, redactStateForSeat, resolve, skillsInPlay } from 'engine';
+import { guozhanMode } from '../modes/guozhan';
+import { seatDistance } from '../shared/queries';
+import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 
 const h = harness();
 const at = (seatId: string, general: string): TableOptions['generals'] => ({ [seatId]: [general, 'filler-meng-huo', true] });
@@ -452,5 +454,275 @@ describe('Kingdom Wars Yue Jin, Dauntless', () => {
     const t = yue();
     const hidden = { ...t, seats: t.seats.map((x) => (x.id === 'seat-a' ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)) };
     expect(askedAbout(endTurn(hidden))).toBe(id);
+  });
+});
+
+describe('Kingdom Wars Deng Ai', () => {
+  const DENG = 'kingdomWars:deng-ai';
+  const raid = 'kingdomWars:swift-raid';
+  const supply = 'kingdomWars:grain-supply';
+  const main: TableOptions['generals'] = { 'seat-a': [DENG, 'filler-meng-huo'] };
+  const deputy: TableOptions['generals'] = { 'seat-a': ['filler-meng-huo', DENG] };
+  const farms = (n: number) => Array.from({ length: n }, (_, i) => card(`f${i + 1}`, 'shan', 'spade', i + 1));
+  const hidden = (s: GameState, seatId: string): GameState => ({
+    ...s,
+    seats: s.seats.map((x) => (x.id === seatId ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)),
+  });
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const inPlay = (s: GameState) => skillsInPlay(s, 'seat-a', registry).map((x) => x.skill.id);
+  // `partner` chosen beside Deng Ai in a real game: his max HP.
+  const maxHpOf = (mainId: string, deputyId: string) => {
+    const game = createGame(guozhanMode, registry, ['seat-0', 'seat-1'], 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+    const dealt: GameState = { ...game, generalSelection: { candidates: { ...game.generalSelection!.candidates, 'seat-0': [mainId, deputyId] } } };
+    const chosen = resolve(dealt, { kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId, deputyId }, { registry, mode: guozhanMode }).state;
+    return chosen.seats[0].maxCombinedHp;
+  };
+
+  it('is dealt only with the Formation pack', () => {
+    const dealtIn = (addOnPackIds: string[]) =>
+      Array.from({ length: 40 }, (_, seed) => createGame(guozhanMode, registry, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], seed, { deck: 'kingdomWars', addOnPackIds }))
+        .some((g) => Object.values(g.generalSelection!.candidates).flat().includes(DENG));
+    expect(dealtIn([])).toBe(false);
+    expect(dealtIn(['strategicAdvantage'])).toBe(false);
+    expect(dealtIn(['formation'])).toBe(true);
+  });
+
+  it('has Military Farm in both slots, Swift Raid as Main only, Grain Supply as Deputy only', () => {
+    expect(inPlay(table({}, { generals: main }))).toEqual(['military-farm', raid]);
+    expect(inPlay(table({}, { generals: deputy }))).toEqual(['military-farm', supply]);
+  });
+
+  it('costs half an HP as Main General only', () => {
+    expect(maxHpOf(DENG, 'kingdomWars:yue-jin')).toBe(3); // 3 + 4
+    expect(maxHpOf('kingdomWars:yue-jin', DENG)).toBe(4); // 4 + 4
+    expect(maxHpOf(DENG, 'kingdomWars:zhen-ji')).toBe(3); // 3 + 3
+    expect(maxHpOf('kingdomWars:zhen-ji', DENG)).toBe(3); // 3 + 4
+  });
+
+  describe('Military Farm', () => {
+    const h6 = (generals: TableOptions['generals']) => table({ 'seat-a:stash': farms(2) }, { seats: 6, generals });
+    const toD = (s: GameState) => seatDistance(s, 'seat-a', 'seat-d', registry);
+
+    it('asks once per card lost outside his turn; a card that is not a heart becomes a Farm, a heart does not', () => {
+      const pileOf = [card('j1', 'shan', 'spade'), card('j2', 'shan', 'heart')];
+      const base = table({ drawPile: pileOf, 'seat-a:hand': [card('a1', 'sha'), card('a2', 'sha')] }, { generals: main, owner: 'seat-b' });
+      let s = h.run(base, [{ kind: 'DiscardZoneEffect', zoneId: 'seat-a:hand' }]);
+      expect(askedAbout(s)).toBe('military-farm');
+      s = h.use(s);
+      expect(ids(s, 'seat-a:stash')).toEqual(['j1']);
+      expect(askedAbout(s)).toBe('military-farm');
+      s = h.use(s);
+      expect(ids(s, 'seat-a:stash')).toEqual(['j1']);
+      expect(s.pendingChoice).toBeUndefined();
+    });
+
+    it('keeps the Farms while he is face down, and counts them again once he is face up', () => {
+      const s = h6(main);
+      expect(toD(s)).toBe(1);
+      const down = h.run(s, [{ kind: 'HideGeneralEffect', seatId: 'seat-a', slot: 'main' }]);
+      expect(ids(down, 'seat-a:stash')).toEqual(['f1', 'f2']);
+      expect(toD(down)).toBe(3);
+      expect(toD(h.run(down, [{ kind: 'RevealGeneralEffect', seatId: 'seat-a', slot: 'main' }]))).toBe(1);
+    });
+  });
+
+  describe('Swift Raid', () => {
+    const offered = (s: GameState) =>
+      h.legal(s, 'seat-a').flatMap((a) => (a.kind === 'UseConversionAction' && a.via.conversionId === raid ? a.targets.map((t) => (t.kind === 'seat' ? t.seatId : '')) : []));
+    const x = card('x', 'sha');
+    const everyoneHolds = { 'seat-b:hand': [card('xb', 'sha')], 'seat-c:hand': [x], 'seat-d:hand': [card('xd', 'sha')] };
+
+    it('uses a Farm as Steal in his Play Phase, with no awakening', () => {
+      let s = h.convert(table({ 'seat-a:stash': farms(2), 'seat-b:hand': [x] }, { generals: main }), 'seat-a', raid, 'seat-b');
+      expect(s.pendingSelection!.eligibleIds).toEqual(['f1', 'f2']);
+      s = h.choose(h.select(s, 'f2'), 'hand');
+      expect(handIds(s, 'seat-a')).toEqual(['x']);
+      expect(ids(s, 'seat-a:stash')).toEqual(['f1']);
+      expect(ids(s, 'discardPile')).toEqual(['f2']);
+    });
+
+    it('reads the distance before the Farm leaves: the last Farm reaches a player at distance 2', () => {
+      const s = table({ 'seat-a:stash': farms(1), ...everyoneHolds }, { generals: main });
+      expect(offered(s)).toEqual(['seat-b', 'seat-c', 'seat-d']);
+      const taken = h.choose(h.select(h.convert(s, 'seat-a', raid, 'seat-c'), 'f1'), 'hand');
+      expect(handIds(taken, 'seat-a')).toEqual(['x']);
+    });
+
+    it('is not offered with no Farm, nor as Deputy General', () => {
+      expect(offered(table(everyoneHolds, { generals: main }))).toEqual([]);
+      expect(offered(table({ 'seat-a:stash': farms(1), ...everyoneHolds }, { generals: deputy }))).toEqual([]);
+    });
+
+    it('from a face-down Deng Ai: his Farms do not bring anyone closer, and the use reveals him', () => {
+      const s = hidden(table({ 'seat-a:stash': farms(1), ...everyoneHolds }, { generals: main }), 'seat-a');
+      expect(offered(s)).toEqual(['seat-b', 'seat-d']);
+      const used = h.select(h.convert(s, 'seat-a', raid, 'seat-b'), 'f1');
+      expect(used.seats[0].generals!.main.revealed).toBe(true);
+      expect(used.seats[0].generals!.deputy!.revealed).toBe(false);
+    });
+
+    it('from the Deputy slot a face-down Deng Ai cannot be revealed with it', () => {
+      expect(offered(hidden(table({ 'seat-a:stash': farms(1), ...everyoneHolds }, { generals: deputy }), 'seat-a'))).toEqual([]);
+    });
+  });
+
+  describe('Grain Supply', () => {
+    const k = harness(kwMode);
+    const damage = (seatId: string, amount = 1) => ({ kind: 'DamageEffect' as const, damage: { source: null, target: { kind: 'seat' as const, seatId }, amount, nature: 'normal' as const, cause: {} } });
+    // seat-a is Deng Ai (Wei), seat-c of his Kingdom, seat-b (Shu) and seat-d (Qun) are not.
+    const grain = (cards: Record<string, ReturnType<typeof card>[]> = {}, o: TableOptions = {}) =>
+      table({ 'seat-a:stash': farms(2), ...cards }, { generals: deputy, kingdoms: { 'seat-c': 'Wei' }, owner: 'seat-b', ...o });
+
+    it('after a player of his Kingdom takes damage, he may give them a Farm of his choice', () => {
+      let s = h.run(grain(), [damage('seat-c')]);
+      expect(askedAbout(s)).toBe(supply);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { targetSeatId: 'seat-c' } });
+      s = h.use(s);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'pick' });
+      expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['f1', 'f2']);
+      s = h.choose(s, 'f2');
+      expect(handIds(s, 'seat-c')).toEqual(['f2']);
+      expect(ids(s, 'seat-a:stash')).toEqual(['f1']);
+      expect(abilityLog(s)).toMatchObject([{ outcome: 'gave-farm', targetSeatId: 'seat-c' }]);
+    });
+
+    it('may give one to himself, and Don’t gives nothing', () => {
+      const s = h.run(grain(), [damage('seat-a')]);
+      expect(handIds(h.choose(h.use(s), 'f1'), 'seat-a')).toEqual(['f1']);
+      expect(ids(h.decline(s), 'seat-a:stash')).toEqual(['f1', 'f2']);
+    });
+
+    it('asks once for 2 damage, and once for each damage', () => {
+      const once = h.decline(h.run(grain(), [damage('seat-c', 2)]));
+      expect(once.pendingChoice).toBeUndefined();
+      let twice = h.decline(h.run(grain(), [damage('seat-c'), damage('seat-c')]));
+      expect(askedAbout(twice)).toBe(supply);
+      twice = h.decline(twice);
+      expect(twice.pendingChoice).toBeUndefined();
+    });
+
+    it('is not asked for no damage, for HP loss, with no Farm, or as Main General', () => {
+      expect(askedAbout(h.run(grain(), [damage('seat-c', 0)]))).toBeNull();
+      expect(askedAbout(h.run(grain(), [{ kind: 'LoseHpEffect', seatId: 'seat-c', amount: 1 }]))).toBeNull();
+      expect(askedAbout(h.run(grain({ 'seat-a:stash': [] }), [damage('seat-c')]))).toBeNull();
+      expect(askedAbout(h.run(grain({}, { generals: main }), [damage('seat-c')]))).toBeNull();
+    });
+
+    it('is not asked for a foe, an Ambitionist, or a player with no Kingdom shown', () => {
+      expect(askedAbout(h.run(grain(), [damage('seat-b')]))).toBeNull();
+      expect(askedAbout(h.run(seated(grain(), 'seat-c', { allegiance: 'ambitionist' }), [damage('seat-c')]))).toBeNull();
+      expect(askedAbout(h.run(hidden(grain(), 'seat-c'), [damage('seat-c')]))).toBeNull();
+    });
+
+    it('as an Ambitionist he is asked for himself only', () => {
+      const s = seated(grain(), 'seat-a', { allegiance: 'ambitionist' });
+      expect(askedAbout(h.run(s, [damage('seat-c')]))).toBeNull();
+      expect(askedAbout(h.run(s, [damage('seat-a')]))).toBe(supply);
+    });
+
+    it('damage that brings to dying asks after the rescue, once', () => {
+      let s = k.run(grain({ 'seat-c:hand': [card('p', 'peach', 'heart')] }, { hp: { 'seat-c': 1 } }), [damage('seat-c')]);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'dying', seatId: 'seat-c' });
+      expect(s.pendingChoice).toBeUndefined();
+      s = k.respond(s, 'p');
+      expect(askedAbout(s)).toBe(supply);
+      s = k.choose(k.use(s), 'f1');
+      expect(handIds(s, 'seat-c')).toEqual(['f1']);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('is not asked when the damaged player dies', () => {
+      const s = k.pass(k.run(grain({}, { hp: { 'seat-c': 1 } }), [damage('seat-c')]));
+      expect(s.seats[2].eliminated).toBe(true);
+      expect(s.log.some((e) => e.kind === 'ChoiceMadeEvent')).toBe(false);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('a rescue after HP loss does not ask, even when damage came before it', () => {
+      let s = k.decline(k.run(grain({ 'seat-c:hand': [card('p', 'peach', 'heart')] }, { hp: { 'seat-c': 2 } }), [damage('seat-c')]));
+      s = k.run(s, [{ kind: 'LoseHpEffect', seatId: 'seat-c', amount: 1 }]);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'dying' });
+      expect(askedAbout(k.respond(s, 'p'))).toBeNull();
+    });
+
+    describe('between the damage and the answer', () => {
+      // seat-a is a damaged Guo Jia, whose own ask comes first; seat-c is Deng Ai.
+      const waiting = () =>
+        h.run(
+          table({ 'seat-c:stash': farms(1), drawPile: pile }, { generals: { 'seat-a': ['kingdomWars:guo-jia', 'filler-meng-huo'], 'seat-c': ['filler-meng-huo', DENG] }, kingdoms: { 'seat-c': 'Wei' }, owner: 'seat-b' }),
+          [damage('seat-a')]
+        );
+
+      it('the ask waits its turn', () => {
+        const s = waiting();
+        expect(askedAbout(s)).toBe('kingdomWars:bequeathed-strategy');
+        expect(askedAbout(h.decline(s))).toBe(supply);
+      });
+
+      it('is dropped when the player has died, or the last Farm has gone', () => {
+        expect(askedAbout(h.decline(seated(waiting(), 'seat-a', { eliminated: true })))).toBeNull();
+        const s = waiting();
+        const bare = { ...s, zones: s.zones.map((z) => (z.id === 'seat-c:stash' ? { ...z, cards: [] } : z)) };
+        expect(askedAbout(h.decline(bare))).toBeNull();
+      });
+
+      it('gives nothing when the player died, or the last Farm went, while he was asked', () => {
+        const s = h.decline(waiting());
+        expect(h.use(seated(s, 'seat-a', { eliminated: true })).pendingChoice).toBeUndefined();
+        const bare = { ...s, zones: s.zones.map((z) => (z.id === 'seat-c:stash' ? { ...z, cards: [] } : z)) };
+        expect(h.use(bare).pendingChoice).toBeUndefined();
+      });
+    });
+
+    describe('while he is face down', () => {
+      it('is asked, and using it reveals him, then he gives a Farm', () => {
+        const s = h.use(h.run(hidden(grain(), 'seat-a'), [damage('seat-c')]));
+        expect(s.seats[0].generals!.deputy!.revealed).toBe(true);
+        expect(s.seats[0].generals!.main.revealed).toBe(false);
+        expect(handIds(h.choose(s, 'f1'), 'seat-c')).toEqual(['f1']);
+      });
+
+      it('gives nothing when the reveal makes him an Ambitionist, except to himself', () => {
+        // seat-c and seat-d already hold both places of Wei.
+        const full = seated(seated(hidden(grain({}, { kingdoms: { 'seat-c': 'Wei', 'seat-d': 'Wei' } }), 'seat-a'), 'seat-c', { allegiance: 'kingdom' }), 'seat-d', { allegiance: 'kingdom' });
+        const other = k.use(k.run(full, [damage('seat-c')]));
+        expect(other.seats[0].allegiance).toBe('ambitionist');
+        expect(other.pendingChoice).toBeUndefined();
+        expect(ids(other, 'seat-a:stash')).toEqual(['f1', 'f2']);
+        const self = k.use(k.run(full, [damage('seat-a')]));
+        expect(self.seats[0].allegiance).toBe('ambitionist');
+        expect(handIds(k.choose(self, 'f1'), 'seat-a')).toEqual(['f1']);
+      });
+
+      it('in the Main slot he is not asked', () => {
+        expect(askedAbout(h.run(hidden(grain({}, { generals: main }), 'seat-a'), [damage('seat-c')]))).toBeNull();
+      });
+    });
+  });
+
+  describe('beside Zhen Ji, whose judged cards wait in the same pile', () => {
+    // seat-d's turn ends and seat-a's starts: Goddess Luo judges a black card, then a red one.
+    const afterLuo = (generals: [string, string]) => {
+      const start = h.settle(
+        table({ 'seat-a:stash': farms(1), 'seat-b:hand': [card('x', 'sha')], drawPile: [card('b1', 'sha', 'spade'), card('r1', 'shan', 'heart'), ...pile] }, { generals: { 'seat-a': generals }, owner: 'seat-d', phase: 'End' })
+      );
+      const waiting = h.use(start);
+      expect(ids(waiting, 'seat-a:stash')).toEqual(['f1', 'b1']);
+      // While her card waits there, neither skill can be used.
+      expect(getLegalActions(waiting, 'seat-a', registry).every((a) => a.kind === 'ChooseOptionAction')).toBe(true);
+      const s = h.use(waiting);
+      expect(s.phase).toBe('Play');
+      expect(handIds(s, 'seat-a')).toContain('b1');
+      return s;
+    };
+
+    it('Swift Raid uses only Farms', () => {
+      expect(h.convert(afterLuo([DENG, 'kingdomWars:zhen-ji']), 'seat-a', raid, 'seat-b').pendingSelection!.eligibleIds).toEqual(['f1']);
+    });
+
+    it('Grain Supply gives only Farms', () => {
+      const s = h.use(h.run(afterLuo(['kingdomWars:zhen-ji', DENG]), hit(1)));
+      expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(['f1']);
+    });
   });
 });

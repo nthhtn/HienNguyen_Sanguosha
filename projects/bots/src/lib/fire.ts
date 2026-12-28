@@ -23,15 +23,15 @@ const worn = (view: GameState, seat: Seat) => view.zones.find((z) => z.id === se
 const rides = (view: GameState, seat: Seat, registry: ContentRegistry, slot: 'defensiveMount' | 'offensiveMount') =>
   worn(view, seat).some((c) => registry.cards.get(c.definitionId)?.equipSlot === slot);
 
-// `from`'s revealed Generals' distance modifiers (Horsemanship: -1); none from a General that lost its skills.
-const skillDistance = (from: Seat, registry: ContentRegistry) =>
+// `from`'s revealed Generals' distance modifiers (Horsemanship: -1; Military Farm: -1 per Farm); none from a General that lost its skills.
+const skillDistance = (view: GameState, from: Seat, registry: ContentRegistry) =>
   (['main', 'deputy'] as const)
     .filter((slot) => !slotSilenced(from, slot))
     .flatMap((slot) => {
       const general = from.generals?.[slot];
       return general?.revealed ? slotSkills(registry.generals.get(general.generalDefinitionId), slot) : [];
     })
-    .reduce((sum, s) => sum + (s.modifiers?.distanceToOthers ?? 0), 0);
+    .reduce((sum, s) => sum + (s.modifiers?.distanceToOthers ?? 0) + (s.modifiers?.distanceToOthersFrom?.(view, from.id) ?? 0), 0);
 
 // The distance from `from` to `to`, as content measures it for targeting.
 function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegistry): number {
@@ -40,7 +40,7 @@ function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegist
   if (i < 0) return Infinity;
   const ring = Math.min(i, order.length - i);
   const horses = (rides(view, to, registry, 'defensiveMount') ? 1 : 0) - (rides(view, from, registry, 'offensiveMount') ? 1 : 0);
-  return Math.max(1, ring + horses + skillDistance(from, registry) + distanceAura(view, from.id, to.id, registry));
+  return Math.max(1, ring + horses + skillDistance(view, from, registry) + distanceAura(view, from.id, to.id, registry));
 }
 
 // How far `seat` reaches: its worn Weapon's range, else 1.

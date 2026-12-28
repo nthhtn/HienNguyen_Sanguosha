@@ -67,13 +67,15 @@ describe('simulation: Guozhan games with the Formation rules', () => {
       let prev: GameState = initial;
       let besieged: ReadonlySet<string> = new Set();
       const broken = new Set<string>();
-      // The max HP of every seat as it takes its Generals, worked out here: half the printed HP, 1 less for a Main that pays.
+      // The max HP of every seat as it takes its Generals, worked out here: half the printed HP, 1 less for a General that pays in
+      // the slot it takes. Read off the printed skills, not the engine's own helper.
       const checkMaxHp = (next: GameState) => {
         for (const seat of next.seats) {
           if (!seat.generals?.deputy || prev.seats.find((s) => s.id === seat.id)?.generals) continue;
           const [main, deputy] = [seat.generals.main, seat.generals.deputy].map((g) => registry.generals.get(g.generalDefinitionId)!);
+          const pays = ({ skills }: GeneralDefinition, slot: 'main' | 'deputy') => (skills.some((s) => s.halfHpCost === true && s.slotOnly === slot) ? 1 : 0);
           const printed = main.maxHp + deputy.maxHp;
-          const expected = Math.floor((printed - (main.skills.includes(mainOnly) ? 1 : 0)) / 2);
+          const expected = Math.floor((printed - pays(main, 'main') - pays(deputy, 'deputy')) / 2);
           if (seat.maxCombinedHp !== expected) broken.add(`${seat.id} has ${seat.maxCombinedHp} max HP, not ${expected}`);
           if (seat.maxCombinedHp < Math.floor(printed / 2)) counts['seats that paid half an HP']++;
         }

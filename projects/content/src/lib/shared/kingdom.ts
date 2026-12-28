@@ -76,6 +76,13 @@ export function ownGroup(state: GameState, owner: GeneralOwner, registry: Conten
   return state.seats.find((x) => x.id === owner.seatId)?.allegiance === 'ambitionist' ? `ambitionist:${owner.seatId}` : ownKingdom(state, owner, registry);
 }
 
+/** Whether `seatId` is "a player of your Kingdom" to `owner`'s skill: the owner's own seat always, else one showing the owner's group. */
+export function isOfOwnersKingdom(state: GameState, owner: GeneralOwner, seatId: string, registry: ContentRegistry): boolean {
+  if (seatId === owner.seatId) return true;
+  const own = ownGroup(state, owner, registry);
+  return own !== null && exposedGroup(state, seatId) === own;
+}
+
 export type KingdomSize = 'big' | 'small';
 
 /** The groups (exposedGroup strings) that are big Kingdoms now: the largest shown, if it has 2 or more living players; ties are all big. A shown player with an `onlyBigKingdom` ability (Jade Seal) makes its own the only one. */

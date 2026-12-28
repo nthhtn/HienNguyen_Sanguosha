@@ -34,6 +34,7 @@ export const CLEARED_WORDING: Readonly<Record<string, readonly string[]>> = {
   'zhang-he': ['巧变'],
   'zhang-liao': ['突击'],
   'zhen-ji': ['倾国'],
+  'deng-ai': ['屯田'],
   'sun-shangxiang': ['结姻'],
   'xiao-qiao': ['天香', '红颜'],
   'zhou-yu': ['英姿', '反间'],

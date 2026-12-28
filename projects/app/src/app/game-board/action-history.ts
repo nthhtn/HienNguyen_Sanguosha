@@ -456,6 +456,8 @@ export function actionHistory(
           action(tr('history.movedCard', { owner, target: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'farmed') {
           action(tr('history.farmed', { owner, ability }));
+        } else if (event.outcome === 'gave-farm' && event.targetSeatId) {
+          action(tr('history.gaveFarm', { owner, ability, target: name(event.targetSeatId) }));
         } else if (event.outcome === 'awakened') {
           action(tr('history.awakened', { owner, ability }));
         } else if (event.outcome === 'paid' && event.targetSeatId) {

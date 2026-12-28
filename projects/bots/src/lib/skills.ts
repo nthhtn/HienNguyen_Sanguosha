@@ -228,6 +228,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Justice and Mercy: a card only for himself or an ally.
     case 'justice-and-mercy':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Grain Supply: a Farm only for himself or an ally.
+    case 'kingdomWars:grain-supply':
+      return !!target && (target.id === me.id || isAlly(me, target, view));
     // Enemy Foresight: a free card to file; spend one only on a foe's Play Phase (the ask naming it).
     case 'enemy-foresight':
       return !target || (target.id !== me.id && !isAlly(me, target, view));
@@ -739,6 +742,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const worth = (id: string) => keepRank(view, registry, id);
       return fitting.reduce((best, o) => (worth(o.id) > worth(best.id) ? o : best)).id;
     }
+    // Grain Supply: the most useful Farm.
+    case 'kingdomWars:grain-supply':
+      return leastUseful(view, registry, choice.options.map((o) => o.id)).at(-1) ?? null;
     // Winning Hearts: every heart is worth taking.
     case 'winning-hearts':
       return 'take';

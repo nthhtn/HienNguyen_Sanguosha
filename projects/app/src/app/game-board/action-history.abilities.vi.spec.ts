@@ -73,6 +73,7 @@ const rows: Row[] = [
   ['skipped, an unknown phase', 'skipped-start', false, null, 'Seat 0 skipped their Start Phase with Axe', 'Người chơi 0 bỏ qua giai đoạn Start của mình bằng Axe'],
   ['moved-card', 'moved-card', true, null, 'Seat 0 moved a card to Seat 1 (Axe)', 'Người chơi 0 chuyển một lá bài cho Người chơi 1 (Axe)'],
   ['farmed', 'farmed', false, null, "Seat 0's Axe: the judged card becomes a Farm", 'Axe của Người chơi 0: lá phán xét trở thành Điền'],
+  ['gave-farm', 'gave-farm', true, null, "Seat 0's Axe: Seat 1 takes a Farm into their hand", 'Axe của Người chơi 0: Người chơi 1 nhận một Điền vào tay'],
   ['awakened', 'awakened', false, null, 'Seat 0 awakened: Axe', 'Người chơi 0 thức tỉnh: Axe'],
   ['paid', 'paid', true, null, "Seat 1 discarded a Basic card for Seat 0's Axe", 'Người chơi 1 bỏ một lá bài Cơ bản cho Axe của Người chơi 0'],
   ['extra-turn', 'extra-turn', true, null, 'Seat 0 gave Seat 1 an extra turn (Axe)', 'Người chơi 0 cho Người chơi 1 thêm một lượt (Axe)'],

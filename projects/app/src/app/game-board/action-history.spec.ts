@@ -664,6 +664,7 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('clever-change', 'skipped-discard')).toEqual(['Seat 0 skipped their Discard Phase with Clever Change']);
       expect(line('clever-change', 'moved-card', 'seat-1')).toEqual(['Seat 0 moved a card to Seat 1 (Clever Change)']);
       expect(line('military-farm', 'farmed')).toEqual(["Seat 0's Military Farm: the judged card becomes a Farm"]);
+      expect(line('kingdomWars:grain-supply', 'gave-farm', 'seat-1')).toEqual(["Seat 0's Grain Supply: Seat 1 takes a Farm into their hand"]);
       expect(line('strategic-pass', 'awakened')).toEqual(['Seat 0 awakened: Strategic Pass']);
       expect(line('pleasure', 'paid', 'seat-1')).toEqual(["Seat 1 discarded a Basic card for Seat 0's Pleasure"]);
       expect(line('decentralization', 'extra-turn', 'seat-1')).toEqual(['Seat 0 gave Seat 1 an extra turn (Decentralization)']);

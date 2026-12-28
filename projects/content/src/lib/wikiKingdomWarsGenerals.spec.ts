@@ -58,6 +58,19 @@ describe('recordsShown', () => {
   });
 });
 
+describe('Deng Ai of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with his slot tags', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('deng-ai');
+    const dengAi = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'deng-ai')!;
+    expect(dengAi).toMatchObject({ kingdom: 'Wei', maxHp: 4, skillsWorking: true, partners: [], differenceNote: 'Military Farm is the same. Swift Raid and Grain Supply replace the awakened skill.' });
+    expect(dengAi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Military Farm', 'worksAsIdentity', []],
+      ['Swift Raid', 'worksAsKingdomWars', ['mainOnly']],
+      ['Grain Supply', 'worksAsKingdomWars', ['deputyOnly']],
+    ]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

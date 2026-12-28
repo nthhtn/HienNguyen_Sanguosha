@@ -376,7 +376,8 @@ function acceptedOf(pool: CardInstance[], state: GameState, seatId: string, conv
 
 // The cards `seatId` may use for `conversion` in a play at `targets`: those
 // whose leaving still leaves the targets legal (a worn horse or Crossbow the
-// play needs can't be the card used).
+// play needs can't be the card used). A card of the stash is read in its place:
+// the targets are chosen before it leaves, so what it does there still counts.
 export function playConversionCards(state: GameState, seatId: string, conversion: Conversion, targets: Target[], registry: ContentRegistry): CardInstance[] {
   const handVia = conversionVia(conversion, state, seatId, registry);
   const under = underTreasureIds(state, seatId);
@@ -388,7 +389,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
     // A hand card for a pick of several: the pick is read with the hand as it
     // is (Sky Scorcher's "last hand cards"); a worn card must not be needed.
     if (pick && !wornIds.has(card.instanceId) && targets.length > 0) return fitsPick(pick, targets);
-    const without: GameState = { ...state, zones: state.zones.map((z) => ({ ...z, cards: z.cards.filter((c) => c.instanceId !== card.instanceId) })) };
+    const without: GameState = conversion.from === 'stash' ? state : { ...state, zones: state.zones.map((z) => ({ ...z, cards: z.cards.filter((c) => c.instanceId !== card.instanceId) })) };
     if (pick) return targetsAllowed(without, seatId, '', conversion.as, targets, registry, via);
     return legalTargetListsFor(without, seatId, '', conversion.as, registry, via).some((t) => sameValue(t, targets));
   });

@@ -30,6 +30,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'lament', 'first-aid', 'green-vesicle', 'kingdomWars:descend-into-chaos', 'kingdomWars:double-edged',
   'kingdomWars:comity', 'kingdomWars:call-of-valour', 'kingdomWars:insanity-axe', 'sudden-attack',
   'kingdomWars:deathly-counsel', 'dueling-heroes',
+  'military-farm', 'kingdomWars:swift-raid', 'kingdomWars:grain-supply',
 ];
 
 // Ids the bot deliberately has no rule for, each with a one-line reason. Empty: nothing in the deck is unplayed.

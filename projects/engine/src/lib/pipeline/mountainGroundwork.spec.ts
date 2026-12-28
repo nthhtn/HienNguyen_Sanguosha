@@ -1,10 +1,10 @@
-import { advanceToDecision } from './resolve';
+import { advanceToDecision, resolve } from './resolve';
 import { getActiveSeatId } from '../rules/activeSeat';
 import { getLegalActions } from '../rules/legality';
 import { skillOf, skillsInPlay } from '../skills/generalSkills';
 import { gatherTriggeredSkills } from '../skills/triggers';
 import { advancePhaseOrTurn } from '../rules/phaseSequence';
-import { conversionCards } from '../rules/legality';
+import { conversionActions, conversionCards } from '../rules/legality';
 import { redactStateForSeat } from '../domain/redact';
 import { findSkill } from '../registry/lookup';
 import type { ContentRegistry, GameModeDefinition, SkillDefinition } from '../registry/types';
@@ -278,6 +278,24 @@ describe('Conversion.from stash', () => {
   it('offers only the stash cards, never the hand', () => {
     const conversion = { id: 'c', as: 'x', cards: 1 as const, from: 'stash' as const, when: 'play' as const };
     expect(conversionCards(table(), 'a', conversion, registry).map((c) => c.instanceId)).toEqual(['f1', 'f2']);
+  });
+
+  // 'reach' may be aimed at seat b only while its user's stash holds 2 cards.
+  const reach = { id: 'reach', name: 'Reach', category: 'tool' as const, play: () => [], legalPlayTargets: (s: GameState, { seatId }: { seatId: string }) => (s.zones.find((z) => z.id === `${seatId}:stash`)!.cards.length >= 2 ? [[{ kind: 'seat' as const, seatId: 'b' }]] : []) };
+  const withStashConversion: ContentRegistry = {
+    cards: new Map([...registry.cards, ['reach', reach]]),
+    generals: new Map([...registry.generals, ['g', { id: 'g', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'plain', conversions: [{ id: 'c', as: 'reach', cards: 1, from: 'stash', when: 'play' }] }] }]]),
+  };
+
+  it('reads the targets with the stash card still in place, on the offer and on the use', () => {
+    const ctx = { registry: withStashConversion, mode: stub };
+    const [action] = conversionActions(table(), 'a', ctx.registry);
+    expect(action?.targets).toEqual([{ kind: 'seat', seatId: 'b' }]);
+    const picking = resolve(table(), action, ctx).state;
+    expect(picking.pendingSelection?.eligibleIds).toEqual(['f1', 'f2']);
+    const used = resolve(picking, { kind: 'SelectAction', seatId: 'a', selectionId: picking.pendingSelection!.id, ids: ['f1'] }, ctx).state;
+    expect(used.log).toContainEqual(expect.objectContaining({ kind: 'CardPlayedEvent', seatId: 'a', targets: [{ kind: 'seat', seatId: 'b' }] }));
+    expect(used.zones.find((z) => z.id === 'a:stash')!.cards.map((c) => c.instanceId)).toEqual(['f2']);
   });
 });
 
