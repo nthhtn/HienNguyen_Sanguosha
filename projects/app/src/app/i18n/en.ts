@@ -1146,6 +1146,7 @@ export const en = {
   'wiki.pack.OKF2014': 'OKF2014',
   'wiki.pack.OKF2015': 'OKF2015',
   'wiki.pack.StrategicAdvantage': 'Strategic Advantage',
+  'wiki.pack.Formation': 'Formation',
   'wiki.tab.weapons': 'Weapons',
   'wiki.tab.armors': 'Armors',
   'wiki.tab.defensive-mount': 'Defensive Mount',

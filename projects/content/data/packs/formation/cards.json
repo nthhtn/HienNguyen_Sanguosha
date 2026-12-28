@@ -1,0 +1,15 @@
+{
+  "pack": "formation",
+  "cards": [
+    {
+      "id": "dragon-phoenix",
+      "nameZh": "飞龙夺凤",
+      "name": "Dragon Phoenix",
+      "category": "equipment",
+      "subtype": "weapon",
+      "range": 2,
+      "mount": null,
+      "text": "When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards."
+    }
+  ]
+}

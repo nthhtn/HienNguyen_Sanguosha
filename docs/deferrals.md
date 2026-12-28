@@ -592,6 +592,7 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - **Films.** All 17 skills, in 2 languages: 34 films. They are made in pull request 4.
   - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
+  - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead.
 
 | General | Picture | Death voice |
 |---|---|---|

@@ -22,9 +22,9 @@ describe('simulation: Guozhan games with Lords', () => {
   it('plays seeded games to a result with no engine error, no leak, no misplaced card and no broken invariant', () => {
     const registry = registryWithLords();
     const failures: string[] = [];
-    // What the rules of a Lord did, over all the games. No Ambitionist rejoins here: a Kingdom is rarely full before the first
-    // turn of every seat is over (the prepared games below cover it).
-    const counts = { 'Lords revealed': 0, 'Kingdoms over the cap': 0, 'left without a Lord': 0, 'Lords who died': 0, 'wins with a Lord': 0 };
+    // What the rules of a Lord did, over all the games. No Ambitionist rejoins here and hardly any Kingdom passes the cap: a
+    // Kingdom is rarely full before the first turn of every seat is over (the prepared games below cover both).
+    const counts = { 'Lords revealed': 0, 'left without a Lord': 0, 'Lords who died': 0, 'wins with a Lord': 0 };
     for (let seed = 1; seed <= 40; seed++) {
       const numSeats = [4, 6, 8, 10][seed % 4];
       const kind = seed % 8 < 4 ? 'rule-based' : 'random';
@@ -53,8 +53,6 @@ describe('simulation: Guozhan games with Lords', () => {
         for (const violation of checkInvariants(finalState, registry)) broken.add(violation);
         for (const problem of broken) failures.push(`${where}: ${problem}`);
         if (!finalState.result) failures.push(`${where}: no result in 20000 actions`);
-        const held = (k: string) => finalState.seats.filter((s) => s.kingdom === k && s.allegiance === 'kingdom').length;
-        if (KINGDOMS.some((k) => held(k) > Math.floor(numSeats / 2))) counts['Kingdoms over the cap']++;
         if (finalState.seats.some((s) => s.generals?.main.lord && isInPlay(s) && finalState.result?.winningSeatIds.includes(s.id))) counts['wins with a Lord']++;
       } catch (e) {
         failures.push(`${where}: engine error ${(e as Error).message}`);
@@ -104,6 +102,9 @@ describe('simulation: Guozhan games with Lords', () => {
     });
     expect([...problems, ...checkInvariants(finalState, registry)]).toEqual([]);
     expect(rejoined).toBe(1);
+    // The rule-based game ends with Shu over the cap of 3, which the checks above accept; in the random one its Lord dies.
+    const held = finalState.seats.filter((s) => s.kingdom === 'Shu' && s.allegiance === 'kingdom').length;
+    expect([held > 3, lordFallen(finalState, 'Shu')]).toEqual(kind === 'rule-based' ? [true, false] : [false, true]);
     expect(finalState.result).not.toBeNull();
   }, 120_000);
 });

@@ -32,6 +32,17 @@ const ask = (abilityId: string, targetSeatId?: string): PendingChoice => ({
 const asked: Action[] = ['use', 'decline'].map((optionId) => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'ask', optionId }));
 
 describe('describeAsk', () => {
+  it('Dragon Phoenix: the ask names the target, and its target picks with the usual words', () => {
+    const phoenix = 'dragon-phoenix';
+    expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked)).toMatchObject({ title: 'Dragon Phoenix', hint: 'Make Seat 1 discard a card?' });
+    expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked, makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Phi Long Đoạt Phượng', hint: 'Bắt Người chơi 1 bỏ một lá bài?' });
+    const pendingSelection: PendingSelection = {
+      id: 'pick', seatId: 'seat-0', reason: { kind: 'ability', owner: { ...owner, seatId: 'seat-1' }, abilityId: phoenix }, of: 'cards', eligibleIds: ['p1', 's2'], min: 1, max: 1, then: { kind: 'discard' },
+    };
+    const template: Action = { kind: 'SelectAction', seatId: 'seat-0', selectionId: 'pick', ids: [] };
+    expect(describeSelection(state({ pendingSelection }), 'seat-0', [template])).toMatchObject({ title: 'Dragon Phoenix', prompt: 'Choose 1 card to discard', confirmLabel: 'Discard', cancel: null });
+  });
+
   it('an ask about a card names the card and its target, the viewer too; with a hidden General it says what using it does', () => {
     const cardAsk = (target: string, reveals?: 'main'): PendingChoice => ({
       id: 'ask', seatId: 'seat-0', verb: 'use',

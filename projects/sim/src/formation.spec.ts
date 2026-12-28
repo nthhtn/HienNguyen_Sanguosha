@@ -54,7 +54,7 @@ describe('simulation: Guozhan games with the Formation rules', () => {
     const sizes = [2, 4, 6, 8, guozhanMaxSeats(registry, 'kingdomWars', ['formation'])];
     const failures: string[] = [];
     // What the pack's rules did, over all the games.
-    const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0 };
+    const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0, 'cards discarded for Dragon Phoenix': 0, 'hand cards taken with Dragon Phoenix': 0 };
     const rows: string[] = [];
     // 30 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
     for (let seed = 1; seed <= 30; seed++) {
@@ -98,6 +98,10 @@ describe('simulation: Guozhan games with the Formation rules', () => {
         checkCardPlacement(next, registry).forEach((v) => broken.add(v));
         checkMaxHp(next);
         checkShan(next);
+        for (const e of next.log.slice(prev.log.length)) {
+          if (e.kind === 'SelectionMadeEvent' && e.reason.kind === 'ability' && e.reason.abilityId === 'dragon-phoenix') counts['cards discarded for Dragon Phoenix']++;
+          if (e.kind === 'AbilityUsedEvent' && e.abilityId === 'dragon-phoenix' && e.outcome === 'took-hand-card') counts['hand cards taken with Dragon Phoenix']++;
+        }
         const now = besiegedSeatIds(next, registry);
         counts['players besieged'] += [...now].filter((id) => !besieged.has(id)).length;
         besieged = now;

@@ -11,10 +11,10 @@ const deckCardIds = (): string[] => {
   return [...new Set<string>(deck.entries.map((e: { cardId: string }) => e.cardId))];
 };
 
-// The pack's cards the registry has: one of a later part is not required until it is registered.
+// The packs' cards the registry has: one of a later part is not required until it is registered.
 const packIds = (): string[] => {
   const { cards } = buildContentRegistry();
-  return packDeckEntries('strategicAdvantage').map((e) => e.cardId).filter((id) => cards.has(id));
+  return ['strategicAdvantage', 'formation'].flatMap(packDeckEntries).map((e) => e.cardId).filter((id) => cards.has(id));
 };
 
 const decisionSkillIds = (): string[] => {

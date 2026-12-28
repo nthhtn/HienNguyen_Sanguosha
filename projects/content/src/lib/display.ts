@@ -182,6 +182,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'eight-trigrams': 'Judge: on red, it counts as a Dodge',
   breastplate: 'Discard it to prevent the damage',
   'gender-swords': "{target} discards a hand card or lets you draw 1 card",
+  'dragon-phoenix': 'Make {target} discard a card?',
   axe: 'Discard 2 cards to make your Slash hit {target}',
   'green-dragon-blade': 'Play another Slash at {target}',
   'ice-sword': "Prevent the damage and discard 2 of {target}'s cards instead",

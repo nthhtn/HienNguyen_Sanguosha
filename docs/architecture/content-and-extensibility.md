@@ -94,6 +94,7 @@ An add-on pack can hold cards of its own. Strategic Advantage
   - The pack's printings follow the deck's own for the same card.
   - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` checks that none is missing.
   - With no pack ticked, the list, its order and the shuffle are those of the deck alone.
+  - A pack with no folder under `data/packs/` deals no card.
   - Strategic Advantage deals all 52 of its cards. A printing with `alliance: true` keeps the mark on its `CardInstance`.
 - **Alliance marks.** `allianceGiftRule` (`shared/alliance.ts`) is the registry's `allianceGift`: How many marked cards may be given, how often, who may receive them and whether the giver draws. A deck with no marked card is never offered it.
 - **The Treasure slot.** Two cards, Jade Seal and Wooden Ox (`cards/equipment/`), use `equipSlot: 'treasure'`. Guozhan's setup gives each seat the pile under it (`Seat.underTreasure`) only when the deck holds a Treasure.
@@ -104,7 +105,7 @@ An add-on pack can hold cards of its own. Strategic Advantage
 
 ## Kingdom Wars packs that bring Generals
 
-An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formation`) is the first: 8 Generals, two per Kingdom. Its Lord comes in a later part. Spec: [Trận (Formation) pack](../superpowers/specs/2026-12-28-formation-pack-design.md).
+An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formation`) is the first: 8 Generals, two per Kingdom, and one card of its own, Dragon Phoenix (`data/packs/formation/`). Its Lord comes in a later part. Spec: [Trận (Formation) pack](../superpowers/specs/2026-12-28-formation-pack-design.md).
 
 - **Data.** A Kingdom Wars record with a `pack` field, written by hand in two places: `data/decks/kingdom-wars/generals/<force>/<id>.json` and the identical object in `generals.json`. The `add-general` skill has the steps.
 - **Registration.** The pack is an add-on in `PACKS`, as a pack with cards is. `kingdomWarsGeneralDefinition` ([registry.ts](../../projects/content/src/lib/registry.ts)) copies the record's `pack` to the `GeneralDefinition`.
@@ -329,7 +330,7 @@ keeps three ideas apart, plus two notes:
 - **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
 - **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.
   - **Base pack.** Names a deck (`PACKS[*].deckId`) and decides the deck of a room: `kingdomWars` and `identity`.
-  - **Add-on pack.** Extends one deck (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) was the first, and it extends the `identity` deck only. `okf` and `god` add Generals; `strategicAdvantage` adds cards to the Kingdom Wars deck (see "Add-on packs that bring cards"), and `formation` adds Generals to it (see "Kingdom Wars packs that bring Generals").
+  - **Add-on pack.** Extends one deck (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) was the first, and it extends the `identity` deck only. `okf` and `god` add Generals; `strategicAdvantage` adds cards to the Kingdom Wars deck (see "Add-on packs that bring cards"), and `formation` adds Generals and one weapon to it (see "Kingdom Wars packs that bring Generals").
   - **Tagging.** A General of an add-on pack has `pack: 'okf'` and a release `year` in its data file; an untagged General is a base Identity General.
   - **Choosing.** `GameRules.addOnPackIds` lists the enabled add-ons; `identityPool(registry, addOnPackIds)` and the seat limits read it, and a game without it deals the base pool, so stored games keep their pool.
   - **Acceptance.** Identity accepts `okf`; Guozhan does not (`checkRoomSetup` answers `pack_not_accepted`); `okf` is development only (`production: false`) until the developer says otherwise.
@@ -369,6 +370,7 @@ Small optional fields, each absent unless a skill sets it, so stored games hash 
 - **`HealEffect.source`.** The seat that heals another seat, set by the code that heals (Peach Garden, Green Vesicle, Marriage, Lament, Amend); read by Fa Zheng's Grudge. A dying-round Peach is read from the log instead.
 - **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
 - **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
+- **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack).
 - **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.
 - **Ambush flags.** A turn flag naming the opponent (`ambushFlagOf`), read by the Sha target distance, the armor-ignore test and the Sha play limit; plays at the opponent are tallied under `AMBUSH_PLAYS`.
 - **`wouldStop` for the user.** Bots read a trigger's `stops` hook for the user's own seat too (Speechless wastes the Tools he uses).

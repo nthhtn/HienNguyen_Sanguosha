@@ -53,6 +53,7 @@ function wantsToUse(view: GameState, self: Seat, abilityId: string, targetSeatId
     case 'green-dragon-blade':
       return true;
     case 'axe':
+    case 'dragon-phoenix':
       return hostile;
     case 'ice-sword': {
       const wears = !!target && (view.zones.find((z) => z.id === target.equipped.zoneId)?.cards.length ?? 0) > 0;

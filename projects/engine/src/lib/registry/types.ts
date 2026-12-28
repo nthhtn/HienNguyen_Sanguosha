@@ -181,6 +181,9 @@ export interface SkillTrigger {
   //   Tears acts first).
   // - A General skill's: after every other General's skill (as a Play Phase begins, its owner may yet skip it).
   afterSkills?: true;
+  // A skill's or a worn card's trigger that resolves ahead of every other skill and worn card for the same point, behind the
+  // mode's triggers only (Dragon Phoenix).
+  beforeSkills?: true;
   // `registry` lets content read worn cards' abilities (e.g. Black Pommel).
   condition(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): boolean;
   effect(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): unknown[];

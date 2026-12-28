@@ -1145,6 +1145,7 @@ export const vi: Messages = {
   'wiki.pack.OKF2014': 'Nhất Tướng Thành Danh 2014',
   'wiki.pack.OKF2015': 'Nhất Tướng Thành Danh 2015',
   'wiki.pack.StrategicAdvantage': 'Thế Bị Thiên',
+  'wiki.pack.Formation': 'Trận',
   'wiki.tab.weapons': 'Vũ khí',
   'wiki.tab.armors': 'Giáp',
   'wiki.tab.defensive-mount': 'Tọa kỵ thủ',
