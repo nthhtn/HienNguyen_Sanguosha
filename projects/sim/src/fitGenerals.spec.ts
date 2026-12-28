@@ -1,5 +1,5 @@
 import { buildContentRegistry, pairKey } from 'content';
-import { collectSamples, fitPairs, fitValues, forceLifts, formatDeckTable, formatTable, K_PAIR } from './fitGenerals';
+import { collectSamples, dealtGeneralId, fitPairs, fitValues, forceLifts, formatDeckTable, formatTable, K_PAIR } from './fitGenerals';
 import type { PickSample } from './fitGenerals';
 
 // One Kingdom unless a test says otherwise: with a single force every force lift is 0.
@@ -186,6 +186,15 @@ describe('formatTable', () => {
     expect(text).toContain('npm run sim -- fit-generals 4 4 0');
     expect(text.indexOf("'a'")).toBeLessThan(text.indexOf("'b'"));
     expect(text).toContain('export const GENERAL_VALUES');
+  });
+});
+
+describe('dealtGeneralId', () => {
+  it('counts a Lord as the General he replaced, and any other General as itself', () => {
+    const general = (id: string, lordOf?: string) => ({ id, kingdom: 'Shu' as const, maxHp: 4, skills: [], ...(lordOf ? { lordOf } : {}) });
+    const registry = { cards: new Map(), generals: new Map([general('liege'), general('lord', 'liege')].map((g) => [g.id, g])) };
+    expect(dealtGeneralId('lord', registry)).toBe('liege');
+    expect(dealtGeneralId('liege', registry)).toBe('liege');
   });
 });
 

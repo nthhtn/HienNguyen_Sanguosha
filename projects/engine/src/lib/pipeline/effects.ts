@@ -31,9 +31,12 @@ export type Effect =
   // 'seat', with `seatId`). Logs nothing.
   | { kind: 'IncrementEffect'; scope: 'turn' | 'phase' | 'seat'; key: string; by: number; seatId?: string }
   // `forAbilityId`: revealed to use that skill (the history names it).
-  | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string }
-  // Turns a revealed General face down again (no-op when it already is).
+  // `lord`: the Lord General that replaces it as it is revealed, and what that adds to the seat's max HP and HP.
+  | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string; lord?: { generalId: string; hpChange: number } }
+  // Turns a revealed General face down again (no-op when it already is, or for a Lord).
   | { kind: 'HideGeneralEffect'; seatId: string; slot: 'main' | 'deputy' }
+  // Changes the allegiance of a seat in play that has one already. Logs only a change.
+  | { kind: 'SetAllegianceEffect'; seatId: string; allegiance: 'kingdom' | 'ambitionist' }
   // `source`: the seat that heals, when it is another seat (Fa Zheng's Grudge reads it). Never logged.
   | { kind: 'HealEffect'; target: Target; amount: number; source?: string }
   // `onlyFrom`: move it only if it is still in that zone (a judged card a
@@ -253,9 +256,12 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (generals[effect.slot]?.revealed !== false) {
         return { state, events: [] };
       }
+      const { lord } = effect;
+      const shown = { ...generals[effect.slot], revealed: true, ...(lord ? { generalDefinitionId: lord.generalId, lord: true as const } : {}) };
+      const hpChange = lord?.hpChange ?? 0;
       const seats = state.seats.map((s) =>
         s.id === effect.seatId
-          ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: true } } }
+          ? { ...s, generals: { ...generals, [effect.slot]: shown }, maxCombinedHp: s.maxCombinedHp + hpChange, combinedHp: s.combinedHp + hpChange }
           : s
       );
       const event: EngineEvent = {
@@ -263,6 +269,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         seatId: effect.seatId,
         slot: effect.slot,
         ...(effect.forAbilityId ? { forAbilityId: effect.forAbilityId } : {}),
+        ...(lord ? { lord: true as const } : {}),
       };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
@@ -271,11 +278,20 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const generals = seat.generals;
       if (!generals) throw new Error(`Seat ${effect.seatId} has not chosen its generals yet`);
-      if (generals[effect.slot]?.revealed !== true) return { state, events: [] };
+      const general = generals[effect.slot];
+      if (!general?.revealed || general.lord) return { state, events: [] };
       const seats = state.seats.map((s) =>
         s.id === effect.seatId ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: false } } } : s
       );
       const event: EngineEvent = { kind: 'GeneralHiddenEvent', seatId: effect.seatId, slot: effect.slot };
+      return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
+    case 'SetAllegianceEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (!isInPlay(seat) || !seat.allegiance || seat.allegiance === effect.allegiance) return { state, events: [] };
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, allegiance: effect.allegiance } : s));
+      const event: EngineEvent = { kind: 'AllegianceChangedEvent', seatId: seat.id, allegiance: effect.allegiance };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
     case 'HealEffect': {

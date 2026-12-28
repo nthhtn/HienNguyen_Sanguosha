@@ -6,7 +6,8 @@ export type Action =
   // `pickTargets`: on an offered template, pick the targets, then submit with them.
   | { kind: 'PlayCardAction'; seatId: string; cardInstanceId: string; targets: Target[]; pickTargets?: TargetPick }
   // Closes the Start window: reveals the picked hidden Generals, then enters Start. Offered as a template with `slots` free (empty: reveal none).
-  | { kind: 'ConfirmRevealsAction'; seatId: string; slots: Array<'main' | 'deputy'> }
+  // `asLord`: the Main General, which must be among them, is replaced by its Lord version; a second template, offered while canBecomeLord.
+  | { kind: 'ConfirmRevealsAction'; seatId: string; slots: Array<'main' | 'deputy'>; asLord?: true }
   | { kind: 'ChooseGeneralsAction'; seatId: string; mainId: string; deputyId?: string }
   | { kind: 'RespondAction'; seatId: string; pendingResponseId: string; cardInstanceId: string }
   | { kind: 'PassAction'; seatId: string; pendingResponseId: string }

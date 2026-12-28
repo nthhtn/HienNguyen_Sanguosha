@@ -1,5 +1,5 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, TurnAdvancedEvent, UsedCard } from 'engine';
-import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SeatGenerals, SkillDefinition, TurnAdvancedEvent, UsedCard } from 'engine';
+import { allRevealed, discardOwed, endFlagOf, generalSlots, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
 import { cancelWaiting, mayCancelOnlyTarget, stillWaiting } from '../shared/cancel';
 import type { OnlyTargetUse } from '../shared/cancel';
 import { seatCardOptions } from '../shared/choices';
@@ -412,17 +412,19 @@ const femmeFatale: SkillDefinition = {
 };
 
 // Impetus for Conflicts: in her Play Phase, any number of times, she discards an Equipment card (hand or
-// worn) and picks another living seat with both Generals exposed, then one of its Generals (named: both
+// worn) and picks another living seat with both Generals exposed, then one of its Generals, never a Lord (named: both
 // are exposed), which is hidden again. The use counts once the card is picked (Cancel there undoes it);
 // the discard and the hiding happen at the last pick, once the card is still hers and the seat still fits.
 // The hidden General can be exposed again by the normal reveal conditions. The pick is a secret choice:
 // its log line would otherwise name a General that is hidden from then on.
 const equipmentOf = (state: GameState, seatId: string, registry: ContentRegistry) =>
   ownCards(state, seatId, true).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment');
+// The shown Generals that can be turned face down: any but a Lord.
+const hideableSlots = (generals: SeatGenerals) => generalSlots(generals).filter((slot) => generals[slot]!.revealed && !generals[slot]!.lord);
 const fullyExposedOthers = (state: GameState, seatId: string) =>
   otherLivingSeatIds(state, seatId).filter((id) => {
     const generals = state.seats.find((s) => s.id === id)?.generals;
-    return !!generals && allRevealed(generals);
+    return !!generals && allRevealed(generals) && hideableSlots(generals).length > 0;
   });
 
 const impetusForConflicts: SkillDefinition = {
@@ -456,9 +458,9 @@ const impetusForConflicts: SkillDefinition = {
           verb: 'pick',
           secret: true,
           targetSeatId: target,
-          options: (['main', 'deputy'] as const).map((slot) => ({
+          options: hideableSlots(generals).map((slot) => ({
             id: slot,
-            shows: { kind: 'general' as const, generalId: generals[slot]?.generalDefinitionId ?? '' },
+            shows: { kind: 'general' as const, generalId: generals[slot]!.generalDefinitionId },
             effects: [skillStep(owner, 'hide', { cardId, target, slot })],
           })),
         }),

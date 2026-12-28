@@ -211,6 +211,11 @@ describe('foldEvent', () => {
     expect(next.seats[1].generals!.main.generalDefinitionId).toBe('zhangfei');
   });
 
+  it('changes a seat\'s allegiance as the event says', () => {
+    const next = foldEvent(fourSeats(), { kind: 'AllegianceChangedEvent', seatId: 'b', allegiance: 'ambitionist' }, fourSeats());
+    expect(next.seats.map((s) => s.allegiance)).toEqual([undefined, 'ambitionist', undefined, undefined]);
+  });
+
   it.each(['a', 'b'])('folding every event of a resolve call reaches the target for viewer %s', (viewer) => {
     const registry = buildContentRegistry();
     const mode: GameModeDefinition = { id: 'stub', setup: (() => { throw new Error('unused'); }) as GameModeDefinition['setup'], checkWinCondition: () => null, triggers: [] };

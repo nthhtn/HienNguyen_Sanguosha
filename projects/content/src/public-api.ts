@@ -38,7 +38,7 @@ export * from './lib/botNames';
 export * from './lib/judgmentOutcome';
 export * from './lib/resolutionNotice';
 export { seatGender } from './lib/shared/gender';
-export { besiegersOf, bigKingdoms, kingdomSize, seatsOfSize } from './lib/shared/kingdom';
+export { besiegersOf, bigKingdoms, kingdomHasRoom, kingdomSize, livingLordOf, lordFallen, seatsOfSize } from './lib/shared/kingdom';
 export type { KingdomSize } from './lib/shared/kingdom';
 export { besiegedSeatIds, FORMATION_CALL_OPTIONS, formationMates, isFormationCallChoice, withFormationCall } from './lib/shared/formation';
 export { equipSlotOf } from './lib/cards/equipment';

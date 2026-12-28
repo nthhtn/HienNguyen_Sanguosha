@@ -46,6 +46,16 @@ export interface GeneralRevealedEvent {
   forAbilityId?: string;
   // Set when the seat's death revealed it: no reveal bonus follows.
   onDeath?: true;
+  // Set when the Main General was replaced by its Lord version as it was revealed.
+  lord?: true;
+}
+
+// A seat's allegiance changed after its first reveal: an Ambitionist rejoined its Lord's Kingdom, or a Kingdom lost its Lord.
+// The first decision (GameModeDefinition.decideAllegiance) logs nothing.
+export interface AllegianceChangedEvent {
+  kind: 'AllegianceChangedEvent';
+  seatId: string;
+  allegiance: 'kingdom' | 'ambitionist';
 }
 
 // A revealed General was turned face down again (Impetus for Conflicts). Its
@@ -335,6 +345,7 @@ export type EngineEvent =
   | TurnAdvancedEvent
   | GeneralRevealedEvent
   | GeneralHiddenEvent
+  | AllegianceChangedEvent
   | HealEvent
   | CardMovedEvent
   | CardPlayedEvent

@@ -89,6 +89,23 @@ export function checkCardPlacement(state: GameState, registry?: ContentRegistry)
   return violations;
 }
 
+// What holds of every Lord General (Kingdom Wars), at every step of a game: he stays face up; while he lives no living seat
+// is an Ambitionist of his Kingdom, and once he is dead no living seat plays for it, but for a change still queued (the
+// kill penalty may ask something first) and a finished game, which drops what was still queued.
+export function checkLords(state: GameState): string[] {
+  const violations: string[] = [];
+  const changing = new Set((state.resolutionQueue ?? []).flatMap((item) => (item.kind === 'SetAllegianceEffect' ? [item.seatId] : [])));
+  for (const lord of state.seats.filter((s) => s.generals?.main.lord)) {
+    if (!lord.generals!.main.revealed) violations.push(`The Lord ${lord.id} is face down`);
+    if (state.result) continue;
+    for (const seat of state.seats.filter((s) => s.kingdom === lord.kingdom && !s.eliminated && !changing.has(s.id))) {
+      if (!lord.eliminated && seat.allegiance === 'ambitionist') violations.push(`Seat ${seat.id} is an Ambitionist while the Lord of ${lord.kingdom} lives`);
+      if (lord.eliminated && seat.allegiance === 'kingdom') violations.push(`Seat ${seat.id} plays for ${lord.kingdom} after its Lord died`);
+    }
+  }
+  return violations;
+}
+
 export function checkInvariants(state: GameState, registry?: ContentRegistry): string[] {
   const violations: string[] = [];
 
@@ -104,9 +121,12 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
     }
   }
 
-  // No Kingdom holds more seats than half the table (Ambitionists hold none).
+  violations.push(...checkLords(state));
+
+  // No Kingdom holds more seats than half the table (Ambitionists hold none), unless it has had a Lord.
   const cap = Math.floor(state.seats.length / 2);
   for (const kingdom of ['Wei', 'Shu', 'Wu', 'Qun'] as const) {
+    if (state.seats.some((s) => s.generals?.main.lord && s.kingdom === kingdom)) continue;
     const held = state.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === kingdom).length;
     if (held > cap) violations.push(`${kingdom} holds ${held} seats, over the cap of ${cap}`);
   }

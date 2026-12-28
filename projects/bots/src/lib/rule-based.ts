@@ -2,7 +2,7 @@ import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } 
 import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
 import { baseSkillId, FORMATION_CALL_OPTIONS, isFormationCallChoice } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
-import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, RankerFactory, TargetRanker, weakestFirst } from './helpers';
+import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, RankerFactory, TargetRanker, weakestFirst } from './helpers';
 import { tableRank } from './table-rank';
 import { massAttackWorthIt, relationOf } from './table';
 import { dangerOf } from './danger';
@@ -134,6 +134,10 @@ function decide(
     const hp = (a: ChooseGenerals) => choiceHp(registry, a);
     if (choices.length > 0) return take(generalValues ? bestPair(generalValues, registry, choices) : choices.reduce((best, a) => (hp(a) > hp(best) ? a : best)));
   }
+
+  // 1a00. The start of its first turn: it becomes the Lord whenever it can.
+  const lord = lordAction(legal);
+  if (lord) return take(lord);
 
   // 1a0. An arrangement: Peach, Shan and Sha on top, the rest at the bottom.
   const arrangeTemplate = legal.find((a): a is Arrange => a.kind === 'ArrangeCardsAction');

@@ -1,8 +1,9 @@
 import { abilityUseKey, isInPlay, pickAllows } from 'engine';
+import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
 import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
-import type { CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
+import type { Action, CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
 
@@ -16,8 +17,7 @@ export function definitionIdOf(view: GameState, cardInstanceId: string): string 
 
 // An ally shares the bot's own (known) kingdom and has revealed it. A hidden kingdom could be anyone, so
 // it is not an ally. An Ambitionist is a group of one: nobody's ally. A bot not yet decided whose own
-// Kingdom already holds half the table (the cap, rounded down) will be an Ambitionist on revealing, so it
-// has no allies yet either (the bot's own copy of the rule, as it does not depend on content).
+// Kingdom has no room (kingdomHasRoom) will be an Ambitionist on revealing, so it has no allies yet either.
 // In an Identity game (the bot knows its role) allies come from roles instead, and a dead seat is never one
 // (its role is public, so `identityAlly` alone could still say yes). In Landlord and Hulao Gate every role is
 // public: allies are the seats on the bot's own side (a retreating Hulao Gate Ally is nobody's ally).
@@ -28,8 +28,12 @@ export function isAlly(self: Seat, other: Seat, view: GameState): boolean {
   if (self.allegiance === 'ambitionist' || other.allegiance === 'ambitionist') return false;
   if (self.kingdom === 'hidden' || other.kingdom !== self.kingdom) return false;
   if (self.allegiance) return true;
-  const held = view.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === self.kingdom).length;
-  return held < Math.floor(view.seats.length / 2);
+  return kingdomHasRoom(view, self.kingdom);
+}
+
+/** The action that makes the seat the Lord of its Kingdom, when it is offered: every bot takes it. */
+export function lordAction(legal: readonly Action[]): Action | undefined {
+  return legal.find((a) => a.kind === 'ConfirmRevealsAction' && a.asLord);
 }
 
 // Whether a physical card is a Sha: Sha itself, Fire Attack or Lightning Attack (read from the

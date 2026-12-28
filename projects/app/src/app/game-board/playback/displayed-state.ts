@@ -39,6 +39,7 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
   },
   GeneralRevealedEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
   GeneralHiddenEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
+  AllegianceChangedEvent: (state, e) => updateSeat(state, e.seatId, (s) => ({ ...s, allegiance: e.allegiance })),
   // Lured away (Lure Tiger) until the turn ends: a new turn has no one away.
   SeatAwayEvent: (state, e) => ({ ...state, turn: { ...state.turn, away: [...(state.turn.away ?? []), e.seatId] } }),
   TurnAdvancedEvent: (state, e) => {

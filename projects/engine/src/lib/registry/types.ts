@@ -390,6 +390,8 @@ export interface GeneralDefinition {
   gender?: 'male' | 'female';
   // The add-on content pack this General belongs to (from its data). Absent: a base General, always in the pool.
   pack?: string;
+  // A Lord General: the id of the General it may replace as that General is revealed (canBecomeLord). It is never dealt.
+  lordOf?: string;
   skills: SkillDefinition[];
 }
 
@@ -428,7 +430,7 @@ export interface GameModeDefinition {
   checkWinCondition(state: GameState): GameResult | null;
   // Decides a seat's allegiance the moment one of its Generals is first shown (a death reveal too), in
   // the same step as the reveal, seat by seat so each decision sees the earlier ones. A mode without it
-  // leaves every seat undecided.
+  // leaves every seat undecided. SetAllegianceEffect may change it later.
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
   // Called where the engine would eliminate a seat that died: one not saved from dying, or one whose max HP reached 0.
