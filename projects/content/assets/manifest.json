@@ -1,4 +1,12 @@
 {
+  "alliance-feast": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/alliance-feast",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
   "ally-far-attack-near": {
     "crawledAt": "2026-10-21",
     "height": 1000,
@@ -69,12 +77,28 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/break",
     "width": 660
   },
+  "breastplate": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/armor/breastplate",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
   "bu-lianshi": {
     "crawledAt": "2026-12-16",
     "height": 518,
     "localPath": "generals/cards/wu/bu-lianshi",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2012/okf2012-bu-lianshi",
     "width": 354
+  },
+  "burning-camps": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/burning-camps",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
   },
   "cai-wenji": {
     "crawledAt": "2026-10-02",
@@ -251,6 +275,14 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/draw-two",
     "width": 667
   },
+  "drowning": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/drowning",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
   "duel": {
     "crawledAt": "2026-09-24",
     "height": 984,
@@ -278,6 +310,14 @@
     "localPath": "generals/cards/shu/fa-zheng",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2011/okf2011-fa-zheng",
     "width": 676
+  },
+  "fight-together": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/fight-together",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
   },
   "fire-attack": {
     "crawledAt": "2026-10-05",
@@ -531,6 +571,30 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/ex/ice-sword",
     "width": 667
   },
+  "imperial-order": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/imperial-order",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
+  "iron-armor": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/armor/iron-armor",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
+  "jade-seal": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/treasure/jade-seal",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
   "jia-xu": {
     "crawledAt": "2026-10-02",
     "height": 995,
@@ -551,6 +615,14 @@
     "localPath": "generals/cards/shu/jiang-wei",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/mountain/mountain-jiang-wei",
     "width": 668
+  },
+  "jing-fan": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/horse/jing-fan",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
   },
   "ju-shou": {
     "crawledAt": "2026-12-23",
@@ -677,6 +749,14 @@
     "localPath": "generals/cards/wu/lu-xun",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/base-lu-xun",
     "width": 660
+  },
+  "lure-tiger": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/lure-tiger",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
   },
   "ma-chao": {
     "crawledAt": "2026-09-24",
@@ -881,6 +961,14 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/fire/fire-taishi-ci",
     "width": 660
   },
+  "threaten-emperor": {
+    "artSourceUrl": "http://www.sanguosha.com/news/20170719_5639_4109",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/tool/threaten-emperor",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
+  },
   "trident-glaive": {
     "crawledAt": "2026-10-21",
     "height": 1000,
@@ -915,6 +1003,14 @@
     "localPath": "playing-cards/full/equipment/armor/wood-armor",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/army/wood-armor",
     "width": 666
+  },
+  "wooden-ox": {
+    "artSourceUrl": "https://wiki.biligame.com/sgs/%E6%9C%A8%E7%89%9B%E6%B5%81%E9%A9%AC",
+    "crawledAt": "2026-12-28",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/treasure/wooden-ox",
+    "sourceUrl": "https://github.com/xxyheaven/QSanguosha-For-Hegemony-xxyheaven",
+    "width": 200
   },
   "wu-guotai": {
     "crawledAt": "2026-12-13",
