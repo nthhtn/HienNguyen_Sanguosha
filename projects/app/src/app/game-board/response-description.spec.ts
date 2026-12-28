@@ -1,4 +1,5 @@
 import { CardInstance, Effect, EngineEvent, GameState, PendingResponse, usedCardOf } from 'engine';
+import { testSeat } from './phone/phone.testing';
 import { describeResponse, startsOnNoResponse, waitingLine } from './response-description';
 
 const duel: CardInstance = { instanceId: 'duel-1', definitionId: 'duel', suit: 'spade', rank: 1 };
@@ -94,6 +95,24 @@ describe('describeResponse', () => {
     });
   });
 
+  it('names Wine for the dying viewer when it lies under their Treasure', () => {
+    const window: PendingResponse = {
+      id: 'd1', respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach', 'wine'],
+      reason: { kind: 'dying', seatId: 'seat-0' }, context: { effect: { kind: 'DrawCardsEffect', seatId: 'seat-0', count: 0 } },
+    };
+    const dying = testSeat('seat-0', 0, { combinedHp: 0, underTreasure: { zoneId: 'seat-0:treasure' } });
+    const withUnder = (definitionId: string): GameState => ({
+      ...state([], window),
+      seats: [dying],
+      zones: [
+        { id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards: [] },
+        { id: 'seat-0:treasure', kind: 'pile', secret: true, ownerSeatId: 'seat-0', cards: [{ instanceId: 'u', definitionId, suit: 'spade', rank: 9 }] },
+      ],
+    });
+    expect(describeResponse(withUnder('wine'), 'seat-0')!.prompt).toContain('Wine');
+    expect(describeResponse(withUnder('sha'), 'seat-0')!.prompt).not.toContain('Wine');
+  });
+
   it('asks to save a dying seat, saying how many Peaches it still needs', () => {
     const dyingWindow = (seatId: string): PendingResponse => ({
       id: 'd1', respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach'],
@@ -178,7 +197,7 @@ describe('describeResponse: Wuxie Kongjie checks', () => {
     const guo: CardInstance = { instanceId: 'guo-2', definitionId: 'wuxie-guo', suit: 'club', rank: 13 };
     const plain: CardInstance = { instanceId: 'wx-1', definitionId: 'wuxie', suit: 'spade', rank: 11 };
     const pending = { ...wuxieWindow('seat-0', { kind: 'wuxie', tool: used(barbarians), toolUserSeatId: 'seat-1', target: seat('seat-0') }), allowedCardIds: ['wuxie', 'wuxie-guo'] };
-    const held = (cards: CardInstance[]): GameState => ({ ...state([], pending), zones: [{ id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards }] });
+    const held = (cards: CardInstance[]): GameState => ({ ...state([], pending), seats: [testSeat('seat-0', 0)], zones: [{ id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards }] });
     expect(describeResponse(held([guo]), 'seat-0')!.prompt).toBe('Play Wuxie Kingdom to cancel Barbarians?');
     expect(describeResponse(held([plain, guo]), 'seat-0')!.prompt).toBe('Play Wuxie to cancel Barbarians?');
   });
@@ -248,6 +267,14 @@ describe('waitingLine', () => {
       pendingChoice: { id: 'c', seatId: 'seat-0', verb: 'take', options: [], reason: { kind: 'choice', card: { as: 'steal', colour: 'black', physical: [] }, userSeatId: 'seat-0' } },
     };
     expect(waitingLine(choosing)).toBe('Waiting on Hing to choose a card');
+  });
+
+  it('does not call a pick among options a card', () => {
+    const picking: GameState = {
+      ...state([], null),
+      pendingChoice: { id: 'c', seatId: 'seat-0', verb: 'pick', options: [], reason: { kind: 'choice', card: { as: 'imperial-order', colour: 'black', physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' } },
+    };
+    expect(waitingLine(picking)).toBe('Waiting on Hing to choose');
   });
 });
 

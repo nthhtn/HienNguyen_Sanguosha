@@ -11,6 +11,23 @@ function render(card: CardInstance, size: 'normal' | 'small' = 'normal') {
 }
 
 describe('PlayingCard', () => {
+  it('shows the alliance mark, with a readable name, on a marked card only', () => {
+    const mark = (card: CardInstance, size: 'normal' | 'small' = 'normal') => render(card, size).querySelector('.alliance');
+    const wine = { instanceId: 'c1', definitionId: 'wine', suit: 'spade', rank: 6 } as const;
+    expect(mark({ ...wine, alliance: true })!.textContent).toBe('连');
+    expect(mark({ ...wine, alliance: true }, 'small')!.getAttribute('aria-label')).toBe('Alliance Mark');
+    expect(mark(wine)).toBeNull();
+    expect(mark({ instanceId: 'c2', definitionId: 'hidden', suit: 'spade', rank: 0 })).toBeNull();
+  });
+
+  it('shows a marked Lightning Attack’s nature as well', () => {
+    for (const size of ['normal', 'small'] as const) {
+      const el = render({ instanceId: 'c1', definitionId: 'lightning-attack', suit: 'spade', rank: 11, alliance: true }, size);
+      expect(el.querySelector('.alliance')).not.toBeNull();
+      expect(el.querySelector('.nature.thunder')).not.toBeNull();
+    }
+  });
+
   it('shows the card’s name and its suit and number', () => {
     const el = render({ instanceId: 'c1', definitionId: 'sha', suit: 'spade', rank: 7 });
     expect(el.querySelector('.name')!.textContent).toBe('Slash');

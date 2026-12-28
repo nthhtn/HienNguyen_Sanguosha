@@ -18,6 +18,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Bots](#bots)
 - [Game setup](#game-setup)
 - [OKF add-on pack](#okf-add-on-pack)
+- [Strategic Advantage add-on pack](#strategic-advantage-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -443,6 +444,133 @@ Left by Identity work, but not specific to it.
   - Each is a rare case or the developer's to check.
 - **Revisit when.**
   - The developer plays the pack.
+
+## Strategic Advantage add-on pack
+
+- **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
+- **Before it can be switched on:**
+  - The 12 missing pictures below.
+  - Voices for the new Tools, below, or a decision to go without.
+  - A native speaker's review of the Vietnamese text, which is all draft.
+  - The developer's decision.
+
+### 12 new cards have no picture
+
+- **What is missing.**
+  - Drowning, Threaten Emperor, Burning Camps, Fight Together, Alliance Feast, Lure Tiger, Imperial Order, Iron Armor, Breastplate, Jing Fan, Wooden Ox and Jade Seal have no art; a card shows its name and text instead.
+  - All 12 are dealt and playable, and still have none.
+  - The pack's two weapons use the pictures the Identity cards have.
+- **Why it waits.**
+  - The developer supplies the pictures later.
+- **Revisit when.**
+  - The pictures arrive. Missing art blocks switching the pack on for players (`PACKS.strategicAdvantage.production`).
+
+### The new Tools have no voice
+
+- **What is missing.**
+  - The pack's new Tools are not in `TOOL_VOICES` (`projects/app/src/app/game-board/event-sounds.ts`) and have no voice file, so they are played silently.
+- **Why it waits.**
+  - No voice files exist for them.
+- **Revisit when.**
+  - Voice files are made or found.
+
+### Bot play of the pack is basic
+
+- **What is missing.**
+  - The bot rules (`projects/bots/src/lib/rules/strategic-advantage.ts`) have not been tuned by simulation.
+  - The shipped bots never swap worn armor, except to Iron Armor.
+  - They wear the pack's Green Dragon Blade and Sky Scorcher as any weapon: Only into an empty slot.
+  - With Sky Scorcher a bot aims at every foe it may, and does not weigh that a dodge ends the Sha.
+  - They do not plan a Lure Tiger to split a formation, or to leave a dying foe without a Peach.
+  - The Treasure rules (`projects/bots/src/lib/rules/treasures.ts`) are not tuned either. A bot uses Wooden Ox only for a card above its hand limit, and moves it only to an ally with at most 1 hand card.
+  - The alliance mark rule (`projects/bots/src/lib/rules/alliance-marks.ts`) is not tuned. A bot does not weigh what the cards are worth to the receiver, and gives to no one who would not make it draw.
+- **Why it waits.**
+  - The design asks for basic rules only, and swapping other armor would change games without the pack.
+- **Revisit when.**
+  - Kingdom Wars bots are next tuned.
+
+### Fight Together's menu names seats, not Kingdom sizes
+
+- **What is missing.**
+  - The card's two menu items list the target seats; they do not say "big Kingdoms" or "small Kingdoms".
+- **Why it waits.**
+  - The menu labels plays by their targets; naming a group needs a label from content.
+- **Revisit when.**
+  - Players pick the wrong group, or the play menu is next reworked.
+
+### A dead player still gets an extra turn they were granted
+
+- **What is missing.**
+  - A player who gains an extra turn (Threaten Emperor, Liu Shan) and dies before it starts still has an empty turn. A turn number is spent, and the order then goes on correctly.
+- **Why it waits.**
+  - It is rare, blocks nothing, and is older than the pack.
+- **Revisit when.**
+  - The turn order is next changed: Skip eliminated seats when `advanceTurn` takes one from `extraTurnStack`.
+
+### Descend into Chaos asks a lured player for nothing
+
+- **What is missing.**
+  - A lured player is asked to pick a target and then for a Sha they cannot play. They lose 1 HP either way.
+- **Why it waits.**
+  - The outcome is right; only the two prompts are wasted.
+- **Revisit when.**
+  - The skill or Lure Tiger is next changed.
+
+### Screen readers miss the crown on a phone seat
+
+- **What is missing.**
+  - The `aria-label` of a phone seat tile hides the big-Kingdom crown, and the chain mark, from screen readers.
+  - Seat Details shows no crown.
+- **Why it waits.**
+  - It needs the tile's label and Seat Details reworked together.
+- **Revisit when.**
+  - The phone board's accessibility is next worked on.
+
+### A declined Breastplate can ask a hidden skill again
+
+- **What is missing.**
+  - A hidden Kong Rong who declined to reveal for Celebrity is asked again after declining Breastplate.
+  - **Cause.** The declined reveal is remembered only by `UnaskedEffect` (`projects/engine/src/lib/pipeline/resolve.ts`), and the damage Breastplate hands back is a new effect without it.
+- **Why it waits.**
+  - The cost is one repeated question in a rare case; the fix is an engine change.
+- **Revisit when.**
+  - Another card or skill hands an effect back the same way, or a player reports it.
+
+### The Response window drops its damage line for Breastplate
+
+- **What is missing.**
+  - When Breastplate would ask, the Response window says the effect goes ahead instead of naming the damage (`outcomeOf` in `projects/app/src/app/game-board/response-description.ts`).
+  - Fantasy has the same gap.
+- **Why it waits.**
+  - The preview returns the ask, not the damage behind it, and the game itself is right.
+- **Revisit when.**
+  - The Response window's outcome line is next changed.
+
+### A stored pack game will not replay once the pack gains cards
+
+- **What is missing.**
+  - A game stored with the pack ticked will not replay after a later part registers more of the pack's cards.
+  - Part 2 did this: A pack game stored after part 1 does not replay now, as Jade Seal and Wooden Ox are dealt.
+  - **Cause.** `replay` (`projects/server/src/game/engineGame.ts`) rebuilds the deck from the current card registry, and `buildDeckSpec` leaves out a card the registry has no definition for, so a newly registered card changes the deal.
+  - On restart with a new build id, a game still running fails the hash check and is closed as `outdated`.
+  - With an unchanged build id (`dev` when none is set), hashes are not checked, so the replay can fail or rebuild a different game.
+  - Games without the pack are not affected.
+- **Why it waits.**
+  - Development only: The pack is not offered in production.
+- **Revisit when.**
+  - The pack is about to be switched on for players: Cards added after that need stored games handled.
+
+### Comity leaves out the cards discarded up to Wooden Ox
+
+- **What is missing.**
+  - When Kong Rong pays or discards several cards at once, and a worn card whose leaving causes another event goes before another card, Comity offers only the cards discarded after that worn card.
+  - Example: Discarding Crossbow, Wooden Ox and a Mount in that order offers only the Mount.
+  - Silver Lion's recovery does this today. Wooden Ox does it when cards lie under it.
+  - **Cause.** `discardedRun` (`projects/content/src/lib/generals/kingdom-wars-qun.ts`) reads the unbroken run of his discards at the end of the log, and the other event breaks the run.
+- **Why it waits.**
+  - It is a rare case, it was there before the pack for Silver Lion, and he can still give the cards discarded after it.
+- **Revisit when.**
+  - Comity is next changed, or a player reports it.
 
 ## Deployment
 

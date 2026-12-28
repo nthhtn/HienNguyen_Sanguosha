@@ -2,7 +2,7 @@ import { aimedAt, allHumanState, toPlayPhaseOfSeat1 } from '../all-human-state.t
 import { pickRandomAction, ruleBasedPolicy } from 'bots';
 import { preloadedCardArtCount } from './card-art-preload';
 import { Router } from '@angular/router';
-import { Component, signal } from '@angular/core';
+import { Component, WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogState } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
@@ -28,7 +28,7 @@ import { SeatTile } from './seat-tile';
 import { CompeteDialog } from './compete-dialog';
 import { MusicService, SoundEffects } from '../music.service';
 import { SpritePreload } from '../sprite-preload.service';
-import { Action, GameState, cardsOverHandLimit, createRng } from 'engine';
+import { Action, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
 import { GeneralSelection } from './general-selection';
 import { HandView } from './hand-view';
 import { cardDefinitionId } from '../labels';
@@ -320,6 +320,26 @@ describe('GameBoard', () => {
     expect(gameService.lastError()).toBeNull();
     expect(cardsOverHandLimit(gameService.state()!, seatId, gameService.registry)).toBe(0);
     expect(gameService.state()!.turn.ownerSeatId).not.toBe(seatId);
+    overlay.replaceChildren();
+  });
+
+  // A card borrowed from another hand (Trap) can be used this turn, but the engine takes only own cards as discards.
+  it('leaves a borrowed card out of the Discard dialog', async () => {
+    gameService.startFromState(allHumanState(gameService.registry, 2, 1));
+    finishSelection(gameService);
+    const seatId = gameService.activeSeatId()!;
+    gameService.submit(gameService.legalActions().find((a) => a.kind === 'EndPhaseAction')!);
+    const state = gameService.state()!;
+    const handOf = (id: string) => state.zones.find((z) => z.id === state.seats.find((s) => s.id === id)!.hand.zoneId)!.cards;
+    const ownerSeatId = state.seats.find((s) => s.id !== seatId)!.id;
+    const borrowed = { seatId, ownerSeatId, cardInstanceId: handOf(ownerSeatId)[0].instanceId };
+    gameService.startFromState({ ...state, turn: { ...state.turn, borrowed: [borrowed] } });
+
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const overlay = document.querySelector('.cdk-overlay-container') as HTMLElement;
+    expect(overlay.querySelectorAll('app-discard-dialog button.card')).toHaveLength(handOf(seatId).length);
     overlay.replaceChildren();
   });
 
@@ -855,6 +875,52 @@ describe('GameBoard in vs-bots mode', () => {
   });
 });
 
+
+describe('GameBoard: the big Kingdom crown', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [GameBoard], providers: [provideRouter([{ path: 'setup', children: [] }])] }).compileComponents();
+    TestBed.inject(PlaybackSpeed).speed.set('instant');
+  });
+
+  // The seats that carry a crown on a table where each seat shows the Kingdom given for it, or none (null).
+  function crowned(kingdoms: (Kingdom | null)[], rules: GameRules | undefined): string[] {
+    const gameService = TestBed.inject(GameService);
+    // Every seat a person, so selection finishes without bot timers.
+    gameService.startFromState(allHumanState(gameService.registry, kingdoms.length, 1, rules));
+    finishSelection(gameService);
+    const writable = (gameService as unknown as { _state: WritableSignal<GameState> })._state;
+    writable.update((state) => ({
+      ...state,
+      seats: state.seats.map((seat, i) => {
+        const revealed = kingdoms[i] !== null;
+        return {
+          ...seat,
+          kingdom: kingdoms[i] ?? seat.kingdom,
+          allegiance: undefined,
+          generals: { main: { ...seat.generals!.main, revealed }, deputy: { ...seat.generals!.deputy!, revealed } },
+        };
+      }),
+    }));
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    const crowns = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.big-kingdom')];
+    return crowns.map((crown) => crown.closest('[data-seat-id]')!.getAttribute('data-seat-id')!).sort();
+  }
+
+  const PACK: GameRules = { addOnPackIds: ['strategicAdvantage'] };
+
+  it('is on every seat of a big Kingdom in a game with the pack', () => {
+    expect(crowned(['Wei', 'Wei', 'Wei'], PACK)).toEqual(['seat-0', 'seat-1', 'seat-2']);
+  });
+
+  it('is on the big Kingdom seats only, not on a small Kingdom seat or a hidden one', () => {
+    expect(crowned(['Wei', 'Wei', 'Shu', null], PACK)).toEqual(['seat-0', 'seat-1']);
+  });
+
+  it('is on no seat in a game without the pack', () => {
+    expect(crowned(['Wei', 'Wei', 'Wei'], undefined)).toEqual([]);
+  });
+});
 
 describe('GameBoard event sounds', () => {
   let gameService: GameService;

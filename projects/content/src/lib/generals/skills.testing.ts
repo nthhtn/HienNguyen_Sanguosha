@@ -29,6 +29,8 @@ export interface TableOptions {
   ownerUses?: Record<string, number>;
   // How many seats: 4 by default (seat-a … seat-d), at most 6.
   seats?: number;
+  // Every seat gets a secret pile under its Treasure (`seat-a:treasure`), as Wooden Ox makes.
+  treasures?: boolean;
 }
 
 const SEAT_IDS = ['seat-a', 'seat-b', 'seat-c', 'seat-d', 'seat-e', 'seat-f'];
@@ -46,6 +48,7 @@ export function table(cards: Record<string, CardInstance[]> = {}, o: TableOption
         generals: { main: { generalDefinitionId: main, revealed }, deputy: { generalDefinitionId: deputy, revealed } },
         combinedHp: o.hp?.[id] ?? 4, maxCombinedHp: o.maxHp?.[id] ?? 4,
         hand: { zoneId: `${id}:hand` }, equipped: { zoneId: `${id}:equip` }, judgment: { zoneId: `${id}:judgment` }, pile: { zoneId: `${id}:pile` }, stash: { zoneId: `${id}:stash` }, stars: { zoneId: `${id}:stars` },
+        ...(o.treasures ? { underTreasure: { zoneId: `${id}:treasure` } } : {}),
       };
     }),
     players: [],
@@ -65,6 +68,7 @@ export function table(cards: Record<string, CardInstance[]> = {}, o: TableOption
         { id: `${id}:pile`, kind: 'pile' as const, ownerSeatId: id, cards: cards[`${id}:pile`] ?? [] },
         { id: `${id}:stash`, kind: 'pile' as const, ownerSeatId: id, cards: cards[`${id}:stash`] ?? [] },
         { id: `${id}:stars`, kind: 'pile' as const, ownerSeatId: id, secret: true as const, cards: cards[`${id}:stars`] ?? [] },
+        ...(o.treasures ? [{ id: `${id}:treasure`, kind: 'pile' as const, ownerSeatId: id, secret: true as const, cards: cards[`${id}:treasure`] ?? [] }] : []),
       ]),
     ],
     pendingResponse: null, log: [], rng: { seed: 1, counter: 0 }, result: null, generalSelection: null,

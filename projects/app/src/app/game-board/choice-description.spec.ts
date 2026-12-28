@@ -69,6 +69,39 @@ describe('describeChoice', () => {
     expect(describeChoice(state(choice('harvest', 'take')), 'seat-0')).toEqual({ title: 'Harvest', prompt: 'Choose a card to take', confirmLabel: 'Take' });
   });
 
+  it("a Tool's label choice (Drowning): choose one, with translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'drowning-discard', shows: { kind: 'label', text: 'Discard All Your Equipment' }, effects: [] },
+      { id: 'drowning-damage', shows: { kind: 'label', text: 'Take 1 Thunder Damage' }, effects: [] },
+    ];
+    const pick: PendingChoice = { ...choice('drowning', 'discard', 'seat-0'), verb: 'pick', options };
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(state(pick), 'seat-0')).toEqual({ title: 'Drowning', prompt: 'Choose one', confirmLabel: 'Choose' });
+    expect(describeChoice(state(pick), 'seat-0', viTr)).toMatchObject({ prompt: 'Chọn một', confirmLabel: 'Chọn' });
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ toàn bộ trang bị', 'Chịu 1 sát thương sét']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Your Equipment', 'Take 1 Thunder Damage']);
+  });
+
+  it("Alliance Feast's label choice has translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'feast-recover', shows: { kind: 'label', text: 'Recover 1 HP' }, effects: [] },
+      { id: 'feast-draw', shows: { kind: 'label', text: 'Draw 1 Card and Unchain' }, effects: [] },
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Hồi 1 Sinh lực', 'Rút 1 lá và tháo xích']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Recover 1 HP', 'Draw 1 Card and Unchain']);
+  });
+
+  it("Imperial Order's label choice has translated options", () => {
+    const label = (id: string, text: string): ChoiceOption => ({ id, shows: { kind: 'label', text }, effects: [] });
+    const options = [
+      label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-reveal-deputy', 'Reveal Deputy General, Draw 1'),
+      label('order-discard', 'Discard an Equipment Card'), label('order-lose-hp', 'Lose 1 HP'),
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Lật Chủ tướng, rút 1 lá', 'Lật Phó tướng, rút 1 lá', 'Bỏ một lá trang bị', 'Mất 1 Sinh lực']);
+  });
+
   it('is null when the viewer has no choice to make', () => {
     expect(describeChoice(state(choice('steal', 'take', 'seat-1')), 'seat-1')).toBeNull();
     expect(describeChoice(state(), 'seat-0')).toBeNull();
@@ -241,6 +274,12 @@ describe('Ascertain’s secret look', () => {
     expect(titled(look([{ id: 'b1', shows: { kind: 'card', card: peach }, effects: [] }, done]))!.prompt).toBe("These are Seat 1's hand cards");
     expect(titled(look([done]))!.prompt).toBe('Seat 1 has no hand cards');
     expect(titled(look([{ id: 'general', shows: { kind: 'general', generalId: 'cao-cao' }, effects: [] }, done]))!.prompt).toBe("This is Seat 1's hidden General");
+  });
+
+  it('is not a look when the secret pick is about the chooser (Imperial Order)', () => {
+    const own = look([label('order-reveal-main', 'Reveal Main General, Draw 1'), label('order-lose-hp', 'Lose 1 HP')]);
+    const order: PendingChoice = { ...own, reason: { kind: 'choice', card: { as: 'imperial-order', colour: 'black', physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' } };
+    expect(describeChoice(state(order), 'seat-0')).toEqual({ title: 'Imperial Order', prompt: 'Choose one', confirmLabel: 'Choose' });
   });
 
   it('closes the look stage with Done, and the pick stage with Choose', () => {

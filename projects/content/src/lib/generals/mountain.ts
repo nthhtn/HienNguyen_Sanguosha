@@ -355,7 +355,7 @@ export const instigate: SkillDefinition = {
       }),
     ],
   },
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
     const { owner } = step;
     const target = step.data?.['seatId'] ?? picked(step)[0];
     if (step.step === 'ask') {
@@ -384,7 +384,7 @@ export const instigate: SkillDefinition = {
     // 'sha': it answered with a Sha (a real card or a conversion's).
     const answeredBy = step.data?.['answeredBy'] as string;
     const sha = step.data?.['answeredCard'] as UsedCard;
-    return isLiving(state, answeredBy) && isLiving(state, owner.seatId) ? shaAt(state, sha, answeredBy, [{ kind: 'seat', seatId: owner.seatId }]) : [];
+    return isLiving(state, answeredBy) && isLiving(state, owner.seatId) ? shaAt(state, registry, sha, answeredBy, [{ kind: 'seat', seatId: owner.seatId }]) : [];
   },
 };
 

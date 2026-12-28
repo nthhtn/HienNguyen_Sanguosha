@@ -4,7 +4,7 @@ import { ApiError } from '../auth/auth.service';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 import { CreateRoomDialog } from './create-room-dialog';
 import { RoomsService } from './rooms.service';
-import { LANDLORD_OFFER, MODE_OFFERS, modeLabelOf } from './testing';
+import { EXPANSION_OFFERS, LANDLORD_OFFER, MODE_OFFERS, modeLabelOf } from './testing';
 
 describe('CreateRoomDialog', () => {
   const rooms = { create: jest.fn(), modes: (): typeof MODE_OFFERS => MODE_OFFERS };
@@ -148,6 +148,38 @@ describe('CreateRoomDialog', () => {
     expect(el.querySelector('.first-reveal')).not.toBeNull();
     click(fixture, el, 'modes', 'Identity');
     expect(el.querySelector('.first-reveal')).toBeNull();
+  });
+
+  describe('Strategic Advantage', () => {
+    beforeEach(() => {
+      rooms.modes = () => EXPANSION_OFFERS;
+      rooms.create.mockResolvedValue('r-new');
+    });
+    afterEach(() => {
+      rooms.modes = () => MODE_OFFERS;
+    });
+
+    const tick = (fixture: { detectChanges(): void }, el: HTMLElement) => {
+      (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
+      fixture.detectChanges();
+    };
+
+    it('sends the mode and both packs when ticked under Kingdom Wars, and neither key when unticked', async () => {
+      const { fixture, component, el } = await create(true);
+      await component.submit();
+      expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, rules: {}, displayName: 'Ann' });
+      tick(fixture, el);
+      await component.submit();
+      expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'], rules: {}, displayName: 'Ann' });
+    });
+
+    it('drops the tick when Identity is chosen after it', async () => {
+      const { fixture, component, el } = await create(true);
+      tick(fixture, el);
+      click(fixture, el, 'modes', 'Identity');
+      await component.submit();
+      expect(rooms.create).toHaveBeenLastCalledWith({ seatCount: 4, modeId: 'identity', contentPackIds: ['identity'], rules: {}, displayName: 'Ann' });
+    });
   });
 
   describe('Landlord', () => {

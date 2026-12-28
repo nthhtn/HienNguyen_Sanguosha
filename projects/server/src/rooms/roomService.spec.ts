@@ -654,7 +654,7 @@ describe('RoomService', () => {
       markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
-        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }, { id: 'strategicAdvantage', developmentOnly: true, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
         { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
         { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } },
         { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 4 } },

@@ -11,21 +11,25 @@ type PlayCard = Extract<Action, { kind: 'PlayCardAction' }>;
 
 const living = (view: GameState) => view.seats.filter(isInPlay);
 const alliesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => s.id !== ctx.me.id && isAlly(ctx.me, s, ctx.view));
-const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
+export const isFoe = (ctx: BotRuleContext, seat: Seat) => isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
 const foesOf = (ctx: BotRuleContext) => living(ctx.view).filter((s) => isFoe(ctx, s));
-const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
+export const isTarget = (ctx: BotRuleContext, seat: Seat) => isFoe(ctx, seat) && attackable(ctx.view, ctx.me, seat, ctx.rank);
+// Whether fire or thunder damage to `seat` would pass along chains to the bot or an ally: `seat` is chained, and
+// so is one of them besides it.
+export const spreadsToOwnSide = (ctx: BotRuleContext, seat: Seat) =>
+  isChained(ctx.view, seat.id) && [ctx.me, ...alliesOf(ctx)].some((s) => s.id !== seat.id && isChained(ctx.view, s.id));
 
 // The plays of a card, from `actions`, by its definition id.
-const playsOf = (ctx: BotRuleContext, actions: Action[], definitionId: string): PlayCard[] =>
+export const playsOf = (ctx: BotRuleContext, actions: Action[], definitionId: string): PlayCard[] =>
   actions.filter((a): a is PlayCard => a.kind === 'PlayCardAction' && definitionIdOf(ctx.view, a.cardInstanceId) === definitionId);
-const untargetedPlay = (plays: PlayCard[]) => plays.find((p) => p.targets.length === 0 && !p.pickTargets);
-const seatOf = (view: GameState, seatId: string | undefined) => view.seats.find((s) => s.id === seatId);
+export const untargetedPlay = (plays: PlayCard[]) => plays.find((p) => p.targets.length === 0 && !p.pickTargets);
+export const seatOf = (view: GameState, seatId: string | undefined) => view.seats.find((s) => s.id === seatId);
 const targetOf = (ctx: BotRuleContext, p: PlayCard) => {
   const [target] = p.targets;
   return target?.kind === 'seat' ? seatOf(ctx.view, target.seatId) : undefined;
 };
 // Best first by the ranker, then seat order.
-const byRank = (ctx: BotRuleContext) => (a: Seat, b: Seat) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index;
+export const byRank = (ctx: BotRuleContext) => (a: Seat, b: Seat) => ctx.rank(ctx.view, ctx.me, b) - ctx.rank(ctx.view, ctx.me, a) || a.index - b.index;
 
 // Amass (early): played when at least one ally exists, as they all draw 2 and discard 2 with the bot.
 // Alone, it is kept: it costs a card for a reshuffle of two, unless the card is surplus (rule D1).
@@ -67,9 +71,9 @@ export const ascertainRule: BotRule = {
   play: { when: 'late', pick: (ctx) => untargetedPlay(playsOf(ctx, ctx.legal, 'ascertain')) },
 };
 
-// A Chains play at exactly `seatIds`, built from one card's offers: its pick template, or a single-target
+// A play of a card that picks its targets (Chains, Lure Tiger) at exactly `seatIds`, built from one card's offers: its pick template, or a single-target
 // offer when only one seat is eligible (no pick then). None when the offers do not allow it.
-function chainsAt(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
+export function pickedPlay(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
   const template = plays.find((p) => p.pickTargets);
   if (template?.pickTargets) {
     const pick = template.pickTargets;
@@ -81,8 +85,8 @@ function chainsAt(plays: PlayCard[], seatIds: string[]): PlayCard | undefined {
   return plays.find((p) => p.targets.length === 1 && p.targets[0].kind === 'seat' && p.targets[0].seatId === seatIds[0]);
 }
 
-// The seats a card's Chains offers may target.
-const chainsEligible = (plays: PlayCard[]): string[] => {
+// The seats such a card's offers may target.
+export const eligibleSeatIds = (plays: PlayCard[]): string[] => {
   const template = plays.find((p) => p.pickTargets);
   if (template?.pickTargets) return template.pickTargets.eligibleIds;
   return plays.flatMap((p) => (p.targets.length === 1 && p.targets[0].kind === 'seat' ? [p.targets[0].seatId] : []));
@@ -103,24 +107,24 @@ export const chainsRule: BotRule = {
       const offers = playsOf(ctx, ctx.offered, 'chains');
       for (const cardId of new Set(offers.map((p) => p.cardInstanceId))) {
         const plays = offers.filter((p) => p.cardInstanceId === cardId);
-        const eligible = chainsEligible(plays);
+        const eligible = eligibleSeatIds(plays);
         const foes = eligible
           .map((id) => seatOf(ctx.view, id))
           .filter((s): s is Seat => !!s && isTarget(ctx, s) && !isChained(ctx.view, s.id))
           .sort(byRank(ctx));
         if (isChained(ctx.view, ctx.me.id) && eligible.includes(ctx.me.id)) {
-          const withFoe = foes.length > 0 ? chainsAt(plays, [ctx.me.id, foes[0].id]) : undefined;
-          const play = withFoe ?? chainsAt(plays, [ctx.me.id]);
+          const withFoe = foes.length > 0 ? pickedPlay(plays, [ctx.me.id, foes[0].id]) : undefined;
+          const play = withFoe ?? pickedPlay(plays, [ctx.me.id]);
           if (play) return play;
         }
         if (foes.length >= 2) {
-          const play = chainsAt(plays, [foes[0].id, foes[1].id]);
+          const play = pickedPlay(plays, [foes[0].id, foes[1].id]);
           if (play) return play;
         }
         const recast = untargetedPlay(plays);
         if (recast) return recast;
         // Rule D1: a surplus card goes on one foe when no better play exists.
-        const single = ctx.surplus > 0 && foes.length > 0 ? chainsAt(plays, [foes[0].id]) : undefined;
+        const single = ctx.surplus > 0 && foes.length > 0 ? pickedPlay(plays, [foes[0].id]) : undefined;
         if (single) return single;
       }
       return undefined;

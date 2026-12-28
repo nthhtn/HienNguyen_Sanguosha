@@ -49,7 +49,7 @@ These are the concepts CLAUDE.md asks for, with where they live in
 | General | `GeneralInstance`, `GeneralDefinition` | An instance records which General a seat holds and whether it is revealed; the definition is content |
 | Skill | `SkillDefinition` | Content; owned at run time through an `AbilityOwner` |
 | Card definition / instance | `CardDefinition`, `CardInstance` | The definition is content; an instance is one physical card (id, suit, rank) |
-| Deck, Card Zone | `CardZone` | The draw pile, discard pile, "processing" area, and each seat's hand, equipment, judgment area and piles are all zones distinguished by `kind` |
+| Deck, Card Zone | `CardZone` | The draw pile, discard pile, "processing" area, and each seat's hand, equipment, judgment area and piles are all zones distinguished by `kind`; a pile only its owner may see is marked `secret` (see "Cards usable as if in hand") |
 | Target | `Target` | A seat, or one of a seat's Generals |
 | Action | `Action` | The only input from outside |
 | Effect | `Effect` | An instruction to change the state |
@@ -81,6 +81,50 @@ The engine supports a seat with one General as well as two:
   - **Lord skills.** `lordSkillInert(skill, seat)` (`seatGenerals.ts`) is the single place the engine knows the Lord role. A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
 - **`Seat.roleRevealed`.** Set when a role is public: By the mode at setup (the Identity Lord), and by the engine when the seat is eliminated. No event is logged for it.
 
+### Cards usable as if in hand
+
+A seat may use cards that are not hand cards: Those under its Treasure (Wooden Ox).
+
+- **The pile.** `Seat.underTreasure` names a zone of kind `pile` marked `secret`. The mode creates it at setup only when a dealt card has `equipSlot: 'treasure'`, so other games have neither the field nor the zone.
+- **`usableHandCards(state, seatId)`** ([usableCards.ts](../../projects/engine/src/lib/rules/usableCards.ts)) is the hand, then that pile. It is the one list of the cards a seat can use as if in hand.
+- **The real hand** is the `hand` zone alone (content's `handOf`).
+
+| Reads `usableHandCards` | Reads the real hand |
+|---|---|
+| Playing a card, and answering a window | Hand count, hand limit, Discard Phase |
+| Conversions that take hand cards | Costs, gifts, and picks from a hand (Steal, Break), and cards that replace a judgment (Devil, Dark Magic) |
+| Who may save a dying player, or answer with Wuxie | Looks at a hand (Ascertain, Blaze's shown card) |
+| The bots' and the UI's lists of cards to play | "Last hand card" and "empty hand" rules |
+
+New code picks by one question: Does the rule use the card, or does it count, take or show the hand?
+
+### Giving marked cards
+
+A card may carry an alliance mark (`CardInstance.alliance`). `ContentRegistry.allianceGift` says how marked cards may be given; without it a mark does nothing.
+
+- **The offer.** `getLegalActions` offers `GiveAllianceCardsAction` as a template with its `pick`: The marked hand cards, how many may go, and who may receive ([allianceGift.ts](../../projects/engine/src/lib/rules/allianceGift.ts)).
+- **One step.** The seat sends the cards and the receiver together. Opening a selection instead would show every seat that this one holds marked cards.
+- **Validation.** `resolve` reads the rule afresh and ignores the `pick` a player sends back.
+- **The log.** `AllianceCardsGivenEvent` gives the count, and names no card.
+
+### Seats away from the table
+
+Lure Tiger takes a seat away from the table until the end of the turn: `Turn.away` lists such seats, and a new turn is built without the field.
+
+- **`SetAwayEffect`** puts a seat there and logs `SeatAwayEvent`. **`isAway(state, seatId)`** ([away.ts](../../projects/engine/src/lib/domain/away.ts)) is the one test for it.
+- **Uses no card.** `usableHandCards` and `conversionsOf` are empty for the seat, so it can neither play nor answer.
+- **Is no card's target.** Content's `untargetableBy` says so for every card, and `UseCardEffect` drops the seat from a use already on its way. While such a seat is dying, no one is asked for a Peach.
+- **Is not at the table.** Distances and formations pass over it.
+- **Is still in play.** Skills that are not cards and chained damage reach it, and it counts for winning and for Kingdom sizes. `isInPlay` is not changed.
+
+### Reveal blocks
+
+`Turn.revealBlocks` lists seats that may not reveal a General, each list under a key.
+
+- **Setting and lifting.** `BlockRevealsEffect` and `UnblockRevealsEffect` with the same key. Several may hold one seat at once.
+- **Reading.** `revealBlockedFor` ([generalSkills.ts](../../projects/engine/src/lib/skills/generalSkills.ts)) covers these and skills that block others' reveals (Femme Fatale). A blocked seat's hidden Generals offer no skill, conversion or trigger. A death still reveals.
+- **Used by** the pack's Green Dragon Blade: `shaAt` (content) blocks the targets, queues their steps, then lifts the block.
+
 ### Hidden information
 
 Guozhan is a hidden-information game: Hands, the draw pile and unrevealed
@@ -88,9 +132,13 @@ Generals are secret. The state stored by the application is the **full** state;
 `redactStateForSeat(state, viewer)` produces what one seat may see:
 
 - Other seats' hands and the draw pile show as masked cards
-  (`definitionId: 'hidden'`);
+  (`definitionId: 'hidden'`), without any alliance mark;
 - Another seat's unrevealed General shows as `'hidden'`, and its Kingdom stays
   hidden until a General is revealed;
+- Another seat's `secret` pile (the Stars, the cards under a Treasure) shows as
+  masked cards, so everyone sees how many there are. `isFaceUpZone(zone)`
+  answers whether a zone's cards are public; `isFaceUpZoneKind` knows only the
+  kind and misses secret piles;
 - A pending selection or choice has hidden cards masked, and a *secret* choice
   hides its options from everyone but its chooser;
 - Skill ids of another seat's hidden Generals read `'hidden'` wherever they
@@ -108,10 +156,14 @@ Generals are secret. The state stored by the application is the **full** state;
   the viewer's own role is always shown;
 - While a one-General selection runs (Identity), every other seat's pick, the Lord's included, is masked until selection ends and the game starts: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's role stays public, its General does not;
 - The log is otherwise public: Events are written that way (a face-down card
-  move carries no face, a revealed card is shown on purpose), and the only
-  per-viewer change is the hidden-skill masking above.
-  `redactEventsForSeat(state, events, viewer)` masks a slice of the log with
-  the same set as `redactStateForSeat`.
+  move carries no face, a revealed card is shown on purpose), with two
+  per-viewer changes:
+  - The hidden-skill masking above.
+  - A `CardMovedEvent` into a secret pile loses its `card` for every seat but
+    the pile's owner. The stored event keeps it.
+
+  `redactEventsForSeat(state, events, viewer)` masks a slice of the log the
+  same way as `redactStateForSeat`.
 
 Card ids are opaque: The deck names each card `card-<position>` after the
 shuffle, and a reshuffle gives every card a fresh id, so an id never gives

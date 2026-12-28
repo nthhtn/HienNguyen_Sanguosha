@@ -19,6 +19,9 @@ import { TPipe } from '../i18n/t.pipe';
         @if (showFace()) {
           <span class="face" [class.red]="red()">{{ face() }}</span>
         }
+        @if (card().alliance) {
+          <span class="alliance" role="img" [attr.aria-label]="'card.allianceMark' | t">连</span>
+        }
         @if (nature(); as nature) {
           <span class="nature" [class.fire]="nature === 'fire'" [class.thunder]="nature === 'thunder'" aria-hidden="true">{{ nature === 'fire' ? '🔥' : '⚡' }}</span>
         }
@@ -43,6 +46,13 @@ import { TPipe } from '../i18n/t.pipe';
       font: 700 13px/1 system-ui, sans-serif; white-space: nowrap;
     }
     .face.red { color: #c62828; }
+    /* The alliance mark, under the suit and number: the other corners hold the nature and the stat. */
+    .alliance {
+      position: absolute; top: 19px; left: 0; padding: 2px 3px; border-radius: 0 4px 4px 0; background: #00695c; color: #fff;
+      box-shadow: 0 0 2px rgb(0 0 0 / 40%); font: 700 12px/1 system-ui, sans-serif;
+    }
+    .small .alliance { top: 12px; padding: 1px 2px; font-size: 9px; border-radius: 0 3px 3px 0; }
+    .large .alliance { top: 32px; padding: 4px 6px; font-size: 20px; border-radius: 0 6px 6px 0; }
     /* An elemental Sha: the cropped art no longer shows the frame's flame or bolt. */
     .nature {
       position: absolute; top: 0; right: 0; padding: 2px 3px; border-radius: 0 0 0 4px; color: #fff;

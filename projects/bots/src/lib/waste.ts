@@ -1,5 +1,5 @@
 import type { Action, CardInstance, ContentRegistry, GameState, PendingChoice, Seat, Target, UsedCard } from 'engine';
-import { conversionsOf, sameAbilityOwner, usedCardFrom, usedCardOf } from 'engine';
+import { conversionsOf, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { extraCostOf, wouldStop } from 'content';
 import { attackable, handCards, isAlly, keepRank, rankHarmTargets, TargetRanker } from './helpers';
 
@@ -10,7 +10,7 @@ const isPlay = (a: Action): a is Play => a.kind === 'PlayCardAction' || a.kind =
 // its cards not yet chosen. Null when it cannot be told.
 function usedCardOfPlay(view: GameState, me: Seat, play: Play, registry: ContentRegistry): UsedCard | null {
   if (play.kind === 'PlayCardAction') {
-    const instance = handCards(view, me).find((c) => c.instanceId === play.cardInstanceId);
+    const instance = usableHandCards(view, me.id).find((c) => c.instanceId === play.cardInstanceId);
     return instance ? usedCardOf(instance, registry) : null;
   }
   const owned = conversionsOf(view, me.id, registry).find((o) => o.conversion.id === play.via.conversionId && sameAbilityOwner(o.owner, play.via.owner));

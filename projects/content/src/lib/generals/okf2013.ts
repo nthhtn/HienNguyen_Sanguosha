@@ -548,7 +548,7 @@ export const plead: SkillDefinition = {
       },
     }),
   ],
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
     const { owner } = step;
     const passed = step.data?.['step'] as CardStep;
     if (step.step === 'pick') {
@@ -561,7 +561,7 @@ export const plead: SkillDefinition = {
     const cardId = ((step.data?.['picked'] as string[] | undefined) ?? [])[0];
     const card = handOf(state, third).find((c) => c.instanceId === cardId);
     if (!card) return [passed];
-    const more: Effect[] = card.definitionId !== 'shan' && isLiving(state, third) ? shaAt(state, passed.card, passed.userSeatId, [{ kind: 'seat', seatId: third }], shaData(passed).extra ?? 0) : [];
+    const more: Effect[] = card.definitionId !== 'shan' && isLiving(state, third) ? shaAt(state, registry, passed.card, passed.userSeatId, [{ kind: 'seat', seatId: third }], shaData(passed).extra ?? 0) : [];
     return [
       { kind: 'ShowCardEffect', seatId: third, cardInstanceId: card.instanceId, abilityId: owner.skillId },
       used(owner, card.definitionId === 'shan' ? 'given' : 'dragged', third),

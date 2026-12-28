@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Action, CardInstance, ContentRegistry, GameState } from 'engine';
-import { HandView, handStep, overlapWidth } from './hand-view';
+import { HandView, handStep, overlapWidth, rowStep } from './hand-view';
 
 const hand: CardInstance[] = [
   { instanceId: 'c-sha', definitionId: 'sha', suit: 'spade', rank: 7 },
@@ -89,6 +89,57 @@ describe('HandView', () => {
       fixture.detectChanges();
       card(hand[1].instanceId).click();
       expect(picks).toEqual([hand[1].instanceId]);
+    });
+  });
+
+  describe('with cards under a Treasure', () => {
+    const under: CardInstance[] = [{ instanceId: 'u-duel', definitionId: 'duel', suit: 'spade', rank: 1 }];
+    const playUnder: Action = { kind: 'PlayCardAction', seatId: 'seat-0', cardInstanceId: 'u-duel', targets: [] };
+    const showUnder = () => {
+      fixture.componentRef.setInput('cards', hand.slice(0, 2));
+      fixture.componentRef.setInput('underCards', under);
+      fixture.componentRef.setInput('underLabel', 'Under Wooden Ox (1)');
+      fixture.detectChanges();
+    };
+    // The row's children in order: a card by its id, the divider by its text.
+    const row = () => [...el.querySelector('.hand-row')!.children].map((c) => c.getAttribute('data-card-id') ?? c.textContent!.trim());
+
+    it('puts them after the hand, behind a divider that names the Treasure', () => {
+      expect(el.querySelector('.under-divider')).toBeNull();
+      showUnder();
+      expect(row()).toEqual(['c-sha', 'c-bow', 'Under Wooden Ox (1)', 'u-duel']);
+    });
+
+    it('offers Play on one only when the engine does', () => {
+      showUnder();
+      expect(playButton('u-duel')).toBeNull();
+      fixture.componentRef.setInput('actions', [playUnder]);
+      fixture.detectChanges();
+      playButton('u-duel').click();
+      expect(played).toEqual([playUnder]);
+    });
+
+    it('shows them with an empty hand, without saying there are no cards', () => {
+      showUnder();
+      fixture.componentRef.setInput('cards', []);
+      fixture.detectChanges();
+      expect(row()).toEqual(['Under Wooden Ox (1)', 'u-duel']);
+      expect(el.querySelector('.empty')).toBeNull();
+    });
+
+    it('overlaps every card but the first of each group, so none covers the divider', () => {
+      fixture.componentRef.setInput('fit', 'overlap');
+      showUnder();
+      expect(['c-sha', 'c-bow', 'u-duel'].map((id) => card(id).style.marginLeft !== '')).toEqual([false, true, false]);
+    });
+
+    it('counts all cards of the row, and the divider, in how far they overlap', () => {
+      expect(rowStep(500, 4, 0, 70, 8)).toEqual(handStep(500, 4, 70, 8));
+      // 6 hand cards, the divider (36), 3 more: two groups of whole first cards and 7 steps fill 500 px exactly.
+      const { step } = rowStep(500, 6, 3, 70, 8);
+      expect(70 + 5 * step + 36 + 70 + 2 * step).toBeCloseTo(500);
+      const alone = rowStep(300, 0, 5, 70, 8);
+      expect(36 + 70 + 4 * alone.step).toBeCloseTo(300);
     });
   });
 
@@ -192,6 +243,7 @@ describe('HandView', () => {
     const pair = (first: string, second: string): Action => ({
       kind: 'PlayCardAction', seatId: 'seat-0', cardInstanceId: 'c-peach', targets: [{ kind: 'seat', seatId: first }, { kind: 'seat', seatId: second }],
     });
+    fixture.componentRef.setInput('registry', { ...registry, cards: new Map([...registry.cards, ['peach', { ...registry.cards.get('peach')!, pairedTargets: true as const }]]) });
     fixture.componentRef.setInput('actions', [pair('seat-1', 'seat-0'), pair('seat-1', 'seat-2'), pair('seat-2', 'seat-1')]);
     fixture.detectChanges();
     playButton('c-peach').click();

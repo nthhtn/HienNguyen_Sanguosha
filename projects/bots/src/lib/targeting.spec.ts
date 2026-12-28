@@ -46,6 +46,11 @@ describe('targetScore', () => {
     expect(score(response, 'seat-c')).toBe(score({ ...base, log: [] }, 'seat-c'));
   });
 
+  it('counts Drowning aimed at us as hostile', () => {
+    const s = { ...table(), log: [playedAt('seat-d', 'drowning', 'seat-a')] };
+    expect(score(s, 'seat-d')).toBeGreaterThan(score(s, 'seat-b'));
+  });
+
   it('ignores peaceful cards played at us', () => {
     const s = { ...table(), log: [playedAt('seat-d', 'peach', 'seat-a')] };
     expect(score(s, 'seat-d')).toBeLessThan(score(s, 'seat-b')); // only seat order separates them

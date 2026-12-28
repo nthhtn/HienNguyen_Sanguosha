@@ -5,6 +5,7 @@ import skins from '../../assets/generals/skins/skins.json';
 import previews from '../../assets/preview/index.json';
 import sheetManifest from '../../assets/effects/sheets/sheets.json';
 import recipes from '../../asset-recipes.json';
+import { packCardData } from './packs';
 
 interface AssetManifestEntry {
   localPath: string;
@@ -26,15 +27,18 @@ export function assetFile(path: string): string {
   return ext ? `${path}.${ext}` : path;
 }
 
+// The manifest's entry for a card; a pack card may use another card's picture.
+const artEntry = (id: string): AssetManifestEntry | undefined => ASSET_MANIFEST[packCardData(id)?.art ?? id];
+
 export function cardArtUrl(id: string): string | null {
-  const entry = ASSET_MANIFEST[id];
+  const entry = artEntry(id);
   return entry ? `/images/${assetFile(entry.localPath)}` : null;
 }
 
 // A card's art alone, without the card frame, name or rules text: what the Play
 // screen shows, since it draws its own suit, number and name over the art.
 export function croppedCardArtUrl(id: string): string | null {
-  const entry = ASSET_MANIFEST[id];
+  const entry = artEntry(id);
   return entry ? `/images/${assetFile(entry.localPath.replace(/^playing-cards\/full\//, 'playing-cards/cropped/'))}` : null;
 }
 

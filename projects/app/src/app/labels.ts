@@ -169,7 +169,13 @@ export function actionLabel(action: Action, state: GameState, registry: ContentR
     case 'UseConversionAction':
       return conversionLabel(action, state, registry, tr);
     case 'UseSkillAction':
-      return action.owner.kind === 'general' ? tr('label.action.useSkill', { ability: abilityDisplayName(action.owner.skillId, tr) }) : tr('label.action.useSkillGeneric');
+      if (action.owner.kind === 'general') return tr('label.action.useSkill', { ability: abilityDisplayName(action.owner.skillId, tr) });
+      // A worn card's ability goes by the card's name: "Use Wooden Ox".
+      return registry.cards.get(findCardInstance(state, action.owner.cardInstanceId)?.definitionId ?? '')?.wornActive
+        ? tr('label.action.useSkill', { ability: cardDisplayName(state, registry, action.owner.cardInstanceId, tr) })
+        : tr('label.action.useSkillGeneric');
+    case 'GiveAllianceCardsAction':
+      return tr('label.action.giveAlliance');
     case 'ArrangeCardsAction':
       return tr('label.action.arrange');
     case 'SelectAction':

@@ -86,7 +86,8 @@ To give a card or skill a rule:
 
 - Write its rule text in plain words first.
 - Add a `BotRule` keyed by its id to the matching file in `rules/` (`tools.ts`,
-  `equipment.ts`, `skills.ts`, `wuxie-guo.ts`).
+  `equipment.ts`, `skills.ts`, `wuxie-guo.ts`, and `strategic-advantage.ts` and
+  `treasures.ts` for that pack).
 - List it in `KINGDOM_WARS_RULES`.
 - Test it in the neighbouring spec.
 
@@ -324,10 +325,19 @@ tests did not think of:
 | General selection is cleared once it ends; every seat has Generals | A broken setup |
 | A General is held by one seat only; a seat's Generals match its Kingdom | A bad deal or choice |
 | An equip zone holds at most one card per slot; a judgment zone holds no duplicate delayed Tool | A broken equip or delay rule |
+| At most five cards lie under a Treasure, and none under a seat whose worn Treasure holds none | A Wooden Ox that lost or kept its cards wrongly |
 | An eliminated seat holds no cards | A missed elimination discard |
 | A `GameResult` names known seats once each | A malformed result |
 | A hidden General never fires a compulsory skill (`checkCompulsoryWhileHidden`) | A reveal-to-use bug |
 | The game rests only where someone must decide (`checkRestingState`) | The engine stalling mid-chain |
+| A lured seat is offered no card, and no reveal block is left with nothing resolving (`checkRestingState`) | A lost Lure Tiger or Green Dragon Blade state |
+
+**When they run:**
+
+- **At the end of a game:** `checkInvariants`, all of the above but the resting check. Some of its checks give false alarms in the middle of a game (seats at 0 HP while Generals are chosen, or several below 1 HP in one chain).
+- **At every step:** `checkCardPlacement`, the part about where cards lie: One zone per card, one card per slot, and the cards under a Treasure. `checkInvariants` includes it. It accepts cards under a lost Treasure while their discard is queued, since a skill may ask in between.
+  - **A finished game** skips the rule that no cards lie under a seat without a Treasure that holds them: The end of the game drops what was still queued. The limit of five still applies.
+- **The pack's games** (`strategicAdvantage.spec.ts`) run `checkCardPlacement`, `checkRestingState` and the leak check after every action.
 
 The specs also check that every game **terminates**, and that the final state
 survives a JSON round trip unchanged, which is the serializability property the
@@ -339,7 +349,7 @@ whole design relies on.
 simulated games and, at every step and for every seat, check that the redacted
 view, each log event and every reshuffle reveal none of these:
 
-- **A hidden card.**
+- **A hidden card**, those in another seat's secret pile (the Stars, under a Treasure) included.
 - **An unrevealed General** (including candidates, spares and forms a seat holds).
 - **A hidden skill id.**
 - **A hidden role** (`findRoleLeaks`, Identity games): Another living seat's

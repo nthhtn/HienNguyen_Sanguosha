@@ -36,12 +36,13 @@ export function roomModeLabel(modeId: string, tr: Translator = englishTranslator
   return titleCaseId(modeId);
 }
 
-// A room's setup in one line: the mode and, when it says more, the content pack (Guozhan · Kingdom Wars; just
-// Identity when the pack carries the mode's own name).
+// A room's setup in one line: the mode and, when it says more, the base pack (Guozhan · Kingdom Wars; just
+// Identity when the pack carries the mode's own name), then each add-on pack (Identity + OKF).
 export function roomSetupLabel(room: { modeId: string; contentPackIds: readonly string[] }, tr: Translator = englishTranslator): string {
   const mode = roomModeLabel(room.modeId, tr);
-  const pack = room.contentPackIds.length > 0 ? roomPackLabel(room.contentPackIds[0], tr) : '';
-  return pack === '' || pack === mode ? mode : `${mode} · ${pack}`;
+  const [pack, ...addOns] = room.contentPackIds.map((id) => roomPackLabel(id, tr));
+  const base = pack === undefined || pack === mode ? mode : `${mode} · ${pack}`;
+  return [base, ...addOns].join(' + ');
 }
 
 // A content pack of a room: Kingdom Wars, Identity.
@@ -50,5 +51,6 @@ export function roomPackLabel(packId: string, tr: Translator = englishTranslator
   if (packId === 'identity') return tr('roomPack.identity');
   if (packId === 'okf') return tr('roomPack.okf');
   if (packId === 'god') return tr('roomPack.god');
+  if (packId === 'strategicAdvantage') return tr('roomPack.strategicAdvantage');
   return titleCaseId(packId);
 }

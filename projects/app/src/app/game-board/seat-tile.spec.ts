@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CardInstance, Seat } from 'engine';
 import { LUBU_FLIPPED_MARK } from 'content';
+import { I18n } from '../i18n/i18n.service';
 import { SeatTile } from './seat-tile';
 
 // Both of a seat's Generals face up, as a seat whose Kingdom the table knows has at least one.
@@ -28,7 +29,7 @@ function makeSeat(overrides: Partial<Seat> = {}): Seat {
   };
 }
 
-function render(seat: Seat, opts: { name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
+function render(seat: Seat, opts: { away?: boolean; bigKingdom?: boolean; name?: string; handCount?: number; isTurnOwner?: boolean; isResponding?: boolean; isViewer?: boolean; isBot?: boolean; equipment?: CardInstance[]; judgment?: CardInstance[]; judgmentCountsAs?: Record<string, string>; pile?: CardInstance[]; stash?: CardInstance[]; dying?: boolean } = {}) {
   const fixture = TestBed.createComponent(SeatTile);
   fixture.componentRef.setInput('seat', seat);
   fixture.componentRef.setInput('name', opts.name ?? 'Seat 1');
@@ -43,11 +44,31 @@ function render(seat: Seat, opts: { name?: string; handCount?: number; isTurnOwn
   if (opts.pile) fixture.componentRef.setInput('pile', opts.pile);
   if (opts.stash) fixture.componentRef.setInput('stash', opts.stash);
   if (opts.dying !== undefined) fixture.componentRef.setInput('dying', opts.dying);
+  if (opts.bigKingdom !== undefined) fixture.componentRef.setInput('bigKingdom', opts.bigKingdom);
+  if (opts.away !== undefined) fixture.componentRef.setInput('away', opts.away);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('SeatTile', () => {
+  it('crowns a seat of a big Kingdom beside its Kingdom name, and no other', () => {
+    const crown = render(makeSeat({ kingdom: 'Wei', generals: shownGenerals() }), { bigKingdom: true }).querySelector('.kingdom + .big-kingdom')!;
+    expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(crown.getAttribute('role')).toBe('img');
+    expect(crown.getAttribute('title')).toBe('Big Kingdom');
+    expect(crown.tagName.toLowerCase()).toBe('app-big-kingdom-crown');
+    expect(crown.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    // One box with the Kingdom name, so a wrapping line never parts them.
+    expect(crown.parentElement!.classList).toContain('kingdom-name');
+    expect(render(makeSeat()).querySelector('.big-kingdom')).toBeNull();
+  });
+
+  it('names the crown in Vietnamese', async () => {
+    await TestBed.inject(I18n).setLocale('vi');
+    expect(render(makeSeat(), { bigKingdom: true }).querySelector('.big-kingdom')!.getAttribute('aria-label')).toBe('Thế lực lớn');
+    await TestBed.inject(I18n).setLocale('en');
+  });
+
   it('a masked Identity pick (0 of 0 HP) is not shown as dying', () => {
     expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 0, kingdom: 'hidden' }).querySelector('.status.dying')).toBeNull();
     expect(render({ ...makeSeat(), combinedHp: 0, maxCombinedHp: 4 }).querySelector('.status.dying')).not.toBeNull();
@@ -172,6 +193,47 @@ describe('SeatTile', () => {
     expect(slots[1].querySelector('app-card-art')).not.toBeNull();
     expect(slots[2].classList).toContain('empty');
     expect(slots[3].getAttribute('title')).toBe('Offensive Mount (empty)');
+  });
+
+  it('adds a fifth slot, the Treasure, only for a seat with a pile under one', () => {
+    expect(render(makeSeat()).querySelectorAll('.equip .slot')).toHaveLength(4);
+    const el = render(makeSeat({ underTreasure: { zoneId: 'treasure-1' } }));
+    const slots = [...el.querySelectorAll('.equip .slot')] as HTMLElement[];
+    expect(slots.map((s) => s.dataset['slot'])).toEqual(['weapon', 'armor', 'defensiveMount', 'offensiveMount', 'treasure']);
+    expect(slots[4].getAttribute('title')).toBe('Treasure (empty)');
+    expect(el.querySelector('.equip')!.classList).toContain('with-treasure');
+  });
+
+  describe('the number of cards under a Treasure', () => {
+    const show = (underCount: number, isViewer: boolean) => {
+      const fixture = TestBed.createComponent(SeatTile);
+      const inputs = { seat: makeSeat({ underTreasure: { zoneId: 'treasure-1' } }), name: 'Seat 1', handCount: 2, isViewer, underCount, equipment: [{ instanceId: 'ox', definitionId: 'wooden-ox', suit: 'diamond', rank: 5 }] };
+      for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+      const opened = jest.fn();
+      fixture.componentInstance.openUnder.subscribe(opened);
+      fixture.detectChanges();
+      return { count: (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.slot[data-slot="treasure"] .under-count'), opened };
+    };
+
+    it('is on the worn Treasure for every viewer, with its label, and absent at 0', () => {
+      for (const isViewer of [true, false]) {
+        const { count } = show(3, isViewer);
+        expect(count!.textContent!.trim()).toBe('3');
+        expect(count!.getAttribute('aria-label')).toBe('3 cards under Wooden Ox');
+        expect(show(1, isViewer).count!.getAttribute('aria-label')).toBe('1 card under Wooden Ox');
+        expect(show(0, isViewer).count).toBeNull();
+      }
+    });
+
+    it('opens the cards on the viewer’s own seat only', () => {
+      const own = show(3, true);
+      own.count!.click();
+      expect(own.opened).toHaveBeenCalledTimes(1);
+      const other = show(3, false);
+      expect(other.count!.tagName).toBe('SPAN');
+      other.count!.click();
+      expect(other.opened).not.toHaveBeenCalled();
+    });
   });
 
   it('always has a Judgment slot, with a placeholder while it is empty', () => {
@@ -398,5 +460,21 @@ describe('SeatTile', () => {
       expect(src(lubu({ role: 'vanguard', marks: { [LUBU_FLIPPED_MARK]: 1 } }))).toContain('/lubu.webp');
       expect(src(lubu())).toContain('/lubu.webp');
     });
+  });
+});
+
+describe('SeatTile: a lured player (Lure Tiger)', () => {
+  it('stamps the tile Lured Away and dims it', () => {
+    const el = render(makeSeat(), { away: true });
+    expect(el.querySelector('.tile')!.classList).toContain('lured');
+    expect(el.querySelector('.status')!.textContent).toContain('Lured Away');
+    expect(render(makeSeat()).querySelector('.tile')!.classList).not.toContain('lured');
+  });
+
+  it('says only Eliminated once the player is out, and Dying while they are dying', () => {
+    const out = render(makeSeat({ eliminated: true }), { away: true });
+    expect(out.querySelector('.tile')!.classList).not.toContain('lured');
+    expect([...out.querySelectorAll('.status')].map((s) => s.textContent!.trim())).toEqual(['Eliminated']);
+    expect(render(makeSeat({ combinedHp: 0 }), { away: true }).querySelector('.status')!.textContent).toContain('Dying');
   });
 });

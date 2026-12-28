@@ -245,6 +245,17 @@ describe('LobbyPage', () => {
     expect(el.querySelector('.picker')).toBeNull();
   });
 
+  it('tells a non-host the add-on packs, and follows the host ticking one', async () => {
+    lobby.you.set('p-bo');
+    lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['kingdomWars'] });
+    const { el, harness } = await render();
+    const summary = () => el.querySelector('.rules-summary')?.textContent?.trim();
+    expect(summary()).toBe('5 Seats · Mode: Guozhan · First Reveal Bonus: Off');
+    lobby.room.set({ ...MIXED, rules: {}, contentPackIds: ['kingdomWars', 'strategicAdvantage'] });
+    harness.detectChanges();
+    expect(summary()).toBe('5 Seats · Mode: Guozhan + Strategic Advantage · First Reveal Bonus: Off');
+  });
+
   it('disables the mode choice while the socket is down', async () => {
     lobby.status.set('reconnecting');
     const { el } = await render();

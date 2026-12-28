@@ -78,11 +78,35 @@ whose prompts, hints and bot behaviour it shares. It exists so that display
 code and the bots can reach variants without an import cycle, and
 `importGraph.spec.ts` keeps it that way.
 
+## Add-on packs that bring cards
+
+An add-on pack can hold cards of its own. Strategic Advantage
+(`strategicAdvantage`, on the Kingdom Wars deck) is the first. Spec:
+[Strategic Advantage pack](../superpowers/specs/2026-12-23-strategic-advantage-pack-design.md).
+
+- **Data.** Two files under `data/packs/<pack-folder>/`:
+  - `deck.json` has the pack id and, per card id, the printings the pack adds (suit, rank and the `alliance` mark).
+  - `cards.json` describes only the cards the pack alone has: Names, kind, range, mount and rule text, and `art` when a card uses another card's picture. Vietnamese names and text are in `data/locales/vi/pack-cards.json`.
+- **Reading the data.** [packs.ts](../../projects/content/src/lib/packs.ts) imports and lists both files and serves `packDeckEntries`, `packCardIds` and `packCardData`. It holds data only, so display code reads it without reaching card behavior.
+- **Registration.** `PACKS[<id>] = { deckId, production, addOn: true }` in `modes/registry.ts`, listed in the mode's `packIds`.
+- **Behavior.** A `CardDefinition` in `src/lib/cards/`, added to the card array in `registry.ts`, as for any card.
+- **Dealing.** `buildDeckSpec(registry, deck, addOnPackIds)` (`modes/guozhan.ts`) takes `GameRules.addOnPackIds`:
+  - The pack's printings follow the deck's own for the same card.
+  - A card the registry has no definition for yet is left out, so a pack can be dealt in parts; `packs.spec.ts` checks that none is missing.
+  - With no pack ticked, the list, its order and the shuffle are those of the deck alone.
+  - Strategic Advantage deals all 52 of its cards. A printing with `alliance: true` keeps the mark on its `CardInstance`.
+- **Alliance marks.** `allianceGiftRule` (`shared/alliance.ts`) is the registry's `allianceGift`: How many marked cards may be given, how often, who may receive them and whether the giver draws. A deck with no marked card is never offered it.
+- **The Treasure slot.** Two cards, Jade Seal and Wooden Ox (`cards/equipment/`), use `equipSlot: 'treasure'`. Guozhan's setup gives each seat the pile under it (`Seat.underTreasure`) only when the deck holds a Treasure.
+- **Bots.** `projects/bots/src/lib/rules/coverage.spec.ts` requires every registered pack card to have a bot rule, the legacy ladder or a stated reason. A new pack is added to its `packIds` helper.
+- **Wiki.** `CARD_PACKS` in `wiki.ts` gives the pack its Wiki name, with a `wiki.pack.<name>` message in the app.
+- **Setup and rooms.** The pack needs a `roomPack.<id>` label (`online/room-labels.ts`).
+- **Whole games.** A simulator spec plays seeded games with the pack ticked (`projects/sim/src/strategicAdvantage.spec.ts`), checks leaks and where the cards lie after every action, and requires each new card to be used.
+
 ## Languages
 
 Vietnamese data lives in `data/locales/vi/`: `cards.json`, `generals.json`,
-`kingdom-wars-cards.json`, `kingdom-wars-generals.json`, `prose.json` (outcome and
-hint text), `glossary.json` and `review.json`.
+`kingdom-wars-cards.json`, `kingdom-wars-generals.json`, `pack-cards.json` (the add-on
+packs' cards), `prose.json` (outcome and hint text), `glossary.json` and `review.json`.
 
 - **English prose tables** are in code (`ENGLISH_PROSE`).
 - **Specs** keep the data honest:
@@ -158,6 +182,7 @@ export const drawTwoCard: CardDefinition = {
 | `onTarget` | A Tool's rule on one target, after its Wuxie check |
 | `onJudged`, `onCleanup` | A delayed Tool read its judgment, or finished its turn in the judgment area |
 | `abilities` | Active while the card is worn: Triggers, modifiers, conversions |
+| `wornActive` | An ability the wearer starts in the Play Phase (Wooden Ox): `usesPerPlayPhase`, `canUse`, `start` |
 | `onUnequip` | The card left an equip slot |
 | `onStep` | One named step of its resolution (a Sha's `sha-shan`) |
 
@@ -266,7 +291,7 @@ keeps three ideas apart, plus two notes:
 - **Mode.** The rules and the win condition: Guozhan and Identity now, more later.
 - **Content pack.** Generals, cards and skills added to a mode's pool: The Identity and Kingdom Wars decks now.
   - **Base pack.** Names a deck (`PACKS[*].deckId`) and decides the deck of a room: `kingdomWars` and `identity`.
-  - **Add-on pack.** Extends one deck with Generals and carries no cards (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) is the first, and it extends the `identity` deck only.
+  - **Add-on pack.** Extends one deck (`PACKS[*].addOn`): `okf` (OverKnight Fame, 2011 to 2015) was the first, and it extends the `identity` deck only. `okf` and `god` add Generals; `strategicAdvantage` adds cards to the Kingdom Wars deck (see "Add-on packs that bring cards").
   - **Tagging.** A General of an add-on pack has `pack: 'okf'` and a release `year` in its data file; an untagged General is a base Identity General.
   - **Choosing.** `GameRules.addOnPackIds` lists the enabled add-ons; `identityPool(registry, addOnPackIds)` and the seat limits read it, and a game without it deals the base pool, so stored games keep their pool.
   - **Acceptance.** Identity accepts `okf`; Guozhan does not (`checkRoomSetup` answers `pack_not_accepted`); `okf` is development only (`production: false`) until the developer says otherwise.

@@ -47,14 +47,30 @@ import { ArtSets } from '../art-sets.service';
 
     .card-art-placeholder {
       display: flex;
-      align-items: center;
+      align-items: safe center;
       justify-content: center;
       text-align: center;
       font-size: 0.7em;
+      /* Its own, or the board's near-zero line-height prints a wrapped name's lines over each other. */
+      line-height: 1.15;
+      /* A name too long for the box is cut off inside it, keeping its start. */
+      overflow: hidden;
+      overflow-wrap: anywhere;
       padding: 2px;
       background: #eee;
       color: #444;
       box-sizing: border-box;
+    }
+
+    /* Smaller text, so an equipment name such as Breastplate is not broken in two. */
+    .card-art-placeholder.small {
+      font-size: 0.55em;
+      padding: 0;
+    }
+
+    /* The smallest box has no room to spare for padding: four short words only just fit. */
+    .card-art-placeholder.tiny {
+      padding: 0 1px;
     }
   `,
 })

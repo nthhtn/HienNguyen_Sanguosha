@@ -1,4 +1,4 @@
-import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
+import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, isAway, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
 import { buildContentRegistry } from 'content';
 
@@ -23,6 +23,70 @@ function rescueCutShort(state: GameState, seatId: string): boolean {
     if ((e.kind === 'DamageDealtEvent' && e.damage.target.seatId === seatId) || (e.kind === 'HpLostEvent' && e.seatId === seatId)) return false;
   }
   return false;
+}
+
+// The most cards that may lie under a Treasure (Wooden Ox).
+const MAX_UNDER_TREASURE = 5;
+
+// Where the cards lie. Unlike the rest of checkInvariants, this holds at every step of a game, so a run may call it
+// after each action. The slot checks need the registry.
+export function checkCardPlacement(state: GameState, registry?: ContentRegistry): string[] {
+  const violations: string[] = [];
+
+  // Card conservation (partial): a CardInstance is a unique physical card, so
+  // its instanceId must appear exactly once across the whole game state. A
+  // duplicate means a card was copied — either into two zones at once, or twice
+  // within a single zone. A card silently *vanishing* is not detectable from a
+  // single GameState (checkInvariants receives no before/after pair and no deck
+  // size to compare against); the engine guards that case directly instead, by
+  // making moveCard/drawTop throw on an unknown destination zone.
+  const zoneIdsByInstanceId = new Map<string, string[]>();
+  for (const zone of state.zones) {
+    const seenInThisZone = new Set<string>();
+    for (const card of zone.cards) {
+      if (seenInThisZone.has(card.instanceId)) {
+        violations.push(`Zone ${zone.id} contains card instance ${card.instanceId} more than once`);
+      }
+      seenInThisZone.add(card.instanceId);
+      const zonesHolding = zoneIdsByInstanceId.get(card.instanceId);
+      if (zonesHolding) zonesHolding.push(zone.id);
+      else zoneIdsByInstanceId.set(card.instanceId, [zone.id]);
+    }
+  }
+  for (const [instanceId, zoneIds] of zoneIdsByInstanceId) {
+    const distinctZoneIds = [...new Set(zoneIds)];
+    if (distinctZoneIds.length > 1) {
+      violations.push(`Card instance ${instanceId} is in more than one zone at once: ${distinctZoneIds.join(', ')}`);
+    }
+  }
+
+  if (registry) {
+    for (const zone of state.zones.filter((z) => z.kind === 'equip')) {
+      const seen = new Set<string>();
+      for (const card of zone.cards) {
+        const slot = registry.cards.get(card.definitionId)?.equipSlot;
+        if (!slot) continue;
+        if (seen.has(slot)) violations.push(`Equip zone ${zone.id} holds two ${slot} cards`);
+        seen.add(slot);
+      }
+    }
+  }
+
+  // Cards under a Treasure: no more than it holds, and none unless the seat wears the card that puts them there: one with an
+  // ability to start (Wooden Ox, not Jade Seal). They leave right after it, but a skill may ask in between (Warrior
+  // Lady), so cards whose move is queued are fine, and so is a finished game, which drops what was still queued.
+  const leaving = new Set((state.resolutionQueue ?? []).flatMap((item) => (item.kind === 'MoveCardEffect' ? [item.cardInstanceId] : [])));
+  for (const seat of state.seats) {
+    const under = state.zones.find((z) => z.id === seat.underTreasure?.zoneId)?.cards ?? [];
+    if (under.length > MAX_UNDER_TREASURE) violations.push(`Seat ${seat.id} has ${under.length} cards under its Treasure, over the limit of ${MAX_UNDER_TREASURE}`);
+    const left = under.filter((c) => !leaving.has(c.instanceId)).length;
+    if (!registry || state.result || left === 0) continue;
+    const worn = state.zones.find((z) => z.id === seat.equipped.zoneId)?.cards ?? [];
+    if (!worn.some((c) => registry.cards.get(c.definitionId)?.wornActive)) {
+      violations.push(`Seat ${seat.id} has ${left} card(s) under a Treasure it does not wear`);
+    }
+  }
+  return violations;
 }
 
 export function checkInvariants(state: GameState, registry?: ContentRegistry): string[] {
@@ -87,32 +151,7 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
     else if (seat.eliminated) violations.push(`pendingArrangement references eliminated seat ${seat.id}`);
   }
 
-  // Card conservation (partial): a CardInstance is a unique physical card, so
-  // its instanceId must appear exactly once across the whole game state. A
-  // duplicate means a card was copied — either into two zones at once, or twice
-  // within a single zone. A card silently *vanishing* is not detectable from a
-  // single GameState (checkInvariants receives no before/after pair and no deck
-  // size to compare against); the engine guards that case directly instead, by
-  // making moveCard/drawTop throw on an unknown destination zone.
-  const zoneIdsByInstanceId = new Map<string, string[]>();
-  for (const zone of state.zones) {
-    const seenInThisZone = new Set<string>();
-    for (const card of zone.cards) {
-      if (seenInThisZone.has(card.instanceId)) {
-        violations.push(`Zone ${zone.id} contains card instance ${card.instanceId} more than once`);
-      }
-      seenInThisZone.add(card.instanceId);
-      const zonesHolding = zoneIdsByInstanceId.get(card.instanceId);
-      if (zonesHolding) zonesHolding.push(zone.id);
-      else zoneIdsByInstanceId.set(card.instanceId, [zone.id]);
-    }
-  }
-  for (const [instanceId, zoneIds] of zoneIdsByInstanceId) {
-    const distinctZoneIds = [...new Set(zoneIds)];
-    if (distinctZoneIds.length > 1) {
-      violations.push(`Card instance ${instanceId} is in more than one zone at once: ${distinctZoneIds.join(', ')}`);
-    }
-  }
+  violations.push(...checkCardPlacement(state, registry));
 
   if (state.phase !== 'GeneralSelection') {
     if (state.generalSelection !== null) {
@@ -134,18 +173,6 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
       const kingdom = registry?.generals.get(generalId)?.kingdom;
       if (registry && kingdom !== seat.kingdom) {
         violations.push(`Seat ${seat.id} (${seat.kingdom}) holds ${generalId} of kingdom ${kingdom ?? 'unknown'}`);
-      }
-    }
-  }
-
-  if (registry) {
-    for (const zone of state.zones.filter((z) => z.kind === 'equip')) {
-      const seen = new Set<string>();
-      for (const card of zone.cards) {
-        const slot = registry.cards.get(card.definitionId)?.equipSlot;
-        if (!slot) continue;
-        if (seen.has(slot)) violations.push(`Equip zone ${zone.id} holds two ${slot} cards`);
-        seen.add(slot);
       }
     }
   }
@@ -225,6 +252,15 @@ export function checkRestingState(state: GameState, registry: ContentRegistry = 
   const queued = state.resolutionQueue?.length ?? 0;
   if (!state.result && !decisionPending && queued > 0) {
     return [`Game is resting with ${queued} item(s) still queued and no decision pending`];
+  }
+  // A lured seat (Lure Tiger) uses no card, so none is ever offered to it.
+  const acting = state.result || !state.turn.away ? null : getActiveSeatId(state);
+  if (acting && isAway(state, acting) && getLegalActions(state, acting, registry).some((a) => a.kind === 'PlayCardAction' || a.kind === 'RespondAction' || a.kind === 'UseConversionAction')) {
+    return [`Seat ${acting} is away from the table and is offered a card to use`];
+  }
+  // A reveal block (Green Dragon Blade) ends with the Sha that set it.
+  if (!state.result && !decisionPending && state.turn.revealBlocks) {
+    return [`Game is resting with ${state.turn.revealBlocks.length} reveal block(s) left`];
   }
   if (state.result || decisionPending || state.phase === 'GeneralSelection' || phaseWaitsForPlayer(state, registry)) {
     return [];

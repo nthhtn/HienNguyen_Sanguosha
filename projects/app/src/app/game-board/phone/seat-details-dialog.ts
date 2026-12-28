@@ -1,8 +1,8 @@
-import { Component, Signal, computed, inject } from '@angular/core';
+import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, EQUIP_SLOTS, GameState, GeneralInstance, isSeatDying, generalSlots } from 'engine';
+import { CardInstance, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
 import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
@@ -15,7 +15,8 @@ import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
 import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
-import { SLOT_ICONS } from './phone-seat-tile';
+import { shownSlots, SLOT_ICONS, treasureName, underCountText, wornTreasure } from '../equip-slots';
+import { TreasureCardsDialog, openTreasureCards } from '../treasure-cards-dialog';
 
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
 export interface SeatDetailsData {
@@ -78,7 +79,7 @@ interface CardSection {
           }
         </div>
         <div class="cards-area" [class.with-judgment]="judgmentCards().length > 0">
-        <section class="equipment">
+        <section class="equipment" [class.with-treasure]="!!seat.underTreasure">
           <h3>{{ 'seat.equipment' | t }}</h3>
           <div class="slots">
             @for (s of equipmentSlots(); track s.slot) {
@@ -94,6 +95,14 @@ interface CardSection {
               }
             }
           </div>
+          <!-- How many cards lie under the Treasure: everyone sees the number, only its wearer can open them. -->
+          @if (underCards().length > 0 && treasure()) {
+            @if (seat.id === data.viewerSeatId) {
+              <button type="button" class="card under-count" (click)="openUnder()">{{ underLabel() }}</button>
+            } @else {
+              <p class="under-count">{{ underLabel() }}</p>
+            }
+          }
         </section>
         @if (judgmentCards().length) {
           <section class="judgment">
@@ -155,11 +164,14 @@ interface CardSection {
       border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; background: transparent; color: inherit; font-size: 14px; cursor: pointer;
     }
     .slots { display: grid; grid-template-columns: repeat(4, 70px); gap: 8px; justify-content: space-around; }
+    .equipment.with-treasure .slots { grid-template-columns: repeat(5, 70px); }
     /* With Judgment cards: Equipment 2 x 2 on the left, Judgment in up to 3 columns on the right (spec 3g). */
     .cards-area.with-judgment { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 24px; }
     .cards-area.with-judgment .equipment .slots { grid-template-columns: repeat(2, 70px); justify-content: start; }
+    .cards-area.with-judgment .equipment.with-treasure .slots { grid-template-columns: repeat(3, 70px); }
     .cards-area.with-judgment .judgment .slots { grid-template-columns: repeat(3, 70px); justify-content: start; }
     .card.slot { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; }
+    .under-count { margin: 8px 0 4px; font-size: 14px; }
     .judgment .counts-as { width: 70px; }
     .slot.empty {
       box-sizing: border-box; width: 70px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -196,6 +208,7 @@ export class SeatDetailsDialog {
       const n = seat.retreat.turnsLeft;
       states.push(`${t('seat.retreat')} (${this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n })})`);
     } else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
+    if (!seat.eliminated && isAway(this.state(), seat.id)) states.push(t('seat.luredAway'));
     if (seat.faceDown) states.push(t('seat.faceDown'));
     if (seat.chained) states.push(t('seat.chained'));
     if (seat.silenced) states.push(t('seat.noSkills'));
@@ -212,14 +225,30 @@ export class SeatDetailsDialog {
 
   protected readonly hiddenArt = HIDDEN_GENERAL_ART_URL;
 
-  // The four Equipment slots in their fixed order, filled or not (spec 3f).
+  // The seat's Equipment slots in their fixed order, filled or not (spec 3f).
   protected readonly equipmentSlots = computed(() => {
-    const cards = this.zone(this.seat()?.equipped.zoneId);
-    return EQUIP_SLOTS.map((slot) => {
+    const seat = this.seat();
+    if (!seat) return [];
+    const cards = this.zone(seat.equipped.zoneId);
+    return shownSlots(seat).map((slot) => {
       const card = cards.find((c) => equipSlotOf(c.definitionId) === slot) ?? null;
       return { slot, card, name: card ? this.cardName(card.definitionId) : '', label: this.i18n.t(SLOT_ICONS[slot].label), icon: SLOT_ICONS[slot].icon };
     });
   });
+
+  // The Treasure the seat wears, its name, and the cards under it (masked unless the seat is the viewer's own).
+  protected readonly treasure = computed(() => wornTreasure(this.zone(this.seat()?.equipped.zoneId)));
+  private readonly underName = computed(() => treasureName(this.treasure(), this.i18n.translator));
+  protected readonly underCards = computed(() => this.zone(this.seat()?.underTreasure?.zoneId));
+  protected readonly underLabel = computed(() => underCountText(this.underCards().length, this.zone(this.seat()?.equipped.zoneId), this.i18n.translator));
+
+  // The window that lists them, closed with this one (the board closes this one when it goes).
+  private treasureDialog: MatDialogRef<TreasureCardsDialog> | null = null;
+  private readonly closeTreasureOnLeave = inject(DestroyRef).onDestroy(() => this.treasureDialog?.close());
+
+  protected openUnder(): void {
+    this.treasureDialog = openTreasureCards(this.dialog, { cards: this.underCards, treasure: this.underName });
+  }
 
   // Judgment cards as card faces, with what a card counts as; none at all when there are none (spec 3g).
   protected readonly judgmentCards = computed(() => {

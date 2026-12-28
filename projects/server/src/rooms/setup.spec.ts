@@ -59,6 +59,10 @@ describe('room setup', () => {
     expect(rulesForSetup({ modeId: 'identity', contentPackIds: ['identity'] }, 6)).toEqual({ deck: 'identity' });
   });
 
+  it('rulesForSetup stores the Strategic Advantage add-on of a Kingdom Wars room, and no deck', () => {
+    expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] }, 4)).toEqual({ addOnPackIds: ['strategicAdvantage'] });
+  });
+
   it('validateSetup accepts okf with Identity in development and refuses it in production', () => {
     expect(validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, false)).toEqual({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
     expect(thrown(() => validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, true))).toEqual(code('mode_not_available'));

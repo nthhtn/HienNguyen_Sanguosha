@@ -1,5 +1,5 @@
 import { AbilityOwner, Target } from '../domain/types';
-import type { TargetPick } from '../registry/types';
+import type { AllianceGiftPick, TargetPick } from '../registry/types';
 
 export type Action =
   | { kind: 'DrawCardsAction'; seatId: string; count: number }
@@ -21,6 +21,9 @@ export type Action =
   | { kind: 'UseConversionAction'; seatId: string; via: { owner: AbilityOwner; conversionId: string }; targets: Target[]; pendingResponseId?: string; pickTargets?: TargetPick }
   // Uses an active skill of the seat's General (owner.kind === 'general').
   | { kind: 'UseSkillAction'; seatId: string; owner: AbilityOwner }
+  // Gives marked hand cards to one seat. Offered as a template with no cards, no seat and its `pick`; one action rather than
+  // a selection, because a pending selection would tell the table that the seat holds marked cards.
+  | { kind: 'GiveAllianceCardsAction'; seatId: string; cardInstanceIds: string[]; toSeatId: string; pick?: AllianceGiftPick }
   // Fills the pending arrangement: `top` (top card first) and `bottom` (in the
   // order they go under the pile). Offered as a template with both empty.
   | { kind: 'ArrangeCardsAction'; seatId: string; arrangementId: string; top: string[]; bottom: string[] }
@@ -42,6 +45,7 @@ export const ACTION_KINDS: ReadonlySet<Action['kind']> = new Set([
   'CancelSelectionAction',
   'UseConversionAction',
   'UseSkillAction',
+  'GiveAllianceCardsAction',
   'ArrangeCardsAction',
   'AcknowledgeJudgmentAction',
 ]);
