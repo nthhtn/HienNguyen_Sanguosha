@@ -55,7 +55,7 @@ A was picked because five more Kingdom Wars packs may follow, and each can be ti
 | English | Vietnamese (draft) | Id |
 |---|---|---|
 | Strategic Advantage | Thế Bị Thiên | Pack `strategicAdvantage` |
-| Big Kingdom, small Kingdom | Thế lực lớn, thế lực nhỏ | None |
+| Big Kingdom, small Kingdom | Đại Thế Lực, Tiểu Thế Lực | None |
 | Formation (队列) | Đội hình | None |
 | Alliance mark (连) | Dấu hợp tung | `alliance` on a card |
 | Treasure | Bảo vật | Slot `treasure` |
@@ -149,7 +149,7 @@ Each point marked **(call)** is my reading where the source is silent. Check the
 
 ### Threaten Emperor
 
-- **VI:** Nếu bạn thuộc thế lực lớn, dùng cho chính mình: kết thúc giai đoạn ra bài. Cuối lượt, bạn có thể bỏ một lá trên tay để có thêm một lượt sau lượt này.
+- **VI:** Nếu bạn thuộc Đại Thế Lực, dùng cho chính mình: kết thúc giai đoạn ra bài. Cuối lượt, bạn có thể bỏ một lá trên tay để có thêm một lượt sau lượt này.
 - **EN:** If you are of a big Kingdom, use on yourself: End your Play Phase. At the end of this turn you may discard a hand card to take an extra turn after it.
 - **The check:** You must be of a big Kingdom when you play it. Losing that later changes nothing. **(call)**
 - **The ask:** At the start of the End Phase, after the Discard Phase. With an empty hand there is no ask. **(call)**
@@ -165,7 +165,7 @@ Each point marked **(call)** is my reading where the source is silent. Check the
 
 ### Fight Together
 
-- **VI:** Chọn mọi người chơi thuộc thế lực lớn, hoặc mọi người chơi thuộc thế lực nhỏ. Ai chưa bị xích thì bị xích, ai đang bị xích thì rút một lá. Có thể Đổi lại.
+- **VI:** Chọn mọi người chơi thuộc Đại Thế Lực, hoặc mọi người chơi thuộc Tiểu Thế Lực. Ai chưa bị xích thì bị xích, ai đang bị xích thì rút một lá. Có thể Đổi lại.
 - **EN:** Choose all players of big Kingdoms, or all players of small Kingdoms. Each unchained one becomes chained; each chained one draws a card. Can be Recast.
 - **No big Kingdom:** It can only be Recast.
 - **The user** is a target if in the chosen group, and may play it with no Kingdom shown.
@@ -218,7 +218,7 @@ Each point marked **(call)** is my reading where the source is silent. Check the
 
 ### Iron Armor
 
-- **VI:** Kỹ năng khóa: Hỏa Thiêu Liên Doanh, Hỏa Công và Hỏa Sát vô hiệu với bạn. Khi bạn thuộc thế lực nhỏ, bạn không thể bị xích.
+- **VI:** Kỹ năng khóa: Hỏa Thiêu Liên Doanh, Hỏa Công và Hỏa Sát vô hiệu với bạn. Khi bạn thuộc Tiểu Thế Lực, bạn không thể bị xích.
 - **EN:** Compulsory: Burning Camps, Blaze and a fire Sha have no effect on you. While you are of a small Kingdom you cannot be chained.
 - **It cancels, it does not forbid:** You can still be chosen. The card is used and counts toward limits, but does nothing to you.
 - **Already chained:** Putting it on, or becoming small, does not unchain you. **(call)**
@@ -249,7 +249,7 @@ Each point marked **(call)** is my reading where the source is silent. Check the
 
 ### Jade Seal
 
-- **VI:** Kỹ năng khóa: chỉ khi bạn có Tướng ngửa, cả ba điều sau có hiệu lực: thế lực của bạn là thế lực lớn duy nhất; bạn rút thêm một lá ở giai đoạn rút bài; đầu giai đoạn ra bài, xem như bạn dùng Tri Kỷ Tri Bỉ.
+- **VI:** Kỹ năng khóa: chỉ khi bạn có Tướng ngửa, cả ba điều sau có hiệu lực: thế lực của bạn là Đại Thế Lực duy nhất; bạn rút thêm một lá ở giai đoạn rút bài; đầu giai đoạn ra bài, xem như bạn dùng Tri Kỷ Tri Bỉ.
 - **EN:** Compulsory: While you have a face-up General, your Kingdom is the only big one, you draw 1 extra card in the Draw Phase, and at the start of your Play Phase you count as using Ascertain.
 - **All three effects** need a face-up General. With both face down, the Seal does nothing.
 - **The Ascertain** needs a target and cannot be Recast. It has no physical card, and Wuxie can cancel it. If no one can be targeted it is skipped.

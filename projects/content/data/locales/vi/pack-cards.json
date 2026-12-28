@@ -5,7 +5,7 @@
   },
   "threaten-emperor": {
     "name": "Hiệp Thiên Tử Dĩ Lệnh Chư Hầu",
-    "text": "Nếu bạn thuộc thế lực lớn, dùng cho chính mình: kết thúc giai đoạn ra bài. Cuối lượt, bạn có thể bỏ một lá trên tay để có thêm một lượt sau lượt này."
+    "text": "Nếu bạn thuộc Đại Thế Lực, dùng cho chính mình: kết thúc giai đoạn ra bài. Cuối lượt, bạn có thể bỏ một lá trên tay để có thêm một lượt sau lượt này."
   },
   "burning-camps": {
     "name": "Hỏa Thiêu Liên Doanh",
@@ -13,7 +13,7 @@
   },
   "fight-together": {
     "name": "Lục Lực Đồng Tâm",
-    "text": "Chọn mọi người chơi thuộc thế lực lớn, hoặc mọi người chơi thuộc thế lực nhỏ. Ai chưa bị xích thì bị xích, ai đang bị xích thì rút một lá. Có thể Đổi lại."
+    "text": "Chọn mọi người chơi thuộc Đại Thế Lực, hoặc mọi người chơi thuộc Tiểu Thế Lực. Ai chưa bị xích thì bị xích, ai đang bị xích thì rút một lá. Có thể Đổi lại."
   },
   "alliance-feast": {
     "name": "Liên Quân Thịnh Yến",
@@ -37,7 +37,7 @@
   },
   "iron-armor": {
     "name": "Minh Quang Khải",
-    "text": "Kỹ năng khóa: Hỏa Thiêu Liên Doanh, Hỏa Công và Hỏa Sát vô hiệu với bạn. Khi bạn thuộc thế lực nhỏ, bạn không thể bị xích."
+    "text": "Kỹ năng khóa: Hỏa Thiêu Liên Doanh, Hỏa Công và Hỏa Sát vô hiệu với bạn. Khi bạn thuộc Tiểu Thế Lực, bạn không thể bị xích."
   },
   "breastplate": {
     "name": "Hộ Tâm Kính",
@@ -53,6 +53,6 @@
   },
   "jade-seal": {
     "name": "Ngọc Tỷ",
-    "text": "Kỹ năng khóa: chỉ khi bạn có Tướng ngửa, cả ba điều sau có hiệu lực: thế lực của bạn là thế lực lớn duy nhất; bạn rút thêm một lá ở giai đoạn rút bài; đầu giai đoạn ra bài, xem như bạn dùng Tri Kỷ Tri Bỉ."
+    "text": "Kỹ năng khóa: chỉ khi bạn có Tướng ngửa, cả ba điều sau có hiệu lực: thế lực của bạn là Đại Thế Lực duy nhất; bạn rút thêm một lá ở giai đoạn rút bài; đầu giai đoạn ra bài, xem như bạn dùng Tri Kỷ Tri Bỉ."
   }
 }

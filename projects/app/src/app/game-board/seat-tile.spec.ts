@@ -65,7 +65,7 @@ describe('SeatTile', () => {
 
   it('names the crown in Vietnamese', async () => {
     await TestBed.inject(I18n).setLocale('vi');
-    expect(render(makeSeat(), { bigKingdom: true }).querySelector('.big-kingdom')!.getAttribute('aria-label')).toBe('Thế lực lớn');
+    expect(render(makeSeat(), { bigKingdom: true }).querySelector('.big-kingdom')!.getAttribute('aria-label')).toBe('Đại Thế Lực');
     await TestBed.inject(I18n).setLocale('en');
   });
 
