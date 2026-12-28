@@ -1,8 +1,9 @@
 import { seatDistance } from 'content';
-import { isChained, isInPlay } from 'engine';
+import { isInPlay } from 'engine';
 import type { ContentRegistry, GameState, Seat } from 'engine';
 import { attackable, handCards, isAlly, keepRank, leastUseful } from '../helpers';
 import type { BotRule, BotRuleContext } from './registry';
+import { spreadsToOwnSide } from './tools';
 
 const seatOf = (view: GameState, id: string | undefined) => view.seats.find((s) => s.id === id);
 const isFoe = (ctx: BotRuleContext, seat: Seat | undefined): seat is Seat => !!seat && isInPlay(seat) && seat.id !== ctx.me.id && !isAlly(ctx.me, seat, ctx.view);
@@ -27,9 +28,7 @@ export const fireFanRule: BotRule = {
   wantsToUse: (ctx) => {
     const targets = shaTargets(ctx.view, ctx.me);
     if (targets.length === 0 || !targets.every((t) => isFoe(ctx, t))) return false;
-    if (!targets.some((t) => isChained(ctx.view, t.id))) return true;
-    const own = ctx.view.seats.filter((s) => isInPlay(s) && (s.id === ctx.me.id || isAlly(ctx.me, s, ctx.view)));
-    return !own.some((s) => isChained(ctx.view, s.id));
+    return !targets.some((t) => spreadsToOwnSide(ctx, t));
   },
 };
 

@@ -17,6 +17,9 @@ const CARD_GAP = 8;
 // The overlapping row's side padding (styles below: 4 px each side), which the cards cannot use.
 const OVERLAP_ROW_PADDING = 8;
 
+// What the divider before the cards under a Treasure takes of the overlapping row (styles below: 28 px and its margins).
+const UNDER_DIVIDER_WIDTH = 36;
+
 // The width the cards of an overlapping hand can use, from the hand's measured width.
 export function overlapWidth(hostWidth: number): number {
   return Math.max(0, hostWidth - OVERLAP_ROW_PADDING);
@@ -33,12 +36,23 @@ export function handStep(width: number, count: number, cardWidth: number, gap: n
   return { step: fitting, scrolls: false };
 }
 
+// handStep for a row that goes on, after the divider, with `under` cards. The divider lies over no card, so the last card
+// before it shows whole: that card and the divider come off the width, and the other cards share the rest.
+export function rowStep(width: number, hand: number, under: number, cardWidth: number, gap: number): { step: number; scrolls: boolean } {
+  if (under === 0) return handStep(width, hand, cardWidth, gap);
+  if (hand === 0) return handStep(width - UNDER_DIVIDER_WIDTH, under, cardWidth, gap);
+  return handStep(width - UNDER_DIVIDER_WIDTH - cardWidth, hand + under - 1, cardWidth, gap);
+}
+
 @Component({
   selector: 'app-hand-view',
   imports: [PlayingCard, HandCardActions, TPipe, TutorialAnchor],
   template: `
     <div class="hand-row" role="list" [appTutorialAnchor]="anchor.hand()" [class.overlap]="fit() === 'overlap'">
-      @for (vm of cardViewModels(); track vm.card.instanceId; let first = $first) {
+      @for (vm of cardViewModels(); track vm.card.instanceId; let first = $first; let i = $index) {
+        @if (underCards().length > 0 && i === cards().length) {
+          <div class="under-divider" role="listitem">{{ underLabel() }}</div>
+        }
         <div
           class="hand-card"
           [appTutorialAnchor]="anchor.handCard(vm.card.definitionId)"
@@ -46,7 +60,7 @@ export function handStep(width: number, count: number, cardWidth: number, gap: n
           tabindex="0"
           [attr.data-card-id]="vm.card.instanceId"
           [class.picked]="vm.card.instanceId === pickedId()"
-          [style.margin-left.px]="first ? null : overlapMargin()"
+          [style.margin-left.px]="first || i === cards().length ? null : overlapMargin()"
           (click)="tap(vm.card.instanceId)"
           (keydown.enter)="keyTap($event, vm.card.instanceId)"
           (keydown.space)="keyTap($event, vm.card.instanceId)"
@@ -104,6 +118,13 @@ export function handStep(width: number, count: number, cardWidth: number, gap: n
       --mat-button-outlined-label-text-color: #fff;
     }
     .overlay ::ng-deep mat-icon { margin-right: 2px; font-size: 18px; width: 18px; height: 18px; }
+    /* Between the hand and the cards under the Treasure: the label runs upwards, so it takes little of the row's width. */
+    .under-divider {
+      flex: none; box-sizing: border-box; width: 28px; max-height: 115px; align-self: stretch; overflow: hidden;
+      writing-mode: vertical-rl; transform: rotate(180deg); text-align: center;
+      font-size: 12px; line-height: 14px; font-weight: 600; color: var(--mat-sys-on-surface-variant);
+    }
+    .hand-row.overlap .under-divider { margin: 0 4px; max-height: 96px; color: #fbf7ec; }
     .empty { color: var(--mat-sys-on-surface-variant); }
     /* Large layout: the hand is the biggest thing in the bottom row, so its cards are drawn larger (84 by 115 px, not 70 by 96). */
     :host-context([data-layout='large']) .hand-row ::ng-deep .card-art { width: 84px; height: 115px; }
@@ -124,11 +145,14 @@ export function handStep(width: number, count: number, cardWidth: number, gap: n
 export class HandView {
   protected readonly anchor = anchor;
   readonly cards = input.required<CardInstance[]>();
+  // The cards under the viewer's Treasure, used as if in hand: after the hand, behind a divider that says where they lie.
+  readonly underCards = input<CardInstance[]>([]);
+  readonly underLabel = input('');
   // 'row': side by side, the row scrolls (the web board). 'overlap': the phone board's hand, see handStep.
   readonly fit = input<'row' | 'overlap'>('row');
   private readonly width = signal(0);
   protected readonly overlapMargin = computed(() =>
-    this.fit() === 'overlap' ? handStep(overlapWidth(this.width()), this.cards().length, CARD_WIDTH, CARD_GAP).step - CARD_WIDTH : null
+    this.fit() === 'overlap' ? rowStep(overlapWidth(this.width()), this.cards().length, this.underCards().length, CARD_WIDTH, CARD_GAP).step - CARD_WIDTH : null
   );
 
   constructor() {
@@ -161,5 +185,5 @@ export class HandView {
 
   private readonly i18n = inject(I18n);
 
-  protected readonly cardViewModels = computed(() => handCardViewModels(this.cards(), this.actions(), this.state(), this.registry(), this.i18n.translator));
+  protected readonly cardViewModels = computed(() => handCardViewModels([...this.cards(), ...this.underCards()], this.actions(), this.state(), this.registry(), this.i18n.translator));
 }

@@ -52,12 +52,12 @@ import { wikiCardView, wikiPackLabel } from './wiki-labels';
         }
         @if (card().printings.length > 0) {
           @if (own().length > 0) {
-            <p class="printings">{{ 'wiki.copies' | t: { n: own().length } }} @for (p of own(); track $index) {<span class="printing" [class.red]="isRed(p)">{{ label(p) }}</span>{{ ' ' }}}</p>
+            <p class="printings">{{ 'wiki.copies' | t: { n: own().length } }} @for (p of own(); track $index) {<span class="printing" [class.red]="isRed(p)">{{ label(p) }}</span>@if (p.alliance) {<span class="alliance" role="img" [attr.aria-label]="'card.allianceMark' | t" [attr.title]="'card.allianceMark' | t">连</span>}{{ ' ' }}}</p>
           }
           <!-- Extra copies other expansions add, one line each. -->
           @for (group of extras(); track group.expansion) {
             <p class="printings extra" [attr.data-expansion]="group.expansion">
-              <span class="expansion">{{ packLabel(group.expansion) }}</span> {{ 'wiki.extraCopies' | t: { n: group.printings.length } }} @for (p of group.printings; track $index) {<span class="printing" [class.red]="isRed(p)">{{ label(p) }}</span>{{ ' ' }}}
+              <span class="expansion">{{ packLabel(group.expansion) }}</span> {{ 'wiki.extraCopies' | t: { n: group.printings.length } }} @for (p of group.printings; track $index) {<span class="printing" [class.red]="isRed(p)">{{ label(p) }}</span>@if (p.alliance) {<span class="alliance" role="img" [attr.aria-label]="'card.allianceMark' | t" [attr.title]="'card.allianceMark' | t">连</span>}{{ ' ' }}}
             </p>
           }
         } @else {
@@ -86,6 +86,7 @@ import { wikiCardView, wikiPackLabel } from './wiki-labels';
     .label { margin-right: 4px; font-weight: 600; }
     .printings { margin: 8px 0; letter-spacing: 0.04em; }
     .printing.red { color: #c62828; }
+    .alliance { margin-left: 2px; padding: 0 3px; border-radius: 4px; background: #00695c; color: #fff; font: var(--mat-sys-label-small); }
     .printings.extra { margin-top: -4px; color: var(--mat-sys-on-surface-variant); }
     .expansion { padding: 0 6px; border-radius: 6px; background: var(--mat-sys-surface-container-high); font: var(--mat-sys-label-medium); letter-spacing: 0; }
     .gap { margin: 8px 0; color: var(--mat-sys-on-surface-variant); font-style: italic; }

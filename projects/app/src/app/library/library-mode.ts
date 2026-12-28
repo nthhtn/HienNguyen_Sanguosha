@@ -1,6 +1,6 @@
 import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { MODE_REGISTRATIONS, PACKS } from 'content';
+import { MODE_REGISTRATIONS, PACKS, libraryAddOnPackIds } from 'content';
 import type { ContentPackRegistration, ModeRegistration } from 'content';
 import { CUSTOM_RULES_MODES, OTHER_RULES_ROOT } from '../wiki/rules/rules-pages';
 import { FEATURE_FLAGS } from '../feature-flags';
@@ -114,6 +114,10 @@ function read(): string | null {
 // mode switch, so the switch never links to a page this guard turns away.
 export const identityRulesOffered: CanActivateFn = () =>
   inject(LibraryMode).modes.includes('identity') ? true : inject(Router).parseUrl('/wiki/rules/overview');
+
+// A Rules page about an add-on pack: a build that does not show the pack sends its address to the Guozhan Overview.
+export const packRulesOffered = (packId: string): CanActivateFn => () =>
+  libraryAddOnPackIds(inject(FEATURE_FLAGS).productionContent).includes(packId) ? true : inject(Router).parseUrl('/wiki/rules/overview');
 
 // Whether this build offers a mode: a production build offers only the modes whose registration is production. Unlike
 // LibraryMode.modes it counts the modes the Library has no pages of its own for (Landlord's Rules page sits under Identity).

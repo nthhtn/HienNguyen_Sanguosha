@@ -34,6 +34,15 @@ describe('exposure: duel outlook', () => {
     expect(expectedSha(s, seat(s, 'seat-b'), registry)).toBe(1);
     expect(playableSha(s, seat(s, 'seat-a'), registry)).toBe(1);
   });
+  it('counts the Sha under its Treasure as playable', () => {
+    const s = table({ 'seat-a:treasure': [card('u1', 'sha'), card('u2', 'sha')], ...hiddenHand('seat-b', 3) }, { treasures: true });
+    expect(playableSha(s, seat(s, 'seat-a'), registry)).toBe(2);
+    expect(duelOutlook(s, seat(s, 'seat-a'), seat(s, 'seat-b'), registry)).toBe('outlast');
+  });
+  it('counts a card under its Treasure that a skill turns into a Sha', () => {
+    const s = table({ 'seat-a:treasure': [card('u1', 'peach', 'heart'), card('u2', 'shan', 'club')] }, { treasures: true, generals: { 'seat-a': ['guan-yu', 'filler-dong-zhuo'] } });
+    expect(playableSha(s, seat(s, 'seat-a'), registry)).toBe(1);
+  });
 });
 
 describe('exposure: until the next turn', () => {

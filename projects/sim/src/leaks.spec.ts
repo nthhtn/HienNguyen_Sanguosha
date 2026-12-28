@@ -107,7 +107,7 @@ describe('findEventLeaks', () => {
       { kind: 'CardMovedEvent', cardInstanceId: 'card-4', fromZoneId: 'draw', toZoneId: 'seat-1:hand', card: card('card-4', 'duel') },
       { kind: 'CardMovedEvent', cardInstanceId: 'card-2', fromZoneId: 'seat-0:hand', toZoneId: 'discard', card: card('card-2', 'sha') },
     ];
-    expect(findEventLeaks(state, events)).toEqual([expect.stringContaining('seat-1:hand')]);
+    expect(findEventLeaks(state, events, 'seat-0')).toEqual([expect.stringContaining('seat-1:hand')]);
   });
 
   it("reports a face-down General named in the log, any seat's", () => {
@@ -116,7 +116,26 @@ describe('findEventLeaks', () => {
       { kind: 'FormChosenEvent', seatId: 'seat-0', generalId: 'g-b', skillId: 'x' },
       { kind: 'FormChosenEvent', seatId: 'seat-0', generalId: 'g-a', skillId: 'x' },
     ];
-    expect(findEventLeaks(state, events)).toEqual([expect.stringContaining('g-b')]);
+    expect(findEventLeaks(state, events, 'seat-0')).toEqual([expect.stringContaining('g-b')]);
+  });
+});
+
+describe('a secret pile', () => {
+  const base = table();
+  const state = table({ zones: [...base.zones, { id: 'seat-0:stars', kind: 'pile', ownerSeatId: 'seat-0', secret: true, cards: [card('card-5', 'peach')] }] });
+  const moved: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'card-5', fromZoneId: 'seat-0:hand', toZoneId: 'seat-0:stars', card: card('card-5', 'peach') };
+
+  it("reports another seat's secret pile shown face up, not the viewer's own", () => {
+    const leaky = (seatId: string) => ({ ...sentView(state, seatId), zones: redactStateForSeat(state, 'seat-0').zones });
+    expect(findViewLeaks(state, leaky('seat-1'), 'seat-1')).toEqual(expect.arrayContaining([expect.stringContaining('card-5 as peach')]));
+    expect(findViewLeaks(state, sentView(state, 'seat-0'), 'seat-0')).toEqual([]);
+    expect(findViewLeaks(state, sentView(state, 'seat-1'), 'seat-1')).toEqual([]);
+  });
+
+  it('reports a card named on its way into the pile to anyone but the owner', () => {
+    expect(findEventLeaks(state, [moved], 'seat-1')).toEqual([expect.stringContaining('seat-0:stars')]);
+    expect(findEventLeaks(state, [moved], 'seat-0')).toEqual([]);
+    expect(findEventLeaks(state, redactEventsForSeat(state, [moved], 'seat-1'), 'seat-1')).toEqual([]);
   });
 });
 
@@ -179,6 +198,36 @@ describe('findSkillLeaks', () => {
     ] as unknown as EngineEvent[];
     expect(findSkillLeaks(state, sentView(state, 'seat-0'), redactEventsForSeat(state, events, 'seat-0'), 'seat-0', registry)).toEqual([]);
     expect(findSkillLeaks(state, state, events, 'seat-1', registry)).toEqual([]);
+  });
+
+  it('reads a longer card id that holds the skill’s id as the card, but still flags the skill beside it', () => {
+    const cards = new Map(['wine', 'wine-feast'].map((id) => [id, { id }]));
+    const withFeast = { ...registry, cards } as unknown as ContentRegistry;
+    const leaksIn = (id: string) => findSkillLeaks(table(), { pendingChoice: { id } }, [], 'seat-0', withFeast);
+    expect(leaksIn('wine-feast-card-3-seat-1-20')).toEqual([]);
+    expect(leaksIn('wine-feast-wine-20')).toHaveLength(1);
+    expect(leaksIn('wine-card-3')).toHaveLength(1);
+  });
+
+  it('reads the `alliance` field of a card as its mark, not as the skill Alliance, which it still flags elsewhere', () => {
+    const generals = new Map([['g-c', { id: 'g-c', skills: [{ id: 'alliance' }] }]]);
+    const withAlliance = { ...registry, generals } as unknown as ContentRegistry;
+    const leaksIn = (view: object) => findSkillLeaks(table(), view, [], 'seat-0', withAlliance);
+    expect(leaksIn({ zones: [{ cards: [{ ...card('card-3', 'shan'), alliance: true }] }] })).toEqual([]);
+    expect(leaksIn({ uses: { alliance: 1 } })).toHaveLength(1);
+    expect(leaksIn({ choice: { id: 'ask-alliance-1' } })).toHaveLength(1);
+  });
+});
+
+describe('findViewLeaks and alliance marks', () => {
+  it('finds a mark left on a hidden card, and none in a redacted view', () => {
+    const base = table();
+    const state: GameState = { ...base, zones: base.zones.map((z) => ({ ...z, cards: z.cards.map((c) => ({ ...c, alliance: true as const })) })) };
+    const view = sentView(state, 'seat-0');
+    expect(findViewLeaks(state, view, 'seat-0')).toEqual([]);
+    const hidden = state.zones.find((z) => z.kind === 'hand' && z.ownerSeatId === 'seat-1')!.cards[0];
+    const leaky = { ...view, extra: { instanceId: hidden.instanceId, definitionId: 'hidden', suit: 'spade', rank: 0, alliance: true } };
+    expect(findViewLeaks(state, leaky, 'seat-0')).toEqual([`seat-0: view.extra tells that hidden card ${hidden.instanceId} has an alliance mark`]);
   });
 });
 

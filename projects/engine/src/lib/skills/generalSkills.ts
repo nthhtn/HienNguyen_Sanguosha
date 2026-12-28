@@ -59,11 +59,12 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
   return found;
 }
 
-// Whether `seatId` may not reveal a General now: it is another seat's turn, and
+// Whether `seatId` may not reveal a General now: something blocks it by name (Turn.revealBlocks), or it is another seat's turn and
 // the turn owner holds a skill with blocksOtherReveals on a revealed General
 // whose skills it still has (Femme Fatale). Every reveal by choice or by an ask
 // consults this; a death's reveal never does.
 export function revealBlockedFor(state: GameState, seatId: string, registry: ContentRegistry): boolean {
+  if (state.turn.revealBlocks?.some((b) => b.seatIds.includes(seatId))) return true;
   const ownerId = state.turn.ownerSeatId;
   if (ownerId === seatId) return false;
   const owner = state.seats.find((s) => s.id === ownerId);

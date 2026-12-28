@@ -34,6 +34,13 @@ describe('seatCues', () => {
     expect(seatCues(beat({ kind: 'ability', seatId: 'a', abilityId: 'unyielding' }), NO_CENTRE)['a'].callout?.text).toEqual({ text: abilityName('unyielding') });
   });
 
+  it('a gift of alliance cards says how many on its giver, and involves the receiver', () => {
+    const cues = seatCues(beat({ kind: 'gift', seatId: 'a', toSeatId: 'b', count: 2 }), NO_CENTRE);
+    expect(cues['a'].callout).toEqual({ text: { key: 'cue.gaveAlliance.other', params: { n: 2 } }, tone: 'play' });
+    expect(cues['b']).toEqual({ involved: true });
+    expect(seatCues(beat({ kind: 'gift', seatId: 'a', toSeatId: 'b', count: 1 }), NO_CENTRE)['a'].callout?.text).toEqual({ key: 'cue.gaveAlliance.one', params: { n: 1 } });
+  });
+
   it('dying calls for help in red', () => {
     expect(seatCues(beat({ kind: 'dying', seatId: 'b' }), NO_CENTRE)['b'].callout).toEqual({ text: { key: 'cue.help' }, tone: 'red' });
   });

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CardInstance, GameState, Seat, isSeatDying } from 'engine';
+import { CardInstance, GameState, Seat, isAway, isSeatDying } from 'engine';
 import { actionHistory, latestSequence } from './action-history';
 import { waitingLine } from './response-description';
 import { seatName } from '../labels';
@@ -15,7 +15,7 @@ import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
 import { BattlefieldBackgrounds, battlefieldBackgroundCss } from '../battlefield-background.service';
 import { Layout } from '../layout.service';
 import { FEATURE_FLAGS } from '../feature-flags';
-import { fitTable, seatPlacements } from './table-layout';
+import { TILE_WIDTH, TREASURE_COLUMN_WIDTH, fitTable, seatPlacements } from './table-layout';
 
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
@@ -89,8 +89,11 @@ const STATUS_HEIGHT = 24;
             [isTurnOwner]="p.seat.id === state().turn.ownerSeatId"
             [isResponding]="p.seat.id === respondingSeatId(state())"
             [isBot]="botSeatIds().includes(p.seat.id)"
+            [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
+            [away]="isAway(state(), p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
+            [underCount]="handCount(p.seat.underTreasure?.zoneId ?? '')"
             [judgmentCountsAs]="countsAsOf(p.seat.judgment.zoneId)"
             [pile]="judgmentOf(p.seat.pile?.zoneId ?? '')"
             [stash]="[...judgmentOf(p.seat.stash?.zoneId ?? ''), ...judgmentOf(p.seat.stars?.zoneId ?? '')]"
@@ -161,10 +164,12 @@ const STATUS_HEIGHT = 24;
 })
 export class RoundTable {
   protected readonly respondingSeatId = respondingSeatId;
+  protected readonly isAway = isAway;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);
+  readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   // What playback shows on each seat now, and whether a resolution is in progress (seats outside it dim).
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
@@ -183,7 +188,11 @@ export class RoundTable {
   // The battlefield's measured size, in px.
   private readonly size = signal(DEFAULT_SIZE);
   private readonly layout = inject(Layout);
-    protected readonly fit = computed(() => fitTable(this.size().width, Math.max(1, this.size().height - this.reserveBottom()), this.state().seats.length, undefined, this.layout.seatScale(this.state().seats.length)));
+  // A tile with a Treasure slot is wider (seat-tile.ts).
+  private readonly tileWidth = computed(() => TILE_WIDTH + (this.state().seats.some((s) => s.underTreasure) ? TREASURE_COLUMN_WIDTH : 0));
+  protected readonly fit = computed(() =>
+    fitTable(this.size().width, Math.max(1, this.size().height - this.reserveBottom()), this.state().seats.length, undefined, this.layout.seatScale(this.state().seats.length), this.tileWidth())
+  );
   // How much the action log in the centre is scaled: with the seats on phone and medium, 1 on large.
   protected readonly centreZoom = computed(() => this.layout.centreScale(this.state().seats.length));
   // On a short screen the table may leave the centre almost no room; it still gets one whole step, which then sits over

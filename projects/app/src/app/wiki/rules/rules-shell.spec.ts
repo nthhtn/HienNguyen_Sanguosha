@@ -22,7 +22,7 @@ describe('the Identity Rules shell', () => {
   };
   const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
 
-  it('lists the eight Identity topics, and the six Guozhan ones beside them', async () => {
+  it('lists the eight Identity topics, and the seven Guozhan ones beside them', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     expect(hrefs(el, '.rules-index a')).toEqual([
       '/wiki/rules/identity/overview',
@@ -35,7 +35,7 @@ describe('the Identity Rules shell', () => {
       '/wiki/rules/identity/glossary',
     ]);
     TestBed.resetTestingModule();
-    expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(6);
+    expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(7);
   });
 
   it('a production build leaves out the development-only Other Modes tab, and sends its addresses to the Identity Overview', async () => {
@@ -140,7 +140,7 @@ describe('the Rules shell', () => {
   it('lists every topic on the left and marks the current one', async () => {
     const el = await open('/wiki/rules/turn');
     const links = [...el.querySelectorAll('.rules-index a')] as HTMLAnchorElement[];
-    expect(links.map((a) => a.getAttribute('href'))).toHaveLength(6);
+    expect(links.map((a) => a.getAttribute('href'))).toHaveLength(7);
     expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.getAttribute('href'))).toEqual(['/wiki/rules/turn']);
   });
 
@@ -160,5 +160,41 @@ describe('the Rules shell', () => {
   ])('sends the old %s address to its section', async (page, target) => {
     await open(`/wiki/rules/${page}`);
     expect(TestBed.inject(Router).url).toBe(target);
+  });
+});
+
+describe('the Strategic Advantage Rules page', () => {
+  beforeEach(() => localStorage.clear());
+
+  const open = async (productionContent: boolean, url = '/wiki/rules/strategic-advantage') => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(!productionContent), productionContent } }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    return { el, url: TestBed.inject(Router).url, listed: [...el.querySelectorAll('.rules-index a')].map((a) => a.getAttribute('href')) };
+  };
+
+  it('is listed in a development build and tells big from small Kingdoms with an example', async () => {
+    const { el, url, listed } = await open(false);
+    expect(url).toBe('/wiki/rules/strategic-advantage');
+    expect(listed).toContain('/wiki/rules/strategic-advantage');
+    expect(el.querySelector('.rules-page h2')!.textContent).toBe('Strategic Advantage');
+    const text = el.querySelector('.rules-page')!.textContent!;
+    expect(text).not.toContain('in the game yet');
+    expect(text).toContain('sit next to each other in an unbroken row');
+    expect(text).toContain('A lured player does not count for distance or seating');
+    expect(text).toContain('Kingdoms tied for the most are all big');
+    expect(text).toContain('a gold crown marks each player');
+    expect(el.querySelector('.rules-page app-big-kingdom-crown')!.getAttribute('aria-label')).toBe('Big Kingdom');
+    expect(el.querySelector('.rules-mode a.active')!.getAttribute('href')).toBe('/wiki/rules/strategic-advantage');
+    expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither Big Nor Small', 'In Formation', 'In Formation', 'Row of One', 'Row of One']);
+  });
+
+  it('is not listed in a production build, and its address goes to the Overview', async () => {
+    const { url, listed } = await open(true);
+    expect(url).toBe('/wiki/rules/overview');
+    expect(listed).not.toContain('/wiki/rules/strategic-advantage');
   });
 });

@@ -40,6 +40,14 @@ export function pickRandomAction(
     const targets = chosen.map((seatId) => ({ kind: 'seat' as const, seatId }));
     return { action: { ...rest, targets }, rng: shuffled.rng };
   }
+  // A gift template: 1 to `max` of the marked cards, to one receiver, at random.
+  if (picked.kind === 'GiveAllianceCardsAction' && picked.pick) {
+    const { pick, ...rest } = picked;
+    const count = nextInt(step.rng, pick.max);
+    const cards = shuffle(pick.cardIds, count.rng);
+    const to = nextInt(cards.rng, pick.receivers.length);
+    return { action: { ...rest, cardInstanceIds: cards.items.slice(0, count.value + 1), toSeatId: pick.receivers[to.value].seatId }, rng: to.rng };
+  }
   const selection = state.pendingSelection;
   if (picked.kind !== 'SelectAction' || !selection) return { action: picked, rng: step.rng };
   // A selection template: fill it with `min` eligible ids, picked at random.

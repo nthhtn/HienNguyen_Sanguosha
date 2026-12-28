@@ -48,6 +48,8 @@ export interface CardPrinting {
   // Set on an extra copy that another expansion adds (e.g. 'Army', 'EX');
   // absent on the card's own printings.
   expansion?: string;
+  // An alliance mark; only an add-on pack's copies have one.
+  alliance?: true;
 }
 
 export interface CardFileData {

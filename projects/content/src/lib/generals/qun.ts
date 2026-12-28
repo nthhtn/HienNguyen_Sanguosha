@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, GameState, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
-import { livingSeatOrderFrom } from 'engine';
+import { isAway, livingSeatOrderFrom } from 'engine';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
 import { handOf } from '../shared/queries';
@@ -46,9 +46,9 @@ export const greenVesicle: SkillDefinition = {
   },
 };
 
-// Other living male seats, but `except`.
+// Other living male seats that can use a card (not lured away), but `except`.
 const males = (state: GameState, seatId: string, registry: ContentRegistry, except: string[] = []) =>
-  otherLivingSeatIds(state, seatId).filter((id) => !except.includes(id) && seatGender(state, id, registry) === 'male');
+  otherLivingSeatIds(state, seatId).filter((id) => !except.includes(id) && !isAway(state, id) && seatGender(state, id, registry) === 'male');
 
 // Seats that can be the first pick: male, a Duel can target them, and another male is left to challenge them.
 const challengeable = (state: GameState, seatId: string, registry: ContentRegistry) =>

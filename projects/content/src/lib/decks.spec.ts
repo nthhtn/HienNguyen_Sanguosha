@@ -1,6 +1,7 @@
 import { buildContentRegistry } from './registry';
 import { kingdomWarsCardData } from './kingdomWarsCards';
 import { DECK_IDS, deckFor, deckIdOf, undealtCardIds } from './decks';
+import { packCardData } from './packs';
 
 describe('decks', () => {
   const registry = buildContentRegistry();
@@ -26,7 +27,7 @@ describe('decks', () => {
 
   it('lists every playable registry card in the Identity deck', () => {
     const listed = new Set(deckFor('identity').entries.map((e) => e.cardId));
-    const missing = [...registry.cards.values()].filter((c) => !c.outOfDeck && !kingdomWarsCardData(c.id) && !listed.has(c.id)).map((c) => c.id);
+    const missing = [...registry.cards.values()].filter((c) => !c.outOfDeck && !kingdomWarsCardData(c.id) && !packCardData(c.id) && !listed.has(c.id)).map((c) => c.id);
     expect(missing).toEqual([]);
   });
 

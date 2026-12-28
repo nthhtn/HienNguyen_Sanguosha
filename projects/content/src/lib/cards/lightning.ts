@@ -1,5 +1,5 @@
 import type { CardDefinition, CardInstance, ContentRegistry, Effect, GameState } from 'engine';
-import { judgmentZoneOf, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
+import { isAway, judgmentZoneOf, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import { holdsDelayed, judgeTarget, placeInJudgmentArea } from '../shared/delayed';
 import { suitOf } from '../shared/suits';
 
@@ -11,7 +11,7 @@ export const lightningStrikes = (state: GameState, seatId: string, judged: CardI
 // The seat Lightning goes to when it didn't strike: the next living seat in seat order that
 // holds none (filtered rather than sliced: an eliminated holder isn't at the front); null if none.
 function nextLightningSeat(state: GameState, ownerSeatId: string): string | null {
-  return livingSeatOrderFrom(state, ownerSeatId).filter((id) => id !== ownerSeatId).find((id) => !holdsDelayed(state, id, 'lightning')) ?? null;
+  return livingSeatOrderFrom(state, ownerSeatId).filter((id) => id !== ownerSeatId && !isAway(state, id)).find((id) => !holdsDelayed(state, id, 'lightning')) ?? null;
 }
 
 // What a judged card does to Lightning: strikes the judged seat, moves on, or stays.

@@ -10,6 +10,8 @@ function freeKeys(offered: Action): readonly string[] {
       return ['top', 'bottom'];
     case 'ConfirmRevealsAction':
       return ['slots'];
+    case 'GiveAllianceCardsAction':
+      return ['cardInstanceIds', 'toSeatId', 'pick'];
     case 'AcknowledgeJudgmentAction':
       // The seat whose player pressed Close, when it is not the acting seat.
       return ['by'];

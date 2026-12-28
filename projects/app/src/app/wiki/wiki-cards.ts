@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { FEATURE_FLAGS } from '../feature-flags';
 import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { MessageKey } from '../i18n/messages';
 import { ActivatedRoute } from '@angular/router';
 import { MatTabsModule } from '@angular/material/tabs';
-import { DEFAULT_DECK_ID, wikiCardTabs, wikiCards, WikiCard } from 'content';
+import { DEFAULT_DECK_ID, libraryAddOnPackIds, wikiCardTabs, wikiCards, WikiCard } from 'content';
 import type { DeckId } from 'content';
 import { WikiCardEntry } from './wiki-card-entry';
 import { tabQueryParam } from './tab-param';
@@ -58,13 +59,14 @@ export class WikiCards {
   private readonly deck = (inject(ActivatedRoute).snapshot.data['deck'] ?? DEFAULT_DECK_ID) as DeckId;
   protected readonly title = PAGE_TITLES[this.category];
   protected readonly deckName: MessageKey = this.deck === 'kingdomWars' ? 'setup.deck.kingdomWars' : 'setup.deck.identity';
-  protected readonly cards = wikiCards(this.category, this.deck);
+  private readonly addOns = libraryAddOnPackIds(inject(FEATURE_FLAGS).productionContent);
+  protected readonly cards = wikiCards(this.category, this.deck, this.addOns);
   // The list in the order the cards are meant to read.
-  protected readonly ordered = this.category === 'basic' ? wikiCardTabs('basic', this.deck).flatMap((t) => t.entries) : this.cards;
+  protected readonly ordered = this.category === 'basic' ? wikiCardTabs('basic', this.deck, this.addOns).flatMap((t) => t.entries) : this.cards;
   protected readonly inGame = this.cards.filter((c) => c.inGame).length;
   // Basic Cards are only six: one list, no tabs.
   protected readonly flat = this.category === 'basic';
-  protected readonly tabs = this.flat ? [] : wikiCardTabs(this.category, this.deck);
+  protected readonly tabs = this.flat ? [] : wikiCardTabs(this.category, this.deck, this.addOns);
   protected readonly tab = tabQueryParam(this.tabs.map((t) => t.key));
 
   protected tabLabel(t: { key: string; label: string }): string {

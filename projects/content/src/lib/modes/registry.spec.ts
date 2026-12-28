@@ -16,6 +16,14 @@ describe('mode and content pack registries', () => {
     expect(() => modeStyleOf('nope')).toThrow();
   });
 
+  it('the Strategic Advantage pack is a Kingdom Wars add-on of Guozhan, development only', () => {
+    const setup = { modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] };
+    expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'strategicAdvantage'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+    expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'strategicAdvantage'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
   it('the God Generals pack is an Identity add-on, development only, and Guozhan refuses it', () => {
     expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: true });
     expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'god'] }, prod)).toEqual({ ok: false, reason: 'development_only' });

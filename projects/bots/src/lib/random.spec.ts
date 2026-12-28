@@ -1,6 +1,7 @@
 import { seatToAct, pickRandomAction } from './random';
 import { createRng } from 'engine';
-import type { GameState, Effect } from 'engine';
+import type { CardInstance, GameState, Effect } from 'engine';
+import { act, card, registry, table } from './testing';
 
 const deferredEffect: Effect = { kind: 'HealEffect', target: { kind: 'seat', seatId: 'seat-b' }, amount: 1 };
 const emptyRegistry = { cards: new Map(), generals: new Map() };
@@ -119,5 +120,24 @@ describe('pickRandomAction with an arrangement', () => {
       },
     };
     expect(pickRandomAction(s, createRng(3), emptyRegistry).action).toEqual({ kind: 'ArrangeCardsAction', seatId: 'seat-a', arrangementId: 'arr', top: ['t1', 't2'], bottom: [] });
+  });
+});
+
+describe('pickRandomAction with a gift of alliance cards', () => {
+  it('gives 1 to `max` of the marked cards to one receiver, and the engine takes it', () => {
+    const marked = ['m1', 'm2', 'm3', 'm4'].map((id): CardInstance => ({ ...card(id, 'shan'), alliance: true }));
+    const s = table({ 'seat-a:hand': marked, drawPile: ['d1', 'd2', 'd3'].map((id) => card(id, 'shan')) });
+    const sizes = new Set<number>();
+    const receivers = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const { action } = pickRandomAction(s, createRng(seed), registry);
+      if (action.kind !== 'GiveAllianceCardsAction') continue;
+      expect(action.pick).toBeUndefined();
+      expect(() => act(s, action)).not.toThrow();
+      sizes.add(action.cardInstanceIds.length);
+      receivers.add(action.toSeatId);
+    }
+    expect([...sizes].sort()).toEqual([1, 2, 3]);
+    expect([...receivers].sort()).toEqual(['seat-b', 'seat-c', 'seat-d']);
   });
 });

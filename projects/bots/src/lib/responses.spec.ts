@@ -24,6 +24,10 @@ describe('shouldHoldShan', () => {
   };
   it('holds a lone Dodge against a non-lethal hit at 3+ HP', () => expect(at(3, 1)).toBe(true));
   it('answers when it holds two Dodge', () => expect(at(3, 2)).toBe(false));
+  it('counts a Dodge under its Treasure', () => {
+    const s = shaWindow(table({ 'seat-a:hand': shans(1), 'seat-a:treasure': [card('u', 'shan')] }, { hp: { 'seat-a': 3 }, treasures: true }), 'seat-a');
+    expect(shouldHoldShan(s, seatOf(s, 'seat-a'))).toBe(false);
+  });
   it('answers at 2 HP or less', () => expect(at(2, 1)).toBe(false));
   it('answers a lethal hit', () => expect(at(3, 1, 3)).toBe(false));
   it('answers with no DamageEffect outcome', () => {
@@ -52,6 +56,10 @@ describe('wuxieWorthCancelling', () => {
   it('always cancels a harmful Tool aimed at itself, even its own Starvation judgment', () => {
     expect(check(reason('starvation', 'seat-a', 'seat-a'), false)).toBe(true);
     expect(check(reason('duel', 'seat-c', 'seat-a'), false)).toBe(true);
+  });
+  it('cancels Drowning aimed at itself or a revealed ally', () => {
+    expect(check(reason('drowning', 'seat-c', 'seat-a'), false)).toBe(true);
+    expect(check(reason('drowning', 'seat-c', 'seat-b'))).toBe(true);
   });
   it('without the extended rule, ignores allies and helpful Tools', () => {
     expect(check(reason('duel', 'seat-c', 'seat-b'), false)).toBe(false);

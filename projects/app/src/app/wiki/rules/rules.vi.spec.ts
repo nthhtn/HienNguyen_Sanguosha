@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { cardDisplayData, cardIds } from 'content';
+import { cardDisplayData } from 'content';
 import { routes } from '../../app.routes';
 import { en } from '../../i18n/en';
 import { I18n } from '../../i18n/i18n.service';
@@ -52,7 +52,8 @@ describe('the rules texts in both languages', () => {
   it('every card named in a sentence exists and is translated', () => {
     const named = new Set(ruleKeys.flatMap((key) => tokens(en[key])).filter((t) => t.startsWith('card:')).map((t) => t.slice(5)));
     for (const id of named) {
-      expect(cardIds()).toContain(id);
+      // Any deck's card, not only an Identity one: cardDisplayData knows them all.
+      expect([id, cardDisplayData(id, 'vi')]).not.toEqual([id, null]);
       expect(cardDisplayData(id, 'vi')!.name).not.toBe(cardDisplayData(id, 'en')!.name);
     }
   });
@@ -115,6 +116,7 @@ describe('the rules pages in Vietnamese', () => {
     ['chains', 'Xích'],
     ['glossary', 'Thuật ngữ'],
     ['judgment', 'Phán xét'],
+    ['strategic-advantage', 'Thế Bị Thiên'],
   ])('%s: the title', async (page, title) => {
     const { el } = await open(page);
     expect(text(el.querySelector('h2'))).toBe(title);

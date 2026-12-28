@@ -1,7 +1,9 @@
 import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { CARD_PACKS, equipmentTabs, generalSkillsInGame, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { PACKS } from './modes/registry';
+import { packDeckEntries } from './packs';
 import { libraryAddOnPackIds } from './modes/registry';
 import { OKF_GENERAL_IDS } from './generals';
 
@@ -374,6 +376,53 @@ describe('Kingdom Wars wikiCards', () => {
     const tools = wikiCardTabs('tool', 'kingdomWars');
     expect(tools.map((t) => t.key)).toEqual(['instant', 'delayed']);
     expect(tools[1].entries.map((c) => c.id).sort()).toEqual(['capture', 'lightning', 'starvation']);
+  });
+});
+
+describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
+  const PACK = ['strategicAdvantage'];
+  const byId = (cards: WikiCard[], id: string) => cards.find((c) => c.id === id)!;
+  const cards = (category: WikiCard['category'], addOns: readonly string[] = PACK) => wikiCards(category, 'kingdomWars', addOns);
+
+  it('adds the pack’s cards, and changes nothing without it', () => {
+    expect([cards('basic', []).length, cards('tool', []).length, cards('equipment', []).length]).toEqual([6, 19, 20]);
+    expect([cards('basic').length, cards('tool').length, cards('equipment').length]).toEqual([6, 26, 27]);
+    expect(cards('tool', ['okf', 'god'])).toEqual(cards('tool', []));
+  });
+
+  it('labels a pack card, with its text, printings and whether the game has it', () => {
+    expect(byId(cards('tool'), 'drowning')).toMatchObject({ name: 'Drowning', nameZh: '水淹七军', expansion: 'StrategicAdvantage', inGame: true, deck: 'kingdomWars', count: 2, delayed: false });
+    expect(byId(cards('tool'), 'drowning').text).toContain('thunder damage');
+    expect(byId(cards('tool'), 'drowning').printings).toEqual([{ suit: 'club', rank: 12 }, { suit: 'heart', rank: 11 }]);
+    expect(byId(cards('equipment'), 'jing-fan')).toMatchObject({ subtype: 'horse', mount: 'offensive', inGame: true });
+    expect(byId(cards('equipment'), 'jade-seal')).toMatchObject({ expansion: 'StrategicAdvantage', inGame: true });
+  });
+
+  it('puts Jade Seal under the Treasures tab', () => {
+    const tabs = wikiCardTabs('equipment', 'kingdomWars', PACK);
+    expect(tabs.map((t) => t.key)).not.toContain('other');
+    expect(tabs.find((t) => t.key === 'treasures')!.entries.map((c) => c.id)).toEqual(['jade-seal', 'wooden-ox']);
+    expect(wikiCardTabs('equipment', 'kingdomWars').map((t) => t.key)).not.toContain('treasures');
+  });
+
+  it('gives Slash the pack’s copies as extra ones, its own count unchanged', () => {
+    const sha = byId(cards('basic'), 'sha');
+    expect(sha.count).toBe(21);
+    expect(sha.expansion).toBeNull();
+    expect(sha.printings.filter((p) => !p.expansion)).toHaveLength(21);
+    const extra = sha.printings.filter((p) => p.expansion === 'StrategicAdvantage');
+    expect(extra).toHaveLength(9);
+    expect(extra[0]).toEqual({ suit: 'spade', rank: 4, expansion: 'StrategicAdvantage' });
+  });
+
+  it('has a Wiki name for every pack that brings cards', () => {
+    const withCards = Object.keys(PACKS).filter((id) => packDeckEntries(id).length > 0);
+    expect(withCards).toContain('strategicAdvantage');
+    expect(withCards.filter((id) => !CARD_PACKS[id])).toEqual([]);
+  });
+
+  it('leaves the Identity cards alone', () => {
+    expect(wikiCards('equipment', 'identity', PACK)).toEqual(wikiCards('equipment', 'identity'));
   });
 });
 

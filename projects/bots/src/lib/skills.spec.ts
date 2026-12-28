@@ -283,6 +283,12 @@ describe('Sow Discord’s picks', () => {
     expect(picked(decide(pick()))).toBe('seat-c');
     expect(picked(decide(pick('seat-c')))).toBe('seat-d');
   });
+
+  it('is not used while the only non-ally is lured away', () => {
+    const s = table({ 'seat-a:hand': [card('k', 'shan')] }, { generals: { 'seat-a': ['diao-chan', 'filler-hua-xiong'] }, kingdoms: { 'seat-a': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Qun' } });
+    expect(decide(s)).toMatchObject({ kind: 'UseSkillAction', owner: { skillId: 'sow-discord' } });
+    expect(decide({ ...s, turn: { ...s.turn, away: ['seat-b'] } }).kind).toBe('EndPhaseAction');
+  });
 });
 
 describe('Displace', () => {

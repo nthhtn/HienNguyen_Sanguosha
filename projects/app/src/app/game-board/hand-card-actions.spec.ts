@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Action, CardInstance, ContentRegistry, GameState } from 'engine';
+import { buildContentRegistry } from 'content';
 import { englishTranslator } from '../i18n/translator';
 import { CardInfoDialog } from './card-info-dialog';
 import { HandCardActions, handCardViewModels } from './hand-card-actions';
@@ -67,5 +68,37 @@ describe('HandCardActions tutorial anchors', () => {
     await fixture.whenStable();
     const items = [...document.querySelectorAll('.cdk-overlay-container button[mat-menu-item]')].map((b) => b.getAttribute('data-tutorial'));
     expect(items).toEqual(['pick-targets', null]);
+  });
+});
+
+describe('HandCardActions plays of two targets', () => {
+  const state2 = { seats: [], players: [], zones: [] } as unknown as GameState;
+  const at = (...seatIds: string[]): Action => ({ kind: 'PlayCardAction', seatId: 'seat-0', cardInstanceId: 'p1', targets: seatIds.map((seatId) => ({ kind: 'seat', seatId })) }) as Action;
+  // The real cards: a play of two targets is a pair only for a card whose targets play different parts.
+  const cards = buildContentRegistry();
+  const vm = (legal: Action[], definitionId = 'coerce') => handCardViewModels([{ ...peach, definitionId }], legal, state2, cards, englishTranslator)[0];
+
+  it('are grouped by the first seat, as pairs (Coerce)', () => {
+    const pairs = vm([at('seat-1', 'seat-2'), at('seat-1', 'seat-0'), at('seat-3', 'seat-2')]).pairs!;
+    expect(pairs.map((g) => [g.seatId, g.seconds.length])).toEqual([
+      ['seat-1', 2],
+      ['seat-3', 1],
+    ]);
+  });
+
+  it('are ordinary choices when the first target is the player making them', () => {
+    const plays = [at('seat-0', 'seat-1'), at('seat-0', 'seat-2')];
+    const view = vm(plays, 'alliance-feast');
+    expect(view.pairs).toBeNull();
+    expect(view.confirmTargets).toBe(true);
+    expect(view.actions.map((a) => a.action)).toEqual(plays);
+    expect(view.actions[0].targeting?.targets).toHaveLength(2);
+  });
+
+  it('are one choice that names both when they are fixed together (Burning Camps)', () => {
+    const view = vm([at('seat-1', 'seat-2')], 'burning-camps');
+    expect(view.pairs).toBeNull();
+    expect(view.confirmTargets).toBe(true);
+    expect(view.actions[0].targeting?.targets).toHaveLength(2);
   });
 });

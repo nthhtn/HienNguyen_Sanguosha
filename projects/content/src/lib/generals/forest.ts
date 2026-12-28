@@ -582,7 +582,7 @@ export const makeUpheaval = (nearestOnly: boolean): SkillDefinition => ({
     const answeredBy = step.data?.['answeredBy'] as string;
     const card = step.data?.['answeredCard'] as UsedCard;
     const victim = step.data?.['victim'] as string;
-    const sha: Effect[] = isLiving(state, answeredBy) && isLiving(state, victim) ? shaAt(state, card, answeredBy, [{ kind: 'seat', seatId: victim }]) : [];
+    const sha: Effect[] = isLiving(state, answeredBy) && isLiving(state, victim) ? shaAt(state, registry, card, answeredBy, [{ kind: 'seat', seatId: victim }]) : [];
     return [...sha, skillStep(owner, 'next', { left })];
   },
 });

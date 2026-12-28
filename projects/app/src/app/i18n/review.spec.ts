@@ -1,9 +1,9 @@
-import { ENGLISH_PROSE, kingdomWarsCardIds, kingdomWarsGeneralIds, cardIds, generalIds, reviewGeneralIds } from 'content';
+import { ENGLISH_PROSE, kingdomWarsCardIds, packCardIds, kingdomWarsGeneralIds, cardIds, generalIds, reviewGeneralIds } from 'content';
 import review from '../../../../content/data/locales/vi/review.json';
 import { en } from './en';
 import { reviewStatus, reviewUniverse } from './review';
 
-const universe = reviewUniverse(en, reviewGeneralIds(), [...cardIds(), ...kingdomWarsCardIds()], ENGLISH_PROSE);
+const universe = reviewUniverse(en, reviewGeneralIds(), [...cardIds(), ...kingdomWarsCardIds(), ...packCardIds()], ENGLISH_PROSE);
 
 describe('reviewStatus', () => {
   it('counts the reviewed ids of each category and lists the rest', () => {
@@ -30,7 +30,7 @@ describe('the Vietnamese review file', () => {
     const cards = reviewStatus({ ...review, cards: [...review.cards, 'wu-six-swords'] }, universe).find((r) => r.category === 'Cards (name and text)')!;
     expect(cards.unknown).toEqual([]);
     expect(cards.unreviewed).toEqual(expect.arrayContaining(['wuxie-guo', 'amass', 'ascertain', 'ally-far-attack-near', 'trident-glaive']));
-    expect(cards.total).toBe(cardIds().length + kingdomWarsCardIds().length);
+    expect(cards.total).toBe(cardIds().length + kingdomWarsCardIds().length + packCardIds().length);
   });
 
   it('counts the Kingdom Wars Generals as kingdomWars:<id>, so they can be listed as reviewed', () => {

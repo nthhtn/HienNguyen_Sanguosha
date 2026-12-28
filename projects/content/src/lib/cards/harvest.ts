@@ -1,5 +1,5 @@
 import type { CardDefinition, PendingChoice } from 'engine';
-import { livingSeatOrderFrom, requireZoneOfKind } from 'engine';
+import { isAway, livingSeatOrderFrom, requireZoneOfKind } from 'engine';
 import { toolOnTargets } from '../shared/tools';
 
 // Harvest: one card per living seat is turned face up. Then each living seat,
@@ -12,7 +12,7 @@ export const harvestCard: CardDefinition = {
   legalPlayTargets: () => [[]],
   play: (state, ctx) => {
     if (ctx.respondingTo) return [];
-    const order = livingSeatOrderFrom(state, ctx.seatId);
+    const order = livingSeatOrderFrom(state, ctx.seatId).filter((id) => !isAway(state, id));
     const processing = requireZoneOfKind(state.zones, 'processing');
     return [
       { kind: 'RevealToProcessingEffect', count: order.length, keepInDiscard: [ctx.cardInstanceId] },
