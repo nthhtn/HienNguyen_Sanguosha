@@ -1,5 +1,5 @@
-import { redactStateForSeat } from 'engine';
-import type { Action, GameState, Kingdom, Player, Seat } from 'engine';
+import { redactEventsForSeat, redactStateForSeat } from 'engine';
+import type { Action, EngineEvent, GameState, Kingdom, Player, Seat } from 'engine';
 import { card, handIds, harness, hp, kwMode, registry, table } from '../generals/skills.testing';
 import { withFormationCall } from '../shared/formation';
 import { exposedKingdom, isAmbitionist, kingdomHasRoom, livingLordOf, lordFallen } from '../shared/kingdom';
@@ -95,20 +95,33 @@ describe('becoming the Lord', () => {
     expect(drawnBy(both)).toHaveLength(5);
     expect(drawnBy({ kind: 'ConfirmRevealsAction', seatId: 'seat-b', slots: ['main', 'deputy'] })).toEqual(drawnBy(both));
   });
+});
 
-  it('looks the same to other seats whether or not there is a Lord version', () => {
-    const human = (s: GameState): GameState => ({ ...s, players: IDS.slice(0, 4).map((seatId): Player => ({ id: seatId, seatId, kind: 'human', name: seatId })) });
-    const open = (main: string) => {
-      const s = human(patch(seated([OTHERS[0], ['Shu', 'h'], ...OTHERS.slice(1)]), 'seat-b', { generals: { ...LIEGE().generals!, main: { generalDefinitionId: main, revealed: false } } }));
-      return h.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
-    };
-    const [withLord, without] = [open('t-liege'), open('t-even')];
-    expect(h.legal(withLord, 'seat-b')).toHaveLength(2);
-    expect(h.legal(without, 'seat-b')).toHaveLength(1);
-    for (const id of ['seat-a', 'seat-c']) {
-      expect(redactStateForSeat(withLord, id)).toEqual(redactStateForSeat(without, id));
-      expect(h.legal(withLord, id)).toEqual(h.legal(without, id));
+describe('what other seats see of the window', () => {
+  // Empress He (seat-a) killed in her turn, which has just ended: Palace Revolt asks her once seat-b's turn has begun, before
+  // seat-b acts. seat-b's Main General has a Lord version ('t-liege') or none ('t-even').
+  const asked = (main: string, kind: Player['kind']) => {
+    const base = seated([['Qun', 'k'], ['Shu', 'h'], ['Wei', 'k'], ['Wu', 'k'], ['Wei', 'k']]);
+    const he = patch(base, 'seat-a', { generals: { main: { generalDefinitionId: 'kingdomWars:empress-he', revealed: true }, deputy: { generalDefinitionId: 'filler-dong-zhuo', revealed: true } } });
+    const s = patch(he, 'seat-b', { generals: { ...LIEGE().generals!, main: { generalDefinitionId: main, revealed: false } } });
+    const killed = die({ ...s, players: IDS.slice(0, 5).map((seatId): Player => ({ id: seatId, seatId, kind, name: seatId })) }, 'seat-e', 'seat-a');
+    return h.act(killed, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+  };
+  const seen = (s: GameState, id: string) => ({ state: redactStateForSeat(s, id), events: redactEventsForSeat(s, s.log as EngineEvent[], id), legal: h.legal(s, id) });
+
+  it.each<Player['kind']>(['human', 'bot'])('is the same whether or not a %s has a Lord version', (kind) => {
+    const [withLord, without] = [asked('t-liege', kind), asked('t-even', kind)];
+    for (const s of [withLord, without]) expect(s).toMatchObject({ turn: { ownerSeatId: 'seat-b' }, pendingChoice: { seatId: 'seat-a', reason: { abilityId: 'kingdomWars:palace-revolt' } } });
+    // While she is asked, once she has answered and the window waits, and after a reveal of nothing.
+    const plain = (s: GameState) => h.act(s, { kind: 'ConfirmRevealsAction', seatId: 'seat-b', slots: [] });
+    const steps: Array<(s: GameState) => GameState> = [(s) => s, (s) => h.use(s), (s) => h.decline(s), (s) => plain(h.use(s))];
+    for (const step of steps) {
+      const [a, b] = [step(withLord), step(without)];
+      for (const id of ['seat-a', 'seat-c', 'seat-d']) expect(seen(a, id)).toEqual(seen(b, id));
     }
+    // seat-b itself is told.
+    expect(h.legal(h.use(withLord), 'seat-b')).toHaveLength(2);
+    expect(h.legal(h.use(without), 'seat-b')).toHaveLength(1);
   });
 });
 
@@ -216,6 +229,22 @@ describe('when the Lord dies', () => {
     const kinds = s.log.map((e) => e.kind);
     expect(kinds.lastIndexOf('CardMovedEvent')).toBeLessThan(kinds.indexOf('AllegianceChangedEvent'));
     expect(seatOf(s, 'seat-c').allegiance).toBe('ambitionist');
+  });
+
+  it('a hidden killer of his own Kingdom draws like any other, keeps its hand and is not changed', () => {
+    const s = die(lordly(TABLE, { 'seat-d:hand': [card('c1', 'sha')] }), 'seat-b', 'seat-d');
+    // The Lord, seat-c and seat-e are shown.
+    expect(handIds(s, 'seat-d')).toHaveLength(1 + 3);
+    expect(handIds(s, 'seat-d')).toContain('c1');
+    expect(seatOf(s, 'seat-d').allegiance).toBeUndefined();
+    expect(changes(s)).toEqual([['seat-c', 'ambitionist'], ['seat-e', 'ambitionist']]);
+  });
+
+  it('an Ambitionist killer draws for the Kingdom as it was, and stays one', () => {
+    // An Ambitionist of another Kingdom: while the Lord lives his own has none.
+    const s = die(lordly([['Wei', 'a'], ...TABLE.slice(1)], { 'seat-a:hand': [card('c1', 'sha')] }), 'seat-b', 'seat-a');
+    expect(handIds(s, 'seat-a')).toHaveLength(1 + 3);
+    expect(seatOf(s, 'seat-a').allegiance).toBe('ambitionist');
   });
 
   it('a hidden member is an Ambitionist when it reveals, and when it dies', () => {

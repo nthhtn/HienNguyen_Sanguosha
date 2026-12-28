@@ -3,7 +3,7 @@ import { allRevealed } from '../domain/seatGenerals';
 import type { ContentRegistry } from '../registry/types';
 import { cardsOverHandLimit } from './handLimit';
 import { isInPlay } from '../domain/inPlay';
-import { canBecomeLord } from './lord';
+import { lordWindowOpens } from './lord';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
 
@@ -21,12 +21,12 @@ export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry)
 
 // Whether `seatId`'s turn opens with a reveal window, before the Start Phase's
 // effects: a living, face-up seat holding a hidden General, played by a human, or
-// by a bot that may become the Lord (any other bot never waits). `state` is already in that turn.
+// by a bot when lordWindowOpens (it never waits otherwise). `state` is already in that turn.
 export function startWindowOpens(state: GameState, seatId: string, registry: ContentRegistry): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || !isInPlay(seat) || seat.faceDown || !seat.generals) return false;
   if (allRevealed(seat.generals)) return false;
-  return state.players.find((p) => p.seatId === seatId)?.kind === 'human' || canBecomeLord(state, seatId, registry);
+  return state.players.find((p) => p.seatId === seatId)?.kind === 'human' || lordWindowOpens(state, seatId, registry);
 }
 
 // How many cards `seatId` must still discard in its Discard Phase: what it is

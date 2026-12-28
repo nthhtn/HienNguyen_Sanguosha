@@ -90,25 +90,35 @@ describe('the window that offers the Lord', () => {
     expect(defaultActionsFor(s, getLegalActions(s, 'b', registry), registry)).toEqual([PLAIN]);
   });
 
-  it('opens for the first seat of the game too', () => {
+  it.each([['liege', 'mate', [PLAIN, AS_LORD]], ['mate', 'liege', [PLAIN]]])('opens for the first seat of the game too, with %s as its Main General', (mainId, deputyId, offered) => {
     const chosen = table();
     const choosing: GameState = {
       ...chosen, phase: 'GeneralSelection', turn: { ...chosen.turn, ownerSeatId: 'b' },
       seats: chosen.seats.map((x) => (x.id === 'b' ? { ...x, generals: null } : x)), generalSelection: { candidates: { b: ['liege', 'mate'] } },
     };
-    const s = act(choosing, { kind: 'ChooseGeneralsAction', seatId: 'b', mainId: 'liege', deputyId: 'mate' });
+    const s = act(choosing, { kind: 'ChooseGeneralsAction', seatId: 'b', mainId, deputyId });
     expect(s.turn.startWindow).toBe(true);
-    expect(getLegalActions(s, 'b', registry)).toEqual([PLAIN, AS_LORD]);
+    expect(getLegalActions(s, 'b', registry)).toEqual(offered);
+    expect(act(s, PLAIN).phase).toBe('Play');
   });
 
   it.each<[string, Options]>([
     ['the pack is not ticked', { packs: [] }],
-    ['the Main General has no Lord version', { main: 'mate' }],
     ['the Main General is already shown', { shown: { main: true } }],
   ])('stays shut for a bot when %s', (_why, o) => {
     const s = atB(o);
     expect(s.turn.startWindow).toBeUndefined();
     expect(s.phase).toBe('Play');
+  });
+
+  it('opens for a bot whose Main General has no Lord version, or whose reveals are blocked, offering the plain reveal alone', () => {
+    const s = atB({ main: 'mate' });
+    expect(s.turn.startWindow).toBe(true);
+    expect(getLegalActions(s, 'b', registry)).toEqual([PLAIN]);
+    expect(act(s, PLAIN)).toMatchObject({ phase: 'Play', turn: { ownerSeatId: 'b' } });
+    const blocked: GameState = { ...atB(), turn: { ...atB().turn, revealBlocks: [{ key: 'k', seatIds: ['b'] }] } };
+    expect(startWindowOpens(blocked, 'b', registry)).toBe(true);
+    expect(getLegalActions(blocked, 'b', registry)).toEqual([PLAIN]);
   });
 
   it('opens for a human as ever, with the plain reveal alone when there is no Lord version', () => {

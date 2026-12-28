@@ -14,8 +14,8 @@ beforeAll(() => {
 });
 
 // seat-b's first turn has just begun, its Generals face down.
-const window = (addOnPackIds = ['formation']): GameState => {
-  const s = table({}, { generals: { 'seat-b': ['t-liege', 'filler-pang-tong', false] } });
+const window = (addOnPackIds = ['formation'], main = 't-liege'): GameState => {
+  const s = table({}, { generals: { 'seat-b': [main, 'filler-pang-tong', false] } });
   return resolve({ ...s, rules: { addOnPackIds } }, { kind: 'EndPhaseAction', seatId: 'seat-a' }, ctx).state;
 };
 
@@ -29,6 +29,20 @@ describe('bots and the Lord', () => {
 
   it('the random bot too, whatever its seed', () => {
     for (let seed = 1; seed <= 10; seed++) expect(pickRandomAction(window(), createRng(seed), registry).action).toEqual(AS_LORD);
+  });
+
+  it('any other bot reveals nothing in its window and plays on', () => {
+    const s = window(['formation'], 'filler-dong-zhuo');
+    expect(s.turn.startWindow).toBe(true);
+    const legal = getLegalActions(s, 'seat-b', registry);
+    const picked = [
+      ...policyIds().map((id) => policyById(id).decide(botViewOf(s, 'seat-b'), 'seat-b', legal, registry, null).action),
+      pickRandomAction(s, createRng(1), registry).action,
+    ];
+    for (const action of picked) {
+      expect(action).toEqual({ kind: 'ConfirmRevealsAction', seatId: 'seat-b', slots: [] });
+      expect(resolve(s, action, ctx).state.turn.startWindow).toBeUndefined();
+    }
   });
 
   it('waits in no window without the pack', () => {

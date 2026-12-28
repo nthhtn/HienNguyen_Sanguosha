@@ -64,7 +64,7 @@ export interface Turn {
   // The seat that card now resolves from, when a skill changed its user (Ruin with Slander): set by SetCardUserEffect, read
   // and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardUser?: string;
-  // As a human's turn begins while they hold a hidden General, or a bot's while it may become the Lord: the turn waits
+  // As a human's turn begins while they hold a hidden General, or a bot's first in a game with Lords: the turn waits
   // in Start, before the Start Phase's effects, so they may reveal first
   // (startWindowOpens). ConfirmRevealsAction closes it. Absent otherwise.
   startWindow?: true;

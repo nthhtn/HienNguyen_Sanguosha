@@ -259,7 +259,7 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
       events.push(due);
       return logWithTriggers({ ...current, phase: 'Start', turn: { ...turn, regroupDue: true } }, events, ctx);
     }
-    // A human holding a hidden General, or a bot that may become the Lord, may reveal before the Start effects:
+    // A human holding a hidden General, or a bot on its first turn in a game with Lords, may reveal before the Start effects:
     // the turn waits in Start, and ConfirmRevealsAction enters it (enterStartPhase).
     if (phase === 'Start' && skipped.length === 0 && startWindowOpens({ ...current, phase, turn }, turn.ownerSeatId, ctx.registry)) {
       return logWithTriggers({ ...current, phase, turn: { ...turn, startWindow: true } }, events, ctx);

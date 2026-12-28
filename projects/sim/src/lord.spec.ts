@@ -1,6 +1,6 @@
-import { createGame, isInPlay } from 'engine';
+import { createGame, isInPlay, resolve } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
-import { buildContentRegistry, guozhanMode, kingdomHasRoom, livingLordOf, lordFallen } from 'content';
+import { buildContentRegistry, generalPool, guozhanMode, kingdomHasRoom, livingLordOf, lordFallen } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
 import { checkCardPlacement, checkInvariants, checkLords, checkRestingState } from './invariants';
@@ -23,7 +23,7 @@ describe('simulation: Guozhan games with Lords', () => {
     const registry = registryWithLords();
     const failures: string[] = [];
     // What the rules of a Lord did, over all the games. No Ambitionist rejoins here: a Kingdom is rarely full before the first
-    // turn of every seat is over (content's lord.spec.ts covers it).
+    // turn of every seat is over (the prepared games below cover it).
     const counts = { 'Lords revealed': 0, 'Kingdoms over the cap': 0, 'left without a Lord': 0, 'Lords who died': 0, 'wins with a Lord': 0 };
     for (let seed = 1; seed <= 40; seed++) {
       const numSeats = [4, 6, 8, 10][seed % 4];
@@ -65,4 +65,45 @@ describe('simulation: Guozhan games with Lords', () => {
     // The run only means something if every rule was met.
     expect(Object.entries(counts).filter(([, count]) => count === 0)).toEqual([]);
   }, 300_000);
+
+  // Six seats, so a Kingdom holds 3. The first seat to play may become the Lord of Shu; three others show Shu and fill it, a
+  // fourth is a Shu Ambitionist, and the last is Wei and hidden. The rest of the game is the bots' own.
+  function fullKingdom(registry: ContentRegistry, seed: number): GameState {
+    const dealt = createGame(guozhanMode, registry, Array.from({ length: 6 }, (_, i) => `seat-${i}`), seed, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+    const liege = [...registry.generals.values()].find((g) => g.lordOf !== undefined && g.kingdom === 'Shu')!.lordOf!;
+    const ofKingdom = (kingdom: string) => generalPool(registry, 'kingdomWars').filter((id) => registry.generals.get(id)!.kingdom === kingdom && id !== liege);
+    const shu = [liege, ...ofKingdom('Shu')];
+    const first = dealt.seats.findIndex((s) => s.id === dealt.turn.ownerSeatId);
+    const order = dealt.seats.map((_, i) => dealt.seats[(first + i) % 6].id);
+    const pairs = order.map((id, i): [string, string[]] => [id, i < 5 ? shu.slice(i * 2, i * 2 + 2) : ofKingdom('Wei').slice(0, 2)]);
+    const taken = new Set(pairs.flatMap(([, ids]) => ids));
+    const start: GameState = { ...dealt, generalSelection: { candidates: Object.fromEntries(pairs) }, spareGenerals: dealt.spareGenerals?.filter((id) => !taken.has(id)) };
+    const chosen = pairs.reduce((s, [seatId, [mainId, deputyId]]) => resolve(s, { kind: 'ChooseGeneralsAction', seatId, mainId, deputyId }, { registry, mode: guozhanMode }).state, start);
+    return {
+      ...chosen,
+      seats: chosen.seats.map((s) => {
+        const at = order.indexOf(s.id);
+        if (at < 1 || at > 4) return s;
+        return { ...s, allegiance: at === 4 ? 'ambitionist' as const : 'kingdom' as const, generals: { ...s.generals!, main: { ...s.generals!.main, revealed: true } } };
+      }),
+    };
+  }
+
+  it.each(['rule-based', 'random'])('a full Kingdom takes its Ambitionist back when its Lord shows himself (%s bots)', (kind) => {
+    const registry = registryWithLords();
+    const initial = fullKingdom(registry, 11);
+    expect(initial.turn.startWindow).toBe(true);
+    let prev = initial;
+    const problems = new Set<string>();
+    let rejoined = 0;
+    const { finalState } = runGame(initial, { registry, mode: guozhanMode }, 11, 20000, kind, (next) => {
+      [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...checkLords(next), ...findStepLeaks(prev, next, registry)].forEach((v) => problems.add(v));
+      rejoined += next.log.slice(prev.log.length).filter((e) => e.kind === 'AllegianceChangedEvent' && e.allegiance === 'kingdom').length;
+      if (prev === initial) expect(next.seats.filter((s) => s.kingdom === 'Shu' && s.allegiance === 'kingdom')).toHaveLength(5);
+      prev = next;
+    });
+    expect([...problems, ...checkInvariants(finalState, registry)]).toEqual([]);
+    expect(rejoined).toBe(1);
+    expect(finalState.result).not.toBeNull();
+  }, 120_000);
 });
