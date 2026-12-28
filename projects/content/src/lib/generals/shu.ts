@@ -1,5 +1,5 @@
 import type { CardInstance, CardPlayedEvent, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
-import { abilityUseKey, drawPileTop, isInPlay } from 'engine';
+import { abilityUseKey, drawPileTop, isInPlay, skillsInPlay } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
 import { colourFor } from '../shared/suits';
 import type { GeneralSkillSet } from './types';
@@ -104,25 +104,46 @@ export const ironCavalry: SkillDefinition = {
 
 // Astrology (may): in your Start Phase you may look at the top X cards of the
 // draw pile (X = living seats, at most 5) and put each back on top or at the
-// bottom, in any order.
-export const astrology: SkillDefinition = {
-  id: 'astrology',
+// bottom, in any order. `full` (Kingdom Wars): the seat's other General's, while both are face up, always looks at 5.
+const MOST_LOOKED_AT = 5;
+
+// Of a seat's several, the one that acts: a face-up General's before a face-down one's, then the Main General's. Every
+// one of them reads this as the phase starts, so the seat is asked once, and using a face-up one says nothing of the other.
+function actingLook(state: GameState, seatId: string, registry: ContentRegistry) {
+  const looks = skillsInPlay(state, seatId, registry).filter((s) => s.skill.modifiers?.turnStartLook);
+  return looks.find((s) => !s.needsReveal) ?? looks[0];
+}
+
+// Whether the seat's other General, face up, makes the look in `slot` always take the most cards.
+const isFullLook = (state: GameState, { seatId, slot }: GeneralOwner, registry: ContentRegistry) =>
+  skillsInPlay(state, seatId, registry).some((s) => s.owner.slot !== slot && !s.needsReveal && s.skill.modifiers?.fullTurnStartLook);
+
+export const makeAstrology = (id: string, { full = false }: { full?: boolean } = {}): SkillDefinition => ({
+  id,
+  modifiers: { turnStartLook: true, ...(full ? { fullTurnStartLook: true } : {}) },
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && drawPileTop(state, 1).length > 0,
+      condition: (state, event, owner, registry) => {
+        if (event.phase !== 'Start' || event.seatId !== owner.seatId || drawPileTop(state, 1).length === 0) return false;
+        const acting = actingLook(state, owner.seatId, registry)?.owner;
+        return acting?.slot === owner.slot && acting.skillId === owner.skillId;
+      },
       effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'look')])],
     }),
   ],
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
+    const { owner } = step;
     const living = state.seats.filter(isInPlay).length;
-    const cards = drawPileTop(state, Math.min(5, living));
+    const cards = drawPileTop(state, isFullLook(state, owner, registry) ? MOST_LOOKED_AT : Math.min(MOST_LOOKED_AT, living));
     if (cards.length === 0) return [];
     return [{
       kind: 'OpenArrangementEffect',
-      arrangement: { id: `astrology-${step.owner.seatId}-${state.log.length}`, seatId: step.owner.seatId, reason: reasonOf(step.owner), cardInstanceIds: cards.map((c) => c.instanceId) },
+      arrangement: { id: `${id}-${owner.seatId}-${state.log.length}`, seatId: owner.seatId, reason: reasonOf(owner), cardInstanceIds: cards.map((c) => c.instanceId) },
     }];
   },
-};
+});
+
+export const astrology: SkillDefinition = makeAstrology('astrology');
 
 const givenKey = (owner: GeneralOwner) => `${abilityUseKey(owner)}/given`;
 const healedKey = (owner: GeneralOwner) => `${abilityUseKey(owner)}/healed`;

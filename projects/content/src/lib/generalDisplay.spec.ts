@@ -51,4 +51,17 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     ]);
     expect(generalDisplayData('kingdomWars:cao-hong', 'vi')!.skills.map((s) => s.name)).toEqual(['Hộ viện', 'Hạc dực']);
   });
+
+  it('tags Jiang Wei’s skills: Heaven’s Cover is a formation skill of the Main General', () => {
+    expect(generalDisplayData('kingdomWars:jiang-wei')!.skills).toMatchObject([
+      { name: 'Instigate', inGame: true, traits: ['oncePerTurn'] },
+      { name: "Heaven's Cover", inGame: true, traits: expect.arrayContaining(['mainOnly', 'formation']), slotOnly: 'main' },
+      { name: 'Inherited Will', inGame: true, traits: ['deputyOnly'], slotOnly: 'deputy' },
+    ]);
+    expect(generalDisplayData('kingdomWars:jiang-wei', 'vi')!.skills.map((s) => s.name)).toEqual(['Khiêu hấn', 'Thiên phúc', 'Di chí']);
+  });
+
+  it('names Instigate alike in both decks', () => {
+    expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
+  });
 });

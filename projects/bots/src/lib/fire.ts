@@ -47,9 +47,12 @@ function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegist
 const reach = (view: GameState, seat: Seat, registry: ContentRegistry) =>
   Math.max(1, ...worn(view, seat).map((c) => registry.cards.get(c.definitionId)?.weaponRange ?? 1));
 
+// Whether `seat` has `other` in its attack range.
+export const reaches = (view: GameState, seat: Seat, other: Seat, registry: ContentRegistry): boolean => distance(view, seat, other, registry) <= reach(view, seat, registry);
+
 // Non-allies within `seat`'s reach that the bot may harm (rule E1: given a ranker, no HOLD_FIRE seat).
 const nonAlliesInReach = (view: GameState, me: Seat, seat: Seat, registry: ContentRegistry, rank: TargetRanker | undefined) =>
-  others(view, seat).filter((s) => s.id !== me.id && mayHarm(view, me, s, rank) && distance(view, seat, s, registry) <= reach(view, seat, registry));
+  others(view, seat).filter((s) => s.id !== me.id && mayHarm(view, me, s, rank) && reaches(view, seat, s, registry));
 
 // A Weapon in hand for a Weapon slot already filled.
 const spareWeapons = (view: GameState, me: Seat, registry: ContentRegistry) =>

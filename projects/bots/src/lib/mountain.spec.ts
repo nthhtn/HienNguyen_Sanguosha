@@ -1,7 +1,7 @@
-import { getLegalActions } from 'engine';
-import type { GameState } from 'engine';
+import { advanceToDecision, getLegalActions } from 'engine';
+import type { Effect, GameState } from 'engine';
 import { wantsMountainActive } from './mountain';
-import { act, asking, card, decide, general, picked, registry, table } from './testing';
+import { act, asking, card, ctx, decide, general, picked, registry, table } from './testing';
 
 // The Mountain Generals' bot rules (stage 11 spec, "Bots").
 
@@ -194,6 +194,55 @@ describe('Kingdom Wars Deng Ai', () => {
       },
     };
     expect(picked(decide(pick))).toBe('f2');
+  });
+});
+
+describe('Kingdom Wars Jiang Wei', () => {
+  const jiang = 'kingdomWars:jiang-wei';
+  const deputy = { 'seat-a': ['filler-jiang-wei', jiang] as [string, string] };
+  const shan = [card('sh', 'shan', 'heart', 2)];
+
+  it('Instigate: on a foe who reaches him, when he holds a Shan or has 3 HP or more, however many cards it holds', () => {
+    const at = (hp: number, hand: ReturnType<typeof card>[], o: Parameters<typeof table>[1] = {}) =>
+      table({ 'seat-a:hand': hand, 'seat-d:hand': cards('d', 4) }, { generals: generals(jiang), kingdoms, hp: { 'seat-a': hp }, ...o });
+    for (const s of [at(3, []), at(1, shan)]) {
+      const action = decide(s);
+      expect(action).toMatchObject({ kind: 'UseSkillAction', owner: { skillId: 'instigate' } });
+      expect(picked(decide(act(s, action)))).toEqual(['seat-d']);
+    }
+    expect(decide(at(2, [])).kind).toBe('EndPhaseAction');
+    expect(decide(at(4, [], { kingdoms: { ...kingdoms, 'seat-d': 'Wei' } })).kind).toBe('EndPhaseAction');
+  });
+
+  it('Instigate: not when the only foe in reach has no card to lose', () => {
+    const s = table({ 'seat-c:hand': cards('c', 1) }, { generals: generals(jiang), kingdoms });
+    expect(decide(s).kind).toBe('EndPhaseAction');
+  });
+
+  it('Instigate of Identity’s Jiang Wei stays as it was: only at a foe with 1 card or fewer', () => {
+    expect(decide(table({ 'seat-c:hand': cards('c', 4), 'seat-d:hand': cards('d', 4) }, { generals: generals('jiang-wei'), kingdoms })).kind).toBe('EndPhaseAction');
+  });
+
+  it('Heaven’s Cover: a black card as Wuxie against the Capture on himself, in his own turn beside a mate', () => {
+    const queue: Effect[] = [{
+      kind: 'WuxieCheckEffect', subject: { kind: 'tool', tool: { as: 'capture', colour: 'red', physical: [] }, userSeatId: 'seat-c', target: { kind: 'seat', seatId: 'seat-a' } },
+      order: ['seat-a', 'seat-b', 'seat-c', 'seat-d'], counterCardIds: ['wuxie'],
+    }];
+    const checked = (mate: 'Shu' | 'Wei') =>
+      advanceToDecision({ ...table({ 'seat-a:hand': [card('k', 'duel', 'club', 4)] }, { generals: generals(jiang), kingdoms: { 'seat-a': 'Shu', 'seat-b': mate, 'seat-c': 'Wei', 'seat-d': 'Wu' } }), resolutionQueue: queue }, ctx).state;
+    const s = checked('Shu');
+    const action = decide(s);
+    expect(action).toMatchObject({ kind: 'UseConversionAction', via: { conversionId: 'kingdomWars:heavens-cover' } });
+    expect(picked(decide(act(s, action)))).toEqual(['k']);
+    expect(checked('Wei').pendingResponse).toBeNull();
+  });
+
+  it('Inherited Will: always, the useful cards kept on top', () => {
+    const s = table({ drawPile: [card('x', 'lightning'), card('s', 'sha'), card('p', 'peach', 'heart')] }, { generals: deputy });
+    const id = 'kingdomWars:inherited-will';
+    expect(picked(decide(asking(s, id)))).toBe('use');
+    const arranging: GameState = { ...s, pendingArrangement: { id: 'a', seatId: 'seat-a', reason: { kind: 'ability', owner: { ...general('seat-a', id), slot: 'deputy' }, abilityId: id }, cardInstanceIds: ['x', 's', 'p'] } };
+    expect(decide(arranging)).toMatchObject({ kind: 'ArrangeCardsAction', top: ['s', 'p'], bottom: ['x'] });
   });
 });
 

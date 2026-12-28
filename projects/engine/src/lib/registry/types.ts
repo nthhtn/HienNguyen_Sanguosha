@@ -258,6 +258,11 @@ export interface AbilityModifiers {
   // A Sha its wearer uses may take any number of targets whose Kingdoms all differ, and a target that dodges it ends it
   // for those it has not reached (the pack's Sky Scorcher).
   shaDistinctKingdoms?: true;
+  // The skill looks at the top of the draw pile as its owner's turn starts, more cards the more players live (Star
+  // Gazing). Of a seat's several, only one acts.
+  turnStartLook?: true;
+  // The turn-start look of the owner's other General always takes the most cards it can (Inherited Will).
+  fullTurnStartLook?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting

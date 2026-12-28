@@ -96,5 +96,8 @@
   "military-farm": "low",
   "kingdomWars:grain-supply": "low",
   "kingdomWars:guardian-aid": "medium",
-  "kingdomWars:crane-wing": "low"
+  "kingdomWars:crane-wing": "low",
+  "instigate": "low",
+  "kingdomWars:heavens-cover": "low",
+  "kingdomWars:inherited-will": "low"
 }

@@ -83,6 +83,19 @@ describe('Cao Hong of the Formation pack', () => {
   });
 });
 
+describe('Jiang Wei of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-wei');
+    const jiangWei = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-wei')!;
+    expect(jiangWei).toMatchObject({ kingdom: 'Shu', maxHp: 4, gender: 'male', skillsWorking: true, partners: [], differenceNote: "Instigate is the same. Heaven's Cover and Inherited Will replace the awakened skill." });
+    expect(jiangWei.skills.map((s) => [s.name, s.status])).toEqual([
+      ['Instigate', 'worksAsIdentity'],
+      ["Heaven's Cover", 'worksAsKingdomWars'],
+      ['Inherited Will', 'worksAsKingdomWars'],
+    ]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

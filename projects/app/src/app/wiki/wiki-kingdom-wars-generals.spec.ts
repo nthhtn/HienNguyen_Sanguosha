@@ -48,6 +48,12 @@ describe('The Kingdom Wars Generals page', () => {
     expect(traits('cao-hong')).toEqual(['Formation Skill']);
   });
 
+  it('tags Jiang Wei’s skills: one is both Main-only and a formation skill', async () => {
+    const el = await open('/wiki/kingdom-wars/generals?tab=shu', []);
+    const traits = [...el.querySelectorAll('article.entry[data-id="jiang-wei"] .trait')].map((t) => text(t));
+    expect(traits.sort()).toEqual(['Deputy-Only', 'Formation Skill', 'Main-Only', 'Once Per Turn']);
+  });
+
   it('opens a tab from the tab query parameter', async () => {
     const wu = await open('/wiki/kingdom-wars/generals?tab=wu');
     expect(selectedTab(wu)).toBe('Wu (15)');

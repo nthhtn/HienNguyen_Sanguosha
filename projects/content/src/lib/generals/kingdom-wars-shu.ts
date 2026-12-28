@@ -1,7 +1,8 @@
 import type { ContentRegistry, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { makeNirvana } from './fire';
+import { makeNirvana, ofColour } from './fire';
 import { makeIntenseEdge } from './forest';
-import { makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
+import { makeAstrology, makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
+import { formationMates, withFormationCall } from '../shared/formation';
 import { exposedKingdom, ownKingdom } from '../shared/kingdom';
 import { handOf } from '../shared/queries';
 import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
@@ -52,6 +53,30 @@ const divineWisdom: SkillDefinition = {
   },
 };
 
+// Heaven's Cover (Main General only, formation skill): in the turn of a player of his formation, his own included, a black
+// hand card may be used as Wuxie. Read for each card, so it ends with the row.
+const HEAVENS_COVER_ID = 'kingdomWars:heavens-cover';
+const isBlack = ofColour('black');
+const inFormationsTurn = (state: GameState, seatId: string): boolean => {
+  const mates = formationMates(state, seatId);
+  return mates.length > 0 && [seatId, ...mates].includes(state.turn.ownerSeatId);
+};
+
+const heavensCover = withFormationCall(
+  {
+    id: HEAVENS_COVER_ID,
+    slotOnly: 'main',
+    conversions: [
+      { id: HEAVENS_COVER_ID, as: 'wuxie', cards: 1, when: 'respond', accepts: (card, state, seatId, registry) => inFormationsTurn(state, seatId) && isBlack(card, state, seatId, registry) },
+    ],
+  },
+  'row'
+);
+
+// Inherited Will (Deputy General only, half an HP): he has Star Gazing. If his Main General has it too only one acts (see
+// makeAstrology), and the Main General's always looks at 5 cards while both are face up.
+const inheritedWill: SkillDefinition = { ...makeAstrology('kingdomWars:inherited-will', { full: true }), slotOnly: 'deputy', halfHpCost: true };
+
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -67,4 +92,6 @@ export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<
   'pang-tong': { 涅槃: { ...makeNirvana(true), id: 'kingdomWars:resurrection' } },
   // Empty City: with no hand cards he can be chosen by Slash and Duel, which are cancelled for him (Identity: can't be chosen).
   'zhuge-liang': { 空城: { ...makeEmptyCity(true), id: 'kingdomWars:empty-city' } },
+  // Heaven's Cover, Inherited Will: they replace Identity's awakened Follow the Master. Instigate is unchanged (cleared wording).
+  'jiang-wei': { 天覆: heavensCover, 遗志: inheritedWill },
 };

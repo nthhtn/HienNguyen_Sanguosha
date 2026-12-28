@@ -390,6 +390,26 @@
       "Ngụy Diên (Đồng nghiệp từ thời phục vụ Hàn Huyền)"
     ]
   },
+  "jiang-wei": {
+    "name": "Khương Duy",
+    "title": "Long chi y bát",
+    "skills": {
+      "instigate": {
+        "name": "Khiêu hấn",
+        "text": "Mỗi giai đoạn ra bài một lần, chọn một người chơi khác có bạn trong tầm tấn công. Trừ khi người đó dùng Sát với bạn, bạn bỏ một lá bài của họ."
+      },
+      "heavens-cover": {
+        "name": "Thiên phúc",
+        "text": "Kỹ năng Chủ tướng, kỹ năng trận pháp. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích."
+      },
+      "inherited-will": {
+        "name": "Di chí",
+        "text": "Kỹ năng Phó tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó."
+      }
+    },
+    "differenceNote": "Khiêu hấn giữ nguyên. Kỹ năng thức tỉnh được thay bằng Thiên phúc và Di chí.",
+    "partners": []
+  },
   "liu-shan": {
     "name": "Lưu Thiện",
     "title": "Vô vi chân mệnh chủ",

@@ -1,5 +1,8 @@
 import type { GameState } from 'engine';
-import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, table, TableOptions } from './skills.testing';
+import { createGame, redactStateForSeat, resolve, skillsInPlay } from 'engine';
+import { guozhanMode } from '../modes/guozhan';
+import { isFormationCallChoice } from '../shared/formation';
+import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 import { readyKingdomWarsSkills } from '../kingdomWarsSkills';
 import { kingdomWarsGeneralRecords } from '../kingdomWarsGenerals';
 
@@ -383,5 +386,191 @@ describe('Kingdom Wars Guan Yu, Warrior Saint', () => {
   it('a red hand card is a Slash, and an equipped red card is not', () => {
     const s = table({ 'seat-a:hand': [card('p', 'peach', 'heart')], 'seat-a:equip': [card('rh', 'red-hare', 'heart', 5)] }, { generals: at('seat-a', 'kingdomWars:guan-yu') });
     expect(h.convert(s, 'seat-a', 'fighting-saint', 'seat-b').pendingSelection?.eligibleIds).toEqual(['p']);
+  });
+});
+
+describe('Kingdom Wars Jiang Wei', () => {
+  const WEI = 'kingdomWars:jiang-wei';
+  const cover = 'kingdomWars:heavens-cover';
+  const will = 'kingdomWars:inherited-will';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  type Pair = [string, string];
+  const asMain: Pair = [WEI, 'filler-meng-huo'];
+  const asDeputy: Pair = ['filler-meng-huo', WEI];
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const faceDown = (s: GameState, ...slots: ('main' | 'deputy')[]): GameState => {
+    const generals = { ...s.seats[0].generals! };
+    for (const slot of slots) generals[slot] = { ...generals[slot]!, revealed: false };
+    return seated(s, 'seat-a', { generals });
+  };
+
+  it('has Instigate in both slots, Heaven’s Cover as Main only, Inherited Will as Deputy only', () => {
+    const inPlay = (pair: Pair) => skillsInPlay(table({}, { generals: { 'seat-a': pair } }), 'seat-a', registry).map((x) => x.skill.id);
+    expect(inPlay(asMain)).toEqual(['instigate', cover]);
+    expect(inPlay(asDeputy)).toEqual(['instigate', will]);
+  });
+
+  it('costs half an HP as Deputy General only', () => {
+    const maxHpOf = (mainId: string, deputyId: string) => {
+      const game = createGame(guozhanMode, registry, ['seat-0', 'seat-1'], 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const dealt: GameState = { ...game, generalSelection: { candidates: { ...game.generalSelection!.candidates, 'seat-0': [mainId, deputyId] } } };
+      return resolve(dealt, { kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId, deputyId }, { registry, mode: guozhanMode }).state.seats[0].maxCombinedHp;
+    };
+    expect(maxHpOf(WEI, 'kingdomWars:zhao-yun')).toBe(4); // 4 + 4
+    expect(maxHpOf('kingdomWars:zhao-yun', WEI)).toBe(3); // 4 + 3
+    expect(maxHpOf(WEI, 'kingdomWars:zhuge-liang')).toBe(3); // 4 + 3
+    expect(maxHpOf('kingdomWars:zhuge-liang', WEI)).toBe(3); // 3 + 3
+  });
+
+  it.each([['Main', asMain], ['Deputy', asDeputy]] as [string, Pair][])('Instigate works as Identity’s, from the %s slot: once per turn, a Sha or a card', (_slot, pair) => {
+    const start = table({ 'seat-b:hand': [card('b1', 'shan')] }, { generals: { 'seat-a': pair } });
+    const asked = h.useSkill(start, 'seat-a', 'instigate');
+    expect(asked.pendingSelection!.eligibleIds).toEqual(['seat-b', 'seat-d']);
+    const s = h.choose(h.pass(h.select(asked, 'seat-b')), 'hand');
+    expect(ids(s, 'discardPile')).toEqual(['b1']);
+    expect(h.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'instigate')).toBe(false);
+  });
+
+  describe('Heaven’s Cover', () => {
+    const black = card('k', 'shan', 'club', 4);
+    // seat-a is Jiang Wei; seat-b and seat-c are of his row, the others are not. `owner` Steals from its next neighbour.
+    const row = (owner: string, target: string, hand = [black], o: TableOptions = {}, cards: Cards = {}) =>
+      table({ [`${owner}:hand`]: [card('st', 'steal', 'heart', 3), ...(owner === 'seat-a' ? hand : [])], ...(owner === 'seat-a' ? {} : { 'seat-a:hand': hand }), [`${target}:hand`]: target === 'seat-a' ? hand : [card('t', 'peach', 'heart', 2)], ...cards }, {
+        seats: 6, owner, ...o, generals: { 'seat-a': asMain, ...o.generals },
+        kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Shu', 'seat-d': 'Wei', 'seat-e': 'Wu', 'seat-f': 'Qun', ...o.kingdoms },
+      });
+    const asks = (s: GameState, target: string) => h.play(s, 'st', target).pendingResponse?.respondingSeatId ?? null;
+
+    it('in a mate’s turn a black hand card is Wuxie, and it alone opens the Wuxie window', () => {
+      let s = h.play(row('seat-c', 'seat-d'), 'st', 'seat-d');
+      expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-a', reason: { kind: 'wuxie' } });
+      s = h.select(h.convert(s, 'seat-a', cover), 'k');
+      expect(s.log.find((e) => e.kind === 'CardPlayedEvent' && e.card.as === 'wuxie')).toMatchObject({ seatId: 'seat-a', card: { via: { abilityId: cover }, physical: [{ instanceId: 'k' }] } });
+      expect(handIds(s, 'seat-d')).toEqual(['t']);
+      expect(ids(s, 'discardPile').sort()).toEqual(['k', 'st']);
+    });
+
+    it('works in his own turn beside a mate, not in a row of one', () => {
+      expect(asks(row('seat-a', 'seat-f'), 'seat-f')).toBe('seat-a');
+      expect(asks(row('seat-a', 'seat-f', [black], { kingdoms: { 'seat-b': 'Wei' } }), 'seat-f')).toBeNull();
+    });
+
+    it('does nothing in an outsider’s turn, one of his Kingdom beyond a gap included, even for a Tool aimed at him', () => {
+      expect(asks(row('seat-f', 'seat-a'), 'seat-a')).toBeNull();
+      expect(asks(row('seat-e', 'seat-f', [black], { kingdoms: { 'seat-e': 'Shu' } }), 'seat-f')).toBeNull();
+    });
+
+    it('ends as soon as the row breaks in mid-turn', () => {
+      const s = row('seat-c', 'seat-d');
+      expect(asks(s, 'seat-d')).toBe('seat-a');
+      expect(asks(seated(s, 'seat-b', { allegiance: 'ambitionist' }), 'seat-d')).toBeNull();
+      // With seat-b dead, or lured away, seat-c sits next to him.
+      expect(asks(seated(s, 'seat-b', { eliminated: true }), 'seat-d')).toBe('seat-a');
+      expect(asks({ ...s, turn: { ...s.turn, away: ['seat-b'] } }, 'seat-d')).toBe('seat-a');
+    });
+
+    it('takes a black hand card only: no red one, no worn one', () => {
+      expect(asks(row('seat-c', 'seat-d', [card('r', 'shan', 'heart', 4)]), 'seat-d')).toBeNull();
+      expect(asks(row('seat-c', 'seat-d', [], {}, { 'seat-a:equip': [card('bs', 'black-shield', 'club', 2)] }), 'seat-d')).toBeNull();
+      const both = h.convert(h.play(row('seat-c', 'seat-d', [black, card('r', 'shan', 'heart', 4)]), 'st', 'seat-d'), 'seat-a', cover);
+      expect(both.pendingSelection!.eligibleIds).toEqual(['k']);
+    });
+
+    it('is off as Deputy General, face down, at 3 alive, and for an Ambitionist', () => {
+      expect(asks(row('seat-c', 'seat-d', [black], { generals: { 'seat-a': asDeputy } }), 'seat-d')).toBeNull();
+      expect(asks(faceDown(row('seat-c', 'seat-d'), 'main'), 'seat-d')).toBeNull();
+      const three = ['seat-b', 'seat-e', 'seat-f'].reduce((s, id) => seated(s, id, { eliminated: true }), row('seat-c', 'seat-d'));
+      expect(asks(three, 'seat-d')).toBeNull();
+      expect(asks(seated(row('seat-c', 'seat-d'), 'seat-a', { allegiance: 'ambitionist' }), 'seat-d')).toBeNull();
+    });
+
+    it('offers the formation call in his Play Phase', () => {
+      const s = table({}, { seats: 6, generals: { 'seat-a': asMain, 'seat-b': ['filler-jiang-wei', 'filler-meng-huo', false] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wu', 'seat-d': 'Wei', 'seat-e': 'Qun', 'seat-f': 'Wu' } });
+      const allied = { ...s, seats: s.seats.map((x) => (x.id === 'seat-b' ? x : { ...x, allegiance: 'kingdom' as const })) };
+      const called = kw.useSkill(allied, 'seat-a', cover);
+      expect(isFormationCallChoice(called.pendingChoice!)).toBe(true);
+      expect(called.pendingChoice).toMatchObject({ seatId: 'seat-b', reason: { abilityId: cover } });
+    });
+  });
+
+  describe('Inherited Will', () => {
+    const ZHUGE = 'kingdomWars:zhuge-liang';
+    const pile = Array.from({ length: 7 }, (_, i) => card(`c${i + 1}`, 'shan', 'spade', i + 1));
+    // The previous turn ends; seat-a's Start Phase begins.
+    const start = (mainId: string, seats: number, down: ('main' | 'deputy')[] = [], over: Partial<GameState['seats'][number]> = {}) =>
+      h.settle(seated(faceDown(table({ drawPile: pile }, { seats, generals: { 'seat-a': [mainId, WEI] }, owner: seats === 6 ? 'seat-f' : 'seat-d', phase: 'End' }), ...down), 'seat-a', over));
+    const looksAt = (s: GameState) => s.pendingArrangement?.cardInstanceIds.length;
+
+    it('is Star Gazing: the top X cards, X the living players, on top or at the bottom in any order', () => {
+      let s = start('filler-meng-huo', 4);
+      expect(askedAbout(s)).toBe(will);
+      s = h.use(s);
+      expect(s.pendingArrangement).toMatchObject({ seatId: 'seat-a', cardInstanceIds: ['c1', 'c2', 'c3', 'c4'] });
+      s = h.arrange(s, ['c3'], ['c1', 'c2', 'c4']);
+      expect(ids(s, 'drawPile')).toEqual(['c3', 'c5', 'c6', 'c7', 'c1', 'c2', 'c4']);
+      expect(looksAt(h.use(start('filler-meng-huo', 6)))).toBe(5);
+    });
+
+    it('is not there as Main General', () => {
+      const s = h.settle(table({ drawPile: pile }, { generals: { 'seat-a': asMain }, owner: 'seat-d', phase: 'End' }));
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    // Beside a Main General with Star Gazing: whose is asked, and how many cards at 4 players. At 6 it is always 5.
+    const rows: { main: 'up' | 'hidden'; deputy: 'up' | 'hidden'; acts: string; at4: number }[] = [
+      { main: 'up', deputy: 'up', acts: 'astrology', at4: 5 },
+      { main: 'up', deputy: 'hidden', acts: 'astrology', at4: 4 },
+      { main: 'hidden', deputy: 'up', acts: will, at4: 4 },
+      { main: 'hidden', deputy: 'hidden', acts: 'astrology', at4: 4 },
+    ];
+    describe.each(rows)('Main General $main, Jiang Wei $deputy', ({ main, deputy, acts, at4 }) => {
+      const down = [...(main === 'hidden' ? ['main' as const] : []), ...(deputy === 'hidden' ? ['deputy' as const] : [])];
+
+      it.each([[4, at4], [6, 5]])('at %i players: one Star Gazing, of %i cards', (seats, cards) => {
+        const asked = start(ZHUGE, seats, down);
+        expect(askedAbout(asked)).toBe(acts);
+        const used = h.use(asked);
+        expect(looksAt(used)).toBe(cards);
+        const done = h.arrange(used, used.pendingArrangement!.cardInstanceIds, []);
+        for (const over of [done, h.decline(asked)]) {
+          expect(over.phase).toBe('Play');
+          expect(over.log.filter((e) => e.kind === 'ChoiceMadeEvent').map((e) => e.kind === 'ChoiceMadeEvent' && e.reason.kind === 'ability' && e.reason.abilityId)).toEqual([acts]);
+        }
+        expect(done.log.find((e) => e.kind === 'ArrangementMadeEvent')).toMatchObject({ reason: { abilityId: acts } });
+      });
+
+      it('shows the other seats nothing about a hidden General', () => {
+        const asked = start(ZHUGE, 4, down);
+        const views = [asked, h.use(asked), h.decline(asked)];
+        for (const s of views) {
+          const seen = JSON.stringify(redactStateForSeat(s, 'seat-b'));
+          const { main: m, deputy: d } = s.seats[0].generals!;
+          expect(seen.includes('astrology')).toBe(m.revealed);
+          if (!d!.revealed) expect(seen).not.toContain('inherited-will');
+        }
+      });
+    });
+
+    it('beside the younger Zhuge Liang, who has no Star Gazing, it is his own, with X cards', () => {
+      const s = start('kingdomWars:fire-zhuge-liang', 4);
+      expect(askedAbout(s)).toBe(will);
+      expect(looksAt(h.use(s))).toBe(4);
+    });
+
+    it('beside a silenced Main General it is his own, with X cards', () => {
+      const s = start(ZHUGE, 4, [], { silencedSlots: ['main'] });
+      expect(askedAbout(s)).toBe(will);
+      expect(looksAt(h.use(s))).toBe(4);
+    });
+
+    it('silenced himself, he adds nothing to the Main General’s', () => {
+      expect(looksAt(h.use(start(ZHUGE, 4, [], { silencedSlots: ['deputy'] })))).toBe(4);
+    });
+
+    it('from a face-down Jiang Wei: using it reveals him alone', () => {
+      const s = h.use(start('filler-meng-huo', 4, ['main', 'deputy']));
+      expect(s.seats[0].generals).toMatchObject({ main: { revealed: false }, deputy: { revealed: true } });
+      expect(looksAt(s)).toBe(4);
+    });
   });
 });

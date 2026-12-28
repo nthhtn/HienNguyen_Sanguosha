@@ -6,7 +6,7 @@ import { buildContentRegistry, guozhanMode } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks, secretGeneralIds, secretSkillIds } from './leaks';
 import { checkInvariants, checkRestingState } from './invariants';
-import { firedSkills, partnerOf, withChosenPair, withForcedPairing } from './forcedPairing';
+import { firedSkills, partnerOf, withChosenPair, withForcedPairing, withShownGeneral } from './forcedPairing';
 
 const NEW_CARDS = ['wuxie-guo', 'amass', 'ascertain', 'ally-far-attack-near', 'wu-six-swords', 'trident-glaive'];
 
@@ -155,15 +155,20 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   }, 1_800_000);
 
   // The Formation pack's Generals, each in every slot its skills need, until each skill of that slot has fired.
-  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[] }[] = [
+  // `shown`: face up from the start in the rule-based games. Crane Wing leaves a trace only by its call, and few players are
+  // still hidden to be called by the time bots show him themselves.
+  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; shown?: true }[] = [
     { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
-    { name: 'cao-hong', slot: 'main', partner: 'cao-ren', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'] },
-    { name: 'cao-hong', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'] },
+    { name: 'cao-hong', slot: 'main', partner: 'cao-ren', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'], shown: true },
+    { name: 'cao-hong', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:guardian-aid', 'kingdomWars:crane-wing'], shown: true },
+    { name: 'jiang-wei', slot: 'main', partner: 'zhao-yun', skills: ['instigate', 'kingdomWars:heavens-cover'] },
+    { name: 'jiang-wei', slot: 'deputy', partner: 'zhao-yun', skills: ['instigate', 'kingdomWars:inherited-will'] },
+    { name: 'jiang-wei', slot: 'deputy', partner: 'zhuge-liang', skills: ['instigate', 'astrology', 'kingdomWars:inherited-will'] },
   ];
 
-  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills }) => {
+  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, shown }) => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
     const own = `kingdomWars:${name}`;
@@ -173,7 +178,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     const fired = new Set<string>();
     for (let seed = 1; seed <= MAX_SEEDS && (seed <= 4 || skills.some((id) => !fired.has(id))); seed++) {
       const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
-      const initial = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
+      const chosen = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
+      const initial = shown && seed % 2 ? withShownGeneral(chosen, 'seat-0', slot, seed, ctx) : chosen;
       const broken = new Set<string>();
       let prev: GameState = initial;
       const record = (next: GameState) => {

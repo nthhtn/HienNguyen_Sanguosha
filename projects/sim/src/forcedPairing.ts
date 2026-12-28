@@ -1,4 +1,5 @@
-import { resolve } from 'engine';
+import { advanceToDecision, createRng, resolve } from 'engine';
+import { pickRandomAction } from 'bots';
 import type { ContentRegistry, EngineContext, GameState } from 'engine';
 import { BASE_GENERAL_IDS } from 'content';
 
@@ -39,6 +40,18 @@ export function withForcedPairing(state: GameState, seatId: string, pair: [strin
 // `seatId`, dealt `pair` by withForcedPairing, takes them now: the first as Main General, whatever its bot would pick.
 export function withChosenPair(state: GameState, seatId: string, [mainId, deputyId]: [string, string], ctx: EngineContext): GameState {
   return resolve(state, { kind: 'ChooseGeneralsAction', seatId, mainId, deputyId }, ctx).state;
+}
+
+// The game once every other seat has chosen too (at random), with `seatId`'s General in `slot` revealed before the first turn goes on.
+export function withShownGeneral(state: GameState, seatId: string, slot: 'main' | 'deputy', seed: number, ctx: EngineContext): GameState {
+  let rng = createRng(seed);
+  let next = state;
+  while (next.generalSelection) {
+    const picked = pickRandomAction(next, rng, ctx.registry);
+    rng = picked.rng;
+    next = resolve(next, picked.action, ctx).state;
+  }
+  return advanceToDecision({ ...next, resolutionQueue: [{ kind: 'RevealGeneralEffect', seatId, slot }, ...(next.resolutionQueue ?? [])] }, ctx).state;
 }
 
 // The skills of `seatId`'s Generals that left a trace in the log: an ask

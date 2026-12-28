@@ -30,6 +30,10 @@ export const KINGDOM_WARS_VARIANT_BASE: Readonly<Record<string, string>> = {
   'kingdomWars:horsemanship': 'horsemanship',
   // Same bot behaviour as Strategic Pass once awakened: a Farm as Steal.
   'kingdomWars:swift-raid': 'strategic-pass',
+  // Same bot behaviour as See Through: a black hand card as Wuxie.
+  'kingdomWars:heavens-cover': 'see-through',
+  // Star Gazing under another name: Same texts and bot behaviour as Astrology.
+  'kingdomWars:inherited-will': 'astrology',
 };
 
 // Variants with no Identity counterpart, which therefore have no base entry (and need their own texts and bot support).

@@ -21,6 +21,7 @@ export const CLEARED_WORDING: Readonly<Record<string, readonly string[]>> = {
   'guan-yu': ['武圣'],
   // "In your action phase" is Identity's "in your turn" (the only gap is Godspeed's Sha, read as wording).
   'huang-zhong': ['烈弓'],
+  'jiang-wei': ['挑衅'],
   'liu-shan': ['享乐', '放权'],
   'ma-chao': ['马术', '铁骑'],
   'pang-tong': ['连环'],
