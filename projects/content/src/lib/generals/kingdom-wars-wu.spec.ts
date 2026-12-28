@@ -460,6 +460,37 @@ describe('Kingdom Wars Jiang Qin', () => {
       expect(outcomes(after)).toEqual([['used', undefined], ['looked-hand', 'seat-b']]);
     });
 
+    // What the clock does at a decision: the engine's default action, unless it leaves it to a bot (none).
+    const timedOut = (s: GameState, seatId: string) => {
+      const actions = defaultActionsFor(s, h.legal(s, seatId), registry);
+      expect(actions).toHaveLength(1);
+      return h.act(s, actions![0]);
+    };
+
+    it('the player’s look closes by itself when the time is up, and he goes on to choose', () => {
+      const s = timedOut(showing(faceDown(at(), 'seat-b', 'deputy')), 'seat-b');
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', options: [{ id: 'look-hand' }, { id: 'look-generals' }] });
+      expect(handIds(s, 'seat-a')).toEqual(['a1', 'a2']);
+    });
+
+    it('his choice between hand and Generals has a default when the time is up, which moves nothing', () => {
+      const choosing = seen(faceDown(at(), 'seat-b', 'deputy'));
+      const s = timedOut(choosing, 'seat-a');
+      expect(outcomes(s)).toEqual([['used', undefined], ['looked-hand', 'seat-b']]);
+      const after = timedOut(s, 'seat-a');
+      expect(after.pendingChoice).toBeUndefined();
+      expect([handIds(after, 'seat-a'), handIds(after, 'seat-b')]).toEqual([['a1', 'a2'], ['b1', 'b2', 'b3']]);
+      expect(after.seats[1].generals!.deputy!.revealed).toBe(false);
+      expect(offered(after, 'seat-a', candour)).toBe(false);
+    });
+
+    it('a player who is out before he chooses is not looked at, and the use is spent', () => {
+      const s = h.choose(seated(showing(faceDown(at(), 'seat-b', 'main')), 'seat-b', { eliminated: true }), 'done');
+      expect(s.pendingChoice).toBeUndefined();
+      expect(outcomes(s)).toEqual([['used', undefined]]);
+      expect(offered(s, 'seat-a', candour)).toBe(false);
+    });
+
     it('or their face-down Generals, all of them, which stay face down', () => {
       let s = h.choose(seen(faceDown(at(), 'seat-b', 'main', 'deputy')), 'look-generals');
       expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', secret: true, look: true });

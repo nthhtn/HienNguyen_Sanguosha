@@ -6,7 +6,7 @@ import { createRng } from '../rng/rng';
 import { CardInstance, GameState, GeneralOwner, Player, Seat } from '../domain/types';
 import { ContentRegistry, GameModeDefinition, SkillDefinition } from '../registry/types';
 import { Action } from './actions';
-import { EngineEvent, PhaseChangedEvent } from './events';
+import { EngineEvent, PhaseChangedEvent, TurnAdvancedEvent } from './events';
 
 // Rule (spec, Reveal conditions, rule 1): as a human's turn begins, while they
 // hold a hidden General, the engine waits before the Start Phase's effects. The
@@ -26,9 +26,20 @@ const omen: SkillDefinition = {
     effect: (_s, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as PhaseChangedEvent).seatId, count: 1 }],
   }],
 };
+// 'revealer' holds 'dawn': as another seat's turn begins, before anything of it, that seat's Main General is revealed, or both.
+const dawn = (slots: Array<'main' | 'deputy'>): SkillDefinition => ({
+  id: 'dawn',
+  triggers: [{
+    point: 'after:TurnAdvancedEvent',
+    condition: (_s, subject, owner) => (subject as TurnAdvancedEvent).seatId !== (owner as GeneralOwner).seatId,
+    effect: (_s, subject) => slots.map((slot) => ({ kind: 'RevealGeneralEffect' as const, seatId: (subject as TurnAdvancedEvent).seatId, slot })),
+  }],
+});
 const registry: ContentRegistry = {
   cards: new Map(),
   generals: new Map([
+    ['revealer', { id: 'revealer', kingdom: 'Wei', maxHp: 4, skills: [dawn(['main', 'deputy'])] }],
+    ['half-revealer', { id: 'half-revealer', kingdom: 'Wei', maxHp: 4, skills: [dawn(['main'])] }],
     ['plain', { id: 'plain', kingdom: 'Wei', maxHp: 4, skills: [] }],
     ['herald', { id: 'herald', kingdom: 'Wei', maxHp: 4, skills: [omen] }],
   ]),
@@ -199,6 +210,22 @@ describe('the Start window as a turn begins', () => {
     expect(startWindowOpens(table({ eliminated: true }), 'b')).toBe(false);
     expect(startWindowOpens(table({ faceDown: true }), 'b')).toBe(false);
     expect(startWindowOpens(table(), 'b')).toBe(true);
+  });
+
+  it('closes by itself when a skill of the turn\'s start leaves nothing hidden, and the turn begins', () => {
+    const holding = (id: string): GameState => {
+      const s = table();
+      return { ...s, seats: s.seats.map((x) => (x.id === 'a' ? { ...x, generals: { ...x.generals!, main: { generalDefinitionId: id, revealed: true } } } : x)) };
+    };
+    const s = endTurnOfA(holding('revealer'));
+    expect(s.seats[1].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: true } });
+    expect(s.turn.startWindow).toBeUndefined();
+    expect(startsOf(s, 'b')).toHaveLength(1);
+    expect(s.phase).toBe('Play');
+    // With one General still hidden it stays open.
+    const half = endTurnOfA(holding('half-revealer'));
+    expect(half.seats[1].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+    expect([half.phase, half.turn.startWindow, startsOf(half, 'b').length]).toEqual(['Start', true, 0]);
   });
 
   it('rejects End Phase in Start when the window is not open', () => {

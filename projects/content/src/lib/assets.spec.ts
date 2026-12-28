@@ -192,6 +192,18 @@ describe('Kingdom Wars General art', () => {
     }
   });
 
+  it('ships the picture and the death voice a pack General has an entry for; without a picture it shows the placeholder and is silent', () => {
+    const pack = kingdomWarsGeneralRecords().filter((g) => g.pack).map((g) => g.id);
+    const drawn = pack.filter((id) => generalSkinUrl(kingdomWarsGeneralId(id)) !== GENERAL_PLACEHOLDER_ART_URL);
+    expect(drawn.length).toBeGreaterThan(0);
+    const missing = drawn.flatMap((id) => {
+      const voice = generalDeathVoiceUrl(kingdomWarsGeneralId(id));
+      return [generalSkinUrl(kingdomWarsGeneralId(id))!.replace('/images/', ''), ...(voice ? [voice.slice(1)] : [])].filter((file) => !existsSync(join(__dirname, '../../assets', file)));
+    });
+    expect(missing).toEqual([]);
+    for (const id of pack.filter((x) => !drawn.includes(x))) expect(generalDeathVoiceUrl(kingdomWarsGeneralId(id))).toBeNull();
+  });
+
   it('falls back to the placeholder for a General with no art', () => {
     expect(GENERAL_PLACEHOLDER_ART_URL).toBe('/images/generals/special/placeholder.svg');
     expect(generalSkinUrl('kingdomWars:nobody')).toBe(GENERAL_PLACEHOLDER_ART_URL);
