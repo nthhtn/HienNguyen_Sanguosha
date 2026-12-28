@@ -98,8 +98,8 @@ export interface GeneralDisplayData {
   name: string;
   title: string | null;
   // inGame is set for Kingdom Wars skills only: false when the game does not play this skill yet. Absent means in the game.
-  // traits comes from generalDisplayData with inGame.
-  skills: { name: string; text: string; inGame?: boolean; traits?: SkillTrait[] }[];
+  // traits comes from generalDisplayData with inGame, as does slotOnly, set for a skill tied to one slot.
+  skills: { name: string; text: string; inGame?: boolean; traits?: SkillTrait[]; slotOnly?: 'main' | 'deputy' }[];
 }
 
 // Presentation-facing view of a general's data file, so UI code never imports

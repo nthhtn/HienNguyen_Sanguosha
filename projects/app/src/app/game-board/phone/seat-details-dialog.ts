@@ -2,7 +2,7 @@ import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, ContentRegistry, GameState, GeneralInstance, isAway, isSeatDying, generalSlots, slotSkills } from 'engine';
+import { CardInstance, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
 import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
@@ -24,7 +24,6 @@ export interface SeatDetailsData {
   seatId: string;
   // The seat whose board this is, so its own role reads "Your Role".
   viewerSeatId?: string | null;
-  registry: ContentRegistry;
 }
 
 interface CardSection {
@@ -297,6 +296,9 @@ export class SeatDetailsDialog {
     if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as string[], form };
     const display = generalDisplayData(id, locale);
     const portraitId = this.seat() ? seatPortraitGeneralId(this.seat()!, id) : id;
+    // A printed skill tied to the other slot does not exist in this one.
+    const printed = (display?.skills ?? []).filter((s) => !s.slotOnly || s.slotOnly === slot);
+    const gained = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? []);
     return {
       slot,
       id,
@@ -304,16 +306,9 @@ export class SeatDetailsDialog {
       hidden: false,
       url: generalSkinUrl(portraitId, this.artSets.choice()),
       name: display?.name ?? generalDisplayName(id, this.i18n.translator),
-      skills: [...(display?.skills ?? []).filter((s) => !this.absentSkillNames(id, slot, locale).includes(s.name)), ...(this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? [])].map((s) => s.name),
+      skills: [...printed, ...gained].map((s) => s.name),
       form,
     };
-  }
-
-  // The names of the General's skills that do not exist in `slot` (those tied to the other one).
-  private absentSkillNames(generalDefinitionId: string, slot: 'main' | 'deputy', locale: string): string[] {
-    const general = this.data.registry.generals.get(generalDefinitionId);
-    const present = slotSkills(general, slot);
-    return (general?.skills ?? []).filter((s) => !present.includes(s)).map((s) => abilityName(s.id, locale));
   }
 
   private zone(zoneId: string | undefined): CardInstance[] {
