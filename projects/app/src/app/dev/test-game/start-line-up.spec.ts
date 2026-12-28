@@ -1,4 +1,4 @@
-import { LUBU_GENERAL_ID, MODE_REGISTRATIONS, buildContentRegistry, seatLimitsFor } from 'content';
+import { LUBU_GENERAL_ID, MODE_REGISTRATIONS, PACKS, buildContentRegistry, seatLimitsFor } from 'content';
 import { createRng } from 'engine';
 import { LineUp, defaultLineUp, fillLineUp, normalizeLineUp } from './line-up';
 import { startLineUp } from './start-line-up';
@@ -21,7 +21,7 @@ describe('starting a test game line-up', () => {
     for (let count = min; count <= max; count++) {
       it(`${modeId} with ${count} seats seats exactly the line-up`, () => {
         for (let seed = 1; seed <= 3; seed++) {
-          const addOns = MODE_REGISTRATIONS[modeId].packIds.filter((id) => id === 'okf' || id === 'god');
+          const addOns = MODE_REGISTRATIONS[modeId].packIds.filter((id) => PACKS[id].addOn === true);
           const lineUp = lineUpOf(modeId, count, seed, addOns);
           const state = startLineUp(lineUp, registry, seed, nameOf);
           expect(state.generalSelection).toBeNull();
@@ -58,6 +58,14 @@ describe('starting a test game line-up', () => {
       const seated = state.seats.map((s) => s.generals!.main.generalDefinitionId);
       expect(held.filter((id) => seated.includes(id))).toEqual([]);
     }
+  });
+
+  it('deals the Strategic Advantage cards when their pack is ticked, as Setup does', () => {
+    const plain = defaultLineUp('guozhan', registry);
+    const ticked = normalizeLineUp({ ...plain, addOnPackIds: ['strategicAdvantage'] }, registry);
+    expect(ticked.addOnPackIds).toEqual(['strategicAdvantage']);
+    const cards = (lineUp: LineUp) => startLineUp(lineUp, registry, 1, nameOf).zones.reduce((n, z) => n + z.cards.length, 0);
+    expect(cards(ticked)).toBeGreaterThan(cards(plain));
   });
 
   it('fills blanks at random and repeats for the same seed', () => {
