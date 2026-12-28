@@ -1,12 +1,13 @@
 import { CardInstance, EngineEvent, usedCardOf } from 'engine';
-import { abilityName } from 'content';
+import { abilityName, buildContentRegistry } from 'content';
 import { makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
 import { actionHistory } from './action-history';
 
 const tr = makeTranslator(vi);
+const registry = buildContentRegistry();
 const lines = (log: EngineEvent[], translator?: typeof tr) =>
-  actionHistory(log, [], players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  actionHistory(log, [], registry, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
 const en_ = (log: EngineEvent[]) => lines(log);
 const vi_ = (log: EngineEvent[]) => lines(log, tr);
 
@@ -17,7 +18,7 @@ describe('role and HP bonus history lines in Vietnamese', () => {
       { ...base, id: 'seat-0', index: 0, eliminated: false, role: 'lord', roleRevealed: true },
       { ...base, id: 'seat-1', index: 1, eliminated: true, role: 'rebel', roleRevealed: true },
     ] as never;
-    const text = (log: EngineEvent[]) => actionHistory(log, [], [], seats, tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+    const text = (log: EngineEvent[]) => actionHistory(log, [], registry, [], seats, tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
     expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-0' }])).toEqual(['Người chơi 0 là Chủ công']);
     expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }])).toEqual(['Người chơi 1 lật vai trò: Phản tặc']);
     expect(text([{ kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 1, maxHp: 5 }])).toEqual(['Người chơi 0 được thêm 1 Sinh lực tối đa và Sinh lực']);
@@ -115,7 +116,7 @@ describe('Refusing Death and Fantasy', () => {
   const turned: CardInstance = { instanceId: 'sha-1', definitionId: 'sha', suit: 'spade', rank: 7 };
   const put: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'sha-1', fromZoneId: 'drawPile', toZoneId: 'seat-0:pile', card: turned };
   const zones = [{ id: 'seat-0:pile', kind: 'pile' as const, ownerSeatId: 'seat-0', cards: [] }];
-  const of = (log: EngineEvent[], translator?: typeof tr) => actionHistory(log, zones, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : [])).slice(0, 1);
+  const of = (log: EngineEvent[], translator?: typeof tr) => actionHistory(log, zones, registry, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : [])).slice(0, 1);
 
   it('names the turned card, then no match or a match', () => {
     const death = (outcome: string) => [put, used(outcome, { abilityId: 'refusing-death' })];
@@ -190,7 +191,7 @@ describe('Counts as Dodge folds into its judgment line', () => {
   });
 
   it('keeps the judged card on the folded line', () => {
-    const history = actionHistory([judgment('seat-1'), counts('seat-1', 'eight-trigrams')], [], players, [], tr);
+    const history = actionHistory([judgment('seat-1'), counts('seat-1', 'eight-trigrams')], [], registry, players, [], tr);
     expect(history[0]).toMatchObject({ card: judged });
   });
 

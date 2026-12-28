@@ -1,4 +1,4 @@
-import { combinedMaxHp, createGame, pairMaxHp } from 'engine';
+import { createGame, skillsInPlay } from 'engine';
 import type { Action, ContentRegistry, GameState, GeneralDefinition, SkillDefinition } from 'engine';
 import { besiegedSeatIds, besiegersOf, buildContentRegistry, FORMATION_CALL_OPTIONS, formationMates, guozhanMaxSeats, guozhanMode, isFormationCallChoice, withFormationCall } from 'content';
 import { runGame } from './runGame';
@@ -26,13 +26,14 @@ const deputyOnly: SkillDefinition = {
 };
 const KINGDOMS = ['Wei', 'Shu', 'Wu', 'Qun'] as const;
 
-// The real content plus 24 stand-in Generals of the pack, 6 per Kingdom; every Kingdom gets all four kinds.
+// The real content plus 24 stand-in Generals of the pack, 6 per Kingdom; every Kingdom gets all four kinds. All of them
+// pay the half HP as Main, so that enough seats do.
 function registryWithStandIns(): ContentRegistry {
   const registry = buildContentRegistry();
   // A formation skill never asks to reveal its General and a bot has no reveal window, so a General with nothing else
   // would stay face down. Like the pack's own, each has a second skill: Zhou Yu's Brave Gesture, which bots use.
   const shows = registry.generals.get('kingdomWars:zhou-yu')!.skills.find((s) => s.id === 'brave-gesture')!;
-  const kinds = [[row, shows], [siege, shows], [mainOnly], [deputyOnly]];
+  const kinds = [[row, shows, mainOnly], [siege, shows, mainOnly], [mainOnly], [deputyOnly, mainOnly]];
   for (let i = 0; i < 24; i++) {
     const id = `kingdomWars:zz-${i}`;
     const general: GeneralDefinition = { id, kingdom: KINGDOMS[i % 4], maxHp: 4, gender: 'male', pack: 'formation', skills: kinds[Math.floor(i / 4) % 4] };
@@ -41,13 +42,19 @@ function registryWithStandIns(): ContentRegistry {
   return registry;
 }
 
+// Whether a Sha of `attacker` needs two Shan from `target` because of a siege.
+function siegeDoublesShan(state: GameState, attacker: string, target: string, registry: ContentRegistry): boolean {
+  const by = besiegersOf(state, target);
+  return !!by && by.includes(attacker) && by.some((id) => skillsInPlay(state, id, registry).some(({ skill }) => skill.id === siege.id));
+}
+
 describe('simulation: Guozhan games with the Formation rules', () => {
   it('plays seeded games to a result with no engine error, no leak, no misplaced card and no broken invariant', () => {
     const registry = registryWithStandIns();
     const sizes = [2, 4, 6, 8, guozhanMaxSeats(registry, 'kingdomWars', ['formation'])];
     const failures: string[] = [];
     // What the pack's rules did, over all the games.
-    const counts = { calls: 0, joined: 0, refused: 0, 'players besieged': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0 };
+    const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0 };
     const rows: string[] = [];
     // 24 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
     for (let seed = 1; seed <= 24; seed++) {
@@ -60,19 +67,35 @@ describe('simulation: Guozhan games with the Formation rules', () => {
       let prev: GameState = initial;
       let besieged: ReadonlySet<string> = new Set();
       const broken = new Set<string>();
-      // The max HP of every seat as it takes its Generals.
+      // The max HP of every seat as it takes its Generals, worked out here: half the printed HP, 1 less for a Main that pays.
       const checkMaxHp = (next: GameState) => {
         for (const seat of next.seats) {
           if (!seat.generals?.deputy || prev.seats.find((s) => s.id === seat.id)?.generals) continue;
           const [main, deputy] = [seat.generals.main, seat.generals.deputy].map((g) => registry.generals.get(g.generalDefinitionId)!);
-          if (seat.maxCombinedHp !== pairMaxHp(main, deputy)) broken.add(`${seat.id} has ${seat.maxCombinedHp} max HP, not ${pairMaxHp(main, deputy)}`);
-          if (seat.maxCombinedHp < combinedMaxHp(main.maxHp, deputy.maxHp)) counts['seats that paid half an HP']++;
+          const printed = main.maxHp + deputy.maxHp;
+          const expected = Math.floor((printed - (main.skills.includes(mainOnly) ? 1 : 0)) / 2);
+          if (seat.maxCombinedHp !== expected) broken.add(`${seat.id} has ${seat.maxCombinedHp} max HP, not ${expected}`);
+          if (seat.maxCombinedHp < Math.floor(printed / 2)) counts['seats that paid half an HP']++;
         }
+      };
+      // Each Sha a siege makes harder to dodge, as its first Shan is asked for. A window that a skill interrupts opens again.
+      const windowsSeen = new Set<string>();
+      const checkShan = (next: GameState) => {
+        const window = next.pendingResponse;
+        const step = window?.onAnswer?.[0];
+        const key = `${next.turn.turnNumber}/${window?.id}`;
+        if (!window || windowsSeen.has(key) || step?.kind !== 'CardStepEffect' || step.step !== 'sha-shan') return;
+        const { needed, provided } = step.data as { needed: number; provided: number };
+        if (provided !== 1 || !siegeDoublesShan(next, step.userSeatId, window.respondingSeatId, registry)) return;
+        windowsSeen.add(key);
+        counts['Sha that need two Shan by a siege']++;
+        if (needed !== 2) broken.add(`a besieged ${window.respondingSeatId} was asked for ${needed} Shan`);
       };
       const record = (next: GameState) => {
         checkRestingState(next, registry).forEach((v) => broken.add(v));
         checkCardPlacement(next, registry).forEach((v) => broken.add(v));
         checkMaxHp(next);
+        checkShan(next);
         const now = besiegedSeatIds(next, registry);
         counts['players besieged'] += [...now].filter((id) => !besieged.has(id)).length;
         besieged = now;
@@ -82,7 +105,8 @@ describe('simulation: Guozhan games with the Formation rules', () => {
       const countDecision = ({ state, action }: { state: GameState; action: Action }) => {
         if (action.kind === 'UseSkillAction' && action.owner.kind === 'general') {
           const { skillId, slot } = action.owner;
-          if (skillId === row.id || skillId === siege.id) counts.calls++;
+          if (skillId === row.id) counts['row calls']++;
+          if (skillId === siege.id) counts['siege calls']++;
           if (skillId === deputyOnly.id) counts['Deputy-only skills used']++;
           if (skillId === deputyOnly.id && slot !== 'deputy') broken.add('a Deputy-only skill was used by a Main General');
         } else if (action.kind === 'ChooseOptionAction' && state.pendingChoice && isFormationCallChoice(state.pendingChoice)) {

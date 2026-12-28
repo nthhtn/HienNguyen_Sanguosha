@@ -29,10 +29,10 @@ const faceOf = (used: UsedCard): CardInstance | null => (used.physical.length ==
 export function actionHistory(
   log: EngineEvent[],
   zones: CardZone[],
+  registry: ContentRegistry,
   players: readonly Player[] = [],
   seats: readonly Seat[] = [],
-  tr: Translator = englishTranslator,
-  registry?: ContentRegistry
+  tr: Translator = englishTranslator
 ): ActionHistoryEntry[] {
   const name = (seatId: string) => seatName(players, seatId, tr);
   const target = (t: Parameters<typeof targetLabel>[0]) => targetLabel(t, players, tr);
@@ -357,7 +357,7 @@ export function actionHistory(
         const shan = cardName('shan', tr);
         const duel = cardName('duel', tr);
         if (event.outcome === 'used') {
-          if (registry && findSkill(registry, event.abilityId)?.formation) action(tr('history.formationCall', { owner, ability }));
+          if (findSkill(registry, event.abilityId)?.formation) action(tr('history.formationCall', { owner, ability }));
           else action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
           if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
         } else if (event.outcome === 'passed' && event.owner.kind === 'equipment' && event.targetSeatId) {

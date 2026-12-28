@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CardInstance, CardZone, EngineEvent, GameResult, GameState, Seat } from 'engine';
+import { buildContentRegistry } from 'content';
 import { I18n } from '../i18n/i18n.service';
 import { ActionHistoryEntry } from './action-history';
 import { ActionHistoryPanel } from './action-history-panel';
@@ -107,6 +108,7 @@ describe('GameOver in Vietnamese', () => {
 describe('RoundTable in Vietnamese', () => {
   const render = (s: GameState, thinkingSeatId: string | null = null) => {
     const fixture = TestBed.createComponent(RoundTable);
+    fixture.componentRef.setInput('registry', buildContentRegistry());
     fixture.componentRef.setInput('state', s);
     fixture.componentRef.setInput('viewerSeatId', 'seat-1');
     fixture.componentRef.setInput('thinkingSeatId', thinkingSeatId);

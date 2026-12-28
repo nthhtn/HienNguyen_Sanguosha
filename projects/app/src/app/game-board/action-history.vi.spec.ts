@@ -1,9 +1,11 @@
 import { CardInstance, CardZone, EngineEvent, Seat, usedCardOf } from 'engine';
+import { buildContentRegistry } from 'content';
 import { makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
 import { actionHistory } from './action-history';
 
 const tr = makeTranslator(vi);
+const registry = buildContentRegistry();
 const zones: CardZone[] = [
   { id: 'drawPile', kind: 'drawPile', cards: [] },
   { id: 'discardPile', kind: 'discardPile', cards: [] },
@@ -35,7 +37,7 @@ const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const move = (card: CardInstance, fromZoneId: string, toZoneId: string): EngineEvent => ({ kind: 'CardMovedEvent', cardInstanceId: card.instanceId, fromZoneId, toZoneId, card });
 const general = (seatId: string, skillId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId });
 const textsOf = (log: EngineEvent[], translator?: typeof tr) =>
-  actionHistory(log, zones, players, seats, translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  actionHistory(log, zones, registry, players, seats, translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
 const vi_ = (log: EngineEvent[]) => textsOf(log, tr);
 const en_ = (log: EngineEvent[]) => textsOf(log);
 
@@ -198,7 +200,7 @@ describe('status and table lines in Vietnamese', () => {
   });
 
   it('keeps the force colour of a status line', () => {
-    const history = actionHistory([{ kind: 'HealEvent', target: seat('seat-0'), amount: 1 }], zones, players, seats, tr);
+    const history = actionHistory([{ kind: 'HealEvent', target: seat('seat-0'), amount: 1 }], zones, registry, players, seats, tr);
     expect(history[0]).toMatchObject({ text: 'Người chơi 0 hồi 1 Sinh lực', force: 'Shu' });
   });
 
@@ -301,7 +303,7 @@ describe('choices and skills in Vietnamese', () => {
 describe('seats without a player name', () => {
   it('are named in the viewer’s language', () => {
     const log: EngineEvent[] = [{ kind: 'CardPlayedEvent', seatId: 'seat-0', card: usedCardOf(peach), targets: [] }];
-    const texts = (translator?: typeof tr) => actionHistory(log, zones, [], seats, translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+    const texts = (translator?: typeof tr) => actionHistory(log, zones, registry, [], seats, translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
     expect(texts(tr)).toEqual(['Người chơi 0 dùng Peach (Q ♥)']);
     expect(texts()).toEqual(['Seat 0 used Peach (Q ♥)']);
   });

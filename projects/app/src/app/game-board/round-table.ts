@@ -172,7 +172,7 @@ export class RoundTable {
   readonly botSeatIds = input<string[]>([]);
   readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   readonly besiegedSeatIds = input<ReadonlySet<string>>(new Set());
-  readonly registry = input<ContentRegistry>();
+  readonly registry = input.required<ContentRegistry>();
   // What playback shows on each seat now, and whether a resolution is in progress (seats outside it dim).
   readonly cues = input<Partial<Record<string, SeatCue>>>({});
   readonly damageEffects = input<Partial<Record<string, ShownDamage>>>({});
@@ -204,7 +204,7 @@ export class RoundTable {
   protected readonly placements = computed(() => seatPlacements(this.state().seats, this.viewerSeatId(), this.fit()).filter((p) => !p.isViewer));
 
   // The latest action sequence, oldest first, in the action history's wording.
-  private readonly history = computed(() => actionHistory(this.state().log, this.state().zones, this.state().players, this.state().seats, this.i18n.translator, this.registry()));
+  private readonly history = computed(() => actionHistory(this.state().log, this.state().zones, this.registry(), this.state().players, this.state().seats, this.i18n.translator));
   protected readonly sequence = computed(() => latestSequence(this.history()));
   // The newest line, for the playback caption; none when a turn has just begun.
   protected readonly latestLine = computed(() => {

@@ -856,7 +856,7 @@ export class GameBoard {
 
   protected readonly actionHistory = computed(() => {
     const visible = this.visibleState();
-    return visible ? actionHistory(visible.log, visible.zones, visible.players, visible.seats, this.i18n.translator, this.gameService.registry) : [];
+    return visible ? actionHistory(visible.log, visible.zones, this.gameService.registry, visible.players, visible.seats, this.i18n.translator) : [];
   });
 
   protected readonly discardHistory = computed(() => {
