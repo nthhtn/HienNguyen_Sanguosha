@@ -614,13 +614,18 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The Vietnamese review begins.
 
-### The pack was not judged in a real game
+### The pack was judged only partly in a real game
 
+- **What was seen.** Local games on 2026-12-28. All of it reads well:
+  - The siege marks on the desktop board.
+  - Jiang Qin's private look on desktop.
+  - Yu Ji's question and choice of Illusion on the phone board, in Vietnamese.
 - **What is missing.**
-  - **The siege mark** on a besieged player's tile is subtle. It was measured with a stand-in General, and nobody has judged it in play.
-  - **The phone board** was not seen in a game with the pack ticked, with its marks, slot tags, looks and formation call.
+  - **The siege mark on a phone** was not seen.
+  - **The call button** was not seen with the real Generals.
+  - **An online game** with the pack was not seen.
 - **Why it waits.**
-  - The look in the running app is part 4.
+  - The rest of the look in the running app is part 4.
 - **Revisit when.**
   - The pack is played by people for the first time.
 

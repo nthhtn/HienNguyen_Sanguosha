@@ -189,7 +189,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 - **VI:** Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương.
 - **EN:** Main-only. This General counts half an HP less. You may use a Farm as Steal.
-- **Distance:** Read before the Farm leaves, and the same for Strategic Pass in Identity, which reads it after today. **(call)** Confirmed for both decks on 2026-12-28.
+- **Distance:** Read before the Farm leaves, and the same for Strategic Pass in Identity, which read it after until this part. **(call)** Confirmed for both decks on 2026-12-28.
 
 **Grain Supply (Tư lương, 资粮)** — Deputy-only
 
