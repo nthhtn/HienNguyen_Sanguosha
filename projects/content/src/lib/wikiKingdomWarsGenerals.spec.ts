@@ -140,6 +140,15 @@ describe('Yu Ji of the Formation pack', () => {
   });
 });
 
+describe('Empress He of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('empress-he');
+    const empressHe = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'empress-he')!;
+    expect(empressHe).toMatchObject({ kingdom: 'Qun', maxHp: 3, gender: 'female', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(empressHe.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Poisoned Wine', 'worksAsKingdomWars', []], ['Palace Revolt', 'worksAsKingdomWars', []]]);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

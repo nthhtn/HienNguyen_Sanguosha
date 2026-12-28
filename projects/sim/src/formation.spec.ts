@@ -56,8 +56,8 @@ describe('simulation: Guozhan games with the Formation rules', () => {
     // What the pack's rules did, over all the games.
     const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0 };
     const rows: string[] = [];
-    // 24 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
-    for (let seed = 1; seed <= 24; seed++) {
+    // 30 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
+    for (let seed = 1; seed <= 30; seed++) {
       const numSeats = sizes[(seed - 1) % 5];
       const kind = Math.floor((seed - 1) / 5) % 2 ? 'random' : 'rule-based';
       const addOnPackIds = (seed + Math.floor((seed - 1) / 10)) % 2 ? ['formation'] : ['formation', 'strategicAdvantage'];

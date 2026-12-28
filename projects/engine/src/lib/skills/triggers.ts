@@ -33,11 +33,12 @@ export function gatherTriggeredSkills(
   const modeTriggers = mode.triggers.filter((trigger) => trigger.point === point);
   const candidates: GatheredTrigger[] = modeTriggers.filter((trigger) => !trigger.afterSkills).map((trigger) => ({ trigger }));
 
-  // Generals' skills in play, seat by seat (see skillsInPlay).
+  // Generals' skills in play, seat by seat (see skillsInPlay); those flagged afterSkills behind the rest.
+  const late: GatheredTrigger[] = [];
   for (const seat of state.seats) {
     for (const { owner, skill, needsReveal } of skillsInPlay(state, seat.id, registry, true)) {
       for (const trigger of skill.triggers ?? []) {
-        if (trigger.point === point) candidates.push({ trigger, owner, ...(needsReveal ? { needsReveal } : {}), ...(needsReveal && skill.compulsory ? { compulsory: true as const } : {}) });
+        if (trigger.point === point) (trigger.afterSkills ? late : candidates).push({ trigger, owner, ...(needsReveal ? { needsReveal } : {}), ...(needsReveal && skill.compulsory ? { compulsory: true as const } : {}) });
       }
     }
   }
@@ -58,6 +59,8 @@ export function gatherTriggeredSkills(
       if (trigger.point === 'after:SeatEliminatedEvent') candidates.push({ trigger, owner });
     }
   }
+
+  candidates.push(...late);
 
   // The mode's late triggers, behind every General's skills (SkillTrigger.afterSkills).
   for (const trigger of modeTriggers) if (trigger.afterSkills) candidates.push({ trigger });

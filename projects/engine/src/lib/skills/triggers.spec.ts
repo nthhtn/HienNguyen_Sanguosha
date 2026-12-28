@@ -113,6 +113,17 @@ describe('gatherTriggeredSkills', () => {
     expect(found.map((f) => (f.trigger === early ? 'early' : f.trigger === late ? 'late' : 'skill'))).toEqual(['early', 'skill', 'late']);
   });
 
+  it('puts a General skill\'s trigger flagged afterSkills behind the other Generals\', before the mode\'s late ones', () => {
+    const general = (id: string, over: object = {}): GeneralDefinition => ({
+      id, kingdom: 'Wei', maxHp: 4, skills: [{ id: `${id}-skill`, triggers: [{ point: 'before:DamageEffect', condition: () => true, effect: () => [], ...over }] }],
+    });
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map([['waits', general('waits', { afterSkills: true })], ['other', general('other')]]) };
+    const state = stateWithSeats([seat('seat-a', 0, 'waits', 'plain'), seat('seat-b', 1, 'other', 'plain')]);
+    const late = { point: 'before:DamageEffect' as const, afterSkills: true as const, condition: () => true, effect: () => [] };
+    const found = gatherTriggeredSkills(state, registry, stubMode([late]), 'before:DamageEffect', {});
+    expect(found.map((f) => (f.trigger === late ? 'mode' : f.owner?.seatId))).toEqual(['seat-b', 'seat-a', 'mode']);
+  });
+
   it('passes the owning seat id and slot to a general trigger, once per holder', () => {
     // The same general is deliberately held by two different seats (seat-a as
     // main, seat-c as deputy) — each holder must be gathered exactly once, with

@@ -179,6 +179,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'xu-sheng', slot: 'deputy', partner: 'da-qiao', skills: ['kingdomWars:decoy-walls', 'displace'] },
     { name: 'yu-ji', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:thousand-illusions'], outcomes: ['stored-illusion', 'cancelled'] },
     { name: 'yu-ji', slot: 'deputy', partner: 'jia-xu', skills: ['kingdomWars:thousand-illusions', 'kingdomWars:behind-the-curtain'], outcomes: ['stored-illusion', 'cancelled'] },
+    { name: 'empress-he', slot: 'main', partner: 'lu-bu', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt'] },
+    { name: 'empress-he', slot: 'deputy', partner: 'yu-ji', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:thousand-illusions'] },
   ];
 
   // The registry with the skill `id` taken off every General.

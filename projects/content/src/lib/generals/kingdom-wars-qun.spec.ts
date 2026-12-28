@@ -1840,3 +1840,326 @@ describe('Kingdom Wars Yu Ji, Thousand Illusions', () => {
     });
   });
 });
+
+describe('Kingdom Wars Empress He', () => {
+  const HE = 'kingdomWars:empress-he';
+  const wineId = 'kingdomWars:poisoned-wine';
+  const revoltId = 'kingdomWars:palace-revolt';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  const k = harness(kwMode);
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const faceDown = (s: GameState, seatId = 'seat-a'): GameState => {
+    const g = s.seats.find((x) => x.id === seatId)!.generals!;
+    return seated(s, seatId, { generals: { main: { ...g.main, revealed: false }, deputy: { ...g.deputy!, revealed: false } } });
+  };
+  const pile = Array.from({ length: 30 }, (_, i) => card(`d${i + 1}`, 'shan', 'heart', 2));
+  // seat-a is Empress He (Qun, 3 HP); seat-b's turn, about to enter the Play Phase.
+  const at = (cards: Cards = {}, o: TableOptions = {}) =>
+    table({ 'seat-a:hand': [card('h1', 'shan', 'heart'), card('h2', 'sha', 'club')], drawPile: pile, ...cards }, {
+      owner: 'seat-b', phase: 'Draw', generals: { 'seat-a': [HE, 'filler-jia-xu'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Wu' }, ...o,
+    });
+  const eliminated = (s: GameState, seatId: string) => s.seats.find((x) => x.id === seatId)!.eliminated;
+  const plays = (s: GameState) => s.log.filter((e) => e.kind === 'CardPlayedEvent');
+  const outcomes = (s: GameState) => abilityLog(s).map((e) => [e.abilityId, e.outcome]);
+
+  it('is one General of 3 HP with two skills, in both slots, with no Synergistic Partner', () => {
+    const record = kingdomWarsGeneralRecords().find((g) => g.id === 'empress-he')!;
+    expect(record).toMatchObject({ maxHp: 3, gender: 'female', force: 'qun', pack: 'formation', synergisticPartners: [] });
+    expect(readyKingdomWarsSkills(record).map((s) => s.id)).toEqual([wineId, revoltId]);
+    for (const generals of [[HE, 'filler-jia-xu'], ['filler-jia-xu', HE]] as [string, string][]) {
+      expect(skillsInPlay(at({}, { generals: { 'seat-a': generals } }), 'seat-a', registry).map((x) => x.skill.id)).toEqual([wineId, revoltId]);
+    }
+  });
+
+  describe('Poisoned Wine', () => {
+    const begun = (cards: Cards = {}, o: TableOptions = {}) => h.settle(at(cards, o));
+    const poisoned = (s: GameState, cardId = 'h1') => h.select(h.use(s), cardId);
+
+    it('as another player’s Play Phase starts, a hand card makes them use Wine, then she deals them 1 damage', () => {
+      const s = begun({ 'seat-a:equip': [card('w', 'axe', 'diamond', 5)] });
+      expect(s.phase).toBe('Play');
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: wineId, targetSeatId: 'seat-b' } });
+      const pick = h.use(s);
+      expect(pick.pendingSelection).toMatchObject({ seatId: 'seat-a', eligibleIds: ['h1', 'h2'], min: 1, max: 1 });
+      const done = h.select(pick, 'h1');
+      expect(handIds(done, 'seat-a')).toEqual(['h2']);
+      expect(ids(done, 'discardPile')).toEqual(['h1']);
+      expect(plays(done)).toMatchObject([{ seatId: 'seat-b', card: { as: 'wine', physical: [] }, targets: [] }]);
+      expect(hp(done, 'seat-b')).toBe(3);
+      expect(done.log.find((e) => e.kind === 'DamageDealtEvent')).toMatchObject({ damage: { source: { seatId: 'seat-a' }, target: { seatId: 'seat-b' }, amount: 1, nature: 'normal' } });
+      expect(done.log.findIndex((e) => e.kind === 'CardPlayedEvent')).toBeLessThan(done.log.findIndex((e) => e.kind === 'DamageDealtEvent'));
+      expect(getActiveSeatId(done)).toBe('seat-b');
+    });
+
+    it('Don’t, and cancelling the pick, do nothing', () => {
+      for (const s of [h.decline(begun()), h.cancel(h.use(begun()))]) {
+        expect(handIds(s, 'seat-a')).toEqual(['h1', 'h2']);
+        expect(plays(s)).toEqual([]);
+        expect(hp(s, 'seat-b')).toBe(4);
+        expect(s.pendingChoice).toBeUndefined();
+      }
+    });
+
+    it('is not asked with no hand card, nor in her own Play Phase', () => {
+      expect(askedAbout(begun({ 'seat-a:hand': [], 'seat-a:equip': [card('w', 'axe', 'diamond', 5)] }))).toBeNull();
+      expect(askedAbout(begun({}, { owner: 'seat-a' }))).toBeNull();
+    });
+
+    it('their next Sha deals 2, the one after it 1', () => {
+      const s = poisoned(begun({ 'seat-b:hand': [card('s1', 'sha'), card('s2', 'sha')], 'seat-b:equip': [card('x', 'crossbow', 'club', 1)] }));
+      const hit = h.pass(h.play(s, 's1', 'seat-c'));
+      expect(hp(hit, 'seat-c')).toBe(2);
+      expect(hp(h.pass(h.play(hit, 's2', 'seat-c')), 'seat-c')).toBe(1);
+    });
+
+    it('it is their one Wine of the turn', () => {
+      const s = begun({ 'seat-b:hand': [card('w1', 'wine', 'spade')] });
+      const drinks = (x: GameState) => h.legal(x, 'seat-b').some((a) => a.kind === 'PlayCardAction' && a.cardInstanceId === 'w1');
+      expect(drinks(h.decline(s))).toBe(true);
+      expect(drinks(poisoned(s))).toBe(false);
+    });
+
+    it('who has used their Wine already, or may use no Basic card, still takes the Wine and the damage', () => {
+      const start = at();
+      const drunk = poisoned(h.settle({ ...start, turn: { ...start.turn, cardPlays: { wine: 1 } } }));
+      expect(plays(drunk)).toHaveLength(1);
+      expect(drunk.turn.flags).toMatchObject({ wine: true });
+      expect(hp(drunk, 'seat-b')).toBe(3);
+      // Gao Shun may not use Wine as Wine.
+      const barred = poisoned(begun({}, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-b': ['gao-shun', 'filler-dong-zhuo'] } }));
+      expect(plays(barred)).toMatchObject([{ seatId: 'seat-b', card: { as: 'wine' } }]);
+      expect(barred.turn.flags).toMatchObject({ wine: true });
+      expect(hp(barred, 'seat-b')).toBe(3);
+    });
+
+    it('a Play Phase skipped by Capture asks nothing', () => {
+      const s = h.settle(at({ 'seat-b:hand': [] }, { flags: { skipPlay: true } }));
+      expect(s.log).toContainEqual({ kind: 'PhaseSkippedEvent', seatId: 'seat-b', phase: 'Play' });
+      expect(s.log.some((e) => e.kind === 'ChoiceMadeEvent')).toBe(false);
+      // The next ask is about the player after them.
+      expect(s.pendingChoice!.reason).toMatchObject({ abilityId: wineId, targetSeatId: 'seat-c' });
+    });
+
+    it('a player who may skip the Play Phase as it begins decides first, and a skipped one asks nothing', () => {
+      const s = begun({}, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-b': ['kingdomWars:liu-shan', 'filler-dong-zhuo'] } });
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-b', reason: { abilityId: 'decentralization' } });
+      expect(h.decline(s).pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { abilityId: wineId, targetSeatId: 'seat-b' } });
+      const skipped = h.use(s);
+      expect(skipped.phase).not.toBe('Play');
+      expect(skipped.pendingChoice?.reason).not.toMatchObject({ abilityId: wineId, targetSeatId: 'seat-b' });
+      expect(outcomes(skipped)).not.toContainEqual([wineId, 'used']);
+    });
+
+    it('hidden behind that decision, she stays unread', () => {
+      const s = h.settle(faceDown(at({}, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-b': ['kingdomWars:liu-shan', 'filler-dong-zhuo'] } })));
+      expect(askedAbout(s)).toBe('decentralization');
+      for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(redactStateForSeat(s, viewer))).not.toMatch(/poisoned-wine|palace-revolt|empress-he/);
+    });
+
+    it('losing the last hand card in a competition as the phase begins leaves nothing to ask', () => {
+      let s = begun({ 'seat-a:hand': [card('h1', 'shan', 'heart', 2)], 'seat-b:hand': [card('b1', 'shan', 'heart', 1)] }, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-b': ['kingdomWars:ji-ling', 'filler-dong-zhuo'] } });
+      expect(askedAbout(s)).toBe('kingdomWars:double-edged');
+      s = h.select(h.use(s), 'seat-a');
+      while (s.pendingSelection) s = h.select(s, s.pendingSelection.eligibleIds[0]);
+      expect(handIds(s, 'seat-a')).toEqual([]);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    describe('when it brings them to 0 HP', () => {
+      const low = (cards: Cards = {}) => k.select(k.use(k.settle(at(cards, { hp: { 'seat-b': 1 } }))), 'h1');
+
+      it('they may save themselves with a Wine, and the turn goes on', () => {
+        const s = low({ 'seat-b:hand': [card('w1', 'wine', 'spade')] });
+        expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'seat-b', reason: { kind: 'dying', seatId: 'seat-b' } });
+        const saved = k.respond(s, 'w1');
+        expect(hp(saved, 'seat-b')).toBe(1);
+        expect([saved.phase, getActiveSeatId(saved)]).toEqual(['Play', 'seat-b']);
+      });
+
+      it('unsaved, she is the killer, the rest of the turn is lost, and Palace Revolt follows', () => {
+        const s = k.pass(low());
+        expect(s.log.find((e) => e.kind === 'SeatEliminatedEvent')).toEqual({ kind: 'SeatEliminatedEvent', seatId: 'seat-b', killerSeatId: 'seat-a' });
+        expect(s.log.some((e) => e.kind === 'PhaseChangedEvent' && e.phase === 'Discard')).toBe(false);
+        expect(s.turn.ownerSeatId).toBe('seat-c');
+        expect(askedAbout(s)).toBe(revoltId);
+      });
+    });
+
+    describe('with Yu Ji', () => {
+      const withYuJi = (cards: Cards = {}) =>
+        begun({ 'seat-c:stash': [card('i1', 'shan', 'heart')], ...cards }, {
+          generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-c': ['kingdomWars:yu-ji', 'filler-dong-zhuo'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Wei', 'seat-d': 'Wu' },
+        });
+
+      it('an Illusion cancels the Wine, and the damage still lands', () => {
+        const s = poisoned(withYuJi());
+        expect(s.pendingChoice).toMatchObject({ seatId: 'seat-c', reason: { abilityId: 'kingdomWars:thousand-illusions', targetSeatId: 'seat-b', cardId: 'wine' } });
+        expect(hp(s, 'seat-b')).toBe(4);
+        const cancelled = h.use(s);
+        expect(ids(cancelled, 'seat-c:stash')).toEqual([]);
+        expect(cancelled.turn.flags?.['wine']).toBeUndefined();
+        expect(hp(cancelled, 'seat-b')).toBe(3);
+        const kept = h.decline(s);
+        expect(kept.turn.flags).toMatchObject({ wine: true });
+        expect(hp(kept, 'seat-b')).toBe(3);
+      });
+
+      it('he is not asked for a player of another Kingdom', () => {
+        const s = h.settle(at({ 'seat-c:stash': [card('i1', 'shan', 'heart')] }, { generals: { 'seat-a': [HE, 'filler-jia-xu'], 'seat-c': ['kingdomWars:yu-ji', 'filler-dong-zhuo'] } }));
+        const done = poisoned(s);
+        expect(done.pendingChoice).toBeUndefined();
+        expect(hp(done, 'seat-b')).toBe(3);
+      });
+    });
+
+    it('hidden, using it reveals her, as an Ambitionist too; the others read nothing of it before', () => {
+      const s = h.settle(faceDown(at()));
+      expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      for (const x of [s, h.decline(s)]) {
+        for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(redactStateForSeat(x, viewer))).not.toMatch(/poisoned-wine|palace-revolt|empress-he/);
+      }
+      for (const x of [s, seated(s, 'seat-a', { allegiance: 'ambitionist' })]) {
+        const done = poisoned(x);
+        expect(done.seats[0].generals!.main.revealed).toBe(true);
+        expect(done.seats[0].generals!.deputy!.revealed).toBe(false);
+        expect(hp(done, 'seat-b')).toBe(3);
+      }
+    });
+  });
+
+  describe('Palace Revolt', () => {
+    const blow = (target: string, source: string | null = 'seat-a') => ({ kind: 'DamageEffect' as const, damage: { source: source ? { kind: 'seat' as const, seatId: source } : null, target: { kind: 'seat' as const, seatId: target }, amount: 9, nature: 'normal' as const, cause: {} } });
+    // Nobody is saved.
+    const unsaved = (s: GameState): GameState => (s.pendingResponse ? unsaved(k.pass(s)) : s);
+    // Without her other skill, asked once she holds cards (a kill has its own reward).
+    const calm = (s: GameState): GameState => (askedAbout(s) === wineId ? calm(k.decline(s)) : s);
+    // `queue` in the Play Phase of the turn, then the turn ends.
+    const ended = (s: GameState, ...queue: QueueItem[]): GameState => {
+      const played = calm(unsaved(k.run(calm(s), queue)));
+      return played.phase === 'Play' && !played.pendingChoice ? k.act(played, { kind: 'EndPhaseAction', seatId: played.turn.ownerSeatId }) : played;
+    };
+    const turnOf = (owner: string, o: TableOptions = {}, cards: Cards = {}) => at({ 'seat-a:hand': [], ...cards }, { owner, phase: 'Play', seats: 5, ...o });
+    const drawn = (s: GameState) => s.log.filter((e) => e.kind === 'CardsDrawnEvent' && e.seatId === 'seat-a').map((e) => (e as { cardInstanceIds: string[] }).cardInstanceIds.length);
+    // A kill has a reward of its own in Guozhan; this counts the draws after the turn's end.
+    const drawsAfter = (before: GameState, after: GameState) => drawn(after).slice(drawn(before).length);
+
+    it('after another player’s turn in which she killed, before anything of the next turn, she may draw 3', () => {
+      const s = ended(turnOf('seat-b'), blow('seat-c'));
+      expect(eliminated(s, 'seat-c')).toBe(true);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: revoltId } });
+      expect(s.turn.ownerSeatId).toBe('seat-d');
+      expect(ids(s, 'seat-d:hand')).toEqual([]);
+      expect(drawsAfter(s, k.use(s))).toEqual([3]);
+      expect(outcomes(k.use(s))).toEqual([[revoltId, 'used']]);
+      expect(drawsAfter(s, k.decline(s))).toEqual([]);
+    });
+
+    it('after her own turn too; two kills draw 3 once', () => {
+      const s = ended(turnOf('seat-a'), blow('seat-c'), blow('seat-d'));
+      expect(askedAbout(s)).toBe(revoltId);
+      const done = k.use(s);
+      expect(drawsAfter(s, done)).toEqual([3]);
+      expect(askedAbout(done)).not.toBe(revoltId);
+    });
+
+    it('not after a turn in which somebody else killed, or a death nobody caused, or no death', () => {
+      expect(askedAbout(ended(turnOf('seat-b'), blow('seat-c', 'seat-b')))).toBeNull();
+      expect(askedAbout(ended(turnOf('seat-b'), blow('seat-c', null)))).toBeNull();
+      expect(askedAbout(ended(turnOf('seat-b')))).toBeNull();
+    });
+
+    it('a kill counts for its own turn only', () => {
+      const next = k.decline(ended(turnOf('seat-b'), blow('seat-c')));
+      expect(next.turn.ownerSeatId).toBe('seat-d');
+      const later = calm(ended(next));
+      expect([later.turn.ownerSeatId, askedAbout(later)]).toEqual(['seat-e', null]);
+    });
+
+    it('counts a kill in the first turn of the game, and one as the turn ends', () => {
+      const atEnd = unsaved(k.run(turnOf('seat-b', { phase: 'End' }), [blow('seat-c')]));
+      expect([atEnd.turn.turnNumber, askedAbout(atEnd)]).toEqual([2, revoltId]);
+    });
+
+    it('a kill in an extra turn counts for that turn, not for the one before or after', () => {
+      const s = turnOf('seat-b');
+      const extra = ended({ ...s, turn: { ...s.turn, extraTurnStack: ['seat-d'] } });
+      expect([extra.turn.ownerSeatId, askedAbout(extra)]).toEqual(['seat-d', null]);
+      const after = ended(extra, blow('seat-c'));
+      expect(askedAbout(after)).toBe(revoltId);
+      const later = calm(ended(k.use(after)));
+      expect([later.turn.turnNumber, askedAbout(later)]).toEqual([4, null]);
+    });
+
+    it('a turn whose owner she killed counts', () => {
+      const s = ended(turnOf('seat-b'), blow('seat-b'));
+      expect(eliminated(s, 'seat-b')).toBe(true);
+      expect([s.turn.ownerSeatId, askedAbout(s)]).toEqual(['seat-c', revoltId]);
+    });
+
+    it('a player lying face down, whose turn is passed over, does not hide the kill or repeat it', () => {
+      const s = ended(seated(turnOf('seat-b'), 'seat-c', { faceDown: true }), blow('seat-e'));
+      expect(s.turn.ownerSeatId).toBe('seat-d');
+      expect(askedAbout(s)).toBe(revoltId);
+      expect(askedAbout(calm(k.use(s)))).toBeNull();
+    });
+
+    it('she died in that turn: nothing', () => {
+      const s = ended(turnOf('seat-b'), blow('seat-c'), blow('seat-a', 'seat-b'));
+      expect(eliminated(s, 'seat-a')).toBe(true);
+      expect(askedAbout(s)).toBeNull();
+      expect(outcomes(s)).toEqual([]);
+    });
+
+    it('comes before the judgment of the next player’s turn', () => {
+      const s = ended(turnOf('seat-b', {}, { 'seat-d:judgment': [card('l', 'lightning', 'spade', 1)] }), blow('seat-c'));
+      expect([s.turn.ownerSeatId, askedAbout(s)]).toEqual(['seat-d', revoltId]);
+      expect(ids(s, 'seat-d:judgment')).toEqual(['l']);
+      expect(s.log.some((e) => e.kind === 'PhaseChangedEvent' && e.phase === 'Judgment')).toBe(false);
+    });
+
+    it('nothing is asked once the kill has ended the game', () => {
+      const over = harness({ ...kwMode, checkWinCondition: (s) => (s.seats.some((x) => x.eliminated) ? { winners: [{ seatId: 'seat-a' }], reason: 'over' } : null) as never });
+      let s = over.run(turnOf('seat-b'), [blow('seat-c')]);
+      while (s.pendingResponse) s = over.pass(s);
+      expect(s.result).toBeTruthy();
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('a kill made while hidden counts; using it reveals her, and the others read nothing of it before', () => {
+      const s = ended(faceDown(turnOf('seat-b')), blow('seat-c'));
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { abilityId: revoltId } });
+      expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      for (const x of [s, k.decline(s)]) {
+        for (const viewer of ['seat-b', 'seat-d', 'seat-e']) expect(JSON.stringify(redactStateForSeat(x, viewer))).not.toMatch(/poisoned-wine|palace-revolt|empress-he/);
+      }
+      const done = k.use(s);
+      expect(done.seats[0].generals!.main.revealed).toBe(true);
+      expect(drawsAfter(s, done)).toEqual([3]);
+    });
+
+    describe('when the next player is a person with a hidden General', () => {
+      const people = (s: GameState): GameState => ({ ...s, players: s.seats.map((x) => ({ id: `p-${x.id}`, seatId: x.id, kind: 'human' as const, name: x.id })) });
+
+      it('is asked before they choose what to reveal', () => {
+        const s = ended(people(faceDown(turnOf('seat-b'), 'seat-d')), blow('seat-c'));
+        expect(askedAbout(s)).toBe(revoltId);
+        expect(k.legal(s, 'seat-d')).toEqual([]);
+        const done = k.use(s);
+        expect(handIds(done, 'seat-a').length).toBeGreaterThanOrEqual(3);
+        expect(k.legal(done, 'seat-d')).toEqual([{ kind: 'ConfirmRevealsAction', seatId: 'seat-d', slots: [] }]);
+      });
+
+      it('her own turn begins at once when it revealed her last hidden General', () => {
+        const start = people(turnOf('seat-e'));
+        const g = start.seats[0].generals!;
+        const s = ended(seated(start, 'seat-a', { generals: { main: { ...g.main, revealed: false }, deputy: g.deputy } }), blow('seat-c'));
+        expect([s.turn.ownerSeatId, askedAbout(s)]).toEqual(['seat-a', revoltId]);
+        expect(k.legal(k.decline(s), 'seat-a')).toEqual([{ kind: 'ConfirmRevealsAction', seatId: 'seat-a', slots: [] }]);
+        const done = k.use(s);
+        expect(done.turn.startWindow).toBeUndefined();
+        expect(done.phase).toBe('Play');
+        expect(drawsAfter(s, done)).toEqual([3, 2]);
+      });
+    });
+  });
+});

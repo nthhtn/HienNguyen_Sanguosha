@@ -138,6 +138,7 @@ export const lowestHpFirst = (a: Seat, b: Seat): number => a.combinedHp - b.comb
 //   skills.ts   wantsSkill kingdomWars:insanity-axe (a fixed seat)
 //   skills.ts   wantsSkill kingdomWars:deathly-counsel (a seat exists)
 //   skills.ts   wantsSkill kingdomWars:double-edged (a seat exists)
+//   skills.ts   wantsSkill kingdomWars:poisoned-wine (a fixed seat)
 //   skills.ts   wantsSkill raid (seats exist)
 //   skills.ts   wantsSkill displace (a seat exists)
 //   skills.ts   devilCard devil (a harmful Judgment)

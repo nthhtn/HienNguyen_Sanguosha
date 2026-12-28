@@ -1,4 +1,4 @@
-import { anyRevealed } from '../domain/seatGenerals';
+import { allRevealed, anyRevealed } from '../domain/seatGenerals';
 import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -86,6 +86,11 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
       continue;
     }
     const owner = current.seats.find((s) => s.id === current.turn.ownerSeatId);
+    // A skill used as the turn began revealed the last hidden General the Start window waits for: nothing is left to ask.
+    if (current.phase === 'Start' && current.turn.startWindow && owner?.generals && isInPlay(owner) && allRevealed(owner.generals)) {
+      current = queueFront(current, [{ kind: 'EnterStartPhaseEffect' }]);
+      continue;
+    }
     const ownerOut = (!!owner && !isInPlay(owner)) || !!current.turn.cutShort;
     if (!ownerOut && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {

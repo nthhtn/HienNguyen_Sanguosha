@@ -1,4 +1,4 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, UsedCard } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SkillDefinition, TurnAdvancedEvent, UsedCard } from 'engine';
 import { allRevealed, discardOwed, endFlagOf, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
 import { cancelWaiting, mayCancelOnlyTarget, stillWaiting } from '../shared/cancel';
 import type { OnlyTargetUse } from '../shared/cancel';
@@ -6,7 +6,8 @@ import { seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf, turnedUpCard } from '../shared/farm';
 import { exposedGroup, exposedKingdom, exposedKingdomCounts, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
 import { abilityKey } from '../shared/steps';
-import { handOf } from '../shared/queries';
+import { playPhaseSkipped } from '../shared/playPhase';
+import { handOf, killedInTurnBefore } from '../shared/queries';
 import { equipSlotOf } from '../cards/equipment';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { competeStart, competeStep } from '../shared/compete';
@@ -16,7 +17,7 @@ import { makeEclipseTheMoon, sowDiscord } from './qun';
 import { makeLightningStrike } from './wind';
 import { horsemanship } from './shu';
 import { killedByLivingOther } from './mountain';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 
 // Sorrow (compulsory): when a seat kills her, her player (she is out: afterDeath) chooses the killer's
 // Main or Deputy General, and that General loses all its skills for the rest of the game; the other
@@ -505,6 +506,61 @@ const thousandIllusions: SkillDefinition = {
   },
 };
 
+// Poisoned Wine (may): as another player's Play Phase starts she may discard a hand card. They count as using Wine, with no card:
+// It is their Wine of the turn even if they had one, or may use no Basic card, as an effect asks no rule. Then she deals them 1
+// damage, whether or not the Wine was cancelled.
+const POISONED_WINE = 'kingdomWars:poisoned-wine';
+const POISON: UsedCard = { as: 'wine', colour: 'none', physical: [] };
+type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
+const canPoison = (state: GameState, ownerSeatId: string, target: string) => isLiving(state, ownerSeatId) && isLiving(state, target) && handOf(state, ownerSeatId).length > 0;
+
+const poisonedWine: SkillDefinition = {
+  id: POISONED_WINE,
+  triggers: [
+    // Behind the skills of the phase's owner, who may skip the phase as it begins: a skipped Play Phase never started.
+    {
+      ...on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+        condition: (state, event, owner) => event.phase === 'Play' && event.seatId !== owner.seatId && isLiving(state, event.seatId),
+        effect: (_state, event, owner) => [ask(owner, [skillStep(owner, 'pick', { target: event.seatId })], [], event.seatId)],
+      }),
+      afterSkills: true,
+    },
+    // Her ask, when its turn comes: dropped if the phase was skipped meanwhile, or there is nothing to discard or nobody to poison.
+    on<AskUse>('before:AskUseEffect', {
+      condition: (state, asked, owner, registry) =>
+        asked.abilityId === POISONED_WINE && asked.owner.seatId === owner.seatId && (!canPoison(state, owner.seatId, asked.targetSeatId!) || playPhaseSkipped(state, asked.targetSeatId!, registry)),
+      effect: () => [],
+    }),
+  ],
+  // 'pick': the card; 'discarded': it goes, and the Wine and the damage follow.
+  onStep: (state, step) => {
+    const { owner } = step;
+    const target = step.data?.['target'] as string;
+    if (!canPoison(state, owner.seatId, target)) return [];
+    if (step.step === 'pick') {
+      return [selectionOf(state, owner, { of: 'cards', eligibleIds: handOf(state, owner.seatId).map((c) => c.instanceId), min: 1, max: 1, targetSeatId: target, then: { kind: 'skill-step', step: skillStep(owner, 'discarded', { target }) }, onCancel: [] })];
+    }
+    return [
+      ...discardMoves(state, step.data?.['picked'] as string[]),
+      used(owner, 'used', target),
+      { kind: 'UseCardEffect', seatId: target, card: POISON, targets: [], counted: true },
+      skillDamage(owner, target),
+    ];
+  },
+};
+
+// Palace Revolt (may): after any player's turn ends, before anything of the next one, she may draw 3 if she killed anyone in it.
+// Always 3, however many. A kill made while she was hidden is hers too.
+const palaceRevolt: SkillDefinition = {
+  id: 'kingdomWars:palace-revolt',
+  triggers: [
+    on<TurnAdvancedEvent>('after:TurnAdvancedEvent', {
+      condition: (state, event, owner) => isLiving(state, owner.seatId) && killedInTurnBefore(state, event, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner), draw(owner.seatId, 3)])],
+    }),
+  ],
+};
+
 // Kingdom Wars Qun skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -535,4 +591,6 @@ export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<
   'zou-shi': { 祸水: femmeFatale, 倾城: impetusForConflicts },
   // Thousand Illusions: Identity's Yu Ji has another skill.
   'yu-ji': { 千幻: thousandIllusions },
+  // Poisoned Wine, Palace Revolt: Empress He is new to Kingdom Wars (Identity has no such General).
+  'empress-he': { 鸩毒: poisonedWine, 戚乱: palaceRevolt },
 };

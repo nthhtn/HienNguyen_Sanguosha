@@ -373,7 +373,9 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
 
 - `triggers` join the chain like a General's skill while the card sits in a
   living seat's equip zone. They are gathered after the mode's triggers and
-  the Generals' skills, in seat order and then zone order. Their owner is
+  the Generals' skills, in seat order and then zone order. (A General's
+  trigger flagged `afterSkills` waits behind the other Generals': Poisoned Wine
+  lets the owner of a Play Phase skip it first.) Their owner is
   `{ kind: 'equipment', seatId, cardInstanceId }`; a General's is
   `{ kind: 'general', seatId, slot }`. Every trigger also receives the
   registry, so it can read other worn cards' modifiers (Silver Lion checks

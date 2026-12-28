@@ -166,6 +166,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
     case 'kingdomWars:quiet-growth': // 2 free cards
+    case 'kingdomWars:palace-revolt': // 3 free cards
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -253,6 +254,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
       return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;
+    // Poisoned Wine: a foe it kills or nearly kills; anyone healthier would gain more from the Wine.
+    case 'kingdomWars:poisoned-wine':
+      return harmable(target) && target.combinedHp <= 2;
     // Guardian Aid: only to equip an ally, from the hand.
     case 'kingdomWars:guardian-aid':
       return equipmentForAllies(view, me, registry).length > 0;
@@ -492,6 +496,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'dragon-roar':
     case 'seize-weapon':
     case 'kingdomWars:decoy-walls': // the Sha's target discards
+    case 'kingdomWars:poisoned-wine':
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
     // it values least (they are the foe's, so any 2).

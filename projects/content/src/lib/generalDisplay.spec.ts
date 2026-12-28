@@ -86,6 +86,11 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
     expect(generalDisplayData('yu-ji')!.skills.map((s) => s.name)).not.toContain('Thousand Illusions');
   });
 
+  it('has Empress He, with no tag', () => {
+    expect(generalDisplayData('kingdomWars:empress-he')).toMatchObject({ name: 'Empress He', title: 'The Viper of the Court', skills: [{ name: 'Poisoned Wine', inGame: true, traits: [] }, { name: 'Palace Revolt', inGame: true, traits: [] }] });
+    expect(generalDisplayData('kingdomWars:empress-he', 'vi')).toMatchObject({ name: 'Hà Thái hậu', title: 'Rắn độc lộng quyền', skills: [{ name: 'Trấm độc' }, { name: 'Thích loạn' }] });
+  });
+
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });

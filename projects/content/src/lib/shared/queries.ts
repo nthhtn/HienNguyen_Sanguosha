@@ -1,4 +1,4 @@
-import type { CardInstance, ContentRegistry, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
+import type { CardInstance, ContentRegistry, EngineEvent, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
 import { activeAbilities, activeWithModifier, hiddenCompulsorySkills } from './abilities';
 import { isAway, isInPlay } from 'engine';
 
@@ -159,4 +159,15 @@ export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId
     return peach ? { seatId: entry.seatId } : null;
   }
   return null;
+}
+
+/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged: read back to the turn before it, or to the start of the game. */
+export function killedInTurnBefore(state: GameState, began: Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>, seatId: string): boolean {
+  const at = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
+  for (let i = at - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'TurnAdvancedEvent') return false;
+    if (entry.kind === 'SeatEliminatedEvent' && entry.killerSeatId === seatId && entry.seatId !== seatId) return true;
+  }
+  return false;
 }

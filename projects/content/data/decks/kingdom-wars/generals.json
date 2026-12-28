@@ -1675,6 +1675,36 @@
       }
     },
     {
+      "id": "empress-he",
+      "name": "Empress He",
+      "nameZh": "何太后",
+      "force": "qun",
+      "title": "The Viper of the Court",
+      "maxHp": 3,
+      "gender": "female",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Poisoned Wine",
+          "nameZh": "鸩毒",
+          "text": "When another player's Play Phase starts, you may discard a hand card. They count as using Wine, then you deal them 1 damage."
+        },
+        {
+          "name": "Palace Revolt",
+          "nameZh": "戚乱",
+          "text": "After any player's turn ends, if you killed anyone that turn, you may draw 3 cards."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "ji-ling",
       "name": "Ji Ling",
       "nameZh": "纪灵",

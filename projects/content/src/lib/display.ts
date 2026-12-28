@@ -243,6 +243,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:thousand-illusions': 'Put the top card of the draw pile on this General as an Illusion; if its suit is already there, it is discarded',
   // `<ability>/card`: what an ask about a card says, as its question ({card} at {target}).
   'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
+  'kingdomWars:poisoned-wine': 'Discard a hand card; {target} counts as using Wine, then takes 1 damage from you',
+  'kingdomWars:palace-revolt': 'You killed someone in the turn that just ended; draw 3 cards',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -529,6 +531,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
   'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:decoy-walls/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
+  'kingdomWars:poisoned-wine/discarded': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
 };
 
 // A skill's own step ("alliance/swap") is found before a step name shared by any skill.

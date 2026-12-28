@@ -105,5 +105,7 @@
   "kingdomWars:noble-candour": "medium",
   "kingdomWars:soaring-birds": "medium",
   "kingdomWars:decoy-walls": "low",
-  "kingdomWars:thousand-illusions": "medium"
+  "kingdomWars:thousand-illusions": "medium",
+  "kingdomWars:poisoned-wine": "high",
+  "kingdomWars:palace-revolt": "low"
 }

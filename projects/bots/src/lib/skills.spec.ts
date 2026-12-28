@@ -952,6 +952,30 @@ describe('Kingdom Wars Yu Ji, Thousand Illusions', () => {
   });
 });
 
+describe('Kingdom Wars Empress He', () => {
+  const asked = (target: string, hp: number, id = 'kingdomWars:poisoned-wine') => {
+    const s = table({ 'seat-a:hand': [card('p', 'peach', 'heart'), card('l', 'lightning')] }, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Qun', 'seat-d': 'Wu' }, hp: { [target]: hp } });
+    return picked(decide(asking(s, id, target)));
+  };
+
+  it('Poisoned Wine is used on a foe at 1 or 2 HP, never on a healthier one or an ally', () => {
+    expect([1, 2, 3, 4].map((hp) => asked('seat-b', hp))).toEqual(['use', 'use', 'decline', 'decline']);
+    expect([1, 2].map((hp) => asked('seat-c', hp))).toEqual(['decline', 'decline']);
+  });
+
+  it('Poisoned Wine takes the least useful hand card', () => {
+    let s = table({ 'seat-a:hand': [card('p', 'peach', 'heart'), card('sh', 'shan', 'heart'), card('s', 'sha')] }, { owner: 'seat-b', generals: { 'seat-a': ['kingdomWars:empress-he', 'filler-jia-xu'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Qun', 'seat-d': 'Wu' }, hp: { 'seat-b': 1 } });
+    s = advanceToDecision({ ...s, phase: 'Draw' }, ctx).state;
+    s = act(s, decide(s));
+    expect(s.pendingSelection).toMatchObject({ seatId: 'seat-a', eligibleIds: ['p', 'sh', 's'] });
+    expect(picked(decide(s))).toEqual(['s']);
+  });
+
+  it('Palace Revolt is always used', () => {
+    expect(picked(decide(asking(table(), 'kingdomWars:palace-revolt')))).toBe('use');
+  });
+});
+
 describe('Kingdom Wars Jiang Qin, Noble Candour', () => {
   const id = 'kingdomWars:noble-candour';
   const own = card('a1', 'shan', 'heart', 2);

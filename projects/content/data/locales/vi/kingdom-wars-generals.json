@@ -919,6 +919,22 @@
     "differenceNote": "Duy mạc giờ có thể bị chọn làm mục tiêu. Cẩm nang đen nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.\nLoạn vũ buộc mỗi người chơi khác đánh Sát vào người chơi gần họ nhất, nếu không sẽ mất 1 Sinh lực. Ở Vương triều chiến họ được chọn bất kỳ ai trong tầm tấn công. Kỹ năng vẫn chỉ dùng một lần mỗi ván.",
     "partners": []
   },
+  "empress-he": {
+    "name": "Hà Thái hậu",
+    "title": "Rắn độc lộng quyền",
+    "skills": {
+      "poisoned-wine": {
+        "name": "Trấm độc",
+        "text": "Khi giai đoạn ra bài của một người chơi khác bắt đầu, bạn có thể bỏ một lá bài trên tay. Coi như người đó dùng Tửu, rồi bạn gây 1 sát thương cho họ."
+      },
+      "palace-revolt": {
+        "name": "Thích loạn",
+        "text": "Sau khi lượt của bất kỳ người chơi nào kết thúc, nếu bạn đã hạ gục ai trong lượt đó, bạn có thể rút ba lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "ji-ling": {
     "name": "Kỷ Linh",
     "title": "Trọng Gia đại tướng",
