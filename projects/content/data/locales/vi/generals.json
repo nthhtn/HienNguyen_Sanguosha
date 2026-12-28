@@ -1282,16 +1282,16 @@
     }
   },
   "empress-fu": {
-    "name": "Phục Hoàng hậu",
+    "name": "Phục Hoàng Hậu",
     "title": "Dốc toàn lực cược",
     "skills": {
       "anxious-fear": {
         "name": "Chuế khủng",
-        "text": "Khi một người chơi khác bắt đầu lượt của họ, nếu Phục Hoàng hậu đã mất Sinh lực, bà có thể đấu điểm với người đó. Nếu thắng, người đó bỏ qua giai đoạn ra bài. Nếu không thắng, khoảng cách của người đó đến bà được tính là 1 cho đến hết lượt."
+        "text": "Khi một người chơi khác bắt đầu lượt của họ, nếu Phục Hoàng Hậu đã mất Sinh lực, bà có thể đấu điểm với người đó. Nếu thắng, người đó bỏ qua giai đoạn ra bài. Nếu không thắng, khoảng cách của người đó đến bà được tính là 1 cho đến hết lượt."
       },
       "plead": {
         "name": "Cầu viện",
-        "text": "Khi Phục Hoàng hậu là mục tiêu của một lá Sát, bà có thể chọn một người chơi thứ ba có bài trên tay. Người đó phải cho xem 1 lá bài và đưa nó cho bà. Nếu lá bài đó không phải Thiểm, người đó cũng trở thành mục tiêu của lá Sát."
+        "text": "Khi Phục Hoàng Hậu là mục tiêu của một lá Sát, bà có thể chọn một người chơi thứ ba có bài trên tay. Người đó phải cho xem 1 lá bài và đưa nó cho bà. Nếu lá bài đó không phải Thiểm, người đó cũng trở thành mục tiêu của lá Sát."
       }
     }
   },
@@ -1428,16 +1428,16 @@
     }
   },
   "lady-cai": {
-    "name": "Thái phu nhân",
+    "name": "Thái Phu Nhân",
     "title": "Cỏ lau sông Tương",
     "skills": {
       "eavesdrop": {
         "name": "Thiết thính",
-        "text": "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái phu nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
+        "text": "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái Phu Nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
       },
       "surrender": {
         "name": "Hiến châu",
-        "text": "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái phu nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái Phu Nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
       }
     }
   },
@@ -1476,16 +1476,16 @@
     }
   },
   "lady-xiahou": {
-    "name": "Hạ Hầu thị",
+    "name": "Hạ Hầu Thị",
     "title": "Thải duyên hiệt mục",
     "skills": {
       "collect-firewood": {
         "name": "Tiều thập",
-        "text": "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
+        "text": "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu Thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
       },
       "bird-song": {
         "name": "Yến ngữ",
-        "text": "Trong giai đoạn ra bài, Hạ Hầu thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
+        "text": "Trong giai đoạn ra bài, Hạ Hầu Thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
       }
     }
   },
