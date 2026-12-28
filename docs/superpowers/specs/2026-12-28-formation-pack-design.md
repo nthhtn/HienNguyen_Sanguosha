@@ -189,7 +189,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 - **VI:** Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương.
 - **EN:** Main-only. This General counts half an HP less. You may use a Farm as Steal.
-- **Distance:** Read before the Farm leaves, as with Strategic Pass in Identity. **(call)**
+- **Distance:** Read before the Farm leaves, and the same for Strategic Pass in Identity, which reads it after today. **(call)** Confirmed for both decks on 2026-12-28.
 
 **Grain Supply (Tư lương, 资粮)** — Deputy-only
 
@@ -275,6 +275,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **EN:** When a player of your Kingdom becomes the target of a Sha, you may have them draw 1 card, then discard 1 card.
 - **The discard** is their choice, from hand or equipment, and must be made.
 - **Timing:** Before they are asked for a Shan. Each target of the same Sha is asked about on its own.
+- **A Sha moved to another player** (Da Qiao): The new target becomes its target, so it is asked about too. Confirmed on 2026-12-28.
 
 ### Yu Ji (Vu Cát)
 
@@ -287,6 +288,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Cancelling:** The card has been used and has no effect. A Sha still counts toward the turn's limit. A delayed Tool goes to the discard pile. **(call)**
 - **Any user's card** can be cancelled, a friendly Peach or your own card included.
 - **Only target:** It is counted when the card is used. A card aimed at several players never has an only target, even if the others drop out. **(call)**
+- **A Sha moved to another player:** If it had one target, the new one is its only target. Confirmed on 2026-12-28.
 - **Cards with no chosen target:** Peach, Wine, Draw Two and Lightning used on yourself target you. A Peach that rescues targets the dying player. Shan and Wuxie have no target. **(call)**
 - **Before Wuxie:** The question comes first. **(call)**
 
@@ -372,9 +374,9 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
    - Dealing a ticked pack's Generals in Guozhan, and counting them for the seat limit.
    - Slot-only skills, the half-HP cost, sieges, formation skills and the formation call, tested with stand-in Generals.
    - The `add-general` skill learns Kingdom Wars packs, including how a record is made without the old crawl.
-2. **Generals:** The 8, one commit each, with bots, Vietnamese and films. Pictures and voices may be missing.
+2. **Generals:** The 8, one commit each, with bots and Vietnamese. Pictures and voices may be missing.
 3. **Lord:** The Lord rules, Lord Liu Bei and Dragon Phoenix. If it grows too large, the Lord rules go first in a pull request of their own.
-4. **Finishing:** Rules page, missing art and voices, bot-only runs, a look in the running app, native Vietnamese review.
+4. **Finishing:** Rules page, preview films (moved here on 2026-12-28), missing art and voices, bot-only runs, a look in the running app, native Vietnamese review.
 
 ### Engine and content
 
