@@ -74,7 +74,7 @@ describe('PhoneSeatTile', () => {
     const mark = render(testSeat('seat-3', 3), { besieged: true }).querySelector('.name-row .siege-mark')!;
     expect(mark.getAttribute('aria-label')).toBe('Besieged');
     expect(mark.getAttribute('role')).toBe('img');
-    expect(mark.querySelector('svg')).not.toBeNull();
+    expect(mark.getAttribute('title')).toBe('Besieged');
     expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
   });
 

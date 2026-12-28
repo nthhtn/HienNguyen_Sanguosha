@@ -52,7 +52,7 @@ function render(seat: Seat, opts: { away?: boolean; bigKingdom?: boolean; name?:
 
 describe('SeatTile', () => {
   it('crowns a seat of a big Kingdom beside its Kingdom name, and no other', () => {
-    const crown = render(makeSeat({ kingdom: 'Wei', generals: shownGenerals() }), { bigKingdom: true }).querySelector('.kingdom + .big-kingdom')!;
+    const crown = render(makeSeat({ kingdom: 'Wei', generals: shownGenerals() }), { bigKingdom: true }).querySelector('.kingdom-box + .big-kingdom')!;
     expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
     expect(crown.getAttribute('role')).toBe('img');
     expect(crown.getAttribute('title')).toBe('Big Kingdom');

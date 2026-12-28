@@ -113,12 +113,14 @@ import { SpriteEffect } from './sprite-effect';
         }
         <div class="stats" [appTutorialAnchor]="anchor.hp(seat().id)">
           <span class="kingdom-name">
-            <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
+            <span class="kingdom-box">
+              <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
+              @if (besieged()) {
+                <app-siege-mark />
+              }
+            </span>
             @if (bigKingdom()) {
               <app-big-kingdom-crown />
-            }
-            @if (besieged()) {
-              <app-siege-mark />
             }
           </span>
           @if (hpIcons().length) {
@@ -294,9 +296,11 @@ import { SpriteEffect } from './sprite-effect';
     .kingdom-Ambitionist { background: #e6dcf7; }
     .hand-count { display: inline-flex; align-items: center; gap: 2px; }
     /* The Kingdom name and its crown wrap as one. */
-    .kingdom-name { display: inline-flex; align-items: center; gap: 2px; position: relative; }
-    /* Over the Kingdom name's corner, taking no room: the stats row must not wrap when a siege starts. */
-    app-siege-mark { position: absolute; left: -4px; bottom: calc(100% - 4px); }
+    .kingdom-name { display: inline-flex; align-items: center; gap: 2px; }
+    /* The siege bracket's sides stand in the Kingdom name's side padding (5px each), so it takes no room and covers
+       nothing: the stats row must not wrap when a siege starts. */
+    .kingdom-box { display: inline-flex; position: relative; }
+    .kingdom-box app-siege-mark { position: absolute; inset: 0; width: auto; height: auto; padding: 0; background: none; }
     .hand-count mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .status { font-weight: bold; margin-top: 2px; }
     .sections { flex: 1; min-height: 0; display: flex; gap: 6px; align-items: stretch; }

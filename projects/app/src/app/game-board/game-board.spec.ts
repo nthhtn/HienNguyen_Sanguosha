@@ -35,7 +35,7 @@ import { cardDefinitionId } from '../labels';
 import { EFFECT_URLS, MUSIC_PLAYER_FACTORY } from '../music.service';
 import { PLAY_BOARD_SCENARIOS } from '../dev/scenarios/play-board';
 import { equip, placeJudgment } from '../scenario-kit/recipe';
-import { setWindowSize } from '../layout.testing';
+import { clearDisplayMode, setWindowSize, stubDisplayMode } from '../layout.testing';
 
 @Component({ template: 'info' })
 class InfoProbe {}
@@ -924,7 +924,10 @@ describe('GameBoard: the big Kingdom crown', () => {
 
 describe('GameBoard: formations', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [GameBoard], providers: [provideRouter([{ path: 'setup', children: [] }])] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [GameBoard],
+      providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), sequenceLog: true, phoneBoard: true } }],
+    }).compileComponents();
     TestBed.inject(PlaybackSpeed).speed.set('instant');
   });
 
@@ -961,12 +964,38 @@ describe('GameBoard: formations', () => {
     expect(marked(board())).toEqual(['seat-1']);
   });
 
-  it('marks no seat while the siege General is face down, also with its id redacted', () => {
+  it.each(['t-siege', 'hidden'])('marks no seat while the siege General is face down (id %s)', (generalDefinitionId) => {
     siegeTable((state) => ({
       ...state,
-      seats: state.seats.map((seat, i) => (i === 0 ? { ...seat, generals: { ...seat.generals!, main: { generalDefinitionId: 'hidden', revealed: false } } } : seat)),
+      seats: state.seats.map((seat, i) => (i === 0 ? { ...seat, generals: { ...seat.generals!, main: { generalDefinitionId, revealed: false } } } : seat)),
     }));
     expect(marked(board())).toEqual([]);
+  });
+
+  const called = (state: GameState): GameState => ({
+    ...state,
+    log: [...state.log, { kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 't-birds' }, abilityId: 't-birds', outcome: 'used' }],
+  });
+
+  it('tells a call as one in the table centre’s lines', () => {
+    siegeTable(called);
+    expect(board().querySelector('app-round-table .sequence')!.textContent).toContain('made a formation call with T Birds');
+  });
+
+  it('passes the mark and the call’s line to the phone board', () => {
+    // The installed app on a phone.
+    setWindowSize(844, 390);
+    stubDisplayMode('standalone');
+    try {
+      siegeTable(called);
+      const el = board();
+      expect(el.querySelector('app-phone-board')).not.toBeNull();
+      expect(marked(el)).toEqual(['seat-1']);
+      expect(el.querySelector('app-phone-centre-band .latest')!.textContent).toContain('made a formation call with T Birds');
+    } finally {
+      clearDisplayMode();
+      setWindowSize(1024, 768);
+    }
   });
 
   // The call's question to `seatId`, as the engine shows it to the asked seat.
