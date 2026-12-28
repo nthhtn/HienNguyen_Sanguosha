@@ -245,6 +245,44 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
   }, 600_000);
 
+  // Zhang Liao's skill id (raid) stands inside Deng Ai's (kingdomWars:swift-raid): hiding the first must not cut the second.
+  it('names Deng Ai’s Swift Raid whole, and Raid nowhere, to seats that do not see the Zhang Liao who was asked about it', () => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const pairs: Record<string, [string, string]> = {
+      'seat-0': ['kingdomWars:deng-ai', 'kingdomWars:yue-jin'],
+      'seat-1': ['kingdomWars:zhang-liao', 'kingdomWars:cao-ren'],
+    };
+    const problems = new Set<string>();
+    let seen = 0;
+    for (let seed = 1; seed <= 40 && seen < 5; seed++) {
+      const dealt = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const taken = Object.values(pairs).flat();
+      const candidates = Object.fromEntries(Object.entries(dealt.generalSelection!.candidates).map(([id, ids]) => [id, pairs[id] ?? ids.filter((g) => !taken.includes(g))]));
+      let initial: GameState = {
+        ...dealt,
+        generalSelection: { ...dealt.generalSelection!, candidates },
+        ...(dealt.spareGenerals ? { spareGenerals: dealt.spareGenerals.filter((id) => !taken.includes(id)) } : {}),
+      };
+      for (const [seatId, pair] of Object.entries(pairs)) initial = withChosenPair(initial, seatId, pair, ctx);
+      let prev = initial;
+      runGame(initial, ctx, seed * 13 + 5, 20000, 'random', (next) => {
+        findStepLeaks(prev, next, registry).forEach((leak) => problems.add(leak));
+        prev = next;
+        const shown = (seatId: string) => next.seats.find((x) => x.id === seatId)!.generals!.main.revealed;
+        if (next.result || !shown('seat-0') || shown('seat-1')) return;
+        const log = JSON.stringify(next.log);
+        if (!log.includes('"raid"') || !log.includes('"kingdomWars:swift-raid"')) return;
+        seen++;
+        const view = JSON.stringify(redactStateForSeat(next, 'seat-2'));
+        if (!view.includes('"kingdomWars:swift-raid"') || view.includes('swift-hidden')) problems.add(`seed ${seed}: Swift Raid is not whole`);
+        if (view.includes('"raid"')) problems.add(`seed ${seed}: Raid is named`);
+      });
+    }
+    expect([...problems]).toEqual([]);
+    expect(seen).toBeGreaterThan(0);
+  }, 120_000);
+
   // All 8 at one table, two per Kingdom, with both bots, as Main and as Deputy, without and with the other pack's cards.
   it.each([
     { kind: 'rule-based', slot: 'main', addOnPackIds: ['formation'], seed: 1 },

@@ -145,8 +145,10 @@ export function findRoleLeaks(state: GameState, view: object, viewerSeatId: stri
 
 // What `events`, as `viewerSeatId` gets them, give away, judged against `state`,
 // the state right after them. General ids are judged for every seat: the log is shared.
+// So is the id of a hidden card that a seat picked, for the viewer.
 export function findEventLeaks(state: GameState, events: readonly EngineEvent[], viewerSeatId: string): string[] {
   const leaks: string[] = [];
+  const cards = events.some((e) => e.kind === 'SelectionMadeEvent' && e.of === 'cards') ? hiddenCards(state, viewerSeatId) : new Map<string, CardInstance>();
   const generals = secretGeneralIds(state, null);
   const zones = new Map(state.zones.map((z) => [z.id, z]));
   events.forEach((event, i) => {
@@ -157,6 +159,9 @@ export function findEventLeaks(state: GameState, events: readonly EngineEvent[],
       },
       `events[${i}]`
     );
+    if (event.kind === 'SelectionMadeEvent' && event.of === 'cards') {
+      for (const id of event.ids) if (cards.has(id)) leaks.push(`${viewerSeatId}: log SelectionMadeEvent: events[${i}].ids names hidden card ${id}`);
+    }
     if (event.kind === 'CardMovedEvent' && event.card) {
       const zone = zones.get(event.toZoneId);
       // A secret pile's owner sees what goes into it.
@@ -231,6 +236,14 @@ function walkStrings(value: unknown, visit: (text: string, key: string, path: st
     }
 }
 
+// The ids that hold a hidden skill's id and yet name something else: a longer card id (Alliance Feast, the skill
+// Alliance), and a longer skill or conversion id (Swift Raid, the skill Raid) that is not a hidden skill's own.
+function longerIds(registry: ContentRegistry, secret: ReadonlySet<string>, pattern: RegExp): Set<string> {
+  const skills = [...registry.generals.values()].flatMap((g) => g.skills).filter((s) => !secret.has(s.id));
+  const ids = [...registry.cards.keys(), ...skills.flatMap((s) => [s.id, ...(s.conversions ?? []).map((c) => c.id)])];
+  return new Set(ids.filter((id) => !secret.has(id) && pattern.test(id)));
+}
+
 // Where `view` and `events` (both as sent to `viewerSeatId`) name a skill of
 // another seat's face-down General, as a whole token in any string (bar card
 // and General identities, which may share a skill's id: Dong Zhuo's Wine).
@@ -238,13 +251,13 @@ export function findSkillLeaks(state: GameState, view: object, events: readonly 
   const secret = secretSkillIds(state, viewerSeatId, registry);
   const pattern = wholeToken(secret);
   if (!pattern) return [];
-  // A longer card id that holds a skill's id (Alliance Feast, the skill Alliance) names the card: taken out before matching.
-  const cardNames = wholeToken(new Set([...registry.cards.keys()].filter((id) => !secret.has(id) && pattern.test(id))));
+  // Taken out before matching.
+  const longer = wholeToken(longerIds(registry, secret, pattern));
   const leaks: string[] = [];
   const visit = (text: string, key: string, path: string) => {
     // A card's own id (a conversion's `as`, a rescue card) names the card, not the skill.
     if (IDENTITY_KEYS.has(key) || (registry.cards.has(text) && !SKILL_ID_KEYS.has(key))) return;
-    const hit = (cardNames ? text.replace(new RegExp(cardNames, 'g'), '') : text).match(pattern);
+    const hit = (longer ? text.replace(new RegExp(longer, 'g'), '') : text).match(pattern);
     if (hit) leaks.push(`${viewerSeatId}: ${path} names hidden skill ${hit[0]} (${JSON.stringify(text)})`);
   };
   walkStrings(view, visit, 'view');

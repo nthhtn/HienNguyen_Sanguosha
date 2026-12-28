@@ -299,8 +299,8 @@ export interface AbilityUsedEvent {
   cardId?: string;
 }
 
-// A seat made a selection. Card ids name no face (a hand card stays hidden
-// until it moves face up); seat ids are public.
+// A seat made a selection. Card ids name no face, and redaction hides those of
+// cards the viewer can't see; seat ids are public.
 export interface SelectionMadeEvent {
   kind: 'SelectionMadeEvent';
   seatId: string;

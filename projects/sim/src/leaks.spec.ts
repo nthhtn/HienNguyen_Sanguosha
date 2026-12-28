@@ -132,6 +132,17 @@ describe('findEventLeaks', () => {
   });
 });
 
+describe('findEventLeaks and logged picks', () => {
+  const picked: EngineEvent = { kind: 'SelectionMadeEvent', seatId: 'seat-1', reason: { kind: 'game-rule' }, of: 'cards', ids: ['card-4', 'card-2'] } as unknown as EngineEvent;
+
+  it("reports the id of a hidden card another seat picked, not a face-up card's, and nothing in redacted events", () => {
+    const state = table();
+    expect(findEventLeaks(state, [picked], 'seat-0')).toEqual([expect.stringContaining('names hidden card card-4')]);
+    expect(findEventLeaks(state, [picked], 'seat-1')).toEqual([]);
+    expect(findEventLeaks(state, redactEventsForSeat(state, [picked], 'seat-0'), 'seat-0')).toEqual([]);
+  });
+});
+
 describe('a secret pile', () => {
   const base = table();
   const state = table({ zones: [...base.zones, { id: 'seat-0:stars', kind: 'pile', ownerSeatId: 'seat-0', secret: true, cards: [card('card-5', 'peach')] }] });
@@ -219,6 +230,20 @@ describe('findSkillLeaks', () => {
     expect(leaksIn('wine-feast-card-3-seat-1-20')).toEqual([]);
     expect(leaksIn('wine-feast-wine-20')).toHaveLength(1);
     expect(leaksIn('wine-card-3')).toHaveLength(1);
+  });
+
+  it('reads a longer skill or conversion id that holds the hidden one as itself, unless it is hidden too', () => {
+    const generals = new Map([
+      ['g-a', { id: 'g-a', skills: [{ id: 'strong-wine' }, { id: 'no-drink', conversions: [{ id: 'wine-as-sha' }] }] }],
+      ['g-c', { id: 'g-c', skills: [{ id: 'wine', conversions: [{ id: 'wine-as-shan' }] }] }],
+      ['g-d', { id: 'g-d', skills: [{ id: 'wine-poems' }] }],
+    ]);
+    const withLonger = { ...registry, generals } as unknown as ContentRegistry;
+    const leaksIn = (view: object) => findSkillLeaks(table(), view, [], 'seat-0', withLonger);
+    expect(leaksIn({ abilityId: 'strong-wine', conversionId: 'wine-as-sha', id: 'ask-strong-wine-seat-0-3' })).toEqual([]);
+    expect(leaksIn({ id: 'ask-strong-wine/wine-3' })).toHaveLength(1);
+    expect(leaksIn({ abilityId: 'wine-poems' })).toHaveLength(1);
+    expect(leaksIn({ conversionId: 'wine-as-shan' })).toHaveLength(1);
   });
 
   it('reads the `alliance` field of a card as its mark, not as the skill Alliance, which it still flags elsewhere', () => {

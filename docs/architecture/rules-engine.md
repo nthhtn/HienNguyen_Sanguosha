@@ -221,18 +221,21 @@ Generals are secret. The state stored by the application is the **full** state;
   `acted` ability keys (`seat-b:main:hidden`), use counter and tally keys
   (`seat-b/main/hidden`) and turn flags. Card and General ids are never
   masked as tokens, so a Wine card stays Wine while Dong Zhuo's hidden Wine
-  skill is masked;
+  skill is masked. A longer known id that holds a hidden one stays whole too:
+  `kingdomWars:swift-raid` while `raid` is hidden;
 - `judgmentView` is public (the judged card is already face up), so redaction
   keeps it as it is;
 - Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);
   the viewer's own role is always shown;
 - While a one-General selection runs (Identity), every other seat's pick, the Lord's included, is masked until selection ends and the game starts: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's role stays public, its General does not;
 - The log is otherwise public: Events are written that way (a face-down card
-  move carries no face, a revealed card is shown on purpose), with two
+  move carries no face, a revealed card is shown on purpose), with three
   per-viewer changes:
   - The hidden-skill masking above.
   - A `CardMovedEvent` into a secret pile loses its `card` for every seat but
     the pile's owner. The stored event keeps it.
+  - A `SelectionMadeEvent` reads `'hidden'` for each picked card the viewer
+    cannot see, so only the count shows.
 
   `redactEventsForSeat(state, events, viewer)` masks a slice of the log the
   same way as `redactStateForSeat`.
