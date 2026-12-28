@@ -75,6 +75,7 @@ describe('PhoneSeatTile', () => {
     expect(mark.getAttribute('aria-label')).toBe('Besieged');
     expect(mark.getAttribute('role')).toBe('img');
     expect(mark.getAttribute('title')).toBe('Besieged');
+    expect(mark.querySelectorAll('span')).toHaveLength(2); // the bracket's two sides
     expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
   });
 

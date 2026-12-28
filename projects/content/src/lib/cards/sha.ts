@@ -219,7 +219,7 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
         case 'sha-targeted':
           return [shaStep(step, 'sha-armor')];
         case 'sha-armor':
-          // An unblockable Sha hits; otherwise the target owes 1 Shan (2 against Matchless).
+          // An unblockable Sha hits; otherwise the target owes 1 Shan (2 against Matchless, Garden of Lust or a siege).
           return shaData(step).unblockable
             ? [shaStep(step, 'sha-hit')]
             : [shaStep(step, 'sha-shan', { needed: answersNeededAgainst(state, step.userSeatId, registry, step.target.seatId), provided: 0 })];

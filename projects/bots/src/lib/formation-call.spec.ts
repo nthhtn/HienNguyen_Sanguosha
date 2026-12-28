@@ -50,7 +50,7 @@ describe('a Sha that needs two Shan because of a siege', () => {
     { owner: 'seat-b', hp: { 'seat-a': 1 }, generals: { 'seat-b': ['t-birds', 'filler-dong-zhuo'] }, kingdoms: { 'seat-a': 'Shu', 'seat-b': 'Wei', 'seat-c': 'Wu', 'seat-d': 'Wei' } },
   ));
 
-  it('does not take the only Shan', () => {
+  it('does not take the only Shan of a bot with the waste policy', () => {
     const s = besieged();
     const sha = getLegalActions(s, 'seat-b', registry).find((a) => a.kind === 'PlayCardAction' && a.targets[0]?.kind === 'seat' && a.targets[0].seatId === 'seat-a')!;
     const hit = act(s, sha);

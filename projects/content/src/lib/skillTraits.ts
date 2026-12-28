@@ -1,6 +1,8 @@
 import type { SkillDefinition } from 'engine';
 
-// What a badge next to a skill name says: Main-Only or Deputy-Only (slotOnly), Formation Skill, then (an awakening skill is compulsory by nature, so it shows only Awakened Ability): Locked (compulsory), Awakened Ability, Limited (once per game) or Once Per Turn.
+// What a badge next to a skill name says: Main-Only or Deputy-Only (slotOnly), Formation Skill, Locked (compulsory),
+// Awakened Ability, Limited (once per game) or Once Per Turn. An awakening skill is compulsory by nature, so it shows
+// only Awakened Ability.
 export type SkillTrait = 'mainOnly' | 'deputyOnly' | 'formation' | 'locked' | 'awakened' | 'limited' | 'oncePerTurn';
 
 // The traits the game's code gives a skill, in the order the Wiki shows the badges. None when the game has no code for it.

@@ -8,7 +8,8 @@ export const ARMOR_OFF = (seatId: string) => `armor-off:${seatId}`;
 
 // Every ability active for a seat: its revealed Generals' skills (a hidden
 // General's modifiers don't apply), then the cards it wears. Queries read
-// modifiers through this, never by card or skill id.
+// modifiers through this, never by card or skill id. A new source of abilities here must also be covered by the skip
+// checks of activeWithModifier (wornWithModifier, mayHaveInSkills), or its table-wide modifiers are missed.
 export function activeAbilities(state: GameState, seatId: string, registry: ContentRegistry): Abilities[] {
   const skills = skillsInPlay(state, seatId, registry).filter((s) => !s.needsReveal).map((s) => s.skill);
   const seat = state.seats.find((s) => s.id === seatId);

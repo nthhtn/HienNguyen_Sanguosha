@@ -117,6 +117,14 @@ describe('buildContentRegistry', () => {
   });
 });
 
+describe('A half-HP cost', () => {
+  it('belongs to a skill tied to one slot, on every General', () => {
+    const skills = [...buildContentRegistry().generals.values()].flatMap((g) => g.skills.map((skill) => ({ skill, name: `${g.id}/${skill.id}` })));
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.filter(({ skill }) => skill.halfHpCost && !skill.slotOnly).map(({ name }) => name)).toEqual([]);
+  });
+});
+
 describe('Recast list', () => {
   it('agrees with the cards that are recastable', () => {
     for (const [id, def] of buildContentRegistry().cards) expect(isRecastPlay(id, [])).toBe(def.recastable === true);

@@ -1,5 +1,6 @@
 import { defaultActionsFor, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { GameState, Kingdom, SkillDefinition } from 'engine';
+import { guozhanMode } from '../modes/guozhan';
 import { card, handIds, harness, kwMode, registry, table } from '../generals/skills.testing';
 import { FORMATION_CALL_OPTIONS, isFormationCallChoice, withFormationCall } from './formation';
 import { skillStep, used } from './skills';
@@ -214,10 +215,25 @@ describe('a formation call when the table changes between questions', () => {
     ['is away', (s) => ({ ...s, turn: { ...s.turn, away: ['seat-a'] } })],
     ['shows no Kingdom', (s) => faceDown(s, 'main', 'deputy')],
     ['has the General with the skill face down', (s) => faceDown(s, 'main')],
+    ['has lost all skills', (s) => patchSeat(s, 'seat-a', () => ({ silenced: true }))],
+    ['has lost the skills of that General', (s) => patchSeat(s, 'seat-a', () => ({ silencedSlots: ['main'] }))],
   ])('ends when the caller %s', (_what, change) => {
     const s = h.choose(change(asking()), 'decline');
     expect(asked(s)).toBeNull();
     expect(s.resolutionQueue ?? []).toEqual([]);
+  });
+
+  it('ends with the game when a join wins it', () => {
+    // An 8-seat table, so that a Kingdom may hold 4: three show Wei, seat-d is its last hidden player, the rest are dead.
+    const six = seated(['Wei', 'Wei', 'hidden Wei', 'dead', 'dead']);
+    const dead = ['seat-g', 'seat-h'].map((id, i) => ({ ...six.seats[5], id, index: 6 + i }));
+    const real = harness(guozhanMode); // `h` never ends a game
+    const s = real.useSkill({ ...six, seats: [...six.seats, ...dead] }, 'seat-a', 'wing');
+    expect(asked(s)).toBe('seat-d');
+    const won = real.choose(s, 'join-main');
+    expect(won.result).toMatchObject({ winningKingdom: 'Wei', winningSeatIds: ['seat-a', 'seat-b', 'seat-c', 'seat-d'] });
+    expect(won.pendingChoice ?? null).toBeNull();
+    expect(won.resolutionQueue ?? []).toEqual([]);
   });
 
   it('ends when fewer than 4 players are left', () => {

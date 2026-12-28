@@ -35,6 +35,7 @@ export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slo
 // face up and FORMATION_MIN_LIVING players alive.
 // `withHiddenCompulsory`: also a hidden General's compulsory skills (needsReveal), for the triggers that ask
 // to reveal it (gatherTriggeredSkills); their modifiers stay off, so queries leave this out.
+// A new source of skills here must also be covered by content's skip check `mayHaveInSkills` (shared/abilities.ts).
 export function skillsInPlay(state: GameState, seatId: string, registry: ContentRegistry, withHiddenCompulsory = false): SkillInPlay[] {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || !isInPlay(seat) || !seat.generals || seat.silenced) return [];
