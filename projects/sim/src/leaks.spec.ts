@@ -211,6 +211,15 @@ describe('findSkillLeaks', () => {
     expect(leaks).toEqual(expect.arrayContaining([expect.stringContaining('acted[0]'), expect.stringContaining('reason.abilityId')]));
   });
 
+  it('flags a skill that a hidden General has lost, unless it is masked', () => {
+    const base = table();
+    const state = { ...base, seats: base.seats.map((s) => (s.id === 'seat-1' ? { ...s, lostSkills: [{ slot: 'main' as const, skillId: 'edict' }] } : s)) };
+    const events: EngineEvent[] = [{ kind: 'SkillLostEvent', seatId: 'seat-1', slot: 'main', skillId: 'edict' }];
+    expect(findSkillLeaks(state, state, events, 'seat-0', registry)).toEqual([expect.stringContaining('lostSkills[0].skillId'), expect.stringContaining('log SkillLostEvent')]);
+    const logged = { ...state, log: events };
+    expect(findSkillLeaks(logged, sentView(logged, 'seat-0'), redactEventsForSeat(logged, events, 'seat-0'), 'seat-0', registry)).toEqual([]);
+  });
+
   it('passes the redacted view and events, a card named like the skill, and seats’ own or shown skills', () => {
     const state = table({
       resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-1', acted: ['seat-1:main:wine', 'seat-0:main:shown-skill'], rescueCardIds: { any: ['peach'], self: ['wine'] } }],

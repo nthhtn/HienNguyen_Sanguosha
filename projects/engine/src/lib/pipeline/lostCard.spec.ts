@@ -8,6 +8,7 @@ import type { CardDefinition, ContentRegistry, GameModeDefinition, SkillDefiniti
 // Stand-ins: `keep` keeps the card `relic`, and its owner draws 2 when it goes; `pick-up` takes what enters the discard pile.
 const keep: SkillDefinition = {
   id: 'keep', compulsory: true,
+  onStep: (_s, { owner }) => [{ kind: 'DrawCardsEffect', seatId: owner.seatId, count: 1 }],
   lostCard: { definitionId: 'relic', to: 'drawPileBottom' },
   triggers: [{
     point: 'after:CardMovedEvent',
@@ -106,6 +107,20 @@ describe('a card its keeper loses (SkillDefinition.lostCard)', () => {
     const { state } = run({ ...base, turn: { ...base.turn, ownerSeatId: 'b' } }, move('r', 'discardPile'));
     expect(idsIn(state, 'discardPile')).toEqual(['r']);
     expect(moves(state)[0]).not.toHaveProperty('insteadOf');
+  });
+
+  it('is lost like any other once the General has lost that skill, and what the skill had queued does nothing', () => {
+    const lose: QueueItem = { kind: 'LoseSkillEffect', seatId: 'a', slot: 'main', skillId: 'keep' };
+    const { state } = run(table({ 'a:hand': [relic] }), lose, { kind: 'MoveCardEffect', cardInstanceId: 'r', toZoneId: 'discardPile' });
+    expect(idsIn(state, 'discardPile')).toEqual(['r']);
+    expect(moves(state)[0]).not.toHaveProperty('insteadOf');
+    expect(draws(state)).toBe(0);
+    // A step the lost skill had queued does nothing.
+    const step: QueueItem = { kind: 'SkillStepEffect', owner: { kind: 'general', seatId: 'a', slot: 'main', skillId: 'keep' }, step: 'more', data: {} };
+    expect(draws(run(table({}), step).state)).toBe(1);
+    const after = run(table({}), lose, step).state;
+    expect(after.log.map((e) => e.kind)).toEqual(['SkillLostEvent']);
+    expect(after.resolutionQueue ?? []).toEqual([]);
   });
 
   it('leaves every other card, and the same card of any other seat, alone', () => {

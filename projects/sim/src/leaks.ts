@@ -186,13 +186,14 @@ export function findReshuffleLeaks(prev: GameState, next: GameState): string[] {
     .map((id) => `reshuffled card ${id} kept the id it had in the discard pile`);
 }
 
-// The skill ids a General slot holds: its General's, any it gained, and the Form it chose.
+// The skill ids a General slot holds: its General's, any it gained, and the Form it chose; and any it has lost alone.
 function slotSkillIds(seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
   const general = seat.generals?.[slot];
   if (!general) return [];
   return [
     ...(registry.generals.get(general.generalDefinitionId)?.skills.map((s) => s.id) ?? []),
     ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId),
+    ...(seat.lostSkills ?? []).filter((l) => l.slot === slot).map((l) => l.skillId),
     ...(seat.forms?.slot === slot && seat.forms.chosen ? [seat.forms.chosen.skillId] : []),
   ];
 }

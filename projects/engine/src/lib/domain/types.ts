@@ -167,6 +167,9 @@ export interface Seat {
   // them: its reveal state governs their use.
   // `payToken`: a seat mark that pays 1 for each use of the skill (God Sima Yi's Promotion: Endurance Tokens).
   gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string }[];
+  // Single skills lost for the rest of the game (LoseSkillEffect), by the General in `slot` that held them, however it did:
+  // gaining one again under that General changes nothing. Its other skills stay. Another seat sees which only while that General is face up.
+  lostSkills?: { slot: 'main' | 'deputy'; skillId: string }[];
   // Spare Generals (Forms) the General in `slot` holds, and the one skill
   // chosen from them, which that General then holds too.
   forms?: { slot: 'main' | 'deputy'; held: string[]; chosen?: { generalId: string; skillId: string } };

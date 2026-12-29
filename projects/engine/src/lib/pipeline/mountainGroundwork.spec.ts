@@ -1,11 +1,11 @@
 import { advanceToDecision, resolve } from './resolve';
 import { getActiveSeatId } from '../rules/activeSeat';
 import { getLegalActions } from '../rules/legality';
-import { skillOf, skillsInPlay } from '../skills/generalSkills';
+import { heldSkills, skillOf, skillsInPlay } from '../skills/generalSkills';
 import { gatherTriggeredSkills } from '../skills/triggers';
 import { advancePhaseOrTurn } from '../rules/phaseSequence';
 import { conversionActions, conversionCards } from '../rules/legality';
-import { redactStateForSeat } from '../domain/redact';
+import { redactEventsForSeat, redactStateForSeat } from '../domain/redact';
 import { findSkill } from '../registry/lookup';
 import type { ContentRegistry, GameModeDefinition, SkillDefinition } from '../registry/types';
 import type { GameState } from '../domain/types';
@@ -78,6 +78,63 @@ describe('gained skills', () => {
     expect(ids(hidden, 'a')).toEqual(['main:plain', 'deputy:plain']);
     const shown = withSeat(table(), 'a', { gainedSkills: [{ slot: 'main', skillId: 'quiet' }, { slot: 'main', skillId: 'lordly' }] });
     expect(ids(shown, 'a')).toEqual(['main:plain', 'deputy:plain', 'main:quiet']);
+  });
+});
+
+describe('LoseSkillEffect', () => {
+  const lose = (skillId: string, slot: 'main' | 'deputy' = 'main'): Effect => ({ kind: 'LoseSkillEffect', seatId: 'a', slot, skillId });
+  const gain = (skillId: string, slot: 'main' | 'deputy' = 'main'): Effect => ({ kind: 'GainSkillEffect', seatId: 'a', slot, skillId });
+  const at = (slot: 'main' | 'deputy', skillId: string) => ({ kind: 'general' as const, seatId: 'a', slot, skillId });
+  const held = (s: GameState, seatId = 'a') => heldSkills(s, seatId, registry).map((x) => `${x.owner.slot}:${x.skill.id}`);
+  const losses = (s: GameState) => s.log.filter((e) => e.kind === 'SkillLostEvent');
+
+  it('takes a printed skill of that General alone away, once, and logs it', () => {
+    const s = run(table(), lose('plain'), lose('plain'));
+    expect(s.seats[0].lostSkills).toEqual([{ slot: 'main', skillId: 'plain' }]);
+    expect(losses(s)).toEqual([{ kind: 'SkillLostEvent', seatId: 'a', slot: 'main', skillId: 'plain' }]);
+    expect([ids(s, 'a'), held(s)]).toEqual([['deputy:plain'], ['deputy:plain']]);
+    expect([ids(s, 'b'), held(s, 'b')]).toEqual([['main:plain', 'deputy:plain'], ['main:plain', 'deputy:plain']]);
+    expect(skillOf(s, at('main', 'plain'), registry)).toBeUndefined();
+    expect(skillOf(s, at('deputy', 'plain'), registry)).toBe(plain);
+  });
+
+  it('takes a gained skill away, with what it recorded', () => {
+    const s = run(table(), gain('quiet'), gain('living'), lose('quiet'));
+    expect(s.seats[0].gainedSkills).toEqual([{ slot: 'main', skillId: 'living' }]);
+    expect(ids(s, 'a')).toEqual(['main:plain', 'deputy:plain', 'main:living']);
+    expect(skillOf(s, at('main', 'quiet'), registry)).toBeUndefined();
+    expect(run(s, lose('living')).seats[0]).not.toHaveProperty('gainedSkills');
+  });
+
+  it('holds when the skill is gained again under that General, for good or for a turn: nothing is logged', () => {
+    const lost = run(table(), lose('quiet'));
+    const s = run(lost, gain('quiet'), { kind: 'GrantTurnSkillEffect', seatId: 'a', slot: 'main', skillId: 'quiet' });
+    expect(s.log).toEqual(lost.log);
+    expect([s.seats[0].gainedSkills, s.turn.grantedSkills]).toEqual([undefined, undefined]);
+    // The other General may still gain it.
+    expect(ids(run(s, gain('quiet', 'deputy')), 'a')).toEqual(['main:plain', 'deputy:plain', 'deputy:quiet']);
+  });
+
+  it('takes a skill granted for the turn, and one chosen from a Form, away', () => {
+    const granted = run(table(), { kind: 'GrantTurnSkillEffect', seatId: 'a', slot: 'main', skillId: 'quiet' }, lose('quiet'));
+    expect(ids(granted, 'a')).toEqual(['main:plain', 'deputy:plain']);
+    expect(skillOf(granted, at('main', 'quiet'), registry)).toBeUndefined();
+    const form = run(withSeat(table(), 'a', { forms: { slot: 'main', held: ['h'], chosen: { generalId: 'h', skillId: 'quiet' } } }), lose('quiet'));
+    expect([ids(form, 'a'), held(form)]).toEqual([['main:plain', 'deputy:plain'], ['main:plain', 'deputy:plain']]);
+    expect(skillOf(form, at('main', 'quiet'), registry)).toBeUndefined();
+  });
+
+  it('is named to another seat only while that General is face up', () => {
+    const s = run(table(), lose('plain'));
+    expect(redactStateForSeat(s, 'b').seats[0].lostSkills).toEqual([{ slot: 'main', skillId: 'plain' }]);
+    const hidden = withSeat(s, 'a', { generals: { main: { generalDefinitionId: 'g', revealed: false }, deputy: { generalDefinitionId: 'g', revealed: true } } });
+    const masked = { slot: 'main', skillId: 'hidden' };
+    expect(redactStateForSeat(hidden, 'b').seats[0].lostSkills).toEqual([masked]);
+    expect(redactStateForSeat(hidden, 'b').log).toEqual([{ kind: 'SkillLostEvent', seatId: 'a', ...masked }]);
+    expect(redactEventsForSeat(hidden, hidden.log, 'b')).toEqual([{ kind: 'SkillLostEvent', seatId: 'a', ...masked }]);
+    expect(redactStateForSeat({ ...table(), seats: hidden.seats, resolutionQueue: [lose('quiet')] }, 'b').resolutionQueue).toEqual([{ kind: 'LoseSkillEffect', seatId: 'a', ...masked }]);
+    expect(redactStateForSeat(hidden, 'a').seats[0].lostSkills).toEqual([{ slot: 'main', skillId: 'plain' }]);
+    expect(redactStateForSeat(table(), 'b').seats[0]).not.toHaveProperty('lostSkills');
   });
 });
 

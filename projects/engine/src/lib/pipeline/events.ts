@@ -190,6 +190,8 @@ export interface SeatRegroupDueEvent {
 
 // A seat gained a skill for the rest of the game.
 export interface SkillGainedEvent { kind: 'SkillGainedEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
+// A seat lost one skill of the General in `slot` for the rest of the game.
+export interface SkillLostEvent { kind: 'SkillLostEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
 // A seat lost every skill for the rest of the game.
 // `slot`: only that General lost its skills (Kingdom Wars Sorrow); none: the whole seat.
 export interface SeatSilencedEvent { kind: 'SeatSilencedEvent'; seatId: string; slot?: 'main' | 'deputy' }
@@ -361,6 +363,7 @@ export type EngineEvent =
   | SeatRegroupDueEvent
   | SeatTransformedEvent
   | SkillGainedEvent
+  | SkillLostEvent
   | SeatSilencedEvent
   | FormChosenEvent
   | ExtraTurnGrantedEvent

@@ -7,7 +7,7 @@ import { EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
-import { skillTokenPayment } from '../skills/generalSkills';
+import { lostSkill, skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
@@ -69,6 +69,9 @@ export type Effect =
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
   | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
+  // The General in `slot` loses one skill it holds, printed, gained or chosen, for the rest of the game: gaining it again
+  // there does nothing (Seat.lostSkills). Content names only a skill it holds.
+  | { kind: 'LoseSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // As GainSkillEffect, but only until the end of the current turn.
   | { kind: 'GrantTurnSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // The seat loses every skill for the rest of the game.
@@ -329,15 +332,27 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const held = seat.gainedSkills ?? [];
-      if (held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
+      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
+    case 'LoseSkillEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      const { slot, skillId } = effect;
+      if (lostSkill(seat, slot, skillId)) return { state, events: [] };
+      const { gainedSkills = [], ...rest } = seat;
+      const kept = gainedSkills.filter((g) => g.slot !== slot || g.skillId !== skillId);
+      const without: Seat = { ...rest, ...(kept.length > 0 ? { gainedSkills: kept } : {}), lostSkills: [...(seat.lostSkills ?? []), { slot, skillId }] };
+      const event: EngineEvent = { kind: 'SkillLostEvent', seatId: seat.id, slot, skillId };
+      return { state: { ...state, seats: state.seats.map((s) => (s.id === seat.id ? without : s)), log: [...state.log, event] }, events: [event] };
+    }
     case 'GrantTurnSkillEffect': {
       const held = state.turn.grantedSkills ?? [];
-      if (!state.seats.some((s) => s.id === effect.seatId)) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (held.some((g) => g.seatId === effect.seatId && g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.seatId === effect.seatId && g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
       const turn = { ...state.turn, grantedSkills: [...held, { seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId }] };
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
