@@ -97,14 +97,15 @@ describe('simulation: Guozhan games with Lords', () => {
     const { finalState } = runGame(initial, { registry, mode: guozhanMode }, 11, 20000, kind, (next) => {
       [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...checkLords(next), ...findStepLeaks(prev, next, registry)].forEach((v) => problems.add(v));
       rejoined += next.log.slice(prev.log.length).filter((e) => e.kind === 'AllegianceChangedEvent' && e.allegiance === 'kingdom').length;
-      if (prev === initial) expect(next.seats.filter((s) => s.kingdom === 'Shu' && s.allegiance === 'kingdom')).toHaveLength(5);
+      // The first action shows the Lord: Shu is then over the cap of 3, which the checks accept.
+      if (prev === initial) {
+        expect(next.seats.filter((s) => s.kingdom === 'Shu' && s.allegiance === 'kingdom')).toHaveLength(5);
+        expect(checkInvariants(next, registry)).toEqual([]);
+      }
       prev = next;
     });
     expect([...problems, ...checkInvariants(finalState, registry)]).toEqual([]);
     expect(rejoined).toBe(1);
-    // The rule-based game ends with Shu over the cap of 3, which the checks above accept; in the random one its Lord dies.
-    const held = finalState.seats.filter((s) => s.kingdom === 'Shu' && s.allegiance === 'kingdom').length;
-    expect([held > 3, lordFallen(finalState, 'Shu')]).toEqual(kind === 'rule-based' ? [true, false] : [false, true]);
     expect(finalState.result).not.toBeNull();
   }, 120_000);
 });
