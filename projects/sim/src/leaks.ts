@@ -164,8 +164,8 @@ export function findEventLeaks(state: GameState, events: readonly EngineEvent[],
     }
     if (event.kind === 'CardMovedEvent' && event.card) {
       const zone = zones.get(event.toZoneId);
-      // A secret pile's owner sees what goes into it.
-      if (zone && !isFaceUpZone(zone) && !(zone.secret && zone.ownerSeatId === viewerSeatId)) {
+      // A secret pile's owner sees what goes into it, and everyone a card shown on its way to the bottom of the draw pile.
+      if (zone && !event.insteadOf && !isFaceUpZone(zone) && !(zone.secret && zone.ownerSeatId === viewerSeatId)) {
         leaks.push(`${viewerSeatId}: log CardMovedEvent into ${event.toZoneId} shows ${event.card.definitionId}`);
       }
     }

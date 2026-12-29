@@ -96,9 +96,12 @@ export interface CardMovedEvent {
   fromZoneId: string;
   toZoneId: string;
   // The card's face, only when it lands face-up (discard pile, equipment,
-  // judgment): the log is visible to every seat, so a move into a hand or the
-  // draw pile never says what the card was.
+  // judgment), or is shown on its way (`insteadOf`): the log is visible to every
+  // seat, so any other move into a hand or the draw pile never says what the card was.
   card?: CardInstance;
+  // The zone the card was heading for when its keeper's skill put it at the bottom of the
+  // draw pile instead (SkillDefinition.lostCard). Absent otherwise.
+  insteadOf?: string;
 }
 
 // A seat used a card: played it in its Play phase, or answered a pending

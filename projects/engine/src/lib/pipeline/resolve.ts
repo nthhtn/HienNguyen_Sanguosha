@@ -26,6 +26,7 @@ import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
+import { namesLostCard, withLostCards } from './lostCards';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
 import { isAway } from '../domain/away';
@@ -414,7 +415,10 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
     return { state: queueFront(cleared, [...effects, ...rewritten.after]), events: [] };
   }
 
-  const applied = isLifecycleEffect(current)
+  // The card's keeper has put it at the bottom of the draw pile: it is not where this move expects it.
+  if (namesLostCard(state, current)) return { state: queueFront(state, rewritten.after), events: [] };
+
+  const outcome = isLifecycleEffect(current)
     ? applyLifecycleEffect(state, current, ctx.registry)
     : isJudgmentStepEffect(current)
       ? applyJudgmentStepEffect(state, current, ctx.registry)
@@ -431,6 +435,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'ReduceMaxHpEffect'
             ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
+  const applied = withLostCards(state, outcome, ctx.registry);
   applied.state = withAllegiance(state, applied.state, ctx);
   const followUps = [...afterTriggerFollowUps(applied.state, applied.events, ctx), ...unequipFollowUps(state, applied.state, applied.events, ctx.registry)];
   // A chain's wave goes last: after everything the damage's follow-ups lead to.

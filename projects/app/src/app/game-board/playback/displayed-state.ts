@@ -92,7 +92,7 @@ function faceIn(zoneId: string, instanceId: string, state: GameState, target: Ga
   const there = target.zones.find((z) => z.id === zoneId);
   const inPlace = there?.cards.find((c) => c.instanceId === instanceId);
   if (isShown(inPlace)) return inPlace;
-  // An event names a card entering a hidden zone only to the owner of a secret pile.
+  // An event names a card entering a hidden zone only to the owner of a secret pile, or to all when it was shown on its way.
   if (isShown(fromEvent)) return fromEvent;
   // A hand the target shows face-up cards in is the viewer's own: a card that passed through it was seen there.
   const ownHand = there?.kind === 'hand' && there.cards.some(isShown);

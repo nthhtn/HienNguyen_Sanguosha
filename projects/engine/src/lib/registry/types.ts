@@ -373,6 +373,11 @@ export interface SkillDefinition extends Abilities {
   skipsPlayPhase?: true;
   // Spare Generals dealt to its owner's seat when Generals are chosen.
   spareGenerals?: number;
+  // While the skill is in play on a face-up General, a card of this definition that leaves its owner's hand and equipment,
+  // whatever moves it, is shown and goes to the bottom of the draw pile instead (CardMovedEvent.insteadOf). A later move
+  // that still names the card where it was heading does nothing; an effect that takes a card out of the draw pile by its
+  // id must say so (MoveCardEffect.onlyFrom).
+  lostCard?: { definitionId: string; to: 'drawPileBottom' };
   active?: ActiveSkill;
   // Reads a judgment this skill asked for (JudgmentReader 'skill').
   onJudged?(state: GameState, ctx: SkillJudgedContext, registry: ContentRegistry): unknown[];
