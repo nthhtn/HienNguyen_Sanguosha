@@ -117,9 +117,10 @@ function skillMentions(value: unknown, found: SkillMentions = { owners: [], ids:
   if (Array.isArray(value)) value.forEach((v) => skillMentions(v, found));
   else if (value !== null && typeof value === 'object') {
     if (isGeneralOwner(value as Partial<GeneralOwner>)) add(value as GeneralOwner, []);
-    // A lost skill names its General by seat and slot, in the queue and in the log.
-    const lost = value as { kind?: unknown } & Omit<GeneralOwner, 'kind'>;
-    if (lost.kind === 'LoseSkillEffect' || lost.kind === 'SkillLostEvent') add({ kind: 'general', seatId: lost.seatId, slot: lost.slot, skillId: lost.skillId }, []);
+    // A lost skill names its General by seat and slot, in the queue and in the log; so does the skill a queued reveal is for.
+    const named = value as { kind?: unknown; forAbilityId?: string } & Omit<GeneralOwner, 'kind'>;
+    if (named.kind === 'LoseSkillEffect' || named.kind === 'SkillLostEvent') add({ kind: 'general', seatId: named.seatId, slot: named.slot, skillId: named.skillId }, []);
+    if (named.kind === 'RevealGeneralEffect' && named.forAbilityId) add({ kind: 'general', seatId: named.seatId, slot: named.slot, skillId: named.forAbilityId }, []);
     const { owner, skillId, abilityId, forAbilityId, conversionId, acted } = value as { owner?: Partial<GeneralOwner> } & Partial<Record<'skillId' | 'abilityId' | 'forAbilityId' | 'conversionId' | 'acted', unknown>>;
     if (isGeneralOwner(owner)) add(owner, [abilityId, conversionId].filter((id): id is string => typeof id === 'string'));
     // A conversion with no owner beside it is left out: it may be a hidden skill's.

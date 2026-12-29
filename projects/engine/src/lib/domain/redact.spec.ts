@@ -390,6 +390,20 @@ describe('redactStateForSeat: ability keys in `acted` lists and use counters (fi
     expect(forB).toContain('seat-b:main:kingdomWars:decoy');
   });
 
+  it('masks the skill that a queued reveal is for while nothing else names it, and no longer once that General is shown', () => {
+    const state = makeState();
+    state.resolutionQueue = [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'main', forAbilityId: 'roar' }];
+    const before = JSON.stringify(state);
+    const [forA, forB] = views(state);
+    expect(forA).not.toContain('roar');
+    expect(forA).toContain('"forAbilityId":"hidden"');
+    expect(forB).toContain('"forAbilityId":"roar"');
+    expect(JSON.stringify(state)).toBe(before);
+    const seatB = state.seats.find((s) => s.id === 'seat-b')!;
+    const shown = { ...state, seats: state.seats.map((s) => (s === seatB ? { ...s, generals: { ...s.generals!, main: { ...s.generals!.main, revealed: true } } } : s)) };
+    expect(views(shown)[0]).toContain('"forAbilityId":"roar"');
+  });
+
   it('masks the use counter key in a cancellable active skill’s onSelect', () => {
     const state = makeState();
     const benevolence = { ...owner, skillId: 'benevolence' };
