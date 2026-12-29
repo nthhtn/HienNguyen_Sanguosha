@@ -240,8 +240,9 @@ const celebrity: SkillDefinition = {
 // know about the skill: the Discard Phase, a skill cost, Dismantle, a replaced Equipment card.
 type MoveStep = Extract<Effect, { kind: 'MoveCardEffect' }>;
 const ownCardZones = (state: GameState, seatId: string): string[] => [handZoneId(state, seatId), equipZoneId(state, seatId)];
+// A card his own skill put in the draw pile instead (`insteadOf`) was discarded too, but is not in the pile to be given.
 const isOwnDiscard = (event: { kind: string }, state: GameState, seatId: string, pileId: string): event is CardMovedEvent =>
-  event.kind === 'CardMovedEvent' && (event as CardMovedEvent).toZoneId === pileId && ownCardZones(state, seatId).includes((event as CardMovedEvent).fromZoneId);
+  event.kind === 'CardMovedEvent' && ((event as CardMovedEvent).insteadOf ?? (event as CardMovedEvent).toZoneId) === pileId && ownCardZones(state, seatId).includes((event as CardMovedEvent).fromZoneId);
 
 // The cards of the instance that has just ended: the unbroken run of his discards at the end of the log
 // that are still in the pile. A card he uses leaves his hand for the pile at once, right behind its
@@ -284,6 +285,8 @@ const comity: SkillDefinition = {
         if (!isOwnDiscard(event, state, owner.seatId, pileId) || !isLiving(state, owner.seatId) || otherLivingSeatIds(state, owner.seatId).length === 0) return false;
         // One effect can move several cards in one step (DiscardZoneEffect): only its last event asks.
         if (!isLastMoveOfStep(state, event)) return false;
+        // What a skill does for a card it kept from the pile comes before the next discard and ends the run: ask now.
+        if (event.insteadOf) return discardedRun(state, owner.seatId).length > 0;
         // The run goes on while the next effect in the queue is another such discard.
         const next = state.resolutionQueue?.[0] as MoveStep | undefined;
         if (next?.kind === 'MoveCardEffect' && next.toZoneId === pileId && ownCardZones(state, owner.seatId).some((z) => state.zones.find((x) => x.id === z)?.cards.some((c) => c.instanceId === next.cardInstanceId))) return false;

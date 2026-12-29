@@ -1,5 +1,7 @@
 import type { CardInstance, CardMovedEvent, GameState, SkillDefinition } from 'engine';
 import { abilityLog, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from '../generals/skills.testing';
+import { resolutionSpans } from '../resolutionSpans';
+import { blazeNotice } from '../resolutionNotices/blaze';
 import { draw, on } from './skills';
 
 // A stand-in for the Lord's skill, gained by seat-a's Main General: when he loses Dragon Phoenix it goes to the bottom of the
@@ -207,6 +209,69 @@ describe('a kept card (lostCard) leaving its keeper in the real game', () => {
     expectLost(comity, 'discardPile');
     const camps = run(at({ 'seat-a:hand': [dp] }, 'lu-xun'), [{ kind: 'DiscardZoneEffect', zoneId: 'seat-a:hand' }]);
     expect(cardsDrawn(camps).sort()).toEqual([1, 2]);
+  });
+
+  describe('with other cards that Comity may give away', () => {
+    const [x, y] = [card('x', 'sha'), card('y', 'sha')];
+    const kong = (...hand: CardInstance[]) => at({ 'seat-a:hand': hand }, 'kingdomWars:kong-rong');
+    const each = (s: GameState, ...cards: CardInstance[]) => run(s, cards.map((c) => ({ kind: 'MoveCardEffect' as const, cardInstanceId: c.instanceId, toZoneId: 'discardPile' })));
+    const given = (s: GameState) => {
+      expect(s.pendingChoice?.reason).toMatchObject({ abilityId: 'kingdomWars:comity' });
+      return choose(use(s), 'seat-b');
+    };
+
+    it.each([['before it', [x, dp]], ['after it', [dp, x]], ['on both sides of it', [x, dp, y]]])('offers those discarded %s by one effect', (_where, hand) => {
+      const s = given(run(kong(...hand), [{ kind: 'DiscardZoneEffect', zoneId: 'seat-a:hand' }]));
+      expect(handIds(s, 'seat-b')).toEqual(hand.filter((c) => c !== dp).map((c) => c.instanceId));
+      expectLost(s, 'discardPile');
+    });
+
+    it.each([['before it', [x, dp]], ['after it', [dp, x]]])('offers the one discarded %s by its own move', (_where, hand) => {
+      const s = given(each(kong(...hand), ...hand));
+      expect(handIds(s, 'seat-b')).toEqual(['x']);
+      expectLost(s, 'discardPile');
+    });
+
+    it('offers those before it and those after it apart when each has its own move', () => {
+      const first = given(each(kong(x, dp, y), x, dp, y));
+      expect(handIds(first, 'seat-b')).toEqual(['x']);
+      const s = given(first);
+      expect(handIds(s, 'seat-b')).toEqual(['x', 'y']);
+      expectLost(s, 'discardPile');
+    });
+
+    it('offers the one discarded before it in the Discard Phase, with more still owed', () => {
+      const start = at({ 'seat-a:hand': [x, dp, y, card('z', 'sha')] }, 'kingdomWars:kong-rong', { hp: { 'seat-a': 1 } });
+      const discard = (s: GameState, id: string) => act(s, { kind: 'DiscardCardAction', seatId: 'seat-a', cardInstanceId: id });
+      const s = given(discard(discard(act(start, { kind: 'EndPhaseAction', seatId: 'seat-a' }), 'x'), 'dp'));
+      expect(handIds(s, 'seat-b')).toEqual(['x']);
+      expect(s.phase).toBe('Discard');
+      expect(handIds(given(discard(s, 'y')), 'seat-b')).toEqual(expect.arrayContaining(['x', 'y']));
+    });
+  });
+
+  it('paid for Blaze: its notice names it as the discard', () => {
+    const start = at({ 'seat-a:hand': [card('t', 'blaze', 'heart', 2), dp], 'seat-b:hand': [card('b1', 'sha', 'spade', 7)] });
+    const s = select(select(play(start, 't', 'seat-b'), 'b1'), 'dp');
+    expectLost(s, 'discardPile');
+    expect(hp(s, 'seat-b')).toBe(3);
+    const [{ span }] = resolutionSpans(s.log, 0, true, (id) => id === 'blaze').spans;
+    const notice = blazeNotice.describe(span, s)!;
+    expect(notice.steps.map((step) => step.key)).toEqual(['notice.blaze.shown', 'notice.blaze.discarded']);
+    expect(notice.cards.map((c) => c.card)).toEqual([expect.objectContaining({ instanceId: 'b1' }), dp]);
+  });
+
+  it('taken for Dazzle: nothing is left to give, not even a card taken from that player before', () => {
+    const start = table(
+      { drawPile: pile, 'seat-a:hand': [card('t', 'steal', 'spade', 3), card('r1', 'peach', 'heart')], 'seat-b:hand': [], 'seat-b:equip': [dp, card('m', 'red-hare', 'heart', 5)] },
+      { generals: { 'seat-a': ['fa-zheng', 'filler-xu-huang'], 'seat-b': ['filler-xu-huang', 'zz-keeper'] } },
+    );
+    const stolen = choose(play(start, 't', 'seat-b'), 'm');
+    const s = choose(choose(select(useSkill(stolen, 'seat-a', 'dazzle'), 'r1'), 'seat-b'), 'dp');
+    expect(ids(s, 'drawPile').at(-1)).toBe('dp');
+    expect(moved(s)).toEqual([expect.objectContaining({ insteadOf: 'seat-a:hand' })]);
+    expect(s.pendingChoice).toBeUndefined();
+    expect(handIds(s, 'seat-a')).toEqual(['m']);
   });
 
   it('a dead keeper keeps nothing: his weapon is discarded with the rest', () => {
