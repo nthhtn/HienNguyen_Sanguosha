@@ -6,7 +6,7 @@ import { formationMates, withFormationCall } from '../shared/formation';
 import { exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom';
 import { damageDealtInPlayPhase, playPhaseSkipped } from '../shared/playPhase';
 import { handOf } from '../shared/queries';
-import { ask, choiceOf, discardMoves, draw, heal, hpOf, isLastMoveOfStep, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLastMoveOfStep, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
 import { isInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
@@ -118,6 +118,51 @@ const keepTheRealm: SkillDefinition = {
     const { owner } = step;
     const seatId = step.data?.['seatId'] as string;
     return isLiving(state, seatId) && isOfOwnersKingdom(state, owner, seatId, registry) ? [used(owner, 'used', seatId), draw(seatId, 1)] : [];
+  },
+};
+
+// Reign of Zhangwu (compulsory), about one weapon:
+// - When it enters the discard pile, or another player's equipment, from anywhere he takes it into his hand, ahead of any other
+//   skill that wants the card. One lying or worn there when he gets the skill stays until it moves again.
+// - When it leaves his hand and equipment, whatever moves it, it is shown and goes to the bottom of the draw pile instead
+//   (lostCard), and he draws 2. What the move was for still happens.
+// Both wait as steps, so a death in between, or a card that has moved on, leaves nothing to do.
+// Both are read off logged moves. A turn ended at once (EndTurnEffect) sweeps cards into the pile unlogged, but only an Identity
+// skill does that, and he plays in Kingdom Wars only.
+const ZHANGWU_WEAPON = 'dragon-phoenix';
+
+export const reignOfZhangwu: SkillDefinition = {
+  id: 'kingdomWars:reign-of-zhangwu',
+  compulsory: true,
+  lostCard: { definitionId: ZHANGWU_WEAPON, to: 'drawPileBottom' },
+  triggers: [
+    {
+      ...on<CardMovedEvent>('after:CardMovedEvent', {
+        condition: (state, event, owner) => {
+          if (event.card?.definitionId !== ZHANGWU_WEAPON) return false;
+          const to = state.zones.find((z) => z.id === event.toZoneId);
+          return to?.kind === 'discardPile' || (to?.kind === 'equip' && to.ownerSeatId !== owner.seatId);
+        },
+        effect: (_state, event, owner) => [skillStep(owner, 'take', { cardId: event.cardInstanceId, from: event.toZoneId })],
+      }),
+      beforeSkills: true,
+    },
+    {
+      ...on<CardMovedEvent>('after:CardMovedEvent', {
+        condition: (state, event, owner) =>
+          !!event.insteadOf && event.card?.definitionId === ZHANGWU_WEAPON && [handZoneId(state, owner.seatId), equipZoneId(state, owner.seatId)].includes(event.fromZoneId),
+        effect: (_state, _event, owner) => [skillStep(owner, 'draw')],
+      }),
+      beforeSkills: true,
+    },
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    if (step.step === 'draw') return [used(owner), draw(owner.seatId, 2)];
+    const { cardId, from } = step.data as { cardId: string; from: string };
+    const stillThere = state.zones.some((z) => z.id === from && z.cards.some((c) => c.instanceId === cardId));
+    return stillThere ? [used(owner), { kind: 'MoveCardEffect', cardInstanceId: cardId, toZoneId: handZoneId(state, owner.seatId), onlyFrom: from }] : [];
   },
 };
 

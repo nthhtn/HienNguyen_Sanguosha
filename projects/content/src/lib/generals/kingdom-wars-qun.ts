@@ -239,6 +239,7 @@ const celebrity: SkillDefinition = {
 // the run (`onlyFrom` leaves any card that has since gone elsewhere alone), so no discard path needs to
 // know about the skill: the Discard Phase, a skill cost, Dismantle, a replaced Equipment card.
 type MoveStep = Extract<Effect, { kind: 'MoveCardEffect' }>;
+type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
 const ownCardZones = (state: GameState, seatId: string): string[] => [handZoneId(state, seatId), equipZoneId(state, seatId)];
 // A card his own skill put in the draw pile instead (`insteadOf`) was discarded too, but is not in the pile to be given.
 const isOwnDiscard = (event: { kind: string }, state: GameState, seatId: string, pileId: string): event is CardMovedEvent =>
@@ -248,11 +249,14 @@ const isOwnDiscard = (event: { kind: string }, state: GameState, seatId: string,
 // that are still in the pile. A card he uses leaves his hand for the pile at once, right behind its
 // CardPlayedEvent, so the cards that event names are left out: using a card is not discarding it.
 // So is a card cancelled before it did anything (cancelledAsUsed), which goes there only then.
+// Another skill's taking of one of them at once does not end the run (takenAtOnce).
 const discardedRun = (state: GameState, seatId: string): string[] => {
   const pile = requireZoneOfKind(state.zones, 'discardPile');
   const run: string[] = [];
   let i = state.log.length - 1;
-  for (; i >= 0 && isOwnDiscard(state.log[i], state, seatId, pile.id); i--) {
+  for (; i >= 0; i--) {
+    if (takenAtOnce(state, i, seatId, pile.id)) i -= 2;
+    if (!isOwnDiscard(state.log[i], state, seatId, pile.id)) break;
     const { cardInstanceId } = state.log[i] as CardMovedEvent;
     if (pile.cards.some((c) => c.instanceId === cardInstanceId)) run.unshift(cardInstanceId);
   }
@@ -260,6 +264,17 @@ const discardedRun = (state: GameState, seatId: string): string[] => {
   const usedIds = before?.kind === 'CardPlayedEvent' ? before.card.physical.map((c) => c.instanceId) : [];
   return run.filter((id) => !usedIds.includes(id) && !cancelledAsUsed(state, id));
 };
+
+// Whether log entry `at` is a skill taking a card back from the pile right behind the discards of his that put it there, with
+// nothing between but the line that names the skill (a compulsory skill that goes first: Reign of Zhangwu).
+function takenAtOnce(state: GameState, at: number, seatId: string, pileId: string): boolean {
+  const taken = state.log[at];
+  if (taken?.kind !== 'CardMovedEvent' || taken.fromZoneId !== pileId || state.log[at - 1]?.kind !== 'AbilityUsedEvent') return false;
+  for (let i = at - 2; i >= 0 && isOwnDiscard(state.log[i], state, seatId, pileId); i--) {
+    if ((state.log[i] as CardMovedEvent).cardInstanceId === taken.cardInstanceId) return true;
+  }
+  return false;
+}
 
 // Whether the last move of `cardInstanceId` took it to the pile as a card he used that was cancelled: since its CardPlayedEvent
 // it has moved once only, and an ability has logged that it cancelled that card.
@@ -275,6 +290,14 @@ function cancelledAsUsed(state: GameState, cardInstanceId: string): boolean {
   }
   return false;
 }
+
+const lastMoveOf = (state: GameState, cardInstanceId: string): CardMovedEvent | undefined => {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const event = state.log[i];
+    if (event.kind === 'CardMovedEvent' && event.cardInstanceId === cardInstanceId) return event;
+  }
+  return undefined;
+};
 
 const comity: SkillDefinition = {
   id: 'kingdomWars:comity',
@@ -295,6 +318,17 @@ const comity: SkillDefinition = {
         return discardedRun(state, owner.seatId).length > 0;
       },
       effect: (state, _event, owner) => [ask(owner, [skillStep(owner, 'pick', { cardIds: discardedRun(state, owner.seatId) })])],
+    }),
+    // His own ask, once a skill that goes first has taken every card it is about: there is nothing to ask.
+    on<AskUse>('before:AskUseEffect', {
+      condition: (state, asked, owner) => {
+        const [step] = asked.effects;
+        if (asked.owner.kind !== 'general' || abilityKey(asked.owner) !== abilityKey(owner) || step?.kind !== 'SkillStepEffect') return false;
+        const { id: pileId } = requireZoneOfKind(state.zones, 'discardPile');
+        const cardIds = (step.data?.['cardIds'] as string[] | undefined) ?? [];
+        return cardIds.length > 0 && cardIds.every((id) => lastMoveOf(state, id)?.fromZoneId === pileId);
+      },
+      effect: () => [],
     }),
   ],
   onStep: (state, step) => {
@@ -516,7 +550,6 @@ const thousandIllusions: SkillDefinition = {
 // damage, whether or not the Wine was cancelled.
 const POISONED_WINE = 'kingdomWars:poisoned-wine';
 const POISON: UsedCard = { as: 'wine', colour: 'none', physical: [] };
-type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
 // Whether she can poison `target`: she lives with her General's skills and a hand card, and the target lives.
 const canPoison = (state: GameState, { seatId, slot }: GeneralOwner, target: string) => {
   const her = state.seats.find((s) => s.id === seatId)!;
