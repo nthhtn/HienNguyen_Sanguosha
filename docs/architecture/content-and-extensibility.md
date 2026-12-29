@@ -123,10 +123,14 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
 - **Formation helpers.** All count seats live and skip the eliminated and those away from the table:
   - `formationOf` and `besiegersOf` (`shared/kingdom.ts`) give a seat's row and the two seats besieging it.
   - `formationMates` and `besiegedSeatIds` (`shared/formation.ts`) give the others in its row, and the seats to mark on the board.
-- **Table-wide modifiers.** Two let a skill reach other seats, each told its owner:
+- **Table-wide modifiers.** Three let a skill reach other seats, each told its owner:
   - `distanceTo` adds to the distance between any two seats.
   - `doubleShanFor` makes a Sha need two Shan.
+  - `strengthensKingdom` strengthens certain skills of everyone showing its owner's Kingdom (Bestowed Command's Five Tigers Banner).
   - `activeWithModifier` (`shared/abilities.ts`) finds them and skips seats that cannot have one. A new source of skills or abilities must also be covered by its checks, `mayHaveInSkills` and `wornWithModifier`.
+- **Strengthened skills.** A skill with a stronger version carries `strongerVersion` and reads `isStrengthened` (`shared/strengthened.ts`) itself, wherever it is held:
+  - `strengthenedSkillIds` lists a seat's skills that use it now, for the board.
+  - `strengthenedSkillText` gives the text, by skill id. A hint or judgment rule that differs has the key `<id>/strengthened`.
 - **Shared rules the Generals brought**, for the next ones to reuse:
   - **`afterSurvivedDamage`** (`shared/survivedDamage.ts`): "When a player takes damage and survives", asked after a rescue too.
   - **`isOfOwnersKingdom`** (`shared/kingdom.ts`): Of the owner's Kingdom, himself included. Check it again after his reveal.

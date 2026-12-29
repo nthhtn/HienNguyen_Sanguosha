@@ -27,7 +27,7 @@ export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,
   cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText, modeSkillText,
-  reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText,
+  reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText, strengthenedSkillText,
 } from './lib/display';
 export type {
   KingdomWarsGeneralDisplayData, KingdomWarsGeneralTranslation, CardDisplayData, CardTranslation, GeneralDisplayData, GeneralTranslation, JudgmentOutcomeNames,
@@ -41,6 +41,7 @@ export { seatGender } from './lib/shared/gender';
 export { besiegersOf, bigKingdoms, kingdomHasRoom, kingdomSize, livingLordOf, lordFallen, seatsOfSize } from './lib/shared/kingdom';
 export type { KingdomSize } from './lib/shared/kingdom';
 export { besiegedSeatIds, FORMATION_CALL_OPTIONS, formationMates, isFormationCallChoice, withFormationCall } from './lib/shared/formation';
+export { isStrengthened, strengthenedSkillIds } from './lib/shared/strengthened';
 export { equipSlotOf } from './lib/cards/equipment';
 export { isRecast, isRecastPlay } from './lib/cards/chains';
 export * from './lib/wiki';

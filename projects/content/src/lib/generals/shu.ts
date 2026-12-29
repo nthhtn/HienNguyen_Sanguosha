@@ -1,7 +1,8 @@
 import type { CardInstance, CardPlayedEvent, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
-import { abilityUseKey, drawPileTop, isInPlay, skillsInPlay } from 'engine';
+import { abilityUseKey, drawPileTop, isInPlay, sameAbilityOwner, skillsInPlay } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
-import { colourFor } from '../shared/suits';
+import { colourFor, suitOf } from '../shared/suits';
+import { isStrengthened } from '../shared/strengthened';
 import type { GeneralSkillSet } from './types';
 import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { handOf, isShaCard } from '../shared/queries';
@@ -15,8 +16,8 @@ import { ask, draw, heal, on, otherLivingSeatIds, reasonOf, selectionOf, skillSt
 
 const red = (card: CardInstance, state: GameState, seatId: string, registry: ContentRegistry) => colourFor(state, seatId, card, registry) === 'red';
 
-// Roar (compulsory): there is no limit on how many Sha you play.
-export const roar: SkillDefinition = { id: 'roar', compulsory: true, modifiers: { shaLimit: Number.POSITIVE_INFINITY } };
+// Roar (compulsory): there is no limit on how many Sha you play. Strengthened: your Sha also ignores armor.
+export const roar: SkillDefinition = { id: 'roar', compulsory: true, strongerVersion: true, modifiers: { shaLimit: Number.POSITIVE_INFINITY, ignoresArmorWhen: isStrengthened } };
 
 // Horsemanship (compulsory): your distance to every other seat is 1 smaller, never below 1.
 // Attack range is unchanged.
@@ -40,18 +41,27 @@ export const emptyCity = makeEmptyCity(false);
 export const wondrousTalent: SkillDefinition = { id: 'wondrous-talent', compulsory: true, modifiers: { toolsIgnoreDistance: true } };
 
 // Fighting Saint (conversion, play and respond): any red hand card as a Sha.
-// An equipped card stays equipped.
+// An equipped card stays equipped. Strengthened: any hand card.
 export const fightingSaint: SkillDefinition = {
   id: 'fighting-saint',
-  conversions: [{ id: 'fighting-saint', as: 'sha', cards: 1, accepts: red, when: 'both' }],
+  strongerVersion: true,
+  conversions: [{ id: 'fighting-saint', as: 'sha', cards: 1, accepts: (c, state, seatId, registry) => red(c, state, seatId, registry) || isStrengthened(state, seatId, registry), when: 'both' }],
 };
 
-// Dragon Courage (conversion, play and respond): a Shan as a Sha, and a Sha as a Shan.
+// Dragon Courage (conversion, play and respond): a Shan as a Sha, and a Sha as a Shan. Strengthened: each time, you draw 1
+// card (compulsory), before the card made resolves.
 export const dragonCourage: SkillDefinition = {
   id: 'dragon-courage',
+  strongerVersion: true,
   conversions: [
     { id: 'shan-as-sha', as: 'sha', cards: 1, accepts: (c) => c.definitionId === 'shan', when: 'both' },
     { id: 'sha-as-shan', as: 'shan', cards: 1, accepts: (c, _state, _seatId, registry) => isShaCard(registry, c.definitionId), when: 'respond' },
+  ],
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      condition: (state, event, owner, registry) => !!event.card.via && sameAbilityOwner(event.card.via.owner, owner) && isStrengthened(state, owner.seatId, registry),
+      effect: (_state, _event, owner) => [used(owner), draw(owner.seatId, 1)],
+    }),
   ],
 };
 
@@ -79,12 +89,13 @@ export const gatheringWisdom: SkillDefinition = makeGatheringWisdom(true);
 
 // Iron Cavalry (may): after you target a seat with a Sha, you may judge. On
 // red, that seat can't play a Shan against this Sha (Eight Trigrams included).
-// A red judgment (as the owner counts suits) makes the Sha unblockable.
+// A red judgment (as the owner counts suits) makes the Sha unblockable. Strengthened: any suit but spade.
 export const ironCavalryOutcome = (state: GameState, ownerSeatId: string, judged: CardInstance, registry: ContentRegistry): 'unblockable' | 'none' =>
-  colourFor(state, ownerSeatId, judged, registry) === 'red' ? 'unblockable' : 'none';
+  colourFor(state, ownerSeatId, judged, registry) === 'red' || (suitOf(state, ownerSeatId, judged, registry) !== 'spade' && isStrengthened(state, ownerSeatId, registry)) ? 'unblockable' : 'none';
 
 export const ironCavalry: SkillDefinition = {
   id: 'iron-cavalry',
+  strongerVersion: true,
   triggers: [
     atStep(['sha-targeted'], {
       condition: (_state, step, owner) => owner.kind === 'general' && step.userSeatId === owner.seatId,

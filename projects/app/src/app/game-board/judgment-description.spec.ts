@@ -25,6 +25,31 @@ describe('judgmentDescription', () => {
     expect(source.kind === 'skill' && source.skillText).toBeTruthy();
   });
 
+  it('a skill strengthened by a banner shows its stronger text, rule and outcome', () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-1', slot: 'main' as const, skillId: 'iron-cavalry' };
+    const withBanner = {
+      ...registry,
+      generals: new Map([...registry.generals, ['kingdomWars:cao-hong', { id: 'kingdomWars:cao-hong', kingdom: 'Shu' as const, maxHp: 4, skills: [{ id: 't-banner', compulsory: true, modifiers: { strengthensKingdom: true as const } }] }]]),
+    };
+    const base = table(view(skillReader(owner), 'seat-1', card('j', 'club', 5)));
+    const state = {
+      ...base,
+      seats: base.seats.map((s) => ({ ...s, kingdom: 'Shu' as const, generals: { ...s.generals!, main: { generalDefinitionId: s.id === 'seat-1' ? 'ma-chao' : 'kingdomWars:cao-hong', revealed: true } } })),
+    };
+    const said = (r: typeof registry) => {
+      const d = judgmentDescription(publicOf(state), r, englishTranslator)!;
+      return { rule: d.rule, outcome: d.outcome, text: d.source.kind === 'skill' ? d.source.skillText : null };
+    };
+    expect(said(withBanner)).toEqual({
+      rule: 'Anything but a spade means the Sha cannot be dodged.',
+      outcome: 'The Slash cannot be dodged',
+      text: 'When your Sha targets a player, you may judge. If the result is not a spade, they cannot use Shan against this Sha.',
+    });
+    const plain = said(registry);
+    expect(plain).toMatchObject({ rule: 'A red card means the Sha cannot be dodged.', outcome: 'The Slash can still be dodged' });
+    expect(plain.text).toMatch(/red/);
+  });
+
   it('a card judgment names the card and the judged seat, in the judged seat’s force', () => {
     const description = describeIt(table(view(cardReader('lightning'), 'seat-1', card('j', 'spade', 5))));
     expect(description).toMatchObject({ force: 'Shu', judgedSeatName: 'Bo', affectedSeatName: 'Bo', source: { kind: 'card', cardName: 'Lightning', seatName: 'Bo' } });

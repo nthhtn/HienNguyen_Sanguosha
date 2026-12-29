@@ -1,4 +1,4 @@
-import { baseSkillId, equipSlotOf, wouldStop } from 'content';
+import { baseSkillId, equipSlotOf, isStrengthened, wouldStop } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
@@ -65,15 +65,15 @@ export function genderOf(seat: Seat, registry: ContentRegistry): 'male' | 'femal
 }
 
 // Whether a judgment card is good for the judged seat, by what reads it; null for a reader the bot doesn't know.
-function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
+function goodForJudged(view: GameState, judgment: Judgment, card: CardInstance, registry: ContentRegistry): boolean | null {
   const reader = judgment.reader.kind === 'card' ? judgment.reader.card.as : judgment.reader.owner.skillId;
   switch (baseSkillId(reader)) {
     case 'capture': return card.suit === 'heart';
     case 'starvation': return card.suit === 'club';
     case 'lightning': return !(card.suit === 'spade' && card.rank >= 2 && card.rank <= 9);
     case 'eight-trigrams':
-    case 'eight-arrays':
-    case 'iron-cavalry': return colourOf(card) === 'red';
+    case 'eight-arrays': return colourOf(card) === 'red';
+    case 'iron-cavalry': return colourOf(card) === 'red' || (card.suit !== 'spade' && isStrengthened(view, judgment.seatId, registry));
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
     case 'secret-plan':
@@ -93,7 +93,7 @@ const SAVES_FROM = new Set(['lightning', 'capture', 'starvation']);
 // non-ally, with the least useful card that flips the outcome.
 export function devilCard(view: GameState, me: Seat, judgment: Judgment, registry: ContentRegistry, candidates: string[] = handCards(view, me).map((c) => c.instanceId), rank?: TargetRanker): string | null {
   const judged = view.seats.find((s) => s.id === judgment.seatId);
-  const now = goodForJudged(judgment, judgment.card);
+  const now = goodForJudged(view, judgment, judgment.card, registry);
   if (!judged || now === null) return null;
   const wantGood = judged.id === me.id || isAlly(me, judged, view);
   if (wantGood && !(judgment.reader.kind === 'card' && SAVES_FROM.has(judgment.reader.card.as))) return null;
@@ -101,7 +101,7 @@ export function devilCard(view: GameState, me: Seat, judgment: Judgment, registr
   if (!wantGood && !mayHarm(view, me, judged, rank)) return null;
   if (now === wantGood) return null;
   const cards = view.zones.flatMap((z) => z.cards).filter((c) => candidates.includes(c.instanceId));
-  const flips = cards.filter((c) => goodForJudged(judgment, c) === wantGood).map((c) => c.instanceId);
+  const flips = cards.filter((c) => goodForJudged(view, judgment, c, registry) === wantGood).map((c) => c.instanceId);
   return flips.length > 0 ? leastUseful(view, registry, flips)[0] : null;
 }
 
@@ -175,7 +175,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Chastity: flip a second card only when the first is known to be bad for her.
     case 'chastity': {
       const judging = view.judgmentView;
-      return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
+      return !!judging && goodForJudged(view, { seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card, registry) === false;
     }
     // Strong Wine: a token for an ally or himself, never for a foe; setting tokens aside is always fine.
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase), and never one on one:

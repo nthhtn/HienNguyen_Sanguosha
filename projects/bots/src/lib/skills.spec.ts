@@ -204,6 +204,19 @@ describe('Devil', () => {
     expect(picked(decide(asking(table({ 'seat-a:hand': hand }), 'devil', 'seat-b', [tyrant('club')])))).toBe('decline');
   });
 
+  it('reads an Iron Calvary judgment strengthened by a banner: only a spade spares the target', () => {
+    registry.generals.set('t-lord', { id: 't-lord', kingdom: 'Wu', maxHp: 4, skills: [{ id: 't-banner', compulsory: true, modifiers: { strengthensKingdom: true } }] });
+    const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'iron-cavalry' };
+    const judged = (suit: 'heart' | 'club'): Effect => ({ kind: 'JudgmentShownEffect', judgment: { seatId: 'seat-b', reader: { kind: 'skill', owner }, card: card('j', 'sha', suit, 9) }, acted: ['seat-a'] });
+    const asked = (suit: 'heart' | 'club', id: string, lord: boolean, cards: CardInstance[]) =>
+      picked(decide(asking(table({ 'seat-a:hand': cards }, { kingdoms: { 'seat-b': 'Wu' }, ...(lord ? { generals: { 'seat-c': ['t-lord', 'filler-lu-su'] } } : {}) }), id, 'seat-b', [judged(suit)])));
+    const club = [card('c', 'shan', 'club', 2)];
+    const spade = [card('k', 'sha', 'spade', 3)];
+    // Without it a club spoils a foe's red judgment, and a club already up needs no change.
+    expect([asked('heart', 'devil', false, club), asked('club', 'devil', false, spade)]).toEqual(['use', 'decline']);
+    expect([asked('heart', 'devil', true, club), asked('club', 'devil', true, spade)]).toEqual(['decline', 'use']);
+  });
+
   it('a Sun Ce asked whether to refuse a Takeover never refuses', () => {
     expect(picked(decide(asking(table(), 'takeover', 'seat-b')))).toBe('use');
   });

@@ -121,6 +121,10 @@ const keepTheRealm: SkillDefinition = {
   },
 };
 
+// Bestowed Command (Lord skill, compulsory): while its owner lives and has it, every living player showing his Kingdom, himself
+// included, uses the stronger version of the skills that have one (the Five Tigers Banner). Those skills read it themselves.
+export const bestowedCommand: SkillDefinition = { id: 'kingdomWars:bestowed-command', compulsory: true, modifiers: { strengthensKingdom: true } };
+
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {

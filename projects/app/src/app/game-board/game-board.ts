@@ -1143,7 +1143,7 @@ export class GameBoard {
     const choice = visible?.pendingChoice;
     if (this.choiceDialogFor === choiceId || !visible || !choice || !seatId) return;
     // A "may": the Ask window instead.
-    const ask = describeAsk(visible, seatId, this.legalActions(), this.i18n.translator);
+    const ask = describeAsk(visible, seatId, this.legalActions(), this.i18n.translator, this.gameService.registry);
     if (ask) {
       this.choiceDialogFor = choiceId;
       const ref = openForceDialog<AskDialog, AskDialogData, Action>(this.dialog, AskDialog, this.viewerForce(), { data: { description: ask }, width: 'min(92vw, 480px)', disableClose: true });

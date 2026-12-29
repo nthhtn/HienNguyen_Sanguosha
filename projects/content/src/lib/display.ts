@@ -210,6 +210,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:envious-moon': 'Draw 1 card',
   'kingdomWars:warrior-lady': 'Draw 2 cards',
   'iron-cavalry': "Judge: on red, {target} can't play a Dodge against this Slash",
+  'iron-cavalry/strengthened': "Judge: unless it is a spade, {target} can't play a Dodge against this Slash",
   astrology: 'Look at the top cards of the draw pile and put them back in any order',
   displace: 'Discard 1 card to move the Slash to another seat in your attack range',
   'self-restraint': 'Skip your Discard Phase',
@@ -353,7 +354,13 @@ const ABILITY_HINTS: Record<string, string> = {
   'defense-strategy': 'Show a hand card: the damage source discards a card of another type, or you recover 1 HP',
 };
 
-export function abilityHint(abilityId: string, locale = 'en'): string | null {
+// The key of the text an ability shows instead while it is strengthened, when it differs.
+const strengthenedKey = (id: string) => `${id}/strengthened`;
+
+// `strengthened`: the ability uses its stronger version (strengthenedSkillIds).
+export function abilityHint(abilityId: string, locale = 'en', strengthened = false): string | null {
+  const stronger = strengthened ? abilityHint(strengthenedKey(abilityId), locale) : null;
+  if (stronger !== null) return stronger;
   return lookupWithBase(proseOf(locale)?.hints, abilityId) ?? lookupWithBase(ABILITY_HINTS, abilityId) ?? null;
 }
 
@@ -592,6 +599,20 @@ export function modeSkillText(abilityId: string, locale = 'en'): string | null {
   return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
 }
 
+// The effect text of each skill's stronger version (SkillDefinition.strongerVersion), by skill id, whichever General holds it.
+const STRENGTHENED_SKILL_TEXTS: Record<string, string> = {
+  'fighting-saint': 'You may use or play any hand card as a Sha.',
+  roar: "You may use any number of Sha. Your Sha ignores the target's armor.",
+  'dragon-courage': 'You may use or play a Sha as a Shan and the reverse. Each time you do, draw 1 card.',
+  'strong-bow': 'As before, and your attack range is 1 more.',
+  'iron-cavalry': 'When your Sha targets a player, you may judge. If the result is not a spade, they cannot use Shan against this Sha.',
+};
+
+// The effect text of a skill's stronger version, in a language; null for a skill that has none.
+export function strengthenedSkillText(skillId: string, locale = 'en'): string | null {
+  return lookup(proseOf(locale)?.strengthenedSkills, skillId) ?? lookup(STRENGTHENED_SKILL_TEXTS, skillId) ?? null;
+}
+
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 // The name of an ability, for any text: a worn card's name, else a skill's
@@ -715,6 +736,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'river-goddess': 'A black card is kept and the judging goes on. A red card ends it.',
   'kingdomWars:goddess-luo': 'A black card is set aside and the judging goes on. A red card ends it.',
   'iron-cavalry': 'A red card means the Sha cannot be dodged.',
+  'iron-cavalry/strengthened': 'Anything but a spade means the Sha cannot be dodged.',
   'lightning-strike': 'A spade deals 2 thunder damage.',
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
@@ -727,7 +749,10 @@ const JUDGMENT_RULES: Record<string, string> = {
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 
-export function judgmentRuleText(readerId: string, locale = 'en'): string | null {
+// `strengthened`: the reading skill uses its stronger version (strengthenedSkillIds).
+export function judgmentRuleText(readerId: string, locale = 'en', strengthened = false): string | null {
+  const stronger = strengthened ? judgmentRuleText(strengthenedKey(readerId), locale) : null;
+  if (stronger !== null) return stronger;
   return lookup(proseOf(locale)?.judgmentRules, readerId) ?? lookup(JUDGMENT_RULES, readerId) ?? null;
 }
 
@@ -755,6 +780,7 @@ export const ENGLISH_PROSE = {
   judgmentRules: JUDGMENT_RULES,
   modeSkillNames: MODE_SKILL_NAMES,
   modeSkillTexts: MODE_SKILL_TEXTS,
+  strengthenedSkills: STRENGTHENED_SKILL_TEXTS,
 };
 
 // One language's prose, shaped like the English tables above.
@@ -774,6 +800,7 @@ interface Prose {
   judgmentRules: Record<string, string>;
   modeSkillNames: Record<string, string>;
   modeSkillTexts: Record<string, string>;
+  strengthenedSkills: Record<string, string>;
 }
 
 // Languages other than English that have prose; any other locale reads English.

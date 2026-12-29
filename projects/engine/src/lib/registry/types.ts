@@ -210,6 +210,8 @@ export interface AbilityModifiers {
   extraFireShaTargets?: number;
   // The wearer's Sha ignores the target's armour (Black Pommel).
   ignoresArmor?: boolean;
+  // The same while the game says so (Roar strengthened by a Lord's banner).
+  ignoresArmorWhen?(state: GameState, seatId: string, registry: ContentRegistry): boolean;
   // Card ids that can't target the wearer (Wood Armor: Barbarians, Hail of Arrows).
   untargetableBy?: string[];
   // Card ids the owner can't use as themselves (Forbid Drink: Wine), read by those cards' own play and answer checks.
@@ -223,7 +225,7 @@ export interface AbilityModifiers {
   // Added to every other seat's distance to the owner, from the seat's view (Flying Shadow: +1, as a defensive horse).
   distanceToMe?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
-  attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
+  attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string, registry: ContentRegistry): number;
   // Whether this ability puts `targetSeatId` within `attackerSeatId`'s attack range whatever the distance (Imperial Command).
   putsInRange?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string, registry: ContentRegistry): boolean;
   // Added to the distance from one seat to another, whoever they are (a formation's +1 for those outside it).
@@ -258,6 +260,9 @@ export interface AbilityModifiers {
   doubleShanFor?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string): boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
+  // Players showing the owner's Kingdom, the owner included, use the stronger version of the skills that have one
+  // (SkillDefinition.strongerVersion).
+  strengthensKingdom?: true;
   // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
   shaBlocksReveals?: true;
   // A Sha its wearer uses may take any number of targets whose Kingdoms all differ, and a target that dodges it ends it
@@ -352,6 +357,9 @@ export interface SkillDefinition extends Abilities {
   compulsory?: boolean;
   slotOnly?: 'main' | 'deputy'; // In the other slot the skill does not exist.
   halfHpCost?: true; // Only beside slotOnly. In its slot, its General counts half an HP less.
+  // The skill has a stronger version, which it uses while a `strengthensKingdom` ability reaches its owner. The skill reads
+  // that itself; the mark tells the board which skills to show as strengthened.
+  strongerVersion?: true;
   // A skill that works through where players sit: a row of one Kingdom, or a siege. In play only while its General is
   // face up and at least 4 players are alive (FORMATION_MIN_LIVING); it never asks to reveal.
   formation?: 'row' | 'siege';
