@@ -85,7 +85,7 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 // Generals whose skin has no death voice file yet.
 // The OKF Generals but Xu Sheng play their Kingdom's cry: they have a skin but no recording, except Ma Dai, whose file
 // (shu/madai) ships unused.
-// Jiang Wan & Fei Yi and Lord Liu Bei have neither a skin nor a voice; the Lord never uses Liu Bei's.
+// Jiang Wan & Fei Yi and Lord Liu Bei have no recording either; the Lord never uses Liu Bei's.
 // The two Hulao Gate entries are pictures of Lü Bu's forms, not Generals.
 const NO_DEATH_VOICE = new Set([
   'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
@@ -97,18 +97,11 @@ const NO_DEATH_VOICE = new Set([
   'hulao-lu-bu', 'hulao-lu-bu-enraged', 'jiang-wan-and-fei-yi', 'lord-liu-bei',
 ]);
 
-// Generals with a death voice and no skin: the voice file's <force>/<pinyin>. A General with a skin needs no entry here.
-const VOICES_WITHOUT_SKIN: Record<string, string> = {
-  'cao-hong': 'wei/caohong',
-  'jiang-qin': 'wu/jiangqin',
-  'empress-he': 'qun/hetaihou',
-};
-
 // A General's death voice: /audio/death/generals/<force>/<pinyin>.ogg, named like its skin
 // (Cao Cao: wei/caocao.ogg). Null for a General with no recording.
 export function generalDeathVoiceUrl(id: string): string | null {
   const base = baseGeneralId(id);
-  const file = GENERAL_SKINS[base] ?? VOICES_WITHOUT_SKIN[base];
+  const file = GENERAL_SKINS[base];
   if (!file || NO_DEATH_VOICE.has(base)) return null;
   return `/${assetFile(`audio/death/generals/${file}`)}`;
 }

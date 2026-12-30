@@ -100,9 +100,8 @@ describe('generalDeathVoiceUrl', () => {
     ['cao-hong', 'wei/caohong'],
     ['jiang-qin', 'wu/jiangqin'],
     ['empress-he', 'qun/hetaihou'],
-  ])('finds the voice of %s, who has no skin', (id, file) => {
-    expect(generalSkinForce(id)).toBeNull();
-    expect(generalSkinUrl(kingdomWarsGeneralId(id))).toBe(GENERAL_PLACEHOLDER_ART_URL);
+  ])('finds the portrait and the voice of %s under one name', (id, file) => {
+    expect(generalSkinUrl(kingdomWarsGeneralId(id))).toBe(`/images/generals/skins/classic/${file}.webp`);
     expect(generalDeathVoiceUrl(kingdomWarsGeneralId(id))).toBe(`/audio/death/generals/${file}.ogg`);
   });
 
@@ -211,10 +210,15 @@ describe('Kingdom Wars General art', () => {
     }
   });
 
-  it('ships the picture and the death voice a pack General has an entry for; without either it shows the placeholder and is silent', () => {
+  it('gives Lord Liu Bei a portrait of his own, not Liu Bei’s', () => {
+    expect(generalSkinUrl(kingdomWarsGeneralId('lord-liu-bei'))).toBe('/images/generals/skins/classic/shu/lordliubei.webp');
+    expect(generalSkinUrl(kingdomWarsGeneralId('liu-bei'))).toBe('/images/generals/skins/classic/shu/liubei.webp');
+  });
+
+  it('ships the picture and the death voice every pack General has an entry for; without a voice it is silent', () => {
     const pack = kingdomWarsGeneralRecords().filter((g) => g.pack).map((g) => g.id);
     const drawn = pack.filter((id) => generalSkinUrl(kingdomWarsGeneralId(id)) !== GENERAL_PLACEHOLDER_ART_URL);
-    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn).toEqual(pack);
     const missing = drawn.flatMap((id) => {
       const voice = generalDeathVoiceUrl(kingdomWarsGeneralId(id));
       return [generalSkinUrl(kingdomWarsGeneralId(id))!.replace('/images/', ''), ...(voice ? [voice.slice(1)] : [])].filter((file) => !existsSync(join(__dirname, '../../assets', file)));

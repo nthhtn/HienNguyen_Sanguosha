@@ -581,29 +581,30 @@ Left by Identity work, but not specific to it.
 ### Before the pack is switched on
 
 - **What is missing.** No more building. Before players get the pack:
-  - The missing pictures, two missing voices and the native Vietnamese review, each below.
+  - The missing picture of Dragon Phoenix, two missing voices and the native Vietnamese review, each below.
   - What nobody has seen in the running app yet: "The pack was judged only partly in a real game", below.
   - A decision about "Lord Liu Bei wins too often in bot games", below.
   - The decision to switch it on: `PACKS.formation.production` is still false.
 - **Why it waits.**
-  - The pictures come from the developer, who chose on 2026-12-30 to leave them for later.
+  - The developer chose on 2026-12-30 to leave the picture of Dragon Phoenix for later.
 - **Revisit when.**
-  - The pictures arrive, or the developer wants the pack in production.
+  - The picture arrives, or the developer wants the pack in production.
 
 ### Pictures, voices and films of the 8 Generals and the Lord
 
 - **What is missing.**
   - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
-  - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
+  - **Voices.** A General without a voice has its Kingdom's cry when it dies.
+  - **Pictures.** All 9 Generals have one. The five added on 2026-12-30 come from the QSanguosha Hegemony project, which shares its materials under CC BY-NC-ND 4.0 (credit, no commercial use, no altered versions). The art itself belongs to its publisher and artists. `assets-src/manifest.json` records each source.
   - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead. The picture check in `assets.spec.ts` lists it as the one exception.
 
 | General | Picture | Death voice |
 |---|---|---|
 | Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
 | Xu Sheng | Identity's | His own, in both decks |
-| Cao Hong, Jiang Qin, Empress He | Missing | Their own (`VOICES_WITHOUT_SKIN`) |
-| Jiang Wan & Fei Yi | Missing | Missing |
-| Lord Liu Bei | Missing | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
+| Cao Hong, Jiang Qin, Empress He | Their own | Their own |
+| Jiang Wan & Fei Yi | Their own | Missing |
+| Lord Liu Bei | His own, not Liu Bei's | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
 
 - **Why it waits.**
   - The developer supplies the pictures and voices.

@@ -59,14 +59,15 @@ describe('The Kingdom Wars Generals page', () => {
     expect([...el.querySelectorAll('article.entry[data-id="jiang-qin"] .trait')].map((t) => text(t))).toEqual(['Formation Skill']);
   });
 
-  it('lists Lord Liu Bei apart from Liu Bei in a development build: placeholder picture, no voice, tags and partners', async () => {
+  it('lists Lord Liu Bei apart from Liu Bei in a development build: his own picture, no voice, tags and partners', async () => {
     expect(entryIds(await open('/wiki/kingdom-wars/generals?tab=shu'))).not.toContain('lord-liu-bei');
     TestBed.resetTestingModule();
     const el = await open('/wiki/kingdom-wars/generals?tab=shu', []);
     expect(entryIds(el)).toEqual(expect.arrayContaining(['liu-bei', 'lord-liu-bei']));
     const lord = el.querySelector('article.entry[data-id="lord-liu-bei"]')!;
     expect(text(lord.querySelector('h4 .name'))).toBe('Lord Liu Bei');
-    expect(text(lord.querySelector('.card-art-placeholder'))).toBe('Lord Liu Bei');
+    expect(lord.querySelector('.card-art-placeholder')).toBeNull();
+    expect(lord.querySelector('app-card-art img')!.getAttribute('src')).toContain('/classic/shu/lordliubei.webp');
     expect(lord.querySelector('.voices')).toBeNull();
     expect([...lord.querySelectorAll('.trait')].map((t) => text(t))).toEqual(['Locked', 'Lord Skill', 'Locked', 'Limited']);
     expect(text(lord.querySelector('.partners li'))).toBe('Every Shu General');

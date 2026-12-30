@@ -121,6 +121,14 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-cao-chong",
     "width": 355
   },
+  "cao-hong": {
+    "artSourceUrl": "https://wiki.biligame.com/sgsol/%E6%9B%B9%E6%B4%AA",
+    "crawledAt": "2026-12-30",
+    "height": 292,
+    "localPath": "generals/skins/classic/wei/caohong",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/caohong.png",
+    "width": 250
+  },
   "cao-pi": {
     "crawledAt": "2026-10-02",
     "height": 997,
@@ -303,6 +311,14 @@
     "localPath": "generals/cards/qun/empress-fu",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-empress-fu",
     "width": 355
+  },
+  "empress-he": {
+    "artSourceUrl": "https://wiki.biligame.com/sgsol/%E4%BD%95%E5%A4%AA%E5%90%8E",
+    "crawledAt": "2026-12-30",
+    "height": 292,
+    "localPath": "generals/skins/classic/qun/hetaihou",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/hetaihou.png",
+    "width": 250
   },
   "fa-zheng": {
     "crawledAt": "2026-12-13",
@@ -609,6 +625,22 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/okf/okf2013/okf2013-jian-yong",
     "width": 355
   },
+  "jiang-qin": {
+    "artSourceUrl": "https://wiki.biligame.com/sgsol/%E8%92%8B%E9%92%A6",
+    "crawledAt": "2026-12-30",
+    "height": 292,
+    "localPath": "generals/skins/classic/wu/jiangqin",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/jiangqin.png",
+    "width": 250
+  },
+  "jiang-wan-and-fei-yi": {
+    "artSourceUrl": "https://wiki.biligame.com/sgsol/%E8%92%8B%E7%90%AC%E8%B4%B9%E7%A5%8E",
+    "crawledAt": "2026-12-30",
+    "height": 292,
+    "localPath": "generals/skins/classic/shu/jiangwanfeiyi",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/jiangwanfeiyi.png",
+    "width": 250
+  },
   "jiang-wei": {
     "crawledAt": "2026-10-02",
     "height": 978,
@@ -721,6 +753,13 @@
     "localPath": "playing-cards/full/equipment/weapon/longbow",
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/base/longbow",
     "width": 669
+  },
+  "lord-liu-bei": {
+    "crawledAt": "2026-12-30",
+    "height": 292,
+    "localPath": "generals/skins/classic/shu/lordliubei",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/lord_liubei.png",
+    "width": 250
   },
   "lu-bu": {
     "crawledAt": "2026-09-24",
