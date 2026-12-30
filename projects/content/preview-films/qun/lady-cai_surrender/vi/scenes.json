@@ -32,7 +32,7 @@
   "scenes": [
     {
       "id": "demo",
-      "name": "Thái phu nhân: Hiến châu",
+      "name": "Thái Phu Nhân: Hiến châu",
       "dur": 9,
       "desc": "Surrender (Lady Cai, Qun, once per game): give all Equipment to a player, who lets Lady Cai recover X HP or damages up to X players in their range, chosen by Lady Cai."
     }

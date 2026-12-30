@@ -150,7 +150,7 @@ describe('App', () => {
     return [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
   }
 
-  it('has a Wiki menu with Generals, Basic Cards, Equipment, Tools and Rules linking to the remembered mode', async () => {
+  it('has a Wiki menu with Rules first, then Basic Cards, Equipment, Tools and Generals, linking to the remembered mode', async () => {
     localStorage.removeItem('library-mode');
     const { el, fixture } = await render();
     // The Library service loads after start-up (a dynamic import); let it settle.
@@ -158,16 +158,16 @@ describe('App', () => {
     fixture.detectChanges();
     let items = await openLibrary(fixture, el);
     expect(items.map((a) => [a.textContent!.trim(), a.getAttribute('href')])).toEqual([
-      ['Generals', '/wiki/kingdom-wars/generals'],
+      ['Rules', '/wiki/rules/overview'],
       ['Basic Cards', '/wiki/kingdom-wars/basic'],
       ['Equipment', '/wiki/kingdom-wars/equipment'],
       ['Tools', '/wiki/kingdom-wars/tools'],
-      ['Rules', '/wiki/rules/overview'],
+      ['Generals', '/wiki/kingdom-wars/generals'],
     ]);
     TestBed.inject(LibraryMode).remember('identity');
     fixture.detectChanges();
     items = [...document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]')] as HTMLAnchorElement[];
-    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/wiki/identity/generals', '/wiki/identity/basic', '/wiki/identity/equipment', '/wiki/identity/tools', '/wiki/rules/identity/overview']);
+    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/wiki/rules/identity/overview', '/wiki/identity/basic', '/wiki/identity/equipment', '/wiki/identity/tools', '/wiki/identity/generals']);
     localStorage.removeItem('library-mode');
   });
 
@@ -414,11 +414,11 @@ describe('App', () => {
       expect(hrefs.slice(0, 10)).toEqual([
         '/play',
         '/rooms',
-        '/wiki/kingdom-wars/generals',
+        '/wiki/rules/overview',
         '/wiki/kingdom-wars/basic',
         '/wiki/kingdom-wars/equipment',
         '/wiki/kingdom-wars/tools',
-        '/wiki/rules/overview',
+        '/wiki/kingdom-wars/generals',
         '/wiki/art-sets',
         '/tutorial',
         '/preview',

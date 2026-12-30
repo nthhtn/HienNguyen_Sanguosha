@@ -18,7 +18,7 @@ Rules for the Identity General Zhu Huan (pack `okf`, year 2014). Written for the
 | Item | Vietnamese |
 |---|---|
 | Name | Chu Hoàn |
-| Title | Trung châu cự thiên nhân |
+| Title | Đẩy lùi Thiên Nhân |
 | Lure | **Dụ địch:** Khi giai đoạn kết thúc của mình bắt đầu, Chu Hoàn có thể buộc một người chơi khác bỏ 1 lá bài trên tay của ông. Nếu lá đó không phải Sát, ông lấy 1 lá bài của người đó. |
 
 ## Lure (诱敌)

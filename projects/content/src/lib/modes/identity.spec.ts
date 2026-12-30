@@ -2,7 +2,7 @@ import { createGame, resolve, advanceToDecision, getActingSeatIds, getLegalActio
 import type { ContentRegistry, GameEvent, GameState } from 'engine';
 import { buildContentRegistry } from '../registry';
 import { generalPool } from './guozhan';
-import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, godGenerals, isGodGeneral, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
+import { identityMode, identityCandidateCounts, identityMaxSeats, identityPool, identityLordPool, godGenerals, isGodGeneral, IDENTITY_EXCLUDED_GENERAL_IDS, IMPLEMENTED_LORD_SKILL_IDS } from './identity';
 import { roleSet } from './identityRules';
 import type { IdentityRole } from './identityRules';
 import { guozhanMode } from './guozhan';
@@ -493,3 +493,16 @@ describe('God Generals in Identity', () => {
   });
 });
 
+
+describe('identityLordPool', () => {
+  it('leaves out only the Generals none of whose Lord skills is built', () => {
+    const registry = buildContentRegistry();
+    const addOns = ['okf', 'god'];
+    const lords = identityLordPool(registry, addOns);
+    for (const id of identityPool(registry, addOns)) {
+      const lordSkills = registry.generals.get(id)!.skills.filter((s) => s.lord);
+      expect([id, lords.includes(id)]).toEqual([id, lordSkills.length === 0 || lordSkills.some((s) => IMPLEMENTED_LORD_SKILL_IDS.has(s.id))]);
+    }
+    expect(lords.some((id) => isGodGeneral(id))).toBe(false);
+  });
+});

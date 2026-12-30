@@ -1,5 +1,5 @@
-// Paternal Souls (Guan Xing and Zhang Bao, Shu). Cards and seats are made up and listed as such in the hand-over.
-const T = {"owner":"Guan Xing and Zhang Bao","other":"Seat 2","skill":"Paternal Souls","hp":"HP","hand":"Hand","sha":"Sha","pile":"Draw Pile","roar":"Roar","saint":"Fighting Saint","whoSize":38,"c1":"Paternal Souls: skip the draw","c2":"Flip the top 2 cards: red and black","c3":"Not the same colour: Roar, Fighting Saint","c4":"Red card as Sha, as many as they like","c5":"Both last until the end of the turn"};
+// Paternal Souls (Guan Xing & Zhang Bao, Shu). Cards and seats are made up and listed as such in the hand-over.
+const T = {"owner":"Guan Xing & Zhang Bao","other":"Seat 2","skill":"Paternal Souls","hp":"HP","hand":"Hand","sha":"Sha","pile":"Draw Pile","roar":"Roar","saint":"Fighting Saint","whoSize":38,"c1":"Paternal Souls: skip the draw","c2":"Flip the top 2 cards: red and black","c3":"Not the same colour: Roar, Fighting Saint","c4":"Red card as Sha, as many as they like","c5":"Both last until the end of the turn"};
 const { seg, eo, eio, lerp } = kit;
 const place = (st, x, y, s, r, sx) => { st.transform = 'translate(' + (x - 65) + 'px,' + (y - 91) + 'px) rotate(' + r + 'deg) scale(' + s * (sx === undefined ? 1 : sx) + ',' + s + ')'; };
 const PIPS = (n, tag) => { let h = ''; for (let i = 0; i < n; i++) h += '<span class="pip"><i class="demo-' + tag + i + '"></i></span>'; return h; };

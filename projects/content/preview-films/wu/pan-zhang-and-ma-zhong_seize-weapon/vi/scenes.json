@@ -32,9 +32,9 @@
   "scenes": [
     {
       "id": "demo",
-      "name": "Phan Chương và Mã Trung: Đoạt đao",
+      "name": "Phan Chương & Mã Trung: Đoạt đao",
       "dur": 7.2,
-      "desc": "Seize Weapon (Pan Zhang and Ma Zhong, Wu): damaged by a Sha, they discard 1 card and take the attacker's Weapon."
+      "desc": "Seize Weapon (Pan Zhang & Ma Zhong, Wu): damaged by a Sha, they discard 1 card and take the attacker's Weapon."
     }
   ]
 }

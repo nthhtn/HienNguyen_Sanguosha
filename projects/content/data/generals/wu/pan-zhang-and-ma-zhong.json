@@ -1,7 +1,7 @@
 {
   "gender": "male",
   "maxHp": 4,
-  "name": "Pan Zhang and Ma Zhong",
+  "name": "Pan Zhang & Ma Zhong",
   "nameZh": "潘璋 & 马忠",
   "pack": "okf",
   "year": 2013,
@@ -9,12 +9,12 @@
     {
       "name": "Seize Weapon",
       "nameZh": "夺刀",
-      "text": "When Pan Zhang and Ma Zhong are damaged by a Sha, they may discard 1 card to take the Weapon of the attacker and place it in their hand."
+      "text": "When Pan Zhang & Ma Zhong are damaged by a Sha, they may discard 1 card to take the Weapon of the attacker and place it in their hand."
     },
     {
       "name": "Silent Arrow",
       "nameZh": "暗箭",
-      "text": "Compulsory. When Pan Zhang and Ma Zhong deal damage to a character who does not have them in their attack range, the damage is increased by 1."
+      "text": "Compulsory. When Pan Zhang & Ma Zhong deal damage to a character who does not have them in their attack range, the damage is increased by 1."
     }
   ],
   "source": {
