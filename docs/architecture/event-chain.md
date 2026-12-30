@@ -495,6 +495,10 @@ A General's ability owner is `{ kind: 'general', seatId, slot, skillId }`.
   with a hidden General the turn waits in Start (`Turn.startWindow`) and the owner
   confirms one `ConfirmRevealsAction { seatId, slots }` (a template with `slots`
   free; none is allowed).
+- **A bot** gets one only with a Lord General in the game's packs (`lordWindowOpens`): On its first turn, while
+  its Main General is face down. It never depends on what that General is, since every seat sees the window.
+- **A seat that may become the Lord** is offered a second action with `asLord` (see
+  [the rules engine](rules-engine.md#a-lord-changes-allegiances)). Only its owner sees that. The clock is the same for both.
 - It queues a `RevealGeneralEffect` per slot, then
   `EnterStartPhaseEffect`, which logs the Start `PhaseChangedEvent` so its triggers
   gather as usual.
@@ -760,6 +764,8 @@ Three Guozhan triggers react to `after:GeneralRevealedEvent`; the first two with
   `recover` (heal 1) and `draw` (draw 2). `recover` carries `disabled: true` at full HP: It is shown, left out of
   `getLegalActions`, and `ChooseOptionAction` throws on it. It runs after the Rounding trigger, so both can happen on
   one reveal. Bots recover when damaged, else draw.
+  - **A Lord** as Main General is a pair with any Deputy General, by rule: He is in no list.
+  - **His Ambitionists rejoin first.** The trigger that brings them back resolves before these three.
 
 ## Kill reward and penalty
 
@@ -770,3 +776,4 @@ set, is not the dead seat, and is still living):
   Kingdom) → `DiscardZoneEffect` on its hand;
 - Otherwise → `DrawCardsEffect` of (living seats of the dead seat's Kingdom + the
   dead seat itself).
+- **When a Lord dies,** his living members become Ambitionists after this trigger, so the reward counts them as members.

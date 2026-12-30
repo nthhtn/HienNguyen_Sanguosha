@@ -152,6 +152,8 @@ A Lord General replaces an ordinary Main General as that General is revealed on 
 2. **The General it replaces** must be of the same Kingdom, in the deck, and dealt whenever the Lord's pack is ticked. `lord-liu-bei.spec.ts` checks this for every Lord.
 3. **Skills.** Variants in `generals/kingdom-wars-<force>.ts`:
    - Mark his own Lord skill with `lordSkill: true`, which only shows a tag.
+   - A skill used once per game names its mark in `usedMark`, so the board can tag it Used.
+   - For a card he never loses and a skill he loses, see [kept cards and lost skills](rules-engine.md#kept-cards-and-lost-skills).
    - Never set `lord`: That flag is Identity's and switches the skill off in Kingdom Wars (`registry.spec.ts` forbids it).
 4. **Synergistic Partners.** No entry in `synergistic-pairs.json`: A Lord partners every Deputy General by rule. The record's list has one line for the Wiki ("Every Shu General").
 5. **Picture and voice.** His own, by his own id: He does not borrow those of the General he replaces. Without them the placeholder and his Kingdom's cry are used; add the id to `NO_DEATH_VOICE`.

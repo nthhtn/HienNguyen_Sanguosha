@@ -186,6 +186,21 @@ board component. It renders from `visibleState` and nothing else. The pieces:
 | `board-chat`, `chat-panel` (online) | Room chat beside the board |
 | `rotate-prompt`, `small-screen-prompt`, `small-screen-notice` | Cover or annotate the board in a window too small to play (see "Responsive layout") |
 
+### A Lord on the board
+
+Only Kingdom Wars games with a Lord General show any of this. The board works out none of it.
+
+- **Badge.** `app-lord-badge` ([lord-badge.ts](../../projects/app/src/app/game-board/lord-badge.ts)) marks a seat whose Main General carries `lord`: A pennant with the word on `seat-tile`, the pennant alone on `phone-seat-tile`, and the word in Seat Details. It is not Identity's role badge and never reads `seat.role`.
+- **Selection hint.** General Selection tells the choosing seat alone that its Main pick may become the Lord.
+- **Skill notes.** `skillNotes` and `notedSkillLines` ([seatSkills.ts](../../projects/content/src/lib/seatSkills.ts), in content) say what the game did to a seat's skills, from the viewer's own view. The General window and Seat Details show them as tags (`app-skill-states`):
+  - **Strengthened:** The Five Tigers Banner reaches the skill, and its stronger text is shown. A text that only adds to the printed one stands beside it.
+  - **Used:** Its one use of the game is spent. Only a skill that declares a `usedMark` has this tag.
+  - **Lost:** The skill is greyed.
+- **The strengthened skills** are listed under the skill that strengthens them (`app-strengthened-skills`), here and in the Wiki.
+- **Playback.** `AllegianceChangedEvent` changes a seat's colours and icon in a beat of its own, and `SkillLostEvent` has one too. A Lord's reveal shows his Kingdom and new HP in the reveal's beat. A gained skill shows only once playback has caught up.
+- **Action History.** Becoming the Lord, rejoining, becoming an Ambitionist, losing a skill, and a kept card that went to the bottom of the draw pile each have a line.
+- **Game Over.** Columns read the final allegiance, so a member who outlived the Lord is in an Ambitionist column.
+
 ### Treasures
 
 Only games whose deck holds a Treasure show any of this:
@@ -276,6 +291,7 @@ settled some other way (a timeout, a bot). The dialogs are:
 - `discard-dialog`.
 - `targets-dialog`.
 - `start-reveal-dialog` (the Start window: Tick hidden Generals to reveal, then Confirm).
+  - **Reveal as Lord** is a tile of its own beside the Main General's, there only when the engine offers the `asLord` action. The two exclude each other.
 
 Any decision dialog can be minimized. `DecisionDock` keeps the hidden dialog
 open (so what the player picked survives) and shows a banner that brings it
@@ -381,8 +397,8 @@ decides a rule.
 | Piece | Role |
 |---|---|
 | `PlaybackDirector` ([playback-director.ts](../../projects/app/src/app/game-board/playback/playback-director.ts)) | • Provided by the board; watches `visibleState`, queues the events past a cursor, plays one beat at a time on timers.<br>• Signals: `displayedState`, `current`, `idle`, `playedLogLength`, `centreStack`; `hold()` pauses it until the returned release is called |
-| Beats ([beats.ts](../../projects/app/src/app/game-board/playback/beats.ts)) | • `BEATS`, a registry keyed by event kind: A `BeatVisual` (turn, phase, draw, play, pass, move, damage, heal, dying, saved, reveal, eliminated, ability).<br>• A beat's duration at Normal speed is not here: It is `BEAT_DURATION_MS` in the engine (`playbackTiming.ts`), shared with the server, which waits for the same animation (see [backend.md](backend.md)).<br>• A kind with no entry is a 0 ms beat.<br>• A new event gets a beat by adding an entry to both, not by editing the director.<br>• A pause of `BATCH_GAP_MS` follows the last beat of each update |
-| Displayed state ([displayed-state.ts](../../projects/app/src/app/game-board/playback/displayed-state.ts)) | • `FOLDS`, also keyed by kind: Applies one event's recorded facts (HP, a card moving, a seat eliminated, a General revealed, turn, phase) to the state on show.<br>• Card faces and identities come from the latest visible state, faces only where the viewer may see them.<br>• No rules |
+| Beats ([beats.ts](../../projects/app/src/app/game-board/playback/beats.ts)) | • `BEATS`, a registry keyed by event kind: A `BeatVisual` (turn, phase, draw, play, pass, move, damage, heal, dying, saved, reveal, eliminated, ability, allegiance, skill lost).<br>• A beat's duration at Normal speed is not here: It is `BEAT_DURATION_MS` in the engine (`playbackTiming.ts`), shared with the server, which waits for the same animation (see [backend.md](backend.md)).<br>• A kind with no entry is a 0 ms beat.<br>• A new event gets a beat by adding an entry to both, not by editing the director.<br>• A pause of `BATCH_GAP_MS` follows the last beat of each update |
+| Displayed state ([displayed-state.ts](../../projects/app/src/app/game-board/playback/displayed-state.ts)) | • `FOLDS`, also keyed by kind: Applies one event's recorded facts (HP, a card moving, a seat eliminated, a General revealed, an allegiance changed, a skill lost, turn, phase) to the state on show.<br>• Card faces and identities come from the latest visible state, faces only where the viewer may see them.<br>• No rules |
 | Seat cues ([seat-cues.ts](../../projects/app/src/app/game-board/playback/seat-cues.ts)) | Pure: The beat on show becomes per-seat cues (impact, callout, spotlight) and the resolution centre (who is targeted) |
 | Layer ([playback-layer.ts](../../projects/app/src/app/game-board/playback/playback-layer.ts)) | The overlay, for the beat on show only: A played card at the centre and white arrows to its targets, both faded out by the end of the beat; the caption and the turn banner. Nothing flies |
 | `PlaybackGate` ([playback-gate.service.ts](../../projects/app/src/app/playback-gate.service.ts)) | A root signal, `idle`, written by the director. Local bots and `DecisionTimer` wait on it; it is idle when no board is on screen, so tests and the simulator never wait |

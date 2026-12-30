@@ -441,6 +441,21 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Nothing else moved:** The same seed without the pack gives the same game as before.
 - **Whole games:** Bot-only games with the pack, alone and with Strategic Advantage, finish at every table size.
 
+## Settled while building the Lord
+
+Points the design left open or put otherwise, as they are built (2026-12-30).
+
+- **First turn:** An extra turn before the first normal one counts as the first.
+- **Dragon Phoenix:**
+  - It asks for the discard after the Generals' skills of that moment, so a card drawn with Decoy Walls may be the one discarded.
+  - It takes a hand card only when the Sha's own damage brings the target to dying, not a later loss of HP.
+- **Reign of Zhangwu** still takes the weapon while he is dying. He draws before his other General's skill acts.
+- **Stirring Edict** is asked after every other skill of that moment. With Pang Tong as Deputy, Resurrection comes first, and if it is used the Edict is kept.
+- **A lost skill** stays lost for the rest of the game, even if the same General gains it again.
+- **Skills used from a face-down General:** The Banner strengthens them from the reveal on. A fully face-down Guan Yu is offered red cards only, as he shows no Kingdom yet.
+- **A member who outlives the Lord** counts as an Ambitionist in Profiles. Lord Liu Bei is a General of his own there.
+- **Used tag:** Only Stirring Edict has it. Older once per game skills show none.
+
 ## Art and voices needed
 
 - **Pictures:** Cao Hong, Jiang Wan and Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.

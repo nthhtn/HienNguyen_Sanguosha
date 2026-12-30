@@ -86,7 +86,8 @@ Then the first step that applies decides:
   that wears equipment.
 
 **Start-of-turn reveals.** The Start window is a template the bot does not
-know, so the fallback takes it as offered: Reveal nothing. The one exception is becoming
+know, so the fallback takes it as offered: Reveal nothing. A bot gets that window only on its
+first turn, with a Lord General in the game's packs. The one exception is becoming
 the Lord, which every bot does when it is offered. Otherwise bots reveal only
 by using a skill, a conversion or a compulsory ask ("a bot has no reason to
 hide" once it acts).
@@ -142,8 +143,12 @@ than 4 cards.
 
 **Allies** (`isAlly`, `helpers.ts`): A seat that has revealed the bot's own
 Kingdom. A hidden seat could be anyone, so it is not an ally. An Ambitionist is
-nobody's ally. A bot whose Kingdom already holds half the table (rounded down)
-will become an Ambitionist when it reveals, so it treats nobody as an ally.
+nobody's ally. A bot that has shown nothing and whose Kingdom has no room will become
+an Ambitionist when it reveals, so it treats nobody as an ally. `kingdomHasRoom` in content decides:
+
+- **Without a Lord,** a Kingdom has no room once it holds half the table (rounded down).
+- **While its Lord lives,** it always has room, so its Ambitionists have rejoined and are allies again.
+- **Once he is dead,** it never has room, and its former members are nobody's allies.
 
 **Forces** (`forcesOf`): A Kingdom's living, revealed seats playing for it;
 each living Ambitionist is a force of one. A hidden seat belongs to no force.

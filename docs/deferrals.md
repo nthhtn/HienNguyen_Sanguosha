@@ -556,8 +556,9 @@ Left by Identity work, but not specific to it.
   - On restart with a new build id, a game still running fails the hash check and is closed as `outdated`.
   - With an unchanged build id (`dev` when none is set), hashes are not checked, so the replay can fail or rebuild a different game.
   - Games without the pack are not affected.
+  - The same holds for the Trận pack: A game stored with it before Lord Liu Bei was added is closed as `outdated`.
 - **Why it waits.**
-  - Development only: The pack is not offered in production.
+  - Development only: Neither pack is offered in production.
 - **Revisit when.**
   - The pack is about to be switched on for players: Cards added after that need stored games handled.
 
@@ -576,17 +577,18 @@ Left by Identity work, but not specific to it.
 
 ## Trận (Formation) add-on pack
 
-- **Parts 1 and 2 of 4, the rules and the 8 Generals, are built, and of part 3 the Lord rules, Dragon Phoenix and Lord Liu Bei.** The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
+- **Parts 1 to 3 of 4 are built:** The rules, the 8 Generals, and Lord Liu Bei with the Lord rules and Dragon Phoenix. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
 ### The parts still to come
 
-- **What is missing.**
-  - **Lord (part 3).** Bot rules for Lord Liu Bei's skills, and the Lord on the board.
-  - **Finishing (part 4).** The rules page, preview films, missing pictures and voices, bot-only runs, a look in the running app and the native Vietnamese review.
+- **What is missing.** Finishing (part 4):
+  - **The Rules page:** Formations, sieges, the formation call and the Lord. "It never changes afterward" (`rules.allegiance.decided`, English and Vietnamese) is no longer true with a Lord.
+  - **The Wiki page of Lord Liu Bei** does not say which General he replaces.
+  - **The rest:** Preview films, missing pictures and voices, the look in the running app and the native Vietnamese review, each below.
 - **Why it waits.**
   - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
 - **Revisit when.**
-  - Part 2 is merged.
+  - Part 3 is merged.
 
 ### Pictures, voices and films of the 8 Generals and the Lord
 
@@ -608,10 +610,15 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The pictures arrive, or part 4 starts. Listen to the four unused voice files before wiring them.
 
-### The new Vietnamese is draft
+### New texts are draft
 
 - **What is missing.**
   - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
+  - The developer's word on texts written while building, in both languages:
+    - The Action History line of a kept card that goes to the bottom of the draw pile.
+    - Coerce's popup when the Weapon goes there ("Weapon not taken").
+    - Iron Calvary's question and rule line with the Five Tigers Banner.
+  - **The Chinese name of Lord Liu Bei.** The record says 君·刘备, from memory of the printed card. The open-source version of the game says 刘备-君.
 - **Why it waits.**
   - The review is part 4.
 - **Revisit when.**
@@ -619,14 +626,16 @@ Left by Identity work, but not specific to it.
 
 ### The pack was judged only partly in a real game
 
-- **What was seen.** Local games on 2026-12-28. All of it reads well:
+- **What was seen.** Local games on 2026-12-28 and dev previews on 2026-12-30. All of it reads well:
   - The siege marks on the desktop board.
   - Jiang Qin's private look on desktop.
   - Yu Ji's question and choice of Illusion on the phone board, in Vietnamese.
+  - The Lord, in Vietnamese, on desktop and phone: The Start window with his tile, becoming the Lord (badge, colours, history line), the General window, the Game Over columns and his Wiki entry.
 - **What is missing.**
   - **The siege mark on a phone** was not seen.
   - **The call button** was not seen with the real Generals.
-  - **An online game** with the pack was not seen.
+  - **An online game** with the pack was not seen. A server test plays one to its end.
+  - **Of the Lord:** The hint in General Selection, the Used and Lost tags, the two beats (allegiance, lost skill) as they play, and his texts in English.
 - **Why it waits.**
   - The rest of the look in the running app is part 4.
 - **Revisit when.**
@@ -637,14 +646,65 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
   - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
-  - **Showing the General.** A bot gets no reveal window, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
+  - **Showing the General.** A bot reveals nothing in its one reveal window, except to become the Lord, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
   - **Wuxie for others.** Kingdom Wars bots play Wuxie only for themselves, so Heaven's Cover rarely helps a mate.
+  - **Swapping the weapon.** A bot Lord never replaces a worn Dragon Phoenix to draw 2 cards, as bots never swap a worn Weapon.
+  - **What a bot gives away.** A bot always becomes the Lord when it can, so one that reveals nothing on its first turn shows that it could not.
   - **Instigate** is rated low in `skill-danger.json`, although Jiang Wei is stronger here: Ratings go by skill id, and a higher one would change Identity games.
 - **Why it waits.**
   - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
   - No General of the pack has a formation skill alone.
 - **Revisit when.**
   - `slotValues` is filled, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+
+### Lord Liu Bei wins too often in bot games
+
+- **What is missing.** Tuning. With rule-based bots, the seat that holds Liu Bei as Main General wins far more often with his Lord version than without (300 paired games at each size, 2026-12-30):
+
+| Seats | With the Lord | Without |
+|---|---|---|
+| 4 | 48.7% | 24.0% |
+| 6 | 35.7% | 16.3% |
+| 8 | 22.7% | 11.0% |
+
+- **Cause.** Mostly Stirring Edict: In another run at 4 seats, more than half of the gain was gone without it.
+- **Bots' value of him** (`LORD_VALUES` in `general-values.ts`) is provisional, and was made from these games.
+- **Why it waits.**
+  - His texts are the printed ones, and nobody has played him against people yet. The last bot fixes came after the measurement.
+- **Revisit when.**
+  - The pack is about to be switched on, or people find him too strong.
+
+### A bot game with Deng Ai can last thousands of turns
+
+- **What is missing.**
+  - Military Farm has no limit. As Deputy General, Deng Ai spends Farms only after damage (Grain Supply), so in a long duel they pile up and hold nearly every black card.
+  - What is left to draw is red, mostly Shan and Peach, and two bots hardly ever kill each other. Seen once in the whole games of 2026-12-30: 9 seats, rule-based bots, 58 Farms, an end only after 6,710 turns.
+- **Why it waits.**
+  - It is rare, and the printed rules set no limit. 720 more games with Deng Ai at 2, 4 and 6 seats all ended within 2,300 actions.
+- **Revisit when.**
+  - It is seen in a real game, or bots learn to end a duel.
+
+### Kept cards: Cases no game can reach yet
+
+- **What is missing.** A card its keeper never loses (`lostCard`) is not handled when these meet it:
+  - **Comity,** with a keeper and Kong Rong on one seat: It may offer a card that a reshuffle has taken away.
+  - **Qin Music,** with a keeper: It counts one discard too few.
+  - **The look-and-take skill of OKF 2011** (Identity): It would take nothing if the card lies at the bottom of the draw pile.
+- **Why it waits.**
+  - Lord Liu Bei is the only keeper, and shares no seat or mode with these.
+- **Revisit when.**
+  - Another General or mode gets a kept card.
+
+### Small gaps on the Lord's board
+
+- **What is missing.**
+  - **Phone tile:** The pennant takes room from the name, so a long one is cut short sooner.
+  - **A gained skill** (Benevolence after Stirring Edict) appears only once playback has caught up. The lost one shows in its own beat.
+  - **The Used tag** is on Stirring Edict only. Older once per game skills show none (`SkillDefinition.usedMark`).
+- **Why it waits.**
+  - The name can be read in Seat Details, gained skills have always appeared so, and the tag was made for him.
+- **Revisit when.**
+  - The phone tile, gained skills in playback, or a once per game skill is next changed.
 
 ### Star Gazing with a short draw pile
 

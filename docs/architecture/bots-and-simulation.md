@@ -329,6 +329,8 @@ tests did not think of:
 | An eliminated seat holds no cards | A missed elimination discard |
 | A `GameResult` names known seats once each | A malformed result |
 | A hidden General never fires a compulsory skill (`checkCompulsoryWhileHidden`) | A reveal-to-use bug |
+| No Kingdom holds more seats than half the table, unless it has had a Lord | A broken Ambitionist rule |
+| A Lord is face up, no living Ambitionist is of a living Lord's Kingdom, and no living member is left after his death (`checkLords`) | An allegiance change that was missed |
 | The game rests only where someone must decide (`checkRestingState`) | The engine stalling mid-chain |
 | A lured seat is offered no card, and no reveal block is left with nothing resolving (`checkRestingState`) | A lost Lure Tiger or Green Dragon Blade state |
 
@@ -338,6 +340,7 @@ tests did not think of:
 - **At every step:** `checkCardPlacement`, the part about where cards lie: One zone per card, one card per slot, and the cards under a Treasure. `checkInvariants` includes it. It accepts cards under a lost Treasure while their discard is queued, since a skill may ask in between.
   - **A finished game** skips the rule that no cards lie under a seat without a Treasure that holds them: The end of the game drops what was still queued. The limit of five still applies.
 - **The pack's games** (`strategicAdvantage.spec.ts`) run `checkCardPlacement`, `checkRestingState` and the leak check after every action.
+- **The Lord's games** (`lord.spec.ts`) also run `checkLords` after every action. It allows a change that is still queued. Their leak check covers only some of the games, since it is slow.
 
 The specs also check that every game **terminates**, and that the final state
 survives a JSON round trip unchanged, which is the serializability property the
