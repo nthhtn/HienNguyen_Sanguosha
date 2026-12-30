@@ -15,11 +15,11 @@ Rules for the Identity General Lady Cai (pack `okf`, year 2014). Written for the
 
 | Item | Vietnamese |
 |---|---|
-| Name | Thái phu nhân |
+| Name | Thái Phu Nhân |
 | Title | Cỏ lau sông Tương |
 
-- **Thiết thính:** "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái phu nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
-- **Hiến châu:** "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái phu nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
+- **Thiết thính:** "Khi lượt của một người chơi khác kết thúc, nếu người đó không dùng lá bài nào chỉ định người chơi khác, Thái Phu Nhân có thể rút 1 lá hoặc chuyển 1 lá trang bị của người đó sang khu trang bị của bà."
+- **Hiến châu:** "Kỹ năng giới hạn. Một lần mỗi ván, trong giai đoạn ra bài, Thái Phu Nhân có thể giao toàn bộ trang bị cho một người chơi khác. Người đó chọn: để bà hồi X Sinh lực, hoặc gây 1 sát thương cho tối đa X người trong tầm đánh của mình, do bà chọn. X là số lá đã giao."
   - **Changed after approval.** The developer then chose the receiver as the source of the damage, so "để bà gây" became "gây … do bà chọn".
 
 ## Eavesdrop (窃听)

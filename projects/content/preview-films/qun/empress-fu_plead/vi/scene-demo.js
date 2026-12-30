@@ -11,7 +11,7 @@ const W15 = [[0.2, 0.6, 1.9, 2.2], [2.2, 2.6, 3.6, 3.9], [3.9, 4.3, 5.7, 6.0], [
 kit.scene('demo', {
   init(kit) {
     kit.stage.append(kit.h('<div class="ground">' +
-      '<div class="seat demo-ef" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:52px">Phục Hoàng hậu</p>' +
+      '<div class="seat demo-ef" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:52px">Phục Hoàng Hậu</p>' +
       '<p class="lbl" style="left:36px;top:124px">Sinh lực</p><div class="pips" style="left:36px;top:164px">' + PIP + PIP + PIP + '</div>' +
       '<div class="chip" style="left:36px;top:236px">Cầu viện</div><div class="chip lit demo-lit" style="left:36px;top:236px">Cầu viện</div>' +
       '<p class="lbl demo-h1" style="left:36px;top:306px">Bài 0</p><p class="lbl demo-h2" style="left:36px;top:306px">Bài 1</p></div>' +
@@ -20,7 +20,7 @@ kit.scene('demo', {
       '<div class="ring demo-ring" style="left:1186px;top:406px;width:588px;height:228px"></div>' +
       '<div class="sha bk demo-sha"></div><div class="sha bk demo-sha2"></div>' + CARD('demo-gc', '♣', '6', false) +
       '<p class="demo-pop" style="position:absolute;margin:0;left:360px;top:130px;font-size:72px;font-weight:700;color:var(--accent)"></p>' +
-      '<p class="cap demo-c0" style="font-size:52px">Một lá Sát nhắm vào Phục Hoàng hậu</p>' + '<p class="cap demo-c1" style="font-size:52px">Cầu viện: bà chọn Người chơi 3</p>' + '<p class="cap demo-c2" style="font-size:52px">Người chơi 3 cho xem một lá bài và đưa cho bà</p>' + '<p class="cap demo-c3" style="font-size:52px">Không phải Thiểm: Người chơi 3 cũng là mục tiêu</p>' + '</div>'));
+      '<p class="cap demo-c0" style="font-size:52px">Một lá Sát nhắm vào Phục Hoàng Hậu</p>' + '<p class="cap demo-c1" style="font-size:52px">Cầu viện: bà chọn Người chơi 3</p>' + '<p class="cap demo-c2" style="font-size:52px">Người chơi 3 cho xem một lá bài và đưa cho bà</p>' + '<p class="cap demo-c3" style="font-size:52px">Không phải Thiểm: Người chơi 3 cũng là mục tiêu</p>' + '</div>'));
     const q = (s) => kit.stage.querySelector(s);
     this.lit = q('.demo-lit').style; this.ring = q('.demo-ring').style; this.sha = q('.demo-sha').style; this.sha2 = q('.demo-sha2').style; this.gc = q('.demo-gc').style;
     this.h1 = q('.demo-h1').style; this.h2 = q('.demo-h2').style; this.s3 = q('.demo-s3').style; this.pop = q('.demo-pop').style; this.pip = kit.stage.querySelectorAll('.demo-ef .pip i')[2].style;

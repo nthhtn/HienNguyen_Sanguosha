@@ -32,9 +32,9 @@
   "scenes": [
     {
       "id": "demo",
-      "name": "Phan Chương và Mã Trung: Ám tiễn",
+      "name": "Phan Chương & Mã Trung: Ám tiễn",
       "dur": 8.0,
-      "desc": "Silent Arrow (Pan Zhang and Ma Zhong, Wu): damage to a seat that cannot reach them is 1 more."
+      "desc": "Silent Arrow (Pan Zhang & Ma Zhong, Wu): damage to a seat that cannot reach them is 1 more."
     }
   ]
 }

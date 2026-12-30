@@ -28,6 +28,15 @@ const GROUP_ICONS: Record<ScenarioGroup, string> = {
         </div>
       </header>
 
+      <a class="tile lab" routerLink="/preview/test-game">
+        <mat-icon aria-hidden="true">sports_esports</mat-icon>
+        <span class="text">
+          <span class="title">{{ 'preview.testGame.title' | t }}</span>
+          <span class="what">{{ 'preview.testGame.intro' | t }}</span>
+        </span>
+        <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+
       <a class="tile lab" routerLink="/preview/animations">
         <mat-icon aria-hidden="true">movie_filter</mat-icon>
         <span class="text">

@@ -1,13 +1,13 @@
 {
   "gender": "male",
   "maxHp": 4,
-  "name": "Yan Liang and Wen Chou",
+  "name": "Yan Liang & Wen Chou",
   "nameZh": "颜良 & 文丑",
   "skills": [
     {
       "name": "Dueling Heroes",
       "nameZh": "双雄",
-      "text": "During Yan Liang and Wen Chou's drawing phase, they can choose to not draw. Instead, they perform a judgment. The card is then put into their hand. For the rest of their turn, all of the opposite-colored hand cards can be used as Duel."
+      "text": "During Yan Liang & Wen Chou's drawing phase, they can choose to not draw. Instead, they perform a judgment. The card is then put into their hand. For the rest of their turn, all of the opposite-colored hand cards can be used as Duel."
     }
   ],
   "source": {

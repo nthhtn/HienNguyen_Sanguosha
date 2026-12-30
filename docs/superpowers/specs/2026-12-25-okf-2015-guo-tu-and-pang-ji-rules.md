@@ -1,4 +1,4 @@
-# OKF 2015 Guo Tu and Pang Ji Rules
+# OKF 2015 Guo Tu & Pang Ji Rules
 
 Rules for the Identity General Guo Tu & Pang Ji (pack `okf`, year 2015). Written for the `add-general` gate and confirmed by the developer on 2026-12-25. The slice decisions are in the Zhu Zhi rules.
 
@@ -15,7 +15,7 @@ Rules for the Identity General Guo Tu & Pang Ji (pack `okf`, year 2015). Written
 | Item | Vietnamese |
 |---|---|
 | Name | Quách Đồ & Phùng Kỷ |
-| Title | Hung xà lưỡng đoan |
+| Title | Rắn độc hai đầu |
 
 - **Cấp công:** "Khi giai đoạn ra bài bắt đầu, bạn có thể rút 2 lá bài. Nếu làm vậy, trong lượt này giới hạn bài trên tay của bạn là X (X là số sát thương bạn gây ra trong giai đoạn này)."
 - **Sức phi:** "Khi bạn cần dùng hoặc đánh ra Thiểm, bạn có thể cho người đang trong lượt rút 1 lá bài. Sau đó, nếu người đó không có nhiều bài trên tay nhất, bạn bỏ 1 lá bài của một người có nhiều bài trên tay nhất, và được xem là đã dùng hoặc đánh ra Thiểm."

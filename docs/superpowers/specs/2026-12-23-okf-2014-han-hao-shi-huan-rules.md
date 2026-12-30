@@ -1,4 +1,4 @@
-# OKF 2014 Han Hao and Shi Huan Rules
+# OKF 2014 Han Hao & Shi Huan Rules
 
 Rules for the Identity General Han Hao & Shi Huan (pack `okf`, year 2014). Written for the `add-general` gate and confirmed by the developer on 2026-12-23.
 

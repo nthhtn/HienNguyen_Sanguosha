@@ -1,4 +1,4 @@
-// Paternal Souls (Guan Xing and Zhang Bao, Shu). Cards and seats are made up and listed as such in the hand-over.
+// Paternal Souls (Guan Xing & Zhang Bao, Shu). Cards and seats are made up and listed as such in the hand-over.
 const T = {"owner":"Quan Hưng & Trương Bao","other":"Người chơi 2","skill":"Phụ hồn","hp":"Sinh lực","hand":"Bài trên tay","sha":"Sát","pile":"Chồng bài rút","roar":"Bào hao","saint":"Võ thánh","whoSize":38,"c1":"Phụ hồn: bỏ qua việc rút bài","c2":"Lật 2 lá trên cùng: đỏ và đen","c3":"Khác màu: có Bào hao và Võ thánh","c4":"Lá đỏ làm Sát, đánh bao nhiêu cũng được","c5":"Cả hai kéo dài đến hết lượt"};
 const { seg, eo, eio, lerp } = kit;
 const place = (st, x, y, s, r, sx) => { st.transform = 'translate(' + (x - 65) + 'px,' + (y - 91) + 'px) rotate(' + r + 'deg) scale(' + s * (sx === undefined ? 1 : sx) + ',' + s + ')'; };

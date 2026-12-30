@@ -67,7 +67,7 @@ describe('App shell in Vietnamese', () => {
     (el.querySelector('nav.nav button.nav-library') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(menuItems()).toEqual(['Tướng', 'Bài cơ bản', 'Trang bị', 'Cẩm nang', 'Luật']);
+    expect(menuItems()).toEqual(['Luật', 'Bài cơ bản', 'Trang bị', 'Cẩm nang', 'Tướng']);
   });
 
   it('signed out, the sign-in link; as a guest, the account menu', async () => {

@@ -10,5 +10,6 @@ export const DEV_FEATURES = true;
 export const DEV_ROUTES: Routes = [
   { path: 'preview', loadComponent: () => import('./dev-index').then((m) => m.DevIndex) },
   { path: 'preview/animations', loadComponent: () => import('./lab/animation-lab-page').then((m) => m.AnimationLabPage) },
+  { path: 'preview/test-game', loadComponent: () => import('./test-game/test-game-page').then((m) => m.TestGamePage) },
   { path: 'preview/:scenarioId', loadComponent: () => import('./dev-scenario-page').then((m) => m.DevScenarioPage) },
 ];

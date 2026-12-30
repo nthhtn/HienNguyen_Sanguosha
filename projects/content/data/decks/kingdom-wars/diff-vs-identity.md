@@ -362,7 +362,7 @@ Skill names and texts are compared after tidying whitespace, quotes and dashes.
   - Direct Instruction: named Blunt advice in Kingdom Wars
   - Blunt advice: text differs
     - Kingdom Wars: During your action phase, you can place an on-hand equipment card into the equipped item area of another player, and then you draw a card.
-    - Identity: As many times as they would like during their turn, Zhang Zhao and Zhang Hong can place a piece of equipment from their hand in the equipment area of another character. They cannot replace a piece of equipment. For each piece of equipment that they place in another character's equipment area, Zhang Zhao and Zhang Hong draw one card.
+    - Identity: As many times as they would like during their turn, Zhang Zhao & Zhang Hong can place a piece of equipment from their hand in the equipment area of another character. They cannot replace a piece of equipment. For each piece of equipment that they place in another character's equipment area, Zhang Zhao & Zhang Hong draw one card.
   - only in Kingdom Wars: Stabilization
   - only in Identity: Stubborn
 - **Zhou Tai (周泰)**
@@ -450,7 +450,7 @@ Skill names and texts are compared after tidying whitespace, quotes and dashes.
   - Dueling Heroes: named Dual Heroes in Kingdom Wars
   - Dual Heroes: text differs
     - Kingdom Wars: During your draw phase, you can forfeit drawing cards from the deck and make a judgement instead. You acquire this judgement card, and you can use an on-hand card with the different colour of the judgement card as DUEL决斗 in this turn.
-    - Identity: During Yan Liang and Wen Chou's drawing phase, they can choose to not draw. Instead, they perform a judgment. The card is then put into their hand. For the rest of their turn, all of the opposite-colored hand cards can be used as Duel.
+    - Identity: During Yan Liang & Wen Chou's drawing phase, they can choose to not draw. Instead, they perform a judgment. The card is then put into their hand. For the rest of their turn, all of the opposite-colored hand cards can be used as Duel.
 
 ## Matched by English name (4)
 

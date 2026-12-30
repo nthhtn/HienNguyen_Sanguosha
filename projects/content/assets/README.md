@@ -43,6 +43,10 @@ under `../assets/`, except where noted.
   no `cropped/` here: the Play-screen art in `../assets/playing-cards/cropped/` is cut from the
   full-size cards by the boxes in `../asset-crops.json` (pixels of the master). Both ship as WebP at
   most 320 px wide, which is 2x the widest the app shows them (160 CSS px).
+- `playing-cards/art/<card-type>/` holds the art of a card whose full card is too small to cut it from (the 12 Strategic
+  Advantage cards, 200 px wide). The Play-screen art is cut from this picture instead, and its box is in this picture's
+  pixels. Never shipped as it is. The Armor, Mount and Jade Seal pictures here had a white background, which was
+  tinted to the cards' parchment colour (243, 232, 208). The Breastplate picture was also given a margin.
 - `effects/` holds `stills/` and `frames/` (the frames of each sprite effect, never shipped).
   `../assets/effects/sheets/` is generated from the frames and ships as lossy WebP (the app fetches all
   seven when a game board opens, so the first hit already has its picture).
@@ -75,7 +79,9 @@ death voice at `audio/death/generals/<force>/<pinyin>.ogg`, add the skin to
 **Add a playing card.** Put the full art in `playing-cards/full/<card-type>/<id>.jpg`, add its
 crop box `"<card-type>/<id>": [x, y, width, height]` (pixels of the full image) to
 `../asset-crops.json`, add the manifest record, then build. The build stops if a full card
-has no box, or a box has no full card.
+has no box, or a box has no full card. When the full card is small and its art exists as a larger picture, put
+that at `playing-cards/art/<card-type>/<id>.jpg` too, give the box in its pixels, and record where it came from as
+`artSourceUrl` in the manifest.
 
 **Replace a master.** Drop the new file over the old one and build. The recipes decide what
 ships, so a larger or better original needs no other change.

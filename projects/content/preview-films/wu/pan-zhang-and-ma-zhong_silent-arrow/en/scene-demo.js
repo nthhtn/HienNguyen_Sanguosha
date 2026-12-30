@@ -1,4 +1,4 @@
-// Silent Arrow (Pan Zhang and Ma Zhong, Wu): damage to a seat that cannot reach them is 1 more.
+// Silent Arrow (Pan Zhang & Ma Zhong, Wu): damage to a seat that cannot reach them is 1 more.
 // Seats, cards, HP and ranges are made up (see the hand-over).
 const { seg, eo, eio, lerp } = kit;
 const place = (st, x, y, s, r, sx) => { st.transform = 'translate(' + (x - 65) + 'px,' + (y - 91) + 'px) rotate(' + r + 'deg) scale(' + s * (sx === undefined ? 1 : sx) + ',' + s + ')'; };
@@ -11,7 +11,7 @@ const W10 = [[0.2, 0.6, 2.2, 2.5], [2.5, 2.9, 4.4, 4.7], [4.7, 5.1, 99, 100]];
 kit.scene('demo', {
   init(kit) {
     kit.stage.append(kit.h('<div class="ground">' +
-      '<div class="seat demo-pz" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:44px">Pan Zhang and Ma Zhong</p>' +
+      '<div class="seat demo-pz" style="left:140px;top:200px;width:560px;height:520px"><p class="who" style="left:36px;top:30px;font-size:44px">Pan Zhang & Ma Zhong</p>' +
       '<p class="lbl" style="left:36px;top:124px">HP</p><div class="pips" style="left:36px;top:164px">' + PIP + PIP + PIP + PIP + '</div>' +
       '<div class="chip" style="left:36px;top:236px">Silent Arrow</div><div class="chip lit demo-lit" style="left:36px;top:236px">Silent Arrow</div>' +
       '<div class="cback demo-b0" style="left:36px;top:346px"></div><div class="cback demo-b1" style="left:148px;top:346px"></div></div>' +

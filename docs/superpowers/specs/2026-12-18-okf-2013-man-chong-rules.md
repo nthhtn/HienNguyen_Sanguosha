@@ -16,7 +16,7 @@ Rules for the Identity General Man Chong (pack `okf`, year 2013). Written for th
 | Item | Vietnamese |
 |---|---|
 | Name | Mãn Sủng |
-| Title | Mưu sĩ chính trị và quân sự |
+| Title | Chính pháp binh mưu |
 | Corporal Punishment | **Tuấn hình:** Một lần mỗi lượt, Mãn Sủng có thể chọn một người chơi và bỏ bất kỳ số lá bài trên tay nào. Người đó phải bỏ một lá bài trên tay thuộc loại khác với mọi lá Mãn Sủng đã bỏ. Nếu không làm được, người đó lật mặt và rút X lá bài, X là số lá Mãn Sủng đã bỏ. |
 | Defense Strategy | **Ngự sách:** Khi Mãn Sủng nhận sát thương, ông có thể cho xem một lá bài trên tay. Nguồn gây sát thương phải bỏ một lá bài thuộc loại khác, nếu không Mãn Sủng hồi 1 Sinh lực. |
 
