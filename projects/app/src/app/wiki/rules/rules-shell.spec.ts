@@ -1,3 +1,4 @@
+import { cardArtUrl } from 'content';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -190,6 +191,17 @@ describe('the Strategic Advantage Rules page', () => {
     expect(el.querySelector('.rules-page app-big-kingdom-crown')!.getAttribute('aria-label')).toBe('Big Kingdom');
     expect(el.querySelector('.rules-mode a.active')!.getAttribute('href')).toBe('/wiki/rules/strategic-advantage');
     expect([...el.querySelectorAll('.rules-page .size')].map((s) => s.textContent!.trim())).toEqual(['Big Kingdom', 'Big Kingdom', 'Small Kingdom', 'Neither Big Nor Small', 'In Formation', 'In Formation', 'Row of One', 'Row of One']);
+  });
+
+  it('shows the picture of Lure Tiger and of each Treasure beside its rules', async () => {
+    const { el } = await open(false);
+    const blocks = [...el.querySelectorAll('.card-rules')];
+    expect(blocks.map((b) => [b.querySelector('img')!.alt, b.querySelector('img')!.getAttribute('src')])).toEqual([
+      ['Lure Tiger', cardArtUrl('lure-tiger')],
+      ['Wooden Ox', cardArtUrl('wooden-ox')],
+      ['Jade Seal', cardArtUrl('jade-seal')],
+    ]);
+    expect(blocks.map((b) => b.querySelectorAll('li').length)).toEqual([3, 6, 4]);
   });
 
   it('is not listed in a production build, and its address goes to the Overview', async () => {

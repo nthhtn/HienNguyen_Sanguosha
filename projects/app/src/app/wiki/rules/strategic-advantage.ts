@@ -5,6 +5,7 @@ import { PlayingCard } from '../../game-board/playing-card';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
+import { SceneCard } from './scene/scene-card';
 import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneSeat, SceneForce } from './scene/scene-seat';
@@ -12,7 +13,7 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
 // The add-on pack's rules: what it is, big and small Kingdoms and formations with an example table each, Lure Tiger, Treasures, and alliance marks.
 @Component({
   selector: 'app-rules-strategic-advantage',
-  imports: [BigKingdomCrown, PlayingCard, RichText, TPipe, SceneFrame, SceneGeneral, SceneSeat],
+  imports: [BigKingdomCrown, PlayingCard, RichText, TPipe, SceneCard, SceneFrame, SceneGeneral, SceneSeat],
   styleUrls: ['./rules-page.css', './scene/scene.css'],
   template: `
     <h2>{{ 'nav.rules.strategicAdvantage' | t }}</h2>
@@ -68,21 +69,27 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
     </app-scene>
 
     <h3>{{ 'rules.strategicAdvantage.lureTitle' | t }}</h3>
-    <ul>
-      @for (rule of lureRules; track rule) {
-        <li><app-rich [key]="rule" /></li>
-      }
-    </ul>
+    <div class="card-rules">
+      <app-scene-card id="lure-tiger" size="large" />
+      <ul>
+        @for (rule of lureRules; track rule) {
+          <li><app-rich [key]="rule" /></li>
+        }
+      </ul>
+    </div>
 
     <h3>{{ 'rules.strategicAdvantage.treasuresTitle' | t }}</h3>
     <p>{{ 'rules.strategicAdvantage.treasure' | t }}</p>
     @for (treasure of treasures; track treasure.id) {
       <h4><app-rich [text]="'{card:' + treasure.id + '}'" /></h4>
-      <ul>
-        @for (rule of treasure.rules; track rule) {
-          <li><app-rich [key]="rule" /></li>
-        }
-      </ul>
+      <div class="card-rules">
+        <app-scene-card [id]="treasure.id" size="large" />
+        <ul>
+          @for (rule of treasure.rules; track rule) {
+            <li><app-rich [key]="rule" /></li>
+          }
+        </ul>
+      </div>
     }
 
     <h3>{{ 'rules.strategicAdvantage.allianceTitle' | t }}</h3>
@@ -97,6 +104,10 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
   `,
   styles: `
     figure { margin: 0; }
+    .card-rules { display: flex; align-items: flex-start; gap: 20px; margin: 12px 0; }
+    .card-rules app-scene-card { flex: none; }
+    .card-rules ul { flex: 1; min-width: 0; margin: 0; }
+    @media (max-width: 599px) { .card-rules { flex-direction: column; gap: 12px; } }
   `,
 })
 export class RulesStrategicAdvantage {
