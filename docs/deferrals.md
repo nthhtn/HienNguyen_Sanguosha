@@ -576,21 +576,22 @@ Left by Identity work, but not specific to it.
 
 ## Trận (Formation) add-on pack
 
-- **Parts 1 to 3 of 4 are built:** The rules, the 8 Generals, and Lord Liu Bei with the Lord rules and Dragon Phoenix. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
+- **All 4 parts are built:** The rules, the 8 Generals, Lord Liu Bei with the Lord rules and Dragon Phoenix, and the finishing part with the Rules page, the films and four voices. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
 ### The parts still to come
 
-- **What is missing.** Finishing (part 4):
-  - Preview films, missing pictures, two missing voices, the look in the running app and the native Vietnamese review, each below.
+- **What is missing.** No more building. Before players get the pack:
+  - The missing pictures, two missing voices and the native Vietnamese review, each below.
+  - The decision to switch it on: `PACKS.formation.production` is still false.
 - **Why it waits.**
-  - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
+  - The pictures come from the developer, who chose on 2026-12-30 to leave them for later.
 - **Revisit when.**
-  - Part 3 is merged.
+  - The pictures arrive, or the developer wants the pack in production.
 
 ### Pictures, voices and films of the 8 Generals and the Lord
 
 - **What is missing.**
-  - **Films.** All 17 skills of the 8 Generals, in 2 languages: 34 films. Lord Liu Bei's 3 skills have none either. They are made in pull request 4.
+  - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
   - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
   - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead. The picture check in `assets.spec.ts` lists it as the one exception.
 
@@ -599,20 +600,20 @@ Left by Identity work, but not specific to it.
 | Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
 | Xu Sheng | Identity's | His own, in both decks |
 | Cao Hong, Jiang Qin, Empress He | Missing | Their own (`VOICES_WITHOUT_SKIN`) |
-| Jiang Wan and Fei Yi | Missing | Missing |
+| Jiang Wan & Fei Yi | Missing | Missing |
 | Lord Liu Bei | Missing | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
 
 - **Why it waits.**
-  - The developer supplies the pictures; films were moved to part 4 on 2026-12-28.
+  - The developer supplies the pictures and voices.
 - **Revisit when.**
-  - The pictures arrive, or part 4 starts.
+  - The pictures arrive, or a voice is found.
 
 ### New texts are draft
 
 - **What is missing.**
-  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, the Rules page, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, the Rules page, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts, Action History lines and film captions.
 - **Why it waits.**
-  - The review is part 4.
+  - It needs a native speaker.
 - **Revisit when.**
   - The Vietnamese review begins.
 
