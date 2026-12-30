@@ -413,12 +413,12 @@ Left by Identity work, but not specific to it.
 ### OKF Generals have no death voice and draft Vietnamese
 
 - **What is missing.**
-  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`), except Xu Sheng, who has a recording.
+  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`), except Xu Sheng, who has a recording. Ma Dai's `shu/madai.ogg` ships too, but is unused.
   - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
   - **Preview films.** Checked on still frames only; nobody has watched them play.
   - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
 - **Why it waits.**
-  - The sources have no audio, and a native speaker has not reviewed the Vietnamese.
+  - The sources have no audio, nobody has decided on Ma Dai's file, and a native speaker has not reviewed the Vietnamese.
 - **Revisit when.**
   - Voice files are supplied, or the Vietnamese review begins.
 
@@ -610,12 +610,7 @@ Left by Identity work, but not specific to it.
 ### New texts are draft
 
 - **What is missing.**
-  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
-  - The developer's word on texts written while building, in both languages:
-    - The Action History line of a kept card that goes to the bottom of the draw pile.
-    - Coerce's popup when the Weapon goes there ("Weapon not taken").
-    - Iron Calvary's question and rule line with the Five Tigers Banner.
-  - **The Chinese name of Lord Liu Bei.** The record says 君·刘备, from memory of the printed card. The open-source version of the game says 刘备-君.
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, the Rules page, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
 - **Why it waits.**
   - The review is part 4.
 - **Revisit when.**

@@ -203,8 +203,8 @@ exports[`the rules pages in English formation keeps its text and links 1`] = `
     "A Lord cannot be turned face down and is never an Ambitionist.",
     "When the Lord dies, every other living player of that Kingdom becomes an Ambitionist. So does anyone who reveals that Kingdom later. The reward or penalty for the kill comes first.",
     "Example: Before and After the Lord Dies",
-    "Seat 1ShuLordSeat 2ShuSeat 3Shu",
-    "Seat 1ShuEliminatedLordSeat 2AmbitionistSeat 3Ambitionist",
+    "Seat 1ShuLordSeat 2ShuSeat 3ShuSeat 4",
+    "Seat 1ShuEliminatedLordSeat 2AmbitionistSeat 3AmbitionistSeat 4",
     "Seat 1 is the Lord, and Seats 2 and 3 are Shu. When Seat 1 dies, Seats 2 and 3 become Ambitionists, and each plays alone.",
   ],
 }

@@ -18,8 +18,9 @@ The new page "Trận" / "Formation" in the Rules Wiki, plus the lines that chang
 
 Half an HP less:
 
-- **VI:** Tướng có kỹ năng như vậy được tính giảm nửa điểm Sinh lực khi ở đúng vị trí đó. Ví dụ: Đặng Ngải (4) làm Chủ tướng cùng một Phó tướng 4 Sinh lực có Sinh lực tối đa là 3.
+- **VI:** Một số Tướng có kỹ năng như vậy được tính giảm nửa điểm Sinh lực khi ở đúng vị trí đó. Ví dụ: Đặng Ngải (4) làm Chủ tướng cùng một Phó tướng 4 Sinh lực có Sinh lực tối đa là 3.
 - **EN:** Some of these Generals count half an HP less in the slot their skill names. Example: Deng Ai (4) as Main General with a 4-HP Deputy General has 3 max HP.
+- **Corrected after approval:** The Vietnamese now starts with "Một số" ("Some"), as the English does. Not every General with such a skill counts half an HP less.
 
 ### 1.2 Formations and sieges (Đội hình và vây)
 

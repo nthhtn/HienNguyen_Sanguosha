@@ -83,7 +83,8 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 }
 
 // Generals whose skin has no death voice file yet.
-// The OKF Generals have a skin but no recording yet, Xu Sheng excepted: they play their Kingdom's cry.
+// The OKF Generals but Xu Sheng play their Kingdom's cry: they have a skin but no recording, except Ma Dai, whose file
+// (shu/madai) ships unused.
 // Lord Liu Bei has neither a skin nor a voice of his own, and never Liu Bei's.
 // The two Hulao Gate entries are pictures of Lü Bu's forms, not Generals.
 const NO_DEATH_VOICE = new Set([

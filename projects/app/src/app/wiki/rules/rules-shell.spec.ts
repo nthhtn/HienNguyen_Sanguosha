@@ -244,7 +244,9 @@ describe('the Formation Rules page', () => {
     expect(before.querySelectorAll('.seat.out')).toHaveLength(0);
     expect(forces(after)).toEqual(['Shu', 'Ambitionist', 'Ambitionist']);
     expect([...after.querySelectorAll('.seat')].map((s) => s.classList.contains('out'))).toEqual([true, false, false]);
-    for (const step of [before, after]) expect([...step.querySelectorAll('figure')].map((f) => f.querySelector('app-lord-badge') !== null)).toEqual([true, false, false]);
+    for (const step of [before, after]) expect([...step.querySelectorAll('figure')].map((f) => f.querySelector('app-lord-badge') !== null)).toEqual([true, false, false, false]);
+    // A seat still hidden keeps the game going: with only Shu left, Shu would have won.
+    for (const step of [before, after]) expect(step.querySelectorAll('figure:last-child app-scene-general')).toHaveLength(1);
   });
 
   it.each([

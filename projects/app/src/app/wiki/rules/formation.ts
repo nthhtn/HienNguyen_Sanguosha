@@ -93,6 +93,10 @@ interface LordSceneSeat {
                   }
                 </figure>
               }
+              <figure class="fig">
+                <app-scene-general id="hidden" size="small" />
+                <b>{{ 'label.seat' | t: { n: 4 } }}</b>
+              </figure>
             </div>
           </li>
         }

@@ -1604,7 +1604,7 @@ export const vi: Messages = {
   'rules.formation.lead': 'Trận là gói mở rộng Tướng cho bộ bài Quốc chiến, được chọn khi tạo ván Quốc chiến.',
   'rules.formation.slotsTitle': 'Chủ tướng và Phó tướng',
   'rules.formation.slots': 'Kỹ năng Chủ tướng chỉ có tác dụng khi Tướng này là Chủ tướng. Kỹ năng Phó tướng chỉ có tác dụng khi Tướng này là Phó tướng.',
-  'rules.formation.halfHp': 'Tướng có kỹ năng như vậy được tính giảm nửa điểm Sinh lực khi ở đúng vị trí đó. Ví dụ: Đặng Ngải (4) làm Chủ tướng cùng một Phó tướng 4 Sinh lực có Sinh lực tối đa là 3.',
+  'rules.formation.halfHp': 'Một số Tướng có kỹ năng như vậy được tính giảm nửa điểm Sinh lực khi ở đúng vị trí đó. Ví dụ: Đặng Ngải (4) làm Chủ tướng cùng một Phó tướng 4 Sinh lực có Sinh lực tối đa là 3.',
   'rules.formation.siegesTitle': 'Đội hình và vây',
   'rules.formation.row': 'Đội hình: Từ 2 người cùng thế lực trở lên ngồi liền nhau.',
   'rules.formation.besieged': 'Bị vây: Khi hai người ngồi cạnh một người cùng thuộc một thế lực khác với người đó, người đó bị vây. Hai người kia là người vây.',
