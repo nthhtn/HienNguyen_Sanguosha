@@ -54,9 +54,8 @@ export function lordFallen(state: GameState, kingdom: Kingdom): boolean {
 
 /** Whether one more seat may still play for `kingdom`: always while its Lord lives, never once he is dead, else while it holds fewer than its cap. */
 export function kingdomHasRoom(state: GameState, kingdom: Exclude<Kingdom, 'hidden'>): boolean {
-  const lord = lordOf(state, kingdom);
-  if (lord) return isInPlay(lord);
-  return seatsInKingdom(state, kingdom) < kingdomCap(state);
+  if (livingLordOf(state, kingdom)) return true;
+  return !lordFallen(state, kingdom) && seatsInKingdom(state, kingdom) < kingdomCap(state);
 }
 
 /** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom has no room. */
