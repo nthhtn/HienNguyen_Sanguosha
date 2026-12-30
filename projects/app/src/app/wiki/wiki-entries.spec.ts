@@ -79,11 +79,12 @@ describe('WikiGeneralEntry', () => {
     expect(renderGeneral({ ...caoCao, id: 'cao-pi', expansion: 'Forest' }).querySelector('.expansion-tag')!.textContent!.trim()).toBe('Forest');
   });
 
-  it('badges whether the general’s skills are in the game', () => {
-    expect(renderGeneral(caoCao).querySelector('.badge')!.textContent!.trim()).toBe('Skills not in game yet');
-    const coded = renderGeneral({ ...caoCao, skillsInGame: true }).querySelector('.badge')!;
-    expect(coded.textContent!.trim()).toBe('Skills in game');
-    expect(coded.classList).toContain('on');
+  it('has no badge about the general’s skills being in the game', () => {
+    for (const skillsInGame of [true, false]) {
+      const el = renderGeneral({ ...caoCao, skillsInGame });
+      expect(el.querySelector('.badge')).toBeNull();
+      expect(el.textContent).not.toMatch(/skills (not )?in game/i);
+    }
   });
 
   it('leaves out a missing Chinese name and title (Review Focus 2)', () => {
@@ -275,14 +276,13 @@ describe('WikiKingdomWarsGeneralEntry', () => {
     expect(render(general).textContent).not.toContain('Working');
   });
 
-  it('shows the Synergistic Partners and the Difference note, and hides them when empty', () => {
+  it('shows the Synergistic Partners, hides them when empty, and never shows the difference from Identity', () => {
     const el = render(kingdomWarsCaoCao);
     expect(text(el.querySelector('.partners'))).toContain('Synergistic Partners');
     expect(text(el.querySelector('.partners'))).toContain('Dian Wei 典韦 (Bodyguard)');
-    expect(text(el.querySelector('.difference'))).toContain('The Ruler Ability is removed.');
-    const bare = render({ ...kingdomWarsCaoCao, partners: [], differenceNote: null });
+    expect(el.textContent).not.toContain('The Ruler Ability is removed.');
+    const bare = render({ ...kingdomWarsCaoCao, partners: [] });
     expect(bare.querySelector('.partners')).toBeNull();
-    expect(bare.querySelector('.difference')).toBeNull();
   });
 
   it('shows the placeholder, not a broken image, for a General with no art', () => {

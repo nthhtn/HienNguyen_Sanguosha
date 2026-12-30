@@ -4,7 +4,7 @@ import { buildContentRegistry } from './registry';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
 import { generalDisplayData } from './generalDisplay';
 import { kingdomWarsGeneralIds, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
-import { kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
+import { byWikiOrder, kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 
 const record = (id: string) => kingdomWarsGeneralRecords().find((r) => r.id === id)!;
 const skillOf = (id: string, name: string) => record(id).skills.find((s) => s.name === name)!;
@@ -161,6 +161,28 @@ describe('Lord Liu Bei of the Formation pack', () => {
       ['Stirring Edict', 'worksAsKingdomWars', ['limited']],
     ]);
     expect(generals.find((g) => g.id === 'liu-bei')!.skills.map((s) => s.name)).toEqual(['Benevolence']);
+  });
+});
+
+describe('byWikiOrder', () => {
+  it('lists each Kingdom’s base deck first, by name, then the pack’s Generals, its Lord ahead of the others', () => {
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));
+    expect([...new Set(generals.map((g) => g.kingdom))]).toEqual(['Wei', 'Shu', 'Wu', 'Qun']);
+    const added = { Wei: ['cao-hong', 'deng-ai'], Shu: ['lord-liu-bei', 'jiang-wan-and-fei-yi', 'jiang-wei'], Wu: ['jiang-qin', 'xu-sheng'], Qun: ['empress-he', 'yu-ji'] };
+    for (const [kingdom, ids] of Object.entries(added)) {
+      const list = generals.filter((g) => g.kingdom === kingdom);
+      const base = list.slice(0, 15);
+      expect(base.every((g) => packs.get(g.id) === undefined)).toBe(true);
+      expect(base.map((g) => g.name)).toEqual(base.map((g) => g.name).sort((a, b) => a.localeCompare(b)));
+      expect(list.slice(15).map((g) => g.id)).toEqual(ids);
+    }
+  });
+
+  it('puts the packs in the order they are registered, whatever the names', () => {
+    const rec = (name: string, pack?: string) => ({ force: 'wei' as const, name, pack });
+    const sorted = [rec('A', 'formation'), rec('B', 'strategicAdvantage'), rec('Z')].sort(byWikiOrder);
+    expect(sorted.map((r) => r.name)).toEqual(['Z', 'B', 'A']);
   });
 });
 

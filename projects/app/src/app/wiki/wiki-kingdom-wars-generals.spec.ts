@@ -59,7 +59,7 @@ describe('The Kingdom Wars Generals page', () => {
     expect([...el.querySelectorAll('article.entry[data-id="jiang-qin"] .trait')].map((t) => text(t))).toEqual(['Formation Skill']);
   });
 
-  it('lists Lord Liu Bei apart from Liu Bei in a development build: placeholder picture, no voice, tags, partners and note', async () => {
+  it('lists Lord Liu Bei apart from Liu Bei in a development build: placeholder picture, no voice, tags and partners', async () => {
     expect(entryIds(await open('/wiki/kingdom-wars/generals?tab=shu'))).not.toContain('lord-liu-bei');
     TestBed.resetTestingModule();
     const el = await open('/wiki/kingdom-wars/generals?tab=shu', []);
@@ -70,7 +70,6 @@ describe('The Kingdom Wars Generals page', () => {
     expect(lord.querySelector('.voices')).toBeNull();
     expect([...lord.querySelectorAll('.trait')].map((t) => text(t))).toEqual(['Locked', 'Lord Skill', 'Locked', 'Limited']);
     expect(text(lord.querySelector('.partners li'))).toBe('Every Shu General');
-    expect(text(lord.querySelector('.difference p'))).toBe('A new General for Kingdom Wars. Identity has no General like this.');
   });
 
   it('opens a tab from the tab query parameter', async () => {

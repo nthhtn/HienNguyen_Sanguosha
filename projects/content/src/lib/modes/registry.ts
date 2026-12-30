@@ -36,6 +36,7 @@ export interface ModeRegistration {
   sides?: ModeSides;
 }
 
+// The Kingdom Wars Wiki lists the Generals of the add-on packs in this order.
 export const PACKS: Record<string, ContentPackRegistration> = {
   kingdomWars: { id: 'kingdomWars', deckId: 'kingdomWars', production: true },
   identity: { id: 'identity', deckId: 'identity', production: true },

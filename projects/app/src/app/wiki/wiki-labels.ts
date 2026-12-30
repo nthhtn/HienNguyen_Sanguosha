@@ -57,7 +57,6 @@ export function wikiGeneralView(general: WikiGeneral, locale: string): WikiGener
 }
 
 export interface WikiKingdomWarsGeneralView extends WikiGeneralView {
-  differenceNote: string | null;
   partners: string[];
   // The name of the General this one is the Lord version of.
   lordOf: string | null;
@@ -74,7 +73,6 @@ export function wikiKingdomWarsGeneralView(general: WikiKingdomWarsGeneral, loca
       const strengthens = inGame?.skills[i]?.strengthens;
       return { name: display?.skills[i]?.name ?? skill.name, text: display?.skills[i]?.text ?? skill.text, ...(strengthens ? { strengthens } : {}) };
     }),
-    differenceNote: display?.differenceNote ?? general.differenceNote,
     partners: display?.partners ?? general.partners,
     lordOf: general.lordOf ? (generalDisplayData(kingdomWarsGeneralId(general.lordOf), locale)?.name ?? null) : null,
   };

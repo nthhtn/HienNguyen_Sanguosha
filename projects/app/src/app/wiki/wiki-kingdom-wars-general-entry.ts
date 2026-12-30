@@ -93,12 +93,6 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
             </ul>
           </div>
         }
-        @if (view().differenceNote; as note) {
-          <div class="difference">
-            <h5>{{ 'wiki.differenceNote' | t }}</h5>
-            <p>{{ note }}</p>
-          </div>
-        }
       </div>
     </article>
   `,
@@ -132,7 +126,6 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
     .preview-play:hover, .preview-play:focus-visible { background: var(--mat-sys-surface-container-high); }
     .preview-play mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .preview { display: block; width: 100%; max-width: 480px; margin-top: 8px; border-radius: 12px; background: #000; }
-    .difference p { margin: 0; white-space: pre-line; }
     .gap { color: var(--mat-sys-on-surface-variant); font-style: italic; }
     @media (max-width: 599px) { .entry { flex-direction: column; } }
   `,

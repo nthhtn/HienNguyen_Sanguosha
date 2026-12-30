@@ -1,5 +1,6 @@
 import { kingdomWarsDifferenceNote, kingdomWarsGeneralRecords, type KingdomWarsGeneralRecord, type KingdomWarsGeneralSkillRecord } from './kingdomWarsGenerals';
 import { kingdomWarsSkillFor, hasKingdomWarsVariant } from './kingdomWarsSkills';
+import { PACKS } from './modes/registry';
 import { skillTraits, splitIntoTabs, type SkillTrait, type WikiTab } from './wiki';
 
 // Whether the game can play a Kingdom Wars skill: as its own variant ("worksAsKingdomWars"), as Identity's
@@ -24,6 +25,7 @@ export interface WikiKingdomWarsGeneral {
   gender: 'male' | 'female';
   skills: WikiKingdomWarsSkill[];
   partners: string[];
+  // How the General differs from Identity's. Kept as data; the Wiki does not show it.
   differenceNote: string | null;
   // A Lord General: the id of the record it is the Lord version of.
   lordOf: string | null;
@@ -44,9 +46,20 @@ export function recordsShown(records: readonly KingdomWarsGeneralRecord[], addOn
   return records.filter((rec) => rec.pack === undefined || addOnPackIds.includes(rec.pack));
 }
 
+// The order of the records, as in the Identity Wiki: By Kingdom, the base deck first and then the add-on packs in the order
+// `PACKS` lists them. Within each of those, a Lord General comes first, then by name.
+type Ordered = Pick<KingdomWarsGeneralRecord, 'force' | 'pack' | 'lordOf' | 'name'>;
+const PACK_IDS = Object.keys(PACKS);
+const packRank = (rec: Ordered) => (rec.pack === undefined ? -1 : PACK_IDS.indexOf(rec.pack));
+const lordRank = (rec: Ordered) => (rec.lordOf ? 0 : 1);
+export function byWikiOrder(a: Ordered, b: Ordered): number {
+  return KINGDOM_ORDER.indexOf(KINGDOMS[a.force]) - KINGDOM_ORDER.indexOf(KINGDOMS[b.force]) || packRank(a) - packRank(b) || lordRank(a) - lordRank(b) || a.name.localeCompare(b.name);
+}
+
 // `addOnPackIds` are the add-on packs the build shows (`libraryAddOnPackIds`).
 export function wikiKingdomWarsGenerals(addOnPackIds: readonly string[] = []): WikiKingdomWarsGeneral[] {
   return recordsShown(kingdomWarsGeneralRecords(), addOnPackIds)
+    .sort(byWikiOrder)
     .map((rec): WikiKingdomWarsGeneral => {
       const skills = rec.skills.map((s) => ({ name: s.name, nameZh: s.nameZh ?? null, text: s.text, traits: skillTraits(kingdomWarsSkillFor(rec, s)), status: kingdomWarsSkillStatus(rec, s) }));
       return {
@@ -63,8 +76,7 @@ export function wikiKingdomWarsGenerals(addOnPackIds: readonly string[] = []): W
         lordOf: rec.lordOf ?? null,
         skillsWorking: skills.length > 0 && skills.every((s) => s.status !== 'missing'),
       };
-    })
-    .sort((a, b) => KINGDOM_ORDER.indexOf(a.kingdom) - KINGDOM_ORDER.indexOf(b.kingdom) || a.name.localeCompare(b.name));
+    });
 }
 
 export function wikiKingdomWarsGeneralTabs(addOnPackIds: readonly string[] = []): WikiTab<WikiKingdomWarsGeneral>[] {
