@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "shu",
+  "palettes": {
+    "main": "#d84a3f",
+    "ground": "#2B1613",
+    "second": "#F6EBE8",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2B1613",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Jiang Wei: Inherited Will",
+      "dur": 8,
+      "desc": "As Deputy General, Jiang Wei counts half an HP less and has Star Gazing: with 4 living players the top 4 cards are looked at and put on top or at the bottom. With Elder Zhuge Liang as Main General, 5 cards are looked at."
+    }
+  ]
+}
