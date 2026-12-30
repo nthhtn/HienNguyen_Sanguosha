@@ -736,6 +736,25 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The moment a used card is discarded is next changed, or a player reports it.
 
+### With the Tide can be asked twice for one dying
+
+- **What is missing.**
+  - A hidden Tian Feng who refused With the Tide is asked again for the same dying once a later skill's question is refused too (Nirvana, Stirring Edict).
+  - **Cause.** A refused question of a hidden compulsory skill is kept only in the `declined` count of `UnaskedEffect` (`projects/engine/src/lib/pipeline/resolve.ts`), which the later skill's question does not carry on.
+- **Why it waits.**
+  - The second question can be refused like the first. A fix changes the stored states of games already played.
+- **Revisit when.**
+  - The questions of hidden compulsory skills are next changed, or a player reports it.
+
+### Nirvana and Resurrection end the dying step for other skills
+
+- **What is missing.**
+  - When Pang Tong uses Nirvana or Resurrection, the dying step is dropped. With the Tide of a player seated later draws nothing, and Grain Supply is not asked for the damage he survived.
+- **Why it waits.**
+  - A fix changes the stored states of games already played.
+- **Revisit when.**
+  - The rules of the base deck next change: Let the dying step go on, as Stirring Edict does.
+
 ### The redacted view still gives hints in raw data
 
 - **What is missing.** The app shows none of this, and no card face or General is given away. Someone who reads the raw data can learn:

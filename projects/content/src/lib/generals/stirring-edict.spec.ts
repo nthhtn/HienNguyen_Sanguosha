@@ -201,6 +201,16 @@ describe('Stirring Edict: Benevolence', () => {
     expect(hp(four, LORD)).toBe(3);
   });
 
+  it('beside a Deputy General who has it and has given 2 cards, the count goes on: one more recovers 1 HP', () => {
+    const start = at({ [`${LORD}:hand`]: [x, y, card('z', 'steal', 'club', 2)] }, { [LORD]: ['t-edict-lord', 'kingdomWars:liu-bei'] }, { owner: LORD });
+    const given = choose(select(useSkill(start, LORD, BENEVOLENCE), 'x', 'y'), 'seat-c');
+    const rescued = use(run(given, [loseHp()]));
+    expectRescued(rescued);
+    // Offered once, not once per copy.
+    expect(h.legal(rescued, LORD).filter((a) => a.kind === 'UseSkillAction')).toHaveLength(1);
+    expect(hp(choose(select(useSkill(rescued, LORD, BENEVOLENCE), 'z'), 'seat-c'), LORD)).toBe(3);
+  });
+
   it('is not his before', () => {
     expect(h.legal(at({ [`${LORD}:hand`]: [x] }, {}, { owner: LORD }), LORD).some((a) => a.kind === 'UseSkillAction')).toBe(false);
   });
@@ -225,6 +235,46 @@ describe('Stirring Edict: the Banner', () => {
     const kept = respond(decline(asked), 'p');
     expect(kept.pendingResponse?.respondingSeatId).toBe('seat-b');
     expect(hp(pass(kept), 'seat-b')).toBe(3);
+  });
+});
+
+describe('Stirring Edict: in the middle of something bigger', () => {
+  it('a Tool with several targets goes on to the others after the rescue', () => {
+    const start = at({ 'seat-d:hand': [card('bar', 'barbarians', 'spade', 13)] }, {}, { owner: 'seat-d' });
+    const asked = pass(play(start, 'bar'));
+    expect(askedAbout(asked)).toBe(EDICT);
+    const next = use(asked);
+    expect([hp(next, LORD), next.pendingResponse?.respondingSeatId]).toEqual([2, 'seat-b']);
+    const s = pass(pass(next));
+    expectRescued(s);
+    expect(['seat-b', 'seat-c', 'seat-d'].map((id) => hp(s, id))).toEqual([3, 3, 4]);
+    expect(ids(s, 'discardPile')).toEqual(['bar']);
+  });
+
+  it('a hit passed along a chain goes on past him', () => {
+    const chained = ['seat-c', LORD, 'seat-d'].reduce((s, id) => withSeat(s, id, { chained: true }), at());
+    const fire: Effect = { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-b' }, target: { kind: 'seat', seatId: 'seat-c' }, amount: 1, nature: 'fire' } };
+    const asked = run(chained, [fire]);
+    expect(askedAbout(asked)).toBe(EDICT);
+    const s = use(asked);
+    expectRescued(s);
+    expect(['seat-b', 'seat-c', 'seat-d'].map((id) => hp(s, id))).toEqual([4, 3, 3]);
+  });
+
+  it('two drops in one resolution: used at the first, he takes the second from 2 HP', () => {
+    const asked = run(at(), [blow(), blow()]);
+    expect(askedAbout(asked)).toBe(EDICT);
+    expectRescued(use(asked), 1);
+    const deep = use(run(at(), [blow(), blow(2)]));
+    expect([askedAbout(deep), dyingAsk(deep), logged(deep, EDICT).length]).toEqual([null, [LORD, LORD], 1]);
+  });
+
+  it('two drops in one resolution: declined and saved at the first, he is asked again at the second', () => {
+    const asked = run(at({ [`${LORD}:hand`]: [card('p', 'peach', 'heart')] }), [blow(), blow()]);
+    const second = respond(decline(asked), 'p');
+    expect(askedAbout(second)).toBe(EDICT);
+    const s = use(second);
+    expect([hp(s, LORD), logged(s, EDICT).length, s.pendingResponse]).toEqual([2, 1, null]);
   });
 });
 
