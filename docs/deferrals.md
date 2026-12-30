@@ -413,7 +413,7 @@ Left by Identity work, but not specific to it.
 ### OKF Generals have no death voice and draft Vietnamese
 
 - **What is missing.**
-  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`).
+  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`), except Xu Sheng, who has a recording.
   - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
   - **Preview films.** Checked on still frames only; nobody has watched them play.
   - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
@@ -581,9 +581,7 @@ Left by Identity work, but not specific to it.
 ### The parts still to come
 
 - **What is missing.** Finishing (part 4):
-  - **The Rules page:** Formations, sieges, the formation call and the Lord. "It never changes afterward" (`rules.allegiance.decided`, English and Vietnamese) is no longer true with a Lord.
-  - **The Wiki page of Lord Liu Bei** does not say which General he replaces.
-  - **The rest:** Preview films, missing pictures and voices, the look in the running app and the native Vietnamese review, each below.
+  - Preview films, missing pictures, two missing voices, the look in the running app and the native Vietnamese review, each below.
 - **Why it waits.**
   - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
 - **Revisit when.**
@@ -599,15 +597,15 @@ Left by Identity work, but not specific to it.
 | General | Picture | Death voice |
 |---|---|---|
 | Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
-| Xu Sheng | Identity's | None wired: `wu/xusheng.ogg` ships, but `NO_DEATH_VOICE` lists him |
-| Cao Hong, Jiang Qin, Empress He | Missing | A file ships, but is found only through a picture's entry in `skins.json` |
+| Xu Sheng | Identity's | His own, in both decks |
+| Cao Hong, Jiang Qin, Empress He | Missing | Their own (`VOICES_WITHOUT_SKIN`) |
 | Jiang Wan and Fei Yi | Missing | Missing |
 | Lord Liu Bei | Missing | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
 
 - **Why it waits.**
   - The developer supplies the pictures; films were moved to part 4 on 2026-12-28.
 - **Revisit when.**
-  - The pictures arrive, or part 4 starts. Listen to the four unused voice files before wiring them.
+  - The pictures arrive, or part 4 starts.
 
 ### New texts are draft
 

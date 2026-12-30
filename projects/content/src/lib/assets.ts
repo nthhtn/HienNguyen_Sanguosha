@@ -64,7 +64,7 @@ export function generalSkinUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 export type GeneralForce = 'Wei' | 'Shu' | 'Wu' | 'Qun' | 'God';
 
 // The force a General's skin is filed under (the folder before the slash in skins.json), which is also where its death
-// voice lives; null for a General with no skin.
+// voice normally lives; null for a General with no skin.
 export function generalSkinForce(id: string): GeneralForce | null {
   const folder = GENERAL_SKINS[isKingdomWarsGeneralId(id) ? baseGeneralId(id) : id]?.split('/')[0];
   return folder ? ((folder.charAt(0).toUpperCase() + folder.slice(1)) as GeneralForce) : null;
@@ -83,25 +83,33 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 }
 
 // Generals whose skin has no death voice file yet.
-// The OKF 2011 Generals have a skin but no recording yet (developer, 2026-12-13): they play their Kingdom's cry.
+// The OKF Generals have a skin but no recording yet, Xu Sheng excepted: they play their Kingdom's cry.
 // Lord Liu Bei has neither a skin nor a voice of his own, and never Liu Bei's.
+// The two Hulao Gate entries are pictures of Lü Bu's forms, not Generals.
 const NO_DEATH_VOICE = new Set([
   'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
-  'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun',
+  'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'wu-guotai', 'chen-gong', 'gao-shun',
   'cao-zhang', 'xun-you', 'wang-yi', 'ma-dai', 'liao-hua', 'guan-xing-and-zhang-bao', 'bu-lianshi', 'cheng-pu', 'han-dang', 'hua-xiong', 'liu-biao', 'zhong-hui',
   'cao-chong', 'guo-huai', 'man-chong', 'guan-ping', 'liu-feng', 'jian-yong', 'pan-zhang-and-ma-zhong', 'zhu-ran', 'yu-fan', 'empress-fu', 'li-ru',
   'gu-yong', 'wu-yi', 'lady-cai', 'han-hao-shi-huan', 'sun-luban', 'cao-zhen', 'chen-qun', 'zhang-song', 'zhou-cang', 'zhu-huan', 'ju-shou',
   'zhu-zhi', 'guo-tu-and-pang-ji', 'zhong-yao', 'cao-xiu', 'quan-cong', 'sun-xiu', 'cao-rui', 'liu-chen', 'gongsun-yuan', 'lady-xiahou', 'zhang-yi',
-  'lord-liu-bei',
+  'hulao-lu-bu', 'hulao-lu-bu-enraged', 'lord-liu-bei',
 ]);
 
-// A General's death voice: /audio/death/generals/<skin>.ogg, named like the skin by its pinyin and
-// filed under its force (Cao Cao: wei/caocao.ogg). Null for a General with no skin or no recording.
+// Generals with a death voice and no skin: the voice file's <force>/<pinyin>. A General with a skin needs no entry here.
+const VOICES_WITHOUT_SKIN: Record<string, string> = {
+  'cao-hong': 'wei/caohong',
+  'jiang-qin': 'wu/jiangqin',
+  'empress-he': 'qun/hetaihou',
+};
+
+// A General's death voice: /audio/death/generals/<force>/<pinyin>.ogg, named like its skin
+// (Cao Cao: wei/caocao.ogg). Null for a General with no recording.
 export function generalDeathVoiceUrl(id: string): string | null {
   const base = baseGeneralId(id);
-  const skin = GENERAL_SKINS[base];
-  if (!skin || NO_DEATH_VOICE.has(base)) return null;
-  return `/${assetFile(`audio/death/generals/${skin}`)}`;
+  const file = GENERAL_SKINS[base] ?? VOICES_WITHOUT_SKIN[base];
+  if (!file || NO_DEATH_VOICE.has(base)) return null;
+  return `/${assetFile(`audio/death/generals/${file}`)}`;
 }
 
 // A skill's id in file names: its English name in lower-case words joined by hyphens ("Refuting Death" is
