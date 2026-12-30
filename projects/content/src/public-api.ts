@@ -30,10 +30,11 @@ export {
   reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText, strengthenedSkillText,
 } from './lib/display';
 export type {
-  KingdomWarsGeneralDisplayData, KingdomWarsGeneralTranslation, CardDisplayData, CardTranslation, GeneralDisplayData, GeneralTranslation, JudgmentOutcomeNames,
+  KingdomWarsGeneralDisplayData, KingdomWarsGeneralTranslation, CardDisplayData, CardTranslation, GeneralDisplayData, GeneralTranslation, JudgmentOutcomeNames, SkillLine,
 } from './lib/display';
 export { baseSkillId } from './lib/kingdomWarsBase';
 export * from './lib/generalDisplay';
+export * from './lib/seatSkills';
 export * from './lib/botNames';
 export * from './lib/judgmentOutcome';
 export * from './lib/resolutionNotice';

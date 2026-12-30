@@ -99,8 +99,11 @@ export interface GeneralDisplayData {
   title: string | null;
   // inGame is set for Kingdom Wars skills only: false when the game does not play this skill yet. Absent means in the game.
   // traits comes from generalDisplayData with inGame, as does slotOnly, set for a skill tied to one slot.
-  skills: { name: string; text: string; inGame?: boolean; traits?: SkillTrait[]; slotOnly?: 'main' | 'deputy' }[];
+  // id is the skill the game plays for the line (its name may differ), absent when it plays none. strengthens lists the skills
+  // the line's own skill makes stronger, each with its stronger text (Bestowed Command).
+  skills: { name: string; text: string; id?: string; inGame?: boolean; traits?: SkillTrait[]; slotOnly?: 'main' | 'deputy'; strengthens?: { name: string; text: string }[] }[];
 }
+export type SkillLine = GeneralDisplayData['skills'][number];
 
 // Presentation-facing view of a general's data file, so UI code never imports
 // raw content JSON. `inGame` is added by generalDisplayData (generalDisplay.ts), which needs the skill
@@ -613,6 +616,13 @@ const STRENGTHENED_SKILL_TEXTS: Record<string, string> = {
 export function strengthenedSkillText(skillId: string, locale = 'en'): string | null {
   return lookup(proseOf(locale)?.strengthenedSkills, skillId) ?? lookup(STRENGTHENED_SKILL_TEXTS, skillId) ?? null;
 }
+
+// The skills with a stronger version, in the order they are listed.
+export const STRENGTHENED_SKILL_IDS: readonly string[] = Object.keys(STRENGTHENED_SKILL_TEXTS);
+
+// Stronger texts that only add to the printed one, so both are shown. Any other stands in its place.
+const ADDS_TO_PRINTED_TEXT: ReadonlySet<string> = new Set(['strong-bow']);
+export const strengthenedTextAdds = (skillId: string): boolean => ADDS_TO_PRINTED_TEXT.has(skillId);
 
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
