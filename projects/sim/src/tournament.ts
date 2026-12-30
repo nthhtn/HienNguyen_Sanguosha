@@ -1,6 +1,7 @@
 import { createGame } from 'engine';
 import type { GameState } from 'engine';
 import { buildContentRegistry, guozhanMode, isCandidatePair } from 'content';
+import { dealtGeneralId } from './fitGenerals';
 import { BotKind, runGame } from './runGame';
 import { PART_1_KEYS, recordDecision } from './usage';
 import type { UsageTally } from './usage';
@@ -9,6 +10,8 @@ export type Side = 'challenger' | 'baseline';
 
 // Seat k plays the challenger when (k + game) is even, so the pattern flips every game.
 export const sideOf = (game: number, seatIndex: number): Side => ((seatIndex + game) % 2 === 0 ? 'challenger' : 'baseline');
+
+const registry = buildContentRegistry();
 
 type KingdomTally = Record<string, { seats: number; wins: number }>;
 
@@ -51,7 +54,7 @@ export function scoreGame(finalState: GameState, sideOfSeat: (seatId: string) =>
     const eliminatedAt = turnsBefore.get(seat.id);
     if (eliminatedAt !== undefined) score.deaths[side] += 1;
     score.turnsSurvived[side] += eliminatedAt ?? turns;
-    if (seat.generals?.deputy && isCandidatePair(seat.generals.main.generalDefinitionId, seat.generals.deputy.generalDefinitionId)) score.synergySeats[side] += 1;
+    if (seat.generals?.deputy && isCandidatePair(dealtGeneralId(seat.generals.main.generalDefinitionId, registry), seat.generals.deputy.generalDefinitionId)) score.synergySeats[side] += 1;
     if (won) score.wins[side] += 1;
     // An Ambitionist is its own group, not its printed Kingdom.
     const group = seat.allegiance === 'ambitionist' ? 'Ambitionist' : seat.kingdom;
@@ -142,7 +145,6 @@ export function runTournament(config: TournamentConfig): TournamentReport {
   }
   if (config.mirrored && config.games % 2 !== 0) throw new Error('A mirrored tournament needs an even number of games');
   if (config.seats < 2 || config.seats % 2 !== 0) throw new Error('A tournament needs an even number of seats, at least 2');
-  const registry = buildContentRegistry();
   const seatIds = Array.from({ length: config.seats }, (_, i) => `seat-${i}`);
   const firstSeed = config.firstSeed ?? 0;
   const half = config.seats / 2;

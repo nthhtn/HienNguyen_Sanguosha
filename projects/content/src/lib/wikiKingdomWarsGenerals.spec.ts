@@ -149,6 +149,21 @@ describe('Empress He of the Formation pack', () => {
   });
 });
 
+describe('Lord Liu Bei of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, apart from Liu Bei, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('lord-liu-bei');
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    const lord = generals.find((g) => g.id === 'lord-liu-bei')!;
+    expect(lord).toMatchObject({ name: 'Lord Liu Bei', title: 'Dragon over Shu Han', kingdom: 'Shu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Every Shu General'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(lord.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Reign of Zhangwu', 'worksAsKingdomWars', ['locked']],
+      ['Bestowed Command', 'worksAsKingdomWars', ['lordSkill', 'locked']],
+      ['Stirring Edict', 'worksAsKingdomWars', ['limited']],
+    ]);
+    expect(generals.find((g) => g.id === 'liu-bei')!.skills.map((s) => s.name)).toEqual(['Benevolence']);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

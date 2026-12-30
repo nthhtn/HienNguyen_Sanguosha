@@ -28,6 +28,13 @@ describe('Coerce notice', () => {
     expect(n.outcome).toMatchObject({ tone: 'good', headline: { key: 'notice.coerce.taken' }, text: { key: 'notice.coerce.takenText', params: { userSeat: 'a', holderSeat: 'b' } } });
   });
 
+  it('a weapon its holder keeps from being taken: says where it went, not that the user has it', () => {
+    const kept = moved({ cardInstanceId: 'w1', fromZoneId: 'b:equip', toZoneId: 'drawPile', insteadOf: 'a:hand', card: crossbow });
+    const n = coerceNotice.describe(span('coerce', ['b', 'c'], [play('coerce', ['b', 'c']), kept]), viewOf(false))!;
+    expect(n.cards).toEqual([{ card: crossbow }]);
+    expect(n.outcome).toMatchObject({ tone: 'neutral', headline: { key: 'notice.coerce.kept' }, text: { key: 'notice.coerce.keptText', params: { holderSeat: 'b' } } });
+  });
+
   it('has nothing to show when the holder used Sha (Sha has its own response)', () => {
     expect(coerceNotice.describe(span('coerce', ['b', 'c'], [play('coerce', ['b', 'c'])]), viewOf(true))).toBeNull();
   });

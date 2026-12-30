@@ -49,6 +49,110 @@ it('tells that a player is away from the table', () => {
   expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
 });
 
+describe('actionHistory with a Lord', () => {
+  const seats = [testSeat('seat-0', 0, { kingdom: 'Shu', allegiance: 'kingdom' }), testSeat('seat-1', 1, { kingdom: 'Shu', allegiance: 'ambitionist' })];
+  const lines = (log: EngineEvent[], tr?: Translator) => actionHistory(log, zones, registry, [], seats, tr).map((e) => (e.kind === 'action' ? [e.text, e.force] : []));
+  const LORD_LOG: EngineEvent[] = [
+    { kind: 'SkillLostEvent', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:bestowed-command' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'ambitionist' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'kingdom' },
+    { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', lord: true, hpChange: 1 },
+  ];
+  const phoenix: CardInstance = { instanceId: 'dp', definitionId: 'dragon-phoenix', suit: 'spade', rank: 6 };
+  const REIGN = 'kingdomWars:reign-of-zhangwu';
+  const by = (seatId: string, abilityId: string, outcome: string, targetSeatId?: string): EngineEvent =>
+    ({ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId, slot: 'main', skillId: abilityId }, abilityId, outcome, ...(targetSeatId ? { targetSeatId } : {}) }) as EngineEvent;
+  const kept = (fromZoneId: string, insteadOf: string): EngineEvent => ({ kind: 'CardMovedEvent', cardInstanceId: 'dp', fromZoneId, toZoneId: 'drawPile', insteadOf, card: phoenix });
+
+  it('tells who became the Lord, who changed sides and what was lost, each side in its colour then', () => {
+    expect(lines(LORD_LOG)).toEqual([
+      ['Seat 0 became the Lord of Shu', 'Shu'],
+      ['Seat 1 rejoined Shu', 'Shu'],
+      ['Seat 1 became an Ambitionist', 'Ambitionist'],
+      ['Seat 0 lost Bestowed Command', undefined],
+    ]);
+  });
+
+  it('tells the same in Vietnamese', () => {
+    expect(lines(LORD_LOG, makeTranslator(vi, 'vi')).map(([text]) => text)).toEqual(['Người chơi 0 trở thành Quân chủ của Thục', 'Người chơi 1 trở lại Thục', 'Người chơi 1 trở thành Dã tâm gia', 'Người chơi 0 mất Thụ việt']);
+  });
+
+  it('a card its keeper keeps went to the bottom of the draw pile', () => {
+    expect(texts([kept('seat-0:equip', 'seat-1:hand')])).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile"]);
+  });
+
+  it('a hand card a skill meant to take, but did not get, is not said to be taken', () => {
+    const log = [by('seat-1', 'raid', 'took-hand-card', 'seat-0'), kept('seat-0:hand', 'seat-1:hand')];
+    expect(texts(log)).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile", 'Seat 1 used Raid']);
+  });
+
+  it('names the weapon he takes from the discard pile, in one line', () => {
+    const log = [move(phoenix, 'seat-1:equip', 'discardPile'), by('seat-0', REIGN, 'used'), { ...move(phoenix, 'discardPile', 'seat-0:hand'), card: undefined } as EngineEvent];
+    expect(texts(log)).toEqual(['Seat 0 took Dragon Phoenix (6 ♠) with Reign of Zhangwu', "Seat 1's Dragon Phoenix was discarded"]);
+  });
+
+  it('leaves the line alone when the skill drew cards instead', () => {
+    expect(texts([by('seat-0', REIGN, 'used')])).toEqual(['Seat 0 used Reign of Zhangwu']);
+  });
+});
+
+describe('actionHistory: a skill the line before already named', () => {
+  const EDICT = 'kingdomWars:stirring-edict';
+  const by = (seatId: string, skillId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId });
+  const asked = (abilityId: string, { seatId = 'seat-0', target, reveals }: { seatId?: string; target?: string; reveals?: 'main' } = {}): EngineEvent =>
+    ({ kind: 'ChoiceMadeEvent', seatId, verb: 'pick', reason: { kind: 'ability', owner: by(seatId, abilityId), abilityId, ...(target ? { targetSeatId: target } : {}) }, shows: { kind: 'use', ...(reveals ? { reveals } : {}) } }) as EngineEvent;
+  const used = (abilityId: string, seatId = 'seat-0', target?: string): EngineEvent => ({ kind: 'AbilityUsedEvent', owner: by(seatId, abilityId), abilityId, outcome: 'used', ...(target ? { targetSeatId: target } : {}) });
+  const said = (log: EngineEvent[]) => texts(log).reverse();
+
+  it('says an asked skill once', () => {
+    expect(said([asked(EDICT), used(EDICT)])).toEqual(['Seat 0 used Stirring Edict']);
+  });
+
+  // Keep the Realm and Decoy Walls log their target, which the plain line never says.
+  it.each<[string, string, string | undefined]>([['kingdomWars:quiet-growth', 'Quiet Growth', undefined], ['kingdomWars:keep-the-realm', 'Keep the Realm', 'seat-1'], ['kingdomWars:decoy-walls', 'Decoy Walls', 'seat-1']])('says %s once, though a quiet move lies between', (id, label, target) => {
+    const quiet: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'x', fromZoneId: 'drawPile', toZoneId: 'seat-0:hand' };
+    expect(said([asked(id, { target }), quiet, used(id, 'seat-0', target)])).toEqual([`Seat 0 used ${label}${target ? ' on Seat 1' : ''}`]);
+    expect(said([asked(id), quiet, used(id, 'seat-0', target)])).toEqual([`Seat 0 used ${label}`]);
+  });
+
+  it('keeps the target the ask named', () => {
+    expect(said([asked('kingdomWars:poisoned-wine', { target: 'seat-1' }), used('kingdomWars:poisoned-wine')])).toEqual(['Seat 0 used Poisoned Wine on Seat 1']);
+  });
+
+  it('says it once after the line that revealed the General for it, or picked seats with it', () => {
+    const revealed: EngineEvent = { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', forAbilityId: 'instigate' };
+    const chosen = { kind: 'SelectionMadeEvent', seatId: 'seat-0', of: 'seats', ids: ['seat-1'], reason: { kind: 'ability', owner: by('seat-0', 'instigate'), abilityId: 'instigate' } } as EngineEvent;
+    expect(said([asked('instigate', { reveals: 'main' }), revealed, used('instigate')])).toEqual(['Seat 0 revealed their Main General to use Instigate']);
+    expect(said([chosen, used('instigate')])).toEqual(['Seat 0 picked Seat 1 with Instigate']);
+  });
+
+  it('says Dragon Heart once when the card it converted is used, and again for its next line', () => {
+    const converted = usedCardFrom([shan], 'sha', { owner: by('seat-0', 'dragon-courage'), abilityId: 'dragon-courage', conversionId: 'dragon-courage' });
+    const played: EngineEvent = { kind: 'CardPlayedEvent', seatId: 'seat-0', card: converted, targets: [seat('seat-1')] };
+    const once = 'Seat 0 used Dodge (2 ♥) as Slash (Dragon Courage) on Seat 1';
+    expect(said([played, used('dragon-courage')])).toEqual([once]);
+    expect(said([played, used('dragon-courage'), played, used('dragon-courage')])).toEqual([once, once]);
+  });
+
+  it('two uses in a row are two lines, asked or not', () => {
+    const line = 'Seat 0 used Stirring Edict';
+    expect(said([asked(EDICT), used(EDICT), asked(EDICT), used(EDICT)])).toEqual([line, line]);
+    expect(said([asked(EDICT), used(EDICT), used(EDICT)])).toEqual([line, line]);
+    expect(said([used(EDICT), used(EDICT)])).toEqual([line, line]);
+  });
+
+  it('a compulsory skill, which nobody is asked about, keeps its line', () => {
+    expect(said([used('kingdomWars:reign-of-zhangwu')])).toEqual(['Seat 0 used Reign of Zhangwu']);
+  });
+
+  it.each<[string, EngineEvent[], number]>([
+    ['another skill', [asked(EDICT), used('instigate')], 2],
+    ['another seat', [asked(EDICT), used(EDICT, 'seat-1')], 2],
+    ['a line in between', [asked(EDICT), { kind: 'HpLostEvent', seatId: 'seat-0', amount: 1 }, used(EDICT)], 3],
+    ['a new phase in between', [asked(EDICT), { kind: 'PhaseChangedEvent', seatId: 'seat-0', phase: 'Play' }, used(EDICT)], 3],
+  ])('keeps the line of %s', (_what, log, count) => expect(said(log)).toHaveLength(count));
+});
+
 describe('actionHistory for Hulao Gate', () => {
   it('tells the death penalty, a Retreat and a Regroup', () => {
     const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'death-penalty' }, shows: { kind: 'label', text } });

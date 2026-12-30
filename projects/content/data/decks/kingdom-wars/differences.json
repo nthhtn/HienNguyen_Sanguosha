@@ -1,5 +1,6 @@
 {
   "liu-bei": "Benevolence (Kindness in Identity) needs three or more cards given in a turn to heal 1 HP, not two. It heals once per turn at most.\nThe Lord skill is not in Kingdom Wars.",
+  "lord-liu-bei": "A new General for Kingdom Wars. Identity has no General like this.",
   "zhuge-liang": "Empty City can now be targeted. A Sha or Duel aimed at him while his hand is empty is cancelled and wasted. In Identity he cannot be chosen at all.",
   "fire-zhuge-liang": "No difference.",
   "guan-yu": "Maximum HP is 5, not 4.",

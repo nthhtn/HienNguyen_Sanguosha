@@ -64,9 +64,9 @@ export interface Turn {
   // The seat that card now resolves from, when a skill changed its user (Ruin with Slander): set by SetCardUserEffect, read
   // and cleared by PlayCardEffectsEffect. Absent otherwise.
   cardUser?: string;
-  // As a human's turn begins while they hold a hidden General: the turn waits
+  // As a human's turn begins while they hold a hidden General, or a bot's first in a game with Lords: the turn waits
   // in Start, before the Start Phase's effects, so they may reveal first
-  // (startWindowOpens). EndPhaseAction closes it. Absent otherwise.
+  // (startWindowOpens). ConfirmRevealsAction closes it. Absent otherwise.
   startWindow?: true;
   // The turn was cut short (CutShortTurnEffect): once nothing is left to resolve, it ends at once, its remaining
   // phases skipped, and the extra turn queued by the cut follows. A new turn is built without the field.
@@ -98,6 +98,8 @@ export interface GameResult {
 export interface GeneralInstance {
   generalDefinitionId: string;
   revealed: boolean;
+  // Revealed as a Lord General (Kingdom Wars): a Main General only, face up for the rest of the game. It stays after death.
+  lord?: true;
 }
 
 export interface SeatGenerals {
@@ -165,6 +167,9 @@ export interface Seat {
   // them: its reveal state governs their use.
   // `payToken`: a seat mark that pays 1 for each use of the skill (God Sima Yi's Promotion: Endurance Tokens).
   gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string }[];
+  // Single skills lost for the rest of the game (LoseSkillEffect), by the General in `slot` that held them, however it did:
+  // gaining one again under that General changes nothing. Its other skills stay. Another seat sees which only while that General is face up.
+  lostSkills?: { slot: 'main' | 'deputy'; skillId: string }[];
   // Spare Generals (Forms) the General in `slot` holds, and the one skill
   // chosen from them, which that General then holds too.
   forms?: { slot: 'main' | 'deputy'; held: string[]; chosen?: { generalId: string; skillId: string } };
@@ -175,7 +180,7 @@ export interface Seat {
   chained?: true;
   // Game-long marks some skills keep (none of the base Generals do yet).
   marks?: Record<string, number>;
-  // Decided once, at the seat's first reveal, and never changed: 'kingdom' (it
+  // Decided at the seat's first reveal, and changed only by SetAllegianceEffect: 'kingdom' (it
   // plays for its Kingdom, and holds one of its slots living or dead) or
   // 'ambitionist' (a group of one). Absent until then. Public once a General is shown.
   allegiance?: 'kingdom' | 'ambitionist';

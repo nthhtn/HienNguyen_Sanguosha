@@ -23,6 +23,7 @@ export interface KingdomWarsGeneralRecord {
   synergisticPartners: string[];
   differenceFromNormal: string | null;
   pack?: string; // The add-on pack the General belongs to. Absent: the base deck.
+  lordOf?: string; // A Lord General: the id of the record it is the Lord version of. It is never dealt.
 }
 
 const RECORDS = aggregate.generals as KingdomWarsGeneralRecord[];

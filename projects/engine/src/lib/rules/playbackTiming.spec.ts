@@ -24,6 +24,8 @@ describe('beatDurationMs', () => {
     ['CardPlayedEvent at three targets', played('sha', ['seat-1', 'seat-2', 'seat-3']), 1050],
     ['Coerce along a route', played('coerce', ['seat-1', 'seat-2']), 1200],
     ['ResponsePassedEvent', pass, 700],
+    ['AllegianceChangedEvent', { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'ambitionist' }, 700],
+    ['SkillLostEvent', { kind: 'SkillLostEvent', seatId: 'seat-1', slot: 'main', skillId: 'x' }, 700],
   ])('%s takes %i ms', (_name, event, ms) => expect(beatDurationMs(event, context())).toBe(ms));
 
   it('an event kind with no entry takes 0 ms', () => {

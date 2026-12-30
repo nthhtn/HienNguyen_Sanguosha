@@ -392,8 +392,10 @@ A `SkillTrigger` is `{ point, condition, effect }`, where `point` is
 deterministic:
 
 1. The mode's triggers first.
-2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine).
+2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine, Stirring Edict).
 3. Then worn equipment.
+
+A skill's or a worn card's trigger flagged `beforeSkills` comes right after the mode's, ahead of every other skill and worn card (Dragon Phoenix).
 
 - A hidden General's *compulsory* skills are off; its optional skills still trigger
   but using one reveals the General first (`needsReveal`; the reveal rule is under
@@ -494,11 +496,34 @@ Invalid input throws. The application layer decides how to surface it:
 
 ## Allegiance (Ambitionists)
 
-A seat's `allegiance` (`'kingdom'` or `'ambitionist'`) is decided once, when it first shows a General
-(a death reveal too).
+A seat's `allegiance` (`'kingdom'` or `'ambitionist'`) is decided when it first shows a General
+(a death reveal too). After that only a Lord changes it (see [below](#a-lord-changes-allegiances)).
 
 - The resolver asks the mode (`GameModeDefinition.decideAllegiance`) in the same
   step as the reveal, so no other effect or trigger can see a revealed seat that is still undecided.
 - Guozhan decides it from the cap of half the table, rounded down, counting every seat that ever
   held a slot of that Kingdom, dead ones included.
+- **With a Lord** the cap does not count: The Kingdom has room for everyone while he lives, and for nobody once he is dead.
+  `kingdomHasRoom` ([kingdom.ts](../../projects/content/src/lib/shared/kingdom.ts)) is the one answer, for the mode, the formation call and the bots.
 - See `docs/superpowers/specs/2026-10-26-ambitionist-rules.md`.
+
+### A Lord changes allegiances
+
+A Lord General (Kingdom Wars, an add-on pack's) replaces an ordinary Main General as that General is revealed on its player's first turn. The rules read the mark `GeneralInstance.lord`, never a General's id.
+
+- **The offer.** `getLegalActions` adds a second `ConfirmRevealsAction` with `asLord: true` in the Start window when `canBecomeLord` ([lord.ts](../../projects/engine/src/lib/rules/lord.ts)) says so. The resolver checks it again.
+- **The reveal.** One `RevealGeneralEffect` reveals and replaces him. The difference in max HP is added to HP and max HP, so earlier damage stays.
+- **`SetAllegianceEffect`** changes a decided seat's allegiance and logs `AllegianceChangedEvent`. It does nothing to an undecided seat, or to one out of play. Two mode triggers use it ([lordTriggers.ts](../../projects/content/src/lib/modes/lordTriggers.ts)):
+  - **He is revealed:** Every living Ambitionist of his Kingdom rejoins it, himself included, before the reveal bonuses.
+  - **He dies:** Every living member becomes an Ambitionist, after the kill reward, which reads the Kingdoms as they were.
+- **Never face down.** `HideGeneralEffect` does nothing to a Lord.
+- **Read it live.** Code that needs a seat's side reads `allegiance` from the current state and never keeps it.
+
+### Kept cards and lost skills
+
+Two general additions carry a Lord's skills. Neither names a General.
+
+- **A kept card.** `SkillDefinition.lostCard` names a card and where it goes instead when its keeper loses it (the bottom of the draw pile).
+  - The hook ([lostCards.ts](../../projects/engine/src/lib/pipeline/lostCards.ts)) covers every way out of the hand and the equipment area. Moving between those two is no loss.
+  - Whatever moved the card still happens. `CardMovedEvent.insteadOf` names the zone it was meant for, and the card is shown to all.
+- **A lost skill.** `LoseSkillEffect` puts one skill of one General in `Seat.lostSkills` and logs `SkillLostEvent`. The skill is out of play for the rest of the game, even if that General gains it again.

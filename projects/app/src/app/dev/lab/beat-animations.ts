@@ -1,4 +1,5 @@
 import { CardInstance, GameState, Phase, UsedCard, moveCard } from 'engine';
+import { generalDisplayData } from 'content';
 import { setHp } from '../recipe';
 import { LabAnimation, LabParamValue, drawPileTop, numberParam, seatParam, withEvents } from './lab-animation';
 
@@ -162,6 +163,25 @@ export const BEAT_ANIMATIONS: LabAnimation[] = [
       return withEvents(t, [{ kind: 'MaxHpGrantedEvent', seatId: seat(p, 'seat'), amount: 1, maxHp: seatNow.maxCombinedHp + 1 }], (s) =>
         update(s, seat(p, 'seat'), (x) => ({ ...x, maxCombinedHp: x.maxCombinedHp + 1, combinedHp: x.combinedHp + 1 }))
       );
+    },
+  }),
+  beat({
+    id: 'beat-allegiance',
+    title: 'preview.beat-allegiance.title',
+    description: 'preview.beat-allegiance.description',
+    params: [seatParam('seat', 'preview.param.seat', 'seat-1')],
+    play: (t, p) => withEvents(t, [{ kind: 'AllegianceChangedEvent', seatId: seat(p, 'seat'), allegiance: 'ambitionist' }], (s) => update(s, seat(p, 'seat'), (x) => ({ ...x, allegiance: 'ambitionist' }))),
+  }),
+  beat({
+    id: 'beat-skill-lost',
+    title: 'preview.beat-skill-lost.title',
+    description: 'preview.beat-skill-lost.description',
+    params: [seatParam('seat', 'preview.param.seat', 'seat-1')],
+    // The first skill of the seat's Main General, shown greyed in its details afterwards.
+    play: (t, p) => {
+      const main = t.seats.find((x) => x.id === seat(p, 'seat'))!.generals!.main.generalDefinitionId;
+      const lost = { slot: 'main' as const, skillId: generalDisplayData(main)!.skills[0].id! };
+      return withEvents(t, [{ kind: 'SkillLostEvent', seatId: seat(p, 'seat'), ...lost }], (s) => update(s, seat(p, 'seat'), (x) => ({ ...x, lostSkills: [lost] })));
     },
   }),
   beat({

@@ -91,8 +91,26 @@ describe('generalDeathVoiceUrl', () => {
     expect(generalDeathVoiceUrl('zuo-ci')).toBeNull();
   });
 
-  it('is null for every OKF General: no recordings yet', () => {
-    for (const id of OKF_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBeNull();
+  it('is null for every OKF General but Xu Sheng: no recordings yet', () => {
+    expect(OKF_GENERAL_IDS).toContain('xu-sheng');
+    for (const id of OKF_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBe(id === 'xu-sheng' ? '/audio/death/generals/wu/xusheng.ogg' : null);
+  });
+
+  it.each([
+    ['cao-hong', 'wei/caohong'],
+    ['jiang-qin', 'wu/jiangqin'],
+    ['empress-he', 'qun/hetaihou'],
+  ])('finds the voice of %s, who has no skin', (id, file) => {
+    expect(generalSkinForce(id)).toBeNull();
+    expect(generalSkinUrl(kingdomWarsGeneralId(id))).toBe(GENERAL_PLACEHOLDER_ART_URL);
+    expect(generalDeathVoiceUrl(kingdomWarsGeneralId(id))).toBe(`/audio/death/generals/${file}.ogg`);
+  });
+
+  it('names a file that ships for every General it finds a voice for', () => {
+    const ids = [...new Set([...Object.keys(skins), ...Object.keys(generalsData), ...kingdomWarsGeneralRecords().map((g) => g.id)])];
+    const voices = ids.map((id) => generalDeathVoiceUrl(id)).filter((url) => url !== null);
+    expect(voices).toEqual(expect.arrayContaining(['wei/caohong', 'wu/jiangqin', 'qun/hetaihou', 'wu/xusheng'].map((file) => `/audio/death/generals/${file}.ogg`)));
+    expect(voices.filter((url) => !existsSync(join(__dirname, '../../assets', url.slice(1))))).toEqual([]);
   });
 });
 
@@ -193,7 +211,7 @@ describe('Kingdom Wars General art', () => {
     }
   });
 
-  it('ships the picture and the death voice a pack General has an entry for; without a picture it shows the placeholder and is silent', () => {
+  it('ships the picture and the death voice a pack General has an entry for; without either it shows the placeholder and is silent', () => {
     const pack = kingdomWarsGeneralRecords().filter((g) => g.pack).map((g) => g.id);
     const drawn = pack.filter((id) => generalSkinUrl(kingdomWarsGeneralId(id)) !== GENERAL_PLACEHOLDER_ART_URL);
     expect(drawn.length).toBeGreaterThan(0);
@@ -202,7 +220,7 @@ describe('Kingdom Wars General art', () => {
       return [generalSkinUrl(kingdomWarsGeneralId(id))!.replace('/images/', ''), ...(voice ? [voice.slice(1)] : [])].filter((file) => !existsSync(join(__dirname, '../../assets', file)));
     });
     expect(missing).toEqual([]);
-    for (const id of pack.filter((x) => !drawn.includes(x))) expect(generalDeathVoiceUrl(kingdomWarsGeneralId(id))).toBeNull();
+    expect(pack.filter((id) => generalDeathVoiceUrl(kingdomWarsGeneralId(id)) === null).sort()).toEqual(['jiang-wan-and-fei-yi', 'lord-liu-bei']);
   });
 
   it('falls back to the placeholder for a General with no art', () => {
@@ -324,8 +342,10 @@ describe('shipped files', () => {
   });
 
   it('has a picture for every card the add-on packs bring', () => {
-    expect(packCardIds().length).toBeGreaterThan(0);
-    expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual([]);
+    // Still without a picture (docs/deferrals.md, the Formation pack). Take a card out of this list when its picture arrives.
+    const waiting = ['dragon-phoenix'];
+    expect(packCardIds().length).toBeGreaterThan(waiting.length);
+    expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual(waiting);
     expect(croppedCardArtUrl('jade-seal')).toBe('/images/playing-cards/cropped/equipment/treasure/jade-seal.webp');
   });
 

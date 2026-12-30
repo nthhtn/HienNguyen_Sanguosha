@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "Qun",
+  "palettes": {
+    "Wei": "#3f6fd8",
+    "Shu": "#d84a3f",
+    "Wu": "#2f9e58",
+    "Qun": "#8a7f8c"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#1E1B24",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Vu Cát: Thiên huyễn",
+      "dur": 9.8,
+      "desc": "Thousand Illusions (Yu Ji, Qun), Kingdom Wars: after a player of his Kingdom takes damage and survives, he may store the top card of the draw pile as an Illusion, or discard it if its suit repeats; he may discard an Illusion to cancel a Basic or Tool card whose only target is of his Kingdom."
+    }
+  ]
+}

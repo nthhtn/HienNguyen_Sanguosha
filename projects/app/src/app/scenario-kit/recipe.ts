@@ -18,8 +18,9 @@ import { botName } from 'protocol';
 // directly where the engine has no move for it, then let the engine run (see the dev scenarios design).
 
 // A new game stopped at General selection: seat-0 is the human, the rest are bots.
-export function freshGame(registry: ContentRegistry, seed: number, seatCount: number): GameState {
-  return newGame(guozhanMode, registry, seed, seatCount, { judgmentNotice: true, logPasses: true, partnerReward: true });
+// `addOnPackIds`: the add-on packs it is played with.
+export function freshGame(registry: ContentRegistry, seed: number, seatCount: number, addOnPackIds: string[] = []): GameState {
+  return newGame(guozhanMode, registry, seed, seatCount, { judgmentNotice: true, logPasses: true, partnerReward: true, ...(addOnPackIds.length > 0 ? { addOnPackIds } : {}) });
 }
 
 // The same for Identity: Lord, Loyalists, Rebels and a Traitor, one General each. Seat-0's role is the seed's.
@@ -51,8 +52,8 @@ function newGame(mode: Parameters<typeof createGame>[0], registry: ContentRegist
 }
 
 // A game past General selection (the Generals chosen by the rule-based bots' policy), at the first turn's Start.
-export function playableGame(registry: ContentRegistry, seed: number, seatCount: number): GameState {
-  let state = freshGame(registry, seed, seatCount);
+export function playableGame(registry: ContentRegistry, seed: number, seatCount: number, addOnPackIds: string[] = []): GameState {
+  let state = freshGame(registry, seed, seatCount, addOnPackIds);
   while (state.phase === 'GeneralSelection') state = takeMove(state, registry, new Map());
   return state;
 }

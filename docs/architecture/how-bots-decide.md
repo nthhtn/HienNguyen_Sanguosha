@@ -86,7 +86,9 @@ Then the first step that applies decides:
   that wears equipment.
 
 **Start-of-turn reveals.** The Start window is a template the bot does not
-know, so the fallback takes it as offered: Reveal nothing. Bots reveal only
+know, so the fallback takes it as offered: Reveal nothing. A bot gets that window only on its
+first turn, with a Lord General in the game's packs. The one exception is becoming
+the Lord, which every bot does when it is offered. Otherwise bots reveal only
 by using a skill, a conversion or a compulsory ask ("a bot has no reason to
 hide" once it acts).
 
@@ -121,7 +123,8 @@ the new state, so one turn walks down the ladder many times.
    next); Dong Zhuo's spade Wine only with no real one.
 9. **Sha** at the best attackable seat, every time the engine offers one
    (Crossbow simply means it keeps offering). With no real Sha, a conversion
-   into Sha if it costs no Peach.
+   into Sha if it costs no Peach. A strengthened Dragon Heart goes before the real
+   Sha, and a strengthened Warrior Saint after the late skills of step 12 (section 6).
 10. **Duel** at the best attackable seat, then Dueling Heroes' conversion.
 11. **Coerce** when both the weapon holder and the victim are attackable.
 12. **Late registry rules** (Ascertain, Chains, Blaze, Impetus for Conflicts,
@@ -140,8 +143,12 @@ than 4 cards.
 
 **Allies** (`isAlly`, `helpers.ts`): A seat that has revealed the bot's own
 Kingdom. A hidden seat could be anyone, so it is not an ally. An Ambitionist is
-nobody's ally. A bot whose Kingdom already holds half the table (rounded down)
-will become an Ambitionist when it reveals, so it treats nobody as an ally.
+nobody's ally. A bot that has shown nothing and whose Kingdom has no room will become
+an Ambitionist when it reveals, so it treats nobody as an ally. `kingdomHasRoom` in content decides:
+
+- **Without a Lord,** a Kingdom has no room once it holds half the table (rounded down).
+- **While its Lord lives,** it always has room, so its Ambitionists have rejoined and are allies again.
+- **Once he is dead,** it never has room, and its former members are nobody's allies.
 
 **Forces** (`forcesOf`): A Kingdom's living, revealed seats playing for it;
 each living Ambitionist is a force of one. A hidden seat belongs to no force.
@@ -166,10 +173,13 @@ leader, and no truce.
 **Danger** (`danger.ts`):
 
 - **Ratings:** Each skill has a hand rating in content data
-  (`projects/content/src/data/decks/kingdom-wars/skill-danger.json`): High 2,
-  medium 1, low 0; Lord skills are not rated.
+  (`projects/content/data/decks/kingdom-wars/skill-danger.json`): High 2,
+  medium 1, low 0; Identity's Lord skills are not rated.
 - **A General's danger** is its highest skill rating plus 10 times its value in
-  `GENERAL_VALUES` (the Identity-fitted table, by base id).
+  `GENERAL_VALUES` (the Identity-fitted table, by base id). A Lord General has the value of the
+  General he replaces.
+- **Lost and strengthened skills:** A skill the seat has lost does not count. One that the
+  Five Tigers Banner strengthens weighs one step more, up to high.
 - **A seat's danger** is the sum over its **revealed** Generals (hidden counts 0).
 - **Dangerous:** A seat at 2 or more is **dangerous**.
 - **Example:** A General with one high-rated skill is dangerous on its own; a
@@ -311,6 +321,22 @@ switches (`ResponseRules` in `responses.ts`) are all off in `rule-based`.
 - **What:** Up to three marked cards, the least useful first. Never a Peach.
 - **Who:** A truce partner first, else the player the bot would attack last.
 
+**Lord Liu Bei** of the Formation pack (`skills.ts`, `helpers.ts`):
+
+- **Becoming the Lord:** Always, when the first turn offers it.
+- **Stirring Edict:** Used when his own Peaches and Wine cannot bring him above 0 HP, whatever he would draw. Otherwise he keeps it and saves himself with them.
+- **Benevolence** gained by the Edict follows the same rule as Liu Bei's.
+- **Dragon Phoenix:**
+  - **Others:** A bot does not wear it, or put it on an ally, while a living player who is not its ally would take it at once. It then keeps it over all but a Peach, or, at 2 HP or less, over other equipment only.
+  - **Steal and Break:** They take the Lord's Dragon Phoenix last, and are not played at him when he has nothing else in hand or worn. A delayed Tool in his Judgment slot does not count.
+  - **The Lord:** He wears it in an empty slot. He gives it up before any other card, as he draws 2 for it.
+
+**The Banner's stronger skills**, for any bot that has one:
+
+- **Warrior Saint:** In the Play Phase, any hand card is a Sha only once no better play is left. Never a Peach, Shan, Wine or Wuxie, and never a card the target's armor stops. As an answer, any card but a Peach, those kinds last.
+- **Dragon Heart:** It beats the plain card, as it draws one: A Shan attacks before a real Sha (unless that has a better target), and a Sha answers before a real Shan.
+- **Berserk, Fearsome Archer, Iron Calvary:** No rule of their own. The bot reads the armor, the range and the judgment as the game does.
+
 **Waste checks** (`waste.ts`, rules A and B, on through `noWaste`). Facts come
 from content (`wouldStop`, `extraCostOf` in
 `projects/content/src/lib/shared/stops.ts`); the bot only reads them.
@@ -370,6 +396,9 @@ Which values it uses depends on the game:
   (`general-values.kingdom-wars.data.ts`): Fitted by full id against each force's
   own strength, so a General is not rated for belonging to a strong force, plus
   bonuses for candidate pairs that win more together.
+- **A Lord General** is never dealt, so the fit has no value for him. `LORD_VALUES` (`general-values.ts`)
+  gives one. With his pack ticked, the General he replaces is worth that much as Main General, since a
+  bot always becomes the Lord; as Deputy, without the pack, or while the Lord has no value, he keeps his own.
 - **Impetus for Conflicts** (hiding a General) uses the same table.
 - **In an Identity game** the values are `GENERAL_VALUES`
   (`general-values.data.ts`): win-rate points a seat gained holding each General,
@@ -525,5 +554,5 @@ often than the Lord's side at even seat counts, which is an open item in
   does not infer sides from behaviour.
 - **No protecting allies with Wuxie,** except the Lord in Identity, and Wuxie Kingdom is only spent on mass
   Tools.
-- **Never reveals at the start of a turn,** so a bot's Generals stay hidden
-  until it uses a skill or conversion.
+- **Never reveals at the start of a turn,** except to become the Lord, so a bot's
+  Generals stay hidden until it uses a skill or conversion.

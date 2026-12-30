@@ -1,5 +1,6 @@
 import { Action, CardInstance, GameState, PendingChoice, PendingSelection } from 'engine';
-import { makeTranslator } from '../i18n/translator';
+import { buildContentRegistry } from 'content';
+import { englishTranslator, makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
 import { describeArrangement, describeAsk, describeSelection } from './ability-description';
 
@@ -32,6 +33,17 @@ const ask = (abilityId: string, targetSeatId?: string): PendingChoice => ({
 const asked: Action[] = ['use', 'decline'].map((optionId) => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'ask', optionId }));
 
 describe('describeAsk', () => {
+  it('Dragon Phoenix: the ask names the target, and its target picks with the usual words', () => {
+    const phoenix = 'dragon-phoenix';
+    expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked)).toMatchObject({ title: 'Dragon Phoenix', hint: 'Make Seat 1 discard a card?' });
+    expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked, makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Phi Long Đoạt Phượng', hint: 'Bắt Người chơi 1 bỏ một lá bài?' });
+    const pendingSelection: PendingSelection = {
+      id: 'pick', seatId: 'seat-0', reason: { kind: 'ability', owner: { ...owner, seatId: 'seat-1' }, abilityId: phoenix }, of: 'cards', eligibleIds: ['p1', 's2'], min: 1, max: 1, then: { kind: 'discard' },
+    };
+    const template: Action = { kind: 'SelectAction', seatId: 'seat-0', selectionId: 'pick', ids: [] };
+    expect(describeSelection(state({ pendingSelection }), 'seat-0', [template])).toMatchObject({ title: 'Dragon Phoenix', prompt: 'Choose 1 card to discard', confirmLabel: 'Discard', cancel: null });
+  });
+
   it('an ask about a card names the card and its target, the viewer too; with a hidden General it says what using it does', () => {
     const cardAsk = (target: string, reveals?: 'main'): PendingChoice => ({
       id: 'ask', seatId: 'seat-0', verb: 'use',
@@ -82,6 +94,23 @@ describe('describeAsk', () => {
       generalId: 'guan-yu',
       card: null,
     });
+  });
+
+  it('a skill strengthened by a banner says what it does now', () => {
+    const registry = buildContentRegistry();
+    registry.generals.set('t-lord', { id: 't-lord', kingdom: 'Shu', maxHp: 4, skills: [{ id: 't-banner', compulsory: true, modifiers: { strengthensKingdom: true } }] });
+    const seated = state({
+      pendingChoice: { ...ask('iron-cavalry', 'seat-1'), reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'iron-cavalry' }, abilityId: 'iron-cavalry', targetSeatId: 'seat-1' } },
+    });
+    seated.seats = ['kingdomWars:ma-chao', 'kingdomWars:cao-ren', 't-lord'].map((id, index) => ({
+      id: `seat-${index}`, index, kingdom: index === 1 ? 'Wei' : 'Shu', combinedHp: 4, maxCombinedHp: 4, eliminated: false,
+      generals: { main: { generalDefinitionId: id, revealed: true } },
+      hand: { zoneId: `seat-${index}:hand` }, equipped: { zoneId: `seat-${index}:equip` }, judgment: { zoneId: `seat-${index}:judgment` },
+    }));
+    const hint = (s: GameState) => describeAsk(s, 'seat-0', asked, englishTranslator, registry)?.hint;
+    expect(hint(seated)).toBe("Judge: unless it is a spade, Seat 1 can't play a Dodge against this Slash");
+    seated.seats[2].eliminated = true;
+    expect(hint(seated)).toBe("Judge: on red, Seat 1 can't play a Dodge against this Slash");
   });
 
   it('leaves out a target that is the viewer', () => {

@@ -207,9 +207,9 @@ describe('the Start window as a turn begins', () => {
     expect(down.seats[1].faceDown).toBeUndefined();
     expect(startsOf(down, 'b')).toEqual([]);
     // startWindowOpens itself refuses both.
-    expect(startWindowOpens(table({ eliminated: true }), 'b')).toBe(false);
-    expect(startWindowOpens(table({ faceDown: true }), 'b')).toBe(false);
-    expect(startWindowOpens(table(), 'b')).toBe(true);
+    expect(startWindowOpens(table({ eliminated: true }), 'b', registry)).toBe(false);
+    expect(startWindowOpens(table({ faceDown: true }), 'b', registry)).toBe(false);
+    expect(startWindowOpens(table(), 'b', registry)).toBe(true);
   });
 
   it('closes by itself when a skill of the turn\'s start leaves nothing hidden, and the turn begins', () => {

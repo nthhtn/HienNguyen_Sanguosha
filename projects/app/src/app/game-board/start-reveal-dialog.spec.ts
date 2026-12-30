@@ -3,13 +3,14 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { generalSkinUrl } from 'content';
 import { StartRevealDialog, StartRevealDialogData } from './start-reveal-dialog';
 
-function render() {
+function render(lord?: StartRevealDialogData['lord']) {
   const close = jest.fn();
   const data: StartRevealDialogData = {
     options: [
       { slot: 'main', slotLabel: 'Main General', name: 'Cao Cao', generalId: 'cao-cao' },
       { slot: 'deputy', slotLabel: 'Deputy General', name: 'Sima Yi', generalId: 'sima-yi' },
     ],
+    ...(lord ? { lord } : {}),
   };
   TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: data }, { provide: MatDialogRef, useValue: { close } }] });
   const fixture = TestBed.createComponent(StartRevealDialog);
@@ -38,6 +39,41 @@ describe('StartRevealDialog', () => {
     fixture.detectChanges();
     (el.querySelector('button.confirm') as HTMLButtonElement).click();
     expect(close).toHaveBeenCalledWith(['main', 'deputy']);
+  });
+});
+
+describe('StartRevealDialog: Reveal as Lord', () => {
+  const lord = { generalId: 'kingdomWars:lord-liu-bei', name: 'Lord Liu Bei' };
+  const tile = (el: HTMLElement, slot: string) => el.querySelector(`.general[data-slot="${slot}"]`) as HTMLButtonElement;
+  const slots = (el: HTMLElement) => [...el.querySelectorAll('.general')].map((b) => b.getAttribute('data-slot'));
+
+  it('is absent when it is not offered', () => expect(slots(render().el)).toEqual(['main', 'deputy']));
+
+  it('stands after the Main General, with the Lord’s picture and what it means', () => {
+    const { el } = render(lord);
+    expect(slots(el)).toEqual(['main', 'lord', 'deputy']);
+    expect(tile(el, 'lord').querySelector('img')!.getAttribute('src')).toBe(generalSkinUrl(lord.generalId));
+    expect(tile(el, 'lord').querySelector('.name')!.textContent).toBe('Reveal as Lord');
+    expect(tile(el, 'lord').querySelector('.slot')!.textContent).toBe('He becomes Lord Liu Bei. You can do this only on your first turn.');
+  });
+
+  it('is ticked instead of the plain Main General, never with him', () => {
+    const { el, fixture } = render(lord);
+    const pressed = () => ['main', 'lord'].filter((slot) => tile(el, slot).getAttribute('aria-pressed') === 'true');
+    for (const [slot, now] of [['main', ['main']], ['lord', ['lord']], ['main', ['main']], ['main', []]] as const) {
+      tile(el, slot).click();
+      fixture.detectChanges();
+      expect(pressed()).toEqual(now);
+    }
+  });
+
+  it('closes with the Lord, and the Deputy when that is ticked too', () => {
+    const { el, fixture, close } = render(lord);
+    tile(el, 'deputy').click();
+    tile(el, 'lord').click();
+    fixture.detectChanges();
+    (el.querySelector('button.confirm') as HTMLButtonElement).click();
+    expect(close).toHaveBeenCalledWith(['lord', 'deputy']);
   });
 });
 

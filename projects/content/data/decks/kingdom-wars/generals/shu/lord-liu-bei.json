@@ -1,0 +1,38 @@
+{
+  "id": "lord-liu-bei",
+  "name": "Lord Liu Bei",
+  "nameZh": "君·刘备",
+  "force": "shu",
+  "title": "Dragon over Shu Han",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "manual",
+  "pack": "formation",
+  "lordOf": "liu-bei",
+  "skills": [
+    {
+      "name": "Reign of Zhangwu",
+      "nameZh": "章武",
+      "text": "Compulsory. When Dragon Phoenix enters the discard pile or another player's equipment, you take it. When you lose it, show it and put it at the bottom of the draw pile instead, then draw 2 cards."
+    },
+    {
+      "name": "Bestowed Command",
+      "nameZh": "授钺",
+      "text": "Lord skill, compulsory. You hold the Five Tigers Banner: Living Shu players who have these skills use the stronger version."
+    },
+    {
+      "name": "Stirring Edict",
+      "nameZh": "激诏",
+      "text": "Limited. Once per game, when you are dying, you may refill your hand to your max HP and recover to 2 HP. Then you lose Bestowed Command and gain Benevolence."
+    }
+  ],
+  "synergisticPartners": [
+    "Every Shu General"
+  ],
+  "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+  "source": {
+    "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+    "listedUnder": "shu",
+    "crawledAt": "2026-12-28"
+  }
+}

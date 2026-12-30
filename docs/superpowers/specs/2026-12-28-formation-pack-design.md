@@ -126,7 +126,7 @@ Checked on 2026-12-28 against the same two sources.
 - **Where:** In the reveal window at the start of your turn, as a choice beside Liu Bei: "Reveal as Lord".
 - **Only a face-down Main General.** If Liu Bei was already revealed before your first turn, the chance is gone.
 - **Only your first turn.** Revealing him later gives the ordinary Liu Bei. A turn lost because you were face down does not use up the chance.
-- **Bots** normally get no reveal window. One opens for a bot on its first turn only, when its face-down Main General has a Lord version.
+- **Bots** normally get no reveal window. With the pack on, one opens for every bot on its first turn while its Main General is face down, so the window itself does not give a future Lord away. A bot without a Lord version reveals nothing in it.
 - **What changes:** The General and his skills. Damage already taken stays, and max HP is worked out again from the Lord's printed HP. For Liu Bei nothing moves, as both are 4 HP.
 - **Secret until it happens:** Only the owner sees that the choice exists.
 
@@ -325,6 +325,7 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Losing it** means it leaves your hand and equipment, whoever causes it. Wearing it from your hand is not a loss. Putting it under the Wooden Ox is. **(call)**
 - **Spent as another card or as a cost:** That effect still happens, and the weapon goes to the bottom. **(call)**
 - **Once you are dead** neither part applies.
+- **Another skill wants the same card** (Comity, Evil Hero): Zhangwu takes it first. Confirmed on 2026-12-28.
 
 **Bestowed Command (Thụ việt, 授钺)** — Lord skill, compulsory
 
@@ -363,6 +364,8 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **EN:** When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards.
 - **The discard** is their choice, from hand or equipment. It comes before the Shan.
 - **The card you take** is picked unseen, before anyone is asked for a Peach. With an empty hand there is nothing to take. **(call)**
+- **Against Lord Liu Bei:** You take the card before he is asked about Stirring Edict. Confirmed on 2026-12-28.
+- **A Sha moved to another player** (Da Qiao): Both effects count the new target. Confirmed on 2026-12-28.
 - **In the deck** whenever the pack is ticked, even with no Lord. Anyone may wear it.
 
 ## How it is built
@@ -438,11 +441,27 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Nothing else moved:** The same seed without the pack gives the same game as before.
 - **Whole games:** Bot-only games with the pack, alone and with Strategic Advantage, finish at every table size.
 
+## Settled while building the Lord
+
+Points the design left open or put otherwise, as they are built (2026-12-30).
+
+- **First turn:** An extra turn before the first normal one counts as the first.
+- **Dragon Phoenix:**
+  - It asks for the discard after the Generals' skills of that moment, so a card drawn with Decoy Walls may be the one discarded.
+  - It takes a hand card only when the Sha's own damage brings the target to dying, not a later loss of HP.
+- **Reign of Zhangwu** still takes the weapon while he is dying. He draws before his other General's skill acts.
+- **Stirring Edict** is asked after every other skill of that moment. With Pang Tong as Deputy, Resurrection comes first, and if it is used the Edict is kept.
+- **A lost skill** stays lost for the rest of the game, even if the same General gains it again.
+- **Skills used from a face-down General:** The Banner strengthens them from the reveal on. A fully face-down Guan Yu is offered red cards only, as he shows no Kingdom yet.
+- **A member who outlives the Lord** counts as an Ambitionist in Profiles. Lord Liu Bei is a General of his own there.
+- **Used tag:** Only Stirring Edict has it. Older once per game skills show none.
+
 ## Art and voices needed
 
 - **Pictures:** Cao Hong, Jiang Wan & Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
 - **Reused:** The other four Generals have an Identity portrait.
 - **Voices:** A death cry for each new General. Without one, the Kingdom's cry plays.
+- **State on 2026-12-30:** The six pictures are still missing. Cao Hong, Jiang Qin, Xu Sheng and Empress He have their voices; Jiang Wan & Fei Yi and Lord Liu Bei have none.
 
 ## Left to the builder
 

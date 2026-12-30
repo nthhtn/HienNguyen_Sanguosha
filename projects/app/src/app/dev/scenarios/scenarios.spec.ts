@@ -33,9 +33,9 @@ describe('dev scenarios', () => {
     expect({ id, botDue }).toEqual({ id, botDue: scenario.botDue === true });
   });
 
-  it('Play Board has its eight scenarios, three for the phone board and one for an Identity table', () => {
+  it('Play Board has its nine scenarios, three for the phone board, one for an Identity table and one with a Kingdom Wars Lord', () => {
     const ids = SCENARIOS.filter((s) => s.group === 'Play Board').map((s) => s.id);
-    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12', 'identity-board']);
+    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12', 'identity-board', 'lord-board']);
   });
 
   it('the Identity board scenario is an Identity game: your own role, the Lord\'s public and the rest hidden from you', () => {
@@ -63,7 +63,7 @@ describe('dev scenarios', () => {
 
   it('Choice Prompts has its scenarios', () => {
     const ids = SCENARIOS.filter((s) => s.group === 'Choice Prompts').map((s) => s.id);
-    expect(ids).toEqual(['choice-start-popup', 'choice-pick-card', 'choice-judgment', 'choice-skill-optional', 'choice-pick-seat', 'choice-compete', 'choice-partners-full-hp', 'choice-partners-damaged', 'luo-first-ask', 'luo-judge-again', 'luo-chain-end', 'luo-demonic-talent', 'fantasy-hidden-spade']);
+    expect(ids).toEqual(['choice-start-popup', 'choice-lord', 'choice-pick-card', 'choice-judgment', 'choice-skill-optional', 'choice-pick-seat', 'choice-compete', 'choice-partners-full-hp', 'choice-partners-damaged', 'luo-first-ask', 'luo-judge-again', 'luo-chain-end', 'luo-demonic-talent', 'fantasy-hidden-spade']);
   });
 
   it('Resolution Notices has a scenario for each card and skill that gets one', () => {

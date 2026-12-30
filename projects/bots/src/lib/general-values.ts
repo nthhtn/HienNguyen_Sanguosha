@@ -1,5 +1,5 @@
 import { baseGeneralId, pairKey } from 'content';
-import { pairHpSum } from 'engine';
+import { lordVersionOf, pairHpSum } from 'engine';
 import type { Action, ContentRegistry, GeneralSlot } from 'engine';
 import { GENERAL_VALUES } from './general-values.data';
 import { KINGDOM_WARS_PAIR_BONUSES, KINGDOM_WARS_VALUES } from './general-values.kingdom-wars.data';
@@ -26,7 +26,12 @@ export interface PickTables {
   kingdomWars: DeckTable | null;
 }
 
-export const KINGDOM_WARS_TABLE: DeckTable = { values: KINGDOM_WARS_VALUES, pairBonuses: KINGDOM_WARS_PAIR_BONUSES };
+// The Lord Generals: Never dealt, so the fit has none. PROVISIONAL, made by hand: Lord Liu Bei's is Liu Bei's fitted value (-0.016)
+// plus how much more often his seat won as the Lord than in the same deal without the Lord General (0.186: The mean of 0.247, 0.193
+// and 0.117 at 4, 6 and 8 seats, 300 pairs of rule-based games each). Measure again when the bots or the fitted table change.
+const LORD_VALUES: Readonly<Record<string, number>> = { 'kingdomWars:lord-liu-bei': 0.17 };
+
+export const KINGDOM_WARS_TABLE: DeckTable = { values: { ...KINGDOM_WARS_VALUES, ...LORD_VALUES }, pairBonuses: KINGDOM_WARS_PAIR_BONUSES };
 
 const KINGDOM_WARS_PREFIX = 'kingdomWars:';
 
@@ -50,18 +55,22 @@ export function choiceHp(registry: ContentRegistry, choice: Choice): number {
   return main && deputy ? pairHpSum(main, deputy) : (main?.maxHp ?? 0);
 }
 
-// Rule R5: value(main) + value(deputy) + the pair's bonus (Kingdom Wars pairs only) + the max HP tiebreak.
-export function pairScore(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choice: Choice): number {
+// Rule R5: value(main) + value(deputy) + the pair's bonus (Kingdom Wars pairs only) + the max HP tiebreak. With a Kingdom Wars
+// table, a Main General whose Lord version is in the game (`addOnPackIds`) is worth that Lord, as a bot always becomes him, or himself
+// while the table has no value for the Lord.
+export function pairScore(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choice: Choice, addOnPackIds: readonly string[] = []): number {
   const t = pickTablesOf(tables);
   // Guozhan choices always carry a Deputy; a one-General choice (a later mode) scores the Main alone.
   const deputyId = choice.deputyId ?? '';
   const bothKw = choice.mainId.startsWith(KINGDOM_WARS_PREFIX) && deputyId.startsWith(KINGDOM_WARS_PREFIX);
   const bonus = t.kingdomWars && bothKw ? (t.kingdomWars.pairBonuses[pairKey(choice.mainId, deputyId)] ?? 0) : 0;
-  return generalValueIn(t, choice.mainId, 'main') + generalValueIn(t, deputyId, 'deputy') + bonus + HP_TIEBREAK * choiceHp(registry, choice);
+  const lordId = t.kingdomWars ? lordVersionOf(choice.mainId, registry, addOnPackIds) : null;
+  const hasLordValue = lordId !== null && (t.kingdomWars?.values[lordId] ?? t.kingdomWars?.slotValues?.[lordId]?.main) !== undefined;
+  return generalValueIn(t, hasLordValue ? lordId : choice.mainId, 'main') + generalValueIn(t, deputyId, 'deputy') + bonus + HP_TIEBREAK * choiceHp(registry, choice);
 }
 
 // The highest-scoring choice; the first one on a tie.
-export function bestPair(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choices: Choice[]): Choice {
+export function bestPair(tables: Readonly<Record<string, number>> | PickTables, registry: ContentRegistry, choices: Choice[], addOnPackIds: readonly string[] = []): Choice {
   const t = pickTablesOf(tables);
-  return choices.reduce((best, c) => (pairScore(t, registry, c) > pairScore(t, registry, best) ? c : best));
+  return choices.reduce((best, c) => (pairScore(t, registry, c, addOnPackIds) > pairScore(t, registry, best, addOnPackIds) ? c : best));
 }

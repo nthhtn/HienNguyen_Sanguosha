@@ -13,6 +13,12 @@ describe('gainedSkillDisplayData', () => {
     expect(gainedSkillDisplayData('horsemanship', 'vi')?.name).toBe('Mã thuật');
   });
 
+  it('reads a Kingdom Wars skill, which another General of that deck prints', () => {
+    expect(gainedSkillDisplayData('kingdomWars:benevolence')).toEqual(generalDisplayData('kingdomWars:liu-bei')!.skills[0]);
+    expect(gainedSkillDisplayData('kingdomWars:benevolence')?.name).toBe('Benevolence');
+    expect(gainedSkillDisplayData('kingdomWars:benevolence', 'vi')?.name).toBe('Nhân đức');
+  });
+
   it('is null for an id nobody defines', () => {
     expect(gainedSkillDisplayData('no-such-skill')).toBeNull();
   });
@@ -94,4 +100,28 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
   it('names Instigate alike in both decks', () => {
     expect(generalDisplayData('jiang-wei', 'vi')!.skills[0].name).toBe('Khiêu hấn');
   });
+});
+
+describe('the skills Bestowed Command makes stronger', () => {
+  const command = (locale = 'en') => generalDisplayData('kingdomWars:lord-liu-bei', locale)!.skills.find((s) => s.id === 'kingdomWars:bestowed-command')!;
+
+  it('are listed with it, by the names their Generals print and with their stronger texts', () => {
+    expect(command().strengthens!.map((s) => s.name)).toEqual(['Warrior Saint', 'Berserk', 'Dragon Heart', 'Fearsome Archer', 'Iron Calvary']);
+    expect(command().strengthens!.every((s) => s.text.length > 0)).toBe(true);
+  });
+
+  it('are in the language asked for', () => {
+    const [en, vi] = [command().strengthens!, command('vi').strengthens!];
+    expect(vi).toHaveLength(5);
+    vi.forEach((s, i) => expect(s.text).not.toBe(en[i].text));
+  });
+
+  it('are on no other line', () => {
+    const others = generalDisplayData('kingdomWars:lord-liu-bei')!.skills.filter((s) => s.id !== 'kingdomWars:bestowed-command');
+    expect([...others, ...generalDisplayData('kingdomWars:guan-yu')!.skills].filter((s) => s.strengthens)).toEqual([]);
+  });
+});
+
+it('a line names the skill the game plays for it, whatever its own name', () => {
+  expect(generalDisplayData('kingdomWars:ma-chao')!.skills.map((s) => [s.name, s.id])).toContainEqual(['Iron Calvary', 'iron-cavalry']);
 });

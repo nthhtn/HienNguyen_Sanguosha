@@ -1,8 +1,9 @@
-import { abilityUseKey, isInPlay, pickAllows } from 'engine';
+import { abilityUseKey, isInPlay, pickAllows, skillsInPlay } from 'engine';
+import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
 import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
-import type { CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
+import type { Action, CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
 
@@ -16,8 +17,7 @@ export function definitionIdOf(view: GameState, cardInstanceId: string): string 
 
 // An ally shares the bot's own (known) kingdom and has revealed it. A hidden kingdom could be anyone, so
 // it is not an ally. An Ambitionist is a group of one: nobody's ally. A bot not yet decided whose own
-// Kingdom already holds half the table (the cap, rounded down) will be an Ambitionist on revealing, so it
-// has no allies yet either (the bot's own copy of the rule, as it does not depend on content).
+// Kingdom has no room (kingdomHasRoom) will be an Ambitionist on revealing, so it has no allies yet either.
 // In an Identity game (the bot knows its role) allies come from roles instead, and a dead seat is never one
 // (its role is public, so `identityAlly` alone could still say yes). In Landlord and Hulao Gate every role is
 // public: allies are the seats on the bot's own side (a retreating Hulao Gate Ally is nobody's ally).
@@ -28,8 +28,12 @@ export function isAlly(self: Seat, other: Seat, view: GameState): boolean {
   if (self.allegiance === 'ambitionist' || other.allegiance === 'ambitionist') return false;
   if (self.kingdom === 'hidden' || other.kingdom !== self.kingdom) return false;
   if (self.allegiance) return true;
-  const held = view.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === self.kingdom).length;
-  return held < Math.floor(view.seats.length / 2);
+  return kingdomHasRoom(view, self.kingdom);
+}
+
+/** The action that makes the seat the Lord of its Kingdom, when it is offered: every bot takes it. */
+export function lordAction(legal: readonly Action[]): Action | undefined {
+  return legal.find((a) => a.kind === 'ConfirmRevealsAction' && a.asLord);
 }
 
 // Whether a physical card is a Sha: Sha itself, Fire Attack or Lightning Attack (read from the
@@ -38,9 +42,30 @@ export function isShaCard(registry: ContentRegistry, definitionId: string | unde
   return !!definitionId && (registry.cards.get(definitionId)?.playsAs ?? definitionId) === 'sha';
 }
 
-// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks.
+// Whether `seatId` has a skill in play about losing this very card (Reign of Zhangwu and Dragon Phoenix): it draws for the
+// loss, and takes the card whenever another player puts it on.
+export function claimsCard(view: GameState, seatId: string, definitionId: string, registry: ContentRegistry): boolean {
+  if (registry.cards.get(definitionId)?.category !== 'equipment') return false;
+  return skillsInPlay(view, seatId, registry).some(({ skill }) => skill.lostCard?.definitionId === definitionId);
+}
+
+// Whether a player who is no ally of the bot would take this card as soon as the bot, or an ally, put it on.
+export function takenWhenWorn(view: GameState, me: Seat, definitionId: string | undefined, registry: ContentRegistry): boolean {
+  return !!definitionId && view.seats.some((s) => s.id !== me.id && claimsCard(view, s.id, definitionId, registry) && !isAlly(me, s, view));
+}
+
+// At this HP or less the cards that save the bot are worth more than keeping a card from the player who would take it.
+const IN_DANGER_HP = 2;
+
+// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks. A card its holder draws for losing goes first; one that a
+// player who is no ally of the holder would take is kept over all but a Peach, or, in danger, over other equipment only.
 export function keepRank(view: GameState, registry: ContentRegistry, cardInstanceId: string): number {
-  return keepRankOfCard(registry, definitionIdOf(view, cardInstanceId));
+  const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === cardInstanceId));
+  const definitionId = zone?.cards.find((c) => c.instanceId === cardInstanceId)?.definitionId;
+  const holder = zone?.ownerSeatId ? view.seats.find((s) => s.id === zone.ownerSeatId) : undefined;
+  if (holder && definitionId && claimsCard(view, holder.id, definitionId, registry)) return -1;
+  if (holder && takenWhenWorn(view, holder, definitionId, registry)) return holder.combinedHp <= IN_DANGER_HP ? 1.5 : 3.5;
+  return keepRankOfCard(registry, definitionId);
 }
 
 // The same for a card the bot is shown elsewhere than in a zone it sees (a look at a foe's hand).
@@ -82,7 +107,7 @@ export function ownCards(view: GameState, seat: Seat): CardInstance[] {
 export function equipmentForAllies(view: GameState, me: Seat, registry: ContentRegistry): CardInstance[] {
   const slotOf = (c: CardInstance) => registry.cards.get(c.definitionId)?.equipSlot;
   const allies = view.seats.filter((s) => s.id !== me.id && isInPlay(s) && isAlly(me, s, view));
-  return handCards(view, me).filter((c) => slotOf(c) && allies.some((s) => !(view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w) === slotOf(c))));
+  return handCards(view, me).filter((c) => slotOf(c) && !takenWhenWorn(view, me, c.definitionId, registry) && allies.some((s) => !(view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w) === slotOf(c))));
 }
 
 // The first `selection.min` of `ordered` (eligible ids, best first) that the

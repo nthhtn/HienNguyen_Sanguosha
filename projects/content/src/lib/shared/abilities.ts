@@ -71,11 +71,15 @@ export function isShaDamage(damage: Damage): boolean {
   return damage.cause?.card?.as === 'sha' && !damage.chained;
 }
 
-// Whether armour has no effect on `damage`: it comes from a Sha whose user has
-// an ability that ignores armour (Black Pommel).
+// Whether `seatId`'s Sha ignores armour: an ability of its says so (Black Pommel), always or for now.
+export function shaUserIgnoresArmor(state: GameState, seatId: string, registry: ContentRegistry): boolean {
+  return activeAbilities(state, seatId, registry).some(({ modifiers }) => modifiers?.ignoresArmor || modifiers?.ignoresArmorWhen?.(state, seatId, registry));
+}
+
+// Whether armour has no effect on `damage`: it comes from a Sha whose user ignores armour.
 export function armorIgnored(state: GameState, damage: Damage, registry: ContentRegistry): boolean {
   if (!isShaDamage(damage) || damage.source?.kind !== 'seat') return false;
-  return activeAbilities(state, damage.source.seatId, registry).some((a) => a.modifiers?.ignoresArmor) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
+  return shaUserIgnoresArmor(state, damage.source.seatId, registry) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
 }
 
 // Whether `cardId` can't target `seatId`: it is away from the table (Lure Tiger), or an ability of its says so (Wood

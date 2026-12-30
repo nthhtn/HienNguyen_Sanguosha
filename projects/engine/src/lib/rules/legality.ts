@@ -13,6 +13,7 @@ import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { playableCards, usableHandCards } from './usableCards';
 import { allianceGiftPick } from './allianceGift';
+import { canBecomeLord } from './lord';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
   return state.seats
@@ -144,8 +145,12 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
     return (handZone?.cards ?? []).map((card) => ({ kind: 'DiscardCardAction' as const, seatId, cardInstanceId: card.instanceId }));
   }
 
-  // The Start window: confirm which hidden Generals to reveal (none is allowed), then Start begins.
-  if (state.phase === 'Start' && state.turn.startWindow) return [{ kind: 'ConfirmRevealsAction', seatId, slots: [] }];
+  // The Start window: confirm which hidden Generals to reveal (none is allowed), then Start begins. The plain template
+  // comes first (a timeout takes it), then the one that makes the Main General the Lord.
+  if (state.phase === 'Start' && state.turn.startWindow) {
+    const reveal: Action = { kind: 'ConfirmRevealsAction', seatId, slots: [] };
+    return registry && canBecomeLord(state, seatId, registry) ? [reveal, { ...reveal, slots: ['main'], asLord: true }] : [reveal];
+  }
 
   // Besides the Start window and a Discard over the limit (above), only the Play phase waits for the turn owner; every other phase passes on its own.
   if (state.phase !== 'Play' || state.turn.playPhaseOver) return [];

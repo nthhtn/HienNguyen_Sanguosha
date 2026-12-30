@@ -67,7 +67,7 @@ export function attackRange(state: GameState, seatId: string, registry: ContentR
   // Auras: every living seat's abilities may add to this seat's range.
   const bonus = state.seats
     .filter(isInPlay)
-    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.attackRangeBonusTo?.(state, owner.id, seatId) ?? 0), 0), 0);
+    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.attackRangeBonusTo?.(state, owner.id, seatId, registry) ?? 0), 0), 0);
   return base + bonus;
 }
 

@@ -99,8 +99,11 @@ export interface GeneralDisplayData {
   title: string | null;
   // inGame is set for Kingdom Wars skills only: false when the game does not play this skill yet. Absent means in the game.
   // traits comes from generalDisplayData with inGame, as does slotOnly, set for a skill tied to one slot.
-  skills: { name: string; text: string; inGame?: boolean; traits?: SkillTrait[]; slotOnly?: 'main' | 'deputy' }[];
+  // id is the skill the game plays for the line (its name may differ), absent when it plays none. strengthens lists the skills
+  // the line's own skill makes stronger, each with its stronger text (Bestowed Command).
+  skills: { name: string; text: string; id?: string; inGame?: boolean; traits?: SkillTrait[]; slotOnly?: 'main' | 'deputy'; strengthens?: { name: string; text: string }[] }[];
 }
+export type SkillLine = GeneralDisplayData['skills'][number];
 
 // Presentation-facing view of a general's data file, so UI code never imports
 // raw content JSON. `inGame` is added by generalDisplayData (generalDisplay.ts), which needs the skill
@@ -182,6 +185,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'eight-trigrams': 'Judge: on red, it counts as a Dodge',
   breastplate: 'Discard it to prevent the damage',
   'gender-swords': "{target} discards a hand card or lets you draw 1 card",
+  'dragon-phoenix': 'Make {target} discard a card?',
   axe: 'Discard 2 cards to make your Slash hit {target}',
   'green-dragon-blade': 'Play another Slash at {target}',
   'ice-sword': "Prevent the damage and discard 2 of {target}'s cards instead",
@@ -209,6 +213,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:envious-moon': 'Draw 1 card',
   'kingdomWars:warrior-lady': 'Draw 2 cards',
   'iron-cavalry': "Judge: on red, {target} can't play a Dodge against this Slash",
+  'iron-cavalry/strengthened': "Judge: unless it is a spade, {target} can't play a Dodge against this Slash",
   astrology: 'Look at the top cards of the draw pile and put them back in any order',
   displace: 'Discard 1 card to move the Slash to another seat in your attack range',
   'self-restraint': 'Skip your Discard Phase',
@@ -245,6 +250,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
   'kingdomWars:poisoned-wine': 'Discard a hand card; {target} counts as using Wine, then takes 1 damage from you',
   'kingdomWars:palace-revolt': 'You killed someone in the turn that just ended; draw 3 cards',
+  'kingdomWars:stirring-edict': 'Refill your hand and recover to 2 HP?',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -352,7 +358,13 @@ const ABILITY_HINTS: Record<string, string> = {
   'defense-strategy': 'Show a hand card: the damage source discards a card of another type, or you recover 1 HP',
 };
 
-export function abilityHint(abilityId: string, locale = 'en'): string | null {
+// The key of the text an ability shows instead while it is strengthened, when it differs.
+const strengthenedKey = (id: string) => `${id}/strengthened`;
+
+// `strengthened`: the ability uses its stronger version (strengthenedSkillIds).
+export function abilityHint(abilityId: string, locale = 'en', strengthened = false): string | null {
+  const stronger = strengthened ? abilityHint(strengthenedKey(abilityId), locale) : null;
+  if (stronger !== null) return stronger;
   return lookupWithBase(proseOf(locale)?.hints, abilityId) ?? lookupWithBase(ABILITY_HINTS, abilityId) ?? null;
 }
 
@@ -591,6 +603,27 @@ export function modeSkillText(abilityId: string, locale = 'en'): string | null {
   return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
 }
 
+// The effect text of each skill's stronger version (SkillDefinition.strongerVersion), by skill id, whichever General holds it.
+// `addsToPrinted`: the text only adds to the printed one, so both are shown. Any other stands in its place.
+const STRENGTHENED_SKILL_TEXTS: Record<string, { text: string; addsToPrinted?: true }> = {
+  'fighting-saint': { text: 'You may use or play any hand card as a Sha.' },
+  roar: { text: "You may use any number of Sha. Your Sha ignores the target's armor." },
+  'dragon-courage': { text: 'You may use or play a Sha as a Shan and the reverse. Each time you do, draw 1 card.' },
+  'strong-bow': { text: 'As before, and your attack range is 1 more.', addsToPrinted: true },
+  'iron-cavalry': { text: 'When your Sha targets a player, you may judge. If the result is not a spade, they cannot use Shan against this Sha.' },
+};
+
+// The effect text of a skill's stronger version, in a language; null for a skill that has none.
+export function strengthenedSkillText(skillId: string, locale = 'en'): string | null {
+  return lookup(proseOf(locale)?.strengthenedSkills, skillId) ?? lookup(STRENGTHENED_SKILL_TEXTS, skillId)?.text ?? null;
+}
+
+// The skills with a stronger version, in the order they are listed.
+export const STRENGTHENED_SKILL_IDS: readonly string[] = Object.keys(STRENGTHENED_SKILL_TEXTS);
+
+// Whether that text only adds to the printed one (`addsToPrinted`).
+export const strengthenedTextAdds = (skillId: string): boolean => lookup(STRENGTHENED_SKILL_TEXTS, skillId)?.addsToPrinted === true;
+
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 // The name of an ability, for any text: a worn card's name, else a skill's
@@ -714,6 +747,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'river-goddess': 'A black card is kept and the judging goes on. A red card ends it.',
   'kingdomWars:goddess-luo': 'A black card is set aside and the judging goes on. A red card ends it.',
   'iron-cavalry': 'A red card means the Sha cannot be dodged.',
+  'iron-cavalry/strengthened': 'Anything but a spade means the Sha cannot be dodged.',
   'lightning-strike': 'A spade deals 2 thunder damage.',
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
@@ -726,7 +760,10 @@ const JUDGMENT_RULES: Record<string, string> = {
   lament: 'A heart heals, a diamond draws 2 cards, a club makes the source discard, a spade turns the source face down or up.',
 };
 
-export function judgmentRuleText(readerId: string, locale = 'en'): string | null {
+// `strengthened`: the reading skill uses its stronger version (strengthenedSkillIds).
+export function judgmentRuleText(readerId: string, locale = 'en', strengthened = false): string | null {
+  const stronger = strengthened ? judgmentRuleText(strengthenedKey(readerId), locale) : null;
+  if (stronger !== null) return stronger;
   return lookup(proseOf(locale)?.judgmentRules, readerId) ?? lookup(JUDGMENT_RULES, readerId) ?? null;
 }
 
@@ -754,6 +791,7 @@ export const ENGLISH_PROSE = {
   judgmentRules: JUDGMENT_RULES,
   modeSkillNames: MODE_SKILL_NAMES,
   modeSkillTexts: MODE_SKILL_TEXTS,
+  strengthenedSkills: Object.fromEntries(Object.entries(STRENGTHENED_SKILL_TEXTS).map(([id, { text }]) => [id, text])),
 };
 
 // One language's prose, shaped like the English tables above.
@@ -773,6 +811,7 @@ interface Prose {
   judgmentRules: Record<string, string>;
   modeSkillNames: Record<string, string>;
   modeSkillTexts: Record<string, string>;
+  strengthenedSkills: Record<string, string>;
 }
 
 // Languages other than English that have prose; any other locale reads English.

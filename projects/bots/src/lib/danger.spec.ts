@@ -4,7 +4,7 @@ import { GENERAL_VALUES } from './general-values';
 import { registry } from './testing';
 
 const kw = [...registry.generals.values()].filter((g) => g.id.startsWith('kingdomWars:'));
-const value = (id: string) => GENERAL_VALUES[baseGeneralId(id)] ?? 0;
+const value = (id: string) => GENERAL_VALUES[baseGeneralId(registry.generals.get(id)?.lordOf ?? id)] ?? 0;
 const weight = (r?: string) => (r === 'high' ? 2 : r === 'medium' ? 1 : 0);
 
 describe('generalDanger', () => {

@@ -68,6 +68,7 @@ describe('the rules texts in both languages', () => {
       '/wiki/rules/attack#response': 'nav.rules.response',
       '/wiki/rules/attack#damage': 'nav.rules.damage',
       '/wiki/rules/judgment#chains': 'nav.rules.chains',
+      '/wiki/rules/formation': 'nav.rules.formation',
       '/wiki/rules/glossary': 'nav.rules.glossary',
       '/wiki/rules/judgment': 'nav.rules.judgment',
       '/wiki/rules/identity/setup': 'rules.identity.group.setup',
@@ -117,6 +118,7 @@ describe('the rules pages in Vietnamese', () => {
     ['glossary', 'Thuật ngữ'],
     ['judgment', 'Phán xét'],
     ['strategic-advantage', 'Thế Bị Thiên'],
+    ['formation', 'Trận'],
   ])('%s: the title', async (page, title) => {
     const { el } = await open(page);
     expect(text(el.querySelector('h2'))).toBe(title);

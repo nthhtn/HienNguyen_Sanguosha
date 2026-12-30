@@ -64,6 +64,7 @@ export const WIKI_ROUTES: Routes = [
       { path: 'attack', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesAttackGroup) },
       { path: 'judgment', loadComponent: () => import('./rules/rules-groups').then((m) => m.RulesJudgmentGroup) },
       { path: 'strategic-advantage', canActivate: [packRulesOffered('strategicAdvantage')], loadComponent: () => import('./rules/strategic-advantage').then((m) => m.RulesStrategicAdvantage) },
+      { path: 'formation', canActivate: [packRulesOffered('formation')], loadComponent: () => import('./rules/formation').then((m) => m.RulesFormation) },
       { path: 'glossary', loadComponent: () => import('./rules/glossary').then((m) => m.RulesGlossary) },
       // Identity's Rules pages: its own Overview, Setup and Winning, and the shared Turn, Attack, Judgment and Glossary.
       // Only while the Library offers Identity: otherwise the guard sends the address to the Guozhan Overview.

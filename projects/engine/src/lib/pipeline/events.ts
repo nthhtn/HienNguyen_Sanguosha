@@ -46,6 +46,18 @@ export interface GeneralRevealedEvent {
   forAbilityId?: string;
   // Set when the seat's death revealed it: no reveal bonus follows.
   onDeath?: true;
+  // Set when the Main General was replaced by its Lord version as it was revealed. `hpChange`: what that added to the seat's
+  // max HP and HP, when it is not 0.
+  lord?: true;
+  hpChange?: number;
+}
+
+// A seat's allegiance changed after its first reveal: an Ambitionist rejoined its Lord's Kingdom, or a Kingdom lost its Lord.
+// The first decision (GameModeDefinition.decideAllegiance) logs nothing.
+export interface AllegianceChangedEvent {
+  kind: 'AllegianceChangedEvent';
+  seatId: string;
+  allegiance: 'kingdom' | 'ambitionist';
 }
 
 // A revealed General was turned face down again (Impetus for Conflicts). Its
@@ -86,9 +98,12 @@ export interface CardMovedEvent {
   fromZoneId: string;
   toZoneId: string;
   // The card's face, only when it lands face-up (discard pile, equipment,
-  // judgment): the log is visible to every seat, so a move into a hand or the
-  // draw pile never says what the card was.
+  // judgment), or is shown on its way (`insteadOf`): the log is visible to every
+  // seat, so any other move into a hand or the draw pile never says what the card was.
   card?: CardInstance;
+  // The zone the card was heading for when its keeper's skill put it at the bottom of the
+  // draw pile instead (SkillDefinition.lostCard). Absent otherwise.
+  insteadOf?: string;
 }
 
 // A seat used a card: played it in its Play phase, or answered a pending
@@ -177,6 +192,8 @@ export interface SeatRegroupDueEvent {
 
 // A seat gained a skill for the rest of the game.
 export interface SkillGainedEvent { kind: 'SkillGainedEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
+// A seat lost one skill of the General in `slot` for the rest of the game.
+export interface SkillLostEvent { kind: 'SkillLostEvent'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
 // A seat lost every skill for the rest of the game.
 // `slot`: only that General lost its skills (Kingdom Wars Sorrow); none: the whole seat.
 export interface SeatSilencedEvent { kind: 'SeatSilencedEvent'; seatId: string; slot?: 'main' | 'deputy' }
@@ -335,6 +352,7 @@ export type EngineEvent =
   | TurnAdvancedEvent
   | GeneralRevealedEvent
   | GeneralHiddenEvent
+  | AllegianceChangedEvent
   | HealEvent
   | CardMovedEvent
   | CardPlayedEvent
@@ -347,6 +365,7 @@ export type EngineEvent =
   | SeatRegroupDueEvent
   | SeatTransformedEvent
   | SkillGainedEvent
+  | SkillLostEvent
   | SeatSilencedEvent
   | FormChosenEvent
   | ExtraTurnGrantedEvent

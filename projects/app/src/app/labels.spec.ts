@@ -44,6 +44,8 @@ describe('generalDisplayName', () => {
 
   it('shows a Kingdom Wars General by its Kingdom Wars name, never its id', () => {
     expect(generalDisplayName('kingdomWars:liu-bei')).toBe('Liu Bei');
+    expect(generalDisplayName('kingdomWars:lord-liu-bei')).toBe('Lord Liu Bei');
+    expect(generalDisplayName('kingdomWars:lord-liu-bei', makeTranslator(vi, 'vi'))).toBe('Quân chủ Lưu Bị');
     expect(generalDisplayName('kingdomWars:liu-bei', makeTranslator(vi, 'vi'))).toBe(generalDisplayData('kingdomWars:liu-bei', 'vi')!.name);
   });
 

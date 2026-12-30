@@ -48,6 +48,41 @@ describe('foldEvent', () => {
     expect(hp(next, 'c')).toBe(4);
   });
 
+  describe('a Lord', () => {
+    const seatOf = (state: GameState, id: string) => state.seats.find((s) => s.id === id)!;
+    const change = (state: GameState, id: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...state, seats: state.seats.map((s) => (s.id === id ? { ...s, ...over } : s)) });
+    const hiddenGenerals = { main: { generalDefinitionId: 'hidden', revealed: false }, deputy: { generalDefinitionId: 'hidden', revealed: false } };
+
+    it('his reveal shows the Lord, his Kingdom and the HP it gave, over the damage already shown', () => {
+      const lord = { main: { generalDefinitionId: 'lord', revealed: true, lord: true as const }, deputy: hiddenGenerals.deputy };
+      const target = change(fourSeats(), 'b', { kingdom: 'Shu', allegiance: 'kingdom', generals: lord, maxCombinedHp: 5, combinedHp: 1 });
+      const next = foldEvent(change(fourSeats(), 'b', { kingdom: 'hidden', generals: hiddenGenerals }), { kind: 'GeneralRevealedEvent', seatId: 'b', slot: 'main', lord: true, hpChange: 1 }, target);
+      expect(seatOf(next, 'b')).toMatchObject({ kingdom: 'Shu', allegiance: 'kingdom', generals: lord, maxCombinedHp: 5, combinedHp: 4 });
+    });
+
+    it('an ordinary reveal changes no HP and settles no allegiance', () => {
+      const target = change(fourSeats(), 'b', { maxCombinedHp: 6, combinedHp: 6 });
+      const seat = seatOf(foldEvent(fourSeats(), { kind: 'GeneralRevealedEvent', seatId: 'b', slot: 'main' }, target), 'b');
+      expect([seat.maxCombinedHp, seat.combinedHp, seat.allegiance]).toEqual([4, 3, undefined]);
+    });
+
+    it('an allegiance changes in its own event, and in no other seat', () => {
+      const target = change(change(fourSeats(), 'b', { allegiance: 'ambitionist' }), 'c', { allegiance: 'ambitionist' });
+      const next = foldEvent(change(fourSeats(), 'b', { kingdom: 'hidden' }), { kind: 'AllegianceChangedEvent', seatId: 'b', allegiance: 'ambitionist' }, target);
+      expect(next.seats.map((s) => [s.kingdom, s.allegiance])).toEqual([['Wei', undefined], ['Shu', 'ambitionist'], ['Wu', undefined], ['Qun', undefined]]);
+    });
+
+    it('a lost skill is lost in its own event, and is no longer a gained one', () => {
+      const gained = [{ slot: 'main' as const, skillId: 'x' }, { slot: 'deputy' as const, skillId: 'x' }];
+      const lost = (skillId: string) => ({ kind: 'SkillLostEvent' as const, seatId: 'b', slot: 'main' as const, skillId });
+      const once = foldEvent(change(fourSeats(), 'b', { gainedSkills: gained }), lost('x'), fourSeats());
+      expect(seatOf(once, 'b')).toMatchObject({ gainedSkills: [gained[1]], lostSkills: [gained[0]] });
+      const plain = seatOf(foldEvent(fourSeats(), lost('y'), fourSeats()), 'b');
+      expect(plain).toMatchObject({ lostSkills: [{ slot: 'main', skillId: 'y' }] });
+      expect(plain).not.toHaveProperty('gainedSkills');
+    });
+  });
+
   it('a move to the discard pile takes the face from the event', () => {
     const state = fourSeats();
     const face = { ...card('a-sha', 'sha', 7), suit: 'spade' as const };
@@ -209,6 +244,11 @@ describe('foldEvent', () => {
     const target: GameState = { ...state, seats: state.seats.map((s) => (s.id === 'b' ? { ...s, generals: { main: { generalDefinitionId: 'zhangfei', revealed: true }, deputy: s.generals!.deputy } } : s)) };
     const next = foldEvent(state, { kind: 'GeneralRevealedEvent', seatId: 'b', slot: 'main' }, target);
     expect(next.seats[1].generals!.main.generalDefinitionId).toBe('zhangfei');
+  });
+
+  it('changes a seat\'s allegiance as the event says', () => {
+    const next = foldEvent(fourSeats(), { kind: 'AllegianceChangedEvent', seatId: 'b', allegiance: 'ambitionist' }, fourSeats());
+    expect(next.seats.map((s) => s.allegiance)).toEqual([undefined, 'ambitionist', undefined, undefined]);
   });
 
   it.each(['a', 'b'])('folding every event of a resolve call reaches the target for viewer %s', (viewer) => {

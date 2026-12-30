@@ -66,8 +66,8 @@ describe('RulesMode', () => {
 });
 
 describe('the mode switch on a Guozhan-only page', () => {
-  it('keeps the Guozhan link on the page, and sends Identity to its Overview', () => {
-    expect(rulesModeLink('guozhan', 'strategic-advantage')).toBe('/wiki/rules/strategic-advantage');
-    expect(rulesModeLink('identity', 'strategic-advantage')).toBe('/wiki/rules/identity/overview');
+  it.each(['strategic-advantage', 'formation'])('keeps the Guozhan link on %s, and sends Identity to its Overview', (page) => {
+    expect(rulesModeLink('guozhan', page)).toBe(`/wiki/rules/${page}`);
+    expect(rulesModeLink('identity', page)).toBe('/wiki/rules/identity/overview');
   });
 });

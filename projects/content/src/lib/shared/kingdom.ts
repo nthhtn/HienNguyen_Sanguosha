@@ -25,7 +25,7 @@ export function exposedGroup(state: GameState, seatId: string): string | null {
   return exposedKingdom(state, seatId);
 }
 
-/** The most seats one Kingdom may hold: half the table, rounded down. A seat revealing into a full Kingdom is an Ambitionist. */
+/** The most seats one Kingdom without a Lord may hold: half the table, rounded down. A seat revealing into a full Kingdom is an Ambitionist. */
 export function kingdomCap(state: GameState): number {
   return Math.floor(state.seats.length / 2);
 }
@@ -35,9 +35,27 @@ export function seatsInKingdom(state: GameState, kingdom: Exclude<Kingdom, 'hidd
   return state.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === kingdom).length;
 }
 
-/** Whether one more seat may still play for `kingdom`: it holds fewer than its cap. */
+/** The seat revealed as the Lord of `kingdom`, living or dead. A Kingdom has at most one. */
+function lordOf(state: GameState, kingdom: Kingdom): Seat | undefined {
+  return state.seats.find((s) => s.generals?.main.lord && s.kingdom === kingdom);
+}
+
+/** The living Lord of `kingdom`, or null. */
+export function livingLordOf(state: GameState, kingdom: Kingdom): Seat | null {
+  const lord = lordOf(state, kingdom);
+  return lord && isInPlay(lord) ? lord : null;
+}
+
+/** Whether `kingdom` had a Lord who is now dead: nobody plays for it any more. */
+export function lordFallen(state: GameState, kingdom: Kingdom): boolean {
+  const lord = lordOf(state, kingdom);
+  return !!lord && !isInPlay(lord);
+}
+
+/** Whether one more seat may still play for `kingdom`: always while its Lord lives, never once he is dead, else while it holds fewer than its cap. */
 export function kingdomHasRoom(state: GameState, kingdom: Exclude<Kingdom, 'hidden'>): boolean {
-  return seatsInKingdom(state, kingdom) < kingdomCap(state);
+  if (livingLordOf(state, kingdom)) return true;
+  return !lordFallen(state, kingdom) && seatsInKingdom(state, kingdom) < kingdomCap(state);
 }
 
 /** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom has no room. */

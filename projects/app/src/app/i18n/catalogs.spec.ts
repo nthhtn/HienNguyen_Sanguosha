@@ -4,7 +4,8 @@ import { LOCALES } from './locales';
 import type { MessageKey } from './messages';
 import review from '../../../../content/data/locales/vi/review.json';
 
-const placeholders = (message: string) => [...message.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+// Each placeholder once: a language may repeat a name another uses only once.
+const placeholders = (message: string) => [...new Set([...message.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 const keys = Object.keys(en) as MessageKey[];
 
 describe.each(LOCALES.map((l) => l.code))('catalog %s', (code) => {

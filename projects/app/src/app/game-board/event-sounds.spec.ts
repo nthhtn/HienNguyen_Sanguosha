@@ -125,6 +125,15 @@ describe('deathSoundsFor', () => {
     expect(deathSoundsFor([out('s0'), out('s4'), out('s2')], state)).toEqual([{ url: '/audio/death/generals/wei/caocao.ogg' }, { url: '/audio/death/generals/wu/daqiao.ogg' }]);
   });
 
+  it('cries with the voice of a pack General, with or without a picture, and of Xu Sheng in either deck', () => {
+    const cry = (generalDefinitionId: string) => deathSoundsFor([out('s0')], { seats: [{ id: 's0', kingdom: 'Wei', generals: main(generalDefinitionId) }] } as unknown as GameState);
+    expect(cry('kingdomWars:cao-hong')).toEqual([{ url: '/audio/death/generals/wei/caohong.ogg' }]);
+    expect(cry('kingdomWars:jiang-qin')).toEqual([{ url: '/audio/death/generals/wu/jiangqin.ogg' }]);
+    expect(cry('kingdomWars:empress-he')).toEqual([{ url: '/audio/death/generals/qun/hetaihou.ogg' }]);
+    expect(cry('kingdomWars:xu-sheng')).toEqual([{ url: '/audio/death/generals/wu/xusheng.ogg' }]);
+    expect(cry('xu-sheng')).toEqual([{ url: '/audio/death/generals/wu/xusheng.ogg' }]);
+  });
+
   it('falls back to the kingdom’s cry for a General with no recording', () => {
     expect(deathSoundsFor([out('s1')], state)).toEqual([{ effect: 'death-qun' }]);
   });

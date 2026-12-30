@@ -270,6 +270,28 @@
       "Cam Phu Nhân (Vợ)"
     ]
   },
+  "lord-liu-bei": {
+    "name": "Quân chủ Lưu Bị",
+    "title": "Rồng ngự Thục Hán",
+    "skills": {
+      "reign-of-zhangwu": {
+        "name": "Chương Võ",
+        "text": "Kỹ năng khóa. Khi Phi Long Đoạt Phượng vào chồng bài bỏ hoặc khu trang bị của người khác, bạn lấy lá đó. Khi bạn mất lá đó, cho mọi người xem và đặt nó xuống đáy chồng bài rút, rồi bạn rút hai lá."
+      },
+      "bestowed-command": {
+        "name": "Thụ việt",
+        "text": "Kỹ năng Quân chủ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh."
+      },
+      "stirring-edict": {
+        "name": "Kích chiếu",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, khi bạn hấp hối, bạn có thể bổ sung bài trên tay cho bằng Sinh lực tối đa và hồi đến 2 Sinh lực. Sau đó bạn mất Thụ việt và có Nhân đức."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Mọi Tướng Thục"
+    ]
+  },
   "zhuge-liang": {
     "name": "Gia Cát Lượng",
     "title": "Trì mộ thừa tướng",

@@ -1,4 +1,4 @@
-// Which Kingdom Wars (and Strategic Advantage) cards and skills the bot knows how to play, other than through
+// Which Kingdom Wars (and its add-on packs') cards and skills the bot knows how to play, other than through
 // KINGDOM_WARS_RULES. Every id in the deck, and every registered pack card, must be in exactly one of
 // KINGDOM_WARS_RULES, LEGACY_HANDLED or IGNORED (coverage.spec.ts).
 
@@ -11,7 +11,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'lightning', 'capture', 'starvation', 'break', 'steal', 'duel', 'coerce', 'draw-two', 'wuxie',
   'hail-of-arrows', 'barbarians', 'peach-garden',
   // Cards: Weapon, Armor and Mount; none asks for a decision, or the ladder handles the ask.
-  'crossbow', 'black-pommel', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'gender-swords', 'ice-sword', 'wu-six-swords', 'axe', 'serpent-spear', 'longbow',
+  'crossbow', 'black-pommel', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'gender-swords', 'ice-sword', 'wu-six-swords', 'dragon-phoenix', 'axe', 'serpent-spear', 'longbow',
   'eight-trigrams', 'black-shield', 'silver-lion', 'wood-armor',
   'shadow-runner', 'storm-runner', 'di-lu', 'da-yuan', 'red-hare', 'zi-xing', 'jing-fan',
   // Skills (not compulsory, not Lord) with an active, a conversion or a trigger.
@@ -36,8 +36,8 @@ export const LEGACY_HANDLED: readonly string[] = [
   'kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'kingdomWars:noble-candour',
   'kingdomWars:soaring-birds', // its formation call
   'kingdomWars:decoy-walls', 'kingdomWars:thousand-illusions',
-  'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt',
+  'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:stirring-edict',
 ];
 
-// Ids the bot deliberately has no rule for, each with a one-line reason. Empty: nothing in the deck is unplayed.
+// Ids the bot deliberately has no rule for, each with a one-line reason.
 export const IGNORED: Readonly<Record<string, string>> = {};

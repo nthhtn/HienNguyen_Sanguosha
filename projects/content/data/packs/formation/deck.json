@@ -1,0 +1,11 @@
+{
+  "id": "formation",
+  "entries": [
+    {
+      "cardId": "dragon-phoenix",
+      "printings": [
+        { "suit": "spade", "rank": 2 }
+      ]
+    }
+  ]
+}

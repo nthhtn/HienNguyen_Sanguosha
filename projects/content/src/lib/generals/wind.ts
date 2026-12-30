@@ -2,6 +2,7 @@ import type { AbilityUsedEvent, CardInstance, CardPlayedEvent, CardsTurnedUpEven
 import { livingSeatOrderFrom, isInPlay } from 'engine';
 import { drawPileTop, endFlagOf, getLegalActions, pileZoneOf, requireZoneOfKind, skipFlagOf, usedCardFrom } from 'engine';
 import { suitOf } from '../shared/suits';
+import { isStrengthened } from '../shared/strengthened';
 import { blackCards, judgmentChangeAsk, nextToChange } from '../shared/judgments';
 import type { GeneralSkillSet } from './types';
 import { attackRange, handOf, playsAsOf, seatDistance } from '../shared/queries';
@@ -80,9 +81,11 @@ export const godspeed: SkillDefinition = {
 
 // Strong Bow (may): in your turn, after your Sha targets a seat whose hand size
 // is at least your HP, or at most your attack range, you may make it
-// unblockable.
+// unblockable. Strengthened: your attack range is also 1 more, which the condition reads.
 export const strongBow: SkillDefinition = {
   id: 'strong-bow',
+  strongerVersion: true,
+  modifiers: { attackRangeBonusTo: (state, ownerSeatId, seatId, registry) => (seatId === ownerSeatId && isStrengthened(state, ownerSeatId, registry) ? 1 : 0) },
   triggers: [
     atStep(['sha-targeted'], {
       condition: (state, step, owner, registry) => {

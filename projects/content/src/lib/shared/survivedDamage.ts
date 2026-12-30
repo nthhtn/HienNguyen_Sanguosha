@@ -1,4 +1,4 @@
-import type { ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, SeatSavedEvent, SkillTrigger } from 'engine';
+import type { ContentRegistry, Damage, DamageDealtEvent, Effect, GameState, GeneralOwner, SeatSavedEvent, SkillTrigger } from 'engine';
 import { ask, hpOf, isLiving, on, skillStep } from './skills';
 
 type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
@@ -10,14 +10,14 @@ interface SurvivedDamageRule {
   condition(state: GameState, seatId: string, owner: GeneralOwner, registry: ContentRegistry): boolean;
 }
 
-// Whether the seat's last drop in HP was damage, not HP loss.
-function lastDropWasDamage(state: GameState, seatId: string): boolean {
+// The damage that was the seat's last drop in HP; null when that was HP loss, or there was none.
+export function lastDropDamage(state: GameState, seatId: string): Damage | null {
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
-    if (entry.kind === 'HpLostEvent' && entry.seatId === seatId) return false;
-    if (entry.kind === 'DamageDealtEvent' && entry.damage.target.seatId === seatId && entry.damage.amount > 0) return true;
+    if (entry.kind === 'HpLostEvent' && entry.seatId === seatId) return null;
+    if (entry.kind === 'DamageDealtEvent' && entry.damage.target.seatId === seatId && entry.damage.amount > 0) return entry.damage;
   }
-  return false;
+  return null;
 }
 
 // "After a player takes damage and survives, you may": asks the owner once per damage, whatever its amount. Right after
@@ -33,7 +33,7 @@ export function afterSurvivedDamage({ step, condition }: SurvivedDamageRule): Sk
       effect: (_state, { damage }, owner) => offer(owner, damage.target.seatId),
     }),
     on<SeatSavedEvent>('after:SeatSavedEvent', {
-      condition: (state, { seatId }, owner, registry) => lastDropWasDamage(state, seatId) && applies(state, seatId, owner, registry),
+      condition: (state, { seatId }, owner, registry) => !!lastDropDamage(state, seatId) && applies(state, seatId, owner, registry),
       effect: (_state, { seatId }, owner) => offer(owner, seatId),
     }),
     on<AskUse>('before:AskUseEffect', {

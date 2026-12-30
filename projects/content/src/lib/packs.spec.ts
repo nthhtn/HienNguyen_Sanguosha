@@ -1,8 +1,9 @@
-import { cardDisplayData } from './display';
+import { deckFor } from './decks';
+import { abilityHint, cardDisplayData } from './display';
 import { packCardData, packCardIds, packDeckEntries } from './packs';
 import type { PackPrinting } from './packs';
 import { createGame } from 'engine';
-import { guozhanMode } from './modes/guozhan';
+import { buildDeckSpec, guozhanMode } from './modes/guozhan';
 import { buildContentRegistry } from './registry';
 import { wikiCards } from './wiki';
 
@@ -49,8 +50,9 @@ describe('the Strategic Advantage pack', () => {
   });
 
   it('has 14 new cards, each with English and Vietnamese text', () => {
-    expect(packCardIds()).toHaveLength(14);
-    for (const id of packCardIds()) {
+    const own = packCardIds().filter((id) => packCardData(id)!.pack === 'strategicAdvantage');
+    expect(own).toHaveLength(14);
+    for (const id of own) {
       expect(cardDisplayData(id)?.text).toBeTruthy();
       expect(cardDisplayData(id, 'vi')?.text).toBeTruthy();
       expect(cardDisplayData(id, 'vi')?.name).not.toBe(cardDisplayData(id)?.name);
@@ -95,5 +97,38 @@ describe('the Strategic Advantage pack', () => {
 
   it('has no cards for a pack without a deck file', () => {
     expect(packDeckEntries('okf')).toEqual([]);
+  });
+});
+
+describe('the Formation pack', () => {
+  const registry = buildContentRegistry();
+  const deck = (addOnPackIds: string[]) => buildDeckSpec(registry, deckFor('kingdomWars'), addOnPackIds);
+
+  it('holds one card, Dragon Phoenix, ♠2, with English and Vietnamese text', () => {
+    expect(packDeckEntries('formation')).toEqual([{ cardId: 'dragon-phoenix', printings: [{ suit: 'spade', rank: 2 }] }]);
+    expect(packCardIds().filter((id) => packCardData(id)!.pack === 'formation')).toEqual(['dragon-phoenix']);
+    expect(cardDisplayData('dragon-phoenix')).toEqual({
+      name: 'Dragon Phoenix', category: 'equipment', subtype: 'weapon', range: 2, mount: null,
+      text: 'When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards.',
+    });
+    expect(cardDisplayData('dragon-phoenix', 'vi')).toMatchObject({
+      name: 'Phi Long Đoạt Phượng',
+      text: 'Khi Sát của bạn chọn một mục tiêu, bạn có thể bắt người đó bỏ một lá bài. Khi Sát của bạn khiến mục tiêu hấp hối, bạn lấy một lá bài trên tay của họ.',
+    });
+  });
+
+  it('is dealt behind the deck’s own cards when ticked, and changes nothing when not', () => {
+    const plain = deck([]);
+    expect(plain).toHaveLength(108);
+    expect(plain.some((c) => c.definitionId === 'dragon-phoenix')).toBe(false);
+    expect(deck(['formation'])).toEqual([...plain, { definitionId: 'dragon-phoenix', suit: 'spade', rank: 2 }]);
+    expect(deck(['strategicAdvantage', 'formation'])).toHaveLength(108 + 52 + 1);
+    const before = { ...registry, cards: new Map([...registry.cards].filter(([id]) => id !== 'dragon-phoenix')) };
+    expect(buildDeckSpec(before, deckFor('kingdomWars'))).toEqual(plain);
+  });
+
+  it('asks its question in both languages', () => {
+    expect(abilityHint('dragon-phoenix')).toBe('Make {target} discard a card?');
+    expect(abilityHint('dragon-phoenix', 'vi')).toBe('Bắt {target} bỏ một lá bài?');
   });
 });

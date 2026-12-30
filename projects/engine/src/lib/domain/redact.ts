@@ -117,6 +117,10 @@ function skillMentions(value: unknown, found: SkillMentions = { owners: [], ids:
   if (Array.isArray(value)) value.forEach((v) => skillMentions(v, found));
   else if (value !== null && typeof value === 'object') {
     if (isGeneralOwner(value as Partial<GeneralOwner>)) add(value as GeneralOwner, []);
+    // A lost skill names its General by seat and slot, in the queue and in the log; so does the skill a queued reveal is for.
+    const named = value as { kind?: unknown; forAbilityId?: string } & Omit<GeneralOwner, 'kind'>;
+    if (named.kind === 'LoseSkillEffect' || named.kind === 'SkillLostEvent') add({ kind: 'general', seatId: named.seatId, slot: named.slot, skillId: named.skillId }, []);
+    if (named.kind === 'RevealGeneralEffect' && named.forAbilityId) add({ kind: 'general', seatId: named.seatId, slot: named.slot, skillId: named.forAbilityId }, []);
     const { owner, skillId, abilityId, forAbilityId, conversionId, acted } = value as { owner?: Partial<GeneralOwner> } & Partial<Record<'skillId' | 'abilityId' | 'forAbilityId' | 'conversionId' | 'acted', unknown>>;
     if (isGeneralOwner(owner)) add(owner, [abilityId, conversionId].filter((id): id is string => typeof id === 'string'));
     // A conversion with no owner beside it is left out: it may be a hidden skill's.
@@ -281,9 +285,12 @@ function redactSeat(seat: Seat, viewerSeatId: string): Seat {
   // Spare Generals: none shown while their holder is hidden, and never which.
   const { forms, allegiance, ...rest } = seat;
   const holderShown = !!forms && !!seat.generals[forms.slot]?.revealed;
+  // How many skills a face-down General has lost, never which.
+  const lostSkills = seat.lostSkills?.map((l) => (seat.generals![l.slot]?.revealed ? l : { ...l, skillId: HIDDEN_GENERAL_ID }));
   return {
     ...rest,
     ...(forms && holderShown ? { forms: maskHeld(forms) } : {}),
+    ...(lostSkills ? { lostSkills } : {}),
     ...(allegiance && isKingdomRevealed(seat.generals) ? { allegiance } : {}),
     kingdom: isKingdomRevealed(seat.generals) ? seat.kingdom : 'hidden',
     generals: {

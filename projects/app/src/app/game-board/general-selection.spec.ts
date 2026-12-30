@@ -58,6 +58,21 @@ describe('GeneralSelection', () => {
     expect(card('q1').textContent).toContain('HP 5');
   });
 
+  it('says a Main General may become the Lord, in place of the hint, only while he is the Main pick', () => {
+    const hint = () => el.querySelector('.hint')!.textContent!.trim();
+    const usual = hint();
+    fixture.componentRef.setInput('lordCandidateIds', new Set(['w2']));
+    fixture.detectChanges();
+    expect(hint()).toBe(usual);
+    click('w1');
+    click('w2');
+    expect(badge('w2')).toBe('Deputy');
+    expect(hint()).toBe(usual);
+    click('w1');
+    expect(badge('w2')).toBe('Main');
+    expect(hint()).toBe('He may become the Lord on your first turn.');
+  });
+
   it('disables candidates that appear in no legal pair from the start (Review Focus 3)', () => {
     expect(card('s1').classList).toContain('disabled');
     expect(card('q1').classList).toContain('disabled');

@@ -37,6 +37,46 @@ describe('checkInvariants', () => {
     expect(checkInvariants(state)).toEqual([expect.stringContaining('Wei holds 4 seats, over the cap of 2')]);
   });
 
+  describe('with a Lord', () => {
+    // Four seats, so the cap is 2. seat-a is the Lord of Wei; the others are Wei with the allegiances given.
+    const lordly = (others: Array<'kingdom' | 'ambitionist' | undefined>, lord: { eliminated?: boolean; revealed?: boolean } = {}): GameState => {
+      const state = baseState();
+      const [a] = state.seats;
+      const shown = (id: string) => ({ generalDefinitionId: id, revealed: true });
+      return baseState({
+        seats: [
+          { ...a, allegiance: 'kingdom', eliminated: !!lord.eliminated, generals: { main: { ...shown('lord'), revealed: lord.revealed ?? true, lord: true }, deputy: shown('d') } },
+          ...others.map((allegiance, i) => ({ ...a, id: `seat-${'bcd'[i]}`, index: i + 1, ...(allegiance ? { allegiance } : {}), generals: { main: { generalDefinitionId: `m${i}`, revealed: !!allegiance }, deputy: shown(`d${i}`) } })),
+        ],
+      });
+    };
+    const queued = (seatId: string, allegiance: 'kingdom' | 'ambitionist') => ({ resolutionQueue: [{ kind: 'SetAllegianceEffect' as const, seatId, allegiance }] });
+
+    it('sets his Kingdom no cap, living or dead', () => {
+      expect(checkInvariants(lordly(['kingdom', 'kingdom', 'kingdom']))).toEqual([]);
+      const dead = lordly(['kingdom', 'kingdom', 'ambitionist'], { eliminated: true });
+      dead.seats = dead.seats.map((s) => ({ ...s, eliminated: true }));
+      expect(checkInvariants(dead)).toEqual([]);
+    });
+
+    it('flags a Lord who is face down', () => {
+      expect(checkInvariants(lordly(['kingdom'], { revealed: false }))).toEqual([expect.stringContaining('Lord seat-a is face down')]);
+    });
+
+    it('flags a living Ambitionist of his Kingdom, unless the change is still queued', () => {
+      const state = lordly(['ambitionist', undefined]);
+      expect(checkInvariants(state)).toEqual([expect.stringContaining('seat-b is an Ambitionist while the Lord of Wei lives')]);
+      expect(checkInvariants({ ...state, ...queued('seat-b', 'kingdom') })).toEqual([]);
+    });
+
+    it('flags a living member after his death, unless the change is still queued or the game is over', () => {
+      const state = lordly(['kingdom', 'ambitionist', undefined], { eliminated: true });
+      expect(checkInvariants(state)).toEqual([expect.stringContaining('seat-b plays for Wei after its Lord died')]);
+      expect(checkInvariants({ ...state, ...queued('seat-b', 'ambitionist') })).toEqual([]);
+      expect(checkInvariants({ ...state, result: { endedAt: 1, winningSeatIds: ['seat-c'], losingSeatIds: [] } })).toEqual([]);
+    });
+  });
+
   it('flags a living seat at 0 HP or below with no rescue round pending', () => {
     const state = baseState();
     state.seats[0].combinedHp = -1;
