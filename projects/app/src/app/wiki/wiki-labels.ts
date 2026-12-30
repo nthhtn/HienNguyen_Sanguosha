@@ -59,6 +59,8 @@ export function wikiGeneralView(general: WikiGeneral, locale: string): WikiGener
 export interface WikiKingdomWarsGeneralView extends WikiGeneralView {
   differenceNote: string | null;
   partners: string[];
+  // The name of the General this one is the Lord version of.
+  lordOf: string | null;
 }
 
 // A Kingdom Wars General in a language: the Kingdom Wars file's own text, never Identity's, with English for any piece it lacks.
@@ -74,6 +76,7 @@ export function wikiKingdomWarsGeneralView(general: WikiKingdomWarsGeneral, loca
     }),
     differenceNote: display?.differenceNote ?? general.differenceNote,
     partners: display?.partners ?? general.partners,
+    lordOf: general.lordOf ? (generalDisplayData(kingdomWarsGeneralId(general.lordOf), locale)?.name ?? null) : null,
   };
 }
 

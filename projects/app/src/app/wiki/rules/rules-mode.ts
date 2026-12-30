@@ -14,7 +14,7 @@ export const SHARED_RULES_PAGES = ['overview', 'setup', 'turn', 'attack', 'judgm
 // The pages Identity has beyond the shared ones.
 const IDENTITY_OWN_PAGES = ['winning', 'lord-skills'];
 // The pages only Guozhan has.
-const GUOZHAN_OWN_PAGES = ['strategic-advantage'];
+const GUOZHAN_OWN_PAGES = ['strategic-advantage', 'formation'];
 const RULES_ROOT = '/wiki/rules';
 
 // The address of `page` in the mode `target` ('guozhan', 'identity' or 'other'), or that mode's Overview when it has no such page:

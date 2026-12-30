@@ -22,7 +22,7 @@ describe('the Identity Rules shell', () => {
   };
   const hrefs = (el: HTMLElement, selector: string) => [...el.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
 
-  it('lists the eight Identity topics, and the seven Guozhan ones beside them', async () => {
+  it('lists the eight Identity topics, and the eight Guozhan ones beside them', async () => {
     const el = await openWith('/wiki/rules/identity/turn', true);
     expect(hrefs(el, '.rules-index a')).toEqual([
       '/wiki/rules/identity/overview',
@@ -35,7 +35,7 @@ describe('the Identity Rules shell', () => {
       '/wiki/rules/identity/glossary',
     ]);
     TestBed.resetTestingModule();
-    expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(7);
+    expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(8);
   });
 
   it('a production build leaves out the development-only Other Modes tab, and sends its addresses to the Identity Overview', async () => {
@@ -140,7 +140,7 @@ describe('the Rules shell', () => {
   it('lists every topic on the left and marks the current one', async () => {
     const el = await open('/wiki/rules/turn');
     const links = [...el.querySelectorAll('.rules-index a')] as HTMLAnchorElement[];
-    expect(links.map((a) => a.getAttribute('href'))).toHaveLength(7);
+    expect(links.map((a) => a.getAttribute('href'))).toHaveLength(8);
     expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.getAttribute('href'))).toEqual(['/wiki/rules/turn']);
   });
 
@@ -196,5 +196,77 @@ describe('the Strategic Advantage Rules page', () => {
     const { url, listed } = await open(true);
     expect(url).toBe('/wiki/rules/overview');
     expect(listed).not.toContain('/wiki/rules/strategic-advantage');
+  });
+});
+
+describe('the Formation Rules page', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  const open = async (productionContent: boolean, url = '/wiki/rules/formation', locale = 'en') => {
+    localStorage.setItem('locale', locale);
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(!productionContent), productionContent } }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    return { el, url: TestBed.inject(Router).url, listed: [...el.querySelectorAll('.rules-index a')].map((a) => a.getAttribute('href')) };
+  };
+  const texts = (el: ParentNode, selector: string) => [...el.querySelectorAll(selector)].map((n) => n.textContent!.replace(/\s+/g, ' ').trim());
+
+  it.each([
+    ['en', 'Formation', ['Main General and Deputy General', 'Formations and Sieges', 'Formation Skills', 'The Formation Call', 'The Lord']],
+    ['vi', 'Trận', ['Chủ tướng và Phó tướng', 'Đội hình và vây', 'Kỹ năng trận pháp', 'Kêu gọi lập trận', 'Quân chủ']],
+  ])('is listed in a development build with its five sections (%s)', async (locale, title, headings) => {
+    const { el, url, listed } = await open(false, undefined, locale);
+    expect(url).toBe('/wiki/rules/formation');
+    expect(listed).toContain('/wiki/rules/formation');
+    expect(texts(el, '.rules-page h2')).toEqual([title]);
+    expect(texts(el, '.rules-page h3')).toEqual(headings);
+  });
+
+  it('shows a siege: the Wei seat between two Wu seats is besieged, and no other seat', async () => {
+    const { el } = await open(false);
+    const scene = el.querySelectorAll('.rules-page app-scene')[0];
+    expect([...scene.querySelectorAll('.seat')].map((s) => s.getAttribute('data-force'))).toEqual(['Wu', 'Wei', 'Wu']);
+    const figures = [...scene.querySelectorAll('figure')];
+    expect(figures).toHaveLength(4);
+    expect(figures.map((f) => f.querySelector('app-siege-mark') !== null)).toEqual([false, true, false, false]);
+    expect(texts(scene, 'figcaption')).toEqual(['Besieged']);
+  });
+
+  it('shows the Lord’s death: his two Shu members become Ambitionists', async () => {
+    const { el } = await open(false);
+    const [before, after] = el.querySelectorAll('.rules-page app-scene:last-of-type ol.steps > li');
+    const forces = (step: Element) => [...step.querySelectorAll('.seat')].map((s) => s.getAttribute('data-force'));
+    expect(forces(before)).toEqual(['Shu', 'Shu', 'Shu']);
+    expect(before.querySelectorAll('.seat.out')).toHaveLength(0);
+    expect(forces(after)).toEqual(['Shu', 'Ambitionist', 'Ambitionist']);
+    expect([...after.querySelectorAll('.seat')].map((s) => s.classList.contains('out'))).toEqual([true, false, false]);
+    for (const step of [before, after]) expect([...step.querySelectorAll('figure')].map((f) => f.querySelector('app-lord-badge') !== null)).toEqual([true, false, false]);
+  });
+
+  it.each([
+    ['en', 'Exception: In a game with the Formation pack, a Lord can change allegiances and lifts the size limit of the Lord\'s Kingdom.'],
+    ['vi', 'Ngoại lệ: Trong ván dùng gói Trận, Quân chủ có thể làm phe phái thay đổi và bỏ giới hạn số người của thế lực mình.'],
+  ])('the Allegiance page names the exception right after the rule, with a link to the page (%s)', async (locale, line) => {
+    const { el } = await open(false, '/wiki/rules/setup', locale);
+    const paragraphs = [...el.querySelectorAll('section#allegiance app-rules-allegiance > p')];
+    const at = paragraphs.findIndex((p) => p.classList.contains('exception'));
+    expect(texts(el, 'section#allegiance .exception')).toEqual([line]);
+    expect(paragraphs[at - 1].textContent).toMatch(/It never changes afterward|Sau đó nó không bao giờ đổi/);
+    expect(paragraphs[at].querySelector('a')!.getAttribute('href')).toBe('/wiki/rules/formation');
+  });
+
+  it('a production build has no page, no entry and no exception', async () => {
+    const { url, listed } = await open(true);
+    expect(url).toBe('/wiki/rules/overview');
+    expect(listed).not.toContain('/wiki/rules/formation');
+    TestBed.resetTestingModule();
+    const { el } = await open(true, '/wiki/rules/setup');
+    expect(el.querySelector('section#allegiance')!.textContent).toContain('It never changes afterward');
+    expect(el.querySelector('.exception')).toBeNull();
+    expect(el.querySelector('a[href="/wiki/rules/formation"]')).toBeNull();
   });
 });
