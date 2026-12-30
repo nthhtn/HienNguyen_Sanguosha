@@ -151,6 +151,26 @@ describe('simulation: Guozhan games with Lords', () => {
     expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
   }, 300_000);
 
+  // The table sizes the games above leave out. No leak check, which is slow at a full table and does not depend on the size.
+  it.each([2, 3, 5, 7, 9, 11, 12])('Liu Bei as Main General plays whole games at a table of %i', (size) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const pair: [string, string] = ['kingdomWars:liu-bei', 'kingdomWars:zhao-yun'];
+    const problems = new Set<string>();
+    let lords = 0;
+    for (const kind of ['rule-based', 'random']) {
+      const seatIds = Array.from({ length: size }, (_, i) => `seat-${i}`);
+      const dealt = createGame(guozhanMode, registry, seatIds, size * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const { finalState } = runGame(withChosenPair(withForcedPairing(dealt, 'seat-0', pair), 'seat-0', pair, ctx), ctx, size, 20000, kind, (next) =>
+        [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...checkLords(next)].forEach((v) => problems.add(`${kind}: ${v}`)));
+      checkInvariants(finalState, registry).forEach((v) => problems.add(`${kind}: ${v}`));
+      if (!finalState.result) problems.add(`${kind}: no result`);
+      if (finalState.seats[0].generals!.main.lord) lords++;
+    }
+    expect([...problems]).toEqual([]);
+    expect(lords).toBeGreaterThan(0);
+  }, 60_000);
+
   // The Lord and the five skills his Banner strengthens, at one table: seats 0 to 2 are Shu, the others whatever they choose.
   const TIGERS: [string, string][] = [['liu-bei', 'huang-zhong'], ['guan-yu', 'zhang-fei'], ['zhao-yun', 'ma-chao']].map(([main, deputy]) => [`kingdomWars:${main}`, `kingdomWars:${deputy}`]);
 
