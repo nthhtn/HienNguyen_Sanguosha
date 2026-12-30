@@ -143,6 +143,13 @@ export function actionHistory(
   let lastTook: { line: ActionLine; fromSeatId: string; used: string } | null = null;
   // The last "used" line of a skill that keeps a card of its owner's, which taking that card back completes.
   let lastKeeperUse: { line: ActionLine; seatId: string; definitionId: string; ability: string } | null = null;
+  // The last line that named a skill as its owner's doing (an ask answered Use, a General revealed for it, seats picked with it,
+  // a card converted by it). The plain "used" the skill logs next would say it again.
+  let lastNamed: { line: ActionLine; seatId: string; abilityId: string } | null = null;
+  const noteNamed = (seatId: string, abilityId: string) => {
+    lastNamed = { line: entries[entries.length - 1] as ActionLine, seatId, abilityId };
+  };
+  const justNamed = (seatId: string, abilityId: string): boolean => lastNamed?.line === entries[entries.length - 1] && lastNamed?.seatId === seatId && lastNamed.abilityId === abilityId;
   let sawTurn = false;
   const action = (text: string, card: CardInstance | null = null) => line({ kind: 'action', text, card });
 
@@ -155,6 +162,7 @@ export function actionHistory(
         break;
       case 'PhaseChangedEvent':
         phaseStarted = true;
+        lastNamed = null;
         // Turn 1 starts without a TurnAdvancedEvent.
         if (!sawTurn) {
           sawTurn = true;
@@ -202,6 +210,7 @@ export function actionHistory(
         } else {
           action(tr('history.used', { seat, used: usedLabel(used) }), face);
         }
+        if (used.via) noteNamed(event.seatId, used.via.abilityId);
         break;
       }
       case 'AllianceCardsGivenEvent':
@@ -304,6 +313,7 @@ export function actionHistory(
         } else if (event.forAbilityId) {
           const which = generalIn(event.seatId, event.slot) ?? tr(event.slot === 'main' ? 'history.theirMain' : 'history.theirDeputy');
           action(tr('history.revealedToUse', { seat, which, ability: abilityDisplayName(event.forAbilityId, tr) }));
+          noteNamed(event.seatId, event.forAbilityId);
         } else {
           action(tr(event.slot === 'main' ? 'history.revealedMain' : 'history.revealedDeputy', { seat }));
         }
@@ -355,6 +365,7 @@ export function actionHistory(
                 ? tr('history.usedAbilityOn', { chooser, ability, target: name(reason.targetSeatId) })
                 : tr('history.usedAbility', { chooser, ability })
             );
+            noteNamed(event.seatId, reason.abilityId);
           }
         } else if (shows.kind === 'decline' && reason.kind === 'choice') {
           action(tr('history.letDraw', { chooser, user: name(reason.userSeatId), card: cardName(reason.card.as, tr) }));
@@ -388,7 +399,10 @@ export function actionHistory(
         if (event.outcome === 'used') {
           const skill = findSkill(registry, event.abilityId);
           if (skill?.formation) action(tr('history.formationCall', { owner, ability }));
-          else action(baseSkillId(event.abilityId) === 'upheaval' ? tr('history.upheaval', { owner, ability, sha }) : tr('history.abilityUsed', { owner, ability }));
+          else if (baseSkillId(event.abilityId) === 'upheaval') action(tr('history.upheaval', { owner, ability, sha }));
+          else if (!justNamed(event.owner.seatId, event.abilityId)) action(tr('history.abilityUsed', { owner, ability }));
+          // One line stands for one use: the next one has its own.
+          lastNamed = null;
           if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
           if (skill?.lostCard) lastKeeperUse = { line: entries[entries.length - 1] as ActionLine, seatId: event.owner.seatId, definitionId: skill.lostCard.definitionId, ability };
         } else if (event.outcome === 'passed' && event.owner.kind === 'equipment' && event.targetSeatId) {
@@ -534,6 +548,7 @@ export function actionHistory(
           const list = picks.length > 1 ? tr('history.and', { head: picks.slice(0, -1).join(', '), last: picks.at(-1) ?? '' }) : picks[0];
           action(tr('history.pickedWith', { seat: name(event.seatId), list, ability: abilityDisplayName(event.reason.abilityId, tr) }));
           if (event.reason.owner.kind === 'equipment') noteWornUse(event.seatId);
+          noteNamed(event.seatId, event.reason.abilityId);
         }
         break;
       case 'SkillGainedEvent':
