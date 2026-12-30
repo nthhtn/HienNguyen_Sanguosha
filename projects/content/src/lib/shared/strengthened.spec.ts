@@ -1,9 +1,10 @@
-import type { CardInstance, GameState, JudgmentView, Kingdom, Seat } from 'engine';
+import type { CardInstance, GameState, JudgmentView, Kingdom, QueueItem, Seat } from 'engine';
 import { bestowedCommand } from '../generals/kingdom-wars-shu';
 import { ENGLISH_PROSE, abilityHint, judgmentRuleText, strengthenedSkillText } from '../display';
 import { judgmentOutcome } from '../judgmentOutcome';
 import { abilityLog, askedAbout, card, handIds, harness, hp, registry, table, TableOptions } from '../generals/skills.testing';
 import { attackRange } from './queries';
+import { cardStep } from './steps';
 import { isStrengthened, strengthenedSkillIds } from './strengthened';
 
 // A stand-in Lord of Shu, and one of Wei: the shared code names no Kingdom.
@@ -24,6 +25,7 @@ const at = (cards: Cards, { banner = true, main = 'filler-meng-huo', deputy = 'f
 const withSeat = (s: GameState, seatId: string, over: Partial<Seat>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
 const strong = (s: GameState, seatId = 'seat-a') => isStrengthened(s, seatId, registry);
 const drawn = (s: GameState) => s.log.flatMap((e) => (e.kind === 'CardsDrawnEvent' ? [[e.seatId, e.cardInstanceIds.length]] : []));
+const endBanner = (s: GameState) => withSeat(s, 'seat-c', { lostSkills: [{ slot: 'main', skillId: bestowedCommand.id }] });
 const pile = (n = 4) => Array.from({ length: n }, (_, i) => card(`p${i + 1}`, 'peach', 'heart', i + 1));
 
 describe('who the Banner strengthens', () => {
@@ -140,6 +142,42 @@ describe('Berserk with the Banner', () => {
     expect(hp(h.pass(h.play(h.pass(sha({}, 'black-shield')), 's2', 'seat-b')), 'seat-b')).toBe(2);
   });
 
+  it('ends in the middle of a Sha: a target it has not reached yet has its armor', () => {
+    const shaAtBoth: QueueItem = cardStep('sha-use', { as: 'sha', colour: 'black', physical: [] }, 'seat-a', { kind: 'seat', seatId: 'seat-b' }, { picked: ['seat-d'] });
+    const shield = { 'seat-b:equip': [card('b1', 'black-shield')], 'seat-d:equip': [card('d1', 'black-shield')] };
+    const asked = h.run(at(shield, zhangFei), [shaAtBoth]);
+    expect(asked.pendingResponse?.respondingSeatId).toBe('seat-b');
+    const kept = h.pass(h.pass(asked));
+    expect([hp(kept, 'seat-b'), hp(kept, 'seat-d')]).toEqual([3, 3]);
+    const ended = h.pass(endBanner(asked));
+    expect(ended.pendingResponse).toBeNull();
+    expect([hp(ended, 'seat-b'), hp(ended, 'seat-d')]).toEqual([3, 4]);
+  });
+
+  it('moved by Da Qiao, the Sha ignores the armor of its new target', () => {
+    const moved = (banner: boolean) => {
+      const start = at(
+        { 'seat-a:hand': [card('s1', 'sha')], 'seat-b:hand': [card('x', 'peach', 'heart')], 'seat-c:equip': [card('ar', 'black-shield')] },
+        { ...zhangFei, banner, generals: { 'seat-b': ['kingdomWars:da-qiao', 'filler-meng-huo'] } }
+      );
+      return h.choose(h.select(h.use(h.play(start, 's1', 'seat-b')), 'x'), 'seat-c');
+    };
+    expect(moved(false).pendingResponse).toBeNull();
+    const s = moved(true);
+    expect(s.pendingResponse?.respondingSeatId).toBe('seat-c');
+    expect(hp(h.pass(s), 'seat-c')).toBe(3);
+  });
+
+  it('a hit passed along a chain is no Sha of his: the armor there counts', () => {
+    const start = at({ 'seat-a:hand': [card('s1', 'fire-attack')], 'seat-b:equip': [card('b1', 'wood-armor')], 'seat-d:equip': [card('d1', 'wood-armor')] }, zhangFei);
+    const asked = h.play(withSeat(withSeat(start, 'seat-b', { chained: true }), 'seat-d', { chained: true }), 's1', 'seat-b');
+    const s = h.pass(asked);
+    expect([hp(s, 'seat-b'), hp(s, 'seat-d')]).toEqual([3, 2]);
+    // The Banner gone before the damage: the target's own armor counts too.
+    const ended = h.pass(endBanner(asked));
+    expect([hp(ended, 'seat-b'), hp(ended, 'seat-d')]).toEqual([2, 2]);
+  });
+
   it('is the owner’s Sha only: the Lord’s own Sha is stopped', () => {
     const s = h.play(at({ 'seat-c:hand': [card('s1', 'sha')], 'seat-b:equip': [card('ar', 'black-shield')] }, { ...zhangFei, owner: 'seat-c' }), 's1', 'seat-b');
     expect(s.pendingResponse).toBeNull();
@@ -190,6 +228,11 @@ describe('Dragon Heart with the Banner', () => {
     expect(s.pendingResponse?.respondingSeatId).toBe('seat-b');
   });
 
+  it('draws once when both his Generals have the skill', () => {
+    const s = h.select(h.convert(withSeat(at({ 'seat-a:hand': [card('n', 'shan')], drawPile: pile() }, zhaoYun), 'seat-a', { gainedSkills: [{ slot: 'deputy', skillId: 'dragon-courage' }] }), 'seat-a', 'shan-as-sha', 'seat-b'), 'n');
+    expect(drawn(s)).toEqual([['seat-a', 1]]);
+  });
+
   it('draws nothing for a Sha or a Shan as itself', () => {
     const s = h.play(at({ 'seat-a:hand': [card('s1', 'sha')], drawPile: pile() }, zhaoYun), 's1', 'seat-b');
     expect(drawn(s)).toEqual([]);
@@ -220,6 +263,12 @@ describe('Fearsome Archer with the Banner', () => {
     expect(attackRange(withSeat(at({}, huangZhong), 'seat-a', { allegiance: 'ambitionist' }), 'seat-a', registry)).toBe(1);
   });
 
+  it('a second copy of the skill adds nothing', () => {
+    const twice = withSeat(at({}, huangZhong), 'seat-a', { gainedSkills: [{ slot: 'deputy', skillId: 'strong-bow' }] });
+    expect(attackRange(twice, 'seat-a', registry)).toBe(2);
+    expect(strengthenedSkillIds(twice, 'seat-a', registry)).toEqual(['strong-bow']);
+  });
+
   it('its own condition reads the new range', () => {
     const cards: Cards = { 'seat-a:hand': [card('s1', 'sha')], 'seat-b:hand': [card('x', 'peach'), card('y', 'peach')] };
     expect(askedAbout(h.play(at(cards, huangZhong), 's1', 'seat-b'))).toBe('strong-bow');
@@ -236,6 +285,14 @@ describe('Iron Calvary with the Banner', () => {
   it.each<[CardInstance['suit'], boolean, boolean]>([['heart', true, true], ['diamond', true, true], ['club', false, true], ['spade', false, false]])('a %s: %s without it, %s with it', (suit, without, withIt) => {
     expect([unblockable(judge(suit, { banner: false })), unblockable(judge(suit))]).toEqual([without, withIt]);
     expect(hp(judge(suit), 'seat-b')).toBe(withIt ? 3 : 4);
+  });
+
+  it('is judged by red again when the Banner ends before the judgment', () => {
+    const asked = (suit: CardInstance['suit']) =>
+      h.play(at({ 'seat-a:hand': [card('s1', 'sha')], 'seat-b:hand': [card('n1', 'shan')], drawPile: [card('j', 'peach', suit, 2)] }, maChao), 's1', 'seat-b');
+    expect(askedAbout(asked('club'))).toBe('iron-cavalry');
+    expect(unblockable(h.use(endBanner(asked('club'))))).toBe(false);
+    expect(unblockable(h.use(endBanner(asked('heart'))))).toBe(true);
   });
 
   it('the popup says the same as the rule', () => {

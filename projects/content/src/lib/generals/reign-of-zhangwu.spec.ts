@@ -265,6 +265,13 @@ describe('Reign of Zhangwu: before any other skill that wants the card', () => {
     expectTaken(s, 'discardPile');
   });
 
+  it('Warrior Lady, whose weapon it was, is asked after he has taken it', () => {
+    const asked = run(at({ 'seat-b:equip': [dp] }, { 'seat-b': ['kingdomWars:sun-shangxiang', 'filler-xu-huang'] }), discard('dp'));
+    expect(askedAbout(asked)).toBe('kingdomWars:warrior-lady');
+    expectTaken(asked, 'discardPile');
+    expect(handIds(use(asked), 'seat-b')).toEqual(['d0', 'd1']);
+  });
+
   it('Evil Hero gets nothing of a Sha that was the weapon, and the other card of one that was both', () => {
     const sha = (...physical: CardInstance[]): Effect => ({ kind: 'UseCardEffect', seatId: 'seat-b', card: { as: 'sha', suit: 'spade', colour: 'black', physical }, targets: [{ kind: 'seat', seatId: 'seat-c' }] });
     const start = at({ 'seat-b:hand': [dp, x] }, { 'seat-c': ['cao-cao', 'filler-xu-huang'] });
@@ -348,6 +355,14 @@ describe('Reign of Zhangwu: he loses it', () => {
     expect(drawnByLord(s)).toEqual([2, 1]);
   });
 
+  it('drawing 2 comes before Warrior Lady is asked, for his own worn weapon', () => {
+    const asked = run(at({ [`${LORD}:equip`]: [dp] }, { [LORD]: ['kingdomWars:sun-shangxiang', 't-zhangwu'] }), discard('dp'));
+    expect(askedAbout(asked)).toBe('kingdomWars:warrior-lady');
+    expect(handIds(asked, LORD)).toEqual(['d0', 'd1']);
+    expect(handIds(use(asked), LORD)).toEqual(['d0', 'd1', 'd2', 'd3']);
+    expect(handIds(decline(asked), LORD)).toEqual(['d0', 'd1']);
+  });
+
   it.each([[[]], [[card('d', 'shan', 'diamond', 9)]]])('with %j left to draw he may draw it back, and nothing loops', (drawPile) => {
     const s = run(at({ drawPile, [`${LORD}:hand`]: [dp] }), discard('dp'));
     expect(handIds(s, LORD)).toEqual([...drawPile.map((c) => c.instanceId), 'dp']);
@@ -366,6 +381,16 @@ describe('Reign of Zhangwu: both ways in one go', () => {
     expect(ids(s, 'drawPile').at(-1)).toBe('dp');
     expect(handIds(s, LORD)).toEqual(['d0', 'd1']);
     expect(uses(s)).toHaveLength(2);
+  });
+
+  it('he kills an ally who holds it: he takes it, the penalty for the kill takes it off him, and he keeps the 2 he draws', () => {
+    const start = at({ 'seat-c:hand': [dp, y], [`${LORD}:hand`]: [x] }, {}, { hp: { 'seat-c': 1 }, kingdoms: { [LORD]: 'Shu', 'seat-c': 'Shu' } });
+    const blow: Effect = { kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: LORD }, target: { kind: 'seat', seatId: 'seat-c' }, amount: 1, nature: 'normal' } };
+    const s = passAll(run(start, [blow]));
+    expect(moves(s).map((e) => e.insteadOf ?? e.toZoneId)).toEqual(['discardPile', `${LORD}:hand`, 'discardPile']);
+    expect(ids(s, 'drawPile').at(-1)).toBe('dp');
+    expect(ids(s, 'discardPile').sort()).toEqual(['x', 'y']);
+    expect(handIds(s, LORD)).toEqual(['d0', 'd1']);
   });
 
   it('each entry counts: taken, lost, drawn by another and discarded, taken again', () => {

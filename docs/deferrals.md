@@ -572,6 +572,7 @@ Left by Identity work, but not specific to it.
   - It is a rare case, it was there before the pack for Silver Lion, and he can still give the cards discarded after it.
 - **Revisit when.**
   - Comity is next changed, or a player reports it.
+  - Looked at again on 2026-12-30, when Comity was changed for Reign of Zhangwu, and kept: It is another break in the run, and a fix changes the stored states of games already played.
 
 ## Trận (Formation) add-on pack
 
@@ -725,6 +726,15 @@ Left by Identity work, but not specific to it.
   - It happens without the pack too, and a fix changes the stored states of games already played.
 - **Revisit when.**
   - The rules of the base deck next change: Let `cancelledAsUsed` in `kingdom-wars-qun.ts` also read the `no-effect` log entry of the cancel, and pin the games anew.
+
+### Dragon Heart may draw back the Shan it used
+
+- **What is missing.**
+  - With the Five Tigers Banner, Dragon Heart draws 1 card when it is used. The used card is already in the discard pile then, so with an empty draw pile it is shuffled in and may come back.
+- **Why it waits.**
+  - Every used card goes to the discard pile before the skills that act on its use. It needs an empty draw pile to matter.
+- **Revisit when.**
+  - The moment a used card is discarded is next changed, or a player reports it.
 
 ### The redacted view still gives hints in raw data
 
