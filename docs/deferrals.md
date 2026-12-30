@@ -576,22 +576,22 @@ Left by Identity work, but not specific to it.
 
 ## Trận (Formation) add-on pack
 
-- **Parts 1 and 2 of 4, the rules and the 8 Generals, are built.** The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
+- **Parts 1 and 2 of 4, the rules and the 8 Generals, are built, and of part 3 the Lord rules, Dragon Phoenix and Lord Liu Bei.** The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
 ### The parts still to come
 
 - **What is missing.**
-  - **Lord (part 3).** The Lord rules, Lord Liu Bei and Dragon Phoenix.
+  - **Lord (part 3).** Bot rules for Lord Liu Bei's skills, and the Lord on the board.
   - **Finishing (part 4).** The rules page, preview films, missing pictures and voices, bot-only runs, a look in the running app and the native Vietnamese review.
 - **Why it waits.**
   - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
 - **Revisit when.**
   - Part 2 is merged.
 
-### Pictures, voices and films of the 8 Generals
+### Pictures, voices and films of the 8 Generals and the Lord
 
 - **What is missing.**
-  - **Films.** All 17 skills, in 2 languages: 34 films. They are made in pull request 4.
+  - **Films.** All 17 skills of the 8 Generals, in 2 languages: 34 films. Lord Liu Bei's 3 skills have none either. They are made in pull request 4.
   - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
   - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead.
 
@@ -601,6 +601,7 @@ Left by Identity work, but not specific to it.
 | Xu Sheng | Identity's | None wired: `wu/xusheng.ogg` ships, but `NO_DEATH_VOICE` lists him |
 | Cao Hong, Jiang Qin, Empress He | Missing | A file ships, but is found only through a picture's entry in `skins.json` |
 | Jiang Wan and Fei Yi | Missing | Missing |
+| Lord Liu Bei | Missing | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
 
 - **Why it waits.**
   - The developer supplies the pictures; films were moved to part 4 on 2026-12-28.
@@ -610,7 +611,7 @@ Left by Identity work, but not specific to it.
 ### The new Vietnamese is draft
 
 - **What is missing.**
-  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals with their skills, difference notes, prompts and Action History lines.
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
 - **Why it waits.**
   - The review is part 4.
 - **Revisit when.**

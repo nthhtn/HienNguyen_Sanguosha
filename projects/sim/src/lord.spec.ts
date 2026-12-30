@@ -3,14 +3,16 @@ import type { ContentRegistry, GameState } from 'engine';
 import { buildContentRegistry, generalPool, guozhanMode, kingdomHasRoom, livingLordOf, lordFallen } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
+import { firedSkills, withChosenPair, withForcedPairing } from './forcedPairing';
 import { checkCardPlacement, checkInvariants, checkLords, checkRestingState } from './invariants';
 
 const KINGDOMS = ['Wei', 'Shu', 'Wu', 'Qun'] as const;
 
-// The real content plus a stand-in Lord version, 1 HP higher, of one General of each Kingdom.
+// The real content, whose Lord is Shu's (Liu Bei), plus a stand-in Lord version, 1 HP higher, of one General of each other Kingdom.
 function registryWithLords(): ContentRegistry {
   const registry = buildContentRegistry();
   for (const kingdom of KINGDOMS) {
+    if ([...registry.generals.values()].some((g) => g.lordOf !== undefined && g.kingdom === kingdom)) continue;
     const general = [...registry.generals.values()].find((g) => g.id.startsWith('kingdomWars:') && g.kingdom === kingdom)!;
     const id = general.id.replace('kingdomWars:', 'kingdomWars:zz-lord-');
     registry.generals.set(id, { ...general, id, maxHp: general.maxHp + 1, pack: 'formation', lordOf: general.id });
@@ -108,4 +110,47 @@ describe('simulation: Guozhan games with Lords', () => {
     expect(rejoined).toBe(1);
     expect(finalState.result).not.toBeNull();
   }, 120_000);
+
+  // The real content, seat-0 holding Liu Bei as its Main General: games go on until the Lord's skills have shown themselves.
+  // Rule-based bots decline Stirring Edict so far, so only the random ones have to use it.
+  it.each([
+    { kind: 'rule-based', wanted: ['kingdomWars:reign-of-zhangwu'] },
+    { kind: 'random', wanted: ['kingdomWars:reign-of-zhangwu', 'kingdomWars:stirring-edict'] },
+  ])('Liu Bei as Main General becomes Lord Liu Bei, and the games reach a result ($kind bots)', ({ kind, wanted }) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const pair: [string, string] = ['kingdomWars:liu-bei', 'kingdomWars:huang-zhong'];
+    const LORD = 'kingdomWars:lord-liu-bei';
+    const failures: string[] = [];
+    const fired = new Set<string>();
+    let lords = 0;
+    for (let seed = 1; seed <= 60 && (seed <= 3 || wanted.some((id) => !fired.has(id))); seed++) {
+      const seatIds = Array.from({ length: [6, 4, 8][seed % 3] }, (_, i) => `seat-${i}`);
+      const dealt = createGame(guozhanMode, registry, seatIds, seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const initial = withChosenPair(withForcedPairing(dealt, 'seat-0', pair), 'seat-0', pair, ctx);
+      const broken = new Set<string>();
+      let prev = initial;
+      try {
+        const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, kind, (next) => {
+          [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...checkLords(next), ...findStepLeaks(prev, next, registry)].forEach((v) => broken.add(v));
+          prev = next;
+        });
+        if (!finalState.result) broken.add('no result');
+        checkInvariants(finalState, registry).forEach((v) => broken.add(v));
+        const main = finalState.seats[0].generals!.main;
+        if (main.lord) {
+          lords++;
+          if (main.generalDefinitionId !== LORD) broken.add(`the Lord is ${main.generalDefinitionId}`);
+          firedSkills(finalState, 'seat-0').forEach((id) => fired.add(id));
+        }
+      } catch (e) {
+        broken.add(`engine error ${(e as Error).message}`);
+      }
+      for (const problem of broken) failures.push(`seed ${seed}: ${problem}`);
+    }
+    if (process.env['SIM_VERBOSE']) process.stdout.write(`\n${kind}: ${lords} Lords, ${[...fired].join(', ')}\n`);
+    expect(failures).toEqual([]);
+    expect(lords).toBeGreaterThan(0);
+    expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
+  }, 300_000);
 });

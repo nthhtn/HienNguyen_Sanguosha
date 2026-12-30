@@ -3,7 +3,7 @@ import type { CardInstance, CardMovedEvent, Effect, GameState, Seat } from 'engi
 import { reignOfZhangwu } from './kingdom-wars-shu';
 import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 
-// A stand-in for the Lord, until his record exists.
+// A stand-in for the Lord, with this skill alone.
 registry.generals.set('t-zhangwu', { id: 't-zhangwu', kingdom: 'Shu', maxHp: 4, skills: [reignOfZhangwu] });
 
 const h = harness(kwMode);

@@ -292,7 +292,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   ] as const)('plays all 8 Formation Generals at one table to a result: $kind bots, as $slot General, packs $addOnPackIds', ({ kind, slot, addOnPackIds, seed }) => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
-    const pack = [...registry.generals.values()].filter((g) => g.pack === 'formation').map((g) => g.id);
+    const pack = [...registry.generals.values()].filter((g) => g.pack === 'formation' && !g.lordOf).map((g) => g.id);
     expect(pack).toHaveLength(8);
     const taken = new Set(pack);
     const pairs = pack.map((id): [string, string] => {

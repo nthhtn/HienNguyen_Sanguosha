@@ -363,6 +363,8 @@ export interface SkillDefinition extends Abilities {
   // A skill that works through where players sit: a row of one Kingdom, or a siege. In play only while its General is
   // face up and at least 4 players are alive (FORMATION_MIN_LIVING); it never asks to reveal.
   formation?: 'row' | 'siege';
+  // A Lord General's own Lord skill (Kingdom Wars): a tag to show, with no effect on play. `lord` below is Identity's.
+  lordSkill?: true;
   // A Lord skill: never in play, since Guozhan has no Lord.
   lord?: boolean;
   // Fires once, compulsorily, when its condition holds at its owner's turn

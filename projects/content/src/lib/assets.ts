@@ -84,6 +84,7 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 
 // Generals whose skin has no death voice file yet.
 // The OKF 2011 Generals have a skin but no recording yet (developer, 2026-12-13): they play their Kingdom's cry.
+// Lord Liu Bei has neither a skin nor a voice of his own, and never Liu Bei's.
 const NO_DEATH_VOICE = new Set([
   'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
   'cao-zhi', 'yu-jin', 'zhang-chunhua', 'fa-zheng', 'ma-su', 'xu-shu', 'ling-tong', 'xu-sheng', 'wu-guotai', 'chen-gong', 'gao-shun',
@@ -91,6 +92,7 @@ const NO_DEATH_VOICE = new Set([
   'cao-chong', 'guo-huai', 'man-chong', 'guan-ping', 'liu-feng', 'jian-yong', 'pan-zhang-and-ma-zhong', 'zhu-ran', 'yu-fan', 'empress-fu', 'li-ru',
   'gu-yong', 'wu-yi', 'lady-cai', 'han-hao-shi-huan', 'sun-luban', 'cao-zhen', 'chen-qun', 'zhang-song', 'zhou-cang', 'zhu-huan', 'ju-shou',
   'zhu-zhi', 'guo-tu-and-pang-ji', 'zhong-yao', 'cao-xiu', 'quan-cong', 'sun-xiu', 'cao-rui', 'liu-chen', 'gongsun-yuan', 'lady-xiahou', 'zhang-yi',
+  'lord-liu-bei',
 ]);
 
 // A General's death voice: /audio/death/generals/<skin>.ogg, named like the skin by its pinyin and

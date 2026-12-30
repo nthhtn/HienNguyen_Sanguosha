@@ -58,10 +58,14 @@ import { wuSixSwordsCard } from './cards/equipment/wu-six-swords';
 import { tridentGlaiveCard } from './cards/equipment/trident-glaive';
 import { longbowCard } from './cards/equipment/longbow';
 
-// The General a Kingdom Wars record registers as, tagged with its add-on pack when it has one.
+// The General a Kingdom Wars record registers as, tagged with its add-on pack when it has one, and with the General it replaces when it is a Lord.
 export function kingdomWarsGeneralDefinition(rec: KingdomWarsGeneralRecord): GeneralDefinition {
   const kingdom = (rec.force[0].toUpperCase() + rec.force.slice(1)) as GeneralDefinition['kingdom'];
-  return { id: kingdomWarsGeneralId(rec.id), kingdom, maxHp: rec.maxHp, gender: rec.gender, skills: readyKingdomWarsSkills(rec), ...(rec.pack ? { pack: rec.pack } : {}) };
+  return {
+    id: kingdomWarsGeneralId(rec.id), kingdom, maxHp: rec.maxHp, gender: rec.gender, skills: readyKingdomWarsSkills(rec),
+    ...(rec.pack ? { pack: rec.pack } : {}),
+    ...(rec.lordOf ? { lordOf: kingdomWarsGeneralId(rec.lordOf) } : {}),
+  };
 }
 
 function buildGenerals(): GeneralDefinition[] {

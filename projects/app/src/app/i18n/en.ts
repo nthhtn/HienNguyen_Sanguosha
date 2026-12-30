@@ -1110,6 +1110,7 @@ export const en = {
   'wiki.trait.mainOnly': 'Main-Only',
   'wiki.trait.deputyOnly': 'Deputy-Only',
   'wiki.trait.formation': 'Formation Skill',
+  'wiki.trait.lordSkill': 'Lord Skill',
   'wiki.trait.locked': 'Locked',
   'wiki.trait.awakened': 'Awakened Ability',
   'wiki.trait.limited': 'Limited',

@@ -198,6 +198,12 @@ describe('dealtGeneralId', () => {
   });
 });
 
+describe('dealtGeneralId, on the real Generals', () => {
+  it('counts Lord Liu Bei as Liu Bei', () => {
+    expect(dealtGeneralId('kingdomWars:lord-liu-bei', buildContentRegistry())).toBe('kingdomWars:liu-bei');
+  });
+});
+
 describe('collectSamples', () => {
   it('records one sample per seat of every finished game, two real Generals each', () => {
     const samples = collectSamples(2, 4, 0, 'identity');

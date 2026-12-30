@@ -107,5 +107,8 @@
   "kingdomWars:decoy-walls": "low",
   "kingdomWars:thousand-illusions": "medium",
   "kingdomWars:poisoned-wine": "high",
-  "kingdomWars:palace-revolt": "low"
+  "kingdomWars:palace-revolt": "low",
+  "kingdomWars:reign-of-zhangwu": "medium",
+  "kingdomWars:bestowed-command": "high",
+  "kingdomWars:stirring-edict": "medium"
 }

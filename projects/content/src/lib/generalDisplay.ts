@@ -7,7 +7,7 @@ import { GENERAL_SKILLS } from './generals';
 import { generalsData } from '../../data/generals';
 import { skillIdOf } from './skillId';
 import { skillTraits } from './skillTraits';
-import { baseGeneralId, isKingdomWarsGeneralId } from './generalIds';
+import { baseGeneralId, isKingdomWarsGeneralId, kingdomWarsGeneralId } from './generalIds';
 import type { SkillDefinition } from 'engine';
 
 // What a skill line takes from the definition the game plays for it: its badges, and the slot it is tied to.
@@ -44,13 +44,18 @@ export function modeSkillDisplayData(skillId: string, locale = 'en'): GeneralDis
 }
 
 // Any skill a seat gained, as a General's skill line: a mode's own skill (Soar, Asura, Reforge), else a skill some General prints
-// (Lü Bu gains Horsemanship in Hulao Gate), with its name, effect text and badges in the language. null for an id nobody defines.
+// (Lü Bu gains Horsemanship in Hulao Gate, Lord Liu Bei the Kingdom Wars Benevolence), with its name, effect text and badges in
+// the language. null for an id nobody defines.
 export function gainedSkillDisplayData(skillId: string, locale = 'en'): GeneralDisplayData['skills'][number] | null {
   const mode = modeSkillDisplayData(skillId, locale);
   if (mode) return mode;
   for (const [generalId, general] of Object.entries(generalsData)) {
     const index = general.skills.findIndex((s) => skillIdOf(s.name) === skillId);
     if (index >= 0) return generalDisplayData(generalId, locale)?.skills[index] ?? null;
+  }
+  for (const record of kingdomWarsGeneralRecords()) {
+    const index = record.skills.findIndex((s) => kingdomWarsSkillFor(record, s)?.id === skillId);
+    if (index >= 0) return generalDisplayData(kingdomWarsGeneralId(record.id), locale)?.skills[index] ?? null;
   }
   return null;
 }

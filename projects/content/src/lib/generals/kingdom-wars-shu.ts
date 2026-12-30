@@ -169,7 +169,7 @@ export const reignOfZhangwu: SkillDefinition = {
 
 // Bestowed Command (Lord skill, compulsory): while its owner lives and has it, every living player showing his Kingdom, himself
 // included, uses the stronger version of the skills that have one (the Five Tigers Banner). Those skills read it themselves.
-export const bestowedCommand: SkillDefinition = { id: 'kingdomWars:bestowed-command', compulsory: true, modifiers: { strengthensKingdom: true } };
+export const bestowedCommand: SkillDefinition = { id: 'kingdomWars:bestowed-command', lordSkill: true, compulsory: true, modifiers: { strengthensKingdom: true } };
 
 // Stirring Edict (may, once per game): as he enters dying, before anyone is asked for a Peach, he draws until he holds as many
 // cards as his max HP, recovers to 2 HP (healing stops at his max HP), loses Bestowed Command and gains the Kingdom Wars Benevolence.
@@ -223,6 +223,8 @@ export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<
   'huang-yueying': { 集智: { ...makeGatheringWisdom(false), id: 'kingdomWars:assembling-wisdom' } },
   // Fearsome Blade: only when the damaged seat is one the Slash was aimed at.
   'zhu-rong': { 烈刃: { ...makeIntenseEdge(true), id: 'kingdomWars:fearsome-blade' } },
+  // Reign of Zhangwu, Bestowed Command, Stirring Edict: Lord Liu Bei is new to Kingdom Wars (Identity has no such General).
+  'lord-liu-bei': { 章武: reignOfZhangwu, 授钺: bestowedCommand, 激诏: stirringEdict },
   // Resurrection: also clears the Chained state (Identity's Nirvana only turns face up).
   'pang-tong': { 涅槃: { ...makeNirvana(true), id: 'kingdomWars:resurrection' } },
   // Empty City: with no hand cards he can be chosen by Slash and Duel, which are cancelled for him (Identity: can't be chosen).

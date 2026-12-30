@@ -1109,6 +1109,7 @@ export const vi: Messages = {
   'wiki.trait.mainOnly': 'Kỹ năng Chủ tướng',
   'wiki.trait.deputyOnly': 'Kỹ năng Phó tướng',
   'wiki.trait.formation': 'Kỹ năng trận pháp',
+  'wiki.trait.lordSkill': 'Kỹ năng Quân chủ',
   'wiki.trait.locked': 'Tỏa định kỹ',
   'wiki.trait.awakened': 'Giác tỉnh kỹ',
   'wiki.trait.limited': 'Hạn định kỹ',

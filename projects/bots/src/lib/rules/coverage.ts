@@ -39,5 +39,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt',
 ];
 
-// Ids the bot deliberately has no rule for, each with a one-line reason. Empty: nothing in the deck is unplayed.
-export const IGNORED: Readonly<Record<string, string>> = {};
+// Ids the bot deliberately has no rule for, each with a one-line reason.
+export const IGNORED: Readonly<Record<string, string>> = {
+  'kingdomWars:stirring-edict': 'No rule yet: The bot declines it.',
+};

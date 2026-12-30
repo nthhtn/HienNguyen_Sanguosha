@@ -13,6 +13,12 @@ describe('gainedSkillDisplayData', () => {
     expect(gainedSkillDisplayData('horsemanship', 'vi')?.name).toBe('Mã thuật');
   });
 
+  it('reads a Kingdom Wars skill, which another General of that deck prints', () => {
+    expect(gainedSkillDisplayData('kingdomWars:benevolence')).toEqual(generalDisplayData('kingdomWars:liu-bei')!.skills[0]);
+    expect(gainedSkillDisplayData('kingdomWars:benevolence')?.name).toBe('Benevolence');
+    expect(gainedSkillDisplayData('kingdomWars:benevolence', 'vi')?.name).toBe('Nhân đức');
+  });
+
   it('is null for an id nobody defines', () => {
     expect(gainedSkillDisplayData('no-such-skill')).toBeNull();
   });

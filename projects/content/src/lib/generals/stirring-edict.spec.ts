@@ -7,7 +7,7 @@ import { skillTraits } from '../skillTraits';
 import { bestowedCommand, reignOfZhangwu, stirringEdict } from './kingdom-wars-shu';
 import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 
-// Stand-ins for the Lord, until his record exists: with all his skills, and with the Edict alone.
+// Stand-ins for the Lord: with all his skills, and with the Edict alone.
 registry.generals.set('t-edict-lord', { id: 't-edict-lord', kingdom: 'Shu', maxHp: 4, skills: [reignOfZhangwu, stirringEdict, bestowedCommand] });
 registry.generals.set('t-edict-only', { id: 't-edict-only', kingdom: 'Shu', maxHp: 4, skills: [stirringEdict] });
 

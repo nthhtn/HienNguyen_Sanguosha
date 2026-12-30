@@ -105,19 +105,20 @@ An add-on pack can hold cards of its own. Strategic Advantage
 
 ## Kingdom Wars packs that bring Generals
 
-An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formation`) is the first: 8 Generals, two per Kingdom, and one card of its own, Dragon Phoenix (`data/packs/formation/`). Its Lord comes in a later part. Spec: [Trận (Formation) pack](../superpowers/specs/2026-12-28-formation-pack-design.md).
+An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formation`) is the first: 8 Generals, two per Kingdom, and one card of its own, Dragon Phoenix (`data/packs/formation/`). It also has a Lord General, Lord Liu Bei (see [Adding a Lord General](#adding-a-lord-general)). Spec: [Trận (Formation) pack](../superpowers/specs/2026-12-28-formation-pack-design.md).
 
 - **Data.** A Kingdom Wars record with a `pack` field, written by hand in two places: `data/decks/kingdom-wars/generals/<force>/<id>.json` and the identical object in `generals.json`. The `add-general` skill has the steps.
 - **Registration.** The pack is an add-on in `PACKS`, as a pack with cards is. `kingdomWarsGeneralDefinition` ([registry.ts](../../projects/content/src/lib/registry.ts)) copies the record's `pack` to the `GeneralDefinition`.
 - **Dealing.** `generalPool` (`modes/guozhan.ts`) leaves out a General whose pack is not in `GameRules.addOnPackIds`. The seat limit (`guozhanMaxSeats`) counts the ticked packs' Generals.
 - **Wiki.** The Generals Wiki shows a pack's Generals only in a build that offers the pack (`libraryAddOnPackIds`).
-- **Skill flags.** Four fields of `SkillDefinition`, with no General id anywhere in the engine or in shared code. What they do in play is in [the rules engine](rules-engine.md#skills-tied-to-one-slot).
+- **Skill flags.** Five fields of `SkillDefinition`, with no General id anywhere in the engine or in shared code. What they do in play is in [the rules engine](rules-engine.md#skills-tied-to-one-slot).
 
 | Flag | Meaning |
 |---|---|
 | `slotOnly` | `'main'` or `'deputy'`: In the other slot the skill does not exist |
 | `halfHpCost` | Beside `slotOnly`: In that slot the General counts half an HP less |
 | `formation` | `'row'` or `'siege'`: A formation skill, set by `withFormationCall` |
+| `lordSkill` | A Lord General's own Lord skill: A tag to show, with no effect on play |
 | `skipsPlayPhase` | Used as the Play Phase begins, it skips that phase (Godspeed, Decentralization) |
 
 - **Formation helpers.** All count seats live and skip the eliminated and those away from the table:
@@ -137,11 +138,31 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`damageDealtInPlayPhase`, `playPhaseSkipped`** (`shared/playPhase.ts`): Read off the log.
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
-- **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only and Formation Skill.
+- **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.
 - **Whole games.** Two specs of `projects/sim/src`:
   - **`formation.spec.ts`** plays seeded games with 24 stand-in Generals beside the real ones, and requires calls, joins, refusals, sieges and a paid half HP to happen.
   - **`kingdomWars.spec.ts`** seats each of the 8 in every slot its skills need until each skill has worked, and all 8 at one table.
+
+### Adding a Lord General
+
+A Lord General replaces an ordinary Main General as that General is revealed on its player's first turn. The Lord rules are in the engine and the mode and name no General, so a new Lord is a record and its skills.
+
+1. **Record.** Write it as any pack General's, with an id of its own (`lord-liu-bei`), its `pack`, `hpFrom: 'manual'` and one more field, `lordOf`: The id of the record it replaces, without a prefix. `kingdomWarsGeneralDefinition` turns it into the prefixed id on `GeneralDefinition.lordOf`.
+2. **The General it replaces** must be of the same Kingdom, in the deck, and dealt whenever the Lord's pack is ticked. `lord-liu-bei.spec.ts` checks this for every Lord.
+3. **Skills.** Variants in `generals/kingdom-wars-<force>.ts`:
+   - Mark his own Lord skill with `lordSkill: true`, which only shows a tag.
+   - Never set `lord`: That flag is Identity's and switches the skill off in Kingdom Wars (`registry.spec.ts` forbids it).
+4. **Synergistic Partners.** No entry in `synergistic-pairs.json`: A Lord partners every Deputy General by rule. The record's list has one line for the Wiki ("Every Shu General").
+5. **Picture and voice.** His own, by his own id: He does not borrow those of the General he replaces. Without them the placeholder and his Kingdom's cry are used; add the id to `NO_DEATH_VOICE`.
+6. **Bots.** `skill-danger.json` and `rules/coverage.ts` need his skills. A bot always becomes the Lord when it can, with no rule of his own.
+7. **Whole games.** `projects/sim/src/lord.spec.ts` uses the real Lord of a Kingdom that has one and a stand-in for the others.
+
+What follows from `lordOf` alone:
+
+- **Never dealt.** `generalPool` leaves him out, so he is no candidate, no spare General and not counted for the seat limit. Code that lists Generals to choose from must read `generalPool`, not the registry.
+- **Statistics.** A finished game stores his own id, so Profiles and the admin pages count him as a General of his own. The fitting tool counts him as the General he replaced (`dealtGeneralId`).
+- **Bots' windows.** In a game with his pack, every bot gets a reveal window on its first turn while its Main General is face down.
 
 ## Languages
 
