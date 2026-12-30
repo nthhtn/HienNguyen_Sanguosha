@@ -644,6 +644,16 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - The pack is played by people for the first time.
 
+### A few skills still take two history lines
+
+- **What is missing.** The Action History shows one use of these skills twice:
+  - **Call of Valour and Banquet of Treachery:** The log holds two "used" events for one use. Release Into Abyss shows the same pair, but its log was not checked.
+  - **Clever Change:** Its outcome line is followed by "used Clever Change".
+- **Why it waits.**
+  - The history cannot tell the two events from two real uses, and logging one fewer changes the stored games.
+- **Revisit when.**
+  - A change to these skills makes older games outdated anyway.
+
 ### Before the next Lord General
 
 - **What is missing.** Some of what was built for Lord Liu Bei holds only while he is the only Lord:
