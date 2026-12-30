@@ -22,7 +22,7 @@
 - **The pack not offered:** `/wiki/rules/formation`, the menu entry, the Allegiance exception and the search must not appear.
 - **A voice without a picture:** Cao Hong, Jiang Qin and Empress He have a voice while their portrait is still the placeholder.
 - **Xu Sheng** is also an Identity General, so his voice is heard there too.
-- **A film in two decks:** Deng Ai's Military Farm and Jiang Wei's Instigate also show in the Identity Wiki, so each must be right for both.
+- **A skill in two decks:** Identity has Deng Ai's Military Farm and Jiang Wei's Instigate too. Their films show only in the Kingdom Wars Wiki, as the Identity Wiki offers films of Lord skills alone. They are right for both decks.
 - **Phone width:** The example scenes do not cause sideways scrolling.
 
 ## Task 1: Rules page, Allegiance exception, Wiki line, voices
