@@ -380,11 +380,11 @@ function decide(
     }
 
     // Steal and Break: the lowest-HP non-ally, preferring one that wears equipment. A card its holder would draw for losing
-    // does not count, and no such Tool goes to a seat that has nothing else.
+    // does not count, and no such Tool goes to a seat that has nothing else in hand or worn (a delayed Tool on it is better left there).
     const cardsIn = (zoneId: string) => view.zones.find((z) => z.id === zoneId)?.cards ?? [];
     const losable = (seat: Seat) => cardsIn(seat.equipped.zoneId).filter((c) => !claimsCard(view, seat.id, c.definitionId, registry));
     const worthTaking = (seat: Seat | undefined) =>
-      !!seat && (losable(seat).length === cardsIn(seat.equipped.zoneId).length || losable(seat).length + cardsIn(seat.hand.zoneId).length + cardsIn(seat.judgment.zoneId).length > 0);
+      !!seat && (losable(seat).length === cardsIn(seat.equipped.zoneId).length || losable(seat).length + cardsIn(seat.hand.zoneId).length > 0);
     const grabTarget = (p: PlayCard) => view.seats.find((s) => s.id === p.targets[0]?.seatId);
     const wearsEquipment = (p: PlayCard) => {
       const target = grabTarget(p);

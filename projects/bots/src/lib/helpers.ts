@@ -54,17 +54,17 @@ export function takenWhenWorn(view: GameState, me: Seat, definitionId: string | 
   return !!definitionId && view.seats.some((s) => s.id !== me.id && claimsCard(view, s.id, definitionId, registry) && !isAlly(me, s, view));
 }
 
-// At this HP or less a Shan is worth more than keeping a card from the player who would take it.
+// At this HP or less the cards that save the bot are worth more than keeping a card from the player who would take it.
 const IN_DANGER_HP = 2;
 
 // Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks. A card its holder draws for losing goes first; one that a
-// player who is no ally of the holder would take is kept over all but a Peach (and a Shan, in danger).
+// player who is no ally of the holder would take is kept over all but a Peach, or, in danger, over other equipment only.
 export function keepRank(view: GameState, registry: ContentRegistry, cardInstanceId: string): number {
   const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === cardInstanceId));
   const definitionId = zone?.cards.find((c) => c.instanceId === cardInstanceId)?.definitionId;
   const holder = zone?.ownerSeatId ? view.seats.find((s) => s.id === zone.ownerSeatId) : undefined;
   if (holder && definitionId && claimsCard(view, holder.id, definitionId, registry)) return -1;
-  if (holder && takenWhenWorn(view, holder, definitionId, registry)) return holder.combinedHp <= IN_DANGER_HP ? 2.5 : 3.5;
+  if (holder && takenWhenWorn(view, holder, definitionId, registry)) return holder.combinedHp <= IN_DANGER_HP ? 1.5 : 3.5;
   return keepRankOfCard(registry, definitionId);
 }
 

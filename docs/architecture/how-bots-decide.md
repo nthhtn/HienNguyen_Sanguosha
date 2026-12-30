@@ -322,8 +322,8 @@ switches (`ResponseRules` in `responses.ts`) are all off in `rule-based`.
 - **Stirring Edict:** Used when his own Peaches and Wine cannot bring him above 0 HP, whatever he would draw. Otherwise he keeps it and saves himself with them.
 - **Benevolence** gained by the Edict follows the same rule as Liu Bei's.
 - **Dragon Phoenix:**
-  - **Others:** A bot does not wear it, or put it on an ally, while a living player who is not its ally would take it at once. It then keeps it over all but a Peach, and over a Shan only above 2 HP.
-  - **Steal and Break:** They take the Lord's Dragon Phoenix last, and are not played at him when he has nothing else.
+  - **Others:** A bot does not wear it, or put it on an ally, while a living player who is not its ally would take it at once. It then keeps it over all but a Peach, or, at 2 HP or less, over other equipment only.
+  - **Steal and Break:** They take the Lord's Dragon Phoenix last, and are not played at him when he has nothing else in hand or worn. A delayed Tool in his Judgment slot does not count.
   - **The Lord:** He wears it in an empty slot. He gives it up before any other card, as he draws 2 for it.
 
 **The Banner's stronger skills**, for any bot that has one:

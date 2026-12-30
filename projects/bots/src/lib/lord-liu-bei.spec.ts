@@ -5,7 +5,7 @@ import { GENERAL_VALUES } from './general-values';
 import { equipmentForAllies, keepRank } from './helpers';
 import { ruleBasedPolicy } from './rule-based';
 import { seatDanger } from './table';
-import { act, card, decideWith, Options, picked, registry, table } from './testing';
+import { act, card, decideWith, Options, picked, registry, table, useSkill } from './testing';
 
 const LORD = 'kingdomWars:lord-liu-bei';
 const COMMAND = 'kingdomWars:bestowed-command';
@@ -157,6 +157,18 @@ describe('Dragon Phoenix and the Lord', () => {
     expect(forAllies(holder('Shu'))).toEqual(['dp']);
   });
 
+  it('nor picked for Direct Instruction before a card an ally keeps', () => {
+    const placing = (kingdom: 'Shu' | 'Wei') => {
+      const s = table(
+        { 'seat-a:hand': [DP, card('m', 'di-lu', 'club', 5)] },
+        { generals: { 'seat-a': ['kingdomWars:zhang-zhao-and-zhang-hong', FILLER], 'seat-c': [LORD, FILLER] }, kingdoms: { 'seat-a': kingdom, 'seat-b': kingdom, 'seat-c': 'Shu' } },
+      );
+      return picked(decide(useSkill(s, 'direct-instruction')));
+    };
+    expect(placing('Wei')).toEqual(['m']);
+    expect(placing('Shu')).toEqual(['dp']);
+  });
+
   it('the Lord wears it, and gives it up before any other card', () => {
     const lord = table({ 'seat-a:hand': [DP, card('l', 'lightning')] }, { generals: { 'seat-a': [LORD, FILLER] }, kingdoms: { 'seat-a': 'Shu' } });
     expect(decide(lord)).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 'dp' });
@@ -196,6 +208,12 @@ describe('foes and the Lord’s Dragon Phoenix', () => {
     expect(decide(facing('break', { 'seat-c:hand': [card('h', 'shan', 'diamond')] }))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 't' });
   });
 
+  it('nor for it and a harmful delayed Tool in his Judgment slot', () => {
+    const judged = (s: GameState): GameState => ({ ...s, zones: s.zones.map((z) => (z.id === 'seat-c:judgment' ? { ...z, cards: [card('cap', 'capture', 'club', 6)] } : z)) });
+    expect(decide(judged(facing('break'))).kind).toBe('EndPhaseAction');
+    expect(decide(judged(facing('break', {}, FILLER)))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 't' });
+  });
+
   it('it draws no Tool to him over a foe who wears a real one', () => {
     const s = facing('break', { 'seat-c:hand': [card('h', 'shan', 'diamond')], 'seat-d:equip': [card('gs', 'gender-swords', 'spade', 2)] });
     const foes: GameState = { ...s, seats: s.seats.map((x) => (x.id === 'seat-d' ? { ...x, kingdom: 'Qun' as const } : x)) };
@@ -211,10 +229,20 @@ describe('holding Dragon Phoenix beside a Lord who would take it', () => {
   });
   const order = (s: GameState) => hand.map((c) => c.instanceId).sort((a, b) => keepRank(s, registry, a) - keepRank(s, registry, b));
 
-  it('keeps it over all but a Peach, and, at 2 HP or less, a Shan', () => {
+  it('keeps it over all but a Peach above 2 HP', () => {
     expect(order(discarding('Wei', 3))).toEqual(['s', 'n', 'dp', 'p']);
-    expect(order(discarding('Wei', 2))).toEqual(['s', 'dp', 'n', 'p']);
     expect(decide(discarding('Wei', 3))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 's' });
+  });
+
+  it('at 2 HP or less keeps it over other equipment only, so not over Wine', () => {
+    const near = (hp: number, ...rest: CardInstance[]): GameState => {
+      const s = discarding('Wei', hp);
+      return { ...s, zones: s.zones.map((z) => (z.id === 'seat-a:hand' ? { ...z, cards: [hand[0], ...rest] } : z)) };
+    };
+    const wine = card('w', 'wine', 'spade', 3);
+    expect(decide(near(1, wine))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 'dp' });
+    expect(decide(near(2, wine, hand[3]))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 'dp' });
+    expect(decide(near(2, card('ax', 'axe', 'diamond', 5), wine))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 'ax' });
   });
 
   it('gives it up freely as his ally, or with no Lord', () => {

@@ -2,7 +2,7 @@ import { baseSkillId, isKingdomWarsGeneralId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
 import { cardCountsAs, isInPlay, skillsInPlay } from 'engine';
 import { reaches } from './fire';
-import { equipmentForAllies, handCards, isAlly, keepRank, leastUseful, mayHarm, ownCards, rankHarmTargets, TargetRanker } from './helpers';
+import { equipmentForAllies, handCards, isAlly, keepRank, leastUseful, mayHarm, ownCards, rankHarmTargets, takenWhenWorn, TargetRanker } from './helpers';
 
 // The stage 11 spec's bot rules for the Mountain skills.
 
@@ -183,8 +183,13 @@ export function mountainSelection(view: GameState, me: Seat, selection: PendingS
       if (selection.then.kind === 'discard') return least;
       return keepRank(view, registry, least[0]) < 3 ? [least[0]] : 'cancel';
     }
-    case 'direct-instruction':
-      return eligible.slice(0, 1);
+    // The first card; if another player would take that one off whoever wore it, the first an ally can keep.
+    case 'direct-instruction': {
+      const cards = handCards(view, me);
+      if (!takenWhenWorn(view, me, cards.find((c) => c.instanceId === eligible[0])?.definitionId, registry)) return eligible.slice(0, 1);
+      const kept = equipmentForAllies(view, me, registry).find((c) => eligible.includes(c.instanceId));
+      return [kept?.instanceId ?? eligible[0]];
+    }
     case 'instigate': {
       const foes = foesByHand('fewest');
       const losing = playsKingdomWars(me) ? foes.find((s) => ownCards(view, s).length > 0) : undefined;
