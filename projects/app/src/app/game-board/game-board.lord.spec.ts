@@ -1,11 +1,12 @@
 import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { buildContentRegistry } from 'content';
 import { Action, GameState, getLegalActions, redactStateForSeat } from 'engine';
 import { findScenario } from '../dev/scenarios';
 import { BoardScenario } from '../dev/scenario';
-import { act, setHp } from '../dev/recipe';
+import { act, revealGenerals, setGenerals, setHp, stepUntil } from '../dev/recipe';
 import { GameService } from '../game.service';
 import { GameBoard } from './game-board';
 import { foldEvent } from './playback/displayed-state';
@@ -66,6 +67,38 @@ describe('a Lord on the real board', () => {
     expect(tile('main')).not.toBeNull();
     expect(tile('lord')).toBeNull();
   });
+
+  it('is not offered on his second turn', async () => {
+    const played = act(scenario('choice-lord'), registry, { kind: 'ConfirmRevealsAction', seatId: 'seat-0', slots: [] });
+    const second = stepUntil(played, registry, (s) => s.turn.turnNumber > played.turn.turnNumber && s.turn.ownerSeatId === 'seat-0' && s.turn.startWindow === true);
+    // Whatever his bot showed meanwhile, he holds Liu Bei face down again: only the turn is different.
+    await open(setGenerals(second, registry, 'seat-0', 'kingdomWars:liu-bei', 'kingdomWars:zhang-fei'));
+    expect(tile('main')).not.toBeNull();
+    expect(tile('lord')).toBeNull();
+  });
+
+  it.each([['nothing is ticked', false], ['the Lord is ticked but not confirmed', true]])('the clock running out while %s reveals nobody', async (_what, ticked) => {
+    jest.useFakeTimers();
+    try {
+      const game = TestBed.inject(GameService);
+      game.botDelayMs = game.instantBotDelayMs = 1_000_000;
+      const submit = jest.spyOn(game, 'submitAll');
+      const { fixture } = await open(scenario('choice-lord'));
+      expect(tile('lord')).not.toBeNull();
+      if (ticked) tile('lord').click();
+      for (let s = 0; s < 40 && game.state()!.turn.startWindow; s++) {
+        await jest.advanceTimersByTimeAsync(1000);
+        fixture.detectChanges();
+      }
+      expect(submit.mock.calls.map(([actions]) => actions)).toEqual([[{ kind: 'ConfirmRevealsAction', seatId: 'seat-0', slots: [] }]]);
+      const { main, deputy } = game.state()!.seats[0].generals!;
+      expect([main.generalDefinitionId, main.revealed, deputy!.revealed]).toEqual(['kingdomWars:liu-bei', false, false]);
+    } finally {
+      TestBed.inject(MatDialog).closeAll();
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  });
 });
 
 // What the board shows after the last beat is the state itself: nothing about a Lord waits for the end of the playback.
@@ -79,6 +112,38 @@ describe('a Lord’s events, folded one by one', () => {
   it.each(['seat-0', 'seat-1'])('his reveal, as %s sees it', (viewer) => {
     const before = scenario('choice-lord');
     const { shown, to } = folded(before, asLord(before, ['main', 'deputy']), viewer);
+    expect(parts(shown)).toEqual(parts(to));
+  });
+
+  it('his reveal changes no HP: Lord Liu Bei has as much as Liu Bei', () => {
+    const after = asLord(scenario('choice-lord'));
+    const reveal = after.log.find((e) => e.kind === 'GeneralRevealedEvent');
+    expect(reveal).toEqual({ kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', lord: true });
+    expect(reveal).not.toHaveProperty('hpChange');
+  });
+
+  it.each(['seat-0', 'seat-1', 'seat-3'])('an Ambitionist who becomes the Lord rejoins, and so do the others of his Kingdom, as %s sees it', (viewer) => {
+    let before = scenario('choice-lord');
+    // seat-0 showed only his Deputy; seat-1 and seat-2 are Shu, one an Ambitionist; seat-3 is an Ambitionist of another Kingdom.
+    before = setGenerals(before, registry, 'seat-1', 'kingdomWars:guan-yu', 'kingdomWars:zhao-yun');
+    before = setGenerals(before, registry, 'seat-2', 'kingdomWars:ma-chao', 'kingdomWars:huang-zhong');
+    before = setGenerals(before, registry, 'seat-3', 'kingdomWars:cao-cao', 'kingdomWars:sima-yi');
+    before = revealGenerals(revealGenerals(revealGenerals(revealGenerals(before, 'seat-0', ['deputy']), 'seat-1'), 'seat-2'), 'seat-3');
+    const sides = ['ambitionist', 'ambitionist', 'kingdom', 'ambitionist'] as const;
+    before = { ...before, seats: before.seats.map((s, i) => ({ ...s, allegiance: sides[i] })) };
+    const after = asLord(before);
+    const [from, to] = [redactStateForSeat(before, viewer), redactStateForSeat(after, viewer)];
+    const steps: unknown[] = [];
+    const shown = to.log.slice(from.log.length).reduce((state, event) => {
+      const next = foldEvent(state, event, to);
+      if (event.kind === 'GeneralRevealedEvent' || event.kind === 'AllegianceChangedEvent') steps.push([event.kind, event.seatId, next.seats.map((s) => s.allegiance)]);
+      return next;
+    }, from);
+    expect(steps).toEqual([
+      ['GeneralRevealedEvent', 'seat-0', ['ambitionist', 'ambitionist', 'kingdom', 'ambitionist']],
+      ['AllegianceChangedEvent', 'seat-0', ['kingdom', 'ambitionist', 'kingdom', 'ambitionist']],
+      ['AllegianceChangedEvent', 'seat-1', ['kingdom', 'kingdom', 'kingdom', 'ambitionist']],
+    ]);
     expect(parts(shown)).toEqual(parts(to));
   });
 

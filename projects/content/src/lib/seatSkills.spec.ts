@@ -30,6 +30,13 @@ describe('skillNotes', () => {
     expect(notes(game({ marks: { 'stirring-edict-used': 1 } }), 'seat-c')).toContainEqual({ skillId: EDICT, state: 'used' });
   });
 
+  it('reads the mark any skill declares, whichever General holds it, and still when its holder is dead', () => {
+    registry.generals.set('t-once', { id: 't-once', kingdom: 'Wu', maxHp: 4, skills: [{ id: 't-once-skill', limited: true, usedMark: 't-mark' }, { id: 't-other', limited: true }] });
+    const generals = { main: { generalDefinitionId: 'filler-meng-huo', revealed: true }, deputy: { generalDefinitionId: 't-once', revealed: true } };
+    expect(notes(game({ generals, marks: { 't-mark': 1 }, eliminated: true }, 'seat-b'), 'seat-b')).toEqual([{ skillId: 't-once-skill', state: 'used' }]);
+    expect(notes(game({ generals }, 'seat-b'), 'seat-b')).toEqual([]);
+  });
+
   it('names a lost skill with its slot, and nothing of one the viewer cannot see', () => {
     expect(notes(game({ lostSkills: [{ slot: 'main', skillId: COMMAND }, { slot: 'deputy', skillId: 'hidden' }] }), 'seat-c')).toEqual([{ skillId: COMMAND, slot: 'main', state: 'lost' }]);
   });

@@ -182,6 +182,7 @@ const EDICT_HP = 2;
 export const stirringEdict: SkillDefinition = {
   id: 'kingdomWars:stirring-edict',
   limited: true,
+  usedMark: STIRRING_EDICT_MARK,
   triggers: [
     {
       ...on<Dying>('before:DyingEffect', {
@@ -211,9 +212,6 @@ export const stirringEdict: SkillDefinition = {
     ];
   },
 };
-
-// The seat mark that says a skill used once per game has been used, by skill id.
-export const SHU_USED_MARKS: Readonly<Record<string, string>> = { [stirringEdict.id]: STIRRING_EDICT_MARK };
 
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.

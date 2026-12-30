@@ -604,25 +604,25 @@ export function modeSkillText(abilityId: string, locale = 'en'): string | null {
 }
 
 // The effect text of each skill's stronger version (SkillDefinition.strongerVersion), by skill id, whichever General holds it.
-const STRENGTHENED_SKILL_TEXTS: Record<string, string> = {
-  'fighting-saint': 'You may use or play any hand card as a Sha.',
-  roar: "You may use any number of Sha. Your Sha ignores the target's armor.",
-  'dragon-courage': 'You may use or play a Sha as a Shan and the reverse. Each time you do, draw 1 card.',
-  'strong-bow': 'As before, and your attack range is 1 more.',
-  'iron-cavalry': 'When your Sha targets a player, you may judge. If the result is not a spade, they cannot use Shan against this Sha.',
+// `addsToPrinted`: the text only adds to the printed one, so both are shown. Any other stands in its place.
+const STRENGTHENED_SKILL_TEXTS: Record<string, { text: string; addsToPrinted?: true }> = {
+  'fighting-saint': { text: 'You may use or play any hand card as a Sha.' },
+  roar: { text: "You may use any number of Sha. Your Sha ignores the target's armor." },
+  'dragon-courage': { text: 'You may use or play a Sha as a Shan and the reverse. Each time you do, draw 1 card.' },
+  'strong-bow': { text: 'As before, and your attack range is 1 more.', addsToPrinted: true },
+  'iron-cavalry': { text: 'When your Sha targets a player, you may judge. If the result is not a spade, they cannot use Shan against this Sha.' },
 };
 
 // The effect text of a skill's stronger version, in a language; null for a skill that has none.
 export function strengthenedSkillText(skillId: string, locale = 'en'): string | null {
-  return lookup(proseOf(locale)?.strengthenedSkills, skillId) ?? lookup(STRENGTHENED_SKILL_TEXTS, skillId) ?? null;
+  return lookup(proseOf(locale)?.strengthenedSkills, skillId) ?? lookup(STRENGTHENED_SKILL_TEXTS, skillId)?.text ?? null;
 }
 
 // The skills with a stronger version, in the order they are listed.
 export const STRENGTHENED_SKILL_IDS: readonly string[] = Object.keys(STRENGTHENED_SKILL_TEXTS);
 
-// Stronger texts that only add to the printed one, so both are shown. Any other stands in its place.
-const ADDS_TO_PRINTED_TEXT: ReadonlySet<string> = new Set(['strong-bow']);
-export const strengthenedTextAdds = (skillId: string): boolean => ADDS_TO_PRINTED_TEXT.has(skillId);
+// Whether that text only adds to the printed one (`addsToPrinted`).
+export const strengthenedTextAdds = (skillId: string): boolean => lookup(STRENGTHENED_SKILL_TEXTS, skillId)?.addsToPrinted === true;
 
 const titleCase = (id: string) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -791,7 +791,7 @@ export const ENGLISH_PROSE = {
   judgmentRules: JUDGMENT_RULES,
   modeSkillNames: MODE_SKILL_NAMES,
   modeSkillTexts: MODE_SKILL_TEXTS,
-  strengthenedSkills: STRENGTHENED_SKILL_TEXTS,
+  strengthenedSkills: Object.fromEntries(Object.entries(STRENGTHENED_SKILL_TEXTS).map(([id, { text }]) => [id, text])),
 };
 
 // One language's prose, shaped like the English tables above.

@@ -372,6 +372,8 @@ export interface SkillDefinition extends Abilities {
   awakening?: true;
   // Usable once per game. Never borrowed (Incarnation).
   limited?: true;
+  // The seat mark (Seat.marks) that records its one use, for a skill that keeps it there: what shows the skill as used.
+  usedMark?: string;
   // Its triggers are also gathered for its own seat's elimination, though an
   // eliminated seat has no skills in play (Heartbroken).
   afterDeath?: true;

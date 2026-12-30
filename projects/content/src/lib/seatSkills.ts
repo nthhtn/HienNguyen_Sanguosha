@@ -1,7 +1,6 @@
-import type { ContentRegistry, GameState } from 'engine';
+import { findSkill, type ContentRegistry, type GameState, type Seat, type SkillDefinition } from 'engine';
 import { strengthenedSkillText, strengthenedTextAdds, type SkillLine } from './display';
 import { gainedSkillDisplayData } from './generalDisplay';
-import { SHU_USED_MARKS } from './generals/kingdom-wars-shu';
 import { strengthenedSkillIds } from './shared/strengthened';
 
 // What the game has done to one skill of a seat: strengthened (the Five Tigers Banner reaches it), used (its one use of the
@@ -13,13 +12,19 @@ export interface SkillNote {
   slot?: 'main' | 'deputy';
 }
 
+// The skills of the seat's Generals, printed and gained, whether or not the seat may use them now.
+const skillsOf = (seat: Seat, registry: ContentRegistry): SkillDefinition[] => [
+  ...[seat.generals?.main, seat.generals?.deputy].flatMap((g) => (g ? registry.generals.get(g.generalDefinitionId)?.skills ?? [] : [])),
+  ...(seat.gainedSkills ?? []).flatMap((g) => findSkill(registry, g.skillId) ?? []),
+];
+
 // Every note on the seat's skills in `state`. Pass the viewer's own view: it says nothing about a General the viewer cannot see.
 export function skillNotes(state: GameState, seatId: string, registry: ContentRegistry): SkillNote[] {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat) return [];
   return [
     ...strengthenedSkillIds(state, seatId, registry).map((skillId): SkillNote => ({ skillId, state: 'strengthened' })),
-    ...Object.entries(SHU_USED_MARKS).flatMap(([skillId, mark]): SkillNote[] => (seat.marks?.[mark] ? [{ skillId, state: 'used' }] : [])),
+    ...skillsOf(seat, registry).flatMap(({ id, usedMark }): SkillNote[] => (usedMark && seat.marks?.[usedMark] ? [{ skillId: id, state: 'used' }] : [])),
     ...(seat.lostSkills ?? []).filter((l) => l.skillId !== 'hidden').map(({ skillId, slot }): SkillNote => ({ skillId, slot, state: 'lost' })),
   ];
 }
