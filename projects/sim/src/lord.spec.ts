@@ -1,6 +1,6 @@
 import { createGame, isInPlay, resolve } from 'engine';
 import type { ContentRegistry, GameState } from 'engine';
-import { buildContentRegistry, generalPool, guozhanMode, kingdomHasRoom, livingLordOf, lordFallen } from 'content';
+import { attackRange, buildContentRegistry, generalPool, guozhanMode, isStrengthened, kingdomHasRoom, livingLordOf, lordFallen, seatDistance, wouldStop } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
 import { firedSkills, withChosenPair, withForcedPairing } from './forcedPairing';
@@ -112,11 +112,8 @@ describe('simulation: Guozhan games with Lords', () => {
   }, 120_000);
 
   // The real content, seat-0 holding Liu Bei as its Main General: games go on until the Lord's skills have shown themselves.
-  // Rule-based bots decline Stirring Edict so far, so only the random ones have to use it.
-  it.each([
-    { kind: 'rule-based', wanted: ['kingdomWars:reign-of-zhangwu'] },
-    { kind: 'random', wanted: ['kingdomWars:reign-of-zhangwu', 'kingdomWars:stirring-edict'] },
-  ])('Liu Bei as Main General becomes Lord Liu Bei, and the games reach a result ($kind bots)', ({ kind, wanted }) => {
+  it.each(['rule-based', 'random'])('Liu Bei as Main General becomes Lord Liu Bei, and the games reach a result (%s bots)', (kind) => {
+    const wanted = ['kingdomWars:reign-of-zhangwu', 'kingdomWars:stirring-edict'];
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
     const pair: [string, string] = ['kingdomWars:liu-bei', 'kingdomWars:huang-zhong'];
@@ -152,5 +149,73 @@ describe('simulation: Guozhan games with Lords', () => {
     expect(failures).toEqual([]);
     expect(lords).toBeGreaterThan(0);
     expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
+  }, 300_000);
+
+  // The Lord and the five skills his Banner strengthens, at one table: seats 0 to 2 are Shu, the others whatever they choose.
+  const TIGERS: [string, string][] = [['liu-bei', 'huang-zhong'], ['guan-yu', 'zhang-fei'], ['zhao-yun', 'ma-chao']].map(([main, deputy]) => [`kingdomWars:${main}`, `kingdomWars:${deputy}`]);
+
+  function tigersTable(registry: ContentRegistry, seed: number, addOnPackIds: string[]): GameState {
+    const seatIds = Array.from({ length: [4, 6, 8, 10][seed % 4] }, (_, i) => `seat-${i}`);
+    const dealt = createGame(guozhanMode, registry, seatIds, seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds });
+    const taken = new Set(TIGERS.flat());
+    const pool = [...Object.values(dealt.generalSelection!.candidates).flat(), ...(dealt.spareGenerals ?? [])].filter((id) => !taken.has(id));
+    const candidates = Object.fromEntries(seatIds.map((id, i) => [id, TIGERS[i] ?? pool.splice(0, 5)]));
+    const start: GameState = { ...dealt, generalSelection: { candidates }, spareGenerals: pool };
+    return TIGERS.reduce((s, [mainId, deputyId], i) => resolve(s, { kind: 'ChooseGeneralsAction', seatId: `seat-${i}`, mainId, deputyId }, { registry, mode: guozhanMode }).state, start);
+  }
+
+  // The stronger skills this step shows at work: each did what it could not have done in the same game without the Banner.
+  function strongerUses(prev: GameState, next: GameState, registry: ContentRegistry): string[] {
+    const plain: GameState = { ...prev, seats: prev.seats.map((s) => ({ ...s, lostSkills: [...(s.lostSkills ?? []), { slot: 'main' as const, skillId: 'kingdomWars:bestowed-command' }] })) };
+    return next.log.slice(prev.log.length).flatMap((e): string[] => {
+      if (e.kind === 'AbilityUsedEvent' && e.abilityId === 'dragon-courage') return ['dragon-courage']; // it only logs its draw
+      if (e.kind === 'JudgmentEvent' && e.reader.kind === 'skill' && e.reader.owner.skillId === 'iron-cavalry' && e.card.suit === 'club' && isStrengthened(next, e.seatId, registry)) return ['iron-cavalry'];
+      if (e.kind !== 'CardPlayedEvent' || e.card.as !== 'sha' || !isStrengthened(prev, e.seatId, registry)) return [];
+      const uses: string[] = [];
+      if (e.card.via?.abilityId === 'fighting-saint' && e.card.colour === 'black') uses.push('fighting-saint');
+      for (const target of e.inResponseTo ? [] : e.targets) {
+        if (target.kind !== 'seat') continue;
+        const use = { card: e.card, userSeatId: e.seatId, targetSeatId: target.seatId };
+        if (wouldStop(plain, use, registry) && !wouldStop(prev, use, registry)) uses.push('roar');
+        const distance = seatDistance(prev, e.seatId, target.seatId, registry);
+        if (distance > attackRange(plain, e.seatId, registry) && distance <= attackRange(prev, e.seatId, registry)) uses.push('strong-bow');
+      }
+      return uses;
+    });
+  }
+
+  it.each(['rule-based', 'random'])('the Lord’s own skills and all five strengthened ones work in whole games (%s bots)', (kind) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const wanted = ['kingdomWars:reign-of-zhangwu', 'kingdomWars:stirring-edict', 'kingdomWars:benevolence', 'fighting-saint', 'roar', 'dragon-courage', 'strong-bow', 'iron-cavalry'];
+    const counts = new Map(wanted.map((id) => [id, 0]));
+    const failures: string[] = [];
+    const missing = () => wanted.filter((id) => counts.get(id) === 0);
+    let seed = 0;
+    // At least 8 games: every size, with Strategic Advantage and without.
+    while (seed < 8 || (seed < 150 && missing().length > 0)) {
+      seed++;
+      const packs = seed % 8 < 4 ? ['formation'] : ['formation', 'strategicAdvantage'];
+      const initial = tigersTable(registry, seed, packs);
+      const broken = new Set<string>();
+      const add = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
+      let prev = initial;
+      try {
+        const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, kind, (next) => {
+          [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...checkLords(next), ...(seed <= 8 ? findStepLeaks(prev, next, registry) : [])].forEach((v) => broken.add(v));
+          strongerUses(prev, next, registry).forEach(add);
+          prev = next;
+        });
+        if (!finalState.result) broken.add('no result');
+        checkInvariants(finalState, registry).forEach((v) => broken.add(v));
+        firedSkills(finalState, 'seat-0').forEach((id) => { if (id.startsWith('kingdomWars:') && counts.has(id)) add(id); });
+      } catch (e) {
+        broken.add(`engine error ${(e as Error).message}`);
+      }
+      for (const problem of broken) failures.push(`seed ${seed}: ${problem}`);
+    }
+    if (process.env['SIM_VERBOSE']) process.stdout.write(`\n${kind}: ${seed} games, ${JSON.stringify([...counts])}\n`);
+    expect(failures).toEqual([]);
+    expect(missing()).toEqual([]);
   }, 300_000);
 });
