@@ -595,7 +595,7 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
   - **Voices.** A General without a voice has its Kingdom's cry when it dies.
-  - **Pictures.** All 9 Generals have one. The five added on 2026-12-30 come from the QSanguosha Hegemony project, which shares its materials under CC BY-NC-ND 4.0 (credit, no commercial use, no altered versions). The art itself belongs to its publisher and artists. `assets-src/manifest.json` records each source.
+  - **Pictures.** All 9 Generals have one. Of the five added on 2026-12-30, Cao Hong's is cut from the larger picture on the Sanguosha wiki (wiki.biligame.com), whose terms were not checked. The other four come from the QSanguosha Hegemony project, which shares its materials under CC BY-NC-ND 4.0 (credit, no commercial use, no altered versions). The art itself belongs to its publisher and artists. `assets-src/manifest.json` records each source.
   - **Dragon Phoenix**, the pack's weapon, has a card picture from the same project. The Chinese text printed on it has another second effect (a killed player may rejoin with a General of your Kingdom) than the approved text the game plays.
 
 | General | Picture | Death voice |

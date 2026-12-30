@@ -4151,10 +4151,10 @@
     }
   },
   "generals/faces/classic/wei/caohong.webp": {
-    "output": "37777878ef0d7cb4ce2294add9fe828d076e80b85823a183dfc24efa77e84e9b",
-    "settings": "95c1c686cb37933a6cbbc2d188313da7a734e74f961a612087f77bd839a04304",
+    "output": "9e2dd18352d5d303d063994c23c8f4ec42788ce19c13a1d5e9031fc11634223d",
+    "settings": "c658241d6c004d6baf7b9a9d5caabb004e89b9b0aae85e140c73717e6e2403bd",
     "sources": {
-      "generals/skins/classic/wei/caohong.png": "a8b96900e66656b74f50ba156c7472edb7cb71dbf956228518a23b31ccf795bb"
+      "generals/skins/classic/wei/caohong.png": "1d5506b683f0f9ccb9c655b019f3013f266756e4a1ad8005eb57b9b79f539e3a"
     }
   },
   "generals/faces/classic/wei/caopi.webp": {
@@ -7072,7 +7072,7 @@
       "generals/skins/classic/shu/zhurong.png": "d86535bc9e7966436ea8f0d887f4a6cb1184db3d31a753fb9eae80afc2640769",
       "generals/skins/classic/wei/caocao.png": "a2f93313e6aa0f253b4b8b816f160bda79226d6df42fb9ac75f43e220e31103d",
       "generals/skins/classic/wei/caochong.png": "65408e6433771da502ef2753a315ce01eecd0192bfa6acb65d920dcc7bab8589",
-      "generals/skins/classic/wei/caohong.png": "a8b96900e66656b74f50ba156c7472edb7cb71dbf956228518a23b31ccf795bb",
+      "generals/skins/classic/wei/caohong.png": "1d5506b683f0f9ccb9c655b019f3013f266756e4a1ad8005eb57b9b79f539e3a",
       "generals/skins/classic/wei/caopi.png": "19b6ff59008b37d50d4b0cd83a359fd37ce38dc756100f0c72c713f45a4007b7",
       "generals/skins/classic/wei/caoren.png": "959a0c49a5c045febf20984bf7140d42c51b812085bffecc0c87c3e051b6a575",
       "generals/skins/classic/wei/caorui.png": "79785827f4a8eebf08f7ccefdcd5a7e7bdd0f668628920c29cd04ceb64e1dc18",
@@ -7775,10 +7775,10 @@
     }
   },
   "generals/skins/classic/wei/caohong.webp": {
-    "output": "f0deb4a7f88617203b7cdb8a71aa1f4d0212dadc95de0dc23961101333255695",
+    "output": "033289f5743e6ca5324b2d62d79c5789da6a8d83e349ca7c0b8e2fcdd3c987c7",
     "settings": "4d9d264d8cbecfe651b5ec652fee3b9fecd8d4e91f5e3db779eb0d4ad41ddab6",
     "sources": {
-      "generals/skins/classic/wei/caohong.png": "a8b96900e66656b74f50ba156c7472edb7cb71dbf956228518a23b31ccf795bb"
+      "generals/skins/classic/wei/caohong.png": "1d5506b683f0f9ccb9c655b019f3013f266756e4a1ad8005eb57b9b79f539e3a"
     }
   },
   "generals/skins/classic/wei/caopi.webp": {
@@ -9070,10 +9070,10 @@
     }
   },
   "manifest.json": {
-    "output": "3071e4f0411e33e523405ae1610f98cf36e592bc911278370854d5834cf99f59",
+    "output": "0ec2b0fb082bcd2e13fe135d11268d35edaa2deba91aa6a2100aa651092805e1",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "3071e4f0411e33e523405ae1610f98cf36e592bc911278370854d5834cf99f59"
+      "manifest.json": "0ec2b0fb082bcd2e13fe135d11268d35edaa2deba91aa6a2100aa651092805e1"
     }
   },
   "playing-cards/back.jpg": {

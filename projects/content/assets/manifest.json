@@ -122,12 +122,11 @@
     "width": 355
   },
   "cao-hong": {
-    "artSourceUrl": "https://wiki.biligame.com/sgsol/%E6%9B%B9%E6%B4%AA",
     "crawledAt": "2026-12-30",
-    "height": 292,
+    "height": 509,
     "localPath": "generals/skins/classic/wei/caohong",
-    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/fullskin/generals/full/caohong.png",
-    "width": 250
+    "sourceUrl": "https://wiki.biligame.com/sgsol/%E6%9B%B9%E6%B4%AA",
+    "width": 436
   },
   "cao-pi": {
     "crawledAt": "2026-10-02",
