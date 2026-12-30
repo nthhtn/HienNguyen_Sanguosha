@@ -149,8 +149,8 @@ export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT
   return deck === 'kingdomWars' ? kingdomWarsWikiCards(category, addOnPackIds) : identityWikiCards(category);
 }
 
-// The Wiki's name for each add-on pack that has cards (wiki.spec.ts fails for a pack with cards and none here).
-export const CARD_PACKS: Record<string, 'StrategicAdvantage' | 'Formation'> = { strategicAdvantage: 'StrategicAdvantage', formation: 'Formation' };
+// The Wiki's name for each add-on pack with cards or Generals (the specs fail for a pack that has some and no name here).
+export const KINGDOM_WARS_PACKS: Record<string, 'StrategicAdvantage' | 'Formation'> = { strategicAdvantage: 'StrategicAdvantage', formation: 'Formation' };
 
 interface KingdomWarsCardData {
   nameZh: string;
@@ -200,7 +200,7 @@ function kingdomWarsWikiCards(category: WikiCard['category'], addOnPackIds: read
 function addPackCards(deckCards: WikiCard[], category: WikiCard['category'], addOnPackIds: readonly string[], registry: ReturnType<typeof buildContentRegistry>): WikiCard[] {
   const cards = new Map(deckCards.map((card) => [card.id, card]));
   for (const packId of addOnPackIds) {
-    const expansion = CARD_PACKS[packId];
+    const expansion = KINGDOM_WARS_PACKS[packId];
     for (const { cardId, printings } of packDeckEntries(packId)) {
       const own = packCardData(cardId);
       const copies = printings.map(({ suit, rank, alliance }) => ({ suit, rank, ...(alliance ? { alliance } : {}) }));

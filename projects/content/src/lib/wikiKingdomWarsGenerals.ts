@@ -1,7 +1,7 @@
 import { kingdomWarsDifferenceNote, kingdomWarsGeneralRecords, type KingdomWarsGeneralRecord, type KingdomWarsGeneralSkillRecord } from './kingdomWarsGenerals';
 import { kingdomWarsSkillFor, hasKingdomWarsVariant } from './kingdomWarsSkills';
 import { PACKS } from './modes/registry';
-import { skillTraits, splitIntoTabs, type SkillTrait, type WikiTab } from './wiki';
+import { KINGDOM_WARS_PACKS, skillTraits, splitIntoTabs, type SkillTrait, type WikiPack, type WikiTab } from './wiki';
 
 // Whether the game can play a Kingdom Wars skill: as its own variant ("worksAsKingdomWars"), as Identity's
 // version when the rules are the same ("worksAsIdentity"), or not yet ("missing").
@@ -23,6 +23,8 @@ export interface WikiKingdomWarsGeneral {
   kingdom: 'Wei' | 'Shu' | 'Wu' | 'Qun';
   maxHp: number;
   gender: 'male' | 'female';
+  // The add-on pack the General belongs to, or 'Base' for one of the Kingdom Wars deck itself.
+  expansion: Extract<WikiPack, 'Base' | 'StrategicAdvantage' | 'Formation'>;
   skills: WikiKingdomWarsSkill[];
   partners: string[];
   // How the General differs from Identity's. Kept as data; the Wiki does not show it.
@@ -70,6 +72,7 @@ export function wikiKingdomWarsGenerals(addOnPackIds: readonly string[] = []): W
         kingdom: KINGDOMS[rec.force],
         maxHp: rec.maxHp,
         gender: rec.gender,
+        expansion: rec.pack === undefined ? 'Base' : KINGDOM_WARS_PACKS[rec.pack],
         skills,
         partners: rec.synergisticPartners,
         differenceNote: kingdomWarsDifferenceNote(rec.id),

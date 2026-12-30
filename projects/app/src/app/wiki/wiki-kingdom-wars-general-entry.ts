@@ -10,7 +10,7 @@ import { SoundEffects } from '../music.service';
 import { CardArt } from '../game-board/card-art';
 import { HpIcons } from '../hp-icons';
 import { GeneralArtButton } from './general-art-button';
-import { wikiKingdomWarsGeneralView } from './wiki-labels';
+import { wikiKingdomWarsGeneralView, wikiPackLabel } from './wiki-labels';
 
 // One Kingdom Wars General in the Wiki: art (or a placeholder) beside its text and the state of each skill.
 // The state comes from the content package; this component only shows it.
@@ -40,6 +40,7 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
         }
         <p class="meta">
           <span class="kingdom-tag">{{ kingdomKey() | t }}</span>
+          <span class="expansion-tag">{{ packLabel() }}</span>
           <span class="gender-tag">{{ (general().gender === 'female' ? 'wiki.female' : 'wiki.male') | t }}</span>
           <span class="hearts" [attr.aria-label]="'wiki.hp' | t: { n: general().maxHp }">
             <app-hp-icons [hp]="general().maxHp" [size]="18" />
@@ -111,7 +112,7 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
     .kingdom-Wu { --kingdom: #2f9e58; }
     .kingdom-Qun { --kingdom: #8a7f8c; }
     .kingdom-tag { padding: 0 8px; border-radius: 8px; color: #fff; background: var(--kingdom); font: var(--mat-sys-label-medium); }
-    .gender-tag { padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-medium); }
+    .expansion-tag, .gender-tag { padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-medium); }
     .skill-status { display: block; width: fit-content; margin-top: 2px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
     .hearts { display: inline-flex; }
     .voices { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
@@ -149,5 +150,6 @@ export class WikiKingdomWarsGeneralEntry {
     this.playing.update((open) => new Set(open).add(skillName));
   }
   protected readonly view = computed(() => wikiKingdomWarsGeneralView(this.general(), this.i18n.locale()));
+  protected readonly packLabel = computed(() => wikiPackLabel(this.general().expansion, this.i18n.translator));
   protected readonly kingdomKey = computed((): MessageKey => `label.kingdom.${this.general().kingdom}`);
 }

@@ -222,7 +222,7 @@ describe('WikiCardEntry in the Kingdom Wars deck', () => {
 describe('WikiKingdomWarsGeneralEntry', () => {
   const kingdomWarsCaoCao: WikiKingdomWarsGeneral = {
     id: 'cao-cao', name: 'Cao Cao', nameZh: '曹操', title: 'The Militant Emperor of Wei',
-    kingdom: 'Wei', maxHp: 4, gender: 'male', skillsWorking: true,
+    kingdom: 'Wei', maxHp: 4, gender: 'male', expansion: 'Base', skillsWorking: true,
     skills: [{ name: 'Villainous Hero', nameZh: '奸雄', text: 'Every instance after you suffer damage, you can acquire the card.', status: 'worksAsIdentity', traits: [] }],
     partners: ['Dian Wei 典韦 (Bodyguard)'],
     differenceNote: 'The Ruler Ability is removed.',
@@ -236,14 +236,15 @@ describe('WikiKingdomWarsGeneralEntry', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows names, title, kingdom, HP and gender, and nothing from a pack', () => {
+  it('shows names, title, kingdom, HP, gender and the pack: Base, or the add-on’s name', () => {
     const el = render(kingdomWarsCaoCao);
     expect(el.querySelector('article.entry')!.getAttribute('data-id')).toBe('cao-cao');
     expect(el.querySelector('h4 .name')!.textContent).toBe('Cao Cao');
     for (const part of ['曹操', 'The Militant Emperor of Wei', 'Wei', 'Villainous Hero', '奸雄']) expect(el.textContent).toContain(part);
     expect(el.querySelectorAll('.hearts app-hp-icons img')).toHaveLength(4);
     expect(el.querySelector('.gender-tag')!.textContent!.trim()).toBe('Male');
-    expect(el.querySelector('.expansion-tag')).toBeNull();
+    expect(text(el.querySelector('.expansion-tag'))).toBe('Base');
+    expect(text(render({ ...kingdomWarsCaoCao, expansion: 'Formation' }).querySelector('.expansion-tag'))).toBe('Formation');
     expect(el.querySelector('.badge')).toBeNull();
   });
 
@@ -298,6 +299,7 @@ describe('WikiKingdomWarsGeneralEntry', () => {
     const el = render(kingdomWarsCaoCao);
     expect(el.querySelector('h4 .name')!.textContent).toBe('Tào Tháo');
     expect(text(el)).toContain('Gian hùng');
+    expect(text(el.querySelector('.expansion-tag'))).toBe('Tiêu chuẩn');
     expect(text(el.querySelector('.skills'))).toContain('Mỗi khi bạn bị sát thương');
     expect(text(el.querySelector('.partners'))).toContain('Điển Vi (Hộ vệ)');
     localStorage.clear();

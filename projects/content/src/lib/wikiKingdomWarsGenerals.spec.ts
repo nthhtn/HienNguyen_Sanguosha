@@ -4,6 +4,7 @@ import { buildContentRegistry } from './registry';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
 import { generalDisplayData } from './generalDisplay';
 import { kingdomWarsGeneralIds, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
+import { KINGDOM_WARS_PACKS } from './wiki';
 import { byWikiOrder, kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 
 const record = (id: string) => kingdomWarsGeneralRecords().find((r) => r.id === id)!;
@@ -161,6 +162,20 @@ describe('Lord Liu Bei of the Formation pack', () => {
       ['Stirring Edict', 'worksAsKingdomWars', ['limited']],
     ]);
     expect(generals.find((g) => g.id === 'liu-bei')!.skills.map((s) => s.name)).toEqual(['Benevolence']);
+  });
+});
+
+describe('the pack of a Kingdom Wars General', () => {
+  it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
+    const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    for (const g of generals) expect([g.id, g.expansion]).toEqual([g.id, packs.get(g.id) === 'formation' ? 'Formation' : 'Base']);
+    expect(generals.filter((g) => g.expansion === 'Formation')).toHaveLength(9);
+  });
+
+  it('has a name for every pack a record uses', () => {
+    const used = [...new Set(kingdomWarsGeneralRecords().flatMap((r) => (r.pack ? [r.pack] : [])))];
+    expect(used.filter((id) => !KINGDOM_WARS_PACKS[id])).toEqual([]);
   });
 });
 

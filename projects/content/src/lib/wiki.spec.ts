@@ -1,7 +1,7 @@
 import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { CARD_PACKS, equipmentTabs, generalSkillsInGame, inWikiGeneralOrder, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { KINGDOM_WARS_PACKS, equipmentTabs, generalSkillsInGame, inWikiGeneralOrder, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
 import { PACKS } from './modes/registry';
 import { packDeckEntries } from './packs';
 import { libraryAddOnPackIds } from './modes/registry';
@@ -444,7 +444,7 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
   it('has a Wiki name for every pack that brings cards', () => {
     const withCards = Object.keys(PACKS).filter((id) => packDeckEntries(id).length > 0);
     expect(withCards).toContain('strategicAdvantage');
-    expect(withCards.filter((id) => !CARD_PACKS[id])).toEqual([]);
+    expect(withCards.filter((id) => !KINGDOM_WARS_PACKS[id])).toEqual([]);
   });
 
   it('lists the Formation pack’s weapon under its own pack name, only when that pack is shown', () => {
