@@ -57,6 +57,11 @@ export function identityCandidateCounts(seatCount: number, poolSize: number, lor
 const lordSkills = (registry: ContentRegistry, id: string) => (registry.generals.get(id)?.skills ?? []).filter((s) => s.lord);
 const isLordGeneral = (registry: ContentRegistry, id: string) => lordSkills(registry, id).some((s) => IMPLEMENTED_LORD_SKILL_IDS.has(s.id));
 
+// The Generals a Lord may be dealt: those with no Lord skill at all, and those with a built one.
+export function identityLordPool(registry: ContentRegistry, addOnPackIds: readonly string[] = []): string[] {
+  return identityPool(registry, addOnPackIds).filter((id) => lordSkills(registry, id).length === 0 || isLordGeneral(registry, id));
+}
+
 // The largest table from 4 to 8 seats the Identity pool can deal; below 4 (no table fits) setup always refuses.
 export function identityMaxSeats(registry: ContentRegistry, addOnPackIds: readonly string[] = []): number {
   const pool = identityPool(registry, addOnPackIds);

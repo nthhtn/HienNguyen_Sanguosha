@@ -16,7 +16,7 @@ Rules for the Identity General Sun Luban (pack `okf`, year 2014). Written for th
 | Item | Vietnamese |
 |---|---|
 | Name | Tôn Lỗ Ban |
-| Title | Vi hổ tác trành |
+| Title | Nối giáo cho hổ |
 
 - **Trấm hủy:** "Một lần trong giai đoạn ra bài, khi Tôn Lỗ Ban dùng Sát hoặc lá Tool đen không trì hoãn chỉ có 1 mục tiêu, bà có thể chọn một người chơi khác cũng có thể là mục tiêu. Người đó chọn: trở thành mục tiêu bổ sung, hoặc giao cho bà 1 lá bài và trở thành người dùng lá bài đó."
 - **Kiêu căng:** "Khi chịu sát thương từ một người chơi nam, Tôn Lỗ Ban có thể bỏ 1 lá trang bị để giảm 1 sát thương."

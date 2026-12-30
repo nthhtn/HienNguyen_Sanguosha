@@ -16,7 +16,7 @@ Rules for the Identity General Zhu Ran (pack `okf`, year 2013). Written for the 
 | Item | Vietnamese |
 |---|---|
 | Name | Chu Nhiên |
-| Title | Đô đốc bất động |
+| Title | Đô đốc bàn thạch |
 | Nerves of Steel | **Đảm thủ:** Mỗi khi Chu Nhiên gây sát thương, ông có thể rút ngay 1 lá bài và kết thúc lượt hiện tại. Mọi hiệu ứng còn lại bị bỏ qua khi kỹ năng này được kích hoạt. |
 
 English wording for the data file (the source text with a digit):

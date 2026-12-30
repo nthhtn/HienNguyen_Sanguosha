@@ -100,7 +100,7 @@ describe('Jiang Wan and Fei Yi of the Formation pack', () => {
   it('are one General, in the Wiki only of a build that shows the pack', () => {
     expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-wan-and-fei-yi');
     const pair = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-wan-and-fei-yi')!;
-    expect(pair).toMatchObject({ name: 'Jiang Wan and Fei Yi', kingdom: 'Shu', maxHp: 3, gender: 'male', skillsWorking: true, partners: ['Wang Ping 王平'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(pair).toMatchObject({ name: 'Jiang Wan & Fei Yi', kingdom: 'Shu', maxHp: 3, gender: 'male', skillsWorking: true, partners: ['Wang Ping 王平'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
     expect(pair.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
       ['Quiet Growth', 'worksAsKingdomWars', []],
       ['Keep the Realm', 'worksAsKingdomWars', []],

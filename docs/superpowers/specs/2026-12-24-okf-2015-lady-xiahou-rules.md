@@ -14,11 +14,11 @@ Rules for the Identity General Lady Xiahou (pack `okf`, year 2015). Written for 
 
 | Item | Vietnamese |
 |---|---|
-| Name | Hạ Hầu thị |
+| Name | Hạ Hầu Thị |
 | Title | Thải duyên hiệt mục |
 
-- **Tiều thập:** "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
-- **Yến ngữ:** "Trong giai đoạn ra bài, Hạ Hầu thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
+- **Tiều thập:** "Khi giai đoạn kết thúc của một người chơi khác bắt đầu, nếu số bài trên tay họ bằng Hạ Hầu Thị, bà có thể để bản thân và họ mỗi người rút 1 lá bài."
+- **Yến ngữ:** "Trong giai đoạn ra bài, Hạ Hầu Thị có thể đúc lại Sát. Khi giai đoạn ra bài kết thúc, nếu bà đã đúc lại từ 2 lá Sát trở lên trong giai đoạn đó, bà có thể để 1 người chơi nam rút 2 lá bài."
 
 ## Collect Firewood (樵拾)
 

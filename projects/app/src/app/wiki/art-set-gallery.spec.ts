@@ -37,6 +37,12 @@ describe('ArtSetGallery', () => {
     expect(ids(render('ink').el)).toEqual(['cao-cao', 'guan-yu']);
   });
 
+  it('lists base game Generals before expansion ones in each Force', () => {
+    const base = fakeCatalog();
+    const catalog = { ...base, sets: { ...base.sets, ink: { ...base.sets['ink'], portraits: ['cao-chong', 'xu-chu', 'yue-jin'] } } };
+    expect(ids(render('ink', catalog).el.querySelector('section.force[data-force="Wei"]')!)).toEqual(['xu-chu', 'yue-jin', 'cao-chong']);
+  });
+
   it("shows each General's picture from that set, as the board does", () => {
     TestBed.resetTestingModule();
     const { el } = render('ink');

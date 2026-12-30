@@ -1,10 +1,10 @@
-# OKF 2013 Pan Zhang and Ma Zhong Rules
+# OKF 2013 Pan Zhang & Ma Zhong Rules
 
-Rules for the Identity General Pan Zhang and Ma Zhong (pack `okf`, year 2013), one combined General like Guan Xing and Zhang Bao. Written for the `add-general` gate on 2026-12-21; the developer confirms the block with "Correct" before it is committed.
+Rules for the Identity General Pan Zhang & Ma Zhong (pack `okf`, year 2013), one combined General like Guan Xing & Zhang Bao. Written for the `add-general` gate on 2026-12-21; the developer confirms the block with "Correct" before it is committed.
 
 ## General
 
-- **Name.** Pan Zhang and Ma Zhong (潘璋 & 马忠), title "Tigers that Capture Dragons" (擒龙伏虎).
+- **Name.** Pan Zhang & Ma Zhong (潘璋 & 马忠), title "Tigers that Capture Dragons" (擒龙伏虎).
 - **Force, HP, gender.** Wu, 4 HP, male (developer's answer, 2026-12-21).
 - **Deck.** Identity, add-on pack `okf`, `year: 2013`. Id `pan-zhang-and-ma-zhong`. No counterpart in either deck.
 - **Sources.** Wording: English Sanguosha, okf2013-pan-zhang-and-ma-zhong (fetched 2026-12-21). Chinese names: the same page.
@@ -15,15 +15,15 @@ Rules for the Identity General Pan Zhang and Ma Zhong (pack `okf`, year 2013), o
 
 | Item | Vietnamese |
 |---|---|
-| Name | Phan Chương và Mã Trung |
+| Name | Phan Chương & Mã Trung |
 | Title | Bắt rồng hàng hổ |
-| Seize Weapon | **Đoạt đao:** Khi Phan Chương và Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay. |
-| Silent Arrow | **Ám tiễn:** Kỹ năng bắt buộc. Khi Phan Chương và Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1. |
+| Seize Weapon | **Đoạt đao:** Khi Phan Chương & Mã Trung bị sát thương do một lá Sát, họ có thể bỏ 1 lá bài để lấy vũ khí của người tấn công vào bài trên tay. |
+| Silent Arrow | **Ám tiễn:** Kỹ năng bắt buộc. Khi Phan Chương & Mã Trung gây sát thương cho một người chơi không có họ trong tầm công kích, sát thương tăng thêm 1. |
 
 English wording for the data file (the source text, with "attack" read as a Sha and "Weapon" as the card type):
 
-- **Seize Weapon.** "When Pan Zhang and Ma Zhong are damaged by a Sha, they may discard 1 card to take the Weapon of the attacker and place it in their hand."
-- **Silent Arrow.** "Compulsory. When Pan Zhang and Ma Zhong deal damage to a character who does not have them in their attack range, the damage is increased by 1."
+- **Seize Weapon.** "When Pan Zhang & Ma Zhong are damaged by a Sha, they may discard 1 card to take the Weapon of the attacker and place it in their hand."
+- **Silent Arrow.** "Compulsory. When Pan Zhang & Ma Zhong deal damage to a character who does not have them in their attack range, the damage is increased by 1."
 
 | Item | English | Vietnamese |
 |---|---|---|

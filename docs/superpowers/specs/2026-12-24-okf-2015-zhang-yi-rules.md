@@ -14,11 +14,11 @@ Rules for the Identity General Zhang Yi (pack `okf`, year 2015). Written for the
 
 | Item | Vietnamese |
 |---|---|
-| Name | Trương Nghi |
+| Name | Trương Dực |
 | Title | Thông tráng du cổ |
 
-- **Vũ nhung:** "Một lần mỗi giai đoạn ra bài, Trương Nghi có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
-- **Thỉ chí:** "Kỹ năng bắt buộc. Khi Sinh lực của Trương Nghi là 1, mọi lá Thiểm của ông được xem là Sát."
+- **Vũ nhung:** "Một lần mỗi giai đoạn ra bài, Trương Dực có thể chọn 1 người chơi khác để hai bên cùng lật 1 lá bài trên tay. Nếu ông lật Sát và họ không lật Thiểm, ông bỏ lá Sát đó và gây 1 sát thương cho họ. Nếu ông không lật Sát và họ lật Thiểm, ông bỏ lá đã lật và lấy 1 lá bài của họ."
+- **Thỉ chí:** "Kỹ năng bắt buộc. Khi Sinh lực của Trương Dực là 1, mọi lá Thiểm của ông được xem là Sát."
 
 ## Warrior's Regret (怃戎)
 

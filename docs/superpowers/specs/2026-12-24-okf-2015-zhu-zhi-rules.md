@@ -23,7 +23,7 @@ These hold for every OKF 2015 General (developer's answers, 2026-12-24):
 | Item | Vietnamese |
 |---|---|
 | Name | Chu Trị |
-| Title | Vương sự mĩ cổ |
+| Title | Việc nước không ngơi |
 
 - **An quốc:** "Một lần mỗi giai đoạn ra bài, Chu Trị có thể chọn 1 lá trang bị của một người chơi khác để người đó thu về tay. Sau đó, nếu số người chơi trong tầm tấn công của họ vì vậy mà giảm, ông rút 1 lá bài."
 

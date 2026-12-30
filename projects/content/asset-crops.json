@@ -41,11 +41,23 @@
     527,
     410
   ],
+  "equipment/armor/breastplate": [
+    0,
+    0,
+    870,
+    677
+  ],
   "equipment/armor/eight-trigrams": [
     74,
     196,
     529,
     411
+  ],
+  "equipment/armor/iron-armor": [
+    115,
+    55,
+    610,
+    475
   ],
   "equipment/armor/silver-lion": [
     73,
@@ -77,6 +89,12 @@
     560,
     518
   ],
+  "equipment/horse/jing-fan": [
+    60,
+    50,
+    860,
+    796
+  ],
   "equipment/horse/red-hare": [
     53,
     166,
@@ -100,6 +118,18 @@
     166,
     560,
     518
+  ],
+  "equipment/treasure/jade-seal": [
+    115,
+    50,
+    630,
+    490
+  ],
+  "equipment/treasure/wooden-ox": [
+    6,
+    20,
+    190,
+    148
   ],
   "equipment/weapon/ancient-scimitar": [
     49,
@@ -179,6 +209,12 @@
     556,
     420
   ],
+  "tool/alliance-feast": [
+    122,
+    60,
+    560,
+    470
+  ],
   "tool/ally-far-attack-near": [
     64,
     170,
@@ -215,6 +251,12 @@
     548,
     473
   ],
+  "tool/burning-camps": [
+    122,
+    70,
+    560,
+    470
+  ],
   "tool/capture": [
     263,
     52,
@@ -239,11 +281,23 @@
     554,
     479
   ],
+  "tool/drowning": [
+    128,
+    60,
+    545,
+    457
+  ],
   "tool/duel": [
     60,
     167,
     558,
     482
+  ],
+  "tool/fight-together": [
+    122,
+    60,
+    560,
+    470
   ],
   "tool/hail-of-arrows": [
     60,
@@ -257,11 +311,23 @@
     557,
     481
   ],
+  "tool/imperial-order": [
+    122,
+    50,
+    560,
+    470
+  ],
   "tool/lightning": [
     263,
     52,
     526,
     537
+  ],
+  "tool/lure-tiger": [
+    122,
+    60,
+    560,
+    470
   ],
   "tool/peach-garden": [
     60,
@@ -280,6 +346,12 @@
     165,
     550,
     476
+  ],
+  "tool/threaten-emperor": [
+    122,
+    55,
+    560,
+    470
   ],
   "tool/wuxie": [
     59,

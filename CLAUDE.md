@@ -124,7 +124,8 @@ follows its own (the full terminology is in
 - **Keywords keep their capitals inside sentences:** Player and seat names,
   card names (Sát, Đào, Quyết Đấu), General names, game mode names (Quốc
   chiến) and the terms Tướng, Chủ tướng, Phó tướng and Sinh lực. Forces are
-  Ngụy, Thục, Ngô, Quần.
+  Ngụy, Thục, Ngô, Quần. A big Kingdom is Đại Thế Lực and a small one Tiểu Thế
+  Lực, always with these capitals; "thế lực" on its own stays lowercase.
 - Skill names and titles are sentence case ("Gian hùng"), keeping the capitals of
   proper nouns inside them ("Thiên Công tướng quân"); General and card names are
   capitalised word by word ("Tào Tháo", "Quyết Đấu").

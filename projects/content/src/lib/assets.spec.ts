@@ -9,8 +9,9 @@ import { generalsData } from '../../data/generals';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
 import { ART_SET_CATALOG, ArtChoice, ArtSetCatalog } from './artSets';
-import { AMBITIONIST_ICON_URL, assetFile, SPRITE_IDS, CARD_BACK_ART_URL, kingdomBannerUrl, spriteSheet, cardArtUrl, GENERAL_PLACEHOLDER_ART_URL, generalDeathVoiceUrl, generalFaceUrl, generalSkinForce, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls, skillFileId, skillPreviewUrl } from './assets';
+import { AMBITIONIST_ICON_URL, assetFile, SPRITE_IDS, CARD_BACK_ART_URL, kingdomBannerUrl, spriteSheet, cardArtUrl, croppedCardArtUrl, GENERAL_PLACEHOLDER_ART_URL, generalDeathVoiceUrl, generalFaceUrl, generalSkinForce, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls, skillFileId, skillPreviewUrl } from './assets';
 import { OKF_GENERAL_IDS } from './generals';
+import { packCardIds } from './packs';
 
 describe('cardArtUrl', () => {
   it('returns the /images/ URL for a crawled id', () => {
@@ -320,6 +321,12 @@ describe('shipped files', () => {
     const cards = localPaths().filter((p) => p.startsWith('playing-cards/full/'));
     expect(cards.length).toBeGreaterThan(40);
     expect(cards.filter((p) => !existsSync(join(assets, assetFile(p.replace('playing-cards/full/', 'playing-cards/cropped/')))))).toEqual([]);
+  });
+
+  it('has a picture for every card the add-on packs bring', () => {
+    expect(packCardIds().length).toBeGreaterThan(0);
+    expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual([]);
+    expect(croppedCardArtUrl('jade-seal')).toBe('/images/playing-cards/cropped/equipment/treasure/jade-seal.webp');
   });
 
   it('has a file for every skin', () => {
