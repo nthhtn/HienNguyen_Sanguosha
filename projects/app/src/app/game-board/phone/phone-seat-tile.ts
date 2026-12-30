@@ -17,6 +17,7 @@ import { RoleBadge } from '../role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
 import { SiegeMark } from '../siege-mark';
+import { LordBadge } from '../lord-badge';
 import { seatPortraitGeneralId } from '../lubu-form';
 import { TutorialAnchor } from '../../tutorial/tutorial-anchor';
 import { anchor } from '../../tutorial/anchors';
@@ -41,12 +42,15 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 // opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
-  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, SiegeMark, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <ng-template #body>
       <div class="name-row">
         @if (seat().allegiance === 'ambitionist') {
           <img class="ambitionist-mark" [src]="ambitionistIcon" [alt]="'label.kingdom.Ambitionist' | t" />
+        }
+        @if (seat().generals?.main?.lord) {
+          <app-lord-badge class="mark" [compact]="true" />
         }
         @if (bigKingdom()) {
           <app-big-kingdom-crown class="mark" />

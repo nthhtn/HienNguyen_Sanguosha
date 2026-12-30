@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { strengthenedSkillText, type SkillNote } from 'content';
 import { I18n } from '../i18n/i18n.service';
 import { GeneralInfoDialog } from './general-info-dialog';
 
@@ -17,10 +18,10 @@ jest.mock('content', () => {
 });
 
 
-function render(generalDefinitionId: string, gainedSkillIds?: string[]): HTMLElement {
+function render(generalDefinitionId: string, gainedSkillIds?: string[], skillNotes?: SkillNote[]): HTMLElement {
   TestBed.configureTestingModule({
     imports: [GeneralInfoDialog],
-    providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId, gainedSkillIds } }],
+    providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId, gainedSkillIds, skillNotes } }],
   });
   const fixture = TestBed.createComponent(GeneralInfoDialog);
   fixture.detectChanges();
@@ -39,6 +40,30 @@ describe('GeneralInfoDialog', () => {
     expect(skills).toHaveLength(1);
     expect(skills[0]).toContain('Fighting Saint');
     expect(skills[0]).toContain('Guan Yu can use any red hand card as an attack.');
+  });
+
+  describe('what the game did to a skill', () => {
+    const rowOf = (el: HTMLElement, name: string) => [...el.querySelectorAll('.skills li')].find((li) => li.textContent!.includes(name))!;
+    const tags = (row: Element) => [...row.querySelectorAll('.state')].map((s) => s.textContent!.trim());
+
+    it('strengthened: its stronger text in place of the printed one, with its tag', () => {
+      const row = rowOf(render('kingdomWars:zhao-yun', undefined, [{ skillId: 'dragon-courage', state: 'strengthened' }]), 'Dragon Heart');
+      expect(tags(row)).toEqual(['Five Tigers Banner']);
+      expect(row.textContent).toContain(strengthenedSkillText('dragon-courage', 'en'));
+    });
+
+    it('used and lost: tagged, and only the lost one greyed', () => {
+      const el = render('kingdomWars:lord-liu-bei', ['kingdomWars:benevolence'], [{ skillId: 'kingdomWars:stirring-edict', state: 'used' }, { skillId: 'kingdomWars:bestowed-command', slot: 'main', state: 'lost' }]);
+      expect(tags(rowOf(el, 'Stirring Edict'))).toEqual(['Used']);
+      const lost = [...el.querySelectorAll('.skills li.lost')];
+      expect(lost).toHaveLength(1);
+      expect(tags(lost[0])).toEqual(['Lost']);
+      expect(rowOf(el, 'Benevolence')).toBeDefined();
+    });
+  });
+
+  it('lists the five skills Bestowed Command strengthens under it', () => {
+    expect([...render('kingdomWars:lord-liu-bei').querySelectorAll('.stronger strong')].map((s) => s.textContent)).toEqual(['Warrior Saint:', 'Berserk:', 'Dragon Heart:', 'Fearsome Archer:', 'Iron Calvary:']);
   });
 
   it('shows a badge next to a skill that is once per turn', () => {

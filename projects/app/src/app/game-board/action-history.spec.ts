@@ -49,6 +49,53 @@ it('tells that a player is away from the table', () => {
   expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
 });
 
+describe('actionHistory with a Lord', () => {
+  const seats = [testSeat('seat-0', 0, { kingdom: 'Shu', allegiance: 'kingdom' }), testSeat('seat-1', 1, { kingdom: 'Shu', allegiance: 'ambitionist' })];
+  const lines = (log: EngineEvent[], tr?: Translator) => actionHistory(log, zones, registry, [], seats, tr).map((e) => (e.kind === 'action' ? [e.text, e.force] : []));
+  const LORD_LOG: EngineEvent[] = [
+    { kind: 'SkillLostEvent', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:bestowed-command' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'ambitionist' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'kingdom' },
+    { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', lord: true, hpChange: 1 },
+  ];
+  const phoenix: CardInstance = { instanceId: 'dp', definitionId: 'dragon-phoenix', suit: 'spade', rank: 6 };
+  const REIGN = 'kingdomWars:reign-of-zhangwu';
+  const by = (seatId: string, abilityId: string, outcome: string, targetSeatId?: string): EngineEvent =>
+    ({ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId, slot: 'main', skillId: abilityId }, abilityId, outcome, ...(targetSeatId ? { targetSeatId } : {}) }) as EngineEvent;
+  const kept = (fromZoneId: string, insteadOf: string): EngineEvent => ({ kind: 'CardMovedEvent', cardInstanceId: 'dp', fromZoneId, toZoneId: 'drawPile', insteadOf, card: phoenix });
+
+  it('tells who became the Lord, who changed sides and what was lost, each side in its colour then', () => {
+    expect(lines(LORD_LOG)).toEqual([
+      ['Seat 0 became the Lord of Shu', 'Shu'],
+      ['Seat 1 rejoined Shu', 'Shu'],
+      ['Seat 1 became an Ambitionist', 'Ambitionist'],
+      ['Seat 0 lost Bestowed Command', undefined],
+    ]);
+  });
+
+  it('tells the same in Vietnamese', () => {
+    expect(lines(LORD_LOG, makeTranslator(vi, 'vi')).map(([text]) => text)).toEqual(['Người chơi 0 trở thành Quân chủ của Thục', 'Người chơi 1 trở lại Thục', 'Người chơi 1 trở thành Dã tâm gia', 'Người chơi 0 mất Thụ việt']);
+  });
+
+  it('a card its keeper keeps went to the bottom of the draw pile', () => {
+    expect(texts([kept('seat-0:equip', 'seat-1:hand')])).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile"]);
+  });
+
+  it('a hand card a skill meant to take, but did not get, is not said to be taken', () => {
+    const log = [by('seat-1', 'raid', 'took-hand-card', 'seat-0'), kept('seat-0:hand', 'seat-1:hand')];
+    expect(texts(log)).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile", 'Seat 1 used Raid']);
+  });
+
+  it('names the weapon he takes from the discard pile, in one line', () => {
+    const log = [move(phoenix, 'seat-1:equip', 'discardPile'), by('seat-0', REIGN, 'used'), { ...move(phoenix, 'discardPile', 'seat-0:hand'), card: undefined } as EngineEvent];
+    expect(texts(log)).toEqual(['Seat 0 took Dragon Phoenix (6 ♠) with Reign of Zhangwu', "Seat 1's Dragon Phoenix was discarded"]);
+  });
+
+  it('leaves the line alone when the skill drew cards instead', () => {
+    expect(texts([by('seat-0', REIGN, 'used')])).toEqual(['Seat 0 used Reign of Zhangwu']);
+  });
+});
+
 describe('actionHistory for Hulao Gate', () => {
   it('tells the death penalty, a Retreat and a Regroup', () => {
     const chose = (text: string): EngineEvent => ({ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', reason: { kind: 'death-penalty' }, shows: { kind: 'label', text } });

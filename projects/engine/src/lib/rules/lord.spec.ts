@@ -186,7 +186,7 @@ describe('asLord', () => {
     expect(b(s).generals).toEqual({ main: { generalDefinitionId: 'lord', revealed: true, lord: true }, deputy: { generalDefinitionId: 'mate', revealed: false } });
     // 4 + 4 gives 4, 6 + 4 gives 5; the 2 damage stays.
     expect(b(s)).toMatchObject({ maxCombinedHp: 5, combinedHp: 3 });
-    expect((s.log as EngineEvent[]).filter((e) => e.kind === 'GeneralRevealedEvent')).toEqual([{ kind: 'GeneralRevealedEvent', seatId: 'b', slot: 'main', lord: true }]);
+    expect((s.log as EngineEvent[]).filter((e) => e.kind === 'GeneralRevealedEvent')).toEqual([{ kind: 'GeneralRevealedEvent', seatId: 'b', slot: 'main', lord: true, hpChange: 1 }]);
     expect(s.phase).toBe('Play');
   });
 

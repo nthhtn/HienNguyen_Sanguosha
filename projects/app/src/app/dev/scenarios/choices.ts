@@ -32,6 +32,12 @@ function partnersReward(registry: ContentRegistry, hp?: number): GameState {
   return act(state, registry, { kind: 'ConfirmRevealsAction', seatId: 'seat-0', slots: ['main', 'deputy'] });
 }
 
+// Seat-0's first turn with the Trận pack, Liu Bei face down as its Main General: he may be revealed as the Lord.
+const lordWindow = (registry: ContentRegistry): GameState => {
+  const state = setGenerals(playableGame(registry, SEED, 4, ['formation']), registry, 'seat-0', LIU_BEI, ZHANG_FEI);
+  return { ...state, turn: { ...state.turn, ownerSeatId: 'seat-0' } };
+};
+
 const partnersPrompt = (s: GameState): boolean => youAreAsked(s) && s.pendingChoice?.reason.kind === 'partner-reward';
 
 export const CHOICE_SCENARIOS: BoardScenario[] = [
@@ -44,6 +50,16 @@ export const CHOICE_SCENARIOS: BoardScenario[] = [
     seatCount: 4,
     build: (registry) => playableGame(registry, SEED, 4),
     reaches: (s) => s.phase === 'Start' && getActiveSeatId(s) === 'seat-0' && windowOf(s) === null,
+  },
+  {
+    kind: 'board',
+    id: 'choice-lord',
+    group: 'Choice Prompts',
+    title: 'preview.choice-lord.title',
+    description: 'preview.choice-lord.description',
+    seatCount: 4,
+    build: lordWindow,
+    reaches: (s) => s.phase === 'Start' && getActiveSeatId(s) === 'seat-0' && windowOf(s) === null && s.seats[0].generals!.main.generalDefinitionId === LIU_BEI && s.rules?.addOnPackIds?.includes('formation') === true,
   },
   {
     kind: 'board',

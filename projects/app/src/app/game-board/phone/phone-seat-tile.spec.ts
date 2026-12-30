@@ -36,6 +36,13 @@ describe('PhoneSeatTile', () => {
     expect(el.querySelector('.equip-box[data-slot="weapon"]')!.classList).toContain('filled');
   });
 
+  it('marks a Kingdom Wars Lord, and nobody else', () => {
+    expect(render(testSeat('seat-3', 3)).querySelector('app-lord-badge')).toBeNull();
+    const el = render(testSeat('seat-3', 3, { kingdom: 'Shu', generals: { main: { generalDefinitionId: 'kingdomWars:lord-liu-bei', revealed: true, lord: true }, deputy: { generalDefinitionId: 'hidden', revealed: false } } }));
+    expect(el.querySelector('app-lord-badge')!.getAttribute('aria-label')).toBe('Lord');
+    expect(el.querySelector('app-role-badge')).toBeNull();
+  });
+
   it('draws no boxes for a seat with no Judgment or Equipment cards, but keeps the Equipment row', () => {
     const el = render(testSeat('seat-3', 3));
     expect(el.querySelectorAll('.judgment-box')).toHaveLength(0);

@@ -5,6 +5,7 @@ import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { MessageKey } from '../i18n/messages';
 import { SkillTraits } from '../skill-traits';
+import { StrengthenedSkills } from '../strengthened-skills';
 import { SoundEffects } from '../music.service';
 import { CardArt } from '../game-board/card-art';
 import { HpIcons } from '../hp-icons';
@@ -15,7 +16,7 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
 // The state comes from the content package; this component only shows it.
 @Component({
   selector: 'app-wiki-kingdom-wars-general-entry',
-  imports: [SkillTraits, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
+  imports: [SkillTraits, StrengthenedSkills, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
   template: `
     <article class="entry kingdom-{{ general().kingdom }}" [attr.data-id]="general().id">
       <div class="art">
@@ -58,6 +59,9 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
                 <span class="zh">{{ zh }}</span>
               }
               <span class="skill-text">{{ view().skills[i].text }}</span>
+              @if (view().skills[i].strengthens; as stronger) {
+                <app-strengthened-skills [skills]="stronger" />
+              }
               @if (skill.status === 'missing') {
                 <span class="skill-status" data-status="missing">{{ 'wiki.notInGame' | t }}</span>
               }

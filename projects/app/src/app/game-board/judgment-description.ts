@@ -70,7 +70,7 @@ export function judgmentDescription(state: GameState, registry: ContentRegistry,
       generalId,
       generalName: generalId ? (display?.name ?? generalDisplayName(generalId, tr)) : generalDisplayName('hidden', tr),
       abilityName,
-      skillText: (strengthened ? strengthenedSkillText(owner.skillId, localeOf(tr)) : null) ?? display?.skills.find((s) => s.name === abilityName)?.text ?? null,
+      skillText: (strengthened ? strengthenedSkillText(owner.skillId, localeOf(tr)) : null) ?? display?.skills.find((s) => s.id === owner.skillId)?.text ?? null,
     };
     force = seatForce(sourceSeat);
   } else {

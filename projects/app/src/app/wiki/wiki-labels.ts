@@ -1,4 +1,4 @@
-import { kingdomWarsGeneralDisplayData, cardDisplayData, generalDisplayData } from 'content';
+import { kingdomWarsGeneralDisplayData, kingdomWarsGeneralId, cardDisplayData, generalDisplayData } from 'content';
 import type { WikiKingdomWarsGeneral, WikiCard, WikiGeneral, WikiTab } from 'content';
 import type { MessageKey } from '../i18n/messages';
 import { SOURCE_LOCALE } from '../i18n/locales';
@@ -42,7 +42,8 @@ export function wikiCardView(card: WikiCard, locale: string): { name: string; te
 export interface WikiGeneralView {
   name: string;
   title: string | null;
-  skills: { name: string; text: string }[];
+  // strengthens: the skills this one makes stronger, each with its stronger text (Kingdom Wars only).
+  skills: { name: string; text: string; strengthens?: { name: string; text: string }[] }[];
 }
 
 // The skills are in the data file's order in both the Wiki's and the display data.
@@ -63,10 +64,14 @@ export interface WikiKingdomWarsGeneralView extends WikiGeneralView {
 // A Kingdom Wars General in a language: the Kingdom Wars file's own text, never Identity's, with English for any piece it lacks.
 export function wikiKingdomWarsGeneralView(general: WikiKingdomWarsGeneral, locale: string): WikiKingdomWarsGeneralView {
   const display = locale === SOURCE_LOCALE ? null : kingdomWarsGeneralDisplayData(general.id, locale);
+  const inGame = generalDisplayData(kingdomWarsGeneralId(general.id), locale);
   return {
     name: display?.name ?? general.name,
     title: display?.title ?? general.title,
-    skills: general.skills.map((skill, i) => ({ name: display?.skills[i]?.name ?? skill.name, text: display?.skills[i]?.text ?? skill.text })),
+    skills: general.skills.map((skill, i) => {
+      const strengthens = inGame?.skills[i]?.strengthens;
+      return { name: display?.skills[i]?.name ?? skill.name, text: display?.skills[i]?.text ?? skill.text, ...(strengthens ? { strengthens } : {}) };
+    }),
     differenceNote: display?.differenceNote ?? general.differenceNote,
     partners: display?.partners ?? general.partners,
   };

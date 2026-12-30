@@ -2,6 +2,7 @@ import { Component, DestroyRef, ElementRef, computed, inject, input, signal } fr
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CardInstance, GameState, Seat, isAway, isSeatDying, ContentRegistry } from 'engine';
+import type { SkillNote } from 'content';
 import { actionHistory, latestSequence } from './action-history';
 import { waitingLine } from './response-description';
 import { seatName } from '../labels';
@@ -91,6 +92,7 @@ const STATUS_HEIGHT = 24;
             [isBot]="botSeatIds().includes(p.seat.id)"
             [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
             [besieged]="besiegedSeatIds().has(p.seat.id)"
+            [skillNotes]="skillNotes().get(p.seat.id) ?? []"
             [away]="isAway(state(), p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
             [judgment]="judgmentOf(p.seat.judgment.zoneId)"
@@ -172,6 +174,7 @@ export class RoundTable {
   readonly botSeatIds = input<string[]>([]);
   readonly bigKingdomSeatIds = input<ReadonlySet<string>>(new Set());
   readonly besiegedSeatIds = input<ReadonlySet<string>>(new Set());
+  readonly skillNotes = input<ReadonlyMap<string, readonly SkillNote[]>>(new Map());
   readonly registry = input.required<ContentRegistry>();
   // What playback shows on each seat now, and whether a resolution is in progress (seats outside it dim).
   readonly cues = input<Partial<Record<string, SeatCue>>>({});

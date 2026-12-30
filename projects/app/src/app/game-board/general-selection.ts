@@ -45,7 +45,8 @@ interface CandidateViewModel {
         <p class="hint">{{ 'select.hintOne' | t }}</p>
       } @else {
         <h2>{{ seatName() ? ('select.titleFor' | t: { name: seatName() }) : ('select.title' | t) }}</h2>
-        <p class="hint">{{ 'select.hint' | t }}</p>
+        <!-- One line in place of the other, so the cards never move. -->
+        <p class="hint" role="status" [class.lord-hint]="mainMayBecomeLord()">{{ (mainMayBecomeLord() ? 'select.lordHint' : 'select.hint') | t }}</p>
       }
     </header>
 
@@ -171,6 +172,7 @@ interface CandidateViewModel {
     .intro { flex: none; }
     .intro h2 { margin: 8px 0 0; font: var(--mat-sys-headline-small); }
     .hint { color: var(--mat-sys-on-surface-variant); margin: 4px 0 8px; }
+    .hint.lord-hint { color: var(--mat-sys-on-surface); font-weight: 600; }
     /* The viewer's own role (Identity), on its own line under the title. */
     .own-role { display: flex; margin-top: 4px; }
     /* Candidates are always 5 (3 + 2) or 7 (4 + 3), centred; the cards fill the height left between the header and
@@ -315,6 +317,8 @@ export class GeneralSelection {
   readonly role = input<string | undefined>(undefined);
   // HP the engine says this seat gets beyond its General's printed HP once seated (the Lord at a big Identity table).
   readonly hpBonus = input(0);
+  // The candidates that may become the Lord in this game when picked as Main General.
+  readonly lordCandidateIds = input<ReadonlySet<string>>(new Set());
   readonly chosen = output<ChooseGeneralsAction>();
 
   private readonly i18n = inject(I18n);
@@ -326,6 +330,8 @@ export class GeneralSelection {
 
   // UI-only state: the player's picks in order, [main, deputy]; on a one-General table, [general].
   protected readonly selected = signal<string[]>([]);
+
+  protected readonly mainMayBecomeLord = computed(() => this.lordCandidateIds().has(this.selected()[0]));
 
   // The engine offers single Generals (no Deputy) on a one-General table.
   protected readonly oneGeneral = computed(() => {

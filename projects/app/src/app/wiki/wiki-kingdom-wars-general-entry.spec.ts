@@ -18,6 +18,15 @@ function render(generalId: string) {
   return fixture;
 }
 
+it('lists the skills Bestowed Command strengthens, each with its stronger text, under it alone', () => {
+  const fixture = TestBed.createComponent(WikiKingdomWarsGeneralEntry);
+  fixture.componentRef.setInput('general', wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'lord-liu-bei')!);
+  fixture.detectChanges();
+  const lists = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-strengthened-skills')];
+  expect(lists).toHaveLength(1);
+  expect([...lists[0].querySelectorAll('strong')].map((s) => s.textContent)).toEqual(['Warrior Saint:', 'Berserk:', 'Dragon Heart:', 'Fearsome Archer:', 'Iron Calvary:']);
+});
+
 describe('A skill preview in the Kingdom Wars General entry', () => {
   afterEach(() => localStorage.clear());
 

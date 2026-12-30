@@ -273,6 +273,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         slot: effect.slot,
         ...(effect.forAbilityId ? { forAbilityId: effect.forAbilityId } : {}),
         ...(lord ? { lord: true as const } : {}),
+        ...(hpChange !== 0 ? { hpChange } : {}),
       };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }

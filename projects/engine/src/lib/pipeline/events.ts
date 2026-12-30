@@ -46,8 +46,10 @@ export interface GeneralRevealedEvent {
   forAbilityId?: string;
   // Set when the seat's death revealed it: no reveal bonus follows.
   onDeath?: true;
-  // Set when the Main General was replaced by its Lord version as it was revealed.
+  // Set when the Main General was replaced by its Lord version as it was revealed. `hpChange`: what that added to the seat's
+  // max HP and HP, when it is not 0.
   lord?: true;
+  hpChange?: number;
 }
 
 // A seat's allegiance changed after its first reveal: an Ambitionist rejoined its Lord's Kingdom, or a Kingdom lost its Lord.

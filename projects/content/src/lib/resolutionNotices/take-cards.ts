@@ -1,5 +1,5 @@
 import type { CardInstance, EngineEvent, GameState } from 'engine';
-import type { NoticeText, ResolutionNoticeDefinition, ResolutionSpan } from '../resolutionNotice';
+import type { NoticeText, ResolutionNoticeContent, ResolutionNoticeDefinition, ResolutionSpan } from '../resolutionNotice';
 
 type Moved = Extract<EngineEvent, { kind: 'CardMovedEvent' }>;
 
@@ -15,25 +15,30 @@ export function faceInView(view: GameState, instanceId: string): CardInstance | 
 
 const moves = (span: ResolutionSpan) => span.events.filter((e): e is Moved => e.kind === 'CardMovedEvent');
 
-// Coerce: the holder must use Sha on the victim; without one, the holder's weapon goes to the user.
+// Coerce: the holder must use Sha on the victim; without one, the holder's weapon goes to the user, or to the bottom of the
+// draw pile when a skill of the holder's keeps it from being taken (`insteadOf`).
 export const coerceNotice: ResolutionNoticeDefinition = {
   describe: (span, view) => {
     const [holder, victim] = span.targetSeatIds;
     const holderEquip = view.seats.find((s) => s.id === holder)?.equipped.zoneId;
     const userHand = view.seats.find((s) => s.id === span.userSeatId)?.hand.zoneId;
-    const taken = moves(span).find((m) => m.fromZoneId === holderEquip && m.toZoneId === userHand);
+    const taken = moves(span).find((m) => m.fromZoneId === holderEquip && (m.insteadOf ?? m.toZoneId) === userHand);
     if (!taken || !victim) return null;
-    const weapon = faceInView(view, taken.cardInstanceId);
+    const kept = taken.insteadOf !== undefined;
+    const weapon = (kept ? taken.card : undefined) ?? faceInView(view, taken.cardInstanceId);
     const steps: NoticeText[] = [
       { key: 'notice.coerce.mustSha', params: { holderSeat: holder, victimSeat: victim, shaCard: 'sha' } },
       { key: 'notice.coerce.noSha', params: { holderSeat: holder, shaCard: 'sha' } },
     ];
+    const outcome: ResolutionNoticeContent['outcome'] = kept
+      ? { tone: 'neutral', symbol: '✋', headline: { key: 'notice.coerce.kept' }, text: { key: 'notice.coerce.keptText', params: { holderSeat: holder } } }
+      : { tone: 'good', symbol: '✋', headline: { key: 'notice.coerce.taken' }, text: { key: 'notice.coerce.takenText', params: { userSeat: span.userSeatId, holderSeat: holder } } };
     return {
       source: { kind: 'card', id: 'coerce' },
       seatIds: [span.userSeatId, holder, victim],
       steps,
       cards: weapon ? [{ card: weapon }] : [],
-      outcome: { tone: 'good', symbol: '✋', headline: { key: 'notice.coerce.taken' }, text: { key: 'notice.coerce.takenText', params: { userSeat: span.userSeatId, holderSeat: holder } } },
+      outcome,
     };
   },
 };

@@ -37,9 +37,23 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
       return { ...rest, combinedHp: e.hp, maxCombinedHp: e.maxHp, ...(latest?.marks ? { marks: latest.marks } : {}), ...(latest?.gainedSkills ? { gainedSkills: latest.gainedSkills } : {}) };
     });
   },
-  GeneralRevealedEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
+  // A Lord's reveal also shows his Kingdom, which he is never outside of, and adds what replacing the General gave in HP.
+  GeneralRevealedEvent: (state, e, target) => {
+    const shown = copyGenerals(state, e.seatId, target);
+    if (!e.lord) return shown;
+    const { hpChange = 0 } = e;
+    return updateSeat(shown, e.seatId, (s) => ({
+      ...s, kingdom: kingdomIn(target, s), allegiance: s.allegiance ?? 'kingdom', maxCombinedHp: s.maxCombinedHp + hpChange, combinedHp: s.combinedHp + hpChange,
+    }));
+  },
   GeneralHiddenEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
-  AllegianceChangedEvent: (state, e) => updateSeat(state, e.seatId, (s) => ({ ...s, allegiance: e.allegiance })),
+  // The Kingdom comes with it, as a seat first shown moments before still reads hidden here.
+  AllegianceChangedEvent: (state, e, target) => updateSeat(state, e.seatId, (s) => ({ ...s, kingdom: kingdomIn(target, s), allegiance: e.allegiance })),
+  SkillLostEvent: (state, { seatId, slot, skillId }) =>
+    updateSeat(state, seatId, ({ gainedSkills, ...s }) => {
+      const kept = gainedSkills?.filter((g) => g.slot !== slot || g.skillId !== skillId);
+      return { ...s, ...(kept?.length ? { gainedSkills: kept } : {}), lostSkills: [...(s.lostSkills ?? []), { slot, skillId }] };
+    }),
   // Lured away (Lure Tiger) until the turn ends: a new turn has no one away.
   SeatAwayEvent: (state, e) => ({ ...state, turn: { ...state.turn, away: [...(state.turn.away ?? []), e.seatId] } }),
   TurnAdvancedEvent: (state, e) => {
@@ -62,6 +76,9 @@ function updateSeat(state: GameState, seatId: string, change: (seat: Seat) => Se
 
 const changeHp = (state: GameState, seatId: string, delta: number): GameState =>
   updateSeat(state, seatId, (s) => ({ ...s, combinedHp: s.combinedHp + delta }));
+
+// The seat's Kingdom in the latest state.
+const kingdomIn = (target: GameState, seat: Seat): Seat['kingdom'] => target.seats.find((s) => s.id === seat.id)?.kingdom ?? seat.kingdom;
 
 const copyGenerals = (state: GameState, seatId: string, target: GameState): GameState => {
   const generals = target.seats.find((s) => s.id === seatId)?.generals;
