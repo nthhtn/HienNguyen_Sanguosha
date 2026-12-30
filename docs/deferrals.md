@@ -594,7 +594,7 @@ Left by Identity work, but not specific to it.
 - **What is missing.**
   - **Films.** All 17 skills of the 8 Generals, in 2 languages: 34 films. Lord Liu Bei's 3 skills have none either. They are made in pull request 4.
   - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
-  - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead.
+  - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead. The picture check in `assets.spec.ts` lists it as the one exception.
 
 | General | Picture | Death voice |
 |---|---|---|
