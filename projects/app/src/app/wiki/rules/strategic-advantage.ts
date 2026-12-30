@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { cardDisplayData } from 'content';
 import type { CardInstance } from 'engine';
 import { BigKingdomCrown } from '../../game-board/big-kingdom-crown';
 import { PlayingCard } from '../../game-board/playing-card';
+import { I18n } from '../../i18n/i18n.service';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
@@ -71,11 +73,14 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
     <h3>{{ 'rules.strategicAdvantage.lureTitle' | t }}</h3>
     <div class="card-rules">
       <app-scene-card id="lure-tiger" size="large" />
-      <ul>
-        @for (rule of lureRules; track rule) {
-          <li><app-rich [key]="rule" /></li>
-        }
-      </ul>
+      <div class="text">
+        <p class="card-text">{{ lureText() }}</p>
+        <ul>
+          @for (rule of lureRules; track rule) {
+            <li><app-rich [key]="rule" /></li>
+          }
+        </ul>
+      </div>
     </div>
 
     <h3>{{ 'rules.strategicAdvantage.treasuresTitle' | t }}</h3>
@@ -106,11 +111,16 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
     figure { margin: 0; }
     .card-rules { display: flex; align-items: flex-start; gap: 20px; margin: 12px 0; }
     .card-rules app-scene-card { flex: none; }
-    .card-rules ul { flex: 1; min-width: 0; margin: 0; }
+    .card-rules > ul, .card-rules .text { flex: 1; min-width: 0; margin: 0; }
+    .card-text { margin: 0 0 12px; }
+    .card-rules .text ul { margin: 0; }
     @media (max-width: 599px) { .card-rules { flex-direction: column; gap: 12px; } }
   `,
 })
 export class RulesStrategicAdvantage {
+  private readonly i18n = inject(I18n);
+  // The card's own text, as its Wiki entry shows it.
+  protected readonly lureText = computed(() => cardDisplayData('lure-tiger', this.i18n.locale())?.text ?? '');
   protected readonly rules: MessageKey[] = [
     'rules.strategicAdvantage.kingdom',
     'rules.strategicAdvantage.ambitionist',

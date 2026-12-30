@@ -1,4 +1,4 @@
-import { cardArtUrl } from 'content';
+import { cardArtUrl, cardDisplayData } from 'content';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -202,6 +202,8 @@ describe('the Strategic Advantage Rules page', () => {
       ['Jade Seal', cardArtUrl('jade-seal')],
     ]);
     expect(blocks.map((b) => b.querySelectorAll('li').length)).toEqual([3, 6, 4]);
+    expect(blocks[0].querySelector('.card-text')!.textContent).toBe(cardDisplayData('lure-tiger')!.text);
+    expect(blocks[0].querySelector('.card-text')!.textContent).toContain('one or two other players');
   });
 
   it('is not listed in a production build, and its address goes to the Overview', async () => {
