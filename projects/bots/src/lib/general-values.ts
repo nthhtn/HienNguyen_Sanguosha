@@ -26,9 +26,10 @@ export interface PickTables {
   kingdomWars: DeckTable | null;
 }
 
-// The Lord Generals: Never dealt, so the fit has none. Lord Liu Bei's is Liu Bei's fitted value plus
-// what his seat gained by becoming him: 0.22 on average over 300 pairs of games each at 4, 6 and 8 seats.
-const LORD_VALUES: Readonly<Record<string, number>> = { 'kingdomWars:lord-liu-bei': 0.2 };
+// The Lord Generals: Never dealt, so the fit has none. PROVISIONAL, made by hand: Lord Liu Bei's is Liu Bei's fitted value (-0.016)
+// plus how much more often his seat won as the Lord than in the same deal without the Lord General (0.186: The mean of 0.247, 0.193
+// and 0.117 at 4, 6 and 8 seats, 300 pairs of rule-based games each). Measure again when the bots or the fitted table change.
+const LORD_VALUES: Readonly<Record<string, number>> = { 'kingdomWars:lord-liu-bei': 0.17 };
 
 export const KINGDOM_WARS_TABLE: DeckTable = { values: { ...KINGDOM_WARS_VALUES, ...LORD_VALUES }, pairBonuses: KINGDOM_WARS_PAIR_BONUSES };
 

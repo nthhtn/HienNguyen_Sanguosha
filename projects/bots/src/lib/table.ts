@@ -94,7 +94,7 @@ export function isDangerous(score: number): boolean {
 // more than friends. With no leading force there are no truce partners and today's rule stands (non-allies
 // at least as many as allies).
 export function massAttackWorthIt(
-  view: GameState, me: Seat, registry: ContentRegistry, danger: (generalId: string) => number,
+  view: GameState, me: Seat, registry: ContentRegistry, danger: DangerRating,
 ): boolean {
   const others = view.seats.filter((s) => s.id !== me.id && isInPlay(s));
   if (!leadingForceOf(view)) {

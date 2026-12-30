@@ -2,7 +2,7 @@ import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } 
 import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
 import { baseSkillId, FORMATION_CALL_OPTIONS, isFormationCallChoice } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
-import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, RankerFactory, takenWhenWorn, TargetRanker, weakestFirst } from './helpers';
+import { attackable, claimsCard, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, RankerFactory, takenWhenWorn, TargetRanker, weakestFirst } from './helpers';
 import { tableRank } from './table-rank';
 import { massAttackWorthIt, relationOf } from './table';
 import { dangerOf } from './danger';
@@ -249,6 +249,8 @@ function decide(
       if (shows.kind !== 'card') return 0;
       const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === shows.card.instanceId));
       if (zone?.kind === 'processing') return keepRank(view, registry, shows.card.instanceId);
+      // Its holder would draw for losing it.
+      if (zone?.ownerSeatId && claimsCard(view, zone.ownerSeatId, shows.card.definitionId, registry)) return -2;
       const slot = registry.cards.get(shows.card.definitionId)?.equipSlot;
       return slot === 'weapon' ? 4 : slot === 'armor' ? 3 : slot ? 2 : 0;
     };
@@ -377,12 +379,18 @@ function decide(
       if (hailVia) return take(hailVia);
     }
 
-    // Steal and Break: the lowest-HP non-ally, preferring one that wears equipment.
+    // Steal and Break: the lowest-HP non-ally, preferring one that wears equipment. A card its holder would draw for losing
+    // does not count, and no such Tool goes to a seat that has nothing else.
+    const cardsIn = (zoneId: string) => view.zones.find((z) => z.id === zoneId)?.cards ?? [];
+    const losable = (seat: Seat) => cardsIn(seat.equipped.zoneId).filter((c) => !claimsCard(view, seat.id, c.definitionId, registry));
+    const worthTaking = (seat: Seat | undefined) =>
+      !!seat && (losable(seat).length === cardsIn(seat.equipped.zoneId).length || losable(seat).length + cardsIn(seat.hand.zoneId).length + cardsIn(seat.judgment.zoneId).length > 0);
+    const grabTarget = (p: PlayCard) => view.seats.find((s) => s.id === p.targets[0]?.seatId);
     const wearsEquipment = (p: PlayCard) => {
-      const target = view.seats.find((s) => s.id === p.targets[0]?.seatId);
-      return !!target && (view.zones.find((z) => z.id === target.equipped.zoneId)?.cards.length ?? 0) > 0;
+      const target = grabTarget(p);
+      return !!target && losable(target).length > 0;
     };
-    const [grab] = [...targetedPlays(view, self, plays, 'steal', rank, registry), ...targetedPlays(view, self, plays, 'break', rank, registry)].sort(
+    const [grab] = [...targetedPlays(view, self, plays, 'steal', rank, registry), ...targetedPlays(view, self, plays, 'break', rank, registry)].filter((p) => worthTaking(grabTarget(p))).sort(
       (a, b) => Number(wearsEquipment(b)) - Number(wearsEquipment(a))
     );
     if (grab) return take(grab);
@@ -394,10 +402,10 @@ function decide(
         (a): a is UseConversion =>
           a.kind === 'UseConversionAction' && !a.pendingResponseId && a.targets.length === 1 && conversionAs(a, view, registry) === as && conversionSpare(view, self, a, registry) && attackable(view, self, targetSeat(a), rank)
       );
-    const [breakVia] = conversionsAs('break');
+    const [breakVia] = conversionsAs('break').filter((a) => worthTaking(targetSeat(a)));
     if (breakVia) return take(breakVia);
     // Strategic Pass and Swift Raid: a Farm as Steal.
-    const [stealVia] = conversionsAs('steal');
+    const [stealVia] = conversionsAs('steal').filter((a) => worthTaking(targetSeat(a)));
     if (stealVia) return take(stealVia);
     const [captureVia] = conversionsAs('capture').sort((x, y) => targetSeat(y).combinedHp - targetSeat(x).combinedHp);
     if (captureVia) return take(captureVia);

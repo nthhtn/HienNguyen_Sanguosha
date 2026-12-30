@@ -166,6 +166,63 @@ describe('Dragon Phoenix and the Lord', () => {
   });
 });
 
+describe('foes and the Lord’s Dragon Phoenix', () => {
+  const DP = card('dp', 'dragon-phoenix', 'spade', 2);
+  // seat-c, the Lord, wears it; seat-b and seat-d have nothing to take. seat-a (Wei) has the Tool.
+  const facing = (tool: string, cards: Cards = {}, lord = LORD) =>
+    table(
+      { 'seat-a:hand': [card('t', tool, 'spade', 3)], ...cards, 'seat-c:equip': [DP, ...(cards['seat-c:equip'] ?? [])] },
+      { generals: { 'seat-c': [lord, FILLER] }, kingdoms: { 'seat-b': 'Wei', 'seat-d': 'Wei' }, hp: { 'seat-a': 2 } },
+    );
+  // The card the bot takes once its Tool has passed every Wuxie window.
+  const taken = (s: GameState) => {
+    let next = act(s, { kind: 'PlayCardAction', seatId: 'seat-a', cardInstanceId: 't', targets: [{ kind: 'seat', seatId: 'seat-c' }] });
+    while (next.pendingResponse) next = act(next, { kind: 'PassAction', seatId: next.pendingResponse.respondingSeatId, pendingResponseId: next.pendingResponse.id });
+    const option = picked(decide(next));
+    const shows = next.pendingChoice!.options.find((o) => o.id === option)!.shows;
+    return shows.kind === 'card' ? shows.card.instanceId : shows.kind;
+  };
+
+  it('any other card is taken first', () => {
+    const tool = 'break';
+    expect(taken(facing(tool, { 'seat-c:hand': [card('h', 'shan', 'diamond')] }))).toBe('hidden-hand');
+    expect(taken(facing(tool, { 'seat-c:equip': [card('m', 'di-lu', 'club', 5)] }))).toBe('m');
+    expect(taken(facing(tool, { 'seat-c:hand': [card('h', 'shan', 'diamond')] }, FILLER))).toBe('dp');
+  });
+
+  it('no Tool is played for it alone', () => {
+    expect(decide(facing('break')).kind).toBe('EndPhaseAction');
+    expect(decide(facing('break', {}, FILLER))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 't' });
+    expect(decide(facing('break', { 'seat-c:hand': [card('h', 'shan', 'diamond')] }))).toMatchObject({ kind: 'PlayCardAction', cardInstanceId: 't' });
+  });
+
+  it('it draws no Tool to him over a foe who wears a real one', () => {
+    const s = facing('break', { 'seat-c:hand': [card('h', 'shan', 'diamond')], 'seat-d:equip': [card('gs', 'gender-swords', 'spade', 2)] });
+    const foes: GameState = { ...s, seats: s.seats.map((x) => (x.id === 'seat-d' ? { ...x, kingdom: 'Qun' as const } : x)) };
+    expect(decide(foes)).toMatchObject({ kind: 'PlayCardAction', targets: [{ seatId: 'seat-d' }] });
+  });
+});
+
+describe('holding Dragon Phoenix beside a Lord who would take it', () => {
+  const hand = [card('dp', 'dragon-phoenix', 'spade', 2), card('s', 'sha', 'club'), card('n', 'shan', 'diamond'), card('p', 'peach', 'heart')];
+  const discarding = (kingdom: 'Shu' | 'Wei', hp: number, lord = LORD): GameState => ({
+    ...table({ 'seat-a:hand': hand }, { generals: { 'seat-c': [lord, FILLER] }, kingdoms: { 'seat-a': kingdom, 'seat-c': 'Shu' }, hp: { 'seat-a': hp } }),
+    phase: 'Discard',
+  });
+  const order = (s: GameState) => hand.map((c) => c.instanceId).sort((a, b) => keepRank(s, registry, a) - keepRank(s, registry, b));
+
+  it('keeps it over all but a Peach, and, at 2 HP or less, a Shan', () => {
+    expect(order(discarding('Wei', 3))).toEqual(['s', 'n', 'dp', 'p']);
+    expect(order(discarding('Wei', 2))).toEqual(['s', 'dp', 'n', 'p']);
+    expect(decide(discarding('Wei', 3))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 's' });
+  });
+
+  it('gives it up freely as his ally, or with no Lord', () => {
+    expect(decide(discarding('Shu', 3))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 'dp' });
+    expect(decide(discarding('Wei', 3, FILLER))).toMatchObject({ kind: 'DiscardCardAction', cardInstanceId: 'dp' });
+  });
+});
+
 describe('Benevolence gained by the Edict', () => {
   // He has used the Edict: 2 HP, three cards, an ally.
   const after = (hand: number) =>

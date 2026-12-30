@@ -44,7 +44,7 @@ export function isShaCard(registry: ContentRegistry, definitionId: string | unde
 
 // Whether `seatId` has a skill in play about losing this very card (Reign of Zhangwu and Dragon Phoenix): it draws for the
 // loss, and takes the card whenever another player puts it on.
-function claimsCard(view: GameState, seatId: string, definitionId: string, registry: ContentRegistry): boolean {
+export function claimsCard(view: GameState, seatId: string, definitionId: string, registry: ContentRegistry): boolean {
   if (registry.cards.get(definitionId)?.category !== 'equipment') return false;
   return skillsInPlay(view, seatId, registry).some(({ skill }) => skill.lostCard?.definitionId === definitionId);
 }
@@ -54,11 +54,17 @@ export function takenWhenWorn(view: GameState, me: Seat, definitionId: string | 
   return !!definitionId && view.seats.some((s) => s.id !== me.id && claimsCard(view, s.id, definitionId, registry) && !isAlly(me, s, view));
 }
 
-// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks. A card its holder draws for losing goes first.
+// At this HP or less a Shan is worth more than keeping a card from the player who would take it.
+const IN_DANGER_HP = 2;
+
+// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks. A card its holder draws for losing goes first; one that a
+// player who is no ally of the holder would take is kept over all but a Peach (and a Shan, in danger).
 export function keepRank(view: GameState, registry: ContentRegistry, cardInstanceId: string): number {
   const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === cardInstanceId));
   const definitionId = zone?.cards.find((c) => c.instanceId === cardInstanceId)?.definitionId;
-  if (zone?.ownerSeatId && definitionId && claimsCard(view, zone.ownerSeatId, definitionId, registry)) return -1;
+  const holder = zone?.ownerSeatId ? view.seats.find((s) => s.id === zone.ownerSeatId) : undefined;
+  if (holder && definitionId && claimsCard(view, holder.id, definitionId, registry)) return -1;
+  if (holder && takenWhenWorn(view, holder, definitionId, registry)) return holder.combinedHp <= IN_DANGER_HP ? 2.5 : 3.5;
   return keepRankOfCard(registry, definitionId);
 }
 
