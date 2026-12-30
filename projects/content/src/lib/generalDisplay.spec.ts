@@ -62,7 +62,7 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
   });
 
   it('has Jiang Wan and Fei Yi as one General, with no tag', () => {
-    expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi')).toMatchObject({ name: 'Jiang Wan and Fei Yi', skills: [{ name: 'Quiet Growth', inGame: true, traits: [] }, { name: 'Keep the Realm', inGame: true, traits: [] }] });
+    expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi')).toMatchObject({ name: 'Jiang Wan & Fei Yi', skills: [{ name: 'Quiet Growth', inGame: true, traits: [] }, { name: 'Keep the Realm', inGame: true, traits: [] }] });
     expect(generalDisplayData('kingdomWars:jiang-wan-and-fei-yi', 'vi')).toMatchObject({ name: 'Tưởng Uyển & Phí Y', skills: [{ name: 'Sinh tức' }, { name: 'Thủ thành' }] });
   });
 
@@ -88,7 +88,7 @@ describe('generalDisplayData: the Generals of the Formation pack', () => {
 
   it('has Empress He, with no tag', () => {
     expect(generalDisplayData('kingdomWars:empress-he')).toMatchObject({ name: 'Empress He', title: 'The Viper of the Court', skills: [{ name: 'Poisoned Wine', inGame: true, traits: [] }, { name: 'Palace Revolt', inGame: true, traits: [] }] });
-    expect(generalDisplayData('kingdomWars:empress-he', 'vi')).toMatchObject({ name: 'Hà Thái hậu', title: 'Rắn độc lộng quyền', skills: [{ name: 'Trấm độc' }, { name: 'Thích loạn' }] });
+    expect(generalDisplayData('kingdomWars:empress-he', 'vi')).toMatchObject({ name: 'Hà Thái Hậu', title: 'Rắn độc lộng quyền', skills: [{ name: 'Trấm độc' }, { name: 'Thích loạn' }] });
   });
 
   it('names Instigate alike in both decks', () => {

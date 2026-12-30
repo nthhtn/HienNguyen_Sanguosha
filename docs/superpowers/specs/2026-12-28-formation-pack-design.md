@@ -162,11 +162,11 @@ HP is the printed value. "In game" means an Identity General of that name exists
 | Deng Ai 邓艾 | Đặng Ngải | Wei | 4 | Male | Warrior Gaining Strength | Kiểu nhiên tráng sĩ | Yes |
 | Cao Hong 曹洪 | Tào Hồng | Wei | 4 | Male | Wei's Lucky General | Phúc tướng nước Ngụy | No |
 | Jiang Wei 姜维 | Khương Duy | Shu | 4 | Male | The Dragon's Mantle | Long chi y bát | Yes |
-| Jiang Wan and Fei Yi 蒋琬&费祎 | Tưởng Uyển & Phí Y | Shu | 3 | Male | Pillars of the State | Trụ cột xã tắc | No |
+| Jiang Wan & Fei Yi 蒋琬&费祎 | Tưởng Uyển & Phí Y | Shu | 3 | Male | Pillars of the State | Trụ cột xã tắc | No |
 | Jiang Qin 蒋钦 | Tưởng Khâm | Wu | 4 | Male | As Fair as Qi Xi | Độ lượng như Kỳ Hề | No |
 | Xu Sheng 徐盛 | Từ Thịnh | Wu | 4 | Male | Iron Arm of Jiang Dong | Cánh tay sắt Giang Đông | Yes |
 | Yu Ji 于吉 | Vu Cát | Qun | 3 | Male | The Haunting Spirit | Hồn quanh quẩn bên người | Yes |
-| Empress He 何太后 | Hà Thái hậu | Qun | 3 | Female | The Viper of the Court | Rắn độc lộng quyền | No |
+| Empress He 何太后 | Hà Thái Hậu | Qun | 3 | Female | The Viper of the Court | Rắn độc lộng quyền | No |
 
 **Synergistic Partners:**
 
@@ -174,7 +174,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - Jiang Qin and Zhou Tai.
 - Xu Sheng and Ding Feng.
 - Yu Ji and Zuo Ci, who arrives with Biến.
-- Jiang Wan and Fei Yi with Wang Ping, who arrives with Quyền.
+- Jiang Wan & Fei Yi with Wang Ping, who arrives with Quyền.
 - Deng Ai, Jiang Wei and Empress He have none in the source.
 
 ### Deng Ai (Đặng Ngải)
@@ -236,7 +236,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Star Gazing:** At the start of your turn, look at the top X cards of the draw pile (X is the number of living players, at most 5). Put any of them on top and the rest at the bottom, in any order.
 - **With Zhuge Liang as Main:** The 5 cards need both Generals face up. You get one Star Gazing, not two. **(call)**
 
-### Jiang Wan and Fei Yi (Tưởng Uyển & Phí Y)
+### Jiang Wan & Fei Yi (Tưởng Uyển & Phí Y)
 
 **Quiet Growth (Sinh tức, 生息)**
 
@@ -292,7 +292,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Cards with no chosen target:** Peach, Wine, Draw Two and Lightning used on yourself target you. A Peach that rescues targets the dying player. Shan and Wuxie have no target. **(call)**
 - **Before Wuxie:** The question comes first. **(call)**
 
-### Empress He (Hà Thái hậu)
+### Empress He (Hà Thái Hậu)
 
 **Poisoned Wine (Trấm độc, 鸩毒)**
 
@@ -440,7 +440,7 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 
 ## Art and voices needed
 
-- **Pictures:** Cao Hong, Jiang Wan and Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
+- **Pictures:** Cao Hong, Jiang Wan & Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
 - **Reused:** The other four Generals have an Identity portrait.
 - **Voices:** A death cry for each new General. Without one, the Kingdom's cry plays.
 
