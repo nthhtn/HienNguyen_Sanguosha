@@ -1,4 +1,4 @@
-import type { Action } from 'engine';
+import type { Action, GeneralDefinition } from 'engine';
 import { pairKey } from 'content';
 import { bestPair, generalValueIn, HP_TIEBREAK, KINGDOM_WARS_TABLE, pairScore, pickTablesOf, PickTables } from './general-values';
 import { registry } from './testing';
@@ -127,6 +127,19 @@ describe('a Main General who may become a Lord', () => {
   it('is worth what he was without it', () => {
     expect(score(LIU, FEI, ['strategicAdvantage'])).toBe(score(LIU, FEI));
     expect(bestPair(tables, registry, [choose(FEI, LIU), choose(LIU, FEI)])).toEqual(choose(FEI, LIU));
+  });
+
+  it('is worth himself when his Lord has no value yet', () => {
+    const SUN = 'kingdomWars:sun-quan';
+    const lord: GeneralDefinition = { ...registry.generals.get(SUN)!, id: 'kingdomWars:t-lord', lordOf: SUN, pack: 't-pack' };
+    const withLord = { ...registry, generals: new Map([...registry.generals, [lord.id, lord]]) };
+    const pair = choose(SUN, FEI);
+    for (const own of [0.3, -0.3]) {
+      const mine: PickTables = { identity: {}, kingdomWars: { values: { [SUN]: own }, pairBonuses: {}, slotValues: {} } };
+      expect(pairScore(mine, withLord, pair, ['t-pack'])).toBe(pairScore(mine, withLord, pair));
+    }
+    const slotOnly: PickTables = { identity: {}, kingdomWars: { values: { [SUN]: 0.3 }, pairBonuses: {}, slotValues: { [lord.id]: { main: 1 } } } };
+    expect(pairScore(slotOnly, withLord, pair, ['t-pack']) - pairScore(slotOnly, withLord, pair)).toBeCloseTo(0.7, 10);
   });
 
   it('counts nothing for a policy with no Kingdom Wars table', () => {

@@ -398,7 +398,7 @@ Which values it uses depends on the game:
   bonuses for candidate pairs that win more together.
 - **A Lord General** is never dealt, so the fit has no value for him. `LORD_VALUES` (`general-values.ts`)
   gives one. With his pack ticked, the General he replaces is worth that much as Main General, since a
-  bot always becomes the Lord; as Deputy, or without the pack, he keeps his own value.
+  bot always becomes the Lord; as Deputy, without the pack, or while the Lord has no value, he keeps his own.
 - **Impetus for Conflicts** (hiding a General) uses the same table.
 - **In an Identity game** the values are `GENERAL_VALUES`
   (`general-values.data.ts`): win-rate points a seat gained holding each General,
