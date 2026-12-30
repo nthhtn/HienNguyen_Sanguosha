@@ -375,7 +375,8 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
   living seat's equip zone. They are gathered after the mode's triggers and
   the Generals' skills, in seat order and then zone order. (A General's
   trigger flagged `afterSkills` waits behind the other Generals': Poisoned Wine
-  lets the owner of a Play Phase skip it first. One flagged `beforeSkills`, a
+  lets the owner of a Play Phase skip it first, and Stirring Edict lets the
+  other skills of the same dying have their say. One flagged `beforeSkills`, a
   worn card's too, comes ahead of all of them: Dragon Phoenix takes a hand card
   before the dying player's own skills.) Their owner is
   `{ kind: 'equipment', seatId, cardInstanceId }`; a General's is

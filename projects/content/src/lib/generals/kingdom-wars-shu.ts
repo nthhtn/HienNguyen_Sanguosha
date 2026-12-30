@@ -1,4 +1,4 @@
-import type { CardMovedEvent, ContentRegistry, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
+import type { CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
 import { makeNirvana, ofColour } from './fire';
 import { makeIntenseEdge } from './forest';
 import { makeAstrology, makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
@@ -7,7 +7,8 @@ import { exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom
 import { damageDealtInPlayPhase, playPhaseSkipped } from '../shared/playPhase';
 import { handOf } from '../shared/queries';
 import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLastMoveOfStep, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
-import { isInPlay } from 'engine';
+import { abilityKey } from '../shared/steps';
+import { heldSkills, isInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
 // Kingdom to draw 1 card. Only exposed seats count (a hidden seat has no Kingdom, so is never picked);
@@ -169,6 +170,47 @@ export const reignOfZhangwu: SkillDefinition = {
 // Bestowed Command (Lord skill, compulsory): while its owner lives and has it, every living player showing his Kingdom, himself
 // included, uses the stronger version of the skills that have one (the Five Tigers Banner). Those skills read it themselves.
 export const bestowedCommand: SkillDefinition = { id: 'kingdomWars:bestowed-command', compulsory: true, modifiers: { strengthensKingdom: true } };
+
+// Stirring Edict (may, once per game): as he enters dying, before anyone is asked for a Peach, he draws until he holds as many
+// cards as his max HP, recovers to 2 HP (healing stops at his max HP), loses Bestowed Command and gains the Kingdom Wars Benevolence.
+// It waits behind the other skills of the same moment (`afterSkills`), so none of them loses its say to it. The dying step then
+// goes on, and finds him saved. A seat mark records the one use; Don't leaves it for the next time he enters dying.
+type Dying = Extract<Effect, { kind: 'DyingEffect' }>;
+const STIRRING_EDICT_MARK = 'stirring-edict-used';
+const EDICT_HP = 2;
+
+export const stirringEdict: SkillDefinition = {
+  id: 'kingdomWars:stirring-edict',
+  limited: true,
+  triggers: [
+    {
+      ...on<Dying>('before:DyingEffect', {
+        condition: (state, dying, owner) =>
+          dying.entering === true && dying.seatId === owner.seatId && !(dying.acted ?? []).includes(abilityKey(owner)) && hpOf(state, owner.seatId) <= 0 &&
+          !state.seats.find((s) => s.id === owner.seatId)?.marks?.[STIRRING_EDICT_MARK],
+        effect: (_state, dying, owner) => {
+          const passed: Dying = { ...dying, acted: [...(dying.acted ?? []), abilityKey(owner)] };
+          return [ask(owner, [{ kind: 'IncrementEffect', scope: 'seat', seatId: owner.seatId, key: STIRRING_EDICT_MARK, by: 1 }, skillStep(owner, 'refill'), passed], [passed])];
+        },
+      }),
+      afterSkills: true,
+    },
+  ],
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const { seatId, slot } = owner;
+    const seat = state.seats.find((s) => s.id === seatId)!;
+    const missing = seat.maxCombinedHp - handOf(state, seatId).length;
+    const command = heldSkills(state, seatId, registry).filter((s) => s.skill.id === bestowedCommand.id);
+    return [
+      used(owner),
+      ...(missing > 0 ? [draw(seatId, missing)] : []),
+      heal(seatId, EDICT_HP - seat.combinedHp),
+      ...command.map((held): Effect => ({ kind: 'LoseSkillEffect', seatId, slot: held.owner.slot, skillId: held.skill.id })),
+      { kind: 'GainSkillEffect', seatId, slot, skillId: 'kingdomWars:benevolence' },
+    ];
+  },
+};
 
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.

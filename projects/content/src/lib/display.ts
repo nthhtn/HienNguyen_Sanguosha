@@ -247,6 +247,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
   'kingdomWars:poisoned-wine': 'Discard a hand card; {target} counts as using Wine, then takes 1 damage from you',
   'kingdomWars:palace-revolt': 'You killed someone in the turn that just ended; draw 3 cards',
+  'kingdomWars:stirring-edict': 'Refill your hand and recover to 2 HP?',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',

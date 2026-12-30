@@ -392,7 +392,7 @@ A `SkillTrigger` is `{ point, condition, effect }`, where `point` is
 deterministic:
 
 1. The mode's triggers first.
-2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine).
+2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine, Stirring Edict).
 3. Then worn equipment.
 
 A skill's or a worn card's trigger flagged `beforeSkills` comes right after the mode's, ahead of every other skill and worn card (Dragon Phoenix).
