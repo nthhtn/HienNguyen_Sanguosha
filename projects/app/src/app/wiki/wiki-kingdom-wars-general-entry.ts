@@ -5,17 +5,18 @@ import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { MessageKey } from '../i18n/messages';
 import { SkillTraits } from '../skill-traits';
+import { StrengthenedSkills } from '../strengthened-skills';
 import { SoundEffects } from '../music.service';
 import { CardArt } from '../game-board/card-art';
 import { HpIcons } from '../hp-icons';
 import { GeneralArtButton } from './general-art-button';
-import { wikiKingdomWarsGeneralView } from './wiki-labels';
+import { wikiKingdomWarsGeneralView, wikiPackLabel } from './wiki-labels';
 
 // One Kingdom Wars General in the Wiki: art (or a placeholder) beside its text and the state of each skill.
 // The state comes from the content package; this component only shows it.
 @Component({
   selector: 'app-wiki-kingdom-wars-general-entry',
-  imports: [SkillTraits, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
+  imports: [SkillTraits, StrengthenedSkills, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
   template: `
     <article class="entry kingdom-{{ general().kingdom }}" [attr.data-id]="general().id">
       <div class="art">
@@ -34,8 +35,12 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
         @if (view().title; as title) {
           <p class="title">{{ title }}</p>
         }
+        @if (view().lordOf; as name) {
+          <p class="lord-of">{{ 'wiki.lordOf' | t: { general: name } }}</p>
+        }
         <p class="meta">
           <span class="kingdom-tag">{{ kingdomKey() | t }}</span>
+          <span class="expansion-tag">{{ packLabel() }}</span>
           <span class="gender-tag">{{ (general().gender === 'female' ? 'wiki.female' : 'wiki.male') | t }}</span>
           <span class="hearts" [attr.aria-label]="'wiki.hp' | t: { n: general().maxHp }">
             <app-hp-icons [hp]="general().maxHp" [size]="18" />
@@ -58,6 +63,9 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
                 <span class="zh">{{ zh }}</span>
               }
               <span class="skill-text">{{ view().skills[i].text }}</span>
+              @if (view().skills[i].strengthens; as stronger) {
+                <app-strengthened-skills [skills]="stronger" />
+              }
               @if (skill.status === 'missing') {
                 <span class="skill-status" data-status="missing">{{ 'wiki.notInGame' | t }}</span>
               }
@@ -86,12 +94,6 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
             </ul>
           </div>
         }
-        @if (view().differenceNote; as note) {
-          <div class="difference">
-            <h5>{{ 'wiki.differenceNote' | t }}</h5>
-            <p>{{ note }}</p>
-          </div>
-        }
       </div>
     </article>
   `,
@@ -103,13 +105,14 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
     h5 { margin: 12px 0 4px; font: var(--mat-sys-title-small); }
     .zh { margin-left: 8px; color: var(--mat-sys-on-surface-variant); }
     .title { margin: 4px 0; font-style: italic; }
+    .lord-of { margin: 4px 0; }
     .meta { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
     .kingdom-Wei { --kingdom: #3f6fd8; }
     .kingdom-Shu { --kingdom: #d84a3f; }
     .kingdom-Wu { --kingdom: #2f9e58; }
     .kingdom-Qun { --kingdom: #8a7f8c; }
     .kingdom-tag { padding: 0 8px; border-radius: 8px; color: #fff; background: var(--kingdom); font: var(--mat-sys-label-medium); }
-    .gender-tag { padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-medium); }
+    .expansion-tag, .gender-tag { padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-medium); }
     .skill-status { display: block; width: fit-content; margin-top: 2px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
     .hearts { display: inline-flex; }
     .voices { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
@@ -124,7 +127,6 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
     .preview-play:hover, .preview-play:focus-visible { background: var(--mat-sys-surface-container-high); }
     .preview-play mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .preview { display: block; width: 100%; max-width: 480px; margin-top: 8px; border-radius: 12px; background: #000; }
-    .difference p { margin: 0; white-space: pre-line; }
     .gap { color: var(--mat-sys-on-surface-variant); font-style: italic; }
     @media (max-width: 599px) { .entry { flex-direction: column; } }
   `,
@@ -133,7 +135,7 @@ export class WikiKingdomWarsGeneralEntry {
   private readonly i18n = inject(I18n);
   private readonly effects = inject(SoundEffects);
   readonly general = input.required<WikiKingdomWarsGeneral>();
-  // The base General's recorded death cry; the nine new Generals have none yet.
+  // The General's recorded death cry; null for one with no recording.
   protected readonly voiceUrl = computed(() => generalDeathVoiceUrl(`kingdomWars:${this.general().id}`));
   protected play(url: string): void {
     this.effects.previewUrl(url);
@@ -148,5 +150,6 @@ export class WikiKingdomWarsGeneralEntry {
     this.playing.update((open) => new Set(open).add(skillName));
   }
   protected readonly view = computed(() => wikiKingdomWarsGeneralView(this.general(), this.i18n.locale()));
+  protected readonly packLabel = computed(() => wikiPackLabel(this.general().expansion, this.i18n.translator));
   protected readonly kingdomKey = computed((): MessageKey => `label.kingdom.${this.general().kingdom}`);
 }

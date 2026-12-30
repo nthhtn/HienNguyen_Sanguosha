@@ -1,11 +1,16 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
-async function open(url: string) {
+// The base deck: what a production build shows while no Kingdom Wars add-on with Generals is in production.
+const baseDeckOnly = { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) };
+
+async function open(url: string, providers: Provider[] = [baseDeckOnly]) {
   localStorage.clear();
-  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  TestBed.configureTestingModule({ providers: [provideRouter(routes), ...providers] });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   await harness.fixture.whenStable();
@@ -34,6 +39,40 @@ describe('The Kingdom Wars Generals page', () => {
     expect(text(el.querySelector('.summary'))).toMatch(/^60 Generals · \d+ with skills in the game$/);
   });
 
+  it('adds the Generals of the add-on packs in a development build, with their slot tags', async () => {
+    expect(entryIds(await open('/wiki/kingdom-wars/generals'))).not.toContain('deng-ai');
+    TestBed.resetTestingModule();
+    const el = await open('/wiki/kingdom-wars/generals', []);
+    const traits = (id: string) => [...el.querySelectorAll(`article.entry[data-id="${id}"] .trait`)].map((t) => text(t));
+    expect(traits('deng-ai')).toEqual(['Main-Only', 'Deputy-Only']);
+    expect(traits('cao-hong')).toEqual(['Formation Skill']);
+  });
+
+  it('tags Jiang Wei’s skills: one is both Main-only and a formation skill', async () => {
+    const el = await open('/wiki/kingdom-wars/generals?tab=shu', []);
+    const traits = [...el.querySelectorAll('article.entry[data-id="jiang-wei"] .trait')].map((t) => text(t));
+    expect(traits.sort()).toEqual(['Deputy-Only', 'Formation Skill', 'Main-Only', 'Once Per Turn']);
+  });
+
+  it('lists Jiang Qin among the Wu Generals of a development build', async () => {
+    const el = await open('/wiki/kingdom-wars/generals?tab=wu', []);
+    expect([...el.querySelectorAll('article.entry[data-id="jiang-qin"] .trait')].map((t) => text(t))).toEqual(['Formation Skill']);
+  });
+
+  it('lists Lord Liu Bei apart from Liu Bei in a development build: his own picture, no voice, tags and partners', async () => {
+    expect(entryIds(await open('/wiki/kingdom-wars/generals?tab=shu'))).not.toContain('lord-liu-bei');
+    TestBed.resetTestingModule();
+    const el = await open('/wiki/kingdom-wars/generals?tab=shu', []);
+    expect(entryIds(el)).toEqual(expect.arrayContaining(['liu-bei', 'lord-liu-bei']));
+    const lord = el.querySelector('article.entry[data-id="lord-liu-bei"]')!;
+    expect(text(lord.querySelector('h4 .name'))).toBe('Lord Liu Bei');
+    expect(lord.querySelector('.card-art-placeholder')).toBeNull();
+    expect(lord.querySelector('app-card-art img')!.getAttribute('src')).toContain('/classic/shu/lordliubei.webp');
+    expect(lord.querySelector('.voices')).toBeNull();
+    expect([...lord.querySelectorAll('.trait')].map((t) => text(t))).toEqual(['Locked', 'Lord Skill', 'Locked', 'Limited']);
+    expect(text(lord.querySelector('.partners li'))).toBe('Every Shu General');
+  });
+
   it('opens a tab from the tab query parameter', async () => {
     const wu = await open('/wiki/kingdom-wars/generals?tab=wu');
     expect(selectedTab(wu)).toBe('Wu (15)');
@@ -55,7 +94,7 @@ describe('The Kingdom Wars Generals page', () => {
 
   it('shows the page in Vietnamese', async () => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), baseDeckOnly] });
     const { I18n } = await import('../i18n/i18n.service');
     await TestBed.inject(I18n).setLocale('vi');
     const harness = await RouterTestingHarness.create();

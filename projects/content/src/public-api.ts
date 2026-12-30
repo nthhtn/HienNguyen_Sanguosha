@@ -27,24 +27,27 @@ export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,
   cardTranslations, choicePromptText, competeOutcomeText, ENGLISH_PROSE, generalIds, generalTranslations, judgmentOutcomeText, judgmentRuleText, modeSkillText,
-  reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText,
+  reviewGeneralIds, seatPickText, selectionText, skillIdOf, stepSelectionText, strengthenedSkillText,
 } from './lib/display';
 export type {
-  KingdomWarsGeneralDisplayData, KingdomWarsGeneralTranslation, CardDisplayData, CardTranslation, GeneralDisplayData, GeneralTranslation, JudgmentOutcomeNames,
+  KingdomWarsGeneralDisplayData, KingdomWarsGeneralTranslation, CardDisplayData, CardTranslation, GeneralDisplayData, GeneralTranslation, JudgmentOutcomeNames, SkillLine,
 } from './lib/display';
 export { baseSkillId } from './lib/kingdomWarsBase';
 export * from './lib/generalDisplay';
+export * from './lib/seatSkills';
 export * from './lib/botNames';
 export * from './lib/judgmentOutcome';
 export * from './lib/resolutionNotice';
 export { seatGender } from './lib/shared/gender';
-export { bigKingdoms, kingdomSize, seatsOfSize } from './lib/shared/kingdom';
+export { besiegersOf, bigKingdoms, kingdomHasRoom, kingdomSize, livingLordOf, lordFallen, seatsOfSize } from './lib/shared/kingdom';
 export type { KingdomSize } from './lib/shared/kingdom';
+export { besiegedSeatIds, FORMATION_CALL_OPTIONS, formationMates, isFormationCallChoice, withFormationCall } from './lib/shared/formation';
+export { isStrengthened, strengthenedSkillIds } from './lib/shared/strengthened';
 export { equipSlotOf } from './lib/cards/equipment';
 export { isRecast, isRecastPlay } from './lib/cards/chains';
 export * from './lib/wiki';
 export { BASE_GENERAL_IDS, FIRE_GENERAL_IDS, FOREST_GENERAL_IDS, MOUNTAIN_GENERAL_IDS, OKF_2011_GENERAL_IDS, OKF_2012_GENERAL_IDS, OKF_2013_GENERAL_IDS, OKF_2014_GENERAL_IDS, OKF_2015_GENERAL_IDS, OKF_GENERAL_IDS, WIND_GENERAL_IDS } from './lib/generals';
-export { attackRange, seatDistance } from './lib/shared/queries';
+export { attackRange, distanceAura, seatDistance } from './lib/shared/queries';
 export { shaTargetIds } from './lib/shared/shaRules';
 export * from './lib/wikiDistance';
 export * from './lib/skill-danger';

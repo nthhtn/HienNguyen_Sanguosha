@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, GameState } from 'engine';
-import { generalDisplayData, judgmentOutcome, judgmentOutcomeText, judgmentReaderId, judgmentRuleText } from 'content';
+import { generalDisplayData, judgmentOutcome, judgmentOutcomeText, judgmentReaderId, judgmentRuleText, strengthenedSkillIds, strengthenedSkillText } from 'content';
 import type { JudgmentEffect, JudgmentVerdict } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, seatName, shownCardId } from '../labels';
 import { Translator, localeOf } from '../i18n/translator';
@@ -54,6 +54,8 @@ export function judgmentDescription(state: GameState, registry: ContentRegistry,
   const seatOf = (seatId: string) => state.seats.find((s) => s.id === seatId);
   const reader = view.reader;
 
+  const strengthened = reader.kind === 'skill' && strengthenedSkillIds(state, reader.owner.seatId, registry).includes(reader.owner.skillId);
+
   let source: JudgmentSource;
   let force: Force;
   if (reader.kind === 'skill') {
@@ -68,7 +70,7 @@ export function judgmentDescription(state: GameState, registry: ContentRegistry,
       generalId,
       generalName: generalId ? (display?.name ?? generalDisplayName(generalId, tr)) : generalDisplayName('hidden', tr),
       abilityName,
-      skillText: display?.skills.find((s) => s.name === abilityName)?.text ?? null,
+      skillText: (strengthened ? strengthenedSkillText(owner.skillId, localeOf(tr)) : null) ?? display?.skills.find((s) => s.id === owner.skillId)?.text ?? null,
     };
     force = seatForce(sourceSeat);
   } else {
@@ -112,7 +114,7 @@ export function judgmentDescription(state: GameState, registry: ContentRegistry,
 
   return {
     force, source, judgedSeatName: name(view.seatId), affectedSeatName, card: view.card, changes, settled: view.settled, outcome, waiting,
-    rule: judgmentRuleText(judgmentReaderId(reader), localeOf(tr)), verdict, effect, hp,
+    rule: judgmentRuleText(judgmentReaderId(reader), localeOf(tr), strengthened), verdict, effect, hp,
     replaced: view.changes.slice(-REPLACED_IN_VIEW).map((change) => change.replaced),
     key: (view.changes[0]?.replaced ?? view.card).instanceId,
     aside: view.aside ?? [],

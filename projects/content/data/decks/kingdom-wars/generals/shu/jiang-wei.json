@@ -1,0 +1,35 @@
+{
+  "id": "jiang-wei",
+  "name": "Jiang Wei",
+  "nameZh": "姜维",
+  "force": "shu",
+  "title": "The Dragon's Mantle",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "identity",
+  "pack": "formation",
+  "skills": [
+    {
+      "name": "Instigate",
+      "nameZh": "挑衅",
+      "text": "Once per Play Phase, choose another player who has you in attack range. Unless they use a Sha on you, you discard one of their cards."
+    },
+    {
+      "name": "Heaven's Cover",
+      "nameZh": "天覆",
+      "text": "Main-only, formation skill. During the turn of a player in your formation, you have See Through: You may use a black hand card as Wuxie."
+    },
+    {
+      "name": "Inherited Will",
+      "nameZh": "遗志",
+      "text": "Deputy-only. This General counts half an HP less. You have Star Gazing; if your Main General already has it, that one always looks at 5 cards."
+    }
+  ],
+  "synergisticPartners": [],
+  "differenceFromNormal": "Instigate is the same. Heaven's Cover and Inherited Will replace the awakened skill.",
+  "source": {
+    "url": "https://zhangshenxing.github.io/LTKGeneralList",
+    "listedUnder": "shu",
+    "crawledAt": "2026-12-28"
+  }
+}

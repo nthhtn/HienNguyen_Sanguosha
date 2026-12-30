@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isAway, isSeatDying, generalSlots } from 'engine';
+import { Action, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isAway, isSeatDying, generalSlots, lordVersionOf } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -23,6 +23,7 @@ import { SmallScreenPrompt } from './small-screen-prompt';
 import { ActionList } from './action-list';
 import { RoundTable } from './round-table';
 import { SeatTile } from './seat-tile';
+import { besiegedSeatIds, skillNotes, type SkillNote } from 'content';
 import { bigKingdomSeatIds } from './big-kingdom';
 import { HandView } from './hand-view';
 import { treasureName, wornTreasure } from './equip-slots';
@@ -58,7 +59,7 @@ import { DecisionDock } from './decision-dock';
 import { openForceDialog } from './force-dialog';
 import { CompeteDialog } from './compete-dialog';
 import { JudgmentDialog, JudgmentDialogData } from './judgment-dialog';
-import { StartRevealDialog, StartRevealDialogData } from './start-reveal-dialog';
+import { StartRevealDialog, StartRevealDialogData, StartRevealPick } from './start-reveal-dialog';
 import { judgmentDecision } from './judgment-decision';
 import { JudgmentDescription, judgmentDescription, keepsChainPopupOpen } from './judgment-description';
 import { CompeteResult, competeResults } from './compete-result';
@@ -160,6 +161,7 @@ const FLIP_NOTICE_MS = 6000;
                     [seatName]="nameOf(activeSeatId)"
                     [role]="viewerRole()"
                     [hpBonus]="selectionHpBonus()"
+                    [lordCandidateIds]="lordCandidateIds()"
                     (chosen)="submit($event)"
                   />
                 }
@@ -181,6 +183,8 @@ const FLIP_NOTICE_MS = 6000;
                       [isResponding]="seat.id === respondingSeatId(visible)"
                       [isBot]="gameService.botSeatIds().includes(seat.id)"
                       [bigKingdom]="bigKingdoms().has(seat.id)"
+                      [besieged]="besieged().has(seat.id)"
+                      [skillNotes]="seatSkillNotes().get(seat.id) ?? []"
                       [away]="isAway(visible, seat.id)"
                       [equipment]="zoneCards(seat.equipped.zoneId)"
                       [judgment]="zoneCards(seat.judgment.zoneId)"
@@ -206,6 +210,7 @@ const FLIP_NOTICE_MS = 6000;
                 [viewerSeatId]="viewerSeatId()"
                 [botSeatIds]="gameService.botSeatIds()"
                 [bigKingdomSeatIds]="bigKingdoms()"
+                [besiegedSeatIds]="besieged()"
                 [cues]="seatCueMap()"
                 [damageEffects]="damageEffects()"
                 [resolving]="resolving()"
@@ -229,7 +234,7 @@ const FLIP_NOTICE_MS = 6000;
             <div class="board">
               <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="visible" [viewerSeatId]="viewerSeatId()" />
               <div class="board-grid">
-                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
+                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [besiegedSeatIds]="besieged()" [skillNotes]="seatSkillNotes()" [registry]="gameService.registry" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
                   @if (layout.panelAsOverlay()) {
                     <div viewerSeat><ng-container [ngTemplateOutlet]="seatTpl" /></div>
                   }
@@ -428,7 +433,7 @@ export class GameBoard {
   private judgmentSequenceDone = true;
   // A minimized decision is being closed and opened again in the current language.
   private rebuilding = false;
-  private startRevealDialog: MatDialogRef<StartRevealDialog, Array<'main' | 'deputy'>> | null = null;
+  private startRevealDialog: MatDialogRef<StartRevealDialog, StartRevealPick[]> | null = null;
   private choiceDialog: MatDialogRef<unknown, Action> | null = null;
   private selectionDialog: MatDialogRef<SelectionDialog, Action> | null = null;
   // The selection whose dialog is showing, so each opens only once.
@@ -807,9 +812,22 @@ export class GameBoard {
     this.treasureDialog = openTreasureCards(this.dialog, { cards: this.ownUnder, treasure: this.ownTreasureName });
   }
 
+  // The besieged seats on the state the board shows.
+  protected readonly besieged = computed(() => {
+    const visible = this.visibleState();
+    return visible ? besiegedSeatIds(visible, this.gameService.registry) : new Set<string>();
+  });
+
   protected readonly bigKingdoms = computed(() => {
     const visible = this.visibleState();
     return visible ? bigKingdomSeatIds(visible, this.gameService.registry) : new Set<string>();
+  });
+
+  // What the game has done to each seat's skills, on the state the board shows. A seat with nothing to say is left out.
+  protected readonly seatSkillNotes = computed<ReadonlyMap<string, readonly SkillNote[]>>(() => {
+    const visible = this.visibleState();
+    const seats = visible?.seats ?? [];
+    return new Map(seats.map((seat) => [seat.id, skillNotes(visible!, seat.id, this.gameService.registry)] as const).filter(([, notes]) => notes.length > 0));
   });
 
   // The hand as it can be used: the viewer's own cards and those borrowed from other hands this turn (Trap).
@@ -847,7 +865,7 @@ export class GameBoard {
 
   protected readonly actionHistory = computed(() => {
     const visible = this.visibleState();
-    return visible ? actionHistory(visible.log, visible.zones, visible.players, visible.seats, this.i18n.translator) : [];
+    return visible ? actionHistory(visible.log, visible.zones, this.gameService.registry, visible.players, visible.seats, this.i18n.translator) : [];
   });
 
   protected readonly discardHistory = computed(() => {
@@ -862,6 +880,12 @@ export class GameBoard {
     const seatId = this.activeSeatId();
     if (!visible || !seatId) return [];
     return visible.generalSelection?.candidates[seatId] ?? [];
+  });
+
+  // Those of the viewer's candidates that have a Lord version in this game.
+  protected readonly lordCandidateIds = computed<ReadonlySet<string>>(() => {
+    const packs = this.visibleState()?.rules?.addOnPackIds;
+    return new Set(this.selectionCandidates().filter((id) => lordVersionOf(id, this.gameService.registry, packs) !== null));
   });
 
   // The HP the engine says the choosing seat gets on top of its General's printed HP (the Lord at a big Identity table).
@@ -990,26 +1014,32 @@ export class GameBoard {
     if (pendingId) this.openResponseDialog(pendingId);
   }
 
-  // The start of the viewer's turn: tick the hidden Generals to reveal, Confirm. The engine's one
-  // ConfirmRevealsAction template is submitted with the ticked slots.
+  // The start of the viewer's turn: tick the hidden Generals to reveal, Confirm. The engine's plain
+  // ConfirmRevealsAction template is submitted with the ticked slots, or its Lord template, when it offers one and that is ticked.
   private openStartRevealDialog(): void {
     const seat = this.viewerSeat();
-    const template = this.legalActions().find((a): a is Extract<Action, { kind: 'ConfirmRevealsAction' }> => a.kind === 'ConfirmRevealsAction');
+    const templates = this.legalActions().filter((a): a is Extract<Action, { kind: 'ConfirmRevealsAction' }> => a.kind === 'ConfirmRevealsAction');
+    const template = templates.find((a) => !a.asLord);
+    const lordTemplate = templates.find((a) => a.asLord);
     if (this.startRevealDialog || !seat?.generals || !template) return;
     const tr = this.i18n.translator;
     const generals = seat.generals;
     const options = generalSlots(generals)
       .filter((slot) => !generals[slot]!.revealed)
       .map((slot) => ({ slot, slotLabel: tr(slot === 'main' ? 'startReveal.main' : 'startReveal.deputy'), name: generalDisplayName(generals[slot]!.generalDefinitionId, tr), generalId: generals[slot]!.generalDefinitionId }));
-    const ref = openForceDialog<StartRevealDialog, StartRevealDialogData, Array<'main' | 'deputy'>>(this.dialog, StartRevealDialog, this.viewerForce(), {
-      data: { options },
+    const lordId = lordTemplate ? lordVersionOf(generals.main.generalDefinitionId, this.gameService.registry, this.visibleState()?.rules?.addOnPackIds) : null;
+    const ref = openForceDialog<StartRevealDialog, StartRevealDialogData, StartRevealPick[]>(this.dialog, StartRevealDialog, this.viewerForce(), {
+      data: { options, ...(lordId ? { lord: { generalId: lordId, name: generalDisplayName(lordId, tr) } } : {}) },
       width: 'min(92vw, 480px)',
       disableClose: true,
     });
     this.startRevealDialog = ref;
-    ref.beforeClosed().subscribe((slots) => {
+    ref.beforeClosed().subscribe((picks) => {
       this.startRevealDialog = null;
-      if (slots) this.submit({ ...template, slots });
+      if (!picks) return;
+      const deputy = picks.filter((pick) => pick === 'deputy');
+      if (lordTemplate && picks.includes('lord')) this.submit({ ...lordTemplate, slots: [...lordTemplate.slots, ...deputy] });
+      else this.submit({ ...template, slots: [...picks.filter((pick) => pick === 'main'), ...deputy] });
     });
   }
 
@@ -1134,7 +1164,7 @@ export class GameBoard {
     const choice = visible?.pendingChoice;
     if (this.choiceDialogFor === choiceId || !visible || !choice || !seatId) return;
     // A "may": the Ask window instead.
-    const ask = describeAsk(visible, seatId, this.legalActions(), this.i18n.translator);
+    const ask = describeAsk(visible, seatId, this.legalActions(), this.i18n.translator, this.gameService.registry);
     if (ask) {
       this.choiceDialogFor = choiceId;
       const ref = openForceDialog<AskDialog, AskDialogData, Action>(this.dialog, AskDialog, this.viewerForce(), { data: { description: ask }, width: 'min(92vw, 480px)', disableClose: true });

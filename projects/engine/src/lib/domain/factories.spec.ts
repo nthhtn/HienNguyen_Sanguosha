@@ -28,3 +28,11 @@ describe('domain factories', () => {
     expect(seat.judgment).toEqual({ zoneId: 'seat-a:judgment' });
   });
 });
+
+describe('createSeat lookup', () => {
+  it('asks each General for its HP in the slot it takes', () => {
+    const asked: string[] = [];
+    createSeat('seat-a', 0, 'Wei', 'g1', 'g2', (id, slot) => asked.push(`${id} ${slot}`) && 4);
+    expect(asked).toEqual(['g1 main', 'g2 deputy']);
+  });
+});

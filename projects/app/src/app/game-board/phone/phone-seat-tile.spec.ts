@@ -36,6 +36,13 @@ describe('PhoneSeatTile', () => {
     expect(el.querySelector('.equip-box[data-slot="weapon"]')!.classList).toContain('filled');
   });
 
+  it('marks a Kingdom Wars Lord, and nobody else', () => {
+    expect(render(testSeat('seat-3', 3)).querySelector('app-lord-badge')).toBeNull();
+    const el = render(testSeat('seat-3', 3, { kingdom: 'Shu', generals: { main: { generalDefinitionId: 'kingdomWars:lord-liu-bei', revealed: true, lord: true }, deputy: { generalDefinitionId: 'hidden', revealed: false } } }));
+    expect(el.querySelector('app-lord-badge')!.getAttribute('aria-label')).toBe('Lord');
+    expect(el.querySelector('app-role-badge')).toBeNull();
+  });
+
   it('draws no boxes for a seat with no Judgment or Equipment cards, but keeps the Equipment row', () => {
     const el = render(testSeat('seat-3', 3));
     expect(el.querySelectorAll('.judgment-box')).toHaveLength(0);
@@ -68,6 +75,15 @@ describe('PhoneSeatTile', () => {
     expect(render(testSeat('seat-3', 3)).querySelector('.chain-mark')).toBeNull();
     const mark = render(testSeat('seat-3', 3, { chained: true })).querySelector('.chain-mark')!;
     expect(mark.getAttribute('aria-label')).toBe('Chained');
+  });
+
+  it('marks a besieged seat in its name row, and no other', () => {
+    const mark = render(testSeat('seat-3', 3), { besieged: true }).querySelector('.name-row .siege-mark')!;
+    expect(mark.getAttribute('aria-label')).toBe('Besieged');
+    expect(mark.getAttribute('role')).toBe('img');
+    expect(mark.getAttribute('title')).toBe('Besieged');
+    expect(mark.querySelectorAll('span')).toHaveLength(2); // the bracket's two sides
+    expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
   });
 
   it('crowns a seat of a big Kingdom beside its name, and no other', () => {

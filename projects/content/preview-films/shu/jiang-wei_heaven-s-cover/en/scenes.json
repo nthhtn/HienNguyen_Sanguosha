@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "shu",
+  "palettes": {
+    "main": "#d84a3f",
+    "ground": "#2B1613",
+    "second": "#F6EBE8",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2B1613",
+  "fonts": {
+    "display": {
+      "family": "Zilla Slab",
+      "or": "fraunces-display"
+    },
+    "sans": "instrument-sans"
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Jiang Wei: Heaven's Cover",
+      "dur": 8,
+      "desc": "Jiang Wei, as Main General, sits beside a player of the same Kingdom, so they are in one formation. In that player's turn Jiang Wei uses a black hand card as Wuxie and cancels the Capture on them."
+    }
+  ]
+}

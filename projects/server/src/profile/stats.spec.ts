@@ -201,6 +201,11 @@ describe('computeGeneralTotals', () => {
     expect(computeGeneralTotals(rows, 'all').map((g) => g.generalId)).toEqual(['kingdomWars:liu-bei', 'liu-bei']);
   });
 
+  it('counts Lord Liu Bei as a General of his own, apart from Liu Bei', () => {
+    const rows = [row(1, { mainGeneralId: 'kingdomWars:lord-liu-bei', deputyGeneralId: null }), row(2, { mainGeneralId: 'kingdomWars:liu-bei', deputyGeneralId: null })];
+    expect(computeGeneralTotals(rows, 'all').map((g) => g.generalId).sort()).toEqual(['kingdomWars:liu-bei', 'kingdomWars:lord-liu-bei']);
+  });
+
   it('sorts by games, then wins, then id', () => {
     const rows = [
       row(1, { mainGeneralId: 'b', deputyGeneralId: null, won: true }),

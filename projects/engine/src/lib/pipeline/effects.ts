@@ -7,7 +7,7 @@ import { EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
-import { skillTokenPayment } from '../skills/generalSkills';
+import { lostSkill, skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
@@ -31,9 +31,12 @@ export type Effect =
   // 'seat', with `seatId`). Logs nothing.
   | { kind: 'IncrementEffect'; scope: 'turn' | 'phase' | 'seat'; key: string; by: number; seatId?: string }
   // `forAbilityId`: revealed to use that skill (the history names it).
-  | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string }
-  // Turns a revealed General face down again (no-op when it already is).
+  // `lord`: the Lord General that replaces it as it is revealed, and what that adds to the seat's max HP and HP.
+  | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string; lord?: { generalId: string; hpChange: number } }
+  // Turns a revealed General face down again (no-op when it already is, or for a Lord).
   | { kind: 'HideGeneralEffect'; seatId: string; slot: 'main' | 'deputy' }
+  // Changes the allegiance of a seat in play that has one already. Logs only a change.
+  | { kind: 'SetAllegianceEffect'; seatId: string; allegiance: 'kingdom' | 'ambitionist' }
   // `source`: the seat that heals, when it is another seat (Fa Zheng's Grudge reads it). Never logged.
   | { kind: 'HealEffect'; target: Target; amount: number; source?: string }
   // `onlyFrom`: move it only if it is still in that zone (a judged card a
@@ -66,6 +69,9 @@ export type Effect =
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
   | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
+  // The General in `slot` loses one skill it holds, printed, gained or chosen, for the rest of the game: gaining it again
+  // there does nothing (Seat.lostSkills). Content names only a skill it holds.
+  | { kind: 'LoseSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // As GainSkillEffect, but only until the end of the current turn.
   | { kind: 'GrantTurnSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
   // The seat loses every skill for the rest of the game.
@@ -102,6 +108,9 @@ export type Effect =
   | { kind: 'WuxieCheckEffect'; subject: WuxieSubject; order: string[]; counterCardIds: string[] }
   // Removes the next queued item: a counter card's way of cancelling what it guards.
   | { kind: 'SkipNextEffect' }
+  // Removes the first queued item equal to `effect`, wherever it waits; nothing when there is none. A skill's way of cancelling what
+  // a card already used was still going to do.
+  | { kind: 'DropQueuedEffect'; effect: Effect }
   // Wuxie Kingdom: `tool` is cancelled for every later target whose Kingdom is
   // `kingdom` (read live as each comes). `targetSeatId` is the target it was
   // played about, whose own cancel goes through the usual counter check.
@@ -158,7 +167,8 @@ export type Effect =
   // Asks `owner`'s seat whether to use an optional ability: Use queues
   // `effects`, Don't queues `otherwise`.
   // `judgmentChange`: a skill that may change a judgment's card is asking (counts a round of the judgment).
-  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; judgmentChange?: true; clock?: ClockHint }
+  // `cardId`: the card the ask is about.
+  | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; cardId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
   | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
@@ -249,9 +259,12 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (generals[effect.slot]?.revealed !== false) {
         return { state, events: [] };
       }
+      const { lord } = effect;
+      const shown = { ...generals[effect.slot], revealed: true, ...(lord ? { generalDefinitionId: lord.generalId, lord: true as const } : {}) };
+      const hpChange = lord?.hpChange ?? 0;
       const seats = state.seats.map((s) =>
         s.id === effect.seatId
-          ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: true } } }
+          ? { ...s, generals: { ...generals, [effect.slot]: shown }, maxCombinedHp: s.maxCombinedHp + hpChange, combinedHp: s.combinedHp + hpChange }
           : s
       );
       const event: EngineEvent = {
@@ -259,6 +272,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         seatId: effect.seatId,
         slot: effect.slot,
         ...(effect.forAbilityId ? { forAbilityId: effect.forAbilityId } : {}),
+        ...(lord ? { lord: true as const } : {}),
+        ...(hpChange !== 0 ? { hpChange } : {}),
       };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
@@ -267,11 +282,20 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const generals = seat.generals;
       if (!generals) throw new Error(`Seat ${effect.seatId} has not chosen its generals yet`);
-      if (generals[effect.slot]?.revealed !== true) return { state, events: [] };
+      const general = generals[effect.slot];
+      if (!general?.revealed || general.lord) return { state, events: [] };
       const seats = state.seats.map((s) =>
         s.id === effect.seatId ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: false } } } : s
       );
       const event: EngineEvent = { kind: 'GeneralHiddenEvent', seatId: effect.seatId, slot: effect.slot };
+      return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
+    }
+    case 'SetAllegianceEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (!isInPlay(seat) || !seat.allegiance || seat.allegiance === effect.allegiance) return { state, events: [] };
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, allegiance: effect.allegiance } : s));
+      const event: EngineEvent = { kind: 'AllegianceChangedEvent', seatId: seat.id, allegiance: effect.allegiance };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
     case 'HealEffect': {
@@ -309,15 +333,27 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const held = seat.gainedSkills ?? [];
-      if (held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
+      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
       const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
+    case 'LoseSkillEffect': {
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      const { slot, skillId } = effect;
+      if (lostSkill(seat, slot, skillId)) return { state, events: [] };
+      const { gainedSkills = [], ...rest } = seat;
+      const kept = gainedSkills.filter((g) => g.slot !== slot || g.skillId !== skillId);
+      const without: Seat = { ...rest, ...(kept.length > 0 ? { gainedSkills: kept } : {}), lostSkills: [...(seat.lostSkills ?? []), { slot, skillId }] };
+      const event: EngineEvent = { kind: 'SkillLostEvent', seatId: seat.id, slot, skillId };
+      return { state: { ...state, seats: state.seats.map((s) => (s.id === seat.id ? without : s)), log: [...state.log, event] }, events: [event] };
+    }
     case 'GrantTurnSkillEffect': {
       const held = state.turn.grantedSkills ?? [];
-      if (!state.seats.some((s) => s.id === effect.seatId)) throw new Error(`Unknown seat: ${effect.seatId}`);
-      if (held.some((g) => g.seatId === effect.seatId && g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
+      const seat = state.seats.find((s) => s.id === effect.seatId);
+      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
+      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.seatId === effect.seatId && g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
       const turn = { ...state.turn, grantedSkills: [...held, { seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId }] };
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: effect.seatId, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, turn, log: [...state.log, event] }, events: [event] };
@@ -510,7 +546,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const choice: PendingChoice = {
         id: `ask-${effect.abilityId}-${owner.id}-${state.log.length}`,
         seatId: owner.id,
-        reason: { kind: 'ability', owner: effect.owner, abilityId: effect.abilityId, ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}) },
+        reason: { kind: 'ability', owner: effect.owner, abilityId: effect.abilityId, ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}), ...(effect.cardId ? { cardId: effect.cardId } : {}) },
         verb: 'use',
         options: [
           { id: 'use', shows: { kind: 'use', ...(hidden ? { reveals: hidden } : {}) }, effects: [...reveal, ...skillTokenPayment(state, effect.owner), ...effect.effects] },

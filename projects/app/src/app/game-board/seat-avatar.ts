@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Action, GeneralInstance, Seat, SeatGenerals, generalSlots } from 'engine';
-import { type ArtChoice, generalDisplayData, HIDDEN_GENERAL_ART_URL, generalSkinUrl } from 'content';
+import { type ArtChoice, generalDisplayData, HIDDEN_GENERAL_ART_URL, generalSkinUrl, type SkillNote, skillNotesOn } from 'content';
 import { ArtSets } from '../art-sets.service';
 import { generalDisplayName } from '../labels';
 import { GeneralInfoDialog, GeneralInfoDialogData } from './general-info-dialog';
@@ -141,6 +141,8 @@ export class SeatAvatar {
   readonly skills = input<AvatarSkill[]>([]);
   // The skills the seat gained, for the details window.
   readonly gainedSkills = input<readonly { slot: 'main' | 'deputy'; skillId: string }[]>([]);
+  // What the game has done to the seat's skills, for the details window.
+  readonly skillNotes = input<readonly SkillNote[]>([]);
   readonly useSkill = output<Action>();
   private readonly i18n = inject(I18n);
   private readonly artSets = inject(ArtSets);
@@ -169,7 +171,12 @@ export class SeatAvatar {
   protected openInfo(h: AvatarHalf): void {
     if (h.masked) return;
     this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, {
-      data: { generalDefinitionId: h.id, portraitId: h.portraitId, gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId) },
+      data: {
+        generalDefinitionId: h.id,
+        portraitId: h.portraitId,
+        gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId),
+        skillNotes: skillNotesOn(this.skillNotes(), h.slot),
+      },
       width: 'min(92vw, 520px)',
     });
   }

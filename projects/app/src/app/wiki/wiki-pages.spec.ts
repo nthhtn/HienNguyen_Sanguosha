@@ -16,7 +16,7 @@ async function open(url: string, productionContent = false) {
 
 const tabLabels = (el: HTMLElement) => [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent!.trim());
 const selectedTab = (el: HTMLElement) => el.querySelector('[role="tab"][aria-selected="true"]')!.textContent!.trim();
-// The OKF Generals a development build adds to the base 57.
+// The OKF Generals, which the Wiki adds to the base 57.
 const okf = wikiGenerals(['okf']).filter((g) => g.pack === 'okf');
 const entryIds = (el: HTMLElement) => [...el.querySelectorAll('article.entry')].map((a) => a.getAttribute('data-id'));
 
@@ -47,18 +47,19 @@ describe('Wiki pages', () => {
     expect(router.url).toBe(path);
   });
 
-  it('a production build leaves the development-only OKF and God Generals out of the Generals page', async () => {
+  it('a production build lists the OKF Generals and leaves the development-only God Generals out of the Generals page', async () => {
     const { el } = await open('/wiki/identity/generals', true);
-    expect(el().querySelector('.summary')!.textContent).toMatch(/57 generals/);
-    expect(tabLabels(el())).toEqual(['Wei (15)', 'Shu (15)', 'Wu (15)', 'Qun (12)']);
-    expect(el().querySelector('[data-id="cao-zhi"]')).toBeNull();
+    expect(el().querySelector('.summary')!.textContent).toMatch(new RegExp(`${57 + okf.length} generals`));
+    const count = (kingdom: string) => okf.filter((g) => g.kingdom === kingdom).length;
+    expect(tabLabels(el())).toEqual([`Wei (${15 + count('Wei')})`, `Shu (${15 + count('Shu')})`, `Wu (${15 + count('Wu')})`, `Qun (${12 + count('Qun')})`]);
+    expect(el().querySelector('[data-id="cao-zhi"]')).not.toBeNull();
   });
 
   it('shows Generals in Wei, Shu, Wu and Qun tabs, opening on Wei', async () => {
     const { el } = await open('/wiki/generals');
     expect(el().querySelector('h2')!.textContent).toBe('Generals');
     expect(el().querySelector('.summary')!.textContent).toMatch(new RegExp(`${65 + okf.length} generals · \\d+ with skills in the game`));
-    // A development build also lists the OKF Generals; a production build holds them back until the pack is production.
+    // A development build also lists the God Generals; a production build holds them back until the pack is production.
     const wei = 15 + okf.filter((g) => g.kingdom === 'Wei').length;
     expect(tabLabels(el())).toEqual([`Wei (${wei})`, `Shu (${15 + okf.filter((g) => g.kingdom === 'Shu').length})`, `Wu (${15 + okf.filter((g) => g.kingdom === 'Wu').length})`, `Qun (${12 + okf.filter((g) => g.kingdom === 'Qun').length})`, 'God (8)']);
     expect(selectedTab(el())).toBe(`Wei (${wei})`);
@@ -83,16 +84,16 @@ describe('Wiki pages', () => {
     expect(el().querySelectorAll('.expansion-tag')).toHaveLength(0);
   });
 
-  it('splits Kingdom Wars equipment into four tabs with nothing left over, and counts what the game cannot play', async () => {
+  it('splits Kingdom Wars equipment into five tabs with nothing left over, and counts what the game cannot play', async () => {
     const { el } = await open('/wiki/kingdom-wars/equipment', true);
-    expect(tabLabels(el())).toEqual(['Weapons (10)', 'Armors (4)', 'Defensive Mount (3)', 'Offensive Mount (3)']);
-    expect(el().querySelector('.summary')!.textContent).toBe('20 cards · 20 in the game');
+    expect(tabLabels(el())).toEqual(['Weapons (12)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
+    expect(el().querySelector('.summary')!.textContent).toBe('27 cards · 27 in the game');
   });
 
-  it('lists the 19 Kingdom Wars tools, all in the game', async () => {
+  it('lists the 26 Kingdom Wars tools, all in the game', async () => {
     const { el } = await open('/wiki/kingdom-wars/tools', true);
-    expect(tabLabels(el())).toEqual(['Instant (16)', 'Delayed (3)']);
-    expect(el().querySelector('.summary')!.textContent).toBe('19 cards · 19 in the game');
+    expect(tabLabels(el())).toEqual(['Instant (23)', 'Delayed (3)']);
+    expect(el().querySelector('.summary')!.textContent).toBe('26 cards · 26 in the game');
     expect(el().querySelector('article.entry[data-id="wuxie-guo"] .badge')!.textContent!.trim()).toBe('In the game');
     expect(el().querySelector('article.entry[data-id="ascertain"] .badge')!.textContent!.trim()).toBe('In the game');
   });
@@ -166,7 +167,7 @@ describe('Wiki pages', () => {
 
   it('shows the Strategic Advantage cards with their pack label, and the Treasures tab', async () => {
     const { el, harness } = await open('/wiki/kingdom-wars/equipment');
-    expect(tabLabels(el())).toEqual(['Weapons (12)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
+    expect(tabLabels(el())).toEqual(['Weapons (13)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
     await harness.navigateByUrl('/wiki/kingdom-wars/equipment?tab=treasures');
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -202,12 +203,12 @@ describe('Wiki pages', () => {
     expect(page.querySelector('ul')!.textContent).toContain(bigLine);
   });
 
-  it('a production build reaches neither Treasure, by its card or by the rules page', async () => {
+  it('a production build reaches both Treasures, by their cards and by the rules page', async () => {
     const { el, router, harness } = await open('/wiki/kingdom-wars/equipment?tab=treasures', true);
-    expect(tabLabels(el()).join()).not.toContain('Treasures');
-    for (const id of ['wooden-ox', 'jade-seal']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
+    expect(tabLabels(el()).join()).toContain('Treasures');
+    for (const id of ['wooden-ox', 'jade-seal']) expect(el().querySelector(`[data-id="${id}"]`)).not.toBeNull();
     await harness.navigateByUrl('/wiki/rules/strategic-advantage');
-    expect(router.url).toBe('/wiki/rules/overview');
+    expect(router.url).toBe('/wiki/rules/strategic-advantage');
   });
 
   it('gives the Strategic Advantage weapons the pictures of the Identity cards', async () => {
@@ -215,6 +216,15 @@ describe('Wiki pages', () => {
     const src = (id: string) => el().querySelector(`article.entry[data-id="${id}"] img`)?.getAttribute('src');
     expect(src('strategic-sky-scorcher')).toContain('/weapon/sky-scorcher');
     expect(src('strategic-green-dragon-blade')).toContain('/weapon/green-dragon-blade');
+  });
+
+  it('shows Dragon Phoenix with its pack label and its picture', async () => {
+    const { el } = await open('/wiki/kingdom-wars/equipment?tab=weapons');
+    const entry = el().querySelector('article.entry[data-id="dragon-phoenix"]')!;
+    expect(entry.querySelector('.expansion-tag')!.textContent).toBe('Formation');
+    expect(entry.querySelector('.badge')!.classList).toContain('on');
+    expect(entry.querySelector('.card-art-placeholder')).toBeNull();
+    expect(entry.querySelector('img')!.getAttribute('src')).toContain('/weapon/dragon-phoenix');
   });
 
   it('shows the pack’s Slash copies as extra ones', async () => {
@@ -226,10 +236,10 @@ describe('Wiki pages', () => {
     expect(extra.querySelectorAll('.printing')).toHaveLength(9);
   });
 
-  it.each(['basic', 'tools', 'equipment'])('a production build shows no Strategic Advantage card or copy on the %s page', async (page) => {
+  it.each(['basic', 'tools', 'equipment'])('a production build shows the Strategic Advantage cards or copies on the %s page, and nothing of the Formation pack', async (page) => {
     const { el } = await open(`/wiki/kingdom-wars/${page}`, true);
-    expect(el().textContent).not.toContain('Strategic Advantage');
-    for (const id of ['drowning', 'jade-seal', 'jing-fan']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
-    expect(el().querySelector('[data-expansion]')).toBeNull();
+    expect(el().textContent).toContain('Strategic Advantage');
+    expect(el().textContent).not.toContain('Formation');
+    expect(el().querySelector('[data-id="dragon-phoenix"]')).toBeNull();
   });
 });

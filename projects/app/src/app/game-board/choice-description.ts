@@ -1,5 +1,5 @@
 import { Action, ChoiceOption, GameState, PendingChoice, Player, Seat } from 'engine';
-import { abilityName, cardDisplayData, choicePromptText, generalDisplayData, seatPickText } from 'content';
+import { abilityName, cardDisplayData, choicePromptText, generalDisplayData, isFormationCallChoice, seatPickText } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, seatForce, generalDisplayName, seatName, suitLabel } from '../labels';
 import type { MessageKey } from '../i18n/messages';
@@ -56,6 +56,12 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'surrender-heal': { key: 'choice.label.surrenderHeal', params: () => ({}) },
   'surrender-damage': { key: 'choice.label.surrenderDamage', params: () => ({}) },
   'defense-recover': { key: 'choice.label.defenseRecover', params: () => ({}) },
+  'join-main': { key: 'choice.label.joinMain', params: () => ({}) },
+  'join-deputy': { key: 'choice.label.joinDeputy', params: () => ({}) },
+  decline: { key: 'choice.label.refuse', params: () => ({}) },
+  done: { key: 'choice.label.done', params: () => ({}) },
+  'look-hand': { key: 'choice.label.lookAtHand', params: () => ({}) },
+  'look-generals': { key: 'choice.label.lookAtGenerals', params: () => ({}) },
 };
 
 // The language's wording of a label the engine sent, found from its English text alone (the
@@ -119,16 +125,47 @@ const cardName = (definitionId: string, tr: Translator) => cardDisplayData(defin
 const chooseCardTo = (tr: Translator, verb: PendingChoice['verb'], from: string | null): string =>
   from === null ? tr(`choice.cardTo.${verb}` as const) : tr(`choice.cardTo.${verb}.from` as const, { seat: from });
 
+// "These are Seat 1's hand cards": whose cards or face-down Generals a secret look shows.
+function lookPrompt(options: readonly ChoiceOption[], seat: string, tr: Translator): string {
+  const generals = options.filter((o) => o.shows.kind === 'general').length;
+  if (generals > 0) return tr(generals > 1 ? 'choice.look.generals' : 'choice.look.general', { seat });
+  return tr(options.some((o) => o.shows.kind === 'card') ? 'choice.look.hand' : 'choice.look.emptyHand', { seat });
+}
+
+// A skill's secret look at another seat's hand or Generals (Noble Candour), told by its kind and by the skill's own words
+// for a pick among the cards shown. Null for any other choice.
+function describeSkillLook(state: GameState, choice: PendingChoice, tr: Translator): ChoiceDescription | null {
+  const { reason } = choice;
+  if (reason.kind !== 'ability' || !reason.targetSeatId || !choice.secret) return null;
+  const title = abilityDisplayName(reason.abilityId, tr);
+  const done = tr('choice.label.done');
+  // Its target looks at the owner's hand.
+  if (choice.look && reason.targetSeatId === choice.seatId) return { title, prompt: tr('choice.look.shown', { seat: seatName(state.players, reason.owner.seatId, tr) }), confirmLabel: done };
+  const shown = lookPrompt(choice.options, seatName(state.players, reason.targetSeatId, tr), tr);
+  if (choice.look) return { title, prompt: shown, confirmLabel: done };
+  const may = choice.options.some((o) => o.shows.kind === 'card') ? choicePromptText(`${reason.abilityId}/cards`, localeOf(tr)) : null;
+  if (!may) return null;
+  const pickable = choice.options.some((o) => o.shows.kind === 'card' && !o.disabled);
+  return pickable ? { title, prompt: `${shown}. ${may}`, confirmLabel: tr('choice.confirm.choose') } : { title, prompt: shown, confirmLabel: done };
+}
+
 // What the Choice window says, read off the pending choice. Null unless the
 // viewer is the one choosing.
 export function describeChoice(state: GameState, viewerSeatId: string, tr: Translator = englishTranslator): ChoiceDescription | null {
   const choice = state.pendingChoice;
   if (!choice || choice.seatId !== viewerSeatId) return null;
+  // A formation call: the caller is named, and nothing tells what may be answered.
+  if (choice.reason.kind === 'ability' && isFormationCallChoice(choice)) {
+    const seat = seatName(state.players, choice.reason.owner.seatId, tr);
+    return { title: tr('choice.formationCall.title'), prompt: tr('choice.formationCall.prompt', { seat }), confirmLabel: tr('choice.confirm.choose') };
+  }
   // A claim to believe or doubt (Bewilder).
   if (choice.reason.kind === 'ability' && choice.reason.cardId && choice.verb === 'pick') {
     const claimer = seatName(state.players, choice.reason.owner.seatId, tr);
     return { title: abilityDisplayName(choice.reason.abilityId, tr), prompt: tr('choice.claim', { claimer, card: cardName(choice.reason.cardId, tr) }), confirmLabel: tr('choice.confirm.choose') };
   }
+  const skillLook = describeSkillLook(state, choice, tr);
+  if (skillLook) return skillLook;
   // A skill's take from, or discard of, another seat's card (Feedback, Sudden Attack).
   if (choice.reason.kind === 'ability' && (choice.verb === 'take' || choice.verb === 'discard')) {
     const from = choice.reason.targetSeatId ? seatName(state.players, choice.reason.targetSeatId, tr) : null;
@@ -169,14 +206,8 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
   // A Tool's secret look at another seat (Ascertain): what to look at, then the cards or the General shown.
   if (choice.verb === 'pick' && choice.secret && targetSeatId && targetSeatId !== viewerSeatId) {
     const seat = seatName(state.players, targetSeatId, tr);
-    const shows = choice.options.map((o) => o.shows.kind);
-    const prompt = shows.includes('general')
-      ? tr('choice.look.general', { seat })
-      : shows.includes('card')
-        ? tr('choice.look.hand', { seat })
-        : choice.options.every((o) => o.id === 'done')
-          ? tr('choice.look.emptyHand', { seat })
-          : tr('choice.look.pick', { seat });
+    const picking = choice.options.some((o) => o.shows.kind === 'label' && o.id !== 'done');
+    const prompt = picking ? tr('choice.look.pick', { seat }) : lookPrompt(choice.options, seat, tr);
     // Its second stage (the choice id `ascertain-look-…`) only shows what was picked, closed with Done.
     const looking = choice.id.startsWith('ascertain-look-');
     return { title: cardName(card.as, tr), prompt, confirmLabel: tr(looking ? 'choice.label.done' : 'choice.confirm.choose') };

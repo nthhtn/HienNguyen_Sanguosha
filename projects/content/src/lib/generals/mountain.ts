@@ -12,6 +12,7 @@ import { suitOf } from '../shared/suits';
 import { awakeningAtTurnStart, isAwakened } from '../shared/awaken';
 import { competeStart, competeStep } from '../shared/compete';
 import { seatForce } from '../shared/force';
+import { freeSlotSeats } from '../shared/equipment';
 import { farmCount, stashMove } from '../shared/farm';
 import { formSkillOptions } from '../shared/forms';
 import { abilityName, generalTextData } from '../display';
@@ -77,6 +78,7 @@ const takeableSeats = (state: GameState, seatId: string) => otherLivingSeatIds(s
 // delayed Tool to another seat. Each is offered only when it can matter.
 export const cleverChange: SkillDefinition = {
   id: 'clever-change',
+  skipsPlayPhase: true,
   triggers: [
     // Judgment: asked as the turn starts (the Judgment Phase judges on entry).
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
@@ -273,6 +275,7 @@ export const pleasure: SkillDefinition = {
 // extra turn; the order resumes after you.
 export const decentralization: SkillDefinition = {
   id: 'decentralization',
+  skipsPlayPhase: true,
   triggers: [
     on<PhaseChangedEvent>('after:PhaseChangedEvent', {
       condition: (state, event, owner) => event.phase === 'Play' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && otherLivingSeatIds(state, owner.seatId).length > 0,
@@ -489,13 +492,8 @@ export const takeover: SkillDefinition = {
 
 // ── Zhang Zhao and Zhang Hong ──────────────────────────────────────────────
 
-// The seats whose slot for `card` is empty, other than `seatId`.
-const freeSlotSeats = (state: GameState, seatId: string, card: CardInstance) => {
-  const slot = equipSlotOf(card.definitionId);
-  return slot ? otherLivingSeatIds(state, seatId).filter((id) => !cardsIn(state, seatOf(state, id)!.equipped.zoneId).some((w) => equipSlotOf(w.definitionId) === slot)) : [];
-};
 const equipmentInHand = (state: GameState, seatId: string, registry: ContentRegistry) =>
-  handOf(state, seatId).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment' && freeSlotSeats(state, seatId, c).length > 0);
+  handOf(state, seatId).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment' && freeSlotSeats(state, seatId, c, registry).length > 0);
 
 // Direct Instruction (active, any number of times in your Play Phase): place an
 // equipment card from your hand in another seat's empty slot, then draw 1.
@@ -514,11 +512,11 @@ export const directInstruction: SkillDefinition = {
       }),
     ],
   },
-  onStep: (state, step) => {
+  onStep: (state, step, registry) => {
     const { owner } = step;
     const card = handOf(state, owner.seatId).find((c) => c.instanceId === picked(step)[0]);
     if (!card) return [];
-    const seats = freeSlotSeats(state, owner.seatId, card);
+    const seats = freeSlotSeats(state, owner.seatId, card, registry);
     return seats.length === 0
       ? []
       : [

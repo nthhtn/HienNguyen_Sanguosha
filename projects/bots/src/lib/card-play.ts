@@ -28,13 +28,14 @@ export function wineWorthPlaying(shaTarget: Seat | undefined): boolean {
   return !!shaTarget && shaTarget.combinedHp <= 2;
 }
 
-// R3: worth of a weapon or armor within its slot (higher is better). Crossbow lifts the Sha limit, which this bot uses.
+// R3: worth of a weapon or armor within its slot (higher is better). A weapon counts its range, except Crossbow, which lifts
+// the Sha limit (this bot uses it), and Dragon Phoenix, which costs a Sha's target cards.
 const ARMOR_ORDER = ['iron-armor', 'eight-trigrams', 'silver-lion', 'breastplate', 'black-shield', 'wood-armor'];
-const CROSSBOW_VALUE = 4;
+const WEAPON_VALUES: ReadonlyMap<string, number> = new Map([['crossbow', 4], ['dragon-phoenix', 3]]);
 
 function equipValue(registry: ContentRegistry, definitionId: string): number {
   const definition = registry.cards.get(definitionId);
-  if (definition?.equipSlot === 'weapon') return definitionId === 'crossbow' ? CROSSBOW_VALUE : (definition.weaponRange ?? 1);
+  if (definition?.equipSlot === 'weapon') return WEAPON_VALUES.get(definitionId) ?? definition.weaponRange ?? 1;
   if (definition?.equipSlot === 'armor') {
     const index = ARMOR_ORDER.indexOf(definitionId);
     return index < 0 ? 0 : ARMOR_ORDER.length - index;

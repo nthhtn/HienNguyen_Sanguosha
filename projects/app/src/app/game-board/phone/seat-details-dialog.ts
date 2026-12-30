@@ -2,8 +2,8 @@ import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
-import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL } from 'content';
+import { CardInstance, ContentRegistry, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
+import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL, notedSkillLines, type NotedSkillLine, skillNotes, skillNotesOn } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
 import { I18n } from '../../i18n/i18n.service';
@@ -14,6 +14,8 @@ import { CardInfoDialog, CardInfoDialogData } from '../card-info-dialog';
 import { GeneralInfoDialog, GeneralInfoDialogData } from '../general-info-dialog';
 import { PlayingCard } from '../playing-card';
 import { RoleBadge } from '../role-badge';
+import { SkillStates } from '../../skill-states';
+import { StrengthenedSkills } from '../../strengthened-skills';
 import { lubuForm, seatPortraitGeneralId } from '../lubu-form';
 import { shownSlots, SLOT_ICONS, treasureName, underCountText, wornTreasure } from '../equip-slots';
 import { TreasureCardsDialog, openTreasureCards } from '../treasure-cards-dialog';
@@ -21,6 +23,7 @@ import { TreasureCardsDialog, openTreasureCards } from '../treasure-cards-dialog
 // The live state (the board's visible, redacted state) and the seat to show. A signal, so the window follows the game.
 export interface SeatDetailsData {
   state: Signal<GameState>;
+  registry: ContentRegistry;
   seatId: string;
   // The seat whose board this is, so its own role reads "Your Role".
   viewerSeatId?: string | null;
@@ -36,7 +39,7 @@ interface CardSection {
 // with each General and card opening its existing info window. It shows only what the visible state holds.
 @Component({
   selector: 'app-seat-details-dialog',
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, MatIconModule, PlayingCard, RoleBadge, TPipe],
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButtonModule, MatIconModule, PlayingCard, RoleBadge, SkillStates, StrengthenedSkills, TPipe],
   template: `
     @if (seat(); as seat) {
       <h2 mat-dialog-title [attr.data-force]="force()">{{ name() }}</h2>
@@ -66,8 +69,18 @@ interface CardSection {
                   <img class="portrait" [src]="g.url" alt="" />
                   <span class="text">
                     <span class="general-name">{{ g.name }}</span>
-                    @for (skill of g.skills; track skill) {
-                      <span class="skill">{{ skill }}</span>
+                    @for (skill of g.skills; track skill.name) {
+                      <span class="skill" [class.lost]="skill.states.includes('lost')">{{ skill.name }}<app-skill-states [states]="skill.states" /></span>
+                      <!-- The names are enough for the others, whose text is in the General's window. -->
+                      @if (skill.states.includes('strengthened')) {
+                        <span class="skill-text">{{ skill.text }}</span>
+                        @if (skill.addedText; as added) {
+                          <span class="skill-text">{{ added }}</span>
+                        }
+                      }
+                      @if (skill.strengthens; as stronger) {
+                        <app-strengthened-skills class="skill-text" [class.lost]="skill.states.includes('lost')" [skills]="stronger" />
+                      }
                     }
                   </span>
                 </button>
@@ -158,6 +171,8 @@ interface CardSection {
     .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .general-name { font-size: 14px; font-weight: 600; }
     .skill { font-size: 14px; color: var(--mat-sys-on-surface-variant); }
+    .skill-text { font-size: 14px; }
+    .lost { opacity: 0.6; }
     h3 { margin: 8px 0 4px; font-size: 14px; font-weight: 600; }
     .card {
       display: block; width: 100%; min-height: 44px; margin-bottom: 4px; padding: 4px 10px; text-align: left;
@@ -203,6 +218,7 @@ export class SeatDetailsDialog {
     const states: string[] = [];
     const form = lubuForm(seat);
     if (form) states.push(t(form === 'enraged' ? 'seat.lubuForm.enraged' : 'seat.lubuForm.divine'));
+    if (seat.generals?.main.lord) states.push(t('seat.lord'));
     if (seat.eliminated) states.push(t('seat.eliminated'));
     else if (seat.retreat) {
       const n = seat.retreat.turnsLeft;
@@ -215,6 +231,9 @@ export class SeatDetailsDialog {
     else for (const slot of seat.silencedSlots ?? []) states.push(t(slot === 'main' ? 'seat.noSkillsMain' : 'seat.noSkillsDeputy'));
     return states;
   });
+
+  // What the game has done to the seat's skills.
+  private readonly notes = computed(() => skillNotes(this.state(), this.data.seatId, this.data.registry));
 
   protected readonly generals = computed(() => {
     const seat = this.seat();
@@ -278,7 +297,8 @@ export class SeatDetailsDialog {
 
   protected openGeneral(generalDefinitionId: string, portraitId: string, slot: 'main' | 'deputy'): void {
     const gainedSkillIds = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId);
-    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId, gainedSkillIds }, width: 'min(92vw, 520px)' });
+    const notes = skillNotesOn(this.notes(), slot);
+    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId, gainedSkillIds, skillNotes: notes }, width: 'min(92vw, 520px)' });
   }
 
   protected openCard(card: CardInstance, name: string): void {
@@ -293,9 +313,12 @@ export class SeatDetailsDialog {
     const form = chosen
       ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, locale)?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, locale) })
       : null;
-    if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as string[], form };
+    if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as NotedSkillLine[], form };
     const display = generalDisplayData(id, locale);
     const portraitId = this.seat() ? seatPortraitGeneralId(this.seat()!, id) : id;
+    // A printed skill tied to the other slot does not exist in this one.
+    const printed = (display?.skills ?? []).filter((s) => !s.slotOnly || s.slotOnly === slot);
+    const gained = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? []);
     return {
       slot,
       id,
@@ -303,7 +326,7 @@ export class SeatDetailsDialog {
       hidden: false,
       url: generalSkinUrl(portraitId, this.artSets.choice()),
       name: display?.name ?? generalDisplayName(id, this.i18n.translator),
-      skills: [...(display?.skills ?? []), ...(this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? [])].map((s) => s.name),
+      skills: notedSkillLines([...printed, ...gained], skillNotesOn(this.notes(), slot), locale),
       form,
     };
   }

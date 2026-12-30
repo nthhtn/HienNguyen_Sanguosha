@@ -382,6 +382,28 @@ describe('redactStateForSeat: ability keys in `acted` lists and use counters (fi
     expect(forB).toContain('seat-b:main:refusing-death');
   });
 
+  it('masks the `acted` key of a skill whose id has a colon (a Kingdom Wars variant)', () => {
+    const state = makeState();
+    state.resolutionQueue = [{ ...dying(), acted: ['seat-b:main:kingdomWars:decoy'] }] as unknown as GameState['resolutionQueue'];
+    const [forA, forB] = views(state);
+    expect(forA).toContain('"seat-b:main:hidden"');
+    expect(forB).toContain('seat-b:main:kingdomWars:decoy');
+  });
+
+  it('masks the skill that a queued reveal is for while nothing else names it, and no longer once that General is shown', () => {
+    const state = makeState();
+    state.resolutionQueue = [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'main', forAbilityId: 'roar' }];
+    const before = JSON.stringify(state);
+    const [forA, forB] = views(state);
+    expect(forA).not.toContain('roar');
+    expect(forA).toContain('"forAbilityId":"hidden"');
+    expect(forB).toContain('"forAbilityId":"roar"');
+    expect(JSON.stringify(state)).toBe(before);
+    const seatB = state.seats.find((s) => s.id === 'seat-b')!;
+    const shown = { ...state, seats: state.seats.map((s) => (s === seatB ? { ...s, generals: { ...s.generals!, main: { ...s.generals!.main, revealed: true } } } : s)) };
+    expect(views(shown)[0]).toContain('"forAbilityId":"roar"');
+  });
+
   it('masks the use counter key in a cancellable active skill’s onSelect', () => {
     const state = makeState();
     const benevolence = { ...owner, skillId: 'benevolence' };
@@ -772,5 +794,142 @@ describe('an alliance mark', () => {
 
   it('stays for the owner of the hand and of the secret pile', () => {
     expect(markedIds(redactStateForSeat(markedState(), 'seat-a'))).toEqual(['card-1', 'card-5', 'card-6', 'card-7']);
+  });
+});
+
+describe('redactStateForSeat: bare ids of hidden cards', () => {
+  const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'aid' };
+  const reason = { kind: 'ability', owner, abilityId: 'aid' };
+  // seat-b has chosen card-2 of its hand; card-6 lies face up.
+  const step = { kind: 'SkillStepEffect', owner, step: 'place', data: { card: 'card-2', cards: ['card-2', 'card-6'], worn: 'card-6', target: 'seat-a' } };
+  const move = (cardInstanceId: string) => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId: 'equip-a' });
+  const selection = {
+    id: 'sel-1', seatId: 'seat-b', reason, of: 'seats', eligibleIds: ['seat-a'], min: 1, max: 1,
+    then: { kind: 'skill-step', step }, onCancel: [move('card-3')], onSelect: [],
+  };
+
+  it('leaves none in what another seat’s selection leads to; its own view keeps them', () => {
+    const state = { ...makeState(), pendingSelection: selection } as unknown as GameState;
+    const before = JSON.stringify(state);
+    const forA = redactStateForSeat(state, 'seat-a').pendingSelection!;
+    expect(forA.then).toMatchObject({ kind: 'skill-step', step: { step: 'place', data: { card: 'hidden', cards: ['card-6'], worn: 'card-6', target: 'seat-a' } } });
+    expect(forA.onCancel).toEqual([move('hidden')]);
+    expect(forA.eligibleIds).toEqual(['seat-a']);
+    expect(redactStateForSeat(state, 'seat-b').pendingSelection).toEqual(selection);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('leaves none in another seat’s choice: its options, their effects and the picks they open', () => {
+    const card = { instanceId: 'card-3', definitionId: 'peach', suit: 'club', rank: 9 };
+    const choice = {
+      id: 'choice-1', seatId: 'seat-b', reason, verb: 'pick',
+      options: [
+        { id: 'card-3', shows: { kind: 'card', card }, effects: [move('card-3')] },
+        { id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'OpenSelectionEffect', selection: { ...selection, of: 'cards', eligibleIds: ['card-2', 'card-6'] } }] },
+      ],
+    };
+    const state = { ...makeState(), pendingChoice: choice } as unknown as GameState;
+    const forA = JSON.stringify(redactStateForSeat(state, 'seat-a').pendingChoice);
+    expect(forA).not.toMatch(/card-[23]/);
+    expect(forA).toContain('"eligibleIds":["card-6"]');
+    expect(redactStateForSeat(state, 'seat-b').pendingChoice).toEqual(choice);
+  });
+
+  it('leaves none in the queue', () => {
+    const state = { ...makeState(), resolutionQueue: [move('card-2'), move('card-6'), step] } as unknown as GameState;
+    expect(redactStateForSeat(state, 'seat-a').resolutionQueue).toMatchObject([move('hidden'), move('card-6'), { data: { card: 'hidden', cards: ['card-6'] } }]);
+    expect(redactStateForSeat(state, 'seat-b').resolutionQueue).toEqual(state.resolutionQueue);
+  });
+});
+
+describe('redactStateForSeat: a hidden skill id that stands inside a longer known one', () => {
+  const ownerOf = (seatId: string, slot: 'main' | 'deputy', skillId: string) => ({ kind: 'general' as const, seatId, slot, skillId });
+  const asked = (owner: ReturnType<typeof ownerOf>) => ({ kind: 'ChoiceMadeEvent', seatId: owner.seatId, reason: { kind: 'ability', owner, abilityId: owner.skillId }, verb: 'use', shows: { kind: 'decline' } });
+
+  // seat-b's hidden Main was asked about `short`; seat-c's shown Main uses `long`.
+  function tableOf(short: string, long: string): GameState {
+    const state = makeState();
+    const seatC = createSeat('seat-c', 2, 'Wei', 'general-u', 'general-v', () => 4);
+    seatC.generals!.main.revealed = true;
+    const user = ownerOf('seat-c', 'main', long);
+    return {
+      ...state,
+      seats: [...state.seats, seatC],
+      log: [
+        asked(ownerOf('seat-b', 'main', short)),
+        { kind: 'AbilityUsedEvent', owner: user, abilityId: long, outcome: 'used' },
+        { kind: 'SkillGainedEvent', seatId: 'seat-c', skillId: long },
+        { kind: 'CardPlayedEvent', seatId: 'seat-c', card: { as: 'steal', colour: 'black', physical: [], via: { owner: user, abilityId: long, conversionId: long } }, targets: [] },
+      ],
+      pendingChoice: {
+        id: `ask-${long}-seat-c-4`, seatId: 'seat-c', reason: { kind: 'ability', owner: user, abilityId: long }, verb: 'use',
+        options: [{ id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'IncrementEffect', scope: 'turn', key: `seat-c/main/${long}`, by: 1 }, { kind: 'SetTurnFlagEffect', flag: `${long}:card-1` }] }],
+      },
+      resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-c', order: [], rescueCardIds: { any: [], self: [] }, acted: [`seat-c:main:${long}`, `seat-b:main:${short}`] }],
+    } as unknown as GameState;
+  }
+
+  it.each([
+    ['raid', 'kingdomWars:swift-raid'],
+    ['wine', 'strong-wine'],
+    ['wine', 'wine-poems'],
+  ])('hides %s and leaves %s whole everywhere', (short, long) => {
+    const state = tableOf(short, long);
+    const view = redactStateForSeat(state, 'seat-a');
+    expect(JSON.stringify(view.log[0])).not.toContain(short);
+    expect(view.log.slice(1)).toEqual(state.log.slice(1));
+    expect(view.pendingChoice).toEqual(state.pendingChoice);
+    expect(view.resolutionQueue![0]).toMatchObject({ acted: [`seat-c:main:${long}`, 'seat-b:main:hidden'] });
+    expect(redactEventsForSeat(state, state.log, 'seat-a')).toEqual(view.log);
+  });
+
+  it('still masks a string that holds the hidden id itself, beside the longer one too', () => {
+    const state = tableOf('raid', 'kingdomWars:swift-raid');
+    state.resolutionQueue = [{ kind: 'SetTurnFlagEffect', flag: 'raid:kingdomWars:swift-raid/raid-1' }] as unknown as GameState['resolutionQueue'];
+    expect(redactStateForSeat(state, 'seat-a').resolutionQueue).toEqual([{ kind: 'SetTurnFlagEffect', flag: 'hidden:kingdomWars:swift-raid/hidden-1' }]);
+  });
+
+  it('masks a conversion of a hidden skill in its step’s data and in the pick’s id', () => {
+    const state = makeState();
+    const owner = ownerOf('seat-b', 'main', 'bewilder');
+    state.pendingSelection = {
+      id: 'convert-bewilder-wine-seat-b-3', seatId: 'seat-b', reason: { kind: 'ability', owner, abilityId: 'bewilder' }, of: 'cards', eligibleIds: [], min: 1, max: 1, onCancel: [],
+      then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner, step: 'claim', data: { as: 'wine', conversionId: 'bewilder-wine', targets: [] } } },
+    } as unknown as GameState['pendingSelection'];
+    expect(JSON.stringify(redactStateForSeat(state, 'seat-a'))).not.toContain('bewilder');
+  });
+});
+
+describe('a logged pick of cards the viewer cannot see', () => {
+  const owner = { kind: 'general' as const, seatId: 'seat-b', slot: 'main' as const, skillId: 'aid' };
+  // seat-b picked card-2 of its hand and card-6, which lies face up.
+  const picked = { kind: 'SelectionMadeEvent', seatId: 'seat-b', reason: { kind: 'ability', owner, abilityId: 'aid' }, of: 'cards', ids: ['card-2', 'card-6'] } as EngineEvent;
+  const idsFor = (state: GameState, seatId: string) => {
+    const [inLog] = redactStateForSeat(state, seatId).log;
+    const [sent] = redactEventsForSeat(state, state.log, seatId);
+    expect(sent).toEqual(inLog);
+    return (inLog as { ids: string[] }).ids;
+  };
+
+  it('hides the hidden card’s id and keeps the count, in the log and in the events sent', () => {
+    const state: GameState = { ...makeState(), log: [picked] };
+    const before = JSON.stringify(state);
+    expect(idsFor(state, 'seat-a')).toEqual(['hidden', 'card-6']);
+    expect(idsFor(state, 'seat-b')).toEqual(['card-2', 'card-6']);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('names the card once it lies face up', () => {
+    const base = makeState();
+    const card = base.zones.find((z) => z.id === 'hand-b')!.cards[0];
+    const zones = base.zones.map((z) => (z.id === 'hand-b' ? { ...z, cards: z.cards.slice(1) } : z.id === 'discard-pile' ? { ...z, cards: [...z.cards, card] } : z));
+    // Seen hidden first: what an earlier view remembered must not stick.
+    expect(idsFor({ ...base, log: [picked] }, 'seat-a')).toEqual(['hidden', 'card-6']);
+    expect(idsFor({ ...base, zones, log: [picked] }, 'seat-a')).toEqual(['card-2', 'card-6']);
+  });
+
+  it('leaves a pick of seats alone', () => {
+    const state: GameState = { ...makeState(), log: [{ ...picked, of: 'seats', ids: ['seat-a'] } as EngineEvent] };
+    expect(idsFor(state, 'seat-a')).toEqual(['seat-a']);
   });
 });

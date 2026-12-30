@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, CardZone, GameState, Seat } from 'engine';
-import { generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
+import { buildContentRegistry, generalDisplayData, strengthenedSkillText, generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
 import { GeneralInfoDialog } from '../general-info-dialog';
 import { TreasureCardsDialog } from '../treasure-cards-dialog';
@@ -10,6 +10,7 @@ import { SeatDetailsDialog, SeatDetailsData } from './seat-details-dialog';
 import { testSeat } from './phone.testing';
 import { provideFakeArtSets } from '../../art-sets.testing';
 
+const registry = buildContentRegistry();
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 7 });
 
 function state(seat: Seat, equip: CardInstance[] = [], judgment: CardInstance[] = []): GameState {
@@ -42,7 +43,7 @@ describe('SeatDetailsDialog', () => {
     const close = jest.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2', viewerSeatId } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: live, registry, seatId: 'seat-2', viewerSeatId } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MatDialog, useValue: { open } },
       ],
@@ -62,10 +63,65 @@ describe('SeatDetailsDialog', () => {
     expect(main.querySelectorAll('.skill').length).toBeGreaterThan(0);
   });
 
+  it('leaves out a skill tied to the slot the General is not in, though its line has another name than the skill', () => {
+    // Zhang Fei's Kingdom Wars line reads "Berserk", while the skill he plays is Identity's Roar.
+    const roar = buildContentRegistry().generals.get('kingdomWars:zhang-fei')!.skills.find((skill) => skill.id === 'roar')!;
+    const zhangFei = revealed({ generals: { main: { generalDefinitionId: 'kingdomWars:zhang-fei', revealed: true }, deputy: { generalDefinitionId: 'hidden', revealed: false } } });
+    const names = () => [...render(state(zhangFei)).el.querySelectorAll('.general[data-slot="main"] .skill')].map((s) => s.textContent!.trim());
+    try {
+      roar.slotOnly = 'main';
+      expect(names()).toEqual(['Berserk']);
+      TestBed.resetTestingModule();
+      roar.slotOnly = 'deputy';
+      expect(names()).toEqual([]);
+    } finally {
+      delete roar.slotOnly;
+    }
+  });
+
   it('opens the General info window from a revealed General', () => {
     const { el, open } = render(state(revealed()));
     (el.querySelector('.general[data-slot="main"] button.open-general') as HTMLButtonElement).click();
-    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao', portraitId: 'cao-cao', gainedSkillIds: [] } }));
+    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: { generalDefinitionId: 'cao-cao', portraitId: 'cao-cao', gainedSkillIds: [], skillNotes: [] } }));
+  });
+
+  describe('a Lord’s table', () => {
+    const LORD = 'kingdomWars:lord-liu-bei';
+    const seatWith = (main: string, extra: Partial<Seat> = {}) =>
+      revealed({ kingdom: 'Shu', allegiance: 'kingdom', generals: { main: { generalDefinitionId: main, revealed: true, ...(main === LORD ? { lord: true as const } : {}) }, deputy: { generalDefinitionId: 'hidden', revealed: false } }, ...extra });
+    const withLord = (seat: Seat): GameState => ({ ...state(seat), seats: [seat, { ...seatWith(LORD), id: 'seat-1', index: 1 }] });
+    const row = (el: HTMLElement, name: string) => [...el.querySelectorAll('.skill')].find((s) => s.textContent!.startsWith(name))!;
+    const tags = (el: Element) => [...el.querySelectorAll('.state')].map((s) => s.textContent!.trim());
+
+    it('shows the stronger text and its tag on a member', () => {
+      const { el, open } = render(withLord(seatWith('kingdomWars:guan-yu')));
+      expect(tags(row(el, 'Warrior Saint'))).toEqual(['Five Tigers Banner']);
+      expect(el.querySelector('.skill-text')!.textContent).toBe(strengthenedSkillText('fighting-saint', 'en'));
+      (el.querySelector('.general[data-slot="main"] button.open-general') as HTMLButtonElement).click();
+      expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: expect.objectContaining({ skillNotes: [{ skillId: 'fighting-saint', state: 'strengthened' }] }) }));
+    });
+
+    it('shows Fearsome Archer’s printed text and what is added to it', () => {
+      const { el } = render(withLord(seatWith('kingdomWars:huang-zhong')));
+      expect([...el.querySelectorAll('.skill-text')].map((s) => s.textContent)).toEqual([generalDisplayData('kingdomWars:huang-zhong')!.skills[0].text, strengthenedSkillText('strong-bow', 'en')]);
+    });
+
+    it('calls the Lord so, and lists the skills he strengthens', () => {
+      const { el } = render(state(seatWith(LORD)));
+      expect(el.textContent).toContain('Lord');
+      expect(el.querySelectorAll('app-strengthened-skills .stronger')).toHaveLength(5);
+    });
+
+    it('follows the game: Used once the Edict is used, Lost on the skill it cost', () => {
+      const { el, live, fixture } = render(state(seatWith(LORD)));
+      expect(tags(row(el, 'Stirring Edict'))).toEqual([]);
+      live.set(state(seatWith(LORD, { marks: { 'stirring-edict-used': 1 }, lostSkills: [{ slot: 'main', skillId: 'kingdomWars:bestowed-command' }], gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:benevolence' }] })));
+      fixture.detectChanges();
+      expect(tags(row(el, 'Stirring Edict'))).toEqual(['Used']);
+      expect(tags(row(el, 'Bestowed Command'))).toEqual(['Lost']);
+      expect(row(el, 'Bestowed Command').classList).toContain('lost');
+      expect(row(el, 'Benevolence')).toBeDefined();
+    });
   });
 
   it('shows a hidden General as Hidden, with no button and no skills', () => {
@@ -224,7 +280,7 @@ describe('SeatDetailsDialog art sets', () => {
     TestBed.configureTestingModule({
       providers: [
         ...provideFakeArtSets(),
-        { provide: MAT_DIALOG_DATA, useValue: { state: live, seatId: 'seat-2' } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: live, registry, seatId: 'seat-2' } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close: jest.fn() } },
         { provide: MatDialog, useValue: { open: jest.fn() } },
       ],
@@ -240,7 +296,7 @@ describe('SeatDetailsDialog in an Identity game', () => {
   function render(seat: Seat, viewerSeatId?: string) {
     TestBed.configureTestingModule({
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state: signal(state(seat)), seatId: seat.id, viewerSeatId } satisfies SeatDetailsData },
+        { provide: MAT_DIALOG_DATA, useValue: { state: signal(state(seat)), registry, seatId: seat.id, viewerSeatId } satisfies SeatDetailsData },
         { provide: MatDialogRef, useValue: { close: jest.fn() } },
         { provide: MatDialog, useValue: { open: jest.fn() } },
       ],

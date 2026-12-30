@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { GameState } from 'engine';
+import { GameState, ContentRegistry } from 'engine';
 import { I18n } from '../../i18n/i18n.service';
 import { TPipe } from '../../i18n/t.pipe';
 import { Layout } from '../../layout.service';
@@ -87,6 +87,7 @@ import { PlayingCard } from '../playing-card';
 export class PhoneCentreBand {
   protected readonly anchor = anchor;
   readonly state = input.required<GameState>();
+  readonly registry = input.required<ContentRegistry>();
   readonly viewerSeatId = input<string | null>(null);
 
   protected readonly layout = inject(Layout);
@@ -98,7 +99,7 @@ export class PhoneCentreBand {
   // The newest action, in the Action History's wording.
   protected readonly latest = computed(() => {
     const s = this.state();
-    const newest = actionHistory(s.log, s.zones, s.players, s.seats, this.i18n.translator).find((entry) => entry.kind === 'action');
+    const newest = actionHistory(s.log, s.zones, this.registry(), s.players, s.seats, this.i18n.translator).find((entry) => entry.kind === 'action');
     return newest?.kind === 'action' ? newest.text : null;
   });
   // Only the newest card turned up, not all of them (spec 3e).

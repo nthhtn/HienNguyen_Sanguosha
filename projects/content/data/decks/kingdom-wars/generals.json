@@ -29,6 +29,44 @@
       }
     },
     {
+      "id": "lord-liu-bei",
+      "name": "Lord Liu Bei",
+      "nameZh": "君·刘备",
+      "force": "shu",
+      "title": "Dragon over Shu Han",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "lordOf": "liu-bei",
+      "skills": [
+        {
+          "name": "Reign of Zhangwu",
+          "nameZh": "章武",
+          "text": "Compulsory. When Dragon Phoenix enters the discard pile or another player's equipment, you take it. When you lose it, show it and put it at the bottom of the draw pile instead, then draw 2 cards."
+        },
+        {
+          "name": "Bestowed Command",
+          "nameZh": "授钺",
+          "text": "Lord skill, compulsory. You hold the Five Tigers Banner: Living Shu players who have these skills use the stronger version."
+        },
+        {
+          "name": "Stirring Edict",
+          "nameZh": "激诏",
+          "text": "Limited. Once per game, when you are dying, you may refill your hand to your max HP and recover to 2 HP. Then you lose Bestowed Command and gain Benevolence."
+        }
+      ],
+      "synergisticPartners": [
+        "Every Shu General"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "zhuge-liang",
       "name": "Elder Zhuge Liang",
       "nameZh": "暮年诸葛亮",
@@ -238,6 +276,73 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/huang-zhong.html",
         "listedUnder": "shu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "jiang-wei",
+      "name": "Jiang Wei",
+      "nameZh": "姜维",
+      "force": "shu",
+      "title": "The Dragon's Mantle",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Instigate",
+          "nameZh": "挑衅",
+          "text": "Once per Play Phase, choose another player who has you in attack range. Unless they use a Sha on you, you discard one of their cards."
+        },
+        {
+          "name": "Heaven's Cover",
+          "nameZh": "天覆",
+          "text": "Main-only, formation skill. During the turn of a player in your formation, you have See Through: You may use a black hand card as Wuxie."
+        },
+        {
+          "name": "Inherited Will",
+          "nameZh": "遗志",
+          "text": "Deputy-only. This General counts half an HP less. You have Star Gazing; if your Main General already has it, that one always looks at 5 cards."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "Instigate is the same. Heaven's Cover and Inherited Will replace the awakened skill.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "jiang-wan-and-fei-yi",
+      "name": "Jiang Wan & Fei Yi",
+      "nameZh": "蒋琬&费祎",
+      "force": "shu",
+      "title": "Pillars of the State",
+      "maxHp": 3,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Quiet Growth",
+          "nameZh": "生息",
+          "text": "When your Play Phase ends, if you dealt no damage during it, you may draw 2 cards."
+        },
+        {
+          "name": "Keep the Realm",
+          "nameZh": "守成",
+          "text": "After a player of your Kingdom loses their last hand card outside their own turn, you may have them draw 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Wang Ping 王平"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-28"
       }
     },
     {
@@ -525,7 +630,9 @@
           "text": "At the end phase of your turn, you can draw three cards, then you stack your character cards."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Cao Hong 曹洪"
+      ],
       "differenceFromNormal": "The ability description of “Entrenched” has been changed from “flip your character card” to “stack your character cards” to reflect the new execution for \"skip a turn\". Essentially, the ability works the same way.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/cao-ren.html",
@@ -773,6 +880,73 @@
       }
     },
     {
+      "id": "deng-ai",
+      "name": "Deng Ai",
+      "nameZh": "邓艾",
+      "force": "wei",
+      "title": "Warrior Gaining Strength",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Military Farm",
+          "nameZh": "屯田",
+          "text": "After you lose cards outside your turn, you may judge. If the result is not a heart, put that card on this General as a Farm. Each Farm makes your distance to other players 1 less."
+        },
+        {
+          "name": "Swift Raid",
+          "nameZh": "急袭",
+          "text": "Main-only. This General counts half an HP less. You may use a Farm as Steal."
+        },
+        {
+          "name": "Grain Supply",
+          "nameZh": "资粮",
+          "text": "Deputy-only. After a player of your Kingdom takes damage, you may give them a Farm."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "Military Farm is the same. Swift Raid and Grain Supply replace the awakened skill.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wei",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "cao-hong",
+      "name": "Cao Hong",
+      "nameZh": "曹洪",
+      "force": "wei",
+      "title": "Wei's Lucky General",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Guardian Aid",
+          "nameZh": "护援",
+          "text": "In your End Phase, you may put an Equipment card into a player's equipment area. Then you may discard a card of a player at distance 1 from them."
+        },
+        {
+          "name": "Crane Wing",
+          "nameZh": "鹤翼",
+          "text": "Formation skill. The others in your formation have Flying Shadow: Other players' distance to them is 1 more."
+        }
+      ],
+      "synergisticPartners": [
+        "Cao Ren 曹仁"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wei",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "zhang-he",
       "name": "Zhang He",
       "nameZh": "张郃",
@@ -929,7 +1103,9 @@
           "text": "During your action phase, you can discard a card and select a player. The physical distance between you and that player is viewed as 1 till the end of your turn. Limited to once per phase."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Xu Sheng 徐盛"
+      ],
       "differenceFromNormal": "He is a brand new character specially created for Kingdom Wars.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ding-feng.html",
@@ -985,6 +1161,38 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/huang-gai.html",
         "listedUnder": "wu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "jiang-qin",
+      "name": "Jiang Qin",
+      "nameZh": "蒋钦",
+      "force": "wu",
+      "title": "As Fair as Qi Xi",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Noble Candour",
+          "nameZh": "尚义",
+          "text": "Once per Play Phase, you may show another player your whole hand. Then choose: Look at their hand and you may discard a black card from it; or look at their face-down Generals."
+        },
+        {
+          "name": "Soaring Birds",
+          "nameZh": "鸟翔",
+          "text": "Formation skill. While you are a besieger, a Sha that you or the other besieger uses on the besieged player needs two Shan to dodge."
+        }
+      ],
+      "synergisticPartners": [
+        "Zhou Tai 周泰"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-28"
       }
     },
     {
@@ -1181,6 +1389,33 @@
       }
     },
     {
+      "id": "xu-sheng",
+      "name": "Xu Sheng",
+      "nameZh": "徐盛",
+      "force": "wu",
+      "title": "Iron Arm of Jiang Dong",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Decoy Walls",
+          "nameZh": "疑城",
+          "text": "When a player of your Kingdom becomes the target of a Sha, you may have them draw 1 card, then discard 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Ding Feng 丁奉"
+      ],
+      "differenceFromNormal": "His skill is different from Identity's.",
+      "source": {
+        "url": "https://zhangshenxing.github.io/LTKGeneralList",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "zhang-zhao-and-zhang-hong",
       "name": "Zhang Zhao & Zhang Hong",
       "nameZh": "张昭张纮",
@@ -1226,7 +1461,8 @@
         }
       ],
       "synergisticPartners": [
-        "Sun Quan (Lord)"
+        "Sun Quan (Lord)",
+        "Jiang Qin 蒋钦"
       ],
       "differenceFromNormal": "Nil.",
       "source": {
@@ -1477,6 +1713,36 @@
       }
     },
     {
+      "id": "empress-he",
+      "name": "Empress He",
+      "nameZh": "何太后",
+      "force": "qun",
+      "title": "The Viper of the Court",
+      "maxHp": 3,
+      "gender": "female",
+      "hpFrom": "manual",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Poisoned Wine",
+          "nameZh": "鸩毒",
+          "text": "When another player's Play Phase starts, you may discard a hand card. They count as using Wine, then you deal them 1 damage."
+        },
+        {
+          "name": "Palace Revolt",
+          "nameZh": "戚乱",
+          "text": "After any player's turn ends, if you killed anyone that turn, you may draw 3 cards."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-28"
+      }
+    },
+    {
       "id": "ji-ling",
       "name": "Ji Ling",
       "nameZh": "纪灵",
@@ -1668,6 +1934,33 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/yan-liang-wen-chou.html",
         "listedUnder": "heroes",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "yu-ji",
+      "name": "Yu Ji",
+      "nameZh": "于吉",
+      "force": "qun",
+      "title": "The Haunting Spirit",
+      "maxHp": 3,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "formation",
+      "skills": [
+        {
+          "name": "Thousand Illusions",
+          "nameZh": "千幻",
+          "text": "After a player of your Kingdom takes damage and survives, you may put the top card of the draw pile on this General as an Illusion. If it has the suit of an Illusion already there, discard it. When a player of your Kingdom is the only target of a Basic or Tool card, you may discard an Illusion to cancel that target."
+        }
+      ],
+      "synergisticPartners": [
+        "Zuo Ci 左慈"
+      ],
+      "differenceFromNormal": "His skill is different from Identity's.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-28"
       }
     },
     {

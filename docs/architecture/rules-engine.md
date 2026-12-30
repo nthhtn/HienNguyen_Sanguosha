@@ -67,6 +67,8 @@ down (`combinedMaxHp`). Damage and healing apply to that pool; the rounding
 bonus and the Main and Deputy reveal thresholds are rules in the Guozhan
 mode, not in the engine core.
 
+- **Before halving.** A General whose skill has `halfHpCost` counts 1 lower than its printed HP in that skill's slot. 4 HP with the cost and 4 HP make 7, so 3 max HP.
+- **One place.** `pairMaxHp` and `pairHpSum` ([slotSkills.ts](../../projects/engine/src/lib/skills/slotSkills.ts)) work out the max HP and the sum before halving. The engine, the mode's rounding bonus, the bots and the app all read them, so they agree.
 - **One-General seats.** A seat with no Deputy keeps the same fields: `combinedHp` and `maxCombinedHp` hold its one General's printed HP.
 - **`GrantMaxHpEffect`.** Raises a seat's max HP and its HP by an amount (Identity's Lord bonus). It logs no event.
 
@@ -80,6 +82,46 @@ The engine supports a seat with one General as well as two:
 - **`Seat.role`.** An opaque string a mode may set (Identity's `lord`, `loyalist`, `rebel`, `traitor`); the engine core never reads its meaning, with one exception:
   - **Lord skills.** `lordSkillInert(skill, seat)` (`seatGenerals.ts`) is the single place the engine knows the Lord role. A skill marked `lord` is held only by a seat whose `role` is `lord` (`skillsInPlay`), so in Guozhan, where seats have no role, no Lord skill is held.
 - **`Seat.roleRevealed`.** Set when a role is public: By the mode at setup (the Identity Lord), and by the engine when the seat is eliminated. No event is logged for it.
+
+### Skills tied to one slot
+
+A skill with `slotOnly` exists only while its General is the Main General, or only while it is the Deputy General.
+
+- **`slotSkills(general, slot)`** ([slotSkills.ts](../../projects/engine/src/lib/skills/slotSkills.ts)) lists the skills a General has in a slot. `skillsInPlay`, `heldSkills` and `skillOf` read printed skills through it.
+- **In the other slot** the skill is not offered, fires nothing, has no modifiers and cannot be used to reveal its General.
+- **Not covered.** Skills gained, granted for a turn or taken from a chosen Form are not filtered by slot.
+
+### Formation skills and sieges
+
+A formation skill works through where players sit. `SkillDefinition.formation` is `'row'` (players of one Kingdom side by side) or `'siege'` (both neighbours of a player are of one other Kingdom).
+
+- **In play** (`skillsInPlay`) only while both hold:
+  - Its General is face up. The skill never asks to reveal it.
+  - At least 4 players are alive (`FORMATION_MIN_LIVING`). Players away from the table count, as they are alive.
+- **Who sits where** is content's to say: `formationOf` and `besiegersOf` read it live from the seats, and store nothing.
+  - The eliminated and those away from the table are passed over.
+  - A player who shows no Kingdom is in no formation and cannot be besieged.
+  - An Ambitionist can be besieged, but never besieges.
+
+### The formation call
+
+The owner of a formation skill may call on players who show no Kingdom to reveal a General and join. It is content alone (`withFormationCall`, [formation.ts](../../projects/content/src/lib/shared/formation.ts)): An `active` skill and a step of its own.
+
+1. **The offer.** Once per Play Phase for the seat, whatever number of formation skills it has (`Turn.phaseUses`). There must be someone to ask, and the caller's Kingdom must have room.
+2. **Who is asked.** One player at a time, first on the side after the caller, then on the side before:
+   - **Row:** The first player past the end of the caller's row. If they join, the next one past them.
+   - **Siege:** The player two seats away, when the one between shows another Kingdom or is an Ambitionist.
+3. **The question.** A `PendingChoice` whose id starts with `formation-call/`, marked `secret`:
+   - A player who would join the caller's Kingdom may reveal the Main General, reveal the Deputy General or refuse.
+   - Anyone else, a would-be Ambitionist included, may only refuse. Other seats see no options, so they cannot tell the two apart.
+4. **Joining** queues a normal `RevealGeneralEffect`, with its usual bonuses.
+5. **The next one** is worked out afresh from the state after each answer. A side ends when:
+   - The player asked refuses.
+   - The next seat already shows a Kingdom, or is an Ambitionist.
+   - The next player may not reveal a General now (`revealBlockedFor`).
+6. **The end.** Both sides are done, or the caller can no longer call: Dead, away, the skill out of play, or the Kingdom full.
+
+When the clock runs out, the answer is to refuse.
 
 ### Cards usable as if in hand
 
@@ -125,6 +167,36 @@ Lure Tiger takes a seat away from the table until the end of the turn: `Turn.awa
 - **Reading.** `revealBlockedFor` ([generalSkills.ts](../../projects/engine/src/lib/skills/generalSkills.ts)) covers these and skills that block others' reveals (Femme Fatale). A blocked seat's hidden Generals offer no skill, conversion or trigger. A death still reveals.
 - **Used by** the pack's Green Dragon Blade: `shaAt` (content) blocks the targets, queues their steps, then lifts the block.
 
+### The end of the Play Phase
+
+A skill may act as the Play Phase ends, before the Discard Phase counts the hand (Quiet Growth).
+
+- **The cue.** Leaving Play gathers triggers on `after:PhaseEndingEvent`. The event is never logged, and with nothing listening the state is as without it.
+- **While a skill acts,** `Turn.playPhaseOver` is set. It is still the Play Phase, but nobody may play or end the phase again.
+- **Secret.** Only the turn owner sees the flag: To the others it would tell which hidden General is asked.
+- **Details** in [the event chain](event-chain.md), under "The end of the Play Phase".
+
+### Private looks
+
+A look shows cards or Generals to one seat and changes nothing (Noble Candour, Ascertain).
+
+- **The form.** A `PendingChoice` with `secret` and `look`: Its options are what is shown, plus Done. It runs on the `look` clock, and a timeout closes it.
+- **Who sees it.** The chooser alone. Every other seat gets the choice with no options, also after reconnecting, as the view is made anew from the state.
+- **One step each.** A skill opens every look by a step of its own that reads the cards then. No face or card id waits in the queue, where another seat could read it.
+- **A look that may discard** is an ordinary secret choice. Its Done has the id `decline`, so a timeout never discards.
+
+### Cancelling a card at its only target
+
+A skill may cancel a Basic or Tool card whose only target is a given player (Thousand Illusions). It is content alone: `mayCancelOnlyTarget` ([cancel.ts](../../projects/content/src/lib/shared/cancel.ts)).
+
+- **When.** As the card is used, before Wuxie. A Sha where it is aimed, so again if it is moved to another player.
+- **Only target.**
+  - Counted when the card is used. A card aimed at several never has one, even if the others drop out.
+  - A card that names no target has its user (Peach, Wine, Draw Two, Lightning) or the dying player.
+  - Shan and Wuxie have none.
+- **Nothing marks the card.** The answer is read from the card's own effects and the log, so games without such a skill store the same states.
+- **Cancelling.** `DropQueuedEffect` takes the card's waiting effect out of the queue. The card counts as used; a delayed Tool goes to the discard pile. When a rescue Peach is cancelled, the dying round goes on.
+
 ### Hidden information
 
 Guozhan is a hidden-information game: Hands, the draw pile and unrevealed
@@ -149,18 +221,21 @@ Generals are secret. The state stored by the application is the **full** state;
   `acted` ability keys (`seat-b:main:hidden`), use counter and tally keys
   (`seat-b/main/hidden`) and turn flags. Card and General ids are never
   masked as tokens, so a Wine card stays Wine while Dong Zhuo's hidden Wine
-  skill is masked;
+  skill is masked. A longer known id that holds a hidden one stays whole too:
+  `kingdomWars:swift-raid` while `raid` is hidden;
 - `judgmentView` is public (the judged card is already face up), so redaction
   keeps it as it is;
 - Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);
   the viewer's own role is always shown;
 - While a one-General selection runs (Identity), every other seat's pick, the Lord's included, is masked until selection ends and the game starts: The General reads `'hidden'`, the Kingdom `'hidden'` and the HP 0. The Lord's role stays public, its General does not;
 - The log is otherwise public: Events are written that way (a face-down card
-  move carries no face, a revealed card is shown on purpose), with two
+  move carries no face, a revealed card is shown on purpose), with three
   per-viewer changes:
   - The hidden-skill masking above.
   - A `CardMovedEvent` into a secret pile loses its `card` for every seat but
     the pile's owner. The stored event keeps it.
+  - A `SelectionMadeEvent` reads `'hidden'` for each picked card the viewer
+    cannot see, so only the count shows.
 
   `redactEventsForSeat(state, events, viewer)` masks a slice of the log the
   same way as `redactStateForSeat`.
@@ -219,6 +294,7 @@ How long a person has is a rule, so the engine owns it, in
 | `quick` (a decision a skill marks quick: Exaltation, Violent Tyrant, the Lord's Escort and Fierce General windows) | 10 | One per decision |
 | `giveCard` (picking a card to hand over: Amber Sky) | 20 | One per decision |
 | `pick` (a card, seat, suit or recipient: Steal, Break, Harvest, Compete) | 30 | One per decision |
+| `look` (cards or Generals shown to one seat, closed with Done) | 30 | One per decision |
 | `arrange` (Astrology) | 90 | One per decision |
 | `start` (the Start window's reveal) | 20 | One per window |
 | `discard` | 30 | One per decision |
@@ -316,8 +392,10 @@ A `SkillTrigger` is `{ point, condition, effect }`, where `point` is
 deterministic:
 
 1. The mode's triggers first.
-2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy).
+2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine, Stirring Edict).
 3. Then worn equipment.
+
+A skill's or a worn card's trigger flagged `beforeSkills` comes right after the mode's, ahead of every other skill and worn card (Dragon Phoenix).
 
 - A hidden General's *compulsory* skills are off; its optional skills still trigger
   but using one reveals the General first (`needsReveal`; the reveal rule is under
@@ -418,11 +496,34 @@ Invalid input throws. The application layer decides how to surface it:
 
 ## Allegiance (Ambitionists)
 
-A seat's `allegiance` (`'kingdom'` or `'ambitionist'`) is decided once, when it first shows a General
-(a death reveal too).
+A seat's `allegiance` (`'kingdom'` or `'ambitionist'`) is decided when it first shows a General
+(a death reveal too). After that only a Lord changes it (see [below](#a-lord-changes-allegiances)).
 
 - The resolver asks the mode (`GameModeDefinition.decideAllegiance`) in the same
   step as the reveal, so no other effect or trigger can see a revealed seat that is still undecided.
 - Guozhan decides it from the cap of half the table, rounded down, counting every seat that ever
   held a slot of that Kingdom, dead ones included.
+- **With a Lord** the cap does not count: The Kingdom has room for everyone while he lives, and for nobody once he is dead.
+  `kingdomHasRoom` ([kingdom.ts](../../projects/content/src/lib/shared/kingdom.ts)) is the one answer, for the mode, the formation call and the bots.
 - See `docs/superpowers/specs/2026-10-26-ambitionist-rules.md`.
+
+### A Lord changes allegiances
+
+A Lord General (Kingdom Wars, an add-on pack's) replaces an ordinary Main General as that General is revealed on its player's first turn. The rules read the mark `GeneralInstance.lord`, never a General's id.
+
+- **The offer.** `getLegalActions` adds a second `ConfirmRevealsAction` with `asLord: true` in the Start window when `canBecomeLord` ([lord.ts](../../projects/engine/src/lib/rules/lord.ts)) says so. The resolver checks it again.
+- **The reveal.** One `RevealGeneralEffect` reveals and replaces him. The difference in max HP is added to HP and max HP, so earlier damage stays.
+- **`SetAllegianceEffect`** changes a decided seat's allegiance and logs `AllegianceChangedEvent`. It does nothing to an undecided seat, or to one out of play. Two mode triggers use it ([lordTriggers.ts](../../projects/content/src/lib/modes/lordTriggers.ts)):
+  - **He is revealed:** Every living Ambitionist of his Kingdom rejoins it, himself included, before the reveal bonuses.
+  - **He dies:** Every living member becomes an Ambitionist, after the kill reward, which reads the Kingdoms as they were.
+- **Never face down.** `HideGeneralEffect` does nothing to a Lord.
+- **Read it live.** Code that needs a seat's side reads `allegiance` from the current state and never keeps it.
+
+### Kept cards and lost skills
+
+Two general additions carry a Lord's skills. Neither names a General.
+
+- **A kept card.** `SkillDefinition.lostCard` names a card and where it goes instead when its keeper loses it (the bottom of the draw pile).
+  - The hook ([lostCards.ts](../../projects/engine/src/lib/pipeline/lostCards.ts)) covers every way out of the hand and the equipment area. Moving between those two is no loss.
+  - Whatever moved the card still happens. `CardMovedEvent.insteadOf` names the zone it was meant for, and the card is shown to all.
+- **A lost skill.** `LoseSkillEffect` puts one skill of one General in `Seat.lostSkills` and logs `SkillLostEvent`. The skill is out of play for the rest of the game, even if that General gains it again.

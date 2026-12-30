@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Action, CardInstance, Seat } from 'engine';
-import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl } from 'content';
+import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, type SkillNote } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
@@ -10,6 +10,8 @@ import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
+import { SiegeMark } from './siege-mark';
+import { LordBadge } from './lord-badge';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
@@ -23,7 +25,7 @@ import { SpriteEffect } from './sprite-effect';
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -66,10 +68,14 @@ import { SpriteEffect } from './sprite-effect';
           @if (seat().role; as role) {
             <app-role-badge class="role" [class.flip]="cue()?.roleReveal" [role]="role" />
           }
+          <!-- A Kingdom Wars Lord, from his reveal on. -->
+          @if (seat().generals?.main?.lord) {
+            <app-lord-badge class="role" />
+          }
         </div>
         <div class="generals" [appTutorialAnchor]="anchor.generalInfo(seat().id)" [class.face-down]="seat().faceDown" [class.flip]="cue()?.reveal">
           @if (seat().generals; as generals) {
-            <app-seat-avatar [generals]="generals" [seat]="seat()" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" (useSkill)="useSkill.emit($event)" />
+            <app-seat-avatar [generals]="generals" [seat]="seat()" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" [skillNotes]="skillNotes()" (useSkill)="useSkill.emit($event)" />
           } @else {
             <span class="choosing">{{ 'seat.choosing' | t }}</span>
           }
@@ -112,7 +118,12 @@ import { SpriteEffect } from './sprite-effect';
         }
         <div class="stats" [appTutorialAnchor]="anchor.hp(seat().id)">
           <span class="kingdom-name">
-            <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
+            <span class="kingdom-box">
+              <span class="kingdom kingdom-{{ seat().allegiance === 'ambitionist' ? 'Ambitionist' : seat().kingdom }}">{{ kingdomName(seat()) }}</span>
+              @if (besieged()) {
+                <app-siege-mark />
+              }
+            </span>
             @if (bigKingdom()) {
               <app-big-kingdom-crown />
             }
@@ -291,6 +302,10 @@ import { SpriteEffect } from './sprite-effect';
     .hand-count { display: inline-flex; align-items: center; gap: 2px; }
     /* The Kingdom name and its crown wrap as one. */
     .kingdom-name { display: inline-flex; align-items: center; gap: 2px; }
+    /* The siege bracket's sides stand in the Kingdom name's side padding (5px each), so it takes no room and covers
+       nothing: the stats row must not wrap when a siege starts. */
+    .kingdom-box { display: inline-flex; position: relative; }
+    .kingdom-box app-siege-mark { position: absolute; inset: 0; width: auto; height: auto; padding: 0; background: none; }
     .hand-count mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .status { font-weight: bold; margin-top: 2px; }
     .sections { flex: 1; min-height: 0; display: flex; gap: 6px; align-items: stretch; }
@@ -347,6 +362,10 @@ export class SeatTile {
   readonly isBot = input(false);
   // Whether the seat's Kingdom is a big one, where the game marks it (big-kingdom.ts).
   readonly bigKingdom = input(false);
+  // Whether the seat is besieged, as content works it out.
+  readonly besieged = input(false);
+  // What the game has done to the seat's skills, as content works it out.
+  readonly skillNotes = input<readonly SkillNote[]>([]);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).
   readonly away = input(false);
   protected readonly lured = computed(() => this.away() && !this.seat().eliminated);

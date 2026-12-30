@@ -165,6 +165,13 @@ describe('Deng Ai — Military Farm and Strategic Pass', () => {
     expect(ids(s, 'seat-a:stash')).toEqual([]);
   });
 
+  it('Strategic Pass reads the distance before the Farm leaves: the last Farm reaches a seat at distance 2', () => {
+    const base = table({ 'seat-a:stash': [card('f1', 'shan')], 'seat-c:hand': [card('x', 'sha')] }, { generals: at('seat-a', 'deng-ai') });
+    const awake = { ...base, seats: base.seats.map((x) => (x.id === 'seat-a' ? { ...x, marks: { 'awakened:strategic-pass': 1 } } : x)) };
+    const s = h.choose(h.select(h.convert(awake, 'seat-a', 'strategic-pass', 'seat-c'), 'f1'), 'hand');
+    expect(handIds(s, 'seat-a')).toEqual(['x']);
+  });
+
   it('Strategic Pass is off while Deng Ai is hidden', () => {
     const s = table({ 'seat-a:stash': [card('f1', 'shan'), card('f2', 'shan'), card('f3', 'shan')] }, { generals: at('seat-a', 'deng-ai', 'filler-jiang-wei', false) });
     expect(skillsInPlay(s, 'seat-a', registry).map((x) => x.skill.id)).not.toContain('strategic-pass');

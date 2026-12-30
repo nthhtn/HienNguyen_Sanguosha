@@ -110,6 +110,8 @@ interface ChoiceSpec {
   cardId?: string;
   // Only the choosing seat sees the options.
   secret?: true;
+  // It only shows something and is closed (PendingChoice.look).
+  look?: true;
   // A shorter clock for this choice (Exaltation, Violent Tyrant).
   clock?: ClockHint;
 }
@@ -119,7 +121,7 @@ export function choiceOf(state: GameState, owner: GeneralOwner, spec: ChoiceSpec
   const seatId = spec.seatId ?? owner.seatId;
   return {
     kind: 'OpenChoiceEffect',
-    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.clock ? { clock: spec.clock } : {}), ...(spec.secret ? { secret: true as const } : {}) },
+    choice: { id: `${owner.skillId}-${seatId}-${state.log.length}`, seatId, reason: reasonOf(owner, spec.targetSeatId, spec.cardId), verb: spec.verb, options: spec.options, ...(spec.clock ? { clock: spec.clock } : {}), ...(spec.secret ? { secret: true as const } : {}), ...(spec.look ? { look: true as const } : {}) },
   };
 }
 
@@ -161,9 +163,17 @@ export function lastDrawnBy(state: GameState, seatId: string): string[] {
   return event?.cardInstanceIds ?? [];
 }
 
-// The card that last moved from `fromZoneId` to `toZoneId`, if any.
+// The card that last moved from `fromZoneId` to `toZoneId`, if any, or was on its way there when its keeper's skill put it
+// at the bottom of the draw pile (keptAway).
 export function lastMoveBetween(state: GameState, fromZoneId: string, toZoneId: string): string | undefined {
-  return [...state.log].reverse().find((e): e is CardMovedEvent => e.kind === 'CardMovedEvent' && e.fromZoneId === fromZoneId && e.toZoneId === toZoneId)?.cardInstanceId;
+  return [...state.log].reverse().find((e): e is CardMovedEvent => e.kind === 'CardMovedEvent' && e.fromZoneId === fromZoneId && (e.insteadOf ?? e.toZoneId) === toZoneId)?.cardInstanceId;
+}
+
+// The card `cardInstanceId` if its last move put it at the bottom of the draw pile instead of where it was heading
+// (SkillDefinition.lostCard): everyone has seen it, so what the move led to still reads it.
+export function keptAway(state: GameState, cardInstanceId: string | undefined): CardInstance | undefined {
+  const last = [...state.log].reverse().find((e): e is CardMovedEvent => e.kind === 'CardMovedEvent' && e.cardInstanceId === cardInstanceId);
+  return last?.insteadOf ? last.card : undefined;
 }
 
 // A General skill's trigger: the owner is always a General's here.

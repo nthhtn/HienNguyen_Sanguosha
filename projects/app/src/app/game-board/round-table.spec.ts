@@ -1,6 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CardZone, EngineEvent, GameState, Seat, usedCardOf } from 'engine';
+import { buildContentRegistry } from 'content';
 import { RoundTable } from './round-table';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
@@ -47,6 +48,7 @@ function state(overrides: Partial<GameState> = {}): GameState {
 
 function render(s: GameState, viewerSeatId = 'seat-1', thinkingSeatId: string | null = null, botSeatIds: string[] = []) {
   const fixture = TestBed.createComponent(RoundTable);
+  fixture.componentRef.setInput('registry', buildContentRegistry());
   fixture.componentRef.setInput('state', s);
   fixture.componentRef.setInput('viewerSeatId', viewerSeatId);
   fixture.componentRef.setInput('thinkingSeatId', thinkingSeatId);

@@ -1,5 +1,5 @@
-import type { CardInstance, ContentRegistry, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
-import { activeAbilities, hiddenCompulsorySkills } from './abilities';
+import type { CardInstance, ContentRegistry, EngineEvent, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
+import { activeAbilities, activeWithModifier, hiddenCompulsorySkills } from './abilities';
 import { isAway, isInPlay } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
@@ -40,7 +40,8 @@ export function isPhysicallyNear(state: GameState, fromSeatId: string, toSeatId:
 
 // Distance for targeting: living-seat ring distance, +1 if the target rides a
 // defensive mount, −1 if the attacker rides an offensive mount, plus the
-// attacker's distance modifiers (Horsemanship), never below 1.
+// attacker's distance modifiers (Horsemanship) and those of the whole table
+// (distanceAura), never below 1.
 export function seatDistance(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
   if (distanceSetToOne(state, fromSeatId, toSeatId) && !isAway(state, fromSeatId) && !isAway(state, toSeatId)) return 1;
   const base = getSeatDistance(state, fromSeatId, toSeatId);
@@ -52,7 +53,12 @@ export function seatDistance(state: GameState, fromSeatId: string, toSeatId: str
     0
   );
   const toMe = activeAbilities(state, toSeatId, registry).reduce((sum, a) => sum + (a.modifiers?.distanceToMe ?? 0), 0);
-  return Math.max(1, base + defensive - offensive + skills + toMe);
+  return Math.max(1, base + defensive - offensive + skills + toMe + distanceAura(state, fromSeatId, toSeatId, registry));
+}
+
+/** What the table's formation-like abilities add to the distance from one seat to another. */
+export function distanceAura(state: GameState, fromSeatId: string, toSeatId: string, registry: ContentRegistry): number {
+  return activeWithModifier(state, 'distanceTo', registry).reduce((sum, a) => sum + (a.modifiers.distanceTo?.(state, a.ownerSeatId, fromSeatId, toSeatId) ?? 0), 0);
 }
 
 // How far the seat can attack: its weapon's reach, or 1 unarmed.
@@ -61,7 +67,7 @@ export function attackRange(state: GameState, seatId: string, registry: ContentR
   // Auras: every living seat's abilities may add to this seat's range.
   const bonus = state.seats
     .filter(isInPlay)
-    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.attackRangeBonusTo?.(state, owner.id, seatId) ?? 0), 0), 0);
+    .reduce((sum, owner) => sum + activeAbilities(state, owner.id, registry).reduce((n, a) => n + (a.modifiers?.attackRangeBonusTo?.(state, owner.id, seatId, registry) ?? 0), 0), 0);
   return base + bonus;
 }
 
@@ -153,4 +159,15 @@ export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId
     return peach ? { seatId: entry.seatId } : null;
   }
   return null;
+}
+
+/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged: read back to the turn before it, or to the start of the game. */
+export function killedInTurnBefore(state: GameState, began: Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>, seatId: string): boolean {
+  const at = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
+  for (let i = at - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind === 'TurnAdvancedEvent') return false;
+    if (entry.kind === 'SeatEliminatedEvent' && entry.killerSeatId === seatId && entry.seatId !== seatId) return true;
+  }
+  return false;
 }

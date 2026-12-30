@@ -26,7 +26,7 @@ describe('LibraryMode', () => {
 
   it('offers only production modes and packs in a production build', () => {
     const lib = library(false);
-    const productionModes = Object.values(MODE_REGISTRATIONS).filter((m) => m.production).map((m) => m.id);
+    const productionModes = Object.values(MODE_REGISTRATIONS).filter((m) => m.production && m.inLibrary !== false).map((m) => m.id);
     expect(lib.modes).toEqual(productionModes);
     expect(lib.packsFor('guozhan')).toEqual(['kingdomWars']);
     expect(lib.modes).toContain('guozhan');

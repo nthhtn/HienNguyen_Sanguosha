@@ -1,6 +1,6 @@
 import { nextInt, getActiveSeatId, getLegalActions, pickAllows, shuffle } from 'engine';
 import type { GameState, RngState, Action, ContentRegistry } from 'engine';
-import { fillSelection } from './helpers';
+import { fillSelection, lordAction } from './helpers';
 
 // Kept as the bot's named entry point; the engine owns the rule.
 export function seatToAct(state: GameState): string | null {
@@ -23,6 +23,8 @@ export function pickRandomAction(
   if (legal.length === 0) {
     throw new Error(`No legal actions for seat ${seatId} to act with`);
   }
+  const lord = lordAction(legal);
+  if (lord) return { action: lord, rng };
   const step = nextInt(rng, legal.length);
   const picked = legal[step.value];
   // An arrangement template: every card on top, as given.

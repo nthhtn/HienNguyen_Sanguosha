@@ -1,6 +1,7 @@
+import type { GeneralSlot } from '../skills/slotSkills';
 import { Seat, Player, Kingdom, CardZoneRef } from './types';
 
-// A seat's max HP: half its two generals' printed HP, rounded down.
+// A seat's max HP: half its two generals' HP, rounded down.
 export function combinedMaxHp(mainMaxHp: number, deputyMaxHp: number): number {
   return Math.floor((mainMaxHp + deputyMaxHp) / 2);
 }
@@ -11,9 +12,9 @@ export function createSeat(
   kingdom: Kingdom,
   mainGeneralId: string,
   deputyGeneralId: string,
-  maxHpLookup: (generalDefinitionId: string) => number
+  maxHpLookup: (generalDefinitionId: string, slot: GeneralSlot) => number
 ): Seat {
-  const maxCombinedHp = combinedMaxHp(maxHpLookup(mainGeneralId), maxHpLookup(deputyGeneralId));
+  const maxCombinedHp = combinedMaxHp(maxHpLookup(mainGeneralId, 'main'), maxHpLookup(deputyGeneralId, 'deputy'));
   const hand: CardZoneRef = { zoneId: `${id}:hand` };
   const equipped: CardZoneRef = { zoneId: `${id}:equip` };
   const judgment: CardZoneRef = { zoneId: `${id}:judgment` };

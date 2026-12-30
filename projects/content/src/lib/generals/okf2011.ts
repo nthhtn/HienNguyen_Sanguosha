@@ -253,13 +253,14 @@ export const grudge: SkillDefinition = {
 
 const heartsOf = (state: GameState, seatId: string, registry: ContentRegistry): CardInstance[] => handOf(state, seatId).filter((c) => suitOf(state, seatId, c, registry) === 'heart');
 
-// The card that the take just moved into `ownerSeatId`'s hand from `victimId`'s hand or worn cards.
+// The card that the take just moved into `ownerSeatId`'s hand from `victimId`'s hand or worn cards; none if it went to the
+// draw pile instead (SkillDefinition.lostCard).
 function takenFrom(state: GameState, ownerSeatId: string, victimId: string): string | undefined {
   const to = handZoneId(state, ownerSeatId);
   const from = new Set(state.zones.filter((z) => z.ownerSeatId === victimId && (z.kind === 'hand' || z.kind === 'equip')).map((z) => z.id));
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
-    if (entry.kind === 'CardMovedEvent' && entry.toZoneId === to && from.has(entry.fromZoneId)) return entry.cardInstanceId;
+    if (entry.kind === 'CardMovedEvent' && (entry.insteadOf ?? entry.toZoneId) === to && from.has(entry.fromZoneId)) return entry.insteadOf ? undefined : entry.cardInstanceId;
   }
   return undefined;
 }

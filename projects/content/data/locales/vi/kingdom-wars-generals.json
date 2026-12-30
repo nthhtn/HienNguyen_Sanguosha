@@ -42,7 +42,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tào Hồng"
+    ]
   },
   "dian-wei": {
     "name": "Điển Vi",
@@ -172,6 +174,44 @@
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
     "partners": []
   },
+  "deng-ai": {
+    "name": "Đặng Ngải",
+    "title": "Kiểu nhiên tráng sĩ",
+    "skills": {
+      "military-farm": {
+        "name": "Đồn điền",
+        "text": "Sau khi bạn mất bài ngoài lượt của mình, bạn có thể phán xét. Nếu kết quả không phải cơ, đặt lá đó lên Tướng này làm Điền. Mỗi Điền giảm 1 khoảng cách từ bạn đến người khác."
+      },
+      "swift-raid": {
+        "name": "Cấp tập",
+        "text": "Chủ tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương."
+      },
+      "grain-supply": {
+        "name": "Tư lương",
+        "text": "Phó tướng kỹ. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó."
+      }
+    },
+    "differenceNote": "Đồn điền giữ nguyên. Kỹ năng thức tỉnh được thay bằng Cấp tập và Tư lương.",
+    "partners": []
+  },
+  "cao-hong": {
+    "name": "Tào Hồng",
+    "title": "Phúc tướng nước Ngụy",
+    "skills": {
+      "guardian-aid": {
+        "name": "Hộ viện",
+        "text": "Vào giai đoạn kết thúc, bạn có thể đặt một lá trang bị vào khu trang bị của một người chơi. Sau đó bạn có thể bỏ một lá bài của một người có khoảng cách 1 tính từ người đó."
+      },
+      "crane-wing": {
+        "name": "Hạc dực",
+        "text": "Trận pháp kỹ. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Tào Nhân"
+    ]
+  },
   "zhang-he": {
     "name": "Trương Cáp",
     "title": "Liệu địch cơ tiên",
@@ -228,6 +268,28 @@
       "Quan Vũ (Anh em kết nghĩa)",
       "Trương Phi (Anh em kết nghĩa)",
       "Cam Phu Nhân (Vợ)"
+    ]
+  },
+  "lord-liu-bei": {
+    "name": "Quân chủ Lưu Bị",
+    "title": "Rồng ngự Thục Hán",
+    "skills": {
+      "reign-of-zhangwu": {
+        "name": "Chương Võ",
+        "text": "Kỹ năng khóa. Khi Phi Long Đoạt Phượng vào chồng bài bỏ hoặc khu trang bị của người khác, bạn lấy lá đó. Khi bạn mất lá đó, cho mọi người xem và đặt nó xuống đáy chồng bài rút, rồi bạn rút hai lá."
+      },
+      "bestowed-command": {
+        "name": "Thụ việt",
+        "text": "Quân chủ kỹ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh."
+      },
+      "stirring-edict": {
+        "name": "Kích chiếu",
+        "text": "Kỹ năng giới hạn. Một lần mỗi ván, khi bạn hấp hối, bạn có thể bổ sung bài trên tay cho bằng Sinh lực tối đa và hồi đến 2 Sinh lực. Sau đó bạn mất Thụ việt và có Nhân đức."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Mọi Tướng Thục"
     ]
   },
   "zhuge-liang": {
@@ -348,6 +410,44 @@
     "differenceNote": "Không có khác biệt.",
     "partners": [
       "Ngụy Diên (Đồng nghiệp từ thời phục vụ Hàn Huyền)"
+    ]
+  },
+  "jiang-wei": {
+    "name": "Khương Duy",
+    "title": "Long chi y bát",
+    "skills": {
+      "instigate": {
+        "name": "Khiêu hấn",
+        "text": "Mỗi giai đoạn ra bài một lần, chọn một người chơi khác có bạn trong tầm tấn công. Trừ khi người đó dùng Sát với bạn, bạn bỏ một lá bài của họ."
+      },
+      "heavens-cover": {
+        "name": "Thiên phúc",
+        "text": "Chủ tướng kỹ, trận pháp kỹ. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích."
+      },
+      "inherited-will": {
+        "name": "Di chí",
+        "text": "Phó tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó."
+      }
+    },
+    "differenceNote": "Khiêu hấn giữ nguyên. Kỹ năng thức tỉnh được thay bằng Thiên phúc và Di chí.",
+    "partners": []
+  },
+  "jiang-wan-and-fei-yi": {
+    "name": "Tưởng Uyển & Phí Y",
+    "title": "Trụ cột xã tắc",
+    "skills": {
+      "quiet-growth": {
+        "name": "Sinh tức",
+        "text": "Khi giai đoạn ra bài của bạn kết thúc, nếu bạn không gây sát thương trong giai đoạn đó, bạn có thể rút hai lá."
+      },
+      "keep-the-realm": {
+        "name": "Thủ thành",
+        "text": "Sau khi một người cùng thế lực mất hết bài trên tay ngoài lượt của họ, bạn có thể cho người đó rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Vương Bình"
     ]
   },
   "liu-shan": {
@@ -512,7 +612,9 @@
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
-    "partners": []
+    "partners": [
+      "Từ Thịnh"
+    ]
   },
   "gan-ning": {
     "name": "Cam Ninh",
@@ -538,6 +640,24 @@
     "differenceNote": "Không có khác biệt.",
     "partners": [
       "Chu Du (Đối tác trong kế “Khổ nhục”)"
+    ]
+  },
+  "jiang-qin": {
+    "name": "Tưởng Khâm",
+    "title": "Độ lượng như Kỳ Hề",
+    "skills": {
+      "noble-candour": {
+        "name": "Thượng nghĩa",
+        "text": "Mỗi giai đoạn ra bài một lần, bạn có thể cho một người chơi khác xem toàn bộ bài trên tay của bạn. Sau đó chọn: xem bài trên tay của họ và có thể bỏ một lá đen trong đó; hoặc xem các Tướng đang úp của họ."
+      },
+      "soaring-birds": {
+        "name": "Điểu tường",
+        "text": "Trận pháp kỹ. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Chu Thái"
     ]
   },
   "lu-meng": {
@@ -643,6 +763,20 @@
       "Đại Kiều (Chị em)"
     ]
   },
+  "xu-sheng": {
+    "name": "Từ Thịnh",
+    "title": "Cánh tay sắt Giang Đông",
+    "skills": {
+      "decoy-walls": {
+        "name": "Nghi thành",
+        "text": "Khi một người cùng thế lực trở thành mục tiêu của Sát, bạn có thể cho người đó rút một lá, rồi họ bỏ một lá."
+      }
+    },
+    "differenceNote": "Kỹ năng khác với Vương triều chiến.",
+    "partners": [
+      "Đinh Phụng"
+    ]
+  },
   "zhang-zhao-and-zhang-hong": {
     "name": "Trương Chiêu & Trương Hoành",
     "title": "Kinh thiên vĩ địa",
@@ -670,7 +804,8 @@
     },
     "differenceNote": "Không có khác biệt.",
     "partners": [
-      "Tôn Quyền (Chủ công)"
+      "Tôn Quyền (Chủ công)",
+      "Tưởng Khâm"
     ]
   },
   "zhou-yu": {
@@ -806,6 +941,22 @@
     "differenceNote": "Duy mạc giờ có thể bị chọn làm mục tiêu. Cẩm nang đen nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.\nLoạn vũ buộc mỗi người chơi khác đánh Sát vào người chơi gần họ nhất, nếu không sẽ mất 1 Sinh lực. Ở Vương triều chiến họ được chọn bất kỳ ai trong tầm tấn công. Kỹ năng vẫn chỉ dùng một lần mỗi ván.",
     "partners": []
   },
+  "empress-he": {
+    "name": "Hà Thái Hậu",
+    "title": "Rắn độc lộng quyền",
+    "skills": {
+      "poisoned-wine": {
+        "name": "Trấm độc",
+        "text": "Khi giai đoạn ra bài của một người chơi khác bắt đầu, bạn có thể bỏ một lá bài trên tay. Coi như người đó dùng Tửu, rồi bạn gây 1 sát thương cho họ."
+      },
+      "palace-revolt": {
+        "name": "Thích loạn",
+        "text": "Sau khi lượt của bất kỳ người chơi nào kết thúc, nếu bạn đã hạ gục ai trong lượt đó, bạn có thể rút ba lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "ji-ling": {
     "name": "Kỷ Linh",
     "title": "Trọng Gia đại tướng",
@@ -906,6 +1057,20 @@
     "differenceNote": "Không có khác biệt.",
     "partners": [
       "Viên Thiệu (Chủ công)"
+    ]
+  },
+  "yu-ji": {
+    "name": "Vu Cát",
+    "title": "Hồn quanh quẩn bên người",
+    "skills": {
+      "thousand-illusions": {
+        "name": "Thiên huyễn",
+        "text": "Sau khi một người cùng thế lực chịu sát thương và còn sống, bạn có thể đặt lá trên cùng của chồng bài rút lên Tướng này làm Huyễn. Nếu lá đó trùng chất với một lá Huyễn đã có, bỏ lá đó. Khi một người cùng thế lực là mục tiêu duy nhất của một lá bài Cơ bản hoặc Cẩm nang, bạn có thể bỏ một lá Huyễn để hủy mục tiêu đó."
+      }
+    },
+    "differenceNote": "Kỹ năng khác với Vương triều chiến.",
+    "partners": [
+      "Tả Từ"
     ]
   },
   "zou-shi": {

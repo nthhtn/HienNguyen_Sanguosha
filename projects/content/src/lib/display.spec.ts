@@ -13,6 +13,7 @@ describe('generalDisplayData', () => {
       name: 'Evil Hero',
       text: 'When Cao Cao is damaged by a card, he can immediately put it into his hand.',
       traits: [],
+      id: 'evil-hero',
     });
   });
 

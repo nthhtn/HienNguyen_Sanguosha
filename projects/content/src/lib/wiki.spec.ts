@@ -1,7 +1,7 @@
 import { generalsData } from '../../data/generals';
 import { cardDisplayData } from './display';
 import { GENERAL_SKILLS } from './generals';
-import { CARD_PACKS, equipmentTabs, generalSkillsInGame, inWikiGeneralOrder, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
+import { KINGDOM_WARS_PACKS, equipmentTabs, generalSkillsInGame, inWikiGeneralOrder, skillTraits, skillIdFromName, skillStatus, wikiCardTabs, wikiCards, wikiGeneralTabs, wikiGenerals, withAddOnGenerals, WikiCard } from './wiki';
 import { PACKS } from './modes/registry';
 import { packDeckEntries } from './packs';
 import { libraryAddOnPackIds } from './modes/registry';
@@ -444,7 +444,13 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
   it('has a Wiki name for every pack that brings cards', () => {
     const withCards = Object.keys(PACKS).filter((id) => packDeckEntries(id).length > 0);
     expect(withCards).toContain('strategicAdvantage');
-    expect(withCards.filter((id) => !CARD_PACKS[id])).toEqual([]);
+    expect(withCards.filter((id) => !KINGDOM_WARS_PACKS[id])).toEqual([]);
+  });
+
+  it('lists the Formation pack’s weapon under its own pack name, only when that pack is shown', () => {
+    expect(byId(cards('equipment', ['formation']), 'dragon-phoenix')).toMatchObject({ name: 'Dragon Phoenix', nameZh: '飞龙夺凤', subtype: 'weapon', range: 2, expansion: 'Formation', inGame: true, count: 1 });
+    expect(byId(cards('equipment'), 'dragon-phoenix')).toBeUndefined();
+    expect(cards('basic', ['formation'])).toEqual(cards('basic', []));
   });
 
   it('leaves the Identity cards alone', () => {
@@ -465,6 +471,8 @@ describe('skill traits', () => {
     expect(skillTraits({ id: 'b', limited: true })).toEqual(['limited']);
     expect(skillTraits({ id: 'e', compulsory: true, awakening: true })).toEqual(['awakened']);
     expect(skillTraits({ id: 'c', compulsory: true, limited: true, active: { usesPerTurn: 1 } as never })).toEqual(['locked', 'limited', 'oncePerTurn']);
+    expect(skillTraits({ id: 'd', slotOnly: 'main', formation: 'row' })).toEqual(['mainOnly', 'formation']);
+    expect(skillTraits({ id: 'f', slotOnly: 'deputy', compulsory: true })).toEqual(['deputyOnly', 'locked']);
     expect(skillTraits(undefined)).toEqual([]);
     expect(traitsOf('xiahou-yuan', 'Godspeed')).toEqual([]);
   });
@@ -479,8 +487,8 @@ describe('add-on Generals in the Wiki', () => {
   });
 
   it('lists the add-on packs a build shows: every one in development, only production ones in a production build', () => {
-    expect(libraryAddOnPackIds(false)).toContain('okf');
-    expect(libraryAddOnPackIds(true)).not.toContain('okf');
+    expect(libraryAddOnPackIds(false)).toEqual(['okf', 'god', 'strategicAdvantage', 'formation']);
+    expect(libraryAddOnPackIds(true)).toEqual(['okf', 'strategicAdvantage']);
   });
 
   it('the real Wiki lists the 57 base Generals with no add-on, the OKF Generals too with okf, and the eight God Generals with god', () => {

@@ -90,6 +90,18 @@ describe('findViewLeaks', () => {
     expect((sentView(state, 'seat-1') as GameState).pendingChoice!.options).toEqual([]);
   });
 
+  it("reports a hidden card's bare id in another seat's selection or choice and in the queue, not in the viewer's own", () => {
+    const step = { kind: 'SkillStepEffect', step: 'place', data: { card: 'card-4' } };
+    const selection = { id: 'sel', seatId: 'seat-1', of: 'seats', eligibleIds: ['seat-0'], min: 1, max: 1, then: { kind: 'skill-step', step } };
+    const choice = { id: 'c', seatId: 'seat-1', verb: 'pick', options: [{ id: 'use', shows: { kind: 'use' }, effects: [step] }] };
+    for (const [key, value] of [['pendingSelection', selection], ['pendingChoice', choice], ['resolutionQueue', [step]]] as const) {
+      const state = table({ [key]: value } as unknown as Partial<GameState>);
+      const leaky = { ...sentView(state, 'seat-0'), [key]: value };
+      expect(findViewLeaks(state, leaky, 'seat-0')).toEqual([expect.stringContaining('names hidden card card-4')]);
+      for (const seatId of ['seat-0', 'seat-1']) expect(findViewLeaks(state, sentView(state, seatId), seatId)).toEqual([]);
+    }
+  });
+
   it('does not report draw-pile cards the viewer is arranging', () => {
     const state = table({
       pendingArrangement: { id: 'arr', seatId: 'seat-0', cardInstanceIds: ['card-0'], reason: { kind: 'decline' } },
@@ -117,6 +129,17 @@ describe('findEventLeaks', () => {
       { kind: 'FormChosenEvent', seatId: 'seat-0', generalId: 'g-a', skillId: 'x' },
     ];
     expect(findEventLeaks(state, events, 'seat-0')).toEqual([expect.stringContaining('g-b')]);
+  });
+});
+
+describe('findEventLeaks and logged picks', () => {
+  const picked: EngineEvent = { kind: 'SelectionMadeEvent', seatId: 'seat-1', reason: { kind: 'game-rule' }, of: 'cards', ids: ['card-4', 'card-2'] } as unknown as EngineEvent;
+
+  it("reports the id of a hidden card another seat picked, not a face-up card's, and nothing in redacted events", () => {
+    const state = table();
+    expect(findEventLeaks(state, [picked], 'seat-0')).toEqual([expect.stringContaining('names hidden card card-4')]);
+    expect(findEventLeaks(state, [picked], 'seat-1')).toEqual([]);
+    expect(findEventLeaks(state, redactEventsForSeat(state, [picked], 'seat-0'), 'seat-0')).toEqual([]);
   });
 });
 
@@ -188,6 +211,15 @@ describe('findSkillLeaks', () => {
     expect(leaks).toEqual(expect.arrayContaining([expect.stringContaining('acted[0]'), expect.stringContaining('reason.abilityId')]));
   });
 
+  it('flags a skill that a hidden General has lost, unless it is masked', () => {
+    const base = table();
+    const state = { ...base, seats: base.seats.map((s) => (s.id === 'seat-1' ? { ...s, lostSkills: [{ slot: 'main' as const, skillId: 'edict' }] } : s)) };
+    const events: EngineEvent[] = [{ kind: 'SkillLostEvent', seatId: 'seat-1', slot: 'main', skillId: 'edict' }];
+    expect(findSkillLeaks(state, state, events, 'seat-0', registry)).toEqual([expect.stringContaining('lostSkills[0].skillId'), expect.stringContaining('log SkillLostEvent')]);
+    const logged = { ...state, log: events };
+    expect(findSkillLeaks(logged, sentView(logged, 'seat-0'), redactEventsForSeat(logged, events, 'seat-0'), 'seat-0', registry)).toEqual([]);
+  });
+
   it('passes the redacted view and events, a card named like the skill, and seats’ own or shown skills', () => {
     const state = table({
       resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-1', acted: ['seat-1:main:wine', 'seat-0:main:shown-skill'], rescueCardIds: { any: ['peach'], self: ['wine'] } }],
@@ -207,6 +239,20 @@ describe('findSkillLeaks', () => {
     expect(leaksIn('wine-feast-card-3-seat-1-20')).toEqual([]);
     expect(leaksIn('wine-feast-wine-20')).toHaveLength(1);
     expect(leaksIn('wine-card-3')).toHaveLength(1);
+  });
+
+  it('reads a longer skill or conversion id that holds the hidden one as itself, unless it is hidden too', () => {
+    const generals = new Map([
+      ['g-a', { id: 'g-a', skills: [{ id: 'strong-wine' }, { id: 'no-drink', conversions: [{ id: 'wine-as-sha' }] }] }],
+      ['g-c', { id: 'g-c', skills: [{ id: 'wine', conversions: [{ id: 'wine-as-shan' }] }] }],
+      ['g-d', { id: 'g-d', skills: [{ id: 'wine-poems' }] }],
+    ]);
+    const withLonger = { ...registry, generals } as unknown as ContentRegistry;
+    const leaksIn = (view: object) => findSkillLeaks(table(), view, [], 'seat-0', withLonger);
+    expect(leaksIn({ abilityId: 'strong-wine', conversionId: 'wine-as-sha', id: 'ask-strong-wine-seat-0-3' })).toEqual([]);
+    expect(leaksIn({ id: 'ask-strong-wine/wine-3' })).toHaveLength(1);
+    expect(leaksIn({ abilityId: 'wine-poems' })).toHaveLength(1);
+    expect(leaksIn({ conversionId: 'wine-as-shan' })).toHaveLength(1);
   });
 
   it('reads the `alliance` field of a card as its mark, not as the skill Alliance, which it still flags elsewhere', () => {

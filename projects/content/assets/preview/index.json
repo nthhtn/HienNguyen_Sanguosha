@@ -31,6 +31,14 @@
     "en",
     "vi"
   ],
+  "cao-hong_crane-wing": [
+    "en",
+    "vi"
+  ],
+  "cao-hong_guardian-aid": [
+    "en",
+    "vi"
+  ],
   "cao-pi_banish": [
     "en",
     "vi"
@@ -111,6 +119,18 @@
     "en",
     "vi"
   ],
+  "deng-ai_grain-supply": [
+    "en",
+    "vi"
+  ],
+  "deng-ai_military-farm": [
+    "en",
+    "vi"
+  ],
+  "deng-ai_swift-raid": [
+    "en",
+    "vi"
+  ],
   "dian-wei_ferocious-assault": [
     "en",
     "vi"
@@ -140,6 +160,14 @@
     "vi"
   ],
   "empress-fu_plead": [
+    "en",
+    "vi"
+  ],
+  "empress-he_palace-revolt": [
+    "en",
+    "vi"
+  ],
+  "empress-he_poisoned-wine": [
     "en",
     "vi"
   ],
@@ -375,6 +403,34 @@
     "en",
     "vi"
   ],
+  "jiang-qin_noble-candour": [
+    "en",
+    "vi"
+  ],
+  "jiang-qin_soaring-birds": [
+    "en",
+    "vi"
+  ],
+  "jiang-wan-and-fei-yi_keep-the-realm": [
+    "en",
+    "vi"
+  ],
+  "jiang-wan-and-fei-yi_quiet-growth": [
+    "en",
+    "vi"
+  ],
+  "jiang-wei_heaven-s-cover": [
+    "en",
+    "vi"
+  ],
+  "jiang-wei_inherited-will": [
+    "en",
+    "vi"
+  ],
+  "jiang-wei_instigate": [
+    "en",
+    "vi"
+  ],
   "ju-shou_arrow-of-the-north": [
     "en",
     "vi"
@@ -468,6 +524,18 @@
     "vi"
   ],
   "liu-shan_seem-foolish": [
+    "en",
+    "vi"
+  ],
+  "lord-liu-bei_bestowed-command": [
+    "en",
+    "vi"
+  ],
+  "lord-liu-bei_reign-of-zhangwu": [
+    "en",
+    "vi"
+  ],
+  "lord-liu-bei_stirring-edict": [
     "en",
     "vi"
   ],
@@ -691,6 +759,10 @@
     "en",
     "vi"
   ],
+  "xu-sheng_decoy-walls": [
+    "en",
+    "vi"
+  ],
   "xu-shu_recommendation": [
     "en",
     "vi"
@@ -724,6 +796,10 @@
     "vi"
   ],
   "yu-fan_release-into-abyss": [
+    "en",
+    "vi"
+  ],
+  "yu-ji_thousand-illusions": [
     "en",
     "vi"
   ],

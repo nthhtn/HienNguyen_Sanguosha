@@ -20,6 +20,10 @@ describe('seatCues', () => {
     expect(seatCues(beat({ kind: 'heal', seatId: 'b', amount: 2 }), NO_CENTRE)['b']).toMatchObject({ impact: 'heal', floatText: '+2' });
   });
 
+  it.each(['allegiance', 'skillLost'] as const)('the %s beat keeps its seat in the spotlight', (kind) => {
+    expect(seatCues(beat({ kind, seatId: 'b' }), NO_CENTRE)).toEqual({ b: { involved: true } });
+  });
+
   it('a play calls out its card on its user', () => {
     expect(seatCues(play(), NO_CENTRE)['a'].callout).toEqual({ text: { key: 'cue.play', params: { card: 'Slash' } }, tone: 'play' });
   });

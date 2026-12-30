@@ -1,5 +1,6 @@
 import { GameResult, Kingdom } from 'engine';
 import { FinalSeatView } from 'protocol';
+import { GAME_OVER_CASES } from '../dev/game-over-fixtures';
 import { cardsPerRow, victoryColumns } from './victory-columns';
 
 const view = (n: number, kingdom: Kingdom, allegiance: FinalSeatView['allegiance'], eliminated = false): FinalSeatView => ({
@@ -34,6 +35,18 @@ describe('victoryColumns', () => {
     expect(v.headlineKind).toBe('ambitionist');
     expect(v.winnerSeatId).toBe('seat-0');
     expect(v.winningKingdom).toBeNull();
+  });
+
+  it('members who outlived their Lord are Ambitionists: only the one dead before him is with the Kingdom', () => {
+    const { seats, result: ended } = GAME_OVER_CASES['lord-fell'];
+    const v = victoryColumns(seats, ended, 'seat-0');
+    expect(v.headlineKind).toBe('ambitionist');
+    expect(v.columns.map((c) => [c.group, c.winning, c.members.map((m) => m.seatId)])).toEqual([
+      ['Wei', false, ['seat-4']],
+      ['Shu', false, ['seat-1', 'seat-3']],
+      ['WinningAmbitionist', true, ['seat-0']],
+      ['LosingAmbitionist', false, ['seat-2']],
+    ]);
   });
 
   it('Qun win lists only the Kingdoms that took part', () => {

@@ -1,6 +1,6 @@
 import { Action, ChoiceOption, GameState, PendingChoice } from 'engine';
 import { vi } from '../i18n/vi';
-import { makeTranslator } from '../i18n/translator';
+import { makeTranslator, Translator } from '../i18n/translator';
 import { choiceDialogOptions, choiceOptionLabel, describeChoice } from './choice-description';
 
 const players = [
@@ -118,6 +118,13 @@ describe('describeChoice', () => {
     const labels: ChoiceOption[] = [{ id: 'a', shows: { kind: 'label', text: 'A' }, effects: [] }, { id: 'b', shows: { kind: 'label', text: 'B' }, effects: [] }];
     expect(describeChoice(state(skill('collapse', 'pick', undefined, labels)), 'seat-0')).toEqual({ title: 'Collapse', prompt: 'Choose how Collapse costs you', confirmLabel: 'Choose' });
     expect(describeChoice(state(skill('brave-spirit', 'pick', 'seat-1', labels)), 'seat-0')).toEqual({ title: 'Brave Spirit', prompt: 'Choose how Seat 1 draws and discards', confirmLabel: 'Choose' });
+  });
+
+  it('Grain Supply: which Farm, and who gets it', () => {
+    const farms: ChoiceOption[] = [{ id: 'f1', shows: { kind: 'card', card: { instanceId: 'f1', definitionId: 'shan', suit: 'spade', rank: 3 } }, effects: [] }];
+    const pick = state(skill('kingdomWars:grain-supply', 'pick', 'seat-1', farms));
+    expect(describeChoice(pick, 'seat-0')).toEqual({ title: 'Grain Supply', prompt: 'Choose a Farm to give Seat 1', confirmLabel: 'Choose' });
+    expect(describeChoice(pick, 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Tư lương', prompt: 'Chọn một Điền để đưa cho Người chơi 1' });
   });
 
   it('Kingdom Wars Sorrow: which of the killer’s Generals, offered as Main and Deputy, never by name', () => {
@@ -299,6 +306,50 @@ describe('Ascertain’s secret look', () => {
   });
 });
 
+describe('Noble Candour’s looks', () => {
+  const card = (instanceId: string) => ({ instanceId, definitionId: 'peach', suit: 'heart' as const, rank: 4 });
+  const shownCard = (id: string, disabled = false): ChoiceOption => ({ id, shows: { kind: 'card', card: card(id) }, effects: [], ...(disabled ? { disabled: true as const } : {}) });
+  const general = (id: string, generalId: string): ChoiceOption => ({ id, shows: { kind: 'general', generalId }, effects: [] });
+  const label = (id: string, text: string): ChoiceOption => ({ id, shows: { kind: 'label', text }, effects: [] });
+  const done = label('done', 'Done');
+  // `ownerSeatId` uses it on `targetSeatId`; seat-0 is the viewer, who chooses.
+  const choice = (options: ChoiceOption[], ownerSeatId: string, targetSeatId: string, look = false): PendingChoice => ({
+    id: 'nc', seatId: 'seat-0', verb: 'pick', secret: true, options, ...(look ? { look: true as const } : {}),
+    reason: { kind: 'ability', owner: { kind: 'general', seatId: ownerSeatId, slot: 'main', skillId: 'kingdomWars:noble-candour' }, abilityId: 'kingdomWars:noble-candour', targetSeatId },
+  });
+  const said = (c: PendingChoice) => [undefined, makeTranslator(vi, 'vi')].map((tr) => describeChoice(state(c), 'seat-0', tr)!);
+
+  it('the player it is used on is told whose hand it is', () => {
+    const [en, vn] = said(choice([shownCard('a1'), done], 'seat-1', 'seat-0', true));
+    expect(en).toEqual({ title: 'Noble Candour', prompt: 'Seat 1 shows you their hand', confirmLabel: 'Done' });
+    expect(vn).toEqual({ title: 'Thượng nghĩa', prompt: 'Người chơi 1 cho bạn xem bài trên tay', confirmLabel: 'Xong' });
+  });
+
+  it('the choice of what to look at', () => {
+    const options = [label('look-hand', 'Look at Their Hand'), label('look-generals', 'Look at Their Generals')];
+    expect(said(choice(options, 'seat-0', 'seat-1')).map((d) => [d.prompt, d.confirmLabel])).toEqual([['Choose one', 'Choose'], ['Chọn một', 'Chọn']]);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Look at Their Hand', 'Look at Their Generals']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, makeTranslator(vi, 'vi'), o.id))).toEqual(['Xem bài trên tay', 'Xem Tướng đang úp']);
+  });
+
+  it('their hand: whose it is, and that a black card may go, if one can', () => {
+    const close = label('decline', 'Done');
+    expect(said(choice([shownCard('b1', true), shownCard('b2'), close], 'seat-0', 'seat-1')).map((d) => [d.prompt, d.confirmLabel])).toEqual([
+      ["These are Seat 1's hand cards. You may discard a black card", 'Choose'],
+      ['Đây là bài trên tay của Người chơi 1. Bạn có thể bỏ một lá đen', 'Chọn'],
+    ]);
+    expect(said(choice([shownCard('b1', true), close], 'seat-0', 'seat-1')).map((d) => [d.prompt, d.confirmLabel])).toEqual([["These are Seat 1's hand cards", 'Done'], ['Đây là bài trên tay của Người chơi 1', 'Xong']]);
+    expect(choiceOptionLabel(close.shows, players, undefined, makeTranslator(vi, 'vi'), 'decline')).toBe('Xong');
+  });
+
+  it('their face-down Generals, one or both', () => {
+    expect(said(choice([general('main', 'cao-cao'), general('deputy', 'dian-wei'), done], 'seat-0', 'seat-1', true)).map((d) => [d.prompt, d.confirmLabel])).toEqual([
+      ["These are Seat 1's hidden Generals", 'Done'], ['Đây là các Tướng úp của Người chơi 1', 'Xong'],
+    ]);
+    expect(said(choice([general('main', 'cao-cao'), done], 'seat-0', 'seat-1', true))[0].prompt).toBe("This is Seat 1's hidden General");
+  });
+});
+
 describe('the Peasant reward', () => {
   const reward: PendingChoice = {
     id: 'pr', seatId: 'seat-0', verb: 'pick', reason: { kind: 'peasant-reward' },
@@ -330,5 +381,31 @@ describe('the Synergistic Partners reward', () => {
   it('shows a disabled option that has no legal action, next to the enabled one', () => {
     const shown = choiceDialogOptions(reward.options, [pick('draw')], players);
     expect(shown.map((o) => [o.id, o.label, o.disabled ?? false])).toEqual([['recover', 'Recover 1 HP', true], ['draw', 'Draw 2 Cards', false]]);
+  });
+});
+
+describe('a formation call’s question', () => {
+  const asked = (ids: readonly string[]): PendingChoice => {
+    const texts: Record<string, string> = { 'join-main': 'Reveal Main General', 'join-deputy': 'Reveal Deputy General', decline: 'Refuse' };
+    return {
+      id: 'formation-call/seat-0/seat-1/4', seatId: 'seat-1', verb: 'pick', secret: true,
+      reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 't-wing' }, abilityId: 't-wing', targetSeatId: 'seat-1' },
+      options: ids.map((id) => ({ id, shows: { kind: 'label', text: texts[id] }, effects: [] })),
+    };
+  };
+  const table = (choice: PendingChoice): GameState => ({ ...state(choice), players: [{ ...players[0], name: 'Seat 0' }, players[1]] });
+
+  it.each([[['join-main', 'join-deputy', 'decline']], [['decline']]])('names who calls, with %j on offer', (ids) => {
+    expect(describeChoice(table(asked(ids)), 'seat-1')).toEqual({ title: 'Formation Call', prompt: 'Seat 0 calls on you to reveal a General and join their formation', confirmLabel: 'Choose' });
+  });
+
+  it('is nobody else’s to read', () => {
+    expect(describeChoice(table(asked(['decline'])), 'seat-0')).toBeNull();
+  });
+
+  it('words its options in both languages', () => {
+    const labels = (tr?: Translator) => asked(['join-main', 'join-deputy', 'decline']).options.map((o) => choiceOptionLabel(o.shows, players, undefined, tr, o.id));
+    expect(labels()).toEqual(['Reveal Main General', 'Reveal Deputy General', 'Refuse']);
+    expect(labels(makeTranslator(vi))).toEqual(['Lật Chủ tướng', 'Lật Phó tướng', 'Từ chối']);
   });
 });

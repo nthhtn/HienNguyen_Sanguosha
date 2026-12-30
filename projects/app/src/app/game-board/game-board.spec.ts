@@ -35,7 +35,7 @@ import { cardDefinitionId } from '../labels';
 import { EFFECT_URLS, MUSIC_PLAYER_FACTORY } from '../music.service';
 import { PLAY_BOARD_SCENARIOS } from '../dev/scenarios/play-board';
 import { equip, placeJudgment } from '../scenario-kit/recipe';
-import { setWindowSize } from '../layout.testing';
+import { clearDisplayMode, setWindowSize, stubDisplayMode } from '../layout.testing';
 
 @Component({ template: 'info' })
 class InfoProbe {}
@@ -919,6 +919,114 @@ describe('GameBoard: the big Kingdom crown', () => {
 
   it('is on no seat in a game without the pack', () => {
     expect(crowned(['Wei', 'Wei', 'Wei'], undefined)).toEqual([]);
+  });
+});
+
+describe('GameBoard: formations', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GameBoard],
+      providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), sequenceLog: true, phoneBoard: true } }],
+    }).compileComponents();
+    TestBed.inject(PlaybackSpeed).speed.set('instant');
+  });
+
+  // Four seats, Wei, Shu, Wei and a hidden one, seat 0 holding a stand-in siege skill.
+  function siegeTable(change: (state: GameState) => GameState = (state) => state): GameService {
+    const gameService = TestBed.inject(GameService);
+    gameService.registry.generals.set('t-siege', { id: 't-siege', kingdom: 'Wei', maxHp: 4, skills: [{ id: 't-birds', formation: 'siege' }] });
+    gameService.startFromState(allHumanState(gameService.registry, 4, 1));
+    finishSelection(gameService);
+    const kingdoms: (Kingdom | null)[] = ['Wei', 'Shu', 'Wei', null];
+    (gameService as unknown as { _state: WritableSignal<GameState> })._state.update((state) =>
+      change({
+        ...state,
+        seats: state.seats.map((seat, i) => {
+          const revealed = kingdoms[i] !== null;
+          const main = i === 0 ? { generalDefinitionId: 't-siege', revealed } : { ...seat.generals!.main, revealed };
+          return { ...seat, kingdom: kingdoms[i] ?? seat.kingdom, allegiance: undefined, generals: { main, deputy: { ...seat.generals!.deputy!, revealed } } };
+        }),
+      })
+    );
+    return gameService;
+  }
+
+  function board(): HTMLElement {
+    const fixture = TestBed.createComponent(GameBoard);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const marked = (el: HTMLElement) => [...el.querySelectorAll('.siege-mark')].map((mark) => mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
+
+  it('marks the besieged seat only', () => {
+    siegeTable();
+    expect(marked(board())).toEqual(['seat-1']);
+  });
+
+  it.each(['t-siege', 'hidden'])('marks no seat while the siege General is face down (id %s)', (generalDefinitionId) => {
+    siegeTable((state) => ({
+      ...state,
+      seats: state.seats.map((seat, i) => (i === 0 ? { ...seat, generals: { ...seat.generals!, main: { generalDefinitionId, revealed: false } } } : seat)),
+    }));
+    expect(marked(board())).toEqual([]);
+  });
+
+  const called = (state: GameState): GameState => ({
+    ...state,
+    log: [...state.log, { kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 't-birds' }, abilityId: 't-birds', outcome: 'used' }],
+  });
+
+  it('tells a call as one in the table centre’s lines', () => {
+    siegeTable(called);
+    expect(board().querySelector('app-round-table .sequence')!.textContent).toContain('made a formation call with T Birds');
+  });
+
+  it('passes the mark and the call’s line to the phone board', () => {
+    // The installed app on a phone.
+    setWindowSize(844, 390);
+    stubDisplayMode('standalone');
+    try {
+      siegeTable(called);
+      const el = board();
+      expect(el.querySelector('app-phone-board')).not.toBeNull();
+      expect(marked(el)).toEqual(['seat-1']);
+      expect(el.querySelector('app-phone-centre-band .latest')!.textContent).toContain('made a formation call with T Birds');
+    } finally {
+      clearDisplayMode();
+      setWindowSize(1024, 768);
+    }
+  });
+
+  // The call's question to `seatId`, as the engine shows it to the asked seat.
+  const call = (seatId: string, ids: readonly string[]) => (state: GameState): GameState => ({
+    ...state,
+    pendingChoice: {
+      id: `formation-call/seat-0/${seatId}/9`, seatId, verb: 'pick', secret: true,
+      reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 't-birds' }, abilityId: 't-birds', targetSeatId: seatId },
+      options: ids.map((id) => ({ id, shows: { kind: 'label', text: id === 'decline' ? 'Refuse' : 'Reveal Main General' }, effects: [] })),
+    },
+  });
+
+  it('asks the called player even when it may only refuse, and waits for the answer', () => {
+    const gameService = siegeTable(call('seat-0', ['decline']));
+    board();
+    const dialog = TestBed.inject(MatDialog).openDialogs.at(-1)!;
+    TestBed.tick();
+    const window = dialog.componentInstance.constructor.name;
+    expect(window).toBe('ChoiceDialog');
+    expect(document.querySelector('app-choice-dialog .prompt')!.textContent).toContain('calls on you to reveal a General');
+    expect([...document.querySelectorAll('app-choice-dialog .option')].map((o) => o.textContent!.trim())).toEqual(['Refuse']);
+    expect((document.querySelector('app-choice-dialog .confirm') as HTMLButtonElement).disabled).toBe(true);
+    expect(gameService.state()!.pendingChoice).toBeDefined();
+  });
+
+  it.each([['join-main', 'decline'], ['decline']])('shows the other players the same whatever is on offer (%s)', (...ids) => {
+    siegeTable(call('seat-1', ids));
+    const el = board();
+    expect(el.querySelector('.waiting')!.textContent!.trim()).toBe(`Waiting on ${seatName(TestBed.inject(GameService).state()!.players, 'seat-1')}: T Birds?`);
+    expect(el.textContent).not.toContain('Refuse');
+    expect(TestBed.inject(MatDialog).openDialogs).toHaveLength(0);
   });
 });
 

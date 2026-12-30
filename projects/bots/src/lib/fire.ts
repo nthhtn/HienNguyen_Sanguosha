@@ -1,13 +1,14 @@
-import { baseSkillId } from 'content';
+import { baseSkillId, distanceAura } from 'content';
 import type { CardInstance, ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { isInPlay, livingSeatOrderFrom, slotSilenced } from 'engine';
+import { isInPlay, livingSeatOrderFrom, slotSilenced, slotSkills } from 'engine';
 import { definitionIdOf, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf } from './waste';
 
 // The stage 9 spec's bot rules for the Fire skills. Bots don't read content's
 // range rules, so distance is worked out here the same way: seats round the
 // table, +1 to a seat riding a defensive horse, -1 riding an offensive one,
-// plus the bot's own revealed Generals' distance modifiers (Horsemanship).
+// plus the bot's own revealed Generals' distance modifiers (Horsemanship) and
+// what the whole table's add (content's distanceAura).
 
 const others = (view: GameState, me: Seat) => view.seats.filter((s) => isInPlay(s) && s.id !== me.id);
 // With nobody else to pick, the one best able to take a hit.
@@ -22,14 +23,15 @@ const worn = (view: GameState, seat: Seat) => view.zones.find((z) => z.id === se
 const rides = (view: GameState, seat: Seat, registry: ContentRegistry, slot: 'defensiveMount' | 'offensiveMount') =>
   worn(view, seat).some((c) => registry.cards.get(c.definitionId)?.equipSlot === slot);
 
-// `from`'s revealed Generals' distance modifiers (Horsemanship: -1); none from a General that lost its skills.
-const skillDistance = (from: Seat, registry: ContentRegistry) =>
+// `from`'s revealed Generals' distance modifiers (Horsemanship: -1; Military Farm: -1 per Farm); none from a General that lost its skills.
+const skillDistance = (view: GameState, from: Seat, registry: ContentRegistry) =>
   (['main', 'deputy'] as const)
     .filter((slot) => !slotSilenced(from, slot))
-    .map((slot) => from.generals?.[slot])
-    .filter((g) => !!g?.revealed)
-    .flatMap((g) => registry.generals.get(g!.generalDefinitionId)?.skills ?? [])
-    .reduce((sum, s) => sum + (s.modifiers?.distanceToOthers ?? 0), 0);
+    .flatMap((slot) => {
+      const general = from.generals?.[slot];
+      return general?.revealed ? slotSkills(registry.generals.get(general.generalDefinitionId), slot) : [];
+    })
+    .reduce((sum, s) => sum + (s.modifiers?.distanceToOthers ?? 0) + (s.modifiers?.distanceToOthersFrom?.(view, from.id) ?? 0), 0);
 
 // The distance from `from` to `to`, as content measures it for targeting.
 function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegistry): number {
@@ -38,16 +40,19 @@ function distance(view: GameState, from: Seat, to: Seat, registry: ContentRegist
   if (i < 0) return Infinity;
   const ring = Math.min(i, order.length - i);
   const horses = (rides(view, to, registry, 'defensiveMount') ? 1 : 0) - (rides(view, from, registry, 'offensiveMount') ? 1 : 0);
-  return Math.max(1, ring + horses + skillDistance(from, registry));
+  return Math.max(1, ring + horses + skillDistance(view, from, registry) + distanceAura(view, from.id, to.id, registry));
 }
 
 // How far `seat` reaches: its worn Weapon's range, else 1.
 const reach = (view: GameState, seat: Seat, registry: ContentRegistry) =>
   Math.max(1, ...worn(view, seat).map((c) => registry.cards.get(c.definitionId)?.weaponRange ?? 1));
 
+// Whether `seat` has `other` in its attack range.
+export const reaches = (view: GameState, seat: Seat, other: Seat, registry: ContentRegistry): boolean => distance(view, seat, other, registry) <= reach(view, seat, registry);
+
 // Non-allies within `seat`'s reach that the bot may harm (rule E1: given a ranker, no HOLD_FIRE seat).
 const nonAlliesInReach = (view: GameState, me: Seat, seat: Seat, registry: ContentRegistry, rank: TargetRanker | undefined) =>
-  others(view, seat).filter((s) => s.id !== me.id && mayHarm(view, me, s, rank) && distance(view, seat, s, registry) <= reach(view, seat, registry));
+  others(view, seat).filter((s) => s.id !== me.id && mayHarm(view, me, s, rank) && reaches(view, seat, s, registry));
 
 // A Weapon in hand for a Weapon slot already filled.
 const spareWeapons = (view: GameState, me: Seat, registry: ContentRegistry) =>

@@ -721,6 +721,17 @@ describe('General selection with a value table', () => {
     expect(valued.decide(view({ phase: 'GeneralSelection' }), 'seat-0', legal, registry, null).action).toBe(legal[0]);
     expect(decide(view({ phase: 'GeneralSelection' }), legal).action).toBe(legal[1]);
   });
+  it('counts a half-HP cost in the max HP, for a policy that has no table', () => {
+    const choose = (mainId: string, deputyId: string): Action => ({ kind: 'ChooseGeneralsAction', seatId: 'seat-0', mainId, deputyId });
+    const four = { kingdom: 'Wei' as const, maxHp: 4 };
+    const generals: ContentRegistry['generals'] = new Map([
+      ['cost', { id: 'cost', ...four, skills: [{ id: 'costly', slotOnly: 'main', halfHpCost: true }] }],
+      ['four', { id: 'four', ...four, skills: [] }],
+    ]);
+    const legal = [choose('cost', 'four'), choose('four', 'cost')];
+    const noTable = createRuleBasedPolicy('t', weakestFirst);
+    expect(noTable.decide(view({ phase: 'GeneralSelection' }), 'seat-0', legal, { ...registry, generals }, null).action).toBe(legal[1]);
+  });
 });
 
 describe('ruleBasedPolicy: elemental Slash and Chains', () => {

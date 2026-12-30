@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "stage": "final",
+  "look": "shu",
+  "palettes": {
+    "main": "#d84a3f",
+    "ground": "#2B1613",
+    "second": "#F6EBE8",
+    "accent": "#E0A93B"
+  },
+  "theirs": 0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "background": "#2B1613",
+  "fonts": {
+    "display": {
+      "family": "Merriweather",
+      "weights": [
+        400,
+        700
+      ]
+    },
+    "sans": {
+      "family": "Be Vietnam Pro",
+      "weights": [
+        400,
+        700
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "demo",
+      "name": "Khương Duy: Di chí",
+      "dur": 8,
+      "desc": "Khi làm Phó tướng, Khương Duy được tính giảm nửa điểm Sinh lực và có Quan tinh: với 4 người còn sống, xem 4 lá trên cùng rồi đặt lên đầu hoặc xuống đáy. Khi Chủ tướng là Gia Cát Lượng thì xem 5 lá."
+    }
+  ]
+}

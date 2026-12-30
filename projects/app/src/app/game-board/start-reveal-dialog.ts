@@ -19,13 +19,24 @@ export interface StartRevealOption {
   generalId: string;
 }
 
-export interface StartRevealDialogData {
-  options: StartRevealOption[];
+// Reveal the Main General as the Lord General of this id, there only when the engine offers it.
+export interface StartRevealLord {
+  generalId: string;
+  name: string;
 }
 
+export interface StartRevealDialogData {
+  options: StartRevealOption[];
+  lord?: StartRevealLord;
+}
+
+// What the viewer ticked: a hidden General to reveal, or the Main General as the Lord.
+export type StartRevealPick = 'main' | 'deputy' | 'lord';
+
 // The start of the viewer's turn, before anything else happens: tick the hidden Generals to
-// reveal (none is fine), then Confirm. Closes only through Confirm, with the ticked slots, Main
-// first. The engine offers it as one ConfirmRevealsAction; at zero the clock confirms with none.
+// reveal (none is fine), then Confirm. Closes only through Confirm, with what is ticked, the Main
+// General (plain or as the Lord, never both) first. The engine offers it as one ConfirmRevealsAction,
+// and a second for the Lord; at zero the clock confirms with none.
 @Component({
   selector: 'app-start-reveal-dialog',
   // A block, so the host has a box the Tutorial's spotlight can cut a hole around (an inline host has none).
@@ -58,6 +69,17 @@ export interface StartRevealDialogData {
               </span>
             </button>
           </li>
+          @if (option.slot === 'main' && data.lord; as lord) {
+            <li>
+              <button type="button" class="general lord" [class.checked]="chosen().has('lord')" [attr.aria-pressed]="chosen().has('lord')" data-slot="lord" (click)="toggle('lord')">
+                <app-card-art [skin]="true" [id]="lord.generalId" [label]="lord.name" size="small" />
+                <span class="words">
+                  <span class="name">{{ 'startReveal.lord' | t }}</span>
+                  <span class="slot">{{ 'startReveal.lordHint' | t: { general: lord.name } }}</span>
+                </span>
+              </button>
+            </li>
+          }
         }
       </ul>
     </mat-dialog-content>
@@ -97,18 +119,24 @@ export interface StartRevealDialogData {
 export class StartRevealDialog {
   protected readonly anchor = anchor;
   protected readonly data = inject<StartRevealDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject<MatDialogRef<StartRevealDialog, Array<'main' | 'deputy'>>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<StartRevealDialog, StartRevealPick[]>>(MatDialogRef);
 
-  protected readonly chosen = signal(new Set<'main' | 'deputy'>());
+  protected readonly chosen = signal(new Set<StartRevealPick>());
 
-  protected toggle(slot: 'main' | 'deputy'): void {
+  protected toggle(pick: StartRevealPick): void {
     const next = new Set(this.chosen());
-    if (next.has(slot)) next.delete(slot);
-    else next.add(slot);
+    if (next.has(pick)) next.delete(pick);
+    else {
+      next.add(pick);
+      // The Main General is shown either as himself or as the Lord.
+      if (pick === 'main') next.delete('lord');
+      if (pick === 'lord') next.delete('main');
+    }
     this.chosen.set(next);
   }
 
   protected confirm(): void {
-    this.dialogRef.close(this.data.options.map((o) => o.slot).filter((slot) => this.chosen().has(slot)));
+    const order: StartRevealPick[] = ['main', 'lord', 'deputy'];
+    this.dialogRef.close(order.filter((pick) => this.chosen().has(pick)));
   }
 }

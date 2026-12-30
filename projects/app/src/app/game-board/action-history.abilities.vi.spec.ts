@@ -1,12 +1,13 @@
 import { CardInstance, EngineEvent, usedCardOf } from 'engine';
-import { abilityName } from 'content';
+import { abilityName, buildContentRegistry } from 'content';
 import { makeTranslator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
 import { actionHistory } from './action-history';
 
 const tr = makeTranslator(vi);
+const registry = buildContentRegistry();
 const lines = (log: EngineEvent[], translator?: typeof tr) =>
-  actionHistory(log, [], players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  actionHistory(log, [], registry, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
 const en_ = (log: EngineEvent[]) => lines(log);
 const vi_ = (log: EngineEvent[]) => lines(log, tr);
 
@@ -17,7 +18,7 @@ describe('role and HP bonus history lines in Vietnamese', () => {
       { ...base, id: 'seat-0', index: 0, eliminated: false, role: 'lord', roleRevealed: true },
       { ...base, id: 'seat-1', index: 1, eliminated: true, role: 'rebel', roleRevealed: true },
     ] as never;
-    const text = (log: EngineEvent[]) => actionHistory(log, [], [], seats, tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+    const text = (log: EngineEvent[]) => actionHistory(log, [], registry, [], seats, tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
     expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-0' }])).toEqual(['Người chơi 0 là Chủ công']);
     expect(text([{ kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }])).toEqual(['Người chơi 1 lật vai trò: Phản tặc']);
     expect(text([{ kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 1, maxHp: 5 }])).toEqual(['Người chơi 0 được thêm 1 Sinh lực tối đa và Sinh lực']);
@@ -46,6 +47,9 @@ const rows: Row[] = [
   ['moved', 'moved', true, null, "Seat 0's Axe moved the Slash to Seat 1", 'Axe của Người chơi 0 chuyển Slash sang Người chơi 1'],
   ['claim-true', 'claim-true', false, 'sha', "Seat 0's Slash was true", 'Slash của Người chơi 0 là thật'],
   ['claim-false', 'claim-false', false, 'sha', "Seat 0's Slash was a bluff", 'Slash của Người chơi 0 là nói dối'],
+  ['stored-illusion', 'stored-illusion', false, null, "Seat 0's Axe: the top card becomes an Illusion", 'Axe của Người chơi 0: lá trên cùng trở thành Huyễn'],
+  ['repeated-suit', 'repeated-suit', false, null, "Seat 0's Axe: the top card repeats a suit and is discarded", 'Axe của Người chơi 0: lá trên cùng trùng chất nên bị bỏ'],
+  ['cancelled', 'cancelled', true, 'sha', "Seat 0's Axe: Slash on Seat 1 is cancelled", 'Axe của Người chơi 0: Slash nhắm vào Người chơi 1 bị hủy'],
   ['took-hand-card', 'took-hand-card', true, null, 'Seat 0 took a hand card from Seat 1 (Axe)', 'Người chơi 0 lấy một lá bài trên tay của Người chơi 1 (Axe)'],
   ['reborn', 'reborn', false, null, 'Seat 0 used Axe: discards every card, draws 3, recovers to 3 HP and turns face up', 'Người chơi 0 dùng Axe: bỏ mọi lá bài, rút 3, hồi Sinh lực lên 3 và lật lại'],
   ['paid-weapon', 'paid-weapon', false, null, 'Seat 0 discarded a Weapon for Axe', 'Người chơi 0 bỏ một Vũ khí để dùng Axe'],
@@ -72,6 +76,7 @@ const rows: Row[] = [
   ['skipped, an unknown phase', 'skipped-start', false, null, 'Seat 0 skipped their Start Phase with Axe', 'Người chơi 0 bỏ qua giai đoạn Start của mình bằng Axe'],
   ['moved-card', 'moved-card', true, null, 'Seat 0 moved a card to Seat 1 (Axe)', 'Người chơi 0 chuyển một lá bài cho Người chơi 1 (Axe)'],
   ['farmed', 'farmed', false, null, "Seat 0's Axe: the judged card becomes a Farm", 'Axe của Người chơi 0: lá phán xét trở thành Điền'],
+  ['gave-farm', 'gave-farm', true, null, "Seat 0's Axe: Seat 1 takes a Farm into their hand", 'Axe của Người chơi 0: Người chơi 1 nhận một Điền vào tay'],
   ['awakened', 'awakened', false, null, 'Seat 0 awakened: Axe', 'Người chơi 0 thức tỉnh: Axe'],
   ['paid', 'paid', true, null, "Seat 1 discarded a Basic card for Seat 0's Axe", 'Người chơi 1 bỏ một lá bài Cơ bản cho Axe của Người chơi 0'],
   ['extra-turn', 'extra-turn', true, null, 'Seat 0 gave Seat 1 an extra turn (Axe)', 'Người chơi 0 cho Người chơi 1 thêm một lượt (Axe)'],
@@ -115,7 +120,7 @@ describe('Refusing Death and Fantasy', () => {
   const turned: CardInstance = { instanceId: 'sha-1', definitionId: 'sha', suit: 'spade', rank: 7 };
   const put: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'sha-1', fromZoneId: 'drawPile', toZoneId: 'seat-0:pile', card: turned };
   const zones = [{ id: 'seat-0:pile', kind: 'pile' as const, ownerSeatId: 'seat-0', cards: [] }];
-  const of = (log: EngineEvent[], translator?: typeof tr) => actionHistory(log, zones, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : [])).slice(0, 1);
+  const of = (log: EngineEvent[], translator?: typeof tr) => actionHistory(log, zones, registry, players, [], translator).flatMap((e) => (e.kind === 'action' ? [e.text] : [])).slice(0, 1);
 
   it('names the turned card, then no match or a match', () => {
     const death = (outcome: string) => [put, used(outcome, { abilityId: 'refusing-death' })];
@@ -190,7 +195,7 @@ describe('Counts as Dodge folds into its judgment line', () => {
   });
 
   it('keeps the judged card on the folded line', () => {
-    const history = actionHistory([judgment('seat-1'), counts('seat-1', 'eight-trigrams')], [], players, [], tr);
+    const history = actionHistory([judgment('seat-1'), counts('seat-1', 'eight-trigrams')], [], registry, players, [], tr);
     expect(history[0]).toMatchObject({ card: judged });
   });
 

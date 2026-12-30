@@ -90,6 +90,9 @@ export function seatCues(beat: PlannedBeat | null, centre: ResolutionCentre, tr:
       cue(visual.seatId)!.callout = { text: msg(visual.count === 1 ? 'cue.gaveAlliance.one' : 'cue.gaveAlliance.other', { n: visual.count }), tone: 'play' };
       cue(visual.toSeatId);
       break;
+    // The tile itself changes (its colours, a skill's tag); the beat keeps the seat in the spotlight.
+    case 'allegiance':
+    case 'skillLost':
     case 'saved':
       cue(visual.seatId);
       break;

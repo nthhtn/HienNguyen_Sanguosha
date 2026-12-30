@@ -58,6 +58,21 @@ describe('GeneralSelection', () => {
     expect(card('q1').textContent).toContain('HP 5');
   });
 
+  it('says a Main General may become the Lord, in place of the hint, only while he is the Main pick', () => {
+    const hint = () => el.querySelector('.hint')!.textContent!.trim();
+    const usual = hint();
+    fixture.componentRef.setInput('lordCandidateIds', new Set(['w2']));
+    fixture.detectChanges();
+    expect(hint()).toBe(usual);
+    click('w1');
+    click('w2');
+    expect(badge('w2')).toBe('Deputy');
+    expect(hint()).toBe(usual);
+    click('w1');
+    expect(badge('w2')).toBe('Main');
+    expect(hint()).toBe('He may become the Lord on your first turn.');
+  });
+
   it('disables candidates that appear in no legal pair from the start (Review Focus 3)', () => {
     expect(card('s1').classList).toContain('disabled');
     expect(card('q1').classList).toContain('disabled');
@@ -123,6 +138,20 @@ describe('GeneralSelection', () => {
     expect(el.querySelector('.summary')!.textContent).toContain('Kingdom: Wei');
     expect(el.querySelector('.summary')!.textContent).toContain('Combined HP: 3'); // half of 4 + 3, rounded down, as the engine seats it
     expect(el.querySelector('.summary img')).toBeNull(); // HP is text only here
+  });
+
+  it('summarises a half-HP cost by the slot its General takes, and keeps the card at its printed HP', () => {
+    const costly: GeneralDefinition = { id: 'w2', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'costly', slotOnly: 'main', halfHpCost: true }] };
+    fixture.componentRef.setInput('registry', { ...registry, generals: new Map([...registry.generals, ['w2', costly]]) });
+    fixture.detectChanges();
+    const summary = () => el.querySelector('.summary')!.textContent;
+    expect(card('w2').textContent).toContain('HP 4');
+    click('w2');
+    click('w1');
+    expect(summary()).toContain('Combined HP: 3');
+    button('swap').click();
+    fixture.detectChanges();
+    expect(summary()).toContain('Combined HP: 4');
   });
 
   it('fills the Main and Deputy slots in the bottom bar as cards are picked', () => {

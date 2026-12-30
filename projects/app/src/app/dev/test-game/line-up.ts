@@ -85,7 +85,7 @@ export function withShuffledRoles(lineUp: LineUp, registry: ContentRegistry, rng
 function seatPool(lineUp: LineUp, seatIndex: number, registry: ContentRegistry): string[] {
   const { modeId, addOnPackIds } = lineUp;
   const role = lineUp.seats[seatIndex].role;
-  if (modeId === 'guozhan') return generalPool(registry, 'kingdomWars').filter((id) => registry.generals.get(id)?.kingdom !== 'God');
+  if (modeId === 'guozhan') return generalPool(registry, 'kingdomWars', addOnPackIds).filter((id) => registry.generals.get(id)?.kingdom !== 'God');
   // Lü Bu's General is fixed.
   if (modeId === 'hulao-gate') return role === 'lubu' ? [] : hulaoGatePool(registry, addOnPackIds);
   if (role === 'lord') return identityLordPool(registry, addOnPackIds);

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { CardZone, EngineEvent, GameState } from 'engine';
+import { buildContentRegistry } from 'content';
 import { Layout } from '../../layout.service';
 import { signal } from '@angular/core';
 import { BoardChatState } from '../../online/board-chat-state.service';
@@ -34,6 +35,7 @@ describe('PhoneCentreBand', () => {
 
   function render(s: GameState) {
     const fixture = TestBed.createComponent(PhoneCentreBand);
+    fixture.componentRef.setInput('registry', buildContentRegistry());
     fixture.componentRef.setInput('state', s);
     fixture.componentRef.setInput('viewerSeatId', 'seat-0');
     fixture.detectChanges();

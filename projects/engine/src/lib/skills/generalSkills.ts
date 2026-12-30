@@ -4,6 +4,7 @@ import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
 import { lordSkillInert } from '../domain/seatGenerals';
 import { isInPlay } from '../domain/inPlay';
+import { slotSkills } from './slotSkills';
 
 // One skill of a seat's Generals that is in play, and whether using it
 // reveals its General first (the General is hidden).
@@ -15,21 +16,32 @@ export interface SkillInPlay {
 
 const SLOTS = ['main', 'deputy'] as const;
 
+// A formation skill is off while fewer players than this are alive (those away from the table are alive).
+export const FORMATION_MIN_LIVING = 4;
+
 // Whether the General in `slot` has lost its skills: the whole seat silenced (Heartbroken), or that
 // General alone (Kingdom Wars Sorrow). Its printed skills, those gained under it and a Form it chose.
 export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slot: 'main' | 'deputy'): boolean {
   return !!seat.silenced || !!seat.silencedSlots?.includes(slot);
 }
 
+// Whether the General in `slot` has lost this one skill (LoseSkillEffect), however it held it.
+export function lostSkill(seat: Pick<Seat, 'lostSkills'>, slot: 'main' | 'deputy', skillId: string): boolean {
+  return !!seat.lostSkills?.some((l) => l.slot === slot && l.skillId === skillId);
+}
+
 // The skills of `seatId`'s Generals that are in play, Main first, in skill
 // order. All of a revealed General's. A hidden General's compulsory skills are
 // off (its modifiers with them); its other skills are offered, but using one
 // reveals it. Lord skills never are: Guozhan has no Lord. A seat out of play
-// (eliminated or retreating) has none, nor a silenced General (slotSilenced), hidden or not. While
+// (eliminated or retreating) has none, nor a silenced General (slotSilenced), hidden or not, and a skill lost alone
+// (lostSkill) is gone. While
 // another seat's skill blocks its reveals (revealBlockedFor), a hidden General
-// offers nothing at all: no skill of it can be used, asked or fired.
+// offers nothing at all: no skill of it can be used, asked or fired. A formation skill needs its General
+// face up and FORMATION_MIN_LIVING players alive.
 // `withHiddenCompulsory`: also a hidden General's compulsory skills (needsReveal), for the triggers that ask
 // to reveal it (gatherTriggeredSkills); their modifiers stay off, so queries leave this out.
+// A new source of skills here must also be covered by content's skip check `mayHaveInSkills` (shared/abilities.ts).
 export function skillsInPlay(state: GameState, seatId: string, registry: ContentRegistry, withHiddenCompulsory = false): SkillInPlay[] {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || !isInPlay(seat) || !seat.generals || seat.silenced) return [];
@@ -40,13 +52,14 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
   const add = (slot: 'main' | 'deputy', skill: SkillDefinition | undefined, unique = false) => {
     const general = seat.generals![slot];
     if (!general) return;
-    if (!skill || lordSkillInert(skill, seat) || slotSilenced(seat, slot) || (!general.revealed && skill.compulsory && !withHiddenCompulsory)) return;
+    if (!skill || lordSkillInert(skill, seat) || slotSilenced(seat, slot) || lostSkill(seat, slot, skill.id) || (!general.revealed && skill.compulsory && !withHiddenCompulsory)) return;
+    if (skill.formation && (!general.revealed || state.seats.filter(isInPlay).length < FORMATION_MIN_LIVING)) return;
     if (!general.revealed && blocked()) return;
     if (found.some((f) => f.skill.id === skill.id && (unique || f.owner.slot === slot))) return;
     found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: !general.revealed });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
+    for (const skill of slotSkills(registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? ''), slot)) add(slot, skill);
   }
   // Skills gained for good, then the chosen spare General's skill.
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId), true);
@@ -75,18 +88,18 @@ export function revealBlockedFor(state: GameState, seatId: string, registry: Con
 }
 
 // Every skill `seatId` holds, whether or not it is in play: printed skills of both Generals,
-// skills gained for good, and the chosen Form's skill. Elimination, hiddenness and silencing
-// are ignored; the caller decides what those mean. No duplicates by (skill, slot).
+// skills gained for good, and the chosen Form's skill, but no skill lost alone (lostSkill). Elimination, hiddenness and
+// silencing are ignored; the caller decides what those mean. No duplicates by (skill, slot).
 export function heldSkills(state: GameState, seatId: string, registry: ContentRegistry): Array<{ owner: GeneralOwner; skill: SkillDefinition }> {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat?.generals) return [];
   const held: Array<{ owner: GeneralOwner; skill: SkillDefinition }> = [];
   const add = (slot: 'main' | 'deputy', skill: SkillDefinition | undefined) => {
-    if (!skill || held.some((h) => h.skill.id === skill.id && h.owner.slot === slot)) return;
+    if (!skill || lostSkill(seat, slot, skill.id) || held.some((h) => h.skill.id === skill.id && h.owner.slot === slot)) return;
     held.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill });
   };
   for (const slot of SLOTS) {
-    for (const skill of registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? '')?.skills ?? []) add(slot, skill);
+    for (const skill of slotSkills(registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? ''), slot)) add(slot, skill);
   }
   for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId));
   if (seat.forms?.chosen) {
@@ -99,10 +112,10 @@ export function heldSkills(state: GameState, seatId: string, registry: ContentRe
 // The skill behind a General owner (printed, gained or borrowed), whether or not it is in play now.
 export function skillOf(state: GameState, owner: GeneralOwner, registry: ContentRegistry): SkillDefinition | undefined {
   const seat = state.seats.find((s) => s.id === owner.seatId);
-  // A silenced seat holds nothing; a silenced General holds nothing.
-  if (seat && slotSilenced(seat, owner.slot)) return undefined;
+  // A silenced seat holds nothing; a silenced General holds nothing; a skill lost alone is not held.
+  if (seat && (slotSilenced(seat, owner.slot) || lostSkill(seat, owner.slot, owner.skillId))) return undefined;
   const general = seat?.generals?.[owner.slot];
-  const own = general && registry.generals.get(general.generalDefinitionId)?.skills.find((s) => s.id === owner.skillId);
+  const own = general && slotSkills(registry.generals.get(general.generalDefinitionId), owner.slot).find((s) => s.id === owner.skillId);
   if (own || !seat) return own;
   // A skill the General gained, or borrowed from the Form chosen by its slot.
   if (seat.gainedSkills?.some((g) => g.slot === owner.slot && g.skillId === owner.skillId)) return findSkill(registry, owner.skillId);

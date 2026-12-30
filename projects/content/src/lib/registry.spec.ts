@@ -4,7 +4,7 @@ import { lookupGeneral } from 'engine';
 import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId, isKingdomWarsGeneralId } from './generalIds';
-import { buildContentRegistry } from './registry';
+import { buildContentRegistry, kingdomWarsGeneralDefinition } from './registry';
 import { isRecastPlay } from './cards/chains';
 
 const identityGenerals = () => [...buildContentRegistry().generals.values()].filter((g) => !isKingdomWarsGeneralId(g.id));
@@ -18,7 +18,7 @@ describe('buildContentRegistry', () => {
   it('registers the playable cards', () => {
     const registry = buildContentRegistry();
     expect([...registry.cards.keys()].sort()).toEqual(
-      ['barbarians', 'break', 'capture', 'coerce', 'draw-two', 'duel', 'green-dragon-blade', 'hail-of-arrows', 'harvest', 'lightning', 'peach', 'peach-garden', 'sha', 'shan', 'silver-lion', 'starvation', 'steal', 'wuxie', 'wine', 'black-pommel', 'crossbow', 'da-yuan', 'di-lu', 'hua-liu', 'red-hare', 'shadow-runner', 'storm-runner', 'zi-xing', 'eight-trigrams', 'black-shield', 'wood-armor', 'gender-swords', 'ancient-scimitar', 'ice-sword', 'fire-fan', 'longbow', 'axe', 'sky-scorcher', 'serpent-spear', 'blaze', 'fire-attack', 'lightning-attack', 'chains', 'wu-six-swords', 'trident-glaive', 'wuxie-guo', 'amass', 'ally-far-attack-near', 'ascertain', 'jing-fan', 'iron-armor', 'breastplate', 'jade-seal', 'wooden-ox', 'drowning', 'fight-together', 'alliance-feast', 'lure-tiger', 'burning-camps', 'imperial-order', 'threaten-emperor', 'strategic-green-dragon-blade', 'strategic-sky-scorcher'].sort()
+      ['barbarians', 'break', 'capture', 'coerce', 'draw-two', 'duel', 'green-dragon-blade', 'hail-of-arrows', 'harvest', 'lightning', 'peach', 'peach-garden', 'sha', 'shan', 'silver-lion', 'starvation', 'steal', 'wuxie', 'wine', 'black-pommel', 'crossbow', 'da-yuan', 'di-lu', 'hua-liu', 'red-hare', 'shadow-runner', 'storm-runner', 'zi-xing', 'eight-trigrams', 'black-shield', 'wood-armor', 'gender-swords', 'ancient-scimitar', 'ice-sword', 'fire-fan', 'longbow', 'axe', 'sky-scorcher', 'serpent-spear', 'blaze', 'fire-attack', 'lightning-attack', 'chains', 'wu-six-swords', 'trident-glaive', 'wuxie-guo', 'amass', 'ally-far-attack-near', 'ascertain', 'jing-fan', 'iron-armor', 'breastplate', 'jade-seal', 'wooden-ox', 'drowning', 'fight-together', 'alliance-feast', 'lure-tiger', 'burning-camps', 'imperial-order', 'threaten-emperor', 'strategic-green-dragon-blade', 'strategic-sky-scorcher', 'dragon-phoenix'].sort()
     );
   });
 
@@ -70,13 +70,19 @@ describe('buildContentRegistry', () => {
   });
 
   describe('Kingdom Wars Generals', () => {
+    it('carries a record’s add-on pack onto its definition, and none when it has none', () => {
+      const base = kingdomWarsGeneralRecords()[0];
+      expect(kingdomWarsGeneralDefinition({ ...base, pack: 'formation' }).pack).toBe('formation');
+      expect('pack' in kingdomWarsGeneralDefinition(base)).toBe(false);
+    });
+
     const registry = buildContentRegistry();
     const kingdomWarsGenerals = () => [...registry.generals.values()].filter((g) => isKingdomWarsGeneralId(g.id));
 
     it('registers all 60 under the kingdomWars: prefix, beside the Identity ids (65 base, plus the OKF 2011 Generals so far)', () => {
-      expect(kingdomWarsGenerals().length).toBe(60);
+      expect(kingdomWarsGenerals().filter((g) => !g.pack).length).toBe(60);
       expect(kingdomWarsGenerals().map((g) => g.id).sort()).toEqual(kingdomWarsGeneralRecords().map((r) => kingdomWarsGeneralId(r.id)).sort());
-      expect(registry.generals.size).toBe(60 + 65 + OKF_GENERAL_IDS.length);
+      expect([...registry.generals.values()].filter((g) => !(isKingdomWarsGeneralId(g.id) && g.pack)).length).toBe(60 + 65 + OKF_GENERAL_IDS.length);
     });
 
     it('takes kingdom, HP and gender from the record', () => {
@@ -108,6 +114,14 @@ describe('buildContentRegistry', () => {
     it('looks up a Kingdom Wars General new to Kingdom Wars, with its own skills', () => {
       expect(lookupGeneral(registry, 'kingdomWars:zou-shi').skills.map((s) => s.id)).toEqual(['kingdomWars:femme-fatale', 'kingdomWars:impetus-for-conflicts']);
     });
+  });
+});
+
+describe('A half-HP cost', () => {
+  it('belongs to a skill tied to one slot, on every General', () => {
+    const skills = [...buildContentRegistry().generals.values()].flatMap((g) => g.skills.map((skill) => ({ skill, name: `${g.id}/${skill.id}` })));
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.filter(({ skill }) => skill.halfHpCost && !skill.slotOnly).map(({ name }) => name)).toEqual([]);
   });
 });
 

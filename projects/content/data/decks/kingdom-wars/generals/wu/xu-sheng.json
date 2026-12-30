@@ -1,0 +1,27 @@
+{
+  "id": "xu-sheng",
+  "name": "Xu Sheng",
+  "nameZh": "徐盛",
+  "force": "wu",
+  "title": "Iron Arm of Jiang Dong",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "identity",
+  "pack": "formation",
+  "skills": [
+    {
+      "name": "Decoy Walls",
+      "nameZh": "疑城",
+      "text": "When a player of your Kingdom becomes the target of a Sha, you may have them draw 1 card, then discard 1 card."
+    }
+  ],
+  "synergisticPartners": [
+    "Ding Feng 丁奉"
+  ],
+  "differenceFromNormal": "His skill is different from Identity's.",
+  "source": {
+    "url": "https://zhangshenxing.github.io/LTKGeneralList",
+    "listedUnder": "wu",
+    "crawledAt": "2026-12-28"
+  }
+}

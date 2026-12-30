@@ -23,6 +23,12 @@ describe('generalNames', () => {
     expect(names['kingdomWars:huang-zhong']?.vi).toBe('Hoàng Trung');
   });
 
+  it('has Lord Liu Bei as a General of his own, apart from Liu Bei', () => {
+    const names = generalNames();
+    expect(names['kingdomWars:lord-liu-bei']).toEqual({ en: 'Lord Liu Bei', vi: 'Quân chủ Lưu Bị', image: '/images/generals/skins/classic/shu/lordliubei.webp' });
+    expect(names['kingdomWars:liu-bei'].en).toBe('Liu Bei');
+  });
+
   it('is computed once', () => {
     expect(generalNames()).toBe(generalNames());
   });

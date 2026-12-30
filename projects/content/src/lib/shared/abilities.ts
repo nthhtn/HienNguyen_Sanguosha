@@ -1,5 +1,5 @@
-import type { Abilities, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState } from 'engine';
-import { isAway, skillsInPlay } from 'engine';
+import type { Abilities, AbilityModifiers, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState, Seat } from 'engine';
+import { isAway, isInPlay, skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
 
@@ -8,7 +8,8 @@ export const ARMOR_OFF = (seatId: string) => `armor-off:${seatId}`;
 
 // Every ability active for a seat: its revealed Generals' skills (a hidden
 // General's modifiers don't apply), then the cards it wears. Queries read
-// modifiers through this, never by card or skill id.
+// modifiers through this, never by card or skill id. A new source of abilities here must also be covered by the skip
+// checks of activeWithModifier (wornWithModifier, mayHaveInSkills), or its table-wide modifiers are missed.
 export function activeAbilities(state: GameState, seatId: string, registry: ContentRegistry): Abilities[] {
   const skills = skillsInPlay(state, seatId, registry).filter((s) => !s.needsReveal).map((s) => s.skill);
   const seat = state.seats.find((s) => s.id === seatId);
@@ -24,6 +25,39 @@ export function activeAbilities(state: GameState, seatId: string, registry: Cont
   ];
 }
 
+// Whether any worn card has the modifier `key`, on or not. One pass over the zones, not a search per seat.
+function wornWithModifier(state: GameState, key: keyof AbilityModifiers, registry: ContentRegistry): boolean {
+  for (const zone of state.zones) {
+    if (zone.kind !== 'equip') continue;
+    for (const card of zone.cards) if (registry.cards.get(card.definitionId)?.abilities?.modifiers?.[key]) return true;
+  }
+  return false;
+}
+
+// Whether `seat`'s skills might have the modifier `key`, on or not: true for any seat with a gained, granted or chosen
+// skill, which are rare and cost as much to find as its abilities do to build.
+function mayHaveInSkills(state: GameState, seat: Seat, key: keyof AbilityModifiers, registry: ContentRegistry): boolean {
+  if (seat.gainedSkills?.length || seat.forms?.chosen || state.turn.grantedSkills?.some((g) => g.seatId === seat.id)) return true;
+  if (!seat.generals) return false;
+  for (const general of [seat.generals.main, seat.generals.deputy]) {
+    for (const skill of (general && registry.generals.get(general.generalDefinitionId)?.skills) ?? []) if (skill.modifiers?.[key]) return true;
+  }
+  return false;
+}
+
+// The active abilities at the table that have the modifier `key`, with their owners, for modifiers that reach other seats.
+// Read on every distance query, so a seat that cannot have one is passed over before its abilities are built. The two
+// checks above must cover every source activeAbilities reads; whether an ability is on is left to it.
+export function activeWithModifier(state: GameState, key: keyof AbilityModifiers, registry: ContentRegistry): { ownerSeatId: string; modifiers: AbilityModifiers }[] {
+  const found: { ownerSeatId: string; modifiers: AbilityModifiers }[] = [];
+  const worn = wornWithModifier(state, key, registry);
+  for (const seat of state.seats) {
+    if (!isInPlay(seat) || !(worn || mayHaveInSkills(state, seat, key, registry))) continue;
+    for (const { modifiers } of activeAbilities(state, seat.id, registry)) if (modifiers?.[key]) found.push({ ownerSeatId: seat.id, modifiers });
+  }
+  return found;
+}
+
 // The hidden Generals' compulsory skills of a seat (not active: their modifiers are off until
 // the General is revealed). Reveal-on-use asks which of them a play depends on.
 export function hiddenCompulsorySkills(state: GameState, seatId: string, registry: ContentRegistry) {
@@ -37,11 +71,15 @@ export function isShaDamage(damage: Damage): boolean {
   return damage.cause?.card?.as === 'sha' && !damage.chained;
 }
 
-// Whether armour has no effect on `damage`: it comes from a Sha whose user has
-// an ability that ignores armour (Black Pommel).
+// Whether `seatId`'s Sha ignores armour: an ability of its says so (Black Pommel), always or for now.
+export function shaUserIgnoresArmor(state: GameState, seatId: string, registry: ContentRegistry): boolean {
+  return activeAbilities(state, seatId, registry).some(({ modifiers }) => modifiers?.ignoresArmor || modifiers?.ignoresArmorWhen?.(state, seatId, registry));
+}
+
+// Whether armour has no effect on `damage`: it comes from a Sha whose user ignores armour.
 export function armorIgnored(state: GameState, damage: Damage, registry: ContentRegistry): boolean {
   if (!isShaDamage(damage) || damage.source?.kind !== 'seat') return false;
-  return activeAbilities(state, damage.source.seatId, registry).some((a) => a.modifiers?.ignoresArmor) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
+  return shaUserIgnoresArmor(state, damage.source.seatId, registry) || (damage.target.kind === 'seat' && ambushTarget(state, damage.source.seatId, damage.target.seatId));
 }
 
 // Whether `cardId` can't target `seatId`: it is away from the table (Lure Tiger), or an ability of its says so (Wood
@@ -62,13 +100,16 @@ export function untargetableBy(state: GameState, seatId: string, cardId: string,
 
 // How many answers `seatId`'s attacks need: Shan to dodge its Sha, Sha each
 // time in a Duel with it. Two with Matchless; two for a Sha against (or by) a
-// female with Garden of Lust (`versus` is the other seat); else one.
+// female with Garden of Lust, or where any seat's ability says so (a siege); else
+// one. `versus` is the other seat, given for a Sha only.
 export function answersNeededAgainst(state: GameState, seatId: string, registry: ContentRegistry, versus?: string): 1 | 2 {
   if (activeAbilities(state, seatId, registry).some((a) => a.modifiers?.doubleAnswers || a.modifiers?.doubleAnswersWhen?.(state, seatId))) return 2;
   if (!versus) return 1;
   const garden = (holder: string, other: string) =>
     seatGender(state, other, registry) === 'female' && activeAbilities(state, holder, registry).some((a) => a.modifiers?.doubleAnswersWithFemale);
-  return garden(seatId, versus) || garden(versus, seatId) ? 2 : 1;
+  if (garden(seatId, versus) || garden(versus, seatId)) return 2;
+  const doubled = activeWithModifier(state, 'doubleShanFor', registry).some((a) => a.modifiers.doubleShanFor?.(state, a.ownerSeatId, seatId, versus));
+  return doubled ? 2 : 1;
 }
 
 // The extra reach `seatId` has for using the card `cardId` (Blockade).

@@ -10,7 +10,7 @@ import { CardStep, actedOn, askAtStep, atStep } from '../shared/steps';
 import { movedSha } from '../cards/sha';
 import { cancelsCardsOnOwner } from '../shared/cancel';
 import {
-  ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLastMoveOfStep, isLiving, lastMoveBetween, on,
+  ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, isHurt, isLastMoveOfStep, isLiving, keptAway, lastMoveBetween, on,
   otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used,
 } from '../shared/skills';
 
@@ -275,7 +275,7 @@ export const sowRevolt: SkillDefinition = {
         // 'taken': show it, and the damage on a wrong suit.
         const target = data['target'] as string;
         const takenId = lastMoveBetween(state, handZoneId(state, owner.seatId), handZoneId(state, target));
-        const taken = handOf(state, target).find((c) => c.instanceId === takenId);
+        const taken = handOf(state, target).find((c) => c.instanceId === takenId) ?? keptAway(state, takenId);
         if (!taken) return [];
         const show = { kind: 'ShowCardEffect' as const, seatId: target, cardInstanceId: taken.instanceId, abilityId: owner.skillId };
         return suitOf(state, target, taken, registry) !== data['suit'] && isLiving(state, target) ? [show, skillDamage(owner, target)] : [show];

@@ -1,4 +1,4 @@
-import { exposedKingdom, exposedKingdomCounts, exposedGroup, formationOf, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
+import { besiegersOf, exposedKingdom, exposedKingdomCounts, exposedGroup, formationOf, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
 import type { GameState, Seat } from 'engine';
 
 function seat(id: string, index: number, kingdom: Seat['kingdom'], eliminated = false, revealed = kingdom !== 'hidden'): Seat {
@@ -157,5 +157,45 @@ describe('formationOf', () => {
 
   it('lists every seat once when all share one Kingdom', () => {
     expect(formationOf(ring('Wei', 'Wei', 'Wei'), 'b')).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('besiegersOf', () => {
+  // Seats seat-a, seat-b, …; each its Kingdom, null for none shown.
+  const shown = (...kingdoms: (Seat['kingdom'] | null)[]) => stateWith(kingdoms.map((k, i) => seat(`seat-${'abcdef'[i]}`, i, k ?? 'hidden')));
+  const ambitionist = (s: GameState, ...ids: string[]): GameState => ({ ...s, seats: s.seats.map((x) => (ids.includes(x.id) ? { ...x, allegiance: 'ambitionist' as const } : x)) });
+  const dead = (s: GameState, ...ids: string[]): GameState => ({ ...s, seats: s.seats.map((x) => (ids.includes(x.id) ? { ...x, eliminated: true } : x)) });
+  const lured = (s: GameState, ...ids: string[]): GameState => ({ ...s, turn: { ...s.turn, away: ids } });
+
+  it('is both neighbours, when they share a Kingdom that is not the player’s, also across the end of the ring', () => {
+    expect(besiegersOf(shown('Wei', 'Shu', 'Wei', 'Wu'), 'seat-b')).toEqual(['seat-a', 'seat-c']);
+    expect(besiegersOf(shown('Shu', 'Wei', 'Wu', 'Wei'), 'seat-a')).toEqual(['seat-d', 'seat-b']);
+  });
+
+  it('is null among one Kingdom, between two Kingdoms, and while the player or a neighbour shows none', () => {
+    expect(besiegersOf(shown('Wei', 'Wei', 'Wei', 'Wu'), 'seat-b')).toBeNull();
+    expect(besiegersOf(shown('Wei', 'Shu', 'Wu', 'Wu'), 'seat-b')).toBeNull();
+    expect(besiegersOf(shown('Wei', null, 'Wei', 'Wu'), 'seat-b')).toBeNull();
+    expect(besiegersOf(shown('Wei', 'Shu', null, 'Wu'), 'seat-b')).toBeNull();
+    expect(besiegersOf(shown(null, 'Shu', null, 'Wu'), 'seat-b')).toBeNull();
+  });
+
+  it('an Ambitionist can be besieged, also by its printed Kingdom, but never besieges', () => {
+    const table = shown('Wei', 'Wei', 'Wei', 'Wu');
+    expect(besiegersOf(ambitionist(table, 'seat-b'), 'seat-b')).toEqual(['seat-a', 'seat-c']);
+    const other = shown('Wei', 'Shu', 'Wei', 'Wu');
+    expect(besiegersOf(ambitionist(other, 'seat-a'), 'seat-b')).toBeNull();
+    expect(besiegersOf(ambitionist(other, 'seat-a', 'seat-c'), 'seat-b')).toBeNull();
+  });
+
+  it.each([['dead', dead], ['away', lured]] as const)('passes over a %s player', (_name, gone) => {
+    expect(besiegersOf(gone(shown('Wei', 'Wu', 'Wei', 'Wu'), 'seat-d'), 'seat-b')).toEqual(['seat-a', 'seat-c']);
+    expect(besiegersOf(gone(shown('Wei', 'Wu', 'Wei', 'Wu'), 'seat-b'), 'seat-b')).toBeNull();
+    expect(besiegersOf(gone(shown('Shu', 'Wei', 'Qun', 'Wei'), 'seat-c'), 'seat-a')).toEqual(['seat-d', 'seat-b']);
+  });
+
+  it('is null with two players left: One neighbour is not two', () => {
+    expect(besiegersOf(shown('Wei', 'Shu'), 'seat-b')).toBeNull();
+    expect(besiegersOf(lured(shown('Wei', 'Shu', 'Wei'), 'seat-c'), 'seat-b')).toBeNull();
   });
 });

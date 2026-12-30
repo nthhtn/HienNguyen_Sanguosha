@@ -80,6 +80,16 @@ describe('dev recipe helper setGenerals', () => {
   });
 });
 
+describe('dev recipe helper setGenerals with a half-HP cost', () => {
+  it('counts the cost in its slot', () => {
+    const costly = { id: 'cost', kingdom: 'Wei' as const, maxHp: 4, skills: [{ id: 'costly', slotOnly: 'main' as const, halfHpCost: true as const }] };
+    const four = { id: 'four', kingdom: 'Wei' as const, maxHp: 4, skills: [] };
+    const withStandIns = { ...registry, generals: new Map([...registry.generals, ['cost', costly], ['four', four]]) };
+    const state = setGenerals(game(), withStandIns, 'seat-0', 'cost', 'four');
+    expect([state.seats[0].combinedHp, state.seats[0].maxCombinedHp]).toEqual([3, 3]);
+  });
+});
+
 describe('dev recipe helper freshGame', () => {
   it('stops at General selection with seat-0 to choose', () => {
     const state = freshGame(registry, 7, 4);

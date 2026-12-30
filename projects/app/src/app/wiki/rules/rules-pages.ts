@@ -9,6 +9,7 @@ export const RULES_PAGES: { path: string; label: MessageKey; pack?: string }[] =
   { path: '/wiki/rules/attack', label: 'rules.group.attack' },
   { path: '/wiki/rules/judgment', label: 'rules.group.judgment' },
   { path: '/wiki/rules/strategic-advantage', label: 'nav.rules.strategicAdvantage', pack: 'strategicAdvantage' },
+  { path: '/wiki/rules/formation', label: 'nav.rules.formation', pack: 'formation' },
   { path: '/wiki/rules/glossary', label: 'nav.rules.glossary' },
 ];
 

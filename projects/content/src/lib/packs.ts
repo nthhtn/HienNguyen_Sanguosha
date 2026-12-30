@@ -1,4 +1,6 @@
 import type { CardPrinting } from '../../data/cards';
+import formationCards from '../../data/packs/formation/cards.json';
+import formationDeck from '../../data/packs/formation/deck.json';
 import strategicAdvantageCards from '../../data/packs/strategic-advantage/cards.json';
 import strategicAdvantageDeck from '../../data/packs/strategic-advantage/deck.json';
 
@@ -29,10 +31,10 @@ export interface PackCardData {
   art?: string;
 }
 
-const DECKS = new Map([strategicAdvantageDeck].map((deck) => [deck.id, deck.entries as PackDeckEntry[]]));
+const DECKS = new Map([strategicAdvantageDeck, formationDeck].map((deck) => [deck.id, deck.entries as PackDeckEntry[]]));
 
 const CARDS = new Map(
-  [strategicAdvantageCards].flatMap((file) => file.cards.map((card) => [card.id, { ...card, pack: file.pack } as PackCardData])),
+  [strategicAdvantageCards, formationCards].flatMap((file) => file.cards.map((card) => [card.id, { ...card, pack: file.pack } as PackCardData])),
 );
 
 export const packDeckEntries = (packId: string): PackDeckEntry[] => DECKS.get(packId) ?? [];

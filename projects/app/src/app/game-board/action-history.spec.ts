@@ -1,9 +1,11 @@
 import { CardInstance, CardZone, EngineEvent, Seat, usedCardFrom, usedCardOf } from 'engine';
+import { buildContentRegistry } from 'content';
 import { makeTranslator, Translator } from '../i18n/translator';
 import { vi } from '../i18n/vi';
 import { actionHistory, latestSequence } from './action-history';
 import { testSeat } from './phone/phone.testing';
 
+const registry = buildContentRegistry();
 const zones: CardZone[] = [
   { id: 'drawPile', kind: 'drawPile', cards: [] },
   { id: 'discardPile', kind: 'discardPile', cards: [] },
@@ -27,7 +29,7 @@ const move = (card: CardInstance, fromZoneId: string, toZoneId: string): EngineE
 });
 const seat = (seatId: string) => ({ kind: 'seat' as const, seatId });
 const texts = (log: EngineEvent[]) =>
-  actionHistory(log, zones).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
+  actionHistory(log, zones, registry).map((e) => (e.kind === 'turn' ? `— Turn ${e.turnNumber} · ${e.seatName}` : e.text));
 
 it('tells that a dodge ended a Sha for the rest of its targets', () => {
   const owner = { kind: 'equipment', seatId: 'seat-0', cardInstanceId: 'ss' } as const;
@@ -45,6 +47,110 @@ it('tells how many alliance cards went to whom, and names none', () => {
 
 it('tells that a player is away from the table', () => {
   expect(texts([{ kind: 'SeatAwayEvent', seatId: 'seat-1' }])).toEqual(['Seat 1 is away from the table until the end of the turn']);
+});
+
+describe('actionHistory with a Lord', () => {
+  const seats = [testSeat('seat-0', 0, { kingdom: 'Shu', allegiance: 'kingdom' }), testSeat('seat-1', 1, { kingdom: 'Shu', allegiance: 'ambitionist' })];
+  const lines = (log: EngineEvent[], tr?: Translator) => actionHistory(log, zones, registry, [], seats, tr).map((e) => (e.kind === 'action' ? [e.text, e.force] : []));
+  const LORD_LOG: EngineEvent[] = [
+    { kind: 'SkillLostEvent', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:bestowed-command' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'ambitionist' },
+    { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'kingdom' },
+    { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', lord: true, hpChange: 1 },
+  ];
+  const phoenix: CardInstance = { instanceId: 'dp', definitionId: 'dragon-phoenix', suit: 'spade', rank: 6 };
+  const REIGN = 'kingdomWars:reign-of-zhangwu';
+  const by = (seatId: string, abilityId: string, outcome: string, targetSeatId?: string): EngineEvent =>
+    ({ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId, slot: 'main', skillId: abilityId }, abilityId, outcome, ...(targetSeatId ? { targetSeatId } : {}) }) as EngineEvent;
+  const kept = (fromZoneId: string, insteadOf: string): EngineEvent => ({ kind: 'CardMovedEvent', cardInstanceId: 'dp', fromZoneId, toZoneId: 'drawPile', insteadOf, card: phoenix });
+
+  it('tells who became the Lord, who changed sides and what was lost, each side in its colour then', () => {
+    expect(lines(LORD_LOG)).toEqual([
+      ['Seat 0 became the Lord of Shu', 'Shu'],
+      ['Seat 1 rejoined Shu', 'Shu'],
+      ['Seat 1 became an Ambitionist', 'Ambitionist'],
+      ['Seat 0 lost Bestowed Command', undefined],
+    ]);
+  });
+
+  it('tells the same in Vietnamese', () => {
+    expect(lines(LORD_LOG, makeTranslator(vi, 'vi')).map(([text]) => text)).toEqual(['Người chơi 0 trở thành Quân chủ của Thục', 'Người chơi 1 trở lại Thục', 'Người chơi 1 trở thành Dã tâm gia', 'Người chơi 0 mất Thụ việt']);
+  });
+
+  it('a card its keeper keeps went to the bottom of the draw pile', () => {
+    expect(texts([kept('seat-0:equip', 'seat-1:hand')])).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile"]);
+  });
+
+  it('a hand card a skill meant to take, but did not get, is not said to be taken', () => {
+    const log = [by('seat-1', 'raid', 'took-hand-card', 'seat-0'), kept('seat-0:hand', 'seat-1:hand')];
+    expect(texts(log)).toEqual(["Seat 0's Dragon Phoenix (6 ♠) went to the bottom of the draw pile", 'Seat 1 used Raid']);
+  });
+
+  it('names the weapon he takes from the discard pile, in one line', () => {
+    const log = [move(phoenix, 'seat-1:equip', 'discardPile'), by('seat-0', REIGN, 'used'), { ...move(phoenix, 'discardPile', 'seat-0:hand'), card: undefined } as EngineEvent];
+    expect(texts(log)).toEqual(['Seat 0 took Dragon Phoenix (6 ♠) with Reign of Zhangwu', "Seat 1's Dragon Phoenix was discarded"]);
+  });
+
+  it('leaves the line alone when the skill drew cards instead', () => {
+    expect(texts([by('seat-0', REIGN, 'used')])).toEqual(['Seat 0 used Reign of Zhangwu']);
+  });
+});
+
+describe('actionHistory: a skill the line before already named', () => {
+  const EDICT = 'kingdomWars:stirring-edict';
+  const by = (seatId: string, skillId: string) => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId });
+  const asked = (abilityId: string, { seatId = 'seat-0', target, reveals }: { seatId?: string; target?: string; reveals?: 'main' } = {}): EngineEvent =>
+    ({ kind: 'ChoiceMadeEvent', seatId, verb: 'pick', reason: { kind: 'ability', owner: by(seatId, abilityId), abilityId, ...(target ? { targetSeatId: target } : {}) }, shows: { kind: 'use', ...(reveals ? { reveals } : {}) } }) as EngineEvent;
+  const used = (abilityId: string, seatId = 'seat-0', target?: string): EngineEvent => ({ kind: 'AbilityUsedEvent', owner: by(seatId, abilityId), abilityId, outcome: 'used', ...(target ? { targetSeatId: target } : {}) });
+  const said = (log: EngineEvent[]) => texts(log).reverse();
+
+  it('says an asked skill once', () => {
+    expect(said([asked(EDICT), used(EDICT)])).toEqual(['Seat 0 used Stirring Edict']);
+  });
+
+  // Keep the Realm and Decoy Walls log their target, which the plain line never says.
+  it.each<[string, string, string | undefined]>([['kingdomWars:quiet-growth', 'Quiet Growth', undefined], ['kingdomWars:keep-the-realm', 'Keep the Realm', 'seat-1'], ['kingdomWars:decoy-walls', 'Decoy Walls', 'seat-1']])('says %s once, though a quiet move lies between', (id, label, target) => {
+    const quiet: EngineEvent = { kind: 'CardMovedEvent', cardInstanceId: 'x', fromZoneId: 'drawPile', toZoneId: 'seat-0:hand' };
+    expect(said([asked(id, { target }), quiet, used(id, 'seat-0', target)])).toEqual([`Seat 0 used ${label}${target ? ' on Seat 1' : ''}`]);
+    expect(said([asked(id), quiet, used(id, 'seat-0', target)])).toEqual([`Seat 0 used ${label}`]);
+  });
+
+  it('keeps the target the ask named', () => {
+    expect(said([asked('kingdomWars:poisoned-wine', { target: 'seat-1' }), used('kingdomWars:poisoned-wine')])).toEqual(['Seat 0 used Poisoned Wine on Seat 1']);
+  });
+
+  it('says it once after the line that revealed the General for it, or picked seats with it', () => {
+    const revealed: EngineEvent = { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'main', forAbilityId: 'instigate' };
+    const chosen = { kind: 'SelectionMadeEvent', seatId: 'seat-0', of: 'seats', ids: ['seat-1'], reason: { kind: 'ability', owner: by('seat-0', 'instigate'), abilityId: 'instigate' } } as EngineEvent;
+    expect(said([asked('instigate', { reveals: 'main' }), revealed, used('instigate')])).toEqual(['Seat 0 revealed their Main General to use Instigate']);
+    expect(said([chosen, used('instigate')])).toEqual(['Seat 0 picked Seat 1 with Instigate']);
+  });
+
+  it('says Dragon Heart once when the card it converted is used, and again for its next line', () => {
+    const converted = usedCardFrom([shan], 'sha', { owner: by('seat-0', 'dragon-courage'), abilityId: 'dragon-courage', conversionId: 'dragon-courage' });
+    const played: EngineEvent = { kind: 'CardPlayedEvent', seatId: 'seat-0', card: converted, targets: [seat('seat-1')] };
+    const once = 'Seat 0 used Dodge (2 ♥) as Slash (Dragon Courage) on Seat 1';
+    expect(said([played, used('dragon-courage')])).toEqual([once]);
+    expect(said([played, used('dragon-courage'), played, used('dragon-courage')])).toEqual([once, once]);
+  });
+
+  it('two uses in a row are two lines, asked or not', () => {
+    const line = 'Seat 0 used Stirring Edict';
+    expect(said([asked(EDICT), used(EDICT), asked(EDICT), used(EDICT)])).toEqual([line, line]);
+    expect(said([asked(EDICT), used(EDICT), used(EDICT)])).toEqual([line, line]);
+    expect(said([used(EDICT), used(EDICT)])).toEqual([line, line]);
+  });
+
+  it('a compulsory skill, which nobody is asked about, keeps its line', () => {
+    expect(said([used('kingdomWars:reign-of-zhangwu')])).toEqual(['Seat 0 used Reign of Zhangwu']);
+  });
+
+  it.each<[string, EngineEvent[], number]>([
+    ['another skill', [asked(EDICT), used('instigate')], 2],
+    ['another seat', [asked(EDICT), used(EDICT, 'seat-1')], 2],
+    ['a line in between', [asked(EDICT), { kind: 'HpLostEvent', seatId: 'seat-0', amount: 1 }, used(EDICT)], 3],
+    ['a new phase in between', [asked(EDICT), { kind: 'PhaseChangedEvent', seatId: 'seat-0', phase: 'Play' }, used(EDICT)], 3],
+  ])('keeps the line of %s', (_what, log, count) => expect(said(log)).toHaveLength(count));
 });
 
 describe('actionHistory for Hulao Gate', () => {
@@ -70,7 +176,7 @@ describe('actionHistory', () => {
       { ...base, id: 'seat-2', index: 2, generals: { main: { generalDefinitionId: 'hidden', revealed: false }, deputy: { generalDefinitionId: 'hidden', revealed: false } } },
     ] as Seat[];
     const chose = (seatId: string): EngineEvent => ({ kind: 'GeneralsChosenEvent', seatId });
-    const lines = actionHistory([chose('seat-0'), chose('seat-1'), chose('seat-2')], zones, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
+    const lines = actionHistory([chose('seat-0'), chose('seat-1'), chose('seat-2')], zones, registry, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
     expect(lines).toEqual(['Seat 2 chose their generals', 'Seat 1 chose their General', 'Seat 0 chose their General']);
     expect(texts([chose('seat-0')])).toEqual(['Seat 0 chose their generals']);
   });
@@ -161,7 +267,7 @@ describe('actionHistory', () => {
       { kind: 'CardPlayedEvent', seatId: 'seat-1', card: usedCardOf(shan), targets: [], inResponseTo: { seatId: 'seat-0', cardInstanceId: 'sha-1' } },
       { kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'deputy' },
     ];
-    expect(actionHistory(log, zones, players).map((e) => (e.kind === 'turn' ? `Turn ${e.turnNumber} · ${e.seatName}` : e.text))).toEqual([
+    expect(actionHistory(log, zones, registry, players).map((e) => (e.kind === 'turn' ? `Turn ${e.turnNumber} · ${e.seatName}` : e.text))).toEqual([
       'Hing revealed their Deputy General',
       "Seat 1 used Dodge (2 ♥) against Hing's Slash",
       'Hing used Slash (7 ♠) on Seat 1',
@@ -179,7 +285,7 @@ describe('actionHistory', () => {
     const drawTwo: CardInstance = { instanceId: 'dt-1', definitionId: 'draw-two', suit: 'heart', rank: 7 };
     const wuxie: CardInstance = { instanceId: 'wx-1', definitionId: 'wuxie', suit: 'spade', rank: 11 };
     const counter: CardInstance = { instanceId: 'wx-2', definitionId: 'wuxie', suit: 'club', rank: 3 };
-    const lines = (log: EngineEvent[]) => actionHistory(log, zones, players).map((e) => (e.kind === 'turn' ? '' : e.text));
+    const lines = (log: EngineEvent[]) => actionHistory(log, zones, registry, players).map((e) => (e.kind === 'turn' ? '' : e.text));
 
     expect(lines([
       { kind: 'CardPlayedEvent', seatId: 'seat-1', card: usedCardOf(barbarians), targets: [] },
@@ -202,7 +308,7 @@ describe('actionHistory', () => {
       { id: 'p1', seatId: 'seat-1', kind: 'bot' as const, name: 'Seat 1' },
     ];
     const withProcessing = [...zones, { id: 'processing', kind: 'processing' as const, cards: [] }];
-    const lines = (log: EngineEvent[]) => actionHistory(log, withProcessing, players).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+    const lines = (log: EngineEvent[]) => actionHistory(log, withProcessing, registry, players).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
     const reason = (as: string) => ({ kind: 'choice' as const, card: { as, colour: 'black' as const, physical: [] }, userSeatId: 'seat-1', targetSeatId: 'seat-0' });
 
     it('says what a Steal took, by face when worn, unnamed from the hand', () => {
@@ -270,7 +376,7 @@ describe('actionHistory', () => {
       { kind: 'DamageDealtEvent', damage: { source: seat('seat-1'), target: seat('seat-0'), amount: 1, nature: 'normal' } },
       { kind: 'SeatDyingEvent', seatId: 'seat-0' },
       { kind: 'SeatEliminatedEvent', seatId: 'seat-1' },
-    ], zones, [], seats);
+    ], zones, registry, [], seats);
     expect(entries.map((e) => (e.kind === 'action' ? [e.text, e.force ?? null] : null))).toEqual([
       ['Seat 1 was eliminated', 'none'],
       ['Seat 0 is dying', 'Shu'],
@@ -283,7 +389,7 @@ describe('actionHistory', () => {
     const entries = actionHistory([
       { kind: 'CardPlayedEvent', seatId: 'seat-0', card: usedCardOf(sha), targets: [seat('seat-1')] },
       { kind: 'SeatEliminatedEvent', seatId: 'seat-1' },
-    ], zones);
+    ], zones, registry);
     expect(entries).toEqual([
       { kind: 'action', text: 'Seat 1 was eliminated', card: null, force: 'none' },
       { kind: 'action', text: 'Seat 0 used Slash (7 ♠) on Seat 1', card: sha, starts: true },
@@ -292,7 +398,7 @@ describe('actionHistory', () => {
 });
 
 describe('latestSequence', () => {
-  const sequence = (log: EngineEvent[]) => latestSequence(actionHistory(log, zones)).map((e) => e.text);
+  const sequence = (log: EngineEvent[]) => latestSequence(actionHistory(log, zones, registry)).map((e) => e.text);
   const phase = (phase: 'Judgment' | 'Draw' | 'Play' | 'Discard', seatId = 'seat-0'): EngineEvent => ({ kind: 'PhaseChangedEvent', seatId, phase });
 
   it('is empty before anything has happened', () => {
@@ -363,7 +469,7 @@ describe('actionHistory: judgments', () => {
     { id: 'seat-0:judgment', kind: 'judgment', ownerSeatId: 'seat-0', cards: [] },
     { id: 'seat-1:judgment', kind: 'judgment', ownerSeatId: 'seat-1', cards: [] },
   ];
-  const lines = (log: EngineEvent[]) => actionHistory(log, judgmentZones).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  const lines = (log: EngineEvent[]) => actionHistory(log, judgmentZones, registry).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
   const lightning: CardInstance = { instanceId: 'L', definitionId: 'lightning', suit: 'spade', rank: 1 };
   const capture: CardInstance = { instanceId: 'cap', definitionId: 'capture', suit: 'heart', rank: 6 };
   const judged: CardInstance = { instanceId: 'j1', definitionId: 'shan', suit: 'heart', rank: 5 };
@@ -466,7 +572,7 @@ describe('skill lines', () => {
     generals: { main: { generalDefinitionId: 'guan-yu', revealed: true }, deputy: { generalDefinitionId: 'liu-bei', revealed: false } },
     hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
   }];
-  const lines = (log: EngineEvent[]) => actionHistory(log, zones, [], seats).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  const lines = (log: EngineEvent[]) => actionHistory(log, zones, registry, [], seats).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
 
   it('a reveal to use a skill names the General and the skill, once', () => {
     expect(lines([
@@ -481,7 +587,7 @@ describe('skill lines', () => {
       { kind: 'HpLostEvent', seatId: 'seat-0', amount: 1, abilityId: 'battered-body' },
       { kind: 'HpLostEvent', seatId: 'seat-0', amount: 2 },
     ])).toEqual(['Seat 0 lost 2 HP', 'Seat 0 lost 1 HP (Battered Body)', 'Seat 0 used Battered Body']);
-    expect(actionHistory([{ kind: 'HpLostEvent', seatId: 'seat-0', amount: 1 }], zones, [], seats)[0]).toMatchObject({ force: 'Shu' });
+    expect(actionHistory([{ kind: 'HpLostEvent', seatId: 'seat-0', amount: 1 }], zones, registry, [], seats)[0]).toMatchObject({ force: 'Shu' });
   });
 
   it('a changed judgment, and a skill’s judgment', () => {
@@ -490,7 +596,7 @@ describe('skill lines', () => {
     const history = actionHistory([
       { kind: 'JudgmentEvent', seatId: 'seat-1', reader: { kind: 'skill', owner: general('seat-1', 'main', 'unyielding') }, card: five },
       { kind: 'JudgmentChangedEvent', owner: general('seat-0', 'main', 'devil'), abilityId: 'devil', judgedSeatId: 'seat-1', card: three, replaced: five },
-    ], zones, [], seats);
+    ], zones, registry, [], seats);
     expect(history.flatMap((e) => (e.kind === 'action' ? [e.text] : []))).toEqual(["Seat 0's Devil changed the judgment to 3 ♠", "Seat 1's Unyielding judgment: 5 ♥"]);
     expect(history[0]).toMatchObject({ card: three });
   });
@@ -662,11 +768,24 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('clever-change', 'skipped-discard')).toEqual(['Seat 0 skipped their Discard Phase with Clever Change']);
       expect(line('clever-change', 'moved-card', 'seat-1')).toEqual(['Seat 0 moved a card to Seat 1 (Clever Change)']);
       expect(line('military-farm', 'farmed')).toEqual(["Seat 0's Military Farm: the judged card becomes a Farm"]);
+      expect(line('kingdomWars:grain-supply', 'gave-farm', 'seat-1')).toEqual(["Seat 0's Grain Supply: Seat 1 takes a Farm into their hand"]);
       expect(line('strategic-pass', 'awakened')).toEqual(['Seat 0 awakened: Strategic Pass']);
       expect(line('pleasure', 'paid', 'seat-1')).toEqual(["Seat 1 discarded a Basic card for Seat 0's Pleasure"]);
       expect(line('decentralization', 'extra-turn', 'seat-1')).toEqual(['Seat 0 gave Seat 1 an extra turn (Decentralization)']);
       expect(line('passion', 'drew')).toEqual(['Seat 0 drew a card (Passion)']);
       expect(line('direct-instruction', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Direct Instruction)"]);
+      expect(line('kingdomWars:quiet-growth', 'used')).toEqual(['Seat 0 used Quiet Growth']);
+      expect(line('kingdomWars:keep-the-realm', 'used', 'seat-1')).toEqual(['Seat 0 used Keep the Realm']);
+      expect(line('kingdomWars:decoy-walls', 'used', 'seat-1')).toEqual(['Seat 0 used Decoy Walls']);
+      expect(line('kingdomWars:poisoned-wine', 'used', 'seat-1')).toEqual(['Seat 0 used Poisoned Wine']);
+      expect(line('kingdomWars:palace-revolt', 'used')).toEqual(['Seat 0 used Palace Revolt']);
+      expect(line('kingdomWars:thousand-illusions', 'stored-illusion')).toEqual(["Seat 0's Thousand Illusions: the top card becomes an Illusion"]);
+      expect(line('kingdomWars:thousand-illusions', 'repeated-suit')).toEqual(["Seat 0's Thousand Illusions: the top card repeats a suit and is discarded"]);
+      expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);
+      expect(line('kingdomWars:guardian-aid', 'discarded', 'seat-1')).toEqual(["Seat 0's Guardian Aid: discards one of Seat 1's cards"]);
+      expect(line('kingdomWars:noble-candour', 'looked-hand', 'seat-1')).toEqual(["Seat 0 looked at Seat 1's hand (Noble Candour)"]);
+      expect(line('kingdomWars:noble-candour', 'looked-generals', 'seat-1')).toEqual(["Seat 0 looked at Seat 1's face-down Generals (Noble Candour)"]);
+      expect(line('kingdomWars:noble-candour', 'discarded', 'seat-1')).toEqual(["Seat 0's Noble Candour: discards one of Seat 1's cards"]);
       expect(line('stubborn', 'gave-back', 'seat-1')).toEqual(['Seat 0 gave a discarded card back to Seat 1 and took the rest (Stubborn)']);
       expect(line('lament', 'lamented', 'seat-1')).toEqual(["Seat 0's Lament: Seat 1 judges"]);
       expect(line('heartbroken', 'silenced', 'seat-1')).toEqual(['Seat 1 loses all skills (Heartbroken)']);
@@ -688,7 +807,7 @@ describe('actionHistory: the Wind skills', () => {
         // A living seat's role is not in the viewer's state.
         { ...base, id: 'seat-2', index: 2, eliminated: false },
       ] as Seat[];
-      const lines = (log: EngineEvent[]) => actionHistory(log, zones, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
+      const lines = (log: EngineEvent[]) => actionHistory(log, zones, registry, [], seats).map((e) => (e.kind === 'action' ? e.text : ''));
       expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-0' }])).toEqual(['Seat 0 is the Lord']);
       expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }])).toEqual(['Seat 1 was a Rebel']);
       expect(lines([{ kind: 'RoleRevealedEvent', seatId: 'seat-2', onDeath: true }])).toEqual([]);
@@ -704,7 +823,7 @@ describe('actionHistory: the Wind skills', () => {
 
 describe('actionHistory: elemental Slash, Chains and chain toggles', () => {
   const players = [0, 1, 2].map((i) => ({ id: `p${i}`, seatId: `seat-${i}`, kind: 'human' as const, name: i === 0 ? 'Hing' : `Seat ${i}` }));
-  const lines = (log: EngineEvent[]) => actionHistory(log, zones, players).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  const lines = (log: EngineEvent[]) => actionHistory(log, zones, registry, players).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
   const fire: CardInstance = { instanceId: 'fa-1', definitionId: 'fire-attack', suit: 'heart', rank: 4 };
   const chains: CardInstance = { instanceId: 'ch-1', definitionId: 'chains', suit: 'club', rank: 12 };
   // A Fire Attack is played as a Slash with the fire nature.
@@ -769,7 +888,7 @@ describe('actionHistory: cards under a Treasure', () => {
   const oxSeats = ['seat-0', 'seat-1'].map((id, i) => testSeat(id, i, { underTreasure: { zoneId: `${id}:treasure` } }));
   const oxZones: CardZone[] = [...zones, ...oxSeats.map((s): CardZone => ({ id: s.underTreasure!.zoneId, kind: 'pile', secret: true, ownerSeatId: s.id, cards: [] }))];
   const wearing = (seatId: string) => oxZones.map((z) => (z.id === `${seatId}:equip` ? { ...z, cards: [ox] } : z));
-  const lines = (log: EngineEvent[], at: CardZone[] = oxZones, tr?: Translator) => actionHistory(log, at, [], oxSeats, tr).map((e) => (e.kind === 'action' ? e.text : 'turn'));
+  const lines = (log: EngineEvent[], at: CardZone[] = oxZones, tr?: Translator) => actionHistory(log, at, registry, [], oxSeats, tr).map((e) => (e.kind === 'action' ? e.text : 'turn'));
   const owner = { kind: 'equipment' as const, seatId: 'seat-0', cardInstanceId: 'ox-1' };
   // The same move in the log of a seat that may not see the card.
   const faceless = (event: EngineEvent): EngineEvent => {
@@ -794,7 +913,7 @@ describe('actionHistory: cards under a Treasure', () => {
   });
 
   it('keeps the start of a sequence on the line that takes the other’s place', () => {
-    const [entry] = actionHistory([wear, { kind: 'PhaseChangedEvent', seatId: 'seat-0', phase: 'Play' }, used, put], oxZones, [], oxSeats);
+    const [entry] = actionHistory([wear, { kind: 'PhaseChangedEvent', seatId: 'seat-0', phase: 'Play' }, used, put], oxZones, registry, [], oxSeats);
     expect(entry).toMatchObject({ card: peach, starts: true });
   });
 
@@ -823,4 +942,12 @@ describe('actionHistory: cards under a Treasure', () => {
     expect(lines([faceless(star)])).toEqual(['Seat 0 put a card under their General']);
     expect(lines([faceless(star)], oxZones, makeTranslator(vi))).toEqual(['Người chơi 0 đặt một lá bài dưới Tướng của mình']);
   });
+});
+
+it('tells a formation call apart from any other use of an ability', () => {
+  const registry = { cards: new Map(), generals: new Map([['t', { id: 't', kingdom: 'Wei' as const, maxHp: 4, skills: [{ id: 'kindness', formation: 'row' as const }, { id: 'reconsider' }] }]]) };
+  const used = (skillId: string): EngineEvent => ({ kind: 'AbilityUsedEvent', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId }, abilityId: skillId, outcome: 'used' });
+  const lines = (tr?: Translator) => actionHistory([used('reconsider'), used('kindness')], zones, registry, [], [], tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  expect(lines()).toEqual(['Seat 0 made a formation call with Kindness', 'Seat 0 used Reconsider']);
+  expect(lines(makeTranslator(vi))[0]).toContain('kêu gọi lập trận bằng');
 });

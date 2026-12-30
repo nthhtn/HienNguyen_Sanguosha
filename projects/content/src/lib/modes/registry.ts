@@ -1,4 +1,5 @@
 import type { ContentRegistry, GameModeDefinition, GameRules } from 'engine';
+import { DEFAULT_DECK_ID } from '../decks';
 import { guozhanMaxSeats, guozhanMode } from './guozhan';
 import { identityMaxSeats, identityMode } from './identity';
 import { landlordMode } from './landlord';
@@ -35,15 +36,18 @@ export interface ModeRegistration {
   sides?: ModeSides;
 }
 
+// The Kingdom Wars Wiki lists the Generals of the add-on packs in this order.
 export const PACKS: Record<string, ContentPackRegistration> = {
   kingdomWars: { id: 'kingdomWars', deckId: 'kingdomWars', production: true },
   identity: { id: 'identity', deckId: 'identity', production: true },
-  // The OKF (OverKnight Fame) Generals, an add-on of the Identity deck. Development only until the developer says otherwise.
-  okf: { id: 'okf', deckId: 'identity', production: false, addOn: true },
+  // The OKF (OverKnight Fame) Generals, an add-on of the Identity deck. In production since 2026-12-30.
+  okf: { id: 'okf', deckId: 'identity', production: true, addOn: true },
   // The eight God Generals, an opt-in add-on of the Identity deck: the Traitor alone is dealt them. Development only.
   god: { id: 'god', deckId: 'identity', production: false, addOn: true },
-  // The Strategic Advantage cards, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
-  strategicAdvantage: { id: 'strategicAdvantage', deckId: 'kingdomWars', production: false, addOn: true },
+  // The Strategic Advantage cards, an add-on of the Kingdom Wars deck. In production since 2026-12-30.
+  strategicAdvantage: { id: 'strategicAdvantage', deckId: 'kingdomWars', production: true, addOn: true },
+  // The Formation Generals, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
+  formation: { id: 'formation', deckId: 'kingdomWars', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -51,11 +55,11 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     id: 'guozhan',
     style: 'dual',
     mode: guozhanMode,
-    packIds: ['kingdomWars', 'identity', 'strategicAdvantage'],
+    packIds: ['kingdomWars', 'identity', 'strategicAdvantage', 'formation'],
     defaultPackId: 'kingdomWars',
     production: true,
     minSeats: 2,
-    maxSeats: (registry) => guozhanMaxSeats(registry),
+    maxSeats: (registry, rules) => guozhanMaxSeats(registry, DEFAULT_DECK_ID, rules?.addOnPackIds),
   },
   identity: {
     id: 'identity',
@@ -67,14 +71,14 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     minSeats: 4,
     maxSeats: (registry, rules) => identityMaxSeats(registry, rules?.addOnPackIds),
   },
-  // Three seats: one Landlord against two Peasants. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  // Three seats: one Landlord against two Peasants. The Identity deck and the OKF add-on, never the God Generals. In production since 2026-12-30.
   landlord: {
     id: 'landlord',
     style: 'single',
     mode: landlordMode,
     packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
-    production: false,
+    production: true,
     inLibrary: false,
     minSeats: LANDLORD_SEATS,
     maxSeats: () => LANDLORD_SEATS,
@@ -83,14 +87,14 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
       rules: (seatsBySide) => ({ landlordSeatId: seatsBySide['landlord'][0] }),
     },
   },
-  // Four seats: a fixed Lü Bu against three Allies. The Identity deck and the OKF add-on, never the God Generals. Development only.
+  // Four seats: a fixed Lü Bu against three Allies. The Identity deck and the OKF add-on, never the God Generals. In production since 2026-12-30.
   'hulao-gate': {
     id: 'hulao-gate',
     style: 'single',
     mode: hulaoGateMode,
     packIds: ['identity', 'okf'],
     defaultPackId: 'identity',
-    production: false,
+    production: true,
     // No Library pages of its own: its rules page sits under Identity, as Landlord's does.
     inLibrary: false,
     minSeats: HULAO_GATE_SEATS,

@@ -172,6 +172,22 @@ describe('resolving ChooseGeneralsAction', () => {
   });
 });
 
+describe('a General with a half-HP cost in one slot', () => {
+  const costly: GeneralDefinition = { id: 'cost', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'costly', slotOnly: 'main', halfHpCost: true }] };
+  const withCost: EngineContext = { ...ctx, registry: { ...registry, generals: new Map([...registry.generals, ['cost', costly]]) } };
+  const seatHp = (mainId: string, deputyId: string) => {
+    const state = selectingState();
+    state.generalSelection!.candidates['seat-a'] = ['cost', 'w1'];
+    const seated = resolve(state, choose('seat-a', mainId, deputyId), withCost).state.seats[0];
+    return [seated.combinedHp, seated.maxCombinedHp];
+  };
+
+  it('seats 3/3 HP with it as Main and 4/4 with it as Deputy', () => {
+    expect(seatHp('cost', 'w1')).toEqual([3, 3]);
+    expect(seatHp('w1', 'cost')).toEqual([4, 4]);
+  });
+});
+
 describe('redactStateForSeat during GeneralSelection', () => {
   it("hides other seats' candidates but keeps their count, and keeps the viewer's own", () => {
     const redacted = redactStateForSeat(selectingState(), 'seat-a');

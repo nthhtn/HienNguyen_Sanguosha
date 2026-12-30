@@ -1,0 +1,67 @@
+// Swift Raid (Deng Ai, Wei), Kingdom Wars, Main General only: the General counts half an HP less, and a Farm may be used as Steal.
+// The distance is read with that Farm in place. HP (two Generals of 4 HP, so 3½ rounded down), ranks, seats and hand sizes are made up.
+const FILM = {"hp":"Sinh lực","seats":[{"x":140,"y":220,"w":560,"h":500,"name":"Đặng Ngải","size":56,"max":3,"hp":[[0,3]]},{"x":1200,"y":220,"w":560,"h":500,"name":"Người chơi 3","size":56,"max":4,"hp":[[0,4]]}],"trays":[[610,430]],"labels":[{"left":1,"x":176,"y":522,"text":[[0,"Bài trên tay 1"],[6.1,"Bài trên tay 2"]]},{"x":610,"y":322,"text":[[0,"Điền 1"],[3.6,"Điền 0"]]},{"left":1,"x":1236,"y":522,"text":[[0,"Bài trên tay 2"],[5.3,"Bài trên tay 1"]]},{"x":950,"y":470,"text":[[0,"Chồng bài bỏ"]]},{"gold":1,"x":950,"y":372,"text":[[0,"Khoảng cách 1"]],"from":1.8,"to":3.3}],"chips":[{"x":176,"y":432,"text":"Cấp tập","from":3.4},{"only":1,"x":140,"y":146,"text":"Chủ tướng"},{"only":1,"x":354,"y":354,"text":"4 − ½ → 3","from":0.4},{"only":1,"mid":1,"x":950,"y":398,"text":"Thuận Thủ Khiên Dương","from":4,"to":4.9}],"lines":[{"d":["M712 430 L1180 430","M1152 404 L1188 430 L1152 456"],"from":1.8,"to":3.3}],"cards":[{"at":[224,631,0.74]},{"at":[1284,631,0.74]},{"at":[1396,631,0.74],"moves":[[5.3,6.1,336,631,0.74]]},{"at":[610,430,0.74],"face":["♣","5",false],"up":true,"moves":[[3.6,4.2,950,290,1],[4.8,5.3,950,590,0.74]]}],"caps":[[0.1,"Chủ tướng: được tính giảm nửa điểm Sinh lực"],[1.8,"Nhờ Điền, Người chơi 3 ở khoảng cách 1"],[3.4,"Cấp tập: dùng Điền làm Thuận Thủ Khiên Dương"],[5.2,"Đặng Ngải lấy một lá bài của Người chơi 3"]]};
+const { seg, eo, eio, lerp } = kit;
+const place = (st, x, y, s, sx) => { st.transform = 'translate(' + (x - 65) + 'px,' + (y - 91) + 'px) scale(' + s * sx + ',' + s + ')'; };
+const last = (list, t) => list.reduce((v, [at, next]) => (t >= at ? next : v), list[0][1]);
+const shown = (o, t) => eo(seg(t, o.from || 0, (o.from || 0) + 0.3)) * (o.to === undefined ? 1 : 1 - eio(seg(t, o.to, o.to + 0.3)));
+const at = (x, y) => 'left:' + x + 'px;top:' + y + 'px;';
+const LINE = 'fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0';
+kit.scene('demo', {
+  init(kit) {
+    let html = '<div class="ground">';
+    (FILM.zones || []).forEach((z) => { html += '<div class="zone" style="' + at(z.x, z.y) + 'width:' + z.w + 'px;height:' + z.h + 'px"><p>' + z.text + '</p></div>'; });
+    FILM.seats.forEach((s, i) => {
+      html += '<div class="seat demo-s' + i + '" style="' + at(s.x, s.y) + 'width:' + s.w + 'px;height:' + s.h + 'px"><p class="who" style="left:36px;top:26px;white-space:nowrap;font-size:' + s.size + 'px">' + s.name + '</p>' +
+        '<p class="lbl" style="left:36px;top:100px">' + FILM.hp + '</p><div class="pips" style="left:36px;top:138px">' + '<span class="pip"><i></i></span>'.repeat(s.max) + '</div></div>';
+    });
+    // A tray is an outlined place for a card; a label is centered on its x unless `left`; a chip is a dim one with a gold copy over it.
+    (FILM.trays || []).forEach(([x, y]) => { html += '<div class="tray" style="' + at(x - 48, y - 67) + 'height:135px"></div>'; });
+    (FILM.labels || []).forEach((l, i) => { html += '<p class="lbl demo-l' + i + '" style="position:absolute;margin:0;white-space:nowrap;' + (l.left ? at(l.x, l.y) : at(l.x - 250, l.y) + 'width:500px;text-align:center;') + (l.gold ? 'color:var(--accent);font-weight:700;font-size:32px' : '') + '"></p>'; });
+    (FILM.chips || []).forEach((c, i) => {
+      const box = at(c.x, c.y) + (c.mid ? 'transform:translateX(-50%)' : '');
+      if (!c.only) html += '<div class="chip" style="' + box + '">' + c.text + '</div>';
+      if (!c.dim) html += '<div class="chip lit demo-k' + i + '" style="' + box + '">' + c.text + '</div>';
+    });
+    FILM.cards.forEach((c, i) => {
+      html += '<div class="sha bk demo-b' + i + '"></div>';
+      if (c.face) html += '<div class="sha demo-f' + i + '"><b' + (c.face[2] ? ' class="red"' : '') + ' style="font-size:' + (c.name ? 52 : 72) + 'px">' + c.face[0] + (c.name ? ' ' + c.face[1] : '') + '</b><span style="text-align:center;line-height:1.1;font-size:' + (c.name ? c.name[1] : 40) + 'px">' + (c.name ? c.name[0] : c.face[1]) + '</span></div>';
+    });
+    html += '<svg style="position:absolute;left:0;top:0" width="1920" height="1080">';
+    (FILM.lines || []).forEach((l, i) => { l.d.forEach((d, j) => { html += '<path class="demo-a' + i + '-' + j + '" pathLength="1" d="' + d + '" style="' + LINE + '"/>'; }); });
+    html += '</svg>';
+    (FILM.pops || []).forEach((p, i) => { html += '<p class="demo-p' + i + '" style="position:absolute;margin:0;' + at(p[0], p[1]) + 'font-family:var(--display);font-size:84px;line-height:1;font-weight:700;color:var(--accent);white-space:nowrap">' + p[3] + '</p>'; });
+    FILM.caps.forEach((c, i) => { html += '<p class="cap demo-c' + i + '">' + c[1] + '</p>'; });
+    kit.stage.append(kit.h(html + '</div>'));
+    const q = (s) => kit.stage.querySelector(s), each = (list, name) => (list || []).map((_, i) => q('.demo-' + name + i));
+    this.seats = each(FILM.seats, 's'); this.labels = each(FILM.labels, 'l'); this.chips = each(FILM.chips, 'k'); this.pops = each(FILM.pops, 'p'); this.caps = each(FILM.caps, 'c');
+    this.lines = (FILM.lines || []).map((l, i) => l.d.map((_, j) => q('.demo-a' + i + '-' + j)));
+    this.backs = each(FILM.cards, 'b'); this.faces = each(FILM.cards, 'f');
+  },
+  render(t) {
+    FILM.seats.forEach((s, i) => {
+      const hp = last(s.hp, t), h = s.hit;
+      this.seats[i].querySelectorAll('.pip i').forEach((p, n) => { p.style.opacity = n < hp ? 1 : 0; });
+      this.seats[i].style.transform = 'translateX(' + (h !== undefined && t > h ? Math.sin((t - h) * 55) * 14 * (1 - seg(t, h, h + 0.6)) : 0) + 'px)';
+    });
+    (FILM.labels || []).forEach((l, i) => { this.labels[i].textContent = last(l.text, t); this.labels[i].style.opacity = l.from === undefined ? 1 : shown(l, t); });
+    (FILM.chips || []).forEach((c, i) => { if (!c.dim) this.chips[i].style.opacity = c.from === undefined ? 1 : shown(c, t); });
+    (FILM.lines || []).forEach((l, i) => this.lines[i].forEach((p, j) => {
+      const a = l.from + j * 0.35;
+      p.style.strokeDashoffset = 1 - eo(seg(t, a, a + 0.4)); p.style.opacity = t < a ? 0 : l.to === undefined ? 1 : 1 - eio(seg(t, l.to, l.to + 0.3));
+    }));
+    FILM.cards.forEach((c, i) => {
+      let [x, y, s] = c.at, arc = 0, up = !!c.up, sx = 1;
+      (c.moves || []).forEach(([a, b, nx, ny, ns]) => { const p = eio(seg(t, a, b)); if (p > 0) { arc = Math.sin(Math.PI * p) * 70; x = lerp(x, nx, p); y = lerp(y, ny, p); s = lerp(s, ns, p); } });
+      (c.flips || []).forEach(([a, to]) => { const f = seg(t, a, a + 0.4); if (f >= 0.5) up = to; if (f > 0 && f < 1) sx = Math.abs(1 - 2 * f); });
+      const o = t >= (c.show || 0) ? 1 : 0, b = this.backs[i].style, face = this.faces[i];
+      b.opacity = up && face ? 0 : o; place(b, x, y - arc, s, sx);
+      if (face) { face.style.opacity = up ? o : 0; place(face.style, x, y - arc, s, sx); }
+    });
+    (FILM.pops || []).forEach((p, i) => { this.pops[i].style.opacity = eo(seg(t, p[2], p[2] + 0.2)) * (1 - eio(seg(t, p[2] + 0.9, p[2] + 1.3))); this.pops[i].style.transform = 'translateY(' + lerp(0, -50, eo(seg(t, p[2], p[2] + 1.2))) + 'px)'; });
+    FILM.caps.forEach((c, i) => {
+      const next = i + 1 < FILM.caps.length ? FILM.caps[i + 1][0] : 1000, inn = eo(seg(t, c[0], c[0] + 0.4));
+      this.caps[i].style.opacity = inn * (1 - eio(seg(t, next - 0.3, next))); this.caps[i].style.transform = 'translateY(' + lerp(18, 0, inn) + 'px)';
+    });
+  },
+});

@@ -1,12 +1,13 @@
+import { createHash } from 'crypto';
 import { createGame, createRng, getActiveSeatId, getLegalActions, redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
 import type { Action } from 'engine';
 import { pickRandomAction } from 'bots';
-import type { GameState } from 'engine';
-import { buildContentRegistry, guozhanMode } from 'content';
+import type { ContentRegistry, GameState } from 'engine';
+import { answersNeededAgainst, buildContentRegistry, guozhanMode, seatDistance } from 'content';
 import { runGame } from './runGame';
 import { findStepLeaks, secretGeneralIds, secretSkillIds } from './leaks';
-import { checkInvariants } from './invariants';
-import { firedSkills, partnerOf, withForcedPairing } from './forcedPairing';
+import { checkCardPlacement, checkInvariants, checkRestingState } from './invariants';
+import { firedSkills, partnerOf, withChosenPair, withForcedPairing, withShownGeneral } from './forcedPairing';
 
 const NEW_CARDS = ['wuxie-guo', 'amass', 'ascertain', 'ally-far-attack-near', 'wu-six-swords', 'trident-glaive'];
 
@@ -153,6 +154,194 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     // Exact: the skills that never fired are exactly the exempt ones.
     expect(Object.fromEntries(Object.entries(neverFired).filter(([, ids]) => ids.length > 0))).toEqual(EXEMPT);
   }, 1_800_000);
+
+  // A formation skill's call alone does not count as the skill at work: these three have their own proof below.
+  const SOARING_BIRDS = 'kingdomWars:soaring-birds';
+  const CRANE_WING = 'kingdomWars:crane-wing';
+  const HEAVENS_COVER = 'kingdomWars:heavens-cover';
+
+  // The Formation pack's Generals, each in every slot its skills need, until each skill of that slot has fired.
+  // `shown`: face up from the start in the rule-based games. Crane Wing never asks to reveal him, and few players are still
+  // hidden to be called by the time bots show him themselves.
+  // `firstSeed`: where the seeds start, near the first game in which a rare skill fires, which only saves time.
+  // `outcomes`: what else one of its abilities must have logged, for a skill that does more than one thing.
+  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true; firstSeed?: number }[] = [
+    { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
+    { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
+    { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
+    { name: 'cao-hong', slot: 'main', partner: 'cao-ren', skills: ['kingdomWars:guardian-aid', CRANE_WING], shown: true },
+    { name: 'cao-hong', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:guardian-aid', CRANE_WING], shown: true },
+    { name: 'jiang-wei', slot: 'main', partner: 'zhao-yun', skills: ['instigate', HEAVENS_COVER], firstSeed: 9 },
+    { name: 'jiang-wei', slot: 'deputy', partner: 'zhao-yun', skills: ['instigate', 'kingdomWars:inherited-will'] },
+    { name: 'jiang-wei', slot: 'deputy', partner: 'zhuge-liang', skills: ['instigate', 'astrology', 'kingdomWars:inherited-will'], firstSeed: 19 },
+    { name: 'jiang-wan-and-fei-yi', slot: 'main', partner: 'zhao-yun', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm'] },
+    { name: 'jiang-wan-and-fei-yi', slot: 'deputy', partner: 'liu-shan', skills: ['kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'decentralization'] },
+    { name: 'jiang-qin', slot: 'main', partner: 'zhou-tai', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
+    { name: 'jiang-qin', slot: 'deputy', partner: 'lu-meng', skills: ['kingdomWars:noble-candour', SOARING_BIRDS] },
+    { name: 'xu-sheng', slot: 'main', partner: 'ding-feng', skills: ['kingdomWars:decoy-walls', 'kingdomWars:swift-and-deadly'] },
+    { name: 'xu-sheng', slot: 'deputy', partner: 'da-qiao', skills: ['kingdomWars:decoy-walls', 'displace'] },
+    { name: 'yu-ji', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:thousand-illusions'], outcomes: ['stored-illusion', 'cancelled'] },
+    { name: 'yu-ji', slot: 'deputy', partner: 'jia-xu', skills: ['kingdomWars:thousand-illusions', 'kingdomWars:behind-the-curtain'], outcomes: ['stored-illusion', 'cancelled'] },
+    { name: 'empress-he', slot: 'main', partner: 'lu-bu', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt'] },
+    { name: 'empress-he', slot: 'deputy', partner: 'yu-ji', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:thousand-illusions'] },
+  ];
+
+  // The registry with the skill `id` taken off every General.
+  const withoutSkill = (registry: ContentRegistry, id: string): ContentRegistry => ({
+    ...registry, generals: new Map([...registry.generals].map(([key, g]) => [key, { ...g, skills: g.skills.filter((s) => s.id !== id) }])),
+  });
+  // Whether a Sha is asking for 2 Shan that would ask for 1 without Soaring Birds. (Only one seat of these games has it.)
+  const askedByBirds = (state: GameState, registry: ContentRegistry, plain: ContentRegistry): boolean => {
+    const window = state.pendingResponse;
+    const step = window?.onAnswer?.[0];
+    if (!window || step?.kind !== 'CardStepEffect' || step.step !== 'sha-shan' || step.data?.['needed'] !== 2) return false;
+    const needed = (r: ContentRegistry) => answersNeededAgainst(state, step.userSeatId, r, window.respondingSeatId);
+    return needed(registry) === 2 && needed(plain) === 1;
+  };
+  // Whether a player is farther from another one than without Crane Wing. (Only one seat of these games has it.)
+  const fartherByWing = (state: GameState, registry: ContentRegistry, plain: ContentRegistry): boolean => {
+    const living = state.seats.filter((s) => !s.eliminated).map((s) => s.id);
+    return living.some((from) => living.some((to) => from !== to && seatDistance(state, from, to, registry) > seatDistance(state, from, to, plain)));
+  };
+  // Whether seat-0 has used a card as Wuxie by Heaven's Cover.
+  const coveredByHeaven = (state: GameState): boolean => state.log.some((e) => e.kind === 'CardPlayedEvent' && e.seatId === 'seat-0' && e.card.as === 'wuxie' && e.card.via?.abilityId === HEAVENS_COVER);
+
+  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, outcomes = [], shown, firstSeed = 1 }) => {
+    const wanted = [...skills, ...outcomes];
+    const registry = buildContentRegistry();
+    const [noBirds, noWing] = [withoutSkill(registry, SOARING_BIRDS), withoutSkill(registry, CRANE_WING)];
+    const ctx = { registry, mode: guozhanMode };
+    const own = `kingdomWars:${name}`;
+    const other = `kingdomWars:${partner}`;
+    const pair: [string, string] = slot === 'main' ? [own, other] : [other, own];
+    const failures: string[] = [];
+    const fired = new Set<string>();
+    for (let seed = firstSeed; seed < firstSeed + MAX_SEEDS && (seed < firstSeed + 2 || wanted.some((id) => !fired.has(id))); seed++) {
+      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const chosen = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
+      const initial = shown && seed % 2 ? withShownGeneral(chosen, 'seat-0', slot, seed, ctx) : chosen;
+      const broken = new Set<string>();
+      let prev: GameState = initial;
+      const record = (next: GameState) => {
+        findStepLeaks(prev, next, registry).forEach((leak) => broken.add(leak));
+        checkRestingState(next, registry).forEach((v) => broken.add(v));
+        if (skills.includes(SOARING_BIRDS) && askedByBirds(next, registry, noBirds)) fired.add(SOARING_BIRDS);
+        if (skills.includes(CRANE_WING) && !fired.has(CRANE_WING) && fartherByWing(next, registry, noWing)) fired.add(CRANE_WING);
+        prev = next;
+      };
+      try {
+        const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, seed % 2 ? 'rule-based' : 'random', record);
+        if (!finalState.result) broken.add('no result');
+        checkInvariants(finalState, registry).forEach((v) => broken.add(v));
+        firedSkills(finalState, 'seat-0').forEach((id) => ![SOARING_BIRDS, CRANE_WING, HEAVENS_COVER].includes(id) && fired.add(id));
+        if (coveredByHeaven(finalState)) fired.add(HEAVENS_COVER);
+        for (const e of finalState.log) if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
+      } catch (e) {
+        broken.add(`engine error ${(e as Error).message}`);
+      }
+      for (const problem of broken) failures.push(`seed ${seed}: ${problem}`);
+    }
+    expect(failures).toEqual([]);
+    expect(wanted.filter((id) => !fired.has(id))).toEqual([]);
+  }, 600_000);
+
+  // Zhang Liao's skill id (raid) stands inside Deng Ai's (kingdomWars:swift-raid): hiding the first must not cut the second.
+  it('names Deng Ai’s Swift Raid whole, and Raid nowhere, to seats that do not see the Zhang Liao who was asked about it', () => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const pairs: Record<string, [string, string]> = {
+      'seat-0': ['kingdomWars:deng-ai', 'kingdomWars:yue-jin'],
+      'seat-1': ['kingdomWars:zhang-liao', 'kingdomWars:cao-ren'],
+    };
+    const problems = new Set<string>();
+    let seen = 0;
+    for (let seed = 1; seed <= 40 && seen < 5; seed++) {
+      const dealt = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const taken = Object.values(pairs).flat();
+      const candidates = Object.fromEntries(Object.entries(dealt.generalSelection!.candidates).map(([id, ids]) => [id, pairs[id] ?? ids.filter((g) => !taken.includes(g))]));
+      let initial: GameState = {
+        ...dealt,
+        generalSelection: { ...dealt.generalSelection!, candidates },
+        ...(dealt.spareGenerals ? { spareGenerals: dealt.spareGenerals.filter((id) => !taken.includes(id)) } : {}),
+      };
+      for (const [seatId, pair] of Object.entries(pairs)) initial = withChosenPair(initial, seatId, pair, ctx);
+      let prev = initial;
+      runGame(initial, ctx, seed * 13 + 5, 20000, 'random', (next) => {
+        findStepLeaks(prev, next, registry).forEach((leak) => problems.add(leak));
+        prev = next;
+        const shown = (seatId: string) => next.seats.find((x) => x.id === seatId)!.generals!.main.revealed;
+        if (next.result || !shown('seat-0') || shown('seat-1')) return;
+        const log = JSON.stringify(next.log);
+        if (!log.includes('"raid"') || !log.includes('"kingdomWars:swift-raid"')) return;
+        seen++;
+        const view = JSON.stringify(redactStateForSeat(next, 'seat-2'));
+        if (!view.includes('"kingdomWars:swift-raid"') || view.includes('swift-hidden')) problems.add(`seed ${seed}: Swift Raid is not whole`);
+        if (view.includes('"raid"')) problems.add(`seed ${seed}: Raid is named`);
+      });
+    }
+    expect([...problems]).toEqual([]);
+    expect(seen).toBeGreaterThan(0);
+  }, 120_000);
+
+  // All 8 at one table, two per Kingdom, with both bots, as Main and as Deputy, without and with the other pack's cards.
+  it.each([
+    { kind: 'rule-based', slot: 'main', addOnPackIds: ['formation'], seed: 1 },
+    { kind: 'random', slot: 'deputy', addOnPackIds: ['formation'], seed: 2 },
+    { kind: 'random', slot: 'main', addOnPackIds: ['formation', 'strategicAdvantage'], seed: 3 },
+    { kind: 'rule-based', slot: 'deputy', addOnPackIds: ['formation', 'strategicAdvantage'], seed: 4 },
+  ] as const)('plays all 8 Formation Generals at one table to a result: $kind bots, as $slot General, packs $addOnPackIds', ({ kind, slot, addOnPackIds, seed }) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const pack = [...registry.generals.values()].filter((g) => g.pack === 'formation' && !g.lordOf).map((g) => g.id);
+    expect(pack).toHaveLength(8);
+    const taken = new Set(pack);
+    const pairs = pack.map((id): [string, string] => {
+      const partner = [...registry.generals.values()].find((g) => g.id.startsWith('kingdomWars:') && !g.pack && !taken.has(g.id) && g.kingdom === registry.generals.get(id)!.kingdom)!.id;
+      taken.add(partner);
+      return slot === 'main' ? [id, partner] : [partner, id];
+    });
+    const seatIds = pack.map((_, i) => `seat-${i}`);
+    const dealt = createGame(guozhanMode, registry, seatIds, seed * 31 + 7, { deck: 'kingdomWars', addOnPackIds: [...addOnPackIds] });
+    let initial: GameState = {
+      ...dealt,
+      generalSelection: { ...dealt.generalSelection!, candidates: Object.fromEntries(seatIds.map((id, i) => [id, pairs[i]])) },
+      ...(dealt.spareGenerals ? { spareGenerals: dealt.spareGenerals.filter((id) => !taken.has(id)) } : {}),
+    };
+    seatIds.forEach((id, i) => (initial = withChosenPair(initial, id, pairs[i], ctx)));
+    const broken = new Set<string>();
+    let prev = initial;
+    const { finalState } = runGame(initial, ctx, seed * 13 + 5, 20000, kind, (next) => {
+      findStepLeaks(prev, next, registry).forEach((leak) => broken.add(leak));
+      checkRestingState(next, registry).forEach((v) => broken.add(v));
+      checkCardPlacement(next, registry).forEach((v) => broken.add(v));
+      prev = next;
+    });
+    checkInvariants(finalState, registry).forEach((v) => broken.add(v));
+    expect([...broken]).toEqual([]);
+    expect(finalState.result).toBeTruthy();
+    expect(finalState.seats.map((s) => s.generals![slot]!.generalDefinitionId)).toEqual(pack);
+  }, 120_000);
+
+  // Games without an add-on pack, with the final states they had before the Formation pack's Jiang Wan and Fei Yi (commit
+  // c81ecf07). A pack or a new engine moment must not change them. A deliberate change to a base rule or to the bots does: pin anew then.
+  const PINNED_GAMES = [
+    { deck: 'kingdomWars', seats: 4, seed: 38, botSeed: 1, actions: 127, hash: 'fdaee1e0e455' },
+    { deck: 'kingdomWars', seats: 6, seed: 100, botSeed: 3, actions: 545, hash: '3f91886473af' },
+    { deck: 'identity', seats: 4, seed: 38, botSeed: 1, actions: 125, hash: '238dfb3d8063' },
+  ] as const;
+
+  it.each(PINNED_GAMES)('plays and replays the $deck game of seed $seed to its pinned final state', ({ deck, seats, seed, botSeed, actions: count, hash }) => {
+    const registry = buildContentRegistry();
+    const ctx = { registry, mode: guozhanMode };
+    const hashOf = (s: GameState) => createHash('sha1').update(JSON.stringify(s)).digest('hex').slice(0, 12);
+    const initial = createGame(guozhanMode, registry, Array.from({ length: seats }, (_, i) => `seat-${i}`), seed, { deck });
+    const actions: Action[] = [];
+    const { finalState } = runGame(initial, ctx, botSeed, 20000, 'rule-based', undefined, undefined, ({ action }) => actions.push(action));
+    expect([actions.length, hashOf(finalState)]).toEqual([count, hash]);
+    // As a stored game does: the first state and the actions, through JSON.
+    const stored = JSON.parse(JSON.stringify({ initial, actions })) as { initial: GameState; actions: Action[] };
+    expect(hashOf(stored.actions.reduce((s, action) => resolve(s, action, ctx).state, stored.initial))).toBe(hash);
+  });
 
   // The bots never use Zou Shi's skills, so GeneralHiddenEvent never shows in a bot-driven game: script it.
   it('scripted: Femme Fatale then Impetus for Conflicts hide a General with no leak to any viewer', () => {

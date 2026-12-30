@@ -1,0 +1,32 @@
+{
+  "id": "cao-hong",
+  "name": "Cao Hong",
+  "nameZh": "曹洪",
+  "force": "wei",
+  "title": "Wei's Lucky General",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "manual",
+  "pack": "formation",
+  "skills": [
+    {
+      "name": "Guardian Aid",
+      "nameZh": "护援",
+      "text": "In your End Phase, you may put an Equipment card into a player's equipment area. Then you may discard a card of a player at distance 1 from them."
+    },
+    {
+      "name": "Crane Wing",
+      "nameZh": "鹤翼",
+      "text": "Formation skill. The others in your formation have Flying Shadow: Other players' distance to them is 1 more."
+    }
+  ],
+  "synergisticPartners": [
+    "Cao Ren 曹仁"
+  ],
+  "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+  "source": {
+    "url": "https://zhangshenxing.github.io/LTKGeneralList",
+    "listedUnder": "wei",
+    "crawledAt": "2026-12-28"
+  }
+}

@@ -19,7 +19,9 @@
       "text": "During your action phase, you can discard a card and select a player. The physical distance between you and that player is viewed as 1 till the end of your turn. Limited to once per phase."
     }
   ],
-  "synergisticPartners": [],
+  "synergisticPartners": [
+    "Xu Sheng 徐盛"
+  ],
   "differenceFromNormal": "He is a brand new character specially created for Kingdom Wars.",
   "source": {
     "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ding-feng.html",

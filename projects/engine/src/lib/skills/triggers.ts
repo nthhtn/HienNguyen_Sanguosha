@@ -33,11 +33,15 @@ export function gatherTriggeredSkills(
   const modeTriggers = mode.triggers.filter((trigger) => trigger.point === point);
   const candidates: GatheredTrigger[] = modeTriggers.filter((trigger) => !trigger.afterSkills).map((trigger) => ({ trigger }));
 
-  // Generals' skills in play, seat by seat (see skillsInPlay).
+  // Generals' skills in play, seat by seat (see skillsInPlay); those flagged beforeSkills ahead of the rest, those flagged
+  // afterSkills behind it. A worn card's trigger flagged beforeSkills goes with the first of them.
+  const early: GatheredTrigger[] = [];
+  const earlyAt = candidates.length;
+  const late: GatheredTrigger[] = [];
   for (const seat of state.seats) {
     for (const { owner, skill, needsReveal } of skillsInPlay(state, seat.id, registry, true)) {
       for (const trigger of skill.triggers ?? []) {
-        if (trigger.point === point) candidates.push({ trigger, owner, ...(needsReveal ? { needsReveal } : {}), ...(needsReveal && skill.compulsory ? { compulsory: true as const } : {}) });
+        if (trigger.point === point) (trigger.beforeSkills ? early : trigger.afterSkills ? late : candidates).push({ trigger, owner, ...(needsReveal ? { needsReveal } : {}), ...(needsReveal && skill.compulsory ? { compulsory: true as const } : {}) });
       }
     }
   }
@@ -59,6 +63,8 @@ export function gatherTriggeredSkills(
     }
   }
 
+  candidates.push(...late);
+
   // The mode's late triggers, behind every General's skills (SkillTrigger.afterSkills).
   for (const trigger of modeTriggers) if (trigger.afterSkills) candidates.push({ trigger });
 
@@ -73,11 +79,13 @@ export function gatherTriggeredSkills(
       if (armorOff && registry.cards.get(card.definitionId)?.equipSlot === 'armor') continue;
       for (const trigger of registry.cards.get(card.definitionId)?.abilities?.triggers ?? []) {
         if (trigger.point === point) {
-          candidates.push({ trigger, owner: { kind: 'equipment', seatId: seat.id, cardInstanceId: card.instanceId } });
+          (trigger.beforeSkills ? early : candidates).push({ trigger, owner: { kind: 'equipment', seatId: seat.id, cardInstanceId: card.instanceId } });
         }
       }
     }
   }
+
+  candidates.splice(earlyAt, 0, ...early);
 
   // A skill gained with a cost (Promotion) is out while its seat has no token to pay.
   return candidates.filter((candidate) => (!candidate.owner || skillAffordable(state, candidate.owner)) && candidate.trigger.condition(state, subject, candidate.owner, registry));

@@ -1,12 +1,13 @@
-import { anyRevealed } from '../domain/seatGenerals';
-import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Target, Turn, UsedCard } from '../domain/types';
+import { allRevealed, anyRevealed } from '../domain/seatGenerals';
+import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Seat, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
 import { validateSelection } from '../rules/selection';
 import { ContentRegistry, GameModeDefinition } from '../registry/types';
 import { Action, isAction } from './actions';
 import { Effect, UnsavedDeathHook, applyDying, applyEffect, applyReduceMaxHp } from './effects';
-import { lookupCard } from '../registry/lookup';
+import { lookupCard, lookupGeneral } from '../registry/lookup';
+import { pairMaxHp } from '../skills/slotSkills';
 import { GatheredTrigger, gatherTriggeredSkills } from '../skills/triggers';
 import { findZoneByKind, moveCard, requireZoneOfKind } from '../cards/zones';
 import { decisionPending } from '../rules/activeSeat';
@@ -19,11 +20,13 @@ import { playableCards } from '../rules/usableCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
 import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
-import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
+import { canBecomeLord, lordVersionOf } from '../rules/lord';
+import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
+import { namesLostCard, withLostCards } from './lostCards';
 import { applySkillStep } from './skillStep';
 import { chainWaveOrder } from '../rules/chains';
 import { isAway } from '../domain/away';
@@ -86,6 +89,11 @@ export function advanceToDecision(state: GameState, ctx: EngineContext, budget: 
       continue;
     }
     const owner = current.seats.find((s) => s.id === current.turn.ownerSeatId);
+    // A skill used as the turn began revealed the last hidden General the Start window waits for: nothing is left to ask.
+    if (current.phase === 'Start' && current.turn.startWindow && owner?.generals && isInPlay(owner) && allRevealed(owner.generals)) {
+      current = queueFront(current, [{ kind: 'EnterStartPhaseEffect' }]);
+      continue;
+    }
     const ownerOut = (!!owner && !isInPlay(owner)) || !!current.turn.cutShort;
     if (!ownerOut && phaseWaitsForPlayer(current, ctx.registry)) break;
     if (steps >= maxSteps) {
@@ -195,10 +203,26 @@ function logWithTriggers(state: GameState, events: GameEvent[], ctx: EngineConte
   return { state: queueFront(withLog, afterTriggerFollowUps(withLog, events, ctx)), events };
 }
 
+// The skills that act as the Play Phase ends, queued with the phase marked over (Turn.playPhaseOver): enterNextPhase runs
+// again once they are resolved. Null when none acts, or when they have had their say.
+function endPlayPhase(state: GameState, ctx: EngineContext): GameState | null {
+  if (state.phase !== 'Play' || state.turn.playPhaseOver) return null;
+  const ending: PhaseEndingEvent = { kind: 'PhaseEndingEvent', seatId: state.turn.ownerSeatId, phase: 'Play' };
+  const followUps = afterTriggerFollowUps(state, [ending], ctx);
+  return followUps.length > 0 ? queueFront({ ...state, turn: { ...state.turn, playPhaseOver: true } }, followUps) : null;
+}
+
 // Moves to the next phase (or the next turn's Start) and enters it. Phases
-// flagged to skip are logged as skipped and never entered.
+// flagged to skip are logged as skipped and never entered. A Play Phase first
+// lets the skills act that listen for its end.
 function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
+  const ending = endPlayPhase(state, ctx);
+  if (ending) return { state: ending, events: [] };
   let current = state;
+  if (state.turn.playPhaseOver) {
+    const { playPhaseOver: _left, ...turn } = state.turn;
+    current = { ...state, turn };
+  }
   let next = advancePhaseOrTurn(current);
   const events: GameEvent[] = [];
   // A face-down seat's turn: it turns face up instead, and the turn passes on.
@@ -236,9 +260,9 @@ function enterNextPhase(state: GameState, ctx: EngineContext): ResolveResult {
       events.push(due);
       return logWithTriggers({ ...current, phase: 'Start', turn: { ...turn, regroupDue: true } }, events, ctx);
     }
-    // A human holding a hidden General may reveal before the Start effects:
-    // the turn waits in Start, and EndPhaseAction enters it (enterStartPhase).
-    if (phase === 'Start' && skipped.length === 0 && startWindowOpens(current, turn.ownerSeatId)) {
+    // A human holding a hidden General, or a bot on its first turn in a game with Lords, may reveal before the Start effects:
+    // the turn waits in Start, and ConfirmRevealsAction enters it (enterStartPhase).
+    if (phase === 'Start' && skipped.length === 0 && startWindowOpens({ ...current, phase, turn }, turn.ownerSeatId, ctx.registry)) {
       return logWithTriggers({ ...current, phase, turn: { ...turn, startWindow: true } }, events, ctx);
     }
   }
@@ -273,7 +297,7 @@ function beginRegroupTurn(state: GameState, ctx: EngineContext): ResolveResult {
   const resumed: GameState = { ...state, turn };
   const owner = state.seats.find((s) => s.id === turn.ownerSeatId);
   if (!owner || !isInPlay(owner)) return { state: resumed, events: [] };
-  if (startWindowOpens(resumed, owner.id)) return { state: { ...resumed, turn: { ...turn, startWindow: true } }, events: [] };
+  if (startWindowOpens(resumed, owner.id, ctx.registry)) return { state: { ...resumed, turn: { ...turn, startWindow: true } }, events: [] };
   const phaseEvent: PhaseChangedEvent = { kind: 'PhaseChangedEvent', seatId: owner.id, phase: 'Start' };
   return logWithTriggers(resumed, [phaseEvent], ctx);
 }
@@ -391,7 +415,10 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
     return { state: queueFront(cleared, [...effects, ...rewritten.after]), events: [] };
   }
 
-  const applied = isLifecycleEffect(current)
+  // The card's keeper has put it at the bottom of the draw pile: it is not where this move expects it.
+  if (namesLostCard(state, current)) return { state: queueFront(state, rewritten.after), events: [] };
+
+  const outcome = isLifecycleEffect(current)
     ? applyLifecycleEffect(state, current, ctx.registry)
     : isJudgmentStepEffect(current)
       ? applyJudgmentStepEffect(state, current, ctx.registry)
@@ -408,6 +435,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'ReduceMaxHpEffect'
             ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
+  const applied = withLostCards(state, outcome, ctx.registry);
   applied.state = withAllegiance(state, applied.state, ctx);
   const followUps = [...afterTriggerFollowUps(applied.state, applied.events, ctx), ...unequipFollowUps(state, applied.state, applied.events, ctx.registry)];
   // A chain's wave goes last: after everything the damage's follow-ups lead to.
@@ -704,6 +732,17 @@ function startUse(state: GameState, abilityId: string, spend: Effect[], started:
   return { state: queueFront(state, [...spend, ...(first ? [first] : []), ...rest]), events: [] };
 }
 
+// What replaces the seat's Main General when it is revealed as the Lord: the Lord General, and the difference between the
+// two pairs' max HP. Throws when that is not allowed.
+function lordReveal(state: GameState, seat: Seat, slots: readonly string[], registry: ContentRegistry): { generalId: string; hpChange: number } {
+  const generals = seat.generals;
+  if (!generals?.deputy || !slots.includes('main') || !canBecomeLord(state, seat.id, registry)) throw new Error(`Seat ${seat.id} cannot reveal its Main General as the Lord`);
+  const generalId = lordVersionOf(generals.main.generalDefinitionId, registry, state.rules?.addOnPackIds)!;
+  const deputy = lookupGeneral(registry, generals.deputy.generalDefinitionId);
+  const maxHpWith = (mainId: string) => pairMaxHp(lookupGeneral(registry, mainId), deputy);
+  return { generalId, hpChange: maxHpWith(generalId) - maxHpWith(generals.main.generalDefinitionId) };
+}
+
 // Validates an action and queues what it leads to. Nothing here resolves an
 // effect directly: the caller drains the queue.
 function resolveAction(state: GameState, action: Action, ctx: EngineContext): ResolveResult {
@@ -823,8 +862,11 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (action.slots.length > 0 && revealBlockedFor(state, action.seatId, ctx.registry)) throw new Error(`Seat ${action.seatId} cannot reveal a General now`);
       const hidden = hiddenSlots(state, action.seatId);
       if (new Set(action.slots).size !== action.slots.length || action.slots.some((slot) => !hidden.includes(slot))) throw new Error(`Seat ${action.seatId} cannot reveal ${action.slots.join(', ')}`);
-      // The reveals first, then Start (so a revealed General takes part in it).
-      const reveals = action.slots.map((slot): Effect => ({ kind: 'RevealGeneralEffect', seatId: action.seatId, slot }));
+      const lord = action.asLord ? lordReveal(state, seat, action.slots, ctx.registry) : undefined;
+      // The reveals first, then Start (so a revealed General takes part in it). A Lord comes before his Deputy General, so
+      // nothing about him waits in the queue where other seats could read it.
+      const slots = lord ? (['main', 'deputy'] as const).filter((slot) => action.slots.includes(slot)) : action.slots;
+      const reveals = slots.map((slot): Effect => ({ kind: 'RevealGeneralEffect', seatId: action.seatId, slot, ...(lord && slot === 'main' ? { lord } : {}) }));
       return { state: queueFront(state, [...reveals, { kind: 'EnterStartPhaseEffect' }]), events: [] };
     }
 
@@ -835,7 +877,7 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (chosen.generalSelection !== null) return { state: queueFront(chosen, choiceFollowUps), events: [event] };
       // The last seat has chosen: turn 1 begins at Start, after its owner's
       // Start window if one opens (as in enterNextPhase).
-      if (startWindowOpens(chosen, chosen.turn.ownerSeatId)) {
+      if (startWindowOpens(chosen, chosen.turn.ownerSeatId, ctx.registry)) {
         const waiting: GameState = { ...chosen, turn: { ...chosen.turn, startWindow: true } };
         return { state: queueFront(waiting, choiceFollowUps), events: [event] };
       }

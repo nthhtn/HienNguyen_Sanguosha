@@ -6,7 +6,7 @@ import { wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
 import { wikiGenerals } from './wiki';
 import { libraryAddOnPackIds } from './modes/registry';
 import { generalsData } from '../../data/generals';
-import { kingdomWarsGeneralIds } from './kingdomWarsGenerals';
+import { kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { kingdomWarsGeneralId } from './generalIds';
 import { ART_SET_CATALOG, ArtChoice, ArtSetCatalog } from './artSets';
 import { AMBITIONIST_ICON_URL, assetFile, SPRITE_IDS, CARD_BACK_ART_URL, kingdomBannerUrl, spriteSheet, cardArtUrl, croppedCardArtUrl, GENERAL_PLACEHOLDER_ART_URL, generalDeathVoiceUrl, generalFaceUrl, generalSkinForce, generalSkinUrl, HIDDEN_GENERAL_ART_URL, hpIconUrls, skillFileId, skillPreviewUrl } from './assets';
@@ -91,8 +91,25 @@ describe('generalDeathVoiceUrl', () => {
     expect(generalDeathVoiceUrl('zuo-ci')).toBeNull();
   });
 
-  it('is null for every OKF General: no recordings yet', () => {
-    for (const id of OKF_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBeNull();
+  it('is null for every OKF General but Xu Sheng: no recordings yet', () => {
+    expect(OKF_GENERAL_IDS).toContain('xu-sheng');
+    for (const id of OKF_GENERAL_IDS) expect(generalDeathVoiceUrl(id)).toBe(id === 'xu-sheng' ? '/audio/death/generals/wu/xusheng.ogg' : null);
+  });
+
+  it.each([
+    ['cao-hong', 'wei/caohong'],
+    ['jiang-qin', 'wu/jiangqin'],
+    ['empress-he', 'qun/hetaihou'],
+  ])('finds the portrait and the voice of %s under one name', (id, file) => {
+    expect(generalSkinUrl(kingdomWarsGeneralId(id))).toBe(`/images/generals/skins/classic/${file}.webp`);
+    expect(generalDeathVoiceUrl(kingdomWarsGeneralId(id))).toBe(`/audio/death/generals/${file}.ogg`);
+  });
+
+  it('names a file that ships for every General it finds a voice for', () => {
+    const ids = [...new Set([...Object.keys(skins), ...Object.keys(generalsData), ...kingdomWarsGeneralRecords().map((g) => g.id)])];
+    const voices = ids.map((id) => generalDeathVoiceUrl(id)).filter((url) => url !== null);
+    expect(voices).toEqual(expect.arrayContaining(['wei/caohong', 'wu/jiangqin', 'qun/hetaihou', 'wu/xusheng'].map((file) => `/audio/death/generals/${file}.ogg`)));
+    expect(voices.filter((url) => !existsSync(join(__dirname, '../../assets', url.slice(1))))).toEqual([]);
   });
 });
 
@@ -135,7 +152,7 @@ describe('the preview videos', () => {
   const index = previewIndex as Record<string, string[]>;
   const entries = Object.entries(index);
   // A video belongs to a skill of a Kingdom Wars General, of an add-on pack's General (OKF) or, for a Lord skill (Identity only), of a base General.
-  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(), ...wikiGenerals(libraryAddOnPackIds(false))];
+  const generals: { id: string; kingdom: string; skills: { name: string }[] }[] = [...wikiKingdomWarsGenerals(libraryAddOnPackIds(false)), ...wikiGenerals(libraryAddOnPackIds(false))];
   const skillOf = (key: string) => {
     for (const g of generals) {
       const skill = g.skills.find((s) => key === `${g.id}_${skillFileId(s.name)}`);
@@ -182,8 +199,8 @@ describe('Kingdom Wars General art', () => {
     expect(generalDeathVoiceUrl('kingdomWars:zhang-fei')).toBe(generalDeathVoiceUrl('zhang-fei'));
   });
 
-  it('gives each new General its own skin and its own death voice, whose file ships', () => {
-    const fresh = kingdomWarsGeneralIds().filter((id) => !Object.prototype.hasOwnProperty.call(generalsData, id));
+  it('gives each new General of the base deck its own skin and its own death voice, whose file ships', () => {
+    const fresh = kingdomWarsGeneralRecords().filter((g) => !g.pack).map((g) => g.id).filter((id) => !Object.prototype.hasOwnProperty.call(generalsData, id));
     expect(fresh).toHaveLength(9);
     for (const id of fresh) {
       expect(generalSkinUrl(kingdomWarsGeneralId(id))).toMatch(/^\/images\/generals\/skins\/classic\/\w+\/\w+\.webp$/);
@@ -191,6 +208,23 @@ describe('Kingdom Wars General art', () => {
       expect(voice).toMatch(/^\/audio\/death\/generals\/\w+\/\w+\.ogg$/);
       expect(existsSync(join(__dirname, '../../assets', voice!.replace('/audio/', 'audio/')))).toBe(true);
     }
+  });
+
+  it('gives Lord Liu Bei a portrait of his own, not Liu Bei’s', () => {
+    expect(generalSkinUrl(kingdomWarsGeneralId('lord-liu-bei'))).toBe('/images/generals/skins/classic/shu/lordliubei.webp');
+    expect(generalSkinUrl(kingdomWarsGeneralId('liu-bei'))).toBe('/images/generals/skins/classic/shu/liubei.webp');
+  });
+
+  it('ships the picture and the death voice every pack General has an entry for; without a voice it is silent', () => {
+    const pack = kingdomWarsGeneralRecords().filter((g) => g.pack).map((g) => g.id);
+    const drawn = pack.filter((id) => generalSkinUrl(kingdomWarsGeneralId(id)) !== GENERAL_PLACEHOLDER_ART_URL);
+    expect(drawn).toEqual(pack);
+    const missing = drawn.flatMap((id) => {
+      const voice = generalDeathVoiceUrl(kingdomWarsGeneralId(id));
+      return [generalSkinUrl(kingdomWarsGeneralId(id))!.replace('/images/', ''), ...(voice ? [voice.slice(1)] : [])].filter((file) => !existsSync(join(__dirname, '../../assets', file)));
+    });
+    expect(missing).toEqual([]);
+    expect(pack.filter((id) => generalDeathVoiceUrl(kingdomWarsGeneralId(id)) === null).sort()).toEqual(['jiang-wan-and-fei-yi', 'lord-liu-bei']);
   });
 
   it('falls back to the placeholder for a General with no art', () => {
@@ -312,7 +346,7 @@ describe('shipped files', () => {
   });
 
   it('has a picture for every card the add-on packs bring', () => {
-    expect(packCardIds().length).toBeGreaterThan(0);
+    expect(packCardIds()).toContain('dragon-phoenix');
     expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual([]);
     expect(croppedCardArtUrl('jade-seal')).toBe('/images/playing-cards/cropped/equipment/treasure/jade-seal.webp');
   });

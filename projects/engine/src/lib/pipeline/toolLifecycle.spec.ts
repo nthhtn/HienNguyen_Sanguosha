@@ -1,4 +1,5 @@
-import { resolve } from './resolve';
+import { advanceToDecision, resolve } from './resolve';
+import { Effect } from './effects';
 import { createRng } from '../rng/rng';
 import { GameState } from '../domain/types';
 import { CardDefinition, ContentRegistry, GameModeDefinition } from '../registry/types';
@@ -288,5 +289,20 @@ describe('a Kingdom cancel (CancelToolForKingdomEffect)', () => {
     expect(s.pendingResponse).toMatchObject({ respondingSeatId: 'c', reason: { kind: 'counter-wuxie', wuxieSeatId: 'b' } });
     s = answer(s, 'kcounter'); // c cancels b's counter
     expect(hp(s)).toEqual({ a: 2, b: 3, c: 3, d: 3 });
+  });
+});
+
+describe('DropQueuedEffect', () => {
+  const heal = (seatId: string): Effect => ({ kind: 'HealEffect', target: { kind: 'seat', seatId }, amount: 1 });
+  const run = (...queue: Effect[]) => advanceToDecision({ ...table(), resolutionQueue: queue }, ctx).state;
+
+  it('removes the first queued effect equal to it, wherever it waits, and only that one', () => {
+    expect(hp(run({ kind: 'DropQueuedEffect', effect: heal('c') }, heal('b'), heal('c'), heal('c')))).toEqual({ a: 2, b: 3, c: 3, d: 2 });
+  });
+
+  it('does nothing when none waits', () => {
+    const s = run({ kind: 'DropQueuedEffect', effect: heal('d') }, heal('b'));
+    expect(hp(s)).toEqual({ a: 2, b: 3, c: 2, d: 2 });
+    expect(s.log.map((e) => e.kind)).toEqual(run(heal('b')).log.map((e) => e.kind));
   });
 });

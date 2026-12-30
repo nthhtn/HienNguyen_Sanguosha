@@ -21,11 +21,16 @@ export interface ShaStepData {
   unblockable?: boolean;
   acted?: string[];
   logFrom?: number; // `sha-damage` time: where in the log this Sha's damage would start
-  then?: string; // `sha-aimed`: the step it goes on to (default 'sha-targeted'; a moved Sha's 'sha-armor')
+  then?: string; // `sha-aimed`: the step it goes on to (default 'sha-targeted'). A moved Sha has 'sha-armor', and passes SHA_MOVED_STEP on the way
   stopFlag?: string; // the turn flag a dodge sets, to end the Sha for the targets after it (Sky Scorcher)
   left?: string[]; // `sha-next`: the seats the Sha has yet to reach, in order
   blockKey?: string; // the reveal block this Sha put on its targets (Green Dragon Blade)
 }
+
+// Where a moved Sha has its new target, before the armour check: it stands in for `sha-targeted`, whose skills had their say at
+// the first target. Only a skill that counts each target anew listens here.
+// Never write it into a step's `then`: Displace's pick is stored with 'sha-armor', and running games are checked by the hash of their states.
+export const SHA_MOVED_STEP = 'sha-moved';
 
 export const shaData = (step: CardStep) => (step.data ?? {}) as ShaStepData;
 
@@ -36,8 +41,8 @@ export function shaStep(from: CardStep, step: string, more: ShaStepData = {}): C
   return cardStep(step, from.card, from.userSeatId, from.target, { extra, ...(unblockable ? { unblockable } : {}), ...(blockKey ? { blockKey } : {}), ...(stopFlag ? { stopFlag } : {}), ...more });
 }
 
-// The same Sha moved onto another seat (Displace): aimed at it, so a skill there may cancel it, then on from the
-// armour check. Iron Cavalry's red judgment was about the first target, so it doesn't follow the Sha; a reveal block does.
+// The same Sha moved onto another seat (Displace): aimed at it, so a skill there may cancel it, then on to the
+// armour check, by way of SHA_MOVED_STEP. Iron Cavalry's red judgment was about the first target, so it doesn't follow the Sha; a reveal block does.
 export function movedSha(from: CardStep, seatId: string): Effect[] {
   const { blockKey } = shaData(from);
   const { unblockable: _ironCavalry, ...data } = shaStep(from, SHA_AIMED_STEP, { then: 'sha-armor' }).data ?? {};
@@ -215,11 +220,12 @@ function shaDefinition(id: string, name: string, nature?: 'fire' | 'thunder'): C
       switch (step.step) {
         case SHA_AIMED_STEP:
           // Aimed at the target: a skill that cancels the Sha for its seat stops it here (shared/cancel.ts).
-          return [shaStep(step, data.then ?? 'sha-targeted')];
+          return [shaStep(step, data.then === 'sha-armor' ? SHA_MOVED_STEP : (data.then ?? 'sha-targeted'))];
         case 'sha-targeted':
+        case SHA_MOVED_STEP:
           return [shaStep(step, 'sha-armor')];
         case 'sha-armor':
-          // An unblockable Sha hits; otherwise the target owes 1 Shan (2 against Matchless).
+          // An unblockable Sha hits; otherwise the target owes 1 Shan (2 against Matchless, Garden of Lust or a siege).
           return shaData(step).unblockable
             ? [shaStep(step, 'sha-hit')]
             : [shaStep(step, 'sha-shan', { needed: answersNeededAgainst(state, step.userSeatId, registry, step.target.seatId), provided: 0 })];

@@ -1,7 +1,8 @@
-import { baseSkillId } from 'content';
+import { baseSkillId, isKingdomWarsGeneralId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
 import { cardCountsAs, isInPlay, skillsInPlay } from 'engine';
-import { handCards, isAlly, keepRank, leastUseful, mayHarm, rankHarmTargets, TargetRanker } from './helpers';
+import { reaches } from './fire';
+import { equipmentForAllies, handCards, isAlly, keepRank, leastUseful, mayHarm, ownCards, rankHarmTargets, takenWhenWorn, TargetRanker } from './helpers';
 
 // The stage 11 spec's bot rules for the Mountain skills.
 
@@ -87,17 +88,19 @@ export function wantsMountain(view: GameState, me: Seat, choice: PendingChoice, 
   }
 }
 
+const playsKingdomWars = (me: Seat): boolean => !!me.generals && isKingdomWarsGeneralId(me.generals.main.generalDefinitionId);
+
 export function wantsMountainActive(view: GameState, me: Seat, skillId: string, registry: ContentRegistry, rank?: TargetRanker): boolean | null {
   switch (baseSkillId(skillId)) {
     case 'instigate':
+      // Kingdom Wars: when it can take a Sha (a Shan, or 3 HP), at a foe that reaches it and has a card to lose.
+      if (playsKingdomWars(me)) {
+        const braced = me.combinedHp >= 3 || handCards(view, me).some((c) => c.definitionId === 'shan');
+        return braced && others(view, me).some((s) => mayHarm(view, me, s, rank) && ownCards(view, s).length > 0 && reaches(view, s, me, registry));
+      }
       return others(view, me).some((s) => mayHarm(view, me, s, rank) && handSize(view, s) <= 1);
-    case 'direct-instruction': {
-      const slotOf = (id: string) => registry.cards.get(id)?.equipSlot;
-      const equipment = handCards(view, me).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment');
-      return equipment.some((c) =>
-        others(view, me).some((s) => isAlly(me, s, view) && !(zoneOf(view, s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w.definitionId) === slotOf(c.definitionId)))
-      );
-    }
+    case 'direct-instruction':
+      return equipmentForAllies(view, me, registry).length > 0;
     default:
       return null;
   }
@@ -180,10 +183,17 @@ export function mountainSelection(view: GameState, me: Seat, selection: PendingS
       if (selection.then.kind === 'discard') return least;
       return keepRank(view, registry, least[0]) < 3 ? [least[0]] : 'cancel';
     }
-    case 'direct-instruction':
-      return eligible.slice(0, 1);
+    // The first card; if another player would take that one off whoever wore it, the first an ally can keep.
+    case 'direct-instruction': {
+      const cards = handCards(view, me);
+      if (!takenWhenWorn(view, me, cards.find((c) => c.instanceId === eligible[0])?.definitionId, registry)) return eligible.slice(0, 1);
+      const kept = equipmentForAllies(view, me, registry).find((c) => eligible.includes(c.instanceId));
+      return [kept?.instanceId ?? eligible[0]];
+    }
     case 'instigate': {
       const foes = foesByHand('fewest');
+      const losing = playsKingdomWars(me) ? foes.find((s) => ownCards(view, s).length > 0) : undefined;
+      if (losing) return [losing.id];
       return foes.length > 0 ? [foes[0].id] : 'cancel';
     }
     default:

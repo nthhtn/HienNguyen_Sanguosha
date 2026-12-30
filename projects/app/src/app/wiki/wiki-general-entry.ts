@@ -29,9 +29,6 @@ import { wikiGeneralView, wikiPackLabel } from './wiki-labels';
               <span class="zh">{{ zh }}</span>
             }
           </h4>
-          <span class="badge" [class.on]="general().skillsInGame">
-            {{ (general().skillsInGame ? 'wiki.skillsInGame' : 'wiki.skillsNotInGame') | t }}
-          </span>
         </header>
         @if (view().title; as title) {
           <p class="title">
@@ -100,11 +97,8 @@ import { wikiGeneralView, wikiPackLabel } from './wiki-labels';
     .entry { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--mat-sys-outline-variant); }
     .art { display: grid; justify-items: center; align-content: start; gap: 8px; }
     .body { flex: 1; min-width: 0; }
-    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
     h4 { margin: 0; font: var(--mat-sys-title-large); }
     .zh { margin-left: 8px; color: var(--mat-sys-on-surface-variant); }
-    .badge { padding: 2px 10px; border-radius: 12px; border: 1px solid var(--mat-sys-outline); font: var(--mat-sys-label-medium); }
-    .badge.on { background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); border-color: var(--mat-sys-primary); }
     .title { margin: 4px 0; font-style: italic; }
     .meta { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
     .kingdom-Wei { --kingdom: #3f6fd8; }

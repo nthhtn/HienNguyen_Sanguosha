@@ -65,6 +65,15 @@ describe('test game line-up', () => {
     for (const banned of ['lu-bu', 'zuo-ci', 'yu-ji']) expect(generalOptions(lineUp, 1, 'main', registry)).not.toContain(banned);
   });
 
+  it('offers the Generals of a ticked Guozhan pack, and never a Lord version', () => {
+    const base = defaultLineUp('guozhan', registry);
+    const withPack = normalizeLineUp({ ...base, addOnPackIds: ['formation'] }, registry);
+    expect(generalOptions(base, 0, 'main', registry)).not.toContain('kingdomWars:jiang-wei');
+    expect(generalOptions(withPack, 0, 'main', registry)).toContain('kingdomWars:jiang-wei');
+    expect(generalOptions(withPack, 0, 'main', registry)).not.toContain('kingdomWars:lord-liu-bei');
+    expect(registry.generals.has('kingdomWars:lord-liu-bei')).toBe(true);
+  });
+
   it('keeps a Guozhan pair in one Force', () => {
     const empty = defaultLineUp('guozhan', registry);
     const wei = generalOptions(empty, 0, 'main', registry).filter((id) => kingdom(id) === 'Wei');

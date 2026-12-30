@@ -247,6 +247,9 @@ it without naming a card:
    `ToolRuleEffect`. A Wuxie on that Wuxie queues its own check and skip, and
    its skip removes the first Wuxie's skip, so the Tool goes ahead. Any length
    of Wuxie-on-Wuxie chain falls out of queue order this way.
+   A skill that cancels a card already used (Thousand Illusions) queues a
+   **`DropQueuedEffect`** instead: It removes the first queued effect equal to
+   the one it names, wherever that waits.
 5. **`ToolRuleEffect`** calls the Tool's `CardDefinition.onTarget`, whose
    effects go to the front of the queue. That is where a Tool's own rule
    lives.
@@ -370,7 +373,12 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
 
 - `triggers` join the chain like a General's skill while the card sits in a
   living seat's equip zone. They are gathered after the mode's triggers and
-  the Generals' skills, in seat order and then zone order. Their owner is
+  the Generals' skills, in seat order and then zone order. (A General's
+  trigger flagged `afterSkills` waits behind the other Generals': Poisoned Wine
+  lets the owner of a Play Phase skip it first, and Stirring Edict lets the
+  other skills of the same dying have their say. One flagged `beforeSkills`, a
+  worn card's too, comes ahead of all of them: Dragon Phoenix takes a hand card
+  before the dying player's own skills.) Their owner is
   `{ kind: 'equipment', seatId, cardInstanceId }`; a General's is
   `{ kind: 'general', seatId, slot }`. Every trigger also receives the
   registry, so it can read other worn cards' modifiers (Silver Lion checks
@@ -487,6 +495,10 @@ A General's ability owner is `{ kind: 'general', seatId, slot, skillId }`.
   with a hidden General the turn waits in Start (`Turn.startWindow`) and the owner
   confirms one `ConfirmRevealsAction { seatId, slots }` (a template with `slots`
   free; none is allowed).
+- **A bot** gets one only with a Lord General in the game's packs (`lordWindowOpens`): On its first turn, while
+  its Main General is face down. It never depends on what that General is, since every seat sees the window.
+- **A seat that may become the Lord** is offered a second action with `asLord` (see
+  [the rules engine](rules-engine.md#a-lord-changes-allegiances)). Only its owner sees that. The clock is the same for both.
 - It queues a `RevealGeneralEffect` per slot, then
   `EnterStartPhaseEffect`, which logs the Start `PhaseChangedEvent` so its triggers
   gather as usual.
@@ -545,6 +557,17 @@ hand or worn card). A card under a Treasure is neither.
 **The Discard Phase's count.** It owes what the owner was over its hand limit
 as the phase began (`Turn.discardsLeft`), so a card drawn mid-phase (Linked
 Camps) isn't owed too.
+
+**The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
+then count in the Discard Phase.
+
+- **Never logged:** The event is a cue for triggers only. With nothing listening, the log and the state are the same as
+  without it.
+- **When a skill acts,** `Turn.playPhaseOver` is set until its effects are resolved. It is still the Play Phase, but
+  nobody may play or end the phase again.
+- **No such moment** for a skipped Play Phase, a turn owner who dies, or a turn cut short (`Turn.cutShort`).
+- **Skipped as it begins:** A skill that skips a phase already entered (Godspeed) has `skipsPlayPhase`. The event still
+  comes, and content reads the flag (`playPhaseSkipped`).
 
 **Rescuing through a conversion.** The dying round asks a seat with no rescue
 card in hand when one of its conversions could make one (First Aid); the
@@ -741,6 +764,8 @@ Three Guozhan triggers react to `after:GeneralRevealedEvent`; the first two with
   `recover` (heal 1) and `draw` (draw 2). `recover` carries `disabled: true` at full HP: It is shown, left out of
   `getLegalActions`, and `ChooseOptionAction` throws on it. It runs after the Rounding trigger, so both can happen on
   one reveal. Bots recover when damaged, else draw.
+  - **A Lord** as Main General is a pair with any Deputy General, by rule: He is in no list.
+  - **His Ambitionists rejoin first.** The trigger that brings them back resolves before these three.
 
 ## Kill reward and penalty
 
@@ -751,3 +776,4 @@ set, is not the dead seat, and is still living):
   Kingdom) → `DiscardZoneEffect` on its hand;
 - Otherwise → `DrawCardsEffect` of (living seats of the dead seat's Kingdom + the
   dead seat itself).
+- **When a Lord dies,** his living members become Ambitionists after this trigger, so the reward counts them as members.

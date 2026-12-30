@@ -19,6 +19,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [Game setup](#game-setup)
 - [OKF add-on pack](#okf-add-on-pack)
 - [Strategic Advantage add-on pack](#strategic-advantage-add-on-pack)
+- [Trận (Formation) add-on pack](#trận-formation-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -319,17 +320,17 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A native speaker reviews the draft.
 
-### Hulao Gate: Development only, no Library pages
+### Hulao Gate: No Library pages
 
 - **Priority.** Not ranked: Hulao Gate only.
 
 - **What is missing.**
-  - **Production.** The mode is `production: false`.
-  - **Library.** `inLibrary: false`: The mode has no Library pages.
+  - **Library.** `inLibrary: false`: The mode has no Library pages of its own. Its Rules page is under Other Modes.
+  - The mode is in production since 2026-12-30.
 - **Why it waits.**
-  - The developer has not played it yet.
+  - It reuses Identity's cards and Generals, so its own pages would mostly repeat them.
 - **Revisit when.**
-  - The developer has played the mode: Flip `production` and add the Library pages.
+  - Players look for the mode in the Library.
 
 ## Game setup
 
@@ -389,16 +390,15 @@ Left by Identity work, but not specific to it.
 
 ## OKF add-on pack
 
-### The OKF pack is development only
+### The OKF pack went live without a full browser check
 
 - **What is missing.**
-  - **Years.** All five slices exist, 2011 to 2015 (56 Generals).
-  - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
-  - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
+  - All five slices exist, 2011 to 2015 (56 Generals), and the pack is in production since 2026-12-30 by the developer's decision.
+  - No record says that every General was played in the running app; the 2014 and 2015 ones were not (below).
 - **Why it waits.**
-  - The developer asked for the pack to be development-only until all slices and a browser check are done. The browser check is left.
+  - Playing them is the developer's check.
 - **Revisit when.**
-  - The developer has played the pack: Flip `production`, and label or hide the pack in the Wiki.
+  - A player reports a General that misbehaves.
 
 ### Reworked Generals and later revisions
 
@@ -412,12 +412,12 @@ Left by Identity work, but not specific to it.
 ### OKF Generals have no death voice and draft Vietnamese
 
 - **What is missing.**
-  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`).
+  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`), except Xu Sheng, who has a recording. Ma Dai's `shu/madai.ogg` ships too, but is unused.
   - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
   - **Preview films.** Checked on still frames only; nobody has watched them play.
   - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
 - **Why it waits.**
-  - The sources have no audio, and a native speaker has not reviewed the Vietnamese.
+  - The sources have no audio, nobody has decided on Ma Dai's file, and a native speaker has not reviewed the Vietnamese.
 - **Revisit when.**
   - Voice files are supplied, or the Vietnamese review begins.
 
@@ -447,12 +447,11 @@ Left by Identity work, but not specific to it.
 
 ## Strategic Advantage add-on pack
 
-- **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
-- **Before it can be switched on:**
+- **All four parts are built.** The pack is in production since 2026-12-30 (`PACKS.strategicAdvantage.production`), by the developer's decision.
+- **Still open while it is on:**
   - The rights to the 12 card pictures: They are most likely the publisher's, and no source states a licence.
-  - Voices for the new Tools, below, or a decision to go without.
+  - Voices for the new Tools, below.
   - A native speaker's review of the Vietnamese text, which is all draft.
-  - The developer's decision.
 
 ### Some of the new card pictures are small
 
@@ -554,10 +553,12 @@ Left by Identity work, but not specific to it.
   - On restart with a new build id, a game still running fails the hash check and is closed as `outdated`.
   - With an unchanged build id (`dev` when none is set), hashes are not checked, so the replay can fail or rebuild a different game.
   - Games without the pack are not affected.
+  - The same holds for the Trận pack: A game stored with it before Lord Liu Bei was added is closed as `outdated`.
 - **Why it waits.**
-  - Development only: The pack is not offered in production.
+  - Strategic Advantage is complete, so no more cards are planned for it. The Trận pack is not offered in production.
 - **Revisit when.**
-  - The pack is about to be switched on for players: Cards added after that need stored games handled.
+  - A card is added to Strategic Advantage, which players use since 2026-12-30: Their running games with the pack would be closed as `outdated`.
+  - The Trận pack is about to be switched on.
 
 ### Comity leaves out the cards discarded up to Wooden Ox
 
@@ -570,6 +571,282 @@ Left by Identity work, but not specific to it.
   - It is a rare case, it was there before the pack for Silver Lion, and he can still give the cards discarded after it.
 - **Revisit when.**
   - Comity is next changed, or a player reports it.
+  - Looked at again on 2026-12-30, when Comity was changed for Reign of Zhangwu, and kept: It is another break in the run, and a fix changes the stored states of games already played.
+
+## Trận (Formation) add-on pack
+
+- **All 4 parts are built:** The rules, the 8 Generals, Lord Liu Bei with the Lord rules and Dragon Phoenix, and the finishing part with the Rules page, the films and four voices. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
+
+### Before the pack is switched on
+
+- **What is missing.** No more building. Before players get the pack:
+  - Two missing voices and the native Vietnamese review, each below.
+  - What nobody has seen in the running app yet: "The pack was judged only partly in a real game", below.
+  - A decision about "Lord Liu Bei wins too often in bot games", below.
+  - The decision to switch it on: `PACKS.formation.production` is still false.
+- **Why it waits.**
+  - Each is the developer's to supply or decide.
+- **Revisit when.**
+  - The developer wants the pack in production.
+
+### Pictures, voices and films of the 8 Generals and the Lord
+
+- **What is missing.**
+  - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
+  - **Voices.** A General without a voice has its Kingdom's cry when it dies.
+  - **Pictures.** All 9 Generals have one. Of the five added on 2026-12-30, Cao Hong's is cut from the larger picture on the Sanguosha wiki (wiki.biligame.com), whose terms were not checked. The other four come from the QSanguosha Hegemony project, which shares its materials under CC BY-NC-ND 4.0 (credit, no commercial use, no altered versions). The art itself belongs to its publisher and artists. `assets-src/manifest.json` records each source.
+  - **Dragon Phoenix**, the pack's weapon, has the card picture of the 2013 printing, from Baidu Baike, whose terms were not checked. The second effect printed on it (a killed player may rejoin with a General of your Kingdom) is the old one. The game plays the approved text, which matches the 2019 edition as the Moegirl wiki is reported to give it.
+
+| General | Picture | Death voice |
+|---|---|---|
+| Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
+| Xu Sheng | Identity's | His own, in both decks |
+| Cao Hong, Jiang Qin, Empress He | Their own | Their own |
+| Jiang Wan & Fei Yi | Their own | Missing |
+| Lord Liu Bei | His own, not Liu Bei's | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
+
+- **Why it waits.**
+  - The developer supplies the pictures and voices.
+- **Revisit when.**
+  - The pictures arrive, or a voice is found.
+
+### New texts are draft
+
+- **What is missing.**
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, the Rules page, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts, Action History lines and film captions.
+- **Why it waits.**
+  - It needs a native speaker.
+- **Revisit when.**
+  - The Vietnamese review begins.
+
+### The pack was judged only partly in a real game
+
+- **What was seen.** Local games on 2026-12-28, dev previews and games on 2026-12-30. All of it reads well:
+  - The siege marks on the desktop board.
+  - Jiang Qin's private look on desktop.
+  - Yu Ji's question and choice of Illusion on the phone board, in Vietnamese.
+  - The Lord, in Vietnamese, on desktop and at a phone's size: The Start window with his tile, becoming the Lord (badge, colours, history line), the General window, the Game Over columns and his Wiki entry.
+  - The Lord, in Vietnamese and English: The hint in General Selection, Stirring Edict's question, the Used and Lost tags, and the colours after his death with their history lines.
+  - An online game against bots: Becoming the Lord, leaving and rejoining.
+- **What is missing.**
+  - **The siege mark on a phone** was not seen.
+  - **The call button** was not seen with the real Generals.
+  - **Ambitionists rejoining** when a Lord is revealed was not seen.
+  - **An online game between two people** with the pack was not seen. A server test plays one to its end.
+  - **A real phone** was not used.
+- **Why it waits.**
+  - It needs a phone, a second player, or a game that happens to reach these moments.
+- **Revisit when.**
+  - The pack is played by people for the first time.
+
+### A few skills still take two history lines
+
+- **What is missing.** The Action History shows one use of these skills twice:
+  - **Call of Valour and Banquet of Treachery:** The log holds two "used" events for one use. Release Into Abyss shows the same pair, but its log was not checked.
+  - **Clever Change:** Its outcome line is followed by "used Clever Change".
+- **Why it waits.**
+  - The history cannot tell the two events from two real uses, and logging one fewer changes the stored games.
+- **Revisit when.**
+  - A change to these skills makes older games outdated anyway.
+
+### Before the next Lord General
+
+- **What is missing.** Some of what was built for Lord Liu Bei holds only while he is the only Lord:
+  - **The strengthened tag** is named after his Banner: "Five Tigers Banner" (`skill.state.strengthened` in `en.ts` and `vi.ts`).
+  - **`strengthensKingdom`** strengthens every skill of its Kingdom that has a `strongerVersion`. A second Lord could not strengthen other skills.
+  - **Kept cards:** `claimsCard`, `takenWhenWorn` and `lastKeeperUse` assume that who keeps a card also takes it from others.
+  - **Reign of Zhangwu** is tied to its one weapon, Dragon Phoenix. It should become a factory that is given the weapon.
+- **Why it waits.**
+  - One Lord does not show which parts the others share.
+- **Revisit when.**
+  - The next Lord General is specified, before any code for him.
+
+### Bots and the pack
+
+- **What is missing.**
+  - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
+  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
+  - **Showing the General.** A bot reveals nothing in its one reveal window, except to become the Lord, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
+  - **Wuxie for others.** Kingdom Wars bots play Wuxie only for themselves, so Heaven's Cover rarely helps a mate.
+  - **Swapping the weapon.** A bot Lord never replaces a worn Dragon Phoenix to draw 2 cards, as bots never swap a worn Weapon.
+  - **What a bot gives away.** A bot always becomes the Lord when it can, so one that reveals nothing on its first turn shows that it could not.
+  - **Instigate** is rated low in `skill-danger.json`, although Jiang Wei is stronger here: Ratings go by skill id, and a higher one would change Identity games.
+- **Why it waits.**
+  - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
+  - No General of the pack has a formation skill alone.
+- **Revisit when.**
+  - `slotValues` is filled, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+
+### Lord Liu Bei wins too often in bot games
+
+- **What is missing.** Tuning. With rule-based bots, the seat that holds Liu Bei as Main General wins far more often with his Lord version than without (300 paired games at each size, 2026-12-30):
+
+| Seats | With the Lord | Without |
+|---|---|---|
+| 4 | 48.7% | 24.0% |
+| 6 | 35.7% | 16.3% |
+| 8 | 22.7% | 11.0% |
+
+- **Cause.** Mostly Stirring Edict: In another run at 4 seats, more than half of the gain was gone without it.
+- **Bots' value of him** (`LORD_VALUES` in `general-values.ts`) is provisional, and was made from these games.
+- **Why it waits.**
+  - His texts are the printed ones, and nobody has played him against people yet. The last bot fixes came after the measurement.
+- **Revisit when.**
+  - The pack is about to be switched on, or people find him too strong.
+
+### A bot game with Deng Ai can last thousands of turns
+
+- **What is missing.**
+  - Military Farm has no limit. As Deputy General, Deng Ai spends Farms only after damage (Grain Supply), so in a long duel they pile up and hold nearly every black card.
+  - What is left to draw is red, mostly Shan and Peach, and two bots hardly ever kill each other. Seen once in the whole games of 2026-12-30: 9 seats, rule-based bots, 58 Farms, an end only after 6,710 turns.
+- **Why it waits.**
+  - It is rare, and the printed rules set no limit. 720 more games with Deng Ai at 2, 4 and 6 seats all ended within 2,300 actions.
+- **Revisit when.**
+  - It is seen in a real game, or bots learn to end a duel.
+
+### Kept cards: Cases no game can reach yet
+
+- **What is missing.** A card its keeper never loses (`lostCard`) is not handled when these meet it:
+  - **Comity,** with a keeper and Kong Rong on one seat: It may offer a card that a reshuffle has taken away.
+  - **Qin Music,** with a keeper: It counts one discard too few.
+  - **The look-and-take skill of OKF 2011** (Identity): It would take nothing if the card lies at the bottom of the draw pile.
+- **Why it waits.**
+  - Lord Liu Bei is the only keeper, and shares no seat or mode with these.
+- **Revisit when.**
+  - Another General or mode gets a kept card.
+
+### Small gaps on the Lord's board
+
+- **What is missing.**
+  - **Phone tile:** The pennant takes room from the name, so a long one is cut short sooner.
+  - **A gained skill** (Benevolence after Stirring Edict) appears only once playback has caught up. The lost one shows in its own beat.
+  - **The Used tag** is on Stirring Edict only. Older once per game skills show none (`SkillDefinition.usedMark`).
+- **Why it waits.**
+  - The name can be read in Seat Details, gained skills have always appeared so, and the tag was made for him.
+- **Revisit when.**
+  - The phone tile, gained skills in playback, or a once per game skill is next changed.
+
+### Star Gazing with a short draw pile
+
+- **What is missing.**
+  - Star Gazing and Inherited Will show fewer than 5 cards when the draw pile holds fewer. The discard pile is not shuffled in first.
+- **Why it waits.**
+  - Star Gazing has always worked so.
+- **Revisit when.**
+  - The skill is next changed, or a player reports it.
+
+### Guardian Aid misses Equipment drawn by Entrench
+
+- **What is missing.**
+  - Entrench (Cao Ren) and Guardian Aid (Cao Hong) act at the same moment. With no Equipment card before the draw, Cao Hong is not asked about one that Entrench draws. The two are Synergistic Partners, so they meet often.
+- **Why it waits.**
+  - Every skill of one moment is gathered before any of them acts.
+- **Revisit when.**
+  - The way skills of one moment are gathered is next changed.
+
+### Partners of a hidden pack show in the Wiki
+
+- **What is missing.**
+  - The Wiki pages of Cao Ren, Zhou Tai and Ding Feng name Cao Hong, Jiang Qin and Xu Sheng as partners in production, where the pack is hidden.
+- **Why it waits.**
+  - The lists must be mutual, and nothing filters partners by pack. One name shown early does no harm.
+- **Revisit when.**
+  - The pack is switched on, which closes this, or another pack stays hidden for long.
+
+### Noble Candour's choice does not name the player
+
+- **What is missing.**
+  - "Look at Their Hand" and "Look at Their Generals" do not say whose they are.
+- **Why it waits.**
+  - The two labels are approved text, and Jiang Qin has just picked that player.
+- **Revisit when.**
+  - The choice window is next changed, or a player is confused by it.
+
+### Palace Revolt's line stands under the next turn
+
+- **What is missing.**
+  - The Action History lists Palace Revolt under the heading of the turn after the one with the kill.
+- **Why it waits.**
+  - The skill acts after the turn ends, when the next one is already logged.
+- **Revisit when.**
+  - The Action History's turn headings are next changed.
+
+### Crowded seat tiles on the round table
+
+- **What is missing.**
+  - Tiles overlap at 1280x800 and can hide part of a neighbor's stats row.
+  - The big Kingdom crown can wrap the stats row onto a second line.
+- **Why it waits.**
+  - Both are older than this pack.
+- **Revisit when.**
+  - The round table's layout is next changed.
+
+### A chosen Form is not filtered by slot
+
+- **What is missing.**
+  - `skillsInPlay`, `heldSkills` and `skillOf` read the skill of a chosen Form (Zuo Ci) without looking at `slotOnly`, and the choice offers such skills in either slot.
+- **Why it waits.**
+  - Zuo Ci is not in Kingdom Wars yet. He comes with Biến.
+- **Revisit when.**
+  - Biến is designed: Decide whether a Form may give a skill of the other slot.
+
+### The history line of a call is keyed on the flag
+
+- **What is missing.**
+  - The Action History says "made a formation call" for any use of a skill with the `formation` flag (`action-history.ts`). A formation skill with a trigger would be described as a call.
+- **Why it waits.**
+  - No planned formation skill has a trigger.
+- **Revisit when.**
+  - A formation skill with a trigger is added: Give it wording of its own.
+
+### Comity offers a black delayed Tool that Jia Xu cancelled
+
+- **What is missing.**
+  - Kong Rong (Comity) may give away his own black delayed Tool (Capture or Starvation) after Jia Xu's Behind the Curtain cancels it. The card was used, not discarded, so he should not be asked.
+- **Why it waits.**
+  - It happens without the pack too, and a fix changes the stored states of games already played.
+- **Revisit when.**
+  - The rules of the base deck next change: Let `cancelledAsUsed` in `kingdom-wars-qun.ts` also read the `no-effect` log entry of the cancel, and pin the games anew.
+
+### Dragon Heart may draw back the Shan it used
+
+- **What is missing.**
+  - With the Five Tigers Banner, Dragon Heart draws 1 card when it is used. The used card is already in the discard pile then, so with an empty draw pile it is shuffled in and may come back.
+- **Why it waits.**
+  - Every used card goes to the discard pile before the skills that act on its use. It needs an empty draw pile to matter.
+- **Revisit when.**
+  - The moment a used card is discarded is next changed, or a player reports it.
+
+### With the Tide can be asked twice for one dying
+
+- **What is missing.**
+  - A hidden Tian Feng who refused With the Tide is asked again for the same dying once a later skill's question is refused too (Nirvana, Stirring Edict).
+  - **Cause.** A refused question of a hidden compulsory skill is kept only in the `declined` count of `UnaskedEffect` (`projects/engine/src/lib/pipeline/resolve.ts`), which the later skill's question does not carry on.
+- **Why it waits.**
+  - The second question can be refused like the first. A fix changes the stored states of games already played.
+- **Revisit when.**
+  - The questions of hidden compulsory skills are next changed, or a player reports it.
+
+### Nirvana and Resurrection end the dying step for other skills
+
+- **What is missing.**
+  - When Pang Tong uses Nirvana or Resurrection, the dying step is dropped. With the Tide of a player seated later draws nothing, and Grain Supply is not asked for the damage he survived.
+- **Why it waits.**
+  - A fix changes the stored states of games already played.
+- **Revisit when.**
+  - The rules of the base deck next change: Let the dying step go on, as Stirring Edict does.
+
+### The redacted view still gives hints in raw data
+
+- **What is missing.** The app shows none of this, and no card face or General is given away. Someone who reads the raw data can learn:
+  - **A hidden General's ask.** The skill and the General are masked, but the queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`), so the skill can be guessed.
+  - **An ask that waits.** The queued ask of a hidden General is seen even if its phase is then skipped and nobody is asked.
+  - **Eligible receivers** in another seat's pick: Who has the slot free hints at the kind of Equipment card (Guardian Aid, Direct Instruction).
+  - **A hidden card's id.** The target of a Compete gets the id of the other's face-down card while choosing, and a Bewilder doubter that of the claimed card. The faces are masked.
+- **Why it waits.**
+  - Skills of every deck share this, so it belongs in the engine's redaction, once for all of them.
+- **Revisit when.**
+  - The redaction is next changed, or online play is judged on fairness.
 
 ## Deployment
 

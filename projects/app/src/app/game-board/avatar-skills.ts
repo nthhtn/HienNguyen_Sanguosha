@@ -1,4 +1,4 @@
-import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots } from 'engine';
+import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots, slotSkills } from 'engine';
 import { abilityDisplayName } from '../labels';
 import { englishTranslator, Translator } from '../i18n/translator';
 
@@ -30,7 +30,8 @@ export function extraSkillsOf(seat: Pick<Seat, 'gainedSkills' | 'forms'>, regist
 
 // One button per active skill of the viewer's own Generals, Lord skills left
 // out (they are never in play). Each is enabled exactly when the engine lists
-// its UseSkillAction: the UI never decides whether a skill may be used.
+// its UseSkillAction: the UI never decides whether a skill may be used. A formation
+// skill's button is its call, there only while the engine offers it.
 export function avatarSkills(generals: SeatGenerals | null, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[] = [], tr: Translator = englishTranslator, viewerSeatId?: string): AvatarSkill[] {
   if (!generals) return [];
   // A Lord skill the viewer uses for the Lord (Amber Sky, Takeover): the engine offers it with the Lord as owner.
@@ -45,14 +46,17 @@ export function avatarSkills(generals: SeatGenerals | null, registry: ContentReg
 function ownSkills(generals: SeatGenerals, registry: ContentRegistry, legal: readonly Action[], extra: readonly ExtraSkill[], tr: Translator): AvatarSkill[] {
   return generalSlots(generals).flatMap((slot) => {
     const general = generals[slot]!;
-    const skills = [...(registry.generals.get(general.generalDefinitionId)?.skills ?? []), ...extra.filter((e) => e.slot === slot).map((e) => e.skill)];
+    const skills = [...slotSkills(registry.generals.get(general.generalDefinitionId), slot), ...extra.filter((e) => e.slot === slot).map((e) => e.skill)];
     return skills
       .filter((skill) => skill.active && !skill.lord)
-      .map((skill): AvatarSkill => {
+      .flatMap((skill): AvatarSkill[] => {
         const action =
           legal.find((a): a is UseSkill => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.slot === slot && a.owner.skillId === skill.id) ?? null;
+        // A formation call has no button, not even a disabled one, while the engine does not offer it.
+        if (skill.formation && !action) return [];
         const name = abilityDisplayName(skill.id, tr);
-        return { slot, skillId: skill.id, label: general.revealed ? name : tr('avatar.revealSkill', { name }), action };
+        const label = skill.formation ? tr('avatar.formationCall', { name }) : general.revealed ? name : tr('avatar.revealSkill', { name });
+        return [{ slot, skillId: skill.id, label, action }];
       });
   });
 }

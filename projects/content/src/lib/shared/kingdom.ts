@@ -25,7 +25,7 @@ export function exposedGroup(state: GameState, seatId: string): string | null {
   return exposedKingdom(state, seatId);
 }
 
-/** The most seats one Kingdom may hold: half the table, rounded down. A seat revealing into a full Kingdom is an Ambitionist. */
+/** The most seats one Kingdom without a Lord may hold: half the table, rounded down. A seat revealing into a full Kingdom is an Ambitionist. */
 export function kingdomCap(state: GameState): number {
   return Math.floor(state.seats.length / 2);
 }
@@ -35,10 +35,33 @@ export function seatsInKingdom(state: GameState, kingdom: Exclude<Kingdom, 'hidd
   return state.seats.filter((s) => s.allegiance === 'kingdom' && s.kingdom === kingdom).length;
 }
 
-/** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom is at the cap. */
+/** The seat revealed as the Lord of `kingdom`, living or dead. A Kingdom has at most one. */
+function lordOf(state: GameState, kingdom: Kingdom): Seat | undefined {
+  return state.seats.find((s) => s.generals?.main.lord && s.kingdom === kingdom);
+}
+
+/** The living Lord of `kingdom`, or null. */
+export function livingLordOf(state: GameState, kingdom: Kingdom): Seat | null {
+  const lord = lordOf(state, kingdom);
+  return lord && isInPlay(lord) ? lord : null;
+}
+
+/** Whether `kingdom` had a Lord who is now dead: nobody plays for it any more. */
+export function lordFallen(state: GameState, kingdom: Kingdom): boolean {
+  const lord = lordOf(state, kingdom);
+  return !!lord && !isInPlay(lord);
+}
+
+/** Whether one more seat may still play for `kingdom`: always while its Lord lives, never once he is dead, else while it holds fewer than its cap. */
+export function kingdomHasRoom(state: GameState, kingdom: Exclude<Kingdom, 'hidden'>): boolean {
+  if (livingLordOf(state, kingdom)) return true;
+  return !lordFallen(state, kingdom) && seatsInKingdom(state, kingdom) < kingdomCap(state);
+}
+
+/** Whether the seat is (or, revealing now, would be) an Ambitionist: decided already, else its Kingdom has no room. */
 export function isAmbitionist(state: GameState, seat: Seat): boolean {
   if (seat.allegiance) return seat.allegiance === 'ambitionist';
-  return seat.kingdom !== 'hidden' && seatsInKingdom(state, seat.kingdom) >= kingdomCap(state);
+  return seat.kingdom !== 'hidden' && !kingdomHasRoom(state, seat.kingdom);
 }
 
 /** Living seats per group, as `groupOf` names each seat's; a seat with none (null) is not counted. */
@@ -69,6 +92,13 @@ export function ownKingdom(state: GameState, owner: GeneralOwner, registry: Cont
 /** Like `ownKingdom`, but an Ambitionist's group of one (the same string `exposedGroup` gives its seat) instead of null. */
 export function ownGroup(state: GameState, owner: GeneralOwner, registry: ContentRegistry): string | null {
   return state.seats.find((x) => x.id === owner.seatId)?.allegiance === 'ambitionist' ? `ambitionist:${owner.seatId}` : ownKingdom(state, owner, registry);
+}
+
+/** Whether `seatId` is "a player of your Kingdom" to `owner`'s skill: the owner's own seat always, else one showing the owner's group. */
+export function isOfOwnersKingdom(state: GameState, owner: GeneralOwner, seatId: string, registry: ContentRegistry): boolean {
+  if (seatId === owner.seatId) return true;
+  const own = ownGroup(state, owner, registry);
+  return own !== null && exposedGroup(state, seatId) === own;
 }
 
 export type KingdomSize = 'big' | 'small';
@@ -108,4 +138,16 @@ export function formationOf(state: GameState, seatId: string): string[] {
   if (after === -1) return [seatId, ...others]; // the whole table
   const before = breaks([...others].reverse());
   return [...others.slice(others.length - before), seatId, ...others.slice(0, after)];
+}
+
+/** The two neighbours besieging `seatId`, [before, after] in seat order, or null: both of one shown Kingdom, and the player of another (or an Ambitionist). The eliminated and those away from the table are passed over. */
+export function besiegersOf(state: GameState, seatId: string): [string, string] | null {
+  const ring = livingSeatOrderFrom(state, seatId).filter((id) => !isAway(state, id));
+  if (ring[0] !== seatId || ring.length < 3) return null;
+  const before = ring[ring.length - 1];
+  const after = ring[1];
+  const kingdom = exposedKingdom(state, before);
+  if (kingdom === null || exposedKingdom(state, after) !== kingdom) return null;
+  const group = exposedGroup(state, seatId);
+  return group === null || group === kingdom ? null : [before, after];
 }

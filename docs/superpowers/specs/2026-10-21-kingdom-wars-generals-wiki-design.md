@@ -54,6 +54,12 @@ Each General's entry shows:
 Decided by the user: show Synergistic Partners and the Difference note on the
 Kingdom Wars entries.
 
+**Changed by the user on 2026-12-30:**
+
+- **Difference note:** The Wiki no longer shows it. The texts stay in the data.
+- **Pack badge:** Each General shows "Base" or the name of its add-on pack, as in Identity.
+- **Order:** Each Kingdom lists the base deck first, then the add-on packs in the order `PACKS` registers them (Trận, then Thế, Biến and Quyền when they come). A Lord General comes first in its pack.
+
 ### Skill tag
 
 Decided by the user: a **separate label** from Identity's Working, because the
