@@ -9070,10 +9070,10 @@
     }
   },
   "manifest.json": {
-    "output": "073014af12ddc496a1e8298f0714471c7ec9a1389c1f1d648553909b059f08a1",
+    "output": "3071e4f0411e33e523405ae1610f98cf36e592bc911278370854d5834cf99f59",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "073014af12ddc496a1e8298f0714471c7ec9a1389c1f1d648553909b059f08a1"
+      "manifest.json": "3071e4f0411e33e523405ae1610f98cf36e592bc911278370854d5834cf99f59"
     }
   },
   "playing-cards/back.jpg": {
@@ -9263,6 +9263,13 @@
     "settings": "eb0c30aa721fefc4604fce7ba728f0b0dece2dc4a016f5ff348c703818abcb0f",
     "sources": {
       "playing-cards/full/equipment/weapon/crossbow.jpg": "cfa356a6b0f8edbe1fd4dbd055a3e5fb520cf48fda257fe04bd4f5c91248909b"
+    }
+  },
+  "playing-cards/cropped/equipment/weapon/dragon-phoenix.webp": {
+    "output": "b471c9b8b582f50cee050c1e7338b7ced952e631cead3b8867b10c448f1ec94e",
+    "settings": "b9649f9fd7f95b779474c423cd2942e77304bde113400e770d97c44777def127",
+    "sources": {
+      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "e39e965c9bb90c61dae1f9860abcf794a3bc30e0b6e0b7c1d2743b0c29b3af73"
     }
   },
   "playing-cards/cropped/equipment/weapon/fire-fan.webp": {
@@ -9690,6 +9697,13 @@
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
     "sources": {
       "playing-cards/full/equipment/weapon/crossbow.jpg": "cfa356a6b0f8edbe1fd4dbd055a3e5fb520cf48fda257fe04bd4f5c91248909b"
+    }
+  },
+  "playing-cards/full/equipment/weapon/dragon-phoenix.webp": {
+    "output": "e407a1f5fde706ae691c114d8d64be303c38587bd033bc09b0f51383af6334b0",
+    "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
+    "sources": {
+      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "e39e965c9bb90c61dae1f9860abcf794a3bc30e0b6e0b7c1d2743b0c29b3af73"
     }
   },
   "playing-cards/full/equipment/weapon/fire-fan.webp": {

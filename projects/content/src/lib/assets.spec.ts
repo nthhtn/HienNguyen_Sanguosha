@@ -346,10 +346,8 @@ describe('shipped files', () => {
   });
 
   it('has a picture for every card the add-on packs bring', () => {
-    // Still without a picture (docs/deferrals.md, the Formation pack). Take a card out of this list when its picture arrives.
-    const waiting = ['dragon-phoenix'];
-    expect(packCardIds().length).toBeGreaterThan(waiting.length);
-    expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual(waiting);
+    expect(packCardIds()).toContain('dragon-phoenix');
+    expect(packCardIds().filter((id) => !cardArtUrl(id) || !croppedCardArtUrl(id))).toEqual([]);
     expect(croppedCardArtUrl('jade-seal')).toBe('/images/playing-cards/cropped/equipment/treasure/jade-seal.webp');
   });
 

@@ -206,6 +206,8 @@ exports[`the rules pages in English formation keeps its text and links 1`] = `
     "Seat 1ShuLordSeat 2ShuSeat 3ShuSeat 4",
     "Seat 1ShuEliminatedLordSeat 2AmbitionistSeat 3AmbitionistSeat 4",
     "Seat 1 is the Lord, and Seats 2 and 3 are Shu. When Seat 1 dies, Seats 2 and 3 become Ambitionists, and each plays alone.",
+    "Dragon Phoenix",
+    "When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards.",
   ],
 }
 `;

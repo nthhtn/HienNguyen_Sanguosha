@@ -164,7 +164,7 @@ class RepoCropData(unittest.TestCase):
         art = REPO / 'assets-src/playing-cards/art'
         cards.update({p.relative_to(art).with_suffix('').as_posix(): p for p in art.rglob('*.jpg')})
         self.assertEqual(sorted(boxes), sorted(cards))
-        self.assertEqual(len(boxes), 61)
+        self.assertEqual(len(boxes), 62)
         for card, (x, y, w, h) in boxes.items():
             with Image.open(cards[card]) as image:
                 width, height = image.size

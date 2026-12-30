@@ -109,12 +109,6 @@ import { SceneSeat, SceneForce } from './scene/scene-seat';
   `,
   styles: `
     figure { margin: 0; }
-    .card-rules { display: flex; align-items: flex-start; gap: 20px; margin: 12px 0; }
-    .card-rules app-scene-card { flex: none; }
-    .card-rules > ul, .card-rules .text { flex: 1; min-width: 0; margin: 0; }
-    .card-text { margin: 0 0 12px; }
-    .card-rules .text ul { margin: 0; }
-    @media (max-width: 599px) { .card-rules { flex-direction: column; gap: 12px; } }
   `,
 })
 export class RulesStrategicAdvantage {

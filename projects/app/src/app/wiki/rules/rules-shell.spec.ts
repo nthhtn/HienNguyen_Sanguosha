@@ -230,14 +230,21 @@ describe('the Formation Rules page', () => {
   const texts = (el: ParentNode, selector: string) => [...el.querySelectorAll(selector)].map((n) => n.textContent!.replace(/\s+/g, ' ').trim());
 
   it.each([
-    ['en', 'Formation', ['Main General and Deputy General', 'Formations and Sieges', 'Formation Skills', 'The Formation Call', 'The Lord']],
-    ['vi', 'Trận', ['Chủ tướng và Phó tướng', 'Đội hình và vây', 'Trận pháp kỹ', 'Kêu gọi lập trận', 'Quân chủ']],
-  ])('is listed in a development build with its five sections (%s)', async (locale, title, headings) => {
+    ['en', 'Formation', ['Main General and Deputy General', 'Formations and Sieges', 'Formation Skills', 'The Formation Call', 'The Lord', 'Dragon Phoenix']],
+    ['vi', 'Trận', ['Chủ tướng và Phó tướng', 'Đội hình và vây', 'Trận pháp kỹ', 'Kêu gọi lập trận', 'Quân chủ', 'Phi Long Đoạt Phượng']],
+  ])('is listed in a development build with its six sections (%s)', async (locale, title, headings) => {
     const { el, url, listed } = await open(false, undefined, locale);
     expect(url).toBe('/wiki/rules/formation');
     expect(listed).toContain('/wiki/rules/formation');
     expect(texts(el, '.rules-page h2')).toEqual([title]);
     expect(texts(el, '.rules-page h3')).toEqual(headings);
+  });
+
+  it('shows the picture and the text of Dragon Phoenix', async () => {
+    const { el } = await open(false);
+    const block = el.querySelector('.rules-page .card-rules')!;
+    expect(block.querySelector('img')!.getAttribute('src')).toBe(cardArtUrl('dragon-phoenix'));
+    expect(block.querySelector('.card-text')!.textContent).toBe(cardDisplayData('dragon-phoenix')!.text);
   });
 
   it('shows a siege: the Wei seat between two Wu seats is besieged, and no other seat', async () => {

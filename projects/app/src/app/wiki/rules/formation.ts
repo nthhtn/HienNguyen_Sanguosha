@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { cardDisplayData } from 'content';
 import { LordBadge } from '../../game-board/lord-badge';
 import { SiegeMark } from '../../game-board/siege-mark';
+import { I18n } from '../../i18n/i18n.service';
 import type { MessageKey } from '../../i18n/messages';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
+import { SceneCard } from './scene/scene-card';
 import { SceneFrame } from './scene/scene-frame';
 import { SceneGeneral } from './scene/scene-general';
 import { SceneForce, SceneSeat } from './scene/scene-seat';
@@ -15,10 +18,10 @@ interface LordSceneSeat {
 }
 
 // The Formation pack's rules: skills tied to a slot, formations and sieges with an example table, formation skills, the
-// formation call, and the Lord with an example of the Lord's death.
+// formation call, the Lord with an example of the Lord's death, and the pack's weapon.
 @Component({
   selector: 'app-rules-formation',
-  imports: [LordBadge, RichText, SceneFrame, SceneGeneral, SceneSeat, SiegeMark, TPipe],
+  imports: [LordBadge, RichText, SceneCard, SceneFrame, SceneGeneral, SceneSeat, SiegeMark, TPipe],
   styleUrls: ['./rules-page.css', './scene/scene.css'],
   template: `
     <h2>{{ 'nav.rules.formation' | t }}</h2>
@@ -103,12 +106,21 @@ interface LordSceneSeat {
       </ol>
       <p>{{ 'rules.formation.lordExample' | t }}</p>
     </app-scene>
+
+    <h3><app-rich text="{card:dragon-phoenix}" /></h3>
+    <div class="card-rules">
+      <app-scene-card id="dragon-phoenix" size="large" />
+      <div class="text"><p class="card-text">{{ weaponText() }}</p></div>
+    </div>
   `,
   styles: `
     figure { margin: 0; }
   `,
 })
 export class RulesFormation {
+  private readonly i18n = inject(I18n);
+  // The card's own text, as its Wiki entry shows it.
+  protected readonly weaponText = computed(() => cardDisplayData('dragon-phoenix', this.i18n.locale())?.text ?? '');
   protected readonly slotRules: MessageKey[] = ['rules.formation.slots', 'rules.formation.halfHp'];
   protected readonly siegeRules: MessageKey[] = ['rules.formation.row', 'rules.formation.besieged', 'rules.formation.siegeAmbitionist', 'rules.formation.gaps'];
   protected readonly callRules: MessageKey[] = ['rules.formation.call', 'rules.formation.callAsked', 'rules.formation.callAnswer', 'rules.formation.callLimits'];

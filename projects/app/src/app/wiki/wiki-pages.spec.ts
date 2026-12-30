@@ -217,13 +217,13 @@ describe('Wiki pages', () => {
     expect(src('strategic-green-dragon-blade')).toContain('/weapon/green-dragon-blade');
   });
 
-  it('shows Dragon Phoenix with its pack label and its name in place of a picture', async () => {
+  it('shows Dragon Phoenix with its pack label and its picture', async () => {
     const { el } = await open('/wiki/kingdom-wars/equipment?tab=weapons');
     const entry = el().querySelector('article.entry[data-id="dragon-phoenix"]')!;
     expect(entry.querySelector('.expansion-tag')!.textContent).toBe('Formation');
     expect(entry.querySelector('.badge')!.classList).toContain('on');
-    expect(entry.querySelector('img')).toBeNull();
-    expect(entry.querySelector('.card-art-placeholder')!.textContent!.trim()).toBe('Dragon Phoenix');
+    expect(entry.querySelector('.card-art-placeholder')).toBeNull();
+    expect(entry.querySelector('img')!.getAttribute('src')).toContain('/weapon/dragon-phoenix');
   });
 
   it('shows the pack’s Slash copies as extra ones', async () => {

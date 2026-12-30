@@ -276,6 +276,13 @@
     "sourceUrl": "https://sites.google.com/site/englishsanguosha/expansions/original/forest/forest-dong-zhuo",
     "width": 681
   },
+  "dragon-phoenix": {
+    "crawledAt": "2026-12-30",
+    "height": 281,
+    "localPath": "playing-cards/full/equipment/weapon/dragon-phoenix",
+    "sourceUrl": "https://github.com/Mogara/QSanguosha-For-Hegemony/blob/640830426f36b2f16c96cb4ecc1fb2c72594721a/image/big-card/DragonPhoenix.png",
+    "width": 200
+  },
   "draw-two": {
     "crawledAt": "2026-09-24",
     "height": 977,

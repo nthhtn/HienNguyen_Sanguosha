@@ -581,14 +581,14 @@ Left by Identity work, but not specific to it.
 ### Before the pack is switched on
 
 - **What is missing.** No more building. Before players get the pack:
-  - The missing picture of Dragon Phoenix, two missing voices and the native Vietnamese review, each below.
+  - Two missing voices and the native Vietnamese review, each below.
   - What nobody has seen in the running app yet: "The pack was judged only partly in a real game", below.
   - A decision about "Lord Liu Bei wins too often in bot games", below.
   - The decision to switch it on: `PACKS.formation.production` is still false.
 - **Why it waits.**
-  - The developer chose on 2026-12-30 to leave the picture of Dragon Phoenix for later.
+  - Each is the developer's to supply or decide.
 - **Revisit when.**
-  - The picture arrives, or the developer wants the pack in production.
+  - The developer wants the pack in production.
 
 ### Pictures, voices and films of the 8 Generals and the Lord
 
@@ -596,7 +596,7 @@ Left by Identity work, but not specific to it.
   - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
   - **Voices.** A General without a voice has its Kingdom's cry when it dies.
   - **Pictures.** All 9 Generals have one. The five added on 2026-12-30 come from the QSanguosha Hegemony project, which shares its materials under CC BY-NC-ND 4.0 (credit, no commercial use, no altered versions). The art itself belongs to its publisher and artists. `assets-src/manifest.json` records each source.
-  - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead. The picture check in `assets.spec.ts` lists it as the one exception.
+  - **Dragon Phoenix**, the pack's weapon, has a card picture from the same project. The Chinese text printed on it has another second effect (a killed player may rejoin with a General of your Kingdom) than the approved text the game plays.
 
 | General | Picture | Death voice |
 |---|---|---|
