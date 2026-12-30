@@ -4,6 +4,8 @@ The new page "Trận" / "Formation" in the Rules Wiki, plus the lines that chang
 
 **Approved by the developer on 2026-12-30**, sections 1 to 3, with 君·刘备 as his Chinese name.
 
+- **Terms changed by the developer on 2026-12-30:** Chủ tướng kỹ, Phó tướng kỹ, Trận pháp kỹ and Quân chủ kỹ, in place of "Kỹ năng Chủ tướng" and the like.
+
 ## 1. The page
 
 **Lead**
@@ -13,7 +15,7 @@ The new page "Trận" / "Formation" in the Rules Wiki, plus the lines that chang
 
 ### 1.1 Main General and Deputy General (Chủ tướng và Phó tướng)
 
-- **VI:** Kỹ năng Chủ tướng chỉ có tác dụng khi Tướng này là Chủ tướng. Kỹ năng Phó tướng chỉ có tác dụng khi Tướng này là Phó tướng.
+- **VI:** Chủ tướng kỹ chỉ có tác dụng khi Tướng này là Chủ tướng. Phó tướng kỹ chỉ có tác dụng khi Tướng này là Phó tướng.
 - **EN:** A Main-only skill works only while its General is the Main General. A Deputy-only skill works only while its General is the Deputy General.
 
 Half an HP less:
@@ -38,14 +40,14 @@ Example scene: Wu, Wei, Wu and one player hidden
 - **VI:** Người chơi 1 và 3 đều thuộc Ngô và ngồi hai bên người chơi 2, nên người chơi 2 bị vây.
 - **EN:** Seats 1 and 3 are both Wu and sit on either side of Seat 2, so Seat 2 is besieged.
 
-### 1.3 Formation skills (Kỹ năng trận pháp)
+### 1.3 Formation skills (Trận pháp kỹ)
 
-- **VI:** Kỹ năng trận pháp luôn có tác dụng khi đủ điều kiện, và mất tác dụng khi còn ít hơn 4 người sống. Tướng mang kỹ năng phải đang ngửa.
+- **VI:** Trận pháp kỹ luôn có tác dụng khi đủ điều kiện, và mất tác dụng khi còn ít hơn 4 người sống. Tướng mang kỹ năng phải đang ngửa.
 - **EN:** A formation skill always applies while its condition holds, and does nothing while fewer than 4 players are alive. Its General must be face up.
 
 ### 1.4 The formation call (Kêu gọi lập trận)
 
-- **VI:** Mỗi giai đoạn ra bài một lần, nếu bạn có Tướng ngửa mang kỹ năng trận pháp, bạn có thể kêu gọi những người chưa có thế lực lật Tướng để lập trận cùng bạn.
+- **VI:** Mỗi giai đoạn ra bài một lần, nếu bạn có Tướng ngửa mang trận pháp kỹ, bạn có thể kêu gọi những người chưa có thế lực lật Tướng để lập trận cùng bạn.
 - **EN:** Once per Play Phase, if you show a General with a formation skill, you may call on players with no Kingdom shown to reveal and join your formation.
 - **VI:** Chỉ hỏi những người mà chỗ ngồi giúp lập được trận. Với đội hình, hỏi lần lượt từng người kế tiếp ở mỗi bên, và dừng ở bên có người từ chối.
 - **EN:** Only players whose seat could complete it are asked. For a formation, the next player on each side is asked in turn, and a refusal stops that side.

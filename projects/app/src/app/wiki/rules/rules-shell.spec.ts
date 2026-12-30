@@ -217,7 +217,7 @@ describe('the Formation Rules page', () => {
 
   it.each([
     ['en', 'Formation', ['Main General and Deputy General', 'Formations and Sieges', 'Formation Skills', 'The Formation Call', 'The Lord']],
-    ['vi', 'Trận', ['Chủ tướng và Phó tướng', 'Đội hình và vây', 'Kỹ năng trận pháp', 'Kêu gọi lập trận', 'Quân chủ']],
+    ['vi', 'Trận', ['Chủ tướng và Phó tướng', 'Đội hình và vây', 'Trận pháp kỹ', 'Kêu gọi lập trận', 'Quân chủ']],
   ])('is listed in a development build with its five sections (%s)', async (locale, title, headings) => {
     const { el, url, listed } = await open(false, undefined, locale);
     expect(url).toBe('/wiki/rules/formation');

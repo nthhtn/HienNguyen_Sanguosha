@@ -184,11 +184,11 @@
       },
       "swift-raid": {
         "name": "Cấp tập",
-        "text": "Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương."
+        "text": "Chủ tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương."
       },
       "grain-supply": {
         "name": "Tư lương",
-        "text": "Kỹ năng Phó tướng. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó."
+        "text": "Phó tướng kỹ. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó."
       }
     },
     "differenceNote": "Đồn điền giữ nguyên. Kỹ năng thức tỉnh được thay bằng Cấp tập và Tư lương.",
@@ -204,7 +204,7 @@
       },
       "crane-wing": {
         "name": "Hạc dực",
-        "text": "Kỹ năng trận pháp. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1."
+        "text": "Trận pháp kỹ. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1."
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
@@ -280,7 +280,7 @@
       },
       "bestowed-command": {
         "name": "Thụ việt",
-        "text": "Kỹ năng Quân chủ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh."
+        "text": "Quân chủ kỹ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh."
       },
       "stirring-edict": {
         "name": "Kích chiếu",
@@ -422,11 +422,11 @@
       },
       "heavens-cover": {
         "name": "Thiên phúc",
-        "text": "Kỹ năng Chủ tướng, kỹ năng trận pháp. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích."
+        "text": "Chủ tướng kỹ, trận pháp kỹ. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích."
       },
       "inherited-will": {
         "name": "Di chí",
-        "text": "Kỹ năng Phó tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó."
+        "text": "Phó tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó."
       }
     },
     "differenceNote": "Khiêu hấn giữ nguyên. Kỹ năng thức tỉnh được thay bằng Thiên phúc và Di chí.",
@@ -652,7 +652,7 @@
       },
       "soaring-birds": {
         "name": "Điểu tường",
-        "text": "Kỹ năng trận pháp. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né."
+        "text": "Trận pháp kỹ. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né."
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",

@@ -43,14 +43,14 @@ Proposed by Claude and confirmed by the developer on 2026-12-28.
 | English | Vietnamese (draft) | Chinese |
 |---|---|---|
 | Formation pack | Trận | 阵 |
-| Main-only skill | Kỹ năng Chủ tướng | 主将技 |
-| Deputy-only skill | Kỹ năng Phó tướng | 副将技 |
-| Formation skill | Kỹ năng trận pháp | 阵法技 |
+| Main-only skill | Chủ tướng kỹ | 主将技 |
+| Deputy-only skill | Phó tướng kỹ | 副将技 |
+| Formation skill | Trận pháp kỹ | 阵法技 |
 | Formation (row) | Đội hình | 队列 |
 | Siege, besieger, besieged | Vây công, người vây, người bị vây | 围攻 |
 | Formation call | Kêu gọi lập trận | 阵法召唤 |
 | Lord General | Tướng Quân chủ | 君主 |
-| Lord skill | Kỹ năng Quân chủ | 君主技 |
+| Lord skill | Quân chủ kỹ | 君主技 |
 | Limited skill | Kỹ năng giới hạn | 限定技 |
 
 ## Shared rules
@@ -66,7 +66,7 @@ Checked on 2026-12-28 against the rules wiki and an open-source version of the g
 
 ### Main-only and Deputy-only skills
 
-- **VI:** Kỹ năng Chủ tướng chỉ có tác dụng khi Tướng này là Chủ tướng. Kỹ năng Phó tướng chỉ có tác dụng khi Tướng này là Phó tướng.
+- **VI:** Chủ tướng kỹ chỉ có tác dụng khi Tướng này là Chủ tướng. Phó tướng kỹ chỉ có tác dụng khi Tướng này là Phó tướng.
 - **EN:** A Main-only skill works only while its General is the Main General. A Deputy-only skill works only while its General is the Deputy General.
 - **In the wrong slot** the skill does not exist: It is not offered, and cannot be used to reveal the General.
 
@@ -94,14 +94,14 @@ Checked on 2026-12-28 against the rules wiki and an open-source version of the g
 
 ### Formation skills
 
-- **VI:** Kỹ năng trận pháp luôn có tác dụng khi đủ điều kiện, và mất tác dụng khi còn ít hơn 4 người sống.
+- **VI:** Trận pháp kỹ luôn có tác dụng khi đủ điều kiện, và mất tác dụng khi còn ít hơn 4 người sống.
 - **EN:** A formation skill always applies while its condition holds, and does nothing while fewer than 4 players are alive.
 - **Lured players** still count toward the 4, as they are alive.
 - **It needs its General face up.** It never asks to reveal a face-down General. **(call)**
 
 ### Formation call
 
-- **VI:** Trong giai đoạn ra bài, nếu bạn có Tướng ngửa mang kỹ năng trận pháp, bạn có thể kêu gọi những người chưa có thế lực lật Tướng để lập trận cùng bạn.
+- **VI:** Trong giai đoạn ra bài, nếu bạn có Tướng ngửa mang trận pháp kỹ, bạn có thể kêu gọi những người chưa có thế lực lật Tướng để lập trận cùng bạn.
 - **EN:** In your Play Phase, if you show a General with a formation skill, you may call on players with no Kingdom shown to reveal and join your formation.
 - **When you may call:**
   - You show a Kingdom and are not an Ambitionist.
@@ -187,13 +187,13 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 **Swift Raid (Cấp tập, 急袭)** — Main-only
 
-- **VI:** Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương.
+- **VI:** Chủ tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương.
 - **EN:** Main-only. This General counts half an HP less. You may use a Farm as Steal.
 - **Distance:** Read before the Farm leaves, and the same for Strategic Pass in Identity, which read it after until this part. **(call)** Confirmed for both decks on 2026-12-28.
 
 **Grain Supply (Tư lương, 资粮)** — Deputy-only
 
-- **VI:** Kỹ năng Phó tướng. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó.
+- **VI:** Phó tướng kỹ. Sau khi một người cùng thế lực chịu sát thương, bạn có thể đưa một Điền cho người đó.
 - **EN:** Deputy-only. After a player of your Kingdom takes damage, you may give them a Farm.
 - **Once per damage**, whatever its amount. You may give one to yourself. The card goes to their hand.
 
@@ -210,7 +210,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 **Crane Wing (Hạc dực, 鹤翼)** — formation skill
 
-- **VI:** Kỹ năng trận pháp. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1.
+- **VI:** Trận pháp kỹ. Những người khác cùng đội hình với bạn có Phi ảnh: khoảng cách từ người khác đến họ tăng 1.
 - **EN:** Formation skill. The others in your formation have Flying Shadow: Other players' distance to them is 1 more.
 - **Cao Hong himself** does not get it.
 
@@ -225,13 +225,13 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 **Heaven's Cover (Thiên phúc, 天覆)** — Main-only, formation skill
 
-- **VI:** Kỹ năng Chủ tướng, kỹ năng trận pháp. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích.
+- **VI:** Chủ tướng kỹ, trận pháp kỹ. Trong lượt của một người cùng đội hình với bạn, bạn có Khán phá: có thể dùng một lá đen trên tay làm Vô Giải Khả Kích.
 - **EN:** Main-only, formation skill. During the turn of a player in your formation, you have See Through: You may use a black hand card as Wuxie.
 - **Your own turn counts**, if you are in a formation of 2 or more. **(call)**
 
 **Inherited Will (Di chí, 遗志)** — Deputy-only
 
-- **VI:** Kỹ năng Phó tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó.
+- **VI:** Phó tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có Quan tinh; nếu Chủ tướng của bạn đã có Quan tinh, bạn luôn xem 5 lá khi dùng kỹ năng đó.
 - **EN:** Deputy-only. This General counts half an HP less. You have Star Gazing; if your Main General already has it, that one always looks at 5 cards.
 - **Star Gazing:** At the start of your turn, look at the top X cards of the draw pile (X is the number of living players, at most 5). Put any of them on top and the rest at the bottom, in any order.
 - **With Zhuge Liang as Main:** The 5 cards need both Generals face up. You get one Star Gazing, not two. **(call)**
@@ -263,7 +263,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 **Soaring Birds (Điểu tường, 鸟翔)** — formation skill
 
-- **VI:** Kỹ năng trận pháp. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né.
+- **VI:** Trận pháp kỹ. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải dùng hai lá Thiểm để né.
 - **EN:** Formation skill. While you are a besieger, a Sha that you or the other besieger uses on the besieged player needs two Shan to dodge.
 - **It does not add up** with Lü Bu's skill: The most is two Shan. **(call)**
 
@@ -329,7 +329,7 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 
 **Bestowed Command (Thụ việt, 授钺)** — Lord skill, compulsory
 
-- **VI:** Kỹ năng Quân chủ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh.
+- **VI:** Quân chủ kỹ, kỹ năng khóa. Bạn có Ngũ hổ tướng đại kỳ: những người Thục còn sống có các kỹ năng sau được tăng sức mạnh.
 - **EN:** Lord skill, compulsory. You hold the Five Tigers Banner: Living Shu players who have these skills use the stronger version.
 
 | Skill | Vietnamese text with the Banner | English text with the Banner |
