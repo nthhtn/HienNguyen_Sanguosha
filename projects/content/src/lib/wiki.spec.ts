@@ -487,8 +487,8 @@ describe('add-on Generals in the Wiki', () => {
   });
 
   it('lists the add-on packs a build shows: every one in development, only production ones in a production build', () => {
-    expect(libraryAddOnPackIds(false)).toContain('okf');
-    expect(libraryAddOnPackIds(true)).not.toContain('okf');
+    expect(libraryAddOnPackIds(false)).toEqual(['okf', 'god', 'strategicAdvantage', 'formation']);
+    expect(libraryAddOnPackIds(true)).toEqual(['okf', 'strategicAdvantage']);
   });
 
   it('the real Wiki lists the 57 base Generals with no add-on, the OKF Generals too with okf, and the eight God Generals with god', () => {

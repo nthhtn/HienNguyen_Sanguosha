@@ -654,10 +654,10 @@ describe('RoomService', () => {
       markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
-        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }, { id: 'strategicAdvantage', developmentOnly: true, addOn: true }, { id: 'formation', developmentOnly: true, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
-        { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
-        { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 3, max: 3 } },
-        { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: 4 } },
+        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }, { id: 'formation', developmentOnly: true, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+        { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 3, max: 3 } },
+        { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: 4 } },
       ]);
     });
 
@@ -671,29 +671,33 @@ describe('RoomService', () => {
       await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'god'], displayName: 'Cy' })).rejects.toMatchObject({ code: 'mode_not_available' });
     });
 
-    it('an Identity room with okf stores the add-on in the game rules, and production refuses it', async () => {
+    it('an Identity room with okf stores the add-on in the game rules, in production too', async () => {
       const { rooms, registered, repos } = await setup({ registry: registry() });
       const ann = await registered('Ann');
       const id = await rooms.create(ann, { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'okf'], displayName: 'Ann' });
       expect(rooms.snapshot(ann, id)).toMatchObject({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
       expect((await repos.rooms.listLive()).find((live) => live.room.id === id)!.room.rules).toEqual({ deck: 'identity', addOnPackIds: ['okf'] });
       const prod = await setup({ production: true, registry: registry() });
-      await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'okf'], displayName: 'Cy' })).rejects.toMatchObject({ code: 'mode_not_available' });
+      await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'identity', contentPackIds: ['identity', 'okf'], displayName: 'Cy' })).resolves.toBeDefined();
     });
 
     it('a production listing leaves a development-only Identity and its pack out of modes', async () => {
       markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ production: true, registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
-        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'landlord', style: 'single', packs: [{ id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 3, max: 3 } },
+        { id: 'hulao-gate', style: 'single', packs: [{ id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: 4 } },
       ]);
     });
 
-    it('a production listing offers Identity and the Identity pack', async () => {
+    it('a production listing offers every mode, without the Formation and God packs', async () => {
       const { rooms, registered } = await setup({ production: true, registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
-        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: false }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
-        { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: false }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: false }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: false }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
+        { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: false }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 3, max: 3 } },
+        { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: false }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: 4 } },
       ]);
     });
 
@@ -903,11 +907,12 @@ describe('RoomService lobby sides', () => {
     await expect(rooms.create(ann, { seatCount: 5, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' })).rejects.toBeDefined();
   });
 
-  it('refuses a Hulao Gate room in production and accepts it otherwise', async () => {
+  it('accepts Landlord, Hulao Gate and Strategic Advantage rooms in production, and refuses Formation there', async () => {
     const prod = await setup({ production: true, registry: registry() });
-    await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Cy' })).rejects.toMatchObject({ code: 'mode_not_available' });
-    const dev = await setup({ registry: registry() });
-    await expect(dev.rooms.create(await dev.registered('Ann'), { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Ann' })).resolves.toBeDefined();
+    await expect(prod.rooms.create(await prod.registered('Cy'), { seatCount: 4, rules: {}, modeId: 'hulao-gate', displayName: 'Cy' })).resolves.toBeDefined();
+    await expect(prod.rooms.create(await prod.registered('Bo'), { seatCount: 3, rules: {}, modeId: 'landlord', contentPackIds: ['identity', 'okf'], displayName: 'Bo' })).resolves.toBeDefined();
+    await expect(prod.rooms.create(await prod.registered('Ann'), { seatCount: 4, rules: {}, modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'], displayName: 'Ann' })).resolves.toBeDefined();
+    await expect(prod.rooms.create(await prod.registered('Di'), { seatCount: 4, rules: {}, modeId: 'guozhan', contentPackIds: ['kingdomWars', 'formation'], displayName: 'Di' })).rejects.toMatchObject({ code: 'mode_not_available' });
   });
 
   it('keeps the sides when the rules change but the mode does not', async () => {

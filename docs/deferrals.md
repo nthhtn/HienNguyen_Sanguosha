@@ -320,17 +320,17 @@ Left by Identity work, but not specific to it.
 - **Revisit when.**
   - A native speaker reviews the draft.
 
-### Hulao Gate: Development only, no Library pages
+### Hulao Gate: No Library pages
 
 - **Priority.** Not ranked: Hulao Gate only.
 
 - **What is missing.**
-  - **Production.** The mode is `production: false`.
-  - **Library.** `inLibrary: false`: The mode has no Library pages.
+  - **Library.** `inLibrary: false`: The mode has no Library pages of its own. Its Rules page is under Other Modes.
+  - The mode is in production since 2026-12-30.
 - **Why it waits.**
-  - The developer has not played it yet.
+  - It reuses Identity's cards and Generals, so its own pages would mostly repeat them.
 - **Revisit when.**
-  - The developer has played the mode: Flip `production` and add the Library pages.
+  - Players look for the mode in the Library.
 
 ## Game setup
 
@@ -390,16 +390,15 @@ Left by Identity work, but not specific to it.
 
 ## OKF add-on pack
 
-### The OKF pack is development only
+### The OKF pack went live without a full browser check
 
 - **What is missing.**
-  - **Years.** All five slices exist, 2011 to 2015 (56 Generals).
-  - **Production.** `PACKS.okf.production` is false: Production rooms refuse it (`development_only`).
-  - **Wiki.** The Generals Wiki shows the pack's Generals without a development-only label.
+  - All five slices exist, 2011 to 2015 (56 Generals), and the pack is in production since 2026-12-30 by the developer's decision.
+  - No record says that every General was played in the running app; the 2014 and 2015 ones were not (below).
 - **Why it waits.**
-  - The developer asked for the pack to be development-only until all slices and a browser check are done. The browser check is left.
+  - Playing them is the developer's check.
 - **Revisit when.**
-  - The developer has played the pack: Flip `production`, and label or hide the pack in the Wiki.
+  - A player reports a General that misbehaves.
 
 ### Reworked Generals and later revisions
 
@@ -448,12 +447,11 @@ Left by Identity work, but not specific to it.
 
 ## Strategic Advantage add-on pack
 
-- **All four parts are built.** The pack is off in production (`PACKS.strategicAdvantage.production`).
-- **Before it can be switched on:**
+- **All four parts are built.** The pack is in production since 2026-12-30 (`PACKS.strategicAdvantage.production`), by the developer's decision.
+- **Still open while it is on:**
   - The rights to the 12 card pictures: They are most likely the publisher's, and no source states a licence.
-  - Voices for the new Tools, below, or a decision to go without.
+  - Voices for the new Tools, below.
   - A native speaker's review of the Vietnamese text, which is all draft.
-  - The developer's decision.
 
 ### Some of the new card pictures are small
 
@@ -557,9 +555,10 @@ Left by Identity work, but not specific to it.
   - Games without the pack are not affected.
   - The same holds for the Trận pack: A game stored with it before Lord Liu Bei was added is closed as `outdated`.
 - **Why it waits.**
-  - Development only: Neither pack is offered in production.
+  - Strategic Advantage is complete, so no more cards are planned for it. The Trận pack is not offered in production.
 - **Revisit when.**
-  - The pack is about to be switched on for players: Cards added after that need stored games handled.
+  - A card is added to Strategic Advantage, which players use since 2026-12-30: Their running games with the pack would be closed as `outdated`.
+  - The Trận pack is about to be switched on.
 
 ### Comity leaves out the cards discarded up to Wooden Ox
 

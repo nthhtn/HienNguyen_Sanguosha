@@ -64,9 +64,10 @@ describe('room setup', () => {
     expect(rulesForSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage', 'formation'] }, 4)).toEqual({ addOnPackIds: ['strategicAdvantage', 'formation'] });
   });
 
-  it('validateSetup accepts okf with Identity in development and refuses it in production', () => {
+  it('validateSetup accepts okf with Identity in production too, and refuses god there', () => {
     expect(validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, false)).toEqual({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
-    expect(thrown(() => validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, true))).toEqual(code('mode_not_available'));
+    expect(validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'okf'] }, true)).toEqual({ modeId: 'identity', contentPackIds: ['identity', 'okf'] });
+    expect(thrown(() => validateSetup({ modeId: 'identity', contentPackIds: ['identity', 'god'] }, true))).toEqual(code('mode_not_available'));
     expect(thrown(() => validateSetup({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'okf'] }, false))).toEqual(code('invalid_content_pack'));
   });
 });

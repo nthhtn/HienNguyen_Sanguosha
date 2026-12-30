@@ -1,4 +1,4 @@
-import { cardArtUrl, cardDisplayData } from 'content';
+import { cardArtUrl, cardDisplayData, MODE_REGISTRATIONS } from 'content';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -9,6 +9,7 @@ import { developmentOnlyIdentityRegistry } from '../../library/library.testing';
 
 describe('the Identity Rules shell', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => jest.restoreAllMocks());
 
   // Without Identity: a production build whose registry has Identity development-only, as before 2026-12-11.
   const openWith = async (url: string, identity: boolean) => {
@@ -39,7 +40,20 @@ describe('the Identity Rules shell', () => {
     expect(hrefs(await openWith('/wiki/rules/turn', true), '.rules-index a')).toHaveLength(8);
   });
 
-  it('a production build leaves out the development-only Other Modes tab, and sends its addresses to the Identity Overview', async () => {
+  it('a production build shows Other Modes with Landlord and Hulao Gate', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) }] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/wiki/rules/other/landlord');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/wiki/rules/other/landlord');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(hrefs(el, '.rules-mode a')).toContain('/wiki/rules/other');
+    expect(hrefs(el, '.rules-index a')).toEqual(['/wiki/rules/other/landlord', '/wiki/rules/other/hulao-gate']);
+  });
+
+  it('a production build leaves out the Other Modes tab while its modes are development-only, and sends its addresses to the Identity Overview', async () => {
+    for (const id of ['landlord', 'hulao-gate']) jest.replaceProperty(MODE_REGISTRATIONS[id], 'production', false);
     const open = async (url: string) => {
       TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(false), productionContent: true } }] });
       const harness = await RouterTestingHarness.create();
@@ -206,10 +220,10 @@ describe('the Strategic Advantage Rules page', () => {
     expect(blocks[0].querySelector('.card-text')!.textContent).toContain('one or two other players');
   });
 
-  it('is not listed in a production build, and its address goes to the Overview', async () => {
+  it('is listed in a production build too, at its own address', async () => {
     const { url, listed } = await open(true);
-    expect(url).toBe('/wiki/rules/overview');
-    expect(listed).not.toContain('/wiki/rules/strategic-advantage');
+    expect(url).toBe('/wiki/rules/strategic-advantage');
+    expect(listed).toContain('/wiki/rules/strategic-advantage');
   });
 });
 

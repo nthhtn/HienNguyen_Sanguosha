@@ -326,7 +326,7 @@ A room is set up along three separate axes (the Identity design spec, "Modes, co
 
 How they are registered and checked:
 
-- **Registries:** `MODE_REGISTRATIONS` and `PACKS` in `content` (`modes/registry.ts`). A mode lists the packs it accepts, its default pack, its seat limits and whether it may run in production. Guozhan accepts both packs. Every mode and pack is production since 2026-12-11, Identity and the Identity pack included; the gate below stays for a later development-only one.
+- **Registries:** `MODE_REGISTRATIONS` and `PACKS` in `content` (`modes/registry.ts`). A mode lists the packs it accepts, its default pack, its seat limits and whether it may run in production. Guozhan accepts both packs. Every mode is production since 2026-12-30, when Landlord, Hulao Gate and the add-ons `okf` and `strategicAdvantage` were switched on. The add-ons `god` and `formation` are still development-only, so the gate below refuses them.
 - **Setup check:** `checkRoomSetup` answers `unknown_mode`, `unknown_pack`, `pack_not_accepted` or `development_only`. `validateSetup` (`rooms/setup.ts`) turns those into `RoomError` codes `unknown_mode`, `invalid_content_pack` and `mode_not_available`. Absent fields mean Guozhan with its default pack.
 - **The gate:** With `NODE_ENV=production` (`config.production`, passed to `RoomService` as the required `production` dependency), the server refuses a development-only mode or pack with `mode_not_available` (HTTP 403).
   - **Where it runs:** `POST /api/rooms`, `POST /api/rooms/solo`, `lobby.setRules` and `lobby.start` (so a room restored from a development database is not started in production).

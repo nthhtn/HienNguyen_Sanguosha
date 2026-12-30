@@ -16,10 +16,10 @@ describe('mode and content pack registries', () => {
     expect(() => modeStyleOf('nope')).toThrow();
   });
 
-  it('the Strategic Advantage pack is a Kingdom Wars add-on of Guozhan, development only', () => {
+  it('the Strategic Advantage pack is a Kingdom Wars add-on of Guozhan, in production too', () => {
     const setup = { modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] };
     expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
-    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: true });
     expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'strategicAdvantage'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
     expect(checkRoomSetup({ modeId: 'identity', contentPackIds: ['identity', 'strategicAdvantage'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
   });
@@ -29,6 +29,11 @@ describe('mode and content pack registries', () => {
     expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
     expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
     expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'formation'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
+  it('exactly the Formation and God packs are held back from production', () => {
+    expect(Object.values(PACKS).filter((p) => !p.production).map((p) => p.id)).toEqual(['god', 'formation']);
+    expect(Object.values(MODE_REGISTRATIONS).filter((m) => !m.production)).toEqual([]);
   });
 
   it('the God Generals pack is an Identity add-on, development only, and Guozhan refuses it', () => {
@@ -99,14 +104,14 @@ describe('mode and content pack registries', () => {
 });
 
 describe('the OKF add-on pack', () => {
-  it('is an add-on of the Identity deck, development only', () => {
-    expect(PACKS['okf']).toEqual({ id: 'okf', deckId: 'identity', production: false, addOn: true });
+  it('is an add-on of the Identity deck, in production too', () => {
+    expect(PACKS['okf']).toEqual({ id: 'okf', deckId: 'identity', production: true, addOn: true });
   });
 
-  it('Identity with okf is allowed in development and refused in production', () => {
+  it('Identity with okf is allowed in development and in production', () => {
     const setup = { modeId: 'identity', contentPackIds: ['identity', 'okf'] };
     expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
-    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: true });
   });
 
   it('okf is refused on Guozhan, with the Kingdom Wars pack, and on its own', () => {
@@ -136,15 +141,15 @@ describe('the OKF add-on pack', () => {
     expect(seatLimitsFor('identity', registry, ['identity', 'okf'])).toEqual({ min: 4, max: 8 });
   });
 
-  it('Landlord is a 3 seat Single General mode that takes the Identity and OKF packs, never God, in development only', () => {
+  it('Landlord is a 3 seat Single General mode that takes the Identity and OKF packs, never God, in production too', () => {
     expect(modeStyleOf('landlord')).toBe('single');
     expect(seatLimitsFor('landlord', buildContentRegistry())).toEqual({ min: 3, max: 3 });
     expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
     expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: true });
-    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup({ modeId: 'landlord', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: true });
   });
 
-  it('Hulao Gate is a 4 seat Single General mode that takes the Identity and OKF packs, never God, in development only', () => {
+  it('Hulao Gate is a 4 seat Single General mode that takes the Identity and OKF packs, never God, in production too', () => {
     expect(MODE_REGISTRATIONS['hulao-gate'].mode.id).toBe('hulao-gate');
     expect(MODE_REGISTRATIONS['hulao-gate'].defaultPackId).toBe('identity');
     expect(modeStyleOf('hulao-gate')).toBe('single');
@@ -152,7 +157,7 @@ describe('the OKF add-on pack', () => {
     expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity', 'god'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
     expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['kingdomWars'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
     expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity', 'okf'] }, dev)).toEqual({ ok: true });
-    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity'] }, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup({ modeId: 'hulao-gate', contentPackIds: ['identity', 'okf'] }, prod)).toEqual({ ok: true });
   });
 
   describe('mode sides', () => {

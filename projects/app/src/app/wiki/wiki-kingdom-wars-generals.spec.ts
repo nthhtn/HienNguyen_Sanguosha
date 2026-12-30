@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { FEATURE_FLAGS, featureFlagsFor } from '../feature-flags';
 
-// The base deck: what a production build shows while no Kingdom Wars add-on is in production.
+// The base deck: what a production build shows while no Kingdom Wars add-on with Generals is in production.
 const baseDeckOnly = { provide: FEATURE_FLAGS, useValue: featureFlagsFor(false) };
 
 async function open(url: string, providers: Provider[] = [baseDeckOnly]) {
