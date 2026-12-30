@@ -36,10 +36,8 @@ export const LEGACY_HANDLED: readonly string[] = [
   'kingdomWars:quiet-growth', 'kingdomWars:keep-the-realm', 'kingdomWars:noble-candour',
   'kingdomWars:soaring-birds', // its formation call
   'kingdomWars:decoy-walls', 'kingdomWars:thousand-illusions',
-  'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt',
+  'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:stirring-edict',
 ];
 
 // Ids the bot deliberately has no rule for, each with a one-line reason.
-export const IGNORED: Readonly<Record<string, string>> = {
-  'kingdomWars:stirring-edict': 'No rule yet: The bot declines it.',
-};
+export const IGNORED: Readonly<Record<string, string>> = {};

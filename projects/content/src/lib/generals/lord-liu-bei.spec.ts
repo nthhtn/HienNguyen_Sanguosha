@@ -28,7 +28,7 @@ describe('Lord Liu Bei: the record', () => {
 
   it('replaces a General who is dealt, of his own Kingdom', () => {
     for (const lord of [...registry.generals.values()].filter((g) => g.lordOf)) {
-      expect(generalPool(registry, 'kingdomWars', ['formation'])).toContain(lord.lordOf);
+      expect(generalPool(registry, 'kingdomWars', [lord.pack!])).toContain(lord.lordOf);
       expect(registry.generals.get(lord.lordOf!)!.kingdom).toBe(lord.kingdom);
     }
   });

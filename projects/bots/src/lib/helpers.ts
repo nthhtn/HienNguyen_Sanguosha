@@ -1,4 +1,4 @@
-import { abilityUseKey, isInPlay, pickAllows } from 'engine';
+import { abilityUseKey, isInPlay, pickAllows, skillsInPlay } from 'engine';
 import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
@@ -42,9 +42,24 @@ export function isShaCard(registry: ContentRegistry, definitionId: string | unde
   return !!definitionId && (registry.cards.get(definitionId)?.playsAs ?? definitionId) === 'sha';
 }
 
-// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks.
+// Whether `seatId` has a skill in play about losing this very card (Reign of Zhangwu and Dragon Phoenix): it draws for the
+// loss, and takes the card whenever another player puts it on.
+function claimsCard(view: GameState, seatId: string, definitionId: string, registry: ContentRegistry): boolean {
+  if (registry.cards.get(definitionId)?.category !== 'equipment') return false;
+  return skillsInPlay(view, seatId, registry).some(({ skill }) => skill.lostCard?.definitionId === definitionId);
+}
+
+// Whether a player who is no ally of the bot would take this card as soon as the bot, or an ally, put it on.
+export function takenWhenWorn(view: GameState, me: Seat, definitionId: string | undefined, registry: ContentRegistry): boolean {
+  return !!definitionId && view.seats.some((s) => s.id !== me.id && claimsCard(view, s.id, definitionId, registry) && !isAlly(me, s, view));
+}
+
+// Higher = keep longer. Peach saves a life, Shan blocks a Sha, Sha attacks. A card its holder draws for losing goes first.
 export function keepRank(view: GameState, registry: ContentRegistry, cardInstanceId: string): number {
-  return keepRankOfCard(registry, definitionIdOf(view, cardInstanceId));
+  const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === cardInstanceId));
+  const definitionId = zone?.cards.find((c) => c.instanceId === cardInstanceId)?.definitionId;
+  if (zone?.ownerSeatId && definitionId && claimsCard(view, zone.ownerSeatId, definitionId, registry)) return -1;
+  return keepRankOfCard(registry, definitionId);
 }
 
 // The same for a card the bot is shown elsewhere than in a zone it sees (a look at a foe's hand).
@@ -86,7 +101,7 @@ export function ownCards(view: GameState, seat: Seat): CardInstance[] {
 export function equipmentForAllies(view: GameState, me: Seat, registry: ContentRegistry): CardInstance[] {
   const slotOf = (c: CardInstance) => registry.cards.get(c.definitionId)?.equipSlot;
   const allies = view.seats.filter((s) => s.id !== me.id && isInPlay(s) && isAlly(me, s, view));
-  return handCards(view, me).filter((c) => slotOf(c) && allies.some((s) => !(view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w) === slotOf(c))));
+  return handCards(view, me).filter((c) => slotOf(c) && !takenWhenWorn(view, me, c.definitionId, registry) && allies.some((s) => !(view.zones.find((z) => z.id === s.equipped.zoneId)?.cards ?? []).some((w) => slotOf(w) === slotOf(c))));
 }
 
 // The first `selection.min` of `ordered` (eligible ids, best first) that the

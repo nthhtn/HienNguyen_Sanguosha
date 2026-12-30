@@ -1,4 +1,4 @@
-import { answersNeededAgainst, attackRange, seatDistance } from 'content';
+import { answersNeededAgainst, attackRange, seatDistance, strengthenedSkillIds } from 'content';
 import { conversionCards, conversionsOf, livingSeatOrderFrom, usableHandCards } from 'engine';
 import type { ContentRegistry, GameState, Seat } from 'engine';
 import { handCards, isShaCard } from './helpers';
@@ -32,12 +32,13 @@ export function playableSha(view: GameState, me: Seat, registry: ContentRegistry
   return plain + usable.filter((c) => !isShaCard(registry, c.definitionId) && converted.has(c.instanceId)).length;
 }
 
-// Rule C1: the Sha a seat is expected to hold: face-shown Sha plus a share of its hidden hand cards.
+// Rule C1: the Sha a seat is expected to hold: face-shown Sha plus a share of its hidden hand cards, or all of them while its
+// Fighting Saint takes any card.
 export function expectedSha(view: GameState, seat: Seat, registry: ContentRegistry): number {
   const hand = handCards(view, seat);
   const hidden = hand.filter((c) => c.definitionId === HIDDEN_CARD).length;
   const visible = hand.filter((c) => c.definitionId !== HIDDEN_CARD && isShaCard(registry, c.definitionId)).length;
-  return visible + W.shaPerHandCard * hidden;
+  return visible + (strengthenedSkillIds(view, seat.id, registry).includes('fighting-saint') ? 1 : W.shaPerHandCard) * hidden;
 }
 
 // Rule C1: in a Duel dealt to the bot it answers first, so it outlasts only with strictly more rounds to pay.

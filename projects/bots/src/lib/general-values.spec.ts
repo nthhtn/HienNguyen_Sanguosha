@@ -1,6 +1,6 @@
 import type { Action } from 'engine';
 import { pairKey } from 'content';
-import { bestPair, generalValueIn, HP_TIEBREAK, pairScore, pickTablesOf, PickTables } from './general-values';
+import { bestPair, generalValueIn, HP_TIEBREAK, KINGDOM_WARS_TABLE, pairScore, pickTablesOf, PickTables } from './general-values';
 import { registry } from './testing';
 
 type Choice = Extract<Action, { kind: 'ChooseGeneralsAction' }>;
@@ -106,5 +106,31 @@ describe('slot values', () => {
   });
   it('seats each General where the pair is worth most', () => {
     expect(bestPair(tables, registry, [choose(H, G), choose(G, H)])).toEqual(choose(G, H));
+  });
+});
+
+describe('a Main General who may become a Lord', () => {
+  const LIU = 'kingdomWars:liu-bei';
+  const LORD = 'kingdomWars:lord-liu-bei';
+  const FEI = 'kingdomWars:zhang-fei';
+  const tables: PickTables = { identity: {}, kingdomWars: KINGDOM_WARS_TABLE };
+  const score = (mainId: string, deputyId: string, packs?: string[]) => pairScore(tables, registry, choose(mainId, deputyId), packs);
+
+  it('is worth the Lord with his pack ticked, as Main General only', () => {
+    const lift = KINGDOM_WARS_TABLE.values[LORD] - KINGDOM_WARS_TABLE.values[LIU];
+    expect(lift).toBeGreaterThan(0);
+    expect(score(LIU, FEI, ['formation']) - score(LIU, FEI)).toBeCloseTo(lift, 10);
+    expect(score(FEI, LIU, ['formation'])).toBe(score(FEI, LIU));
+    expect(bestPair(tables, registry, [choose(FEI, LIU), choose(LIU, FEI)], ['formation'])).toEqual(choose(LIU, FEI));
+  });
+
+  it('is worth what he was without it', () => {
+    expect(score(LIU, FEI, ['strategicAdvantage'])).toBe(score(LIU, FEI));
+    expect(bestPair(tables, registry, [choose(FEI, LIU), choose(LIU, FEI)])).toEqual(choose(FEI, LIU));
+  });
+
+  it('counts nothing for a policy with no Kingdom Wars table', () => {
+    const identity = { 'liu-bei': 0.09 };
+    expect(pairScore(identity, registry, choose(LIU, FEI), ['formation'])).toBe(pairScore(identity, registry, choose(LIU, FEI)));
   });
 });
