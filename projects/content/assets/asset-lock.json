@@ -9070,10 +9070,10 @@
     }
   },
   "manifest.json": {
-    "output": "0ec2b0fb082bcd2e13fe135d11268d35edaa2deba91aa6a2100aa651092805e1",
+    "output": "0875e7a064f062c942c56206865f28b017c31785fbdf6d6e6ab677e87d2503d5",
     "settings": "e79dd7d8df4fca4ecb05dbaa1d90e5741855cd88176b96d6cb30fca52f58c714",
     "sources": {
-      "manifest.json": "0ec2b0fb082bcd2e13fe135d11268d35edaa2deba91aa6a2100aa651092805e1"
+      "manifest.json": "0875e7a064f062c942c56206865f28b017c31785fbdf6d6e6ab677e87d2503d5"
     }
   },
   "playing-cards/back.jpg": {
@@ -9266,10 +9266,10 @@
     }
   },
   "playing-cards/cropped/equipment/weapon/dragon-phoenix.webp": {
-    "output": "b471c9b8b582f50cee050c1e7338b7ced952e631cead3b8867b10c448f1ec94e",
-    "settings": "b9649f9fd7f95b779474c423cd2942e77304bde113400e770d97c44777def127",
+    "output": "788a9efc52425c6ea6c67ac7cd1d845f87abf4a38d49043d2b4006b0ac4f6cfe",
+    "settings": "daafabf783b5cb749e8f6d15942e3ac9954069e8146b120d166191d0d0bb3a2f",
     "sources": {
-      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "e39e965c9bb90c61dae1f9860abcf794a3bc30e0b6e0b7c1d2743b0c29b3af73"
+      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "5b8b8ce97e437bf66484d408e598d3d26e8f13f56a9b159ba4ff432211bcba3e"
     }
   },
   "playing-cards/cropped/equipment/weapon/fire-fan.webp": {
@@ -9700,10 +9700,10 @@
     }
   },
   "playing-cards/full/equipment/weapon/dragon-phoenix.webp": {
-    "output": "e407a1f5fde706ae691c114d8d64be303c38587bd033bc09b0f51383af6334b0",
+    "output": "db3b34417be518fe2434a26b33c66d3d6d11fcbc9318d9e241e198865b449587",
     "settings": "431a54934779440ee2ec67cf4efce32fa45cf2ba885bac751419bdbb64994499",
     "sources": {
-      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "e39e965c9bb90c61dae1f9860abcf794a3bc30e0b6e0b7c1d2743b0c29b3af73"
+      "playing-cards/full/equipment/weapon/dragon-phoenix.jpg": "5b8b8ce97e437bf66484d408e598d3d26e8f13f56a9b159ba4ff432211bcba3e"
     }
   },
   "playing-cards/full/equipment/weapon/fire-fan.webp": {
