@@ -461,6 +461,7 @@ Points the design left open or put otherwise, as they are built (2026-12-30).
 - **Pictures:** Cao Hong, Jiang Wan & Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
 - **Reused:** The other four Generals have an Identity portrait.
 - **Voices:** A death cry for each new General. Without one, the Kingdom's cry plays.
+- **State on 2026-12-30:** The six pictures are still missing. Cao Hong, Jiang Qin, Xu Sheng and Empress He have their voices; Jiang Wan & Fei Yi and Lord Liu Bei have none.
 
 ## Left to the builder
 

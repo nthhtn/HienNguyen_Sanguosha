@@ -413,12 +413,12 @@ Left by Identity work, but not specific to it.
 ### OKF Generals have no death voice and draft Vietnamese
 
 - **What is missing.**
-  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`).
+  - **Voice.** OKF Generals play their Kingdom's cry (`NO_DEATH_VOICE`), except Xu Sheng, who has a recording. Ma Dai's `shu/madai.ogg` ships too, but is unused.
   - **Vietnamese.** All of it is draft (`npm run i18n:status`), including the preview films' captions and the prompts the pack added.
   - **Preview films.** Checked on still frames only; nobody has watched them play.
   - **English wording.** Written from each page's summary with digits, so the Vietnamese matches; some skill texts add developer rulings the page does not state.
 - **Why it waits.**
-  - The sources have no audio, and a native speaker has not reviewed the Vietnamese.
+  - The sources have no audio, nobody has decided on Ma Dai's file, and a native speaker has not reviewed the Vietnamese.
 - **Revisit when.**
   - Voice files are supplied, or the Vietnamese review begins.
 
@@ -576,50 +576,46 @@ Left by Identity work, but not specific to it.
 
 ## Trận (Formation) add-on pack
 
-- **Parts 1 to 3 of 4 are built:** The rules, the 8 Generals, and Lord Liu Bei with the Lord rules and Dragon Phoenix. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
+- **All 4 parts are built:** The rules, the 8 Generals, Lord Liu Bei with the Lord rules and Dragon Phoenix, and the finishing part with the Rules page, the films and four voices. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
-### The parts still to come
+### Before the pack is switched on
 
-- **What is missing.** Finishing (part 4):
-  - **The Rules page:** Formations, sieges, the formation call and the Lord. "It never changes afterward" (`rules.allegiance.decided`, English and Vietnamese) is no longer true with a Lord.
-  - **The Wiki page of Lord Liu Bei** does not say which General he replaces.
-  - **The rest:** Preview films, missing pictures and voices, the look in the running app and the native Vietnamese review, each below.
+- **What is missing.** No more building. Before players get the pack:
+  - The missing pictures, two missing voices and the native Vietnamese review, each below.
+  - What nobody has seen in the running app yet: "The pack was judged only partly in a real game", below.
+  - A decision about "Lord Liu Bei wins too often in bot games", below.
+  - The decision to switch it on: `PACKS.formation.production` is still false.
 - **Why it waits.**
-  - The design splits the pack into four pull requests ([design](superpowers/specs/2026-12-28-formation-pack-design.md)).
+  - The pictures come from the developer, who chose on 2026-12-30 to leave them for later.
 - **Revisit when.**
-  - Part 3 is merged.
+  - The pictures arrive, or the developer wants the pack in production.
 
 ### Pictures, voices and films of the 8 Generals and the Lord
 
 - **What is missing.**
-  - **Films.** All 17 skills of the 8 Generals, in 2 languages: 34 films. Lord Liu Bei's 3 skills have none either. They are made in pull request 4.
+  - **Films in motion.** All 19 skills have a film in both languages (38 films). They were checked as stills, not watched while playing, and their Vietnamese captions are draft.
   - **Pictures and voices.** A General without a picture shows the placeholder. One without a voice has its Kingdom's cry when it dies.
   - **Dragon Phoenix**, the pack's weapon, has no picture; it shows its name and text instead. The picture check in `assets.spec.ts` lists it as the one exception.
 
 | General | Picture | Death voice |
 |---|---|---|
 | Deng Ai, Jiang Wei, Yu Ji | Identity's | Identity's |
-| Xu Sheng | Identity's | None wired: `wu/xusheng.ogg` ships, but `NO_DEATH_VOICE` lists him |
-| Cao Hong, Jiang Qin, Empress He | Missing | A file ships, but is found only through a picture's entry in `skins.json` |
-| Jiang Wan and Fei Yi | Missing | Missing |
+| Xu Sheng | Identity's | His own, in both decks |
+| Cao Hong, Jiang Qin, Empress He | Missing | Their own (`VOICES_WITHOUT_SKIN`) |
+| Jiang Wan & Fei Yi | Missing | Missing |
 | Lord Liu Bei | Missing | Missing: `NO_DEATH_VOICE` lists him, and he never uses Liu Bei's |
 
 - **Why it waits.**
-  - The developer supplies the pictures; films were moved to part 4 on 2026-12-28.
+  - The developer supplies the pictures and voices.
 - **Revisit when.**
-  - The pictures arrive, or part 4 starts. Listen to the four unused voice files before wiring them.
+  - The pictures arrive, or a voice is found.
 
 ### New texts are draft
 
 - **What is missing.**
-  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts and Action History lines.
-  - The developer's word on texts written while building, in both languages:
-    - The Action History line of a kept card that goes to the bottom of the draw pile.
-    - Coerce's popup when the Weapon goes there ("Weapon not taken").
-    - Iron Calvary's question and rule line with the Five Tigers Banner.
-  - **The Chinese name of Lord Liu Bei.** The record says 君·刘备, from memory of the printed card. The open-source version of the game says 刘备-君.
+  - A native speaker's review of all the pack's text: Its name, the skill tags, the siege mark, the formation call, the Rules page, and the 8 Generals and Lord Liu Bei with their skills, difference notes, prompts, Action History lines and film captions.
 - **Why it waits.**
-  - The review is part 4.
+  - It needs a native speaker.
 - **Revisit when.**
   - The Vietnamese review begins.
 
@@ -639,7 +635,7 @@ Left by Identity work, but not specific to it.
   - **An online game between two people** with the pack was not seen. A server test plays one to its end.
   - **A real phone** was not used.
 - **Why it waits.**
-  - The rest of the look in the running app is part 4.
+  - It needs a phone, a second player, or a game that happens to reach these moments.
 - **Revisit when.**
   - The pack is played by people for the first time.
 

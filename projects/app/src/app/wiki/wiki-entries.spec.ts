@@ -225,6 +225,7 @@ describe('WikiKingdomWarsGeneralEntry', () => {
     skills: [{ name: 'Villainous Hero', nameZh: '奸雄', text: 'Every instance after you suffer damage, you can acquire the card.', status: 'worksAsIdentity', traits: [] }],
     partners: ['Dian Wei 典韦 (Bodyguard)'],
     differenceNote: 'The Ruler Ability is removed.',
+    lordOf: null,
   };
 
   function render(general: WikiKingdomWarsGeneral): HTMLElement {

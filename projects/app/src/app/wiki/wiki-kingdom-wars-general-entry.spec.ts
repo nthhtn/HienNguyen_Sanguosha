@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { wikiKingdomWarsGenerals } from 'content';
+import { I18n } from '../i18n/i18n.service';
 import { provideFakeArtSets } from '../art-sets.testing';
 import { WikiKingdomWarsGeneralEntry } from './wiki-kingdom-wars-general-entry';
 
@@ -25,6 +26,34 @@ it('lists the skills Bestowed Command strengthens, each with its stronger text, 
   const lists = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-strengthened-skills')];
   expect(lists).toHaveLength(1);
   expect([...lists[0].querySelectorAll('strong')].map((s) => s.textContent)).toEqual(['Warrior Saint:', 'Berserk:', 'Dragon Heart:', 'Fearsome Archer:', 'Iron Calvary:']);
+});
+
+describe('The line of a Lord General', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  const line = (id: string, lordOf?: string) => {
+    const general = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === id)!;
+    const fixture = TestBed.createComponent(WikiKingdomWarsGeneralEntry);
+    fixture.componentRef.setInput('general', lordOf ? { ...general, lordOf } : general);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('.lord-of')?.textContent!.trim();
+  };
+
+  it('says whose Lord version he is, from the record', () => {
+    expect(line('lord-liu-bei')).toBe('The Lord version of Liu Bei. Takes his place when revealed as the Lord on the first turn.');
+    expect(line('lord-liu-bei', 'sun-quan')).toBe('The Lord version of Sun Quan. Takes his place when revealed as the Lord on the first turn.');
+  });
+
+  it('says it in Vietnamese', async () => {
+    await TestBed.inject(I18n).setLocale('vi');
+    expect(line('lord-liu-bei')).toBe('Bản Quân chủ của Lưu Bị. Thay cho Lưu Bị khi được lật làm Quân chủ trong lượt đầu tiên.');
+  });
+
+  it('is absent for every other General', () => {
+    expect(line('liu-bei')).toBeUndefined();
+    expect(line('cao-hong')).toBeUndefined();
+  });
 });
 
 describe('A skill preview in the Kingdom Wars General entry', () => {

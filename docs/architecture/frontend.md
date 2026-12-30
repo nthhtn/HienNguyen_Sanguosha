@@ -758,6 +758,11 @@ The Wiki holds Rules, Basic Cards, Equipment, Tools and Generals (in that order 
   former `/wiki/default/*`, `/wiki/dynasty-wars/*` and `/wiki/alternate/*` addresses to their renamed
   decks.
 - `/wiki/rules/*` holds short hand-written Rules pages.
+- **Rules of an add-on pack:**
+  - Strategic Advantage and Formation each have a page: `/wiki/rules/strategic-advantage` and `/wiki/rules/formation`.
+  - An entry in `RULES_PAGES` with a `pack` is listed only where the build offers that pack, and `packRulesOffered(<pack id>)` sends its address to the Overview elsewhere.
+  - `GUOZHAN_OWN_PAGES` (in `wiki/rules/rules-mode.ts`) lists them too, so the mode switch sends Identity to its Overview.
+  - The Allegiance section adds the exception a Lord makes only where the Formation pack is offered.
 - **Identity rules:**
   - `/wiki/rules/identity/*` holds Identity's own Overview, Setup and Roles, Winning and Kills, and Lord Skills pages, beside the shared Turn, Attack, Judgment and Glossary. The Lord Skills page lists the nine skills with the deck's text, what each does in Identity and its film; the Identity General entry also offers a Play Preview on a Lord skill only.
   - The Rules shell shows the Wiki's mode switch while the build offers more than one mode, and opening a mode's Rules page makes it the remembered mode. The `identityRulesOffered` guard (in `library/library-mode.ts`) sends an Identity address to the Guozhan Overview when the Wiki does not offer Identity, by the same production rule as the switch.
