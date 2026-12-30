@@ -626,20 +626,35 @@ Left by Identity work, but not specific to it.
 
 ### The pack was judged only partly in a real game
 
-- **What was seen.** Local games on 2026-12-28 and dev previews on 2026-12-30. All of it reads well:
+- **What was seen.** Local games on 2026-12-28, dev previews and games on 2026-12-30. All of it reads well:
   - The siege marks on the desktop board.
   - Jiang Qin's private look on desktop.
   - Yu Ji's question and choice of Illusion on the phone board, in Vietnamese.
-  - The Lord, in Vietnamese, on desktop and phone: The Start window with his tile, becoming the Lord (badge, colours, history line), the General window, the Game Over columns and his Wiki entry.
+  - The Lord, in Vietnamese, on desktop and at a phone's size: The Start window with his tile, becoming the Lord (badge, colours, history line), the General window, the Game Over columns and his Wiki entry.
+  - The Lord, in Vietnamese and English: The hint in General Selection, Stirring Edict's question, the Used and Lost tags, and the colours after his death with their history lines.
+  - An online game against bots: Becoming the Lord, leaving and rejoining.
 - **What is missing.**
   - **The siege mark on a phone** was not seen.
   - **The call button** was not seen with the real Generals.
-  - **An online game** with the pack was not seen. A server test plays one to its end.
-  - **Of the Lord:** The hint in General Selection, the Used and Lost tags, the two beats (allegiance, lost skill) as they play, and his texts in English.
+  - **Ambitionists rejoining** when a Lord is revealed was not seen.
+  - **An online game between two people** with the pack was not seen. A server test plays one to its end.
+  - **A real phone** was not used.
 - **Why it waits.**
   - The rest of the look in the running app is part 4.
 - **Revisit when.**
   - The pack is played by people for the first time.
+
+### Before the next Lord General
+
+- **What is missing.** Some of what was built for Lord Liu Bei holds only while he is the only Lord:
+  - **The strengthened tag** is named after his Banner: "Five Tigers Banner" (`skill.state.strengthened` in `en.ts` and `vi.ts`).
+  - **`strengthensKingdom`** strengthens every skill of its Kingdom that has a `strongerVersion`. A second Lord could not strengthen other skills.
+  - **Kept cards:** `claimsCard`, `takenWhenWorn` and `lastKeeperUse` assume that who keeps a card also takes it from others.
+  - **Reign of Zhangwu** is tied to its one weapon, Dragon Phoenix. It should become a factory that is given the weapon.
+- **Why it waits.**
+  - One Lord does not show which parts the others share.
+- **Revisit when.**
+  - The next Lord General is specified, before any code for him.
 
 ### Bots and the pack
 
