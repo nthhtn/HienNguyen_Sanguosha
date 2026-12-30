@@ -1623,7 +1623,7 @@ export const en = {
   'rules.formation.lordTitle': 'The Lord',
   'rules.formation.lordReveal': 'As your first turn starts, if you reveal a Main General who has a Lord version, you may replace it with the Lord. In this pack that is Liu Bei.',
   'rules.formation.lordSize': 'While the Lord lives, that Kingdom has no size limit. When the Lord appears, living Ambitionists who came from it rejoin it.',
-  'rules.formation.lordFixed': 'A Lord cannot be turned face down and is never an Ambitionist.',
+  'rules.formation.lordFixed': 'A Lord General cannot be hidden again, and a Lord is never an Ambitionist.',
   'rules.formation.lordDeath': 'When the Lord dies, every other living player of that Kingdom becomes an Ambitionist. So does anyone who reveals that Kingdom later. The reward or penalty for the kill comes first.',
   'rules.formation.lordCap': 'Example: Before and After the Lord Dies',
   'rules.formation.lordExample': 'Seat 1 is the Lord, and Seats 2 and 3 are Shu. When Seat 1 dies, Seats 2 and 3 become Ambitionists, and each plays alone.',

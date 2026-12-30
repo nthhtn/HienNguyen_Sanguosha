@@ -35,9 +35,9 @@
 
 ## Task 2: Films
 
-- [ ] **20 skills, in English and Vietnamese:** Wei 5 (Deng Ai, Cao Hong), Shu 5 (Jiang Wei, Jiang Wan & Fei Yi), Wu and Qun 7 (Jiang Qin, Xu Sheng, Yu Ji, Empress He), Lord Liu Bei 3.
+- [ ] **19 skills, in English and Vietnamese:** Wei 5 (Deng Ai, Cao Hong), Shu 5 (Jiang Wei, Jiang Wan & Fei Yi), Wu and Qun 6 (Jiang Qin, Xu Sheng, Yu Ji, Empress He), Lord Liu Bei 3.
 - [ ] **Each film:** Storyboard, scene files, stills looked at, MP4 rendered, contact sheet looked at.
-- [ ] **Together:** Index, `npm run assets:build`, one commit per Kingdom.
+- [ ] **Together:** Index, `npm run assets:build`, one commit for all films, as the index and the lock file cover them all.
 
 ## Task 3: Finish
 

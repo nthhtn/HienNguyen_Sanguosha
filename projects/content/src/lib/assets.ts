@@ -85,7 +85,7 @@ export function generalFaceUrl(id: string, choice: ArtChoice = DEFAULT_ART_CHOIC
 // Generals whose skin has no death voice file yet.
 // The OKF Generals but Xu Sheng play their Kingdom's cry: they have a skin but no recording, except Ma Dai, whose file
 // (shu/madai) ships unused.
-// Lord Liu Bei has neither a skin nor a voice of his own, and never Liu Bei's.
+// Jiang Wan & Fei Yi and Lord Liu Bei have neither a skin nor a voice; the Lord never uses Liu Bei's.
 // The two Hulao Gate entries are pictures of Lü Bu's forms, not Generals.
 const NO_DEATH_VOICE = new Set([
   'zuo-ci', 'god-zhao-yun', 'god-cao-cao', 'god-lu-meng', 'god-zhou-yu', 'god-zhuge-liang', 'god-guan-yu', 'god-lu-bu', 'god-sima-yi',
@@ -94,7 +94,7 @@ const NO_DEATH_VOICE = new Set([
   'cao-chong', 'guo-huai', 'man-chong', 'guan-ping', 'liu-feng', 'jian-yong', 'pan-zhang-and-ma-zhong', 'zhu-ran', 'yu-fan', 'empress-fu', 'li-ru',
   'gu-yong', 'wu-yi', 'lady-cai', 'han-hao-shi-huan', 'sun-luban', 'cao-zhen', 'chen-qun', 'zhang-song', 'zhou-cang', 'zhu-huan', 'ju-shou',
   'zhu-zhi', 'guo-tu-and-pang-ji', 'zhong-yao', 'cao-xiu', 'quan-cong', 'sun-xiu', 'cao-rui', 'liu-chen', 'gongsun-yuan', 'lady-xiahou', 'zhang-yi',
-  'hulao-lu-bu', 'hulao-lu-bu-enraged', 'lord-liu-bei',
+  'hulao-lu-bu', 'hulao-lu-bu-enraged', 'jiang-wan-and-fei-yi', 'lord-liu-bei',
 ]);
 
 // Generals with a death voice and no skin: the voice file's <force>/<pinyin>. A General with a skin needs no entry here.

@@ -578,10 +578,12 @@ Left by Identity work, but not specific to it.
 
 - **All 4 parts are built:** The rules, the 8 Generals, Lord Liu Bei with the Lord rules and Dragon Phoenix, and the finishing part with the Rules page, the films and four voices. The pack is off in production (`PACKS.formation.production`); where it is offered, ticking it deals the Generals.
 
-### The parts still to come
+### Before the pack is switched on
 
 - **What is missing.** No more building. Before players get the pack:
   - The missing pictures, two missing voices and the native Vietnamese review, each below.
+  - What nobody has seen in the running app yet: "The pack was judged only partly in a real game", below.
+  - A decision about "Lord Liu Bei wins too often in bot games", below.
   - The decision to switch it on: `PACKS.formation.production` is still false.
 - **Why it waits.**
   - The pictures come from the developer, who chose on 2026-12-30 to leave them for later.
@@ -633,7 +635,7 @@ Left by Identity work, but not specific to it.
   - **An online game between two people** with the pack was not seen. A server test plays one to its end.
   - **A real phone** was not used.
 - **Why it waits.**
-  - The rest of the look in the running app is part 4.
+  - It needs a phone, a second player, or a game that happens to reach these moments.
 - **Revisit when.**
   - The pack is played by people for the first time.
 

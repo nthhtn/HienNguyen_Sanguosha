@@ -61,7 +61,8 @@ Example scene: Wu, Wei, Wu and one player hidden
 - **VI:** Khi Quân chủ còn sống, thế lực của người đó không giới hạn số người. Khi Quân chủ xuất hiện, các Dã tâm gia còn sống vốn thuộc thế lực đó trở lại.
 - **EN:** While the Lord lives, that Kingdom has no size limit. When the Lord appears, living Ambitionists who came from it rejoin it.
 - **VI:** Quân chủ không thể bị úp và không bao giờ là Dã tâm gia.
-- **EN:** A Lord cannot be turned face down and is never an Ambitionist.
+- **EN:** A Lord General cannot be hidden again, and a Lord is never an Ambitionist.
+- **Corrected after approval:** The English said "cannot be turned face down", which is also the name of the turned-over state (Cao Pi's Banish), and that one does work on a Lord. The Vietnamese was right.
 - **VI:** Khi Quân chủ trận vong, mọi người còn sống của thế lực đó trở thành Dã tâm gia. Ai lật Tướng thuộc thế lực đó sau này cũng vậy. Thưởng hoặc phạt vì hạ sát được tính trước.
 - **EN:** When the Lord dies, every other living player of that Kingdom becomes an Ambitionist. So does anyone who reveals that Kingdom later. The reward or penalty for the kill comes first.
 
