@@ -1,6 +1,6 @@
-import { GameState, getActiveSeatId } from 'engine';
+import { ContentRegistry, GameState, getActiveSeatId } from 'engine';
 import { BoardScenario } from '../scenario';
-import { equip, give, placeJudgment, playableGame, playableIdentityGame, setTurn } from '../recipe';
+import { equip, give, placeJudgment, playableGame, playableIdentityGame, revealGenerals, setGenerals, setTurn } from '../recipe';
 
 const SEED = 7;
 
@@ -9,6 +9,24 @@ const handOf = (state: GameState, seatId: string) => cardsOf(state, `${seatId}:h
 const playPhaseOf = (state: GameState, seatId: string) => getActiveSeatId(state) === seatId && state.phase === 'Play';
 
 const FULL_HAND = ['sha', 'sha', 'shan', 'peach', 'steal', 'duel', 'wuxie'];
+
+const LORD = 'kingdomWars:lord-liu-bei';
+
+// You are Lord Liu Bei wearing his weapon; the Generals with the five strengthened skills are of your Kingdom, a rival is known and two seats are hidden.
+function lordTable(registry: ContentRegistry): GameState {
+  let state = playableGame(registry, SEED, 6, ['formation']);
+  const pairs: Record<string, [string, string]> = {
+    'seat-0': [LORD, 'kingdomWars:zhang-fei'],
+    'seat-1': ['kingdomWars:guan-yu', 'kingdomWars:zhao-yun'],
+    'seat-2': ['kingdomWars:ma-chao', 'kingdomWars:huang-zhong'],
+    'seat-3': ['kingdomWars:cao-cao', 'kingdomWars:sima-yi'],
+  };
+  for (const [seatId, [main, deputy]] of Object.entries(pairs)) state = revealGenerals(setGenerals(state, registry, seatId, main, deputy), seatId);
+  const seats = state.seats.map((s) => (s.id in pairs ? { ...s, allegiance: 'kingdom' as const } : s));
+  seats[0] = { ...seats[0], generals: { ...seats[0].generals!, main: { ...seats[0].generals!.main, lord: true } } };
+  state = { ...state, seats };
+  return give(equip(setTurn(state, 'seat-0', 'Play'), 'seat-0', 'dragon-phoenix'), 'seat-0', ['sha', 'shan', 'peach']);
+}
 
 export const PLAY_BOARD_SCENARIOS: BoardScenario[] = [
   {
@@ -113,5 +131,15 @@ export const PLAY_BOARD_SCENARIOS: BoardScenario[] = [
     seatCount: 5,
     build: (registry) => give(setTurn(playableIdentityGame(registry, SEED, 5), 'seat-0', 'Play'), 'seat-0', ['sha', 'shan', 'peach', 'duel']),
     reaches: (s) => s.seats.length === 5 && s.seats.some((seat) => seat.role === 'lord') && playPhaseOf(s, 'seat-0'),
+  },
+  {
+    kind: 'board',
+    id: 'lord-board',
+    group: 'Play Board',
+    title: 'preview.lord-board.title',
+    description: 'preview.lord-board.description',
+    seatCount: 6,
+    build: lordTable,
+    reaches: (s) => s.seats[0].generals?.main.lord === true && playPhaseOf(s, 'seat-0') && cardsOf(s, 'seat-0:equip').includes('dragon-phoenix'),
   },
 ];

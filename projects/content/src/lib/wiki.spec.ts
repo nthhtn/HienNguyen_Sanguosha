@@ -447,6 +447,12 @@ describe('Kingdom Wars wikiCards with the Strategic Advantage pack', () => {
     expect(withCards.filter((id) => !CARD_PACKS[id])).toEqual([]);
   });
 
+  it('lists the Formation pack’s weapon under its own pack name, only when that pack is shown', () => {
+    expect(byId(cards('equipment', ['formation']), 'dragon-phoenix')).toMatchObject({ name: 'Dragon Phoenix', nameZh: '飞龙夺凤', subtype: 'weapon', range: 2, expansion: 'Formation', inGame: true, count: 1 });
+    expect(byId(cards('equipment'), 'dragon-phoenix')).toBeUndefined();
+    expect(cards('basic', ['formation'])).toEqual(cards('basic', []));
+  });
+
   it('leaves the Identity cards alone', () => {
     expect(wikiCards('equipment', 'identity', PACK)).toEqual(wikiCards('equipment', 'identity'));
   });

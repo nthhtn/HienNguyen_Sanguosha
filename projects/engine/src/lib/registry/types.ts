@@ -176,9 +176,14 @@ export interface CardUse {
 
 export interface SkillTrigger {
   point: TriggerPoint;
-  // A mode trigger that resolves after the Generals' skills for the same point instead of before them (the Identity kill
-  // reward and penalty, so that Bottomless Tears acts first). Absent for every other trigger.
+  // A trigger that resolves behind the others for the same point:
+  // - A mode's: after the Generals' skills instead of before them (the Identity kill reward and penalty, so that Bottomless
+  //   Tears acts first).
+  // - A General skill's: after every other General's skill (as a Play Phase begins, its owner may yet skip it).
   afterSkills?: true;
+  // A skill's or a worn card's trigger that resolves ahead of every other skill and worn card for the same point, behind the
+  // mode's triggers only (Dragon Phoenix).
+  beforeSkills?: true;
   // `registry` lets content read worn cards' abilities (e.g. Black Pommel).
   condition(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): boolean;
   effect(state: GameState, subject: unknown, owner?: TriggerOwner, registry?: ContentRegistry): unknown[];
@@ -205,6 +210,8 @@ export interface AbilityModifiers {
   extraFireShaTargets?: number;
   // The wearer's Sha ignores the target's armour (Black Pommel).
   ignoresArmor?: boolean;
+  // The same while the game says so (Roar strengthened by a Lord's banner).
+  ignoresArmorWhen?(state: GameState, seatId: string, registry: ContentRegistry): boolean;
   // Card ids that can't target the wearer (Wood Armor: Barbarians, Hail of Arrows).
   untargetableBy?: string[];
   // Card ids the owner can't use as themselves (Forbid Drink: Wine), read by those cards' own play and answer checks.
@@ -218,7 +225,7 @@ export interface AbilityModifiers {
   // Added to every other seat's distance to the owner, from the seat's view (Flying Shadow: +1, as a defensive horse).
   distanceToMe?: number;
   // The bonus this ability's owner gives to `seatId`'s attack range (Six Swords of Wu: +1 to the owner's Kingdom).
-  attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string): number;
+  attackRangeBonusTo?(state: GameState, ownerSeatId: string, seatId: string, registry: ContentRegistry): number;
   // Whether this ability puts `targetSeatId` within `attackerSeatId`'s attack range whatever the distance (Imperial Command).
   putsInRange?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string, registry: ContentRegistry): boolean;
   // Added to the distance from one seat to another, whoever they are (a formation's +1 for those outside it).
@@ -253,11 +260,19 @@ export interface AbilityModifiers {
   doubleShanFor?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string): boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
+  // Players showing the owner's Kingdom, the owner included, use the stronger version of the skills that have one
+  // (SkillDefinition.strongerVersion).
+  strengthensKingdom?: true;
   // The targets of a Sha its wearer uses cannot reveal Generals until that Sha has resolved (Green Dragon Blade).
   shaBlocksReveals?: true;
   // A Sha its wearer uses may take any number of targets whose Kingdoms all differ, and a target that dodges it ends it
   // for those it has not reached (the pack's Sky Scorcher).
   shaDistinctKingdoms?: true;
+  // The skill looks at the top of the draw pile as its owner's turn starts, more cards the more players live (Star
+  // Gazing). Of a seat's several, only one acts.
+  turnStartLook?: true;
+  // The turn-start look of the owner's other General always takes the most cards it can (Inherited Will).
+  fullTurnStartLook?: true;
 }
 
 // Using cards as another card (Serpent Spear: 2 hand cards as a Sha; Fighting
@@ -342,9 +357,14 @@ export interface SkillDefinition extends Abilities {
   compulsory?: boolean;
   slotOnly?: 'main' | 'deputy'; // In the other slot the skill does not exist.
   halfHpCost?: true; // Only beside slotOnly. In its slot, its General counts half an HP less.
+  // The skill has a stronger version, which it uses while a `strengthensKingdom` ability reaches its owner. The skill reads
+  // that itself; the mark tells the board which skills to show as strengthened.
+  strongerVersion?: true;
   // A skill that works through where players sit: a row of one Kingdom, or a siege. In play only while its General is
   // face up and at least 4 players are alive (FORMATION_MIN_LIVING); it never asks to reveal.
   formation?: 'row' | 'siege';
+  // A Lord General's own Lord skill (Kingdom Wars): a tag to show, with no effect on play. `lord` below is Identity's.
+  lordSkill?: true;
   // A Lord skill: never in play, since Guozhan has no Lord.
   lord?: boolean;
   // Fires once, compulsorily, when its condition holds at its owner's turn
@@ -352,14 +372,24 @@ export interface SkillDefinition extends Abilities {
   awakening?: true;
   // Usable once per game. Never borrowed (Incarnation).
   limited?: true;
+  // The seat mark (Seat.marks) that records its one use, for a skill that keeps it there: what shows the skill as used.
+  usedMark?: string;
   // Its triggers are also gathered for its own seat's elimination, though an
   // eliminated seat has no skills in play (Heartbroken).
   afterDeath?: true;
   // While revealed, in its owner's turn: no other seat may reveal a General by
   // choice or by an ask (revealBlockedFor). A death's reveal still happens.
   blocksOtherReveals?: true;
+  // Used as its owner's Play Phase begins, it skips that phase, though the phase is already entered (Godspeed): a skill
+  // that acts as a Play Phase ends then gets nothing. Read by content only.
+  skipsPlayPhase?: true;
   // Spare Generals dealt to its owner's seat when Generals are chosen.
   spareGenerals?: number;
+  // While the skill is in play on a face-up General, a card of this definition that leaves its owner's hand and equipment,
+  // whatever moves it, is shown and goes to the bottom of the draw pile instead (CardMovedEvent.insteadOf). A later move
+  // that still names the card where it was heading does nothing; an effect that takes a card out of the draw pile by its
+  // id must say so (MoveCardEffect.onlyFrom).
+  lostCard?: { definitionId: string; to: 'drawPileBottom' };
   active?: ActiveSkill;
   // Reads a judgment this skill asked for (JudgmentReader 'skill').
   onJudged?(state: GameState, ctx: SkillJudgedContext, registry: ContentRegistry): unknown[];
@@ -380,6 +410,8 @@ export interface GeneralDefinition {
   gender?: 'male' | 'female';
   // The add-on content pack this General belongs to (from its data). Absent: a base General, always in the pool.
   pack?: string;
+  // A Lord General: the id of the General it may replace as that General is revealed (canBecomeLord). It is never dealt.
+  lordOf?: string;
   skills: SkillDefinition[];
 }
 
@@ -418,7 +450,7 @@ export interface GameModeDefinition {
   checkWinCondition(state: GameState): GameResult | null;
   // Decides a seat's allegiance the moment one of its Generals is first shown (a death reveal too), in
   // the same step as the reveal, seat by seat so each decision sees the earlier ones. A mode without it
-  // leaves every seat undecided.
+  // leaves every seat undecided. SetAllegianceEffect may change it later.
   decideAllegiance?(state: GameState, seat: Seat): 'kingdom' | 'ambitionist';
   triggers: SkillTrigger[];
   // Called where the engine would eliminate a seat that died: one not saved from dying, or one whose max HP reached 0.

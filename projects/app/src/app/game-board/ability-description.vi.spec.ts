@@ -32,6 +32,23 @@ const ask = (abilityId: string, targetSeatId?: string): PendingChoice => ({
 const asked: Action[] = ['use', 'decline'].map((optionId) => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'ask', optionId }));
 
 describe('describeAsk in Vietnamese', () => {
+  it('an ask about a card names the card and its target, the viewer too; with a hidden General it says what using it does', () => {
+    const cardAsk = (target: string, reveals?: 'main'): PendingChoice => ({
+      id: 'ask', seatId: 'seat-0', verb: 'use',
+      reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:thousand-illusions' }, abilityId: 'kingdomWars:thousand-illusions', targetSeatId: target, cardId: 'sha' },
+      options: [{ id: 'use', shows: { kind: 'use', ...(reveals ? { reveals } : {}) }, effects: [] }, { id: 'decline', shows: { kind: 'decline' }, effects: [] }],
+    });
+    const seats: GameState['seats'] = [{
+      id: 'seat-0', index: 0, kingdom: 'Qun', combinedHp: 3, maxCombinedHp: 3, eliminated: false,
+      generals: { main: { generalDefinitionId: 'kingdomWars:yu-ji', revealed: false }, deputy: { generalDefinitionId: 'zhang-fei', revealed: false } },
+      hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
+    }];
+    const said = (choice: PendingChoice) => describeAsk({ ...state({ pendingChoice: choice }), seats }, 'seat-0', asked, makeTranslator(vi, 'vi'));
+    expect(said(cardAsk('seat-1'))).toMatchObject({ prompt: 'Bỏ một Huyễn để hủy Sát nhắm vào Người chơi 1?', hint: null });
+    expect(said(cardAsk('seat-0'))).toMatchObject({ prompt: 'Bỏ một Huyễn để hủy Sát nhắm vào Hing?' });
+    expect(said(cardAsk('seat-1', 'main'))).toMatchObject({ prompt: expect.stringContaining('Vu Cát'), hint: 'Bỏ một Huyễn để hủy Sát nhắm vào Người chơi 1?' });
+  });
+
   it('names the ability and its target', () => {
     expect(describeAsk(state({ pendingChoice: ask('axe', 'seat-1') }), 'seat-0', asked, tr)).toMatchObject({
       prompt: 'Dùng Axe lên Người chơi 1?',

@@ -39,6 +39,7 @@ import { drowningCard } from './cards/drowning';
 import { burningCampsCard } from './cards/burning-camps';
 import { imperialOrderCard } from './cards/imperial-order';
 import { threatenEmperorCard } from './cards/threaten-emperor';
+import { dragonPhoenixCard } from './cards/equipment/dragon-phoenix';
 import { strategicGreenDragonBladeCard, strategicSkyScorcherCard } from './cards/equipment/strategic-weapons';
 import { lureTigerCard } from './cards/lure-tiger';
 import { fightTogetherCard } from './cards/fight-together';
@@ -57,10 +58,14 @@ import { wuSixSwordsCard } from './cards/equipment/wu-six-swords';
 import { tridentGlaiveCard } from './cards/equipment/trident-glaive';
 import { longbowCard } from './cards/equipment/longbow';
 
-// The General a Kingdom Wars record registers as, tagged with its add-on pack when it has one.
+// The General a Kingdom Wars record registers as, tagged with its add-on pack when it has one, and with the General it replaces when it is a Lord.
 export function kingdomWarsGeneralDefinition(rec: KingdomWarsGeneralRecord): GeneralDefinition {
   const kingdom = (rec.force[0].toUpperCase() + rec.force.slice(1)) as GeneralDefinition['kingdom'];
-  return { id: kingdomWarsGeneralId(rec.id), kingdom, maxHp: rec.maxHp, gender: rec.gender, skills: readyKingdomWarsSkills(rec), ...(rec.pack ? { pack: rec.pack } : {}) };
+  return {
+    id: kingdomWarsGeneralId(rec.id), kingdom, maxHp: rec.maxHp, gender: rec.gender, skills: readyKingdomWarsSkills(rec),
+    ...(rec.pack ? { pack: rec.pack } : {}),
+    ...(rec.lordOf ? { lordOf: kingdomWarsGeneralId(rec.lordOf) } : {}),
+  };
 }
 
 function buildGenerals(): GeneralDefinition[] {
@@ -85,7 +90,7 @@ function buildGenerals(): GeneralDefinition[] {
 }
 
 export function buildContentRegistry(): ContentRegistry {
-  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard, lureTigerCard, burningCampsCard, imperialOrderCard, threatenEmperorCard, strategicGreenDragonBladeCard, strategicSkyScorcherCard];
+  const cards = [shaCard, fireAttackCard, lightningAttackCard, shanCard, peachCard, wineCard, duelCard, wuxieCard, drawTwoCard, barbariansCard, hailOfArrowsCard, peachGardenCard, stealCard, breakCard, harvestCard, coerceCard, captureCard, starvationCard, lightningCard, silverLionCard, greenDragonBladeCard, ...horseCards, crossbowCard, blackPommelCard, eightTrigramsCard, blackShieldCard, woodArmorCard, genderSwordsCard, ancientScimitarCard, iceSwordCard, fireFanCard, longbowCard, axeCard, skyScorcherCard, serpentSpearCard, blazeCard, chainsCard, wuSixSwordsCard, tridentGlaiveCard, wuxieGuoCard, amassCard, allyFarAttackNearCard, ascertainCard, jingFanCard, ironArmorCard, breastplateCard, jadeSealCard, woodenOxCard, drowningCard, fightTogetherCard, allianceFeastCard, lureTigerCard, burningCampsCard, imperialOrderCard, threatenEmperorCard, strategicGreenDragonBladeCard, strategicSkyScorcherCard, dragonPhoenixCard];
   const generals = buildGenerals();
   return {
     cards: new Map(cards.map((c) => [c.id, c])),

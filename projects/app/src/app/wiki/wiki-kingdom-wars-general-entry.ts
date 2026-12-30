@@ -5,6 +5,7 @@ import { I18n } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import type { MessageKey } from '../i18n/messages';
 import { SkillTraits } from '../skill-traits';
+import { StrengthenedSkills } from '../strengthened-skills';
 import { SoundEffects } from '../music.service';
 import { CardArt } from '../game-board/card-art';
 import { HpIcons } from '../hp-icons';
@@ -15,7 +16,7 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
 // The state comes from the content package; this component only shows it.
 @Component({
   selector: 'app-wiki-kingdom-wars-general-entry',
-  imports: [SkillTraits, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
+  imports: [SkillTraits, StrengthenedSkills, CardArt, GeneralArtButton, HpIcons, MatIconModule, TPipe],
   template: `
     <article class="entry kingdom-{{ general().kingdom }}" [attr.data-id]="general().id">
       <div class="art">
@@ -33,6 +34,9 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
         </header>
         @if (view().title; as title) {
           <p class="title">{{ title }}</p>
+        }
+        @if (view().lordOf; as name) {
+          <p class="lord-of">{{ 'wiki.lordOf' | t: { general: name } }}</p>
         }
         <p class="meta">
           <span class="kingdom-tag">{{ kingdomKey() | t }}</span>
@@ -58,6 +62,9 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
                 <span class="zh">{{ zh }}</span>
               }
               <span class="skill-text">{{ view().skills[i].text }}</span>
+              @if (view().skills[i].strengthens; as stronger) {
+                <app-strengthened-skills [skills]="stronger" />
+              }
               @if (skill.status === 'missing') {
                 <span class="skill-status" data-status="missing">{{ 'wiki.notInGame' | t }}</span>
               }
@@ -103,6 +110,7 @@ import { wikiKingdomWarsGeneralView } from './wiki-labels';
     h5 { margin: 12px 0 4px; font: var(--mat-sys-title-small); }
     .zh { margin-left: 8px; color: var(--mat-sys-on-surface-variant); }
     .title { margin: 4px 0; font-style: italic; }
+    .lord-of { margin: 4px 0; }
     .meta { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
     .kingdom-Wei { --kingdom: #3f6fd8; }
     .kingdom-Shu { --kingdom: #d84a3f; }
@@ -133,7 +141,7 @@ export class WikiKingdomWarsGeneralEntry {
   private readonly i18n = inject(I18n);
   private readonly effects = inject(SoundEffects);
   readonly general = input.required<WikiKingdomWarsGeneral>();
-  // The base General's recorded death cry; the nine new Generals have none yet.
+  // The General's recorded death cry; null for one with no recording.
   protected readonly voiceUrl = computed(() => generalDeathVoiceUrl(`kingdomWars:${this.general().id}`));
   protected play(url: string): void {
     this.effects.previewUrl(url);

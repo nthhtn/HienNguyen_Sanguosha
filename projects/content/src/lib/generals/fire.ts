@@ -208,7 +208,7 @@ export const eightArrays: SkillDefinition = {
 };
 
 // Accepts hand cards of one colour (as the holder's suits count).
-const ofColour = (colour: 'red' | 'black') => (card: CardInstance, state: GameState, seatId: string, registry: ContentRegistry) => colourFor(state, seatId, card, registry) === colour;
+export const ofColour = (colour: 'red' | 'black') => (card: CardInstance, state: GameState, seatId: string, registry: ContentRegistry) => colourFor(state, seatId, card, registry) === colour;
 
 // Fire Strategy: a red hand card may be played as Blaze.
 export const fireStrategy: SkillDefinition = { id: 'fire-strategy', conversions: [{ id: 'fire-strategy', as: 'blaze', cards: 1, accepts: ofColour('red'), when: 'play' }] };

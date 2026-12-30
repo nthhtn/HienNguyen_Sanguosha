@@ -19,7 +19,8 @@ export const blazeNotice: ResolutionNoticeDefinition = {
     const target = span.targetSeatIds[0];
     const after = span.events.slice(shownAt + 1);
     const discardPileId = view.zones.find((z) => z.kind === 'discardPile')?.id ?? 'discardPile';
-    const discard = after.find((e): e is Extract<EngineEvent, { kind: 'CardMovedEvent' }> => e.kind === 'CardMovedEvent' && e.toZoneId === discardPileId && e.card !== undefined);
+    // A discard that its keeper's skill put in the draw pile instead (`insteadOf`) paid all the same.
+    const discard = after.find((e): e is Extract<EngineEvent, { kind: 'CardMovedEvent' }> => e.kind === 'CardMovedEvent' && (e.insteadOf ?? e.toZoneId) === discardPileId && e.card !== undefined);
     const damage = after.find((e): e is Extract<EngineEvent, { kind: 'DamageDealtEvent' }> => e.kind === 'DamageDealtEvent' && e.damage.target.seatId === target);
     const steps: NoticeText[] = [
       { key: 'notice.blaze.shown', params: { targetSeat: target, card: shown.card.definitionId, face: printedFace(shown.card) } },

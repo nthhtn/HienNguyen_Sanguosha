@@ -1,4 +1,4 @@
-import { createGame, skillsInPlay } from 'engine';
+import { createGame, resolve, skillsInPlay } from 'engine';
 import type { Action, ContentRegistry, GameState, GeneralDefinition, SkillDefinition } from 'engine';
 import { besiegedSeatIds, besiegersOf, buildContentRegistry, FORMATION_CALL_OPTIONS, formationMates, guozhanMaxSeats, guozhanMode, isFormationCallChoice, withFormationCall } from 'content';
 import { runGame } from './runGame';
@@ -54,10 +54,10 @@ describe('simulation: Guozhan games with the Formation rules', () => {
     const sizes = [2, 4, 6, 8, guozhanMaxSeats(registry, 'kingdomWars', ['formation'])];
     const failures: string[] = [];
     // What the pack's rules did, over all the games.
-    const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0 };
+    const counts = { 'row calls': 0, 'siege calls': 0, joined: 0, refused: 0, 'players besieged': 0, 'Sha that need two Shan by a siege': 0, 'seats that paid half an HP': 0, 'Deputy-only skills used': 0, 'cards discarded for Dragon Phoenix': 0 };
     const rows: string[] = [];
-    // 24 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
-    for (let seed = 1; seed <= 24; seed++) {
+    // 30 seeds: the first 20 meet every size with both bots, with and without the pack's cards.
+    for (let seed = 1; seed <= 30; seed++) {
       const numSeats = sizes[(seed - 1) % 5];
       const kind = Math.floor((seed - 1) / 5) % 2 ? 'random' : 'rule-based';
       const addOnPackIds = (seed + Math.floor((seed - 1) / 10)) % 2 ? ['formation'] : ['formation', 'strategicAdvantage'];
@@ -67,13 +67,15 @@ describe('simulation: Guozhan games with the Formation rules', () => {
       let prev: GameState = initial;
       let besieged: ReadonlySet<string> = new Set();
       const broken = new Set<string>();
-      // The max HP of every seat as it takes its Generals, worked out here: half the printed HP, 1 less for a Main that pays.
+      // The max HP of every seat as it takes its Generals, worked out here: half the printed HP, 1 less for a General that pays in
+      // the slot it takes. Read off the printed skills, not the engine's own helper.
       const checkMaxHp = (next: GameState) => {
         for (const seat of next.seats) {
           if (!seat.generals?.deputy || prev.seats.find((s) => s.id === seat.id)?.generals) continue;
           const [main, deputy] = [seat.generals.main, seat.generals.deputy].map((g) => registry.generals.get(g.generalDefinitionId)!);
+          const pays = ({ skills }: GeneralDefinition, slot: 'main' | 'deputy') => (skills.some((s) => s.halfHpCost === true && s.slotOnly === slot) ? 1 : 0);
           const printed = main.maxHp + deputy.maxHp;
-          const expected = Math.floor((printed - (main.skills.includes(mainOnly) ? 1 : 0)) / 2);
+          const expected = Math.floor((printed - pays(main, 'main') - pays(deputy, 'deputy')) / 2);
           if (seat.maxCombinedHp !== expected) broken.add(`${seat.id} has ${seat.maxCombinedHp} max HP, not ${expected}`);
           if (seat.maxCombinedHp < Math.floor(printed / 2)) counts['seats that paid half an HP']++;
         }
@@ -96,6 +98,9 @@ describe('simulation: Guozhan games with the Formation rules', () => {
         checkCardPlacement(next, registry).forEach((v) => broken.add(v));
         checkMaxHp(next);
         checkShan(next);
+        for (const e of next.log.slice(prev.log.length)) {
+          if (e.kind === 'SelectionMadeEvent' && e.reason.kind === 'ability' && e.reason.abilityId === 'dragon-phoenix') counts['cards discarded for Dragon Phoenix']++;
+        }
         const now = besiegedSeatIds(next, registry);
         counts['players besieged'] += [...now].filter((id) => !besieged.has(id)).length;
         besieged = now;
@@ -128,4 +133,50 @@ describe('simulation: Guozhan games with the Formation rules', () => {
     // The run only means something if every new rule was met.
     expect(Object.entries(counts).filter(([, count]) => count === 0)).toEqual([]);
   }, 300_000);
+
+  // Four seats of four Kingdoms, all face up. The first to play wears Dragon Phoenix and holds a Sha; every other seat is at
+  // 1 HP with two cards that save no one. The rest of the game is the bots' own.
+  function phoenixWorn(registry: ContentRegistry): GameState {
+    const ctx = { registry, mode: guozhanMode };
+    const dealt = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], 5, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+    // No skill of its own, so no skill can come between the Sha and its target.
+    KINGDOMS.forEach((kingdom, i) => {
+      for (const n of [1, 2]) registry.generals.set(`plain-${i}-${n}`, { id: `plain-${i}-${n}`, kingdom, maxHp: 4, gender: 'male', skills: [] });
+    });
+    const start: GameState = { ...dealt, generalSelection: { candidates: Object.fromEntries(dealt.seats.map((s, i) => [s.id, [`plain-${i}-1`, `plain-${i}-2`]])) } };
+    const chosen = start.seats.reduce((s, seat, i) => resolve(s, { kind: 'ChooseGeneralsAction', seatId: seat.id, mainId: `plain-${i}-1`, deputyId: `plain-${i}-2` }, ctx).state, start);
+    const me = chosen.turn.ownerSeatId;
+    const all = chosen.zones.flatMap((z) => z.cards);
+    const take = (definitionId: string, count: number) => all.filter((c) => c.definitionId === definitionId).slice(0, count);
+    const others = chosen.seats.filter((s) => s.id !== me);
+    const spare = take('capture', 2).concat(take('steal', 4));
+    const placed = new Map([[`${me}:equip`, take('dragon-phoenix', 1)], [`${me}:hand`, take('sha', 1)], ...others.map((s, i): [string, typeof all] => [`${s.id}:hand`, spare.slice(i * 2, i * 2 + 2)])]);
+    const used = new Set([...placed.values()].flat().map((c) => c.instanceId));
+    return {
+      ...chosen,
+      zones: chosen.zones.map((z) => ({ ...z, cards: placed.get(z.id) ?? (z.kind === 'drawPile' ? all.filter((c) => !used.has(c.instanceId)) : []) })),
+      seats: chosen.seats.map((s) => ({
+        ...s,
+        combinedHp: s.id === me ? s.combinedHp : 1,
+        allegiance: 'kingdom' as const,
+        generals: { main: { ...s.generals!.main, revealed: true }, deputy: { ...s.generals!.deputy!, revealed: true } },
+      })),
+    };
+  }
+
+  it('Dragon Phoenix takes a hand card of the player its Sha brings to dying', () => {
+    const registry = buildContentRegistry();
+    const initial = phoenixWorn(registry);
+    let prev = initial;
+    let taken = 0;
+    const problems = new Set<string>();
+    const { finalState } = runGame(initial, { registry, mode: guozhanMode }, 5, 20000, 'rule-based', (next) => {
+      [...checkRestingState(next, registry), ...checkCardPlacement(next, registry), ...findStepLeaks(prev, next, registry)].forEach((v) => problems.add(v));
+      taken += next.log.slice(prev.log.length).filter((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === 'dragon-phoenix' && e.outcome === 'took-hand-card').length;
+      prev = next;
+    });
+    expect([...problems, ...checkInvariants(finalState, registry)]).toEqual([]);
+    expect(finalState.result).not.toBeNull();
+    expect(taken).toBeGreaterThan(0);
+  }, 120_000);
 });

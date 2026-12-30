@@ -1,4 +1,5 @@
 import { createGame } from 'engine';
+import type { ContentRegistry } from 'engine';
 import { buildContentRegistry, guozhanMode, pairKey } from 'content';
 import { policyById, registerPolicy } from 'bots';
 import type { BotPolicy } from 'bots';
@@ -196,6 +197,11 @@ function randomPicks(seedOf: () => number): BotPolicy {
   };
 }
 
+/** The General a seat was dealt: a Lord counts as the one he replaced. */
+export function dealtGeneralId(generalId: string, registry: ContentRegistry): string {
+  return registry.generals.get(generalId)?.lordOf ?? generalId;
+}
+
 export function collectSamples(games: number, seats: number, firstSeed: number, deck: FitDeck): PickSample[] {
   let currentSeed = 0;
   registerPolicy(randomPicks(() => currentSeed));
@@ -213,7 +219,7 @@ export function collectSamples(games: number, seats: number, firstSeed: number, 
     const winners = new Set(finalState.result.winningSeatIds);
     for (const seat of finalState.seats) {
       if (!seat.generals?.deputy) continue;
-      const main = seat.generals.main.generalDefinitionId;
+      const main = dealtGeneralId(seat.generals.main.generalDefinitionId, registry);
       const kingdom = registry.generals.get(main)?.kingdom;
       if (!kingdom) throw new Error(`General ${main} is not in the registry`);
       samples.push({ generalIds: [main, seat.generals.deputy.generalDefinitionId], won: winners.has(seat.id), seats, kingdom });

@@ -2,7 +2,7 @@ import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } 
 import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
 import { baseSkillId, FORMATION_CALL_OPTIONS, isFormationCallChoice } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
-import { attackable, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, RankerFactory, TargetRanker, weakestFirst } from './helpers';
+import { attackable, claimsCard, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, RankerFactory, takenWhenWorn, TargetRanker, weakestFirst } from './helpers';
 import { tableRank } from './table-rank';
 import { massAttackWorthIt, relationOf } from './table';
 import { dangerOf } from './danger';
@@ -17,7 +17,7 @@ import { BotFeatures, BotRule, BotRuleContext, NO_FEATURES } from './rules/regis
 import { KINGDOM_WARS_RULES } from './rules/kingdom-wars';
 import { withoutWaste } from './waste';
 import { duelWorthStarting, shouldAnswer } from './answer';
-import { CONVERSION_SKILLS, conversionSpare, pickActiveSkill, skillChoice, skillSelection, wantsSkill } from './skills';
+import { CONVERSION_SKILLS, conversionSpare, drawsForUse, pickActiveSkill, skillChoice, skillSelection, takesAnyCard, wantsSkill } from './skills';
 
 type ChooseGenerals = Extract<Action, { kind: 'ChooseGeneralsAction' }>;
 type PlayCard = Extract<Action, { kind: 'PlayCardAction' }>;
@@ -53,6 +53,7 @@ function wantsToUse(view: GameState, self: Seat, abilityId: string, targetSeatId
     case 'green-dragon-blade':
       return true;
     case 'axe':
+    case 'dragon-phoenix':
       return hostile;
     case 'ice-sword': {
       const wears = !!target && (view.zones.find((z) => z.id === target.equipped.zoneId)?.cards.length ?? 0) > 0;
@@ -132,8 +133,12 @@ function decide(
   if (view.phase === 'GeneralSelection') {
     const choices = legal.filter((a): a is ChooseGenerals => a.kind === 'ChooseGeneralsAction');
     const hp = (a: ChooseGenerals) => choiceHp(registry, a);
-    if (choices.length > 0) return take(generalValues ? bestPair(generalValues, registry, choices) : choices.reduce((best, a) => (hp(a) > hp(best) ? a : best)));
+    if (choices.length > 0) return take(generalValues ? bestPair(generalValues, registry, choices, view.rules?.addOnPackIds) : choices.reduce((best, a) => (hp(a) > hp(best) ? a : best)));
   }
+
+  // 1a00. The start of its first turn: it becomes the Lord whenever it can.
+  const lord = lordAction(legal);
+  if (lord) return take(lord);
 
   // 1a0. An arrangement: Peach, Shan and Sha on top, the rest at the bottom.
   const arrangeTemplate = legal.find((a): a is Arrange => a.kind === 'ArrangeCardsAction');
@@ -169,7 +174,7 @@ function decide(
       if (ids.length >= selection.min) return take({ ...selectTemplate, ids });
       if (cancel) return take(cancel);
     }
-    const known = selection.reason.kind === 'ability' && SELECTS_FOR.has(selection.reason.abilityId);
+    const known = selection.reason.kind === 'ability' && SELECTS_FOR.has(baseSkillId(selection.reason.abilityId));
     if (cancel && !known) return take(cancel);
     return take({ ...selectTemplate, ids: fillSelection(view, selection, leastUseful(view, registry, selection.eligibleIds)) });
   }
@@ -244,6 +249,8 @@ function decide(
       if (shows.kind !== 'card') return 0;
       const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === shows.card.instanceId));
       if (zone?.kind === 'processing') return keepRank(view, registry, shows.card.instanceId);
+      // Its holder would draw for losing it.
+      if (zone?.ownerSeatId && claimsCard(view, zone.ownerSeatId, shows.card.definitionId, registry)) return -2;
       const slot = registry.cards.get(shows.card.definitionId)?.equipSlot;
       return slot === 'weapon' ? 4 : slot === 'armor' ? 3 : slot ? 2 : 0;
     };
@@ -280,9 +287,11 @@ function decide(
     const answerRule = self && features.rules ? [...features.rules.values()].find((r) => answers.some((a) => definitionIdOf(view, a.cardInstanceId) === r.id)) : undefined;
     const best = (self && answerRule?.answer?.(ruleContext(self), answers)) ?? answers.find((a) => definitionIdOf(view, a.cardInstanceId) === 'peach') ?? answers[0];
     // Serpent Spear: only with no real answer, and no Peach among the 2 cards it would take.
-    const converted = legal.find((a): a is UseConversion => a.kind === 'UseConversionAction' && !!self && conversionSpare(view, self, a, registry));
+    const conversions = legal.filter((a): a is UseConversion => a.kind === 'UseConversionAction' && !!self && conversionSpare(view, self, a, registry));
+    // One that draws a card beats the real answer.
+    const drawing = self && conversions.find((a) => drawsForUse(view, self, a, registry));
     const holding = responseRules.shanHold && !!self && !!best && definitionIdOf(view, best.cardInstanceId) === 'shan' && shouldHoldShan(view, self);
-    const chosen = holding ? undefined : (best ?? converted);
+    const chosen = holding ? undefined : (drawing ?? best ?? conversions[0]);
     const answer = (worthAnswering ? chosen : undefined) ?? legal.find((a) => a.kind === 'PassAction');
     if (answer) return take(answer);
   }
@@ -324,13 +333,13 @@ function decide(
     const equipRule = rulePlay('equip');
     if (equipRule) return take(equipRule);
 
-    // Equip into an empty slot; with the equipment rule, also swap a worn weapon or armor for a better one.
+    // Equip into an empty slot, but nothing another player would take at once; with the equipment rule, also swap a worn weapon or armor for a better one.
     const wornIds = (view.zones.find((z) => z.id === self.equipped.zoneId)?.cards ?? []).map((c) => c.definitionId);
     const equipment = plays.find((p) => {
       const definitionId = definitionIdOf(view, p.cardInstanceId);
       const slot = definitionId ? registry.cards.get(definitionId)?.equipSlot : undefined;
       const better = rules.equipment && !!definitionId && isEquipUpgrade(registry, definitionId, wornIds);
-      return untargeted(p) && !!slot && (!equippedSlots.has(slot) || better);
+      return untargeted(p) && !!slot && (!equippedSlots.has(slot) || better) && !takenWhenWorn(view, self, definitionId, registry);
     });
     if (equipment) return take(equipment);
 
@@ -370,12 +379,18 @@ function decide(
       if (hailVia) return take(hailVia);
     }
 
-    // Steal and Break: the lowest-HP non-ally, preferring one that wears equipment.
+    // Steal and Break: the lowest-HP non-ally, preferring one that wears equipment. A card its holder would draw for losing
+    // does not count, and no such Tool goes to a seat that has nothing else in hand or worn (a delayed Tool on it is better left there).
+    const cardsIn = (zoneId: string) => view.zones.find((z) => z.id === zoneId)?.cards ?? [];
+    const losable = (seat: Seat) => cardsIn(seat.equipped.zoneId).filter((c) => !claimsCard(view, seat.id, c.definitionId, registry));
+    const worthTaking = (seat: Seat | undefined) =>
+      !!seat && (losable(seat).length === cardsIn(seat.equipped.zoneId).length || losable(seat).length + cardsIn(seat.hand.zoneId).length > 0);
+    const grabTarget = (p: PlayCard) => view.seats.find((s) => s.id === p.targets[0]?.seatId);
     const wearsEquipment = (p: PlayCard) => {
-      const target = view.seats.find((s) => s.id === p.targets[0]?.seatId);
-      return !!target && (view.zones.find((z) => z.id === target.equipped.zoneId)?.cards.length ?? 0) > 0;
+      const target = grabTarget(p);
+      return !!target && losable(target).length > 0;
     };
-    const [grab] = [...targetedPlays(view, self, plays, 'steal', rank, registry), ...targetedPlays(view, self, plays, 'break', rank, registry)].sort(
+    const [grab] = [...targetedPlays(view, self, plays, 'steal', rank, registry), ...targetedPlays(view, self, plays, 'break', rank, registry)].filter((p) => worthTaking(grabTarget(p))).sort(
       (a, b) => Number(wearsEquipment(b)) - Number(wearsEquipment(a))
     );
     if (grab) return take(grab);
@@ -387,10 +402,10 @@ function decide(
         (a): a is UseConversion =>
           a.kind === 'UseConversionAction' && !a.pendingResponseId && a.targets.length === 1 && conversionAs(a, view, registry) === as && conversionSpare(view, self, a, registry) && attackable(view, self, targetSeat(a), rank)
       );
-    const [breakVia] = conversionsAs('break');
+    const [breakVia] = conversionsAs('break').filter((a) => worthTaking(targetSeat(a)));
     if (breakVia) return take(breakVia);
-    // Strategic Pass: a Farm as Steal.
-    const [stealVia] = conversionsAs('steal');
+    // Strategic Pass and Swift Raid: a Farm as Steal.
+    const [stealVia] = conversionsAs('steal').filter((a) => worthTaking(targetSeat(a)));
     if (stealVia) return take(stealVia);
     const [captureVia] = conversionsAs('capture').sort((x, y) => targetSeat(y).combinedHp - targetSeat(x).combinedHp);
     if (captureVia) return take(captureVia);
@@ -438,15 +453,20 @@ function decide(
       .sort((x, y) => rank(view, self, y.target) - rank(view, self, x.target) || x.target.index - y.target.index)
       .map((t) => t.a);
     if (fireVia && self.combinedHp > 1 && conversionSpare(view, self, fireVia, registry)) return take(fireVia, 1);
-    const [sha] = shaPlays;
-    if (sha) return take(sha, 1);
-    // A conversion into a Sha (Serpent Spear, Fighting Saint…): with no real Sha, at the weakest non-ally.
-    const [conversion] = legal
+    // The conversions into a Sha (Serpent Spear, Fighting Saint…), at the weakest non-ally first.
+    const shaVias = legal
       .filter((a): a is UseConversion => a.kind === 'UseConversionAction' && a.targets.length >= 1 && conversionAs(a, view, registry) === 'sha')
       .map((a) => ({ a, target: view.seats.find((s) => s.id === a.targets[0].seatId) }))
       .filter((t): t is { a: UseConversion; target: Seat } => !!t.target && isInPlay(t.target) && attackable(view, self, t.target, rank))
       .sort((x, y) => rank(view, self, y.target) - rank(view, self, x.target) || x.target.index - y.target.index)
       .map((t) => t.a);
+    // One that draws a card beats a real Sha at no better a target.
+    const drawing = shaVias.find((a) => drawsForUse(view, self, a, registry) && conversionSpare(view, self, a, registry));
+    if (drawing && (!shaTarget || rank(view, self, targetSeat(drawing)) >= rank(view, self, shaTarget))) return take(drawing, 1);
+    const [sha] = shaPlays;
+    if (sha) return take(sha, 1);
+    // With no real Sha, any of them; one that takes any card waits for the better plays below.
+    const [conversion] = shaVias.filter((a) => !takesAnyCard(view, self, a, registry));
     if (conversion && conversionSpare(view, self, conversion, registry)) return take(conversion, 1);
     // Rule C4: no Duel on a seat expected to outlast the bot (only with noWaste).
     const duelWorth = (target: Seat | undefined) => !(features.noWaste && features.answerRule) || (!!target && duelWorthStarting(view, self, target, registry));
@@ -466,6 +486,8 @@ function decide(
     if (lateRule) return take(lateRule);
     const late = pickActiveSkill(view, self, unruled, registry, 'late', legacyRank);
     if (late) return take(late);
+    const anyCard = shaVias.find((a) => takesAnyCard(view, self, a, registry) && conversionSpare(view, self, a, registry));
+    if (anyCard) return take(anyCard, 1);
     const lastRule = rulePlay('last');
     if (lastRule) return take(lastRule);
     if (endPhase) return take(endPhase);

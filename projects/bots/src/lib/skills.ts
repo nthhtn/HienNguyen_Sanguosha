@@ -1,9 +1,10 @@
-import { baseSkillId, equipSlotOf } from 'content';
-import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usedCardOf } from 'engine';
+import { baseSkillId, equipSlotOf, isStrengthened, strengthenedSkillIds, wouldStop } from 'content';
+import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent, Target } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
-import { definitionIdOf, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
+import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
+import { HARMFUL_TOOLS } from './responses';
 import { wantsWind, windChoice, windSelection } from './wind';
 import { fireChoice, fireSelection, wantsFire, wantsFireActive } from './fire';
 import { forestChoice, forestSelection, wantsForest, wantsForestActive } from './forest';
@@ -64,15 +65,15 @@ export function genderOf(seat: Seat, registry: ContentRegistry): 'male' | 'femal
 }
 
 // Whether a judgment card is good for the judged seat, by what reads it; null for a reader the bot doesn't know.
-function goodForJudged(judgment: Judgment, card: CardInstance): boolean | null {
+function goodForJudged(view: GameState, judgment: Judgment, card: CardInstance, registry: ContentRegistry): boolean | null {
   const reader = judgment.reader.kind === 'card' ? judgment.reader.card.as : judgment.reader.owner.skillId;
   switch (baseSkillId(reader)) {
     case 'capture': return card.suit === 'heart';
     case 'starvation': return card.suit === 'club';
     case 'lightning': return !(card.suit === 'spade' && card.rank >= 2 && card.rank <= 9);
     case 'eight-trigrams':
-    case 'eight-arrays':
-    case 'iron-cavalry': return colourOf(card) === 'red';
+    case 'eight-arrays': return colourOf(card) === 'red';
+    case 'iron-cavalry': return colourOf(card) === 'red' || (card.suit !== 'spade' && isStrengthened(view, judgment.seatId, registry));
     case 'river-goddess': return colourOf(card) === 'black';
     case 'unyielding': return card.suit !== 'heart';
     case 'secret-plan':
@@ -92,7 +93,7 @@ const SAVES_FROM = new Set(['lightning', 'capture', 'starvation']);
 // non-ally, with the least useful card that flips the outcome.
 export function devilCard(view: GameState, me: Seat, judgment: Judgment, registry: ContentRegistry, candidates: string[] = handCards(view, me).map((c) => c.instanceId), rank?: TargetRanker): string | null {
   const judged = view.seats.find((s) => s.id === judgment.seatId);
-  const now = goodForJudged(judgment, judgment.card);
+  const now = goodForJudged(view, judgment, judgment.card, registry);
   if (!judged || now === null) return null;
   const wantGood = judged.id === me.id || isAlly(me, judged, view);
   if (wantGood && !(judgment.reader.kind === 'card' && SAVES_FROM.has(judgment.reader.card.as))) return null;
@@ -100,11 +101,26 @@ export function devilCard(view: GameState, me: Seat, judgment: Judgment, registr
   if (!wantGood && !mayHarm(view, me, judged, rank)) return null;
   if (now === wantGood) return null;
   const cards = view.zones.flatMap((z) => z.cards).filter((c) => candidates.includes(c.instanceId));
-  const flips = cards.filter((c) => goodForJudged(judgment, c) === wantGood).map((c) => c.instanceId);
+  const flips = cards.filter((c) => goodForJudged(view, judgment, c, registry) === wantGood).map((c) => c.instanceId);
   return flips.length > 0 ? leastUseful(view, registry, flips)[0] : null;
 }
 
 const declined = (choice: PendingChoice): Effect | undefined => choice.options.find((o) => o.id === 'decline')?.effects[0];
+
+// Cards that hurt their target, over the Tools worth a Wuxie: what an Illusion is spent on.
+const WORTH_AN_ILLUSION: ReadonlySet<string> = new Set([...HARMFUL_TOOLS, 'sha', 'blaze', 'coerce']);
+
+// Whether to cancel the card being used at `target`: a harmful one at the bot or an ally that nothing visible stops anyway. Not one
+// its target used on itself, nor an ally's Steal or Break, which is meant to help (it takes away a delayed Tool).
+function worthCancelling(view: GameState, me: Seat, target: Seat, cardId: string, registry: ContentRegistry): boolean {
+  if ((target.id !== me.id && !isAlly(me, target, view)) || !WORTH_AN_ILLUSION.has(cardId)) return false;
+  const use = [...view.log].reverse().find((e): e is CardPlayedEvent => e.kind === 'CardPlayedEvent' && e.card.as === cardId);
+  const user = view.seats.find((s) => s.id === use?.seatId);
+  if (!use || !user) return true;
+  if (user.id === target.id) return false;
+  if ((cardId === 'steal' || cardId === 'break') && (user.id === me.id || isAlly(me, user, view))) return false;
+  return !wouldStop(view, { card: use.card, userSeatId: user.id, targetSeatId: target.id }, registry);
+}
 
 // Whether to use a General's optional skill (an ask); null: not a skill ask.
 export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, registry: ContentRegistry, rank?: TargetRanker): boolean | null {
@@ -149,6 +165,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'reckless-abandon': // a free Starvation (the seat is picked next, foes only)
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
+    case 'kingdomWars:quiet-growth': // 2 free cards
+    case 'kingdomWars:palace-revolt': // 3 free cards
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -157,7 +175,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Chastity: flip a second card only when the first is known to be bad for her.
     case 'chastity': {
       const judging = view.judgmentView;
-      return !!judging && goodForJudged({ seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card) === false;
+      return !!judging && goodForJudged(view, { seatId: judging.seatId, reader: judging.reader, card: judging.card }, judging.card, registry) === false;
     }
     // Strong Wine: a token for an ally or himself, never for a foe; setting tokens aside is always fine.
     // Self Defense: only when 2 or more HP are lost (the cards outweigh the lost Play Phase), and never one on one:
@@ -228,6 +246,23 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Justice and Mercy: a card only for himself or an ally.
     case 'justice-and-mercy':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Grain Supply (a Farm), Keep the Realm (a card), Decoy Walls (a better card): only for himself or an ally.
+    case 'kingdomWars:grain-supply':
+    case 'kingdomWars:keep-the-realm':
+    case 'kingdomWars:decoy-walls':
+      return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
+    case 'kingdomWars:thousand-illusions':
+      return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;
+    // Poisoned Wine: a foe it kills or nearly kills; anyone healthier would gain more from the Wine.
+    case 'kingdomWars:poisoned-wine':
+      return harmable(target) && target.combinedHp <= 2;
+    // Stirring Edict: when his own Peaches and Wine, at 1 HP each, can't bring him above 0 HP.
+    case 'kingdomWars:stirring-edict':
+      return me.combinedHp + usableHandCards(view, me.id).filter((c) => c.definitionId === 'peach' || c.definitionId === 'wine').length <= 0;
+    // Guardian Aid: only to equip an ally, from the hand.
+    case 'kingdomWars:guardian-aid':
+      return equipmentForAllies(view, me, registry).length > 0;
     // Enemy Foresight: a free card to file; spend one only on a foe's Play Phase (the ask naming it).
     case 'enemy-foresight':
       return !target || (target.id !== me.id && !isAlly(me, target, view));
@@ -463,6 +498,8 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     }
     case 'dragon-roar':
     case 'seize-weapon':
+    case 'kingdomWars:decoy-walls': // the Sha's target discards
+    case 'kingdomWars:poisoned-wine':
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
     // it values least (they are the foe's, so any 2).
@@ -523,6 +560,28 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const least = leastUseful(view, registry, eligible)[0];
       if (step === 'discarded') return [least];
       return me.combinedHp <= 1 || keepRank(view, registry, least) < 3 ? [least] : 'cancel';
+    }
+    // Guardian Aid: a hand Equipment that fits an ally, then that ally; then a foe to discard from, or nobody.
+    case 'kingdomWars:guardian-aid': {
+      const step = selection.then.kind === 'skill-step' ? selection.then.step.step : '';
+      if (step === 'receiver') {
+        const card = equipmentForAllies(view, me, registry).find((c) => eligible.includes(c.instanceId));
+        return card ? [card.instanceId] : 'cancel';
+      }
+      if (step === 'place') {
+        const ally = others(view, me).find((s) => eligible.includes(s.id) && isAlly(me, s, view));
+        return ally ? [ally.id] : 'cancel';
+      }
+      if (step === 'discard') {
+        const foe = rankHarmTargets(view, me, eligible.filter((id) => others(view, me).some((s) => s.id === id && !isAlly(me, s, view))), rank, lowestHpFirst)[0];
+        return foe ? [foe.id] : 'cancel';
+      }
+      return leastUseful(view, registry, eligible).slice(0, 1);
+    }
+    // Noble Candour: a foe whose hand he can look at, else one with a face-down General.
+    case 'kingdomWars:noble-candour': {
+      const foe = candourTarget(view, me, eligible, rank);
+      return foe ? [foe.id] : 'cancel';
     }
     // Swift and Deadly: his own pick is the least useful card; the seat is the weakest far foe, else the weakest foe.
     case 'kingdomWars:swift-and-deadly': {
@@ -602,6 +661,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const foe = seats.filter((s) => s.id !== me.id && !isAlly(me, s, view) && handSize(view, s) + 2 > handSize(view, me)).sort((a, b) => handSize(view, b) - handSize(view, a))[0];
       const ally = seats.filter((s) => s.id !== me.id && isAlly(me, s, view)).sort((a, b) => handSize(view, a) - handSize(view, b))[0];
       return [(foe ?? ally ?? seats.find((s) => s.id === me.id) ?? seats[0]).id];
+    }
+    // Fighting Saint taking any hand card: the card conversionSpare weighed.
+    case 'fighting-saint': {
+      const { then } = selection;
+      if (then.kind !== 'use-card' || !strengthenedSkillIds(view, me.id, registry).includes('fighting-saint')) return null;
+      const id = anyCardForSha(view, me, eligible, then.respondTo ? null : then.targets, registry);
+      return id ? [id] : null;
     }
     // Brilliant Scheme: a spare Sha or weak equipment card goes to an ally; nothing spare, nothing given.
     case 'brilliant-scheme': {
@@ -739,12 +805,28 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const worth = (id: string) => keepRank(view, registry, id);
       return fitting.reduce((best, o) => (worth(o.id) > worth(best.id) ? o : best)).id;
     }
+    // Grain Supply: the most useful Farm.
+    case 'kingdomWars:grain-supply':
+      return leastUseful(view, registry, choice.options.map((o) => o.id)).at(-1) ?? null;
+    // Thousand Illusions: any Illusion will do.
+    case 'kingdomWars:thousand-illusions':
+      return choice.options[0]?.id ?? null;
     // Winning Hearts: every heart is worth taking.
     case 'winning-hearts':
       return 'take';
     // Deathly Counsel: a non-ally to discard from (the seat pick), then its first offered card.
     case 'kingdomWars:deathly-counsel':
       return seats.length > 0 ? (firstNonAlly ?? seats[0]).id : (choice.options[0]?.id ?? null);
+    // Noble Candour: the hand rather than the Generals, then its best black card; a look, his own or the target's, is closed.
+    case 'kingdomWars:noble-candour': {
+      const id = (wanted: string) => choice.options.find((o) => o.id === wanted)?.id;
+      if (choice.look) return id('done') ?? null;
+      const black = choice.options.flatMap((o) => (o.shows.kind === 'card' && !o.disabled ? [{ id: o.id, keep: keepRankOfCard(registry, o.shows.card.definitionId) }] : []));
+      return id('look-hand') ?? black.sort((a, b) => b.keep - a.keep)[0]?.id ?? id('decline') ?? null;
+    }
+    // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
+    case 'kingdomWars:guardian-aid':
+      return choice.options[0]?.id ?? null;
     // Comity: an ally takes the cards (never offered a choice without one: it declines).
     case 'kingdomWars:comity':
       return ally?.id ?? null;
@@ -945,6 +1027,13 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
   }
 }
 
+// Whom Noble Candour is used on: the first foe with a hand to look at, else with a face-down General. Never an ally.
+function candourTarget(view: GameState, me: Seat, ids: readonly string[], rank: TargetRanker | undefined): Seat | undefined {
+  const foes = rankHarmTargets(view, me, ids.filter((id) => others(view, me).some((s) => s.id === id && !isAlly(me, s, view))), rank, lowestHpFirst);
+  const faceDown = (s: Seat) => !!s.generals && (!s.generals.main.revealed || s.generals.deputy?.revealed === false);
+  return foes.find((s) => handSize(view, s) > 0) ?? foes.find(faceDown);
+}
+
 // Whether the bot uses `skillId` now, in its Play Phase.
 function wantsActive(view: GameState, me: Seat, skillId: string, registry: ContentRegistry, rank: TargetRanker | undefined): boolean {
   const hand = handCards(view, me);
@@ -963,6 +1052,8 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
       const sha = hand.find((c) => isShaCard(registry, c.definitionId));
       return !!sha && swiftTargets(view, me, registry, rank).length > 0 && ownCards(view, me).some((c) => c.instanceId !== sha.instanceId && keepRank(view, registry, c.instanceId) < 3);
     }
+    case 'kingdomWars:noble-candour':
+      return !!candourTarget(view, me, others(view, me).map((s) => s.id), rank);
     // Call of Valour: once per game, so only when it pays: he is hurt, or an ally of his Kingdom draws too. (Its own Kingdom is a bot's seat's.)
     case 'kingdomWars:call-of-valour':
       return hurt(me) || allies.length > 0;
@@ -1072,7 +1163,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
+  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'kingdomWars:noble-candour', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
   late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
@@ -1087,6 +1178,27 @@ export function pickActiveSkill(view: GameState, me: Seat, legal: Action[], regi
     if (wantsActive(view, me, action.owner.skillId, registry, rank)) return action;
   }
   return undefined;
+}
+
+// Whether `action` uses the General skill `skillId` in its stronger version.
+const usesStronger = (view: GameState, me: Seat, action: UseConversion, skillId: string, registry: ContentRegistry): boolean =>
+  action.via.owner.kind === 'general' && action.via.owner.skillId === skillId && strengthenedSkillIds(view, me.id, registry).includes(skillId);
+// Strengthened, Fighting Saint takes any hand card. In its Play Phase the bot turns to it last, with no better play left for its cards.
+export const takesAnyCard = (view: GameState, me: Seat, action: UseConversion, registry: ContentRegistry) => usesStronger(view, me, action, 'fighting-saint', registry);
+// Strengthened, Dragon Courage draws a card for each use, so it beats the plain card.
+export const drawsForUse = (view: GameState, me: Seat, action: UseConversion, registry: ContentRegistry) => usesStronger(view, me, action, 'dragon-courage', registry);
+
+// The card a Fighting Saint that takes any card spends as a Sha, or undefined. In a play at `targets`: the least useful, but no Peach,
+// Shan, Wine or Wuxie, and none the first target's armor or skill would stop. In an answer (`targets` null): any but a Peach, those kinds last.
+const KEPT_CARDS: ReadonlySet<string> = new Set(['peach', 'shan', 'wine', 'wuxie']);
+function anyCardForSha(view: GameState, me: Seat, ids: readonly string[], targets: Target[] | null, registry: ContentRegistry): string | undefined {
+  const mine = usableHandCards(view, me.id);
+  const cards = leastUseful(view, registry, ids).flatMap((id) => mine.filter((c) => c.instanceId === id));
+  const loose = cards.filter((c) => !KEPT_CARDS.has(registry.cards.get(c.definitionId)?.playsAs ?? c.definitionId));
+  if (!targets) return (loose[0] ?? cards.find((c) => c.definitionId !== 'peach'))?.instanceId;
+  const [first] = targets;
+  const stopped = (c: CardInstance) => first?.kind === 'seat' && wouldStop(view, { card: usedCardFrom([c], 'sha'), userSeatId: me.id, targetSeatId: first.seatId }, registry);
+  return loose.find((c) => !stopped(c))?.instanceId;
 }
 
 // Whether a conversion is worth it: the least useful cards it would take hold no
@@ -1104,7 +1216,9 @@ export function conversionSpare(view: GameState, me: Seat, action: UseConversion
     const truthful = conversionCards(view, me.id, owned.conversion, registry).some((c) => c.definitionId === owned.conversion.as);
     return truthful || handCards(view, me).length > 4;
   }
-  const cards = leastUseful(view, registry, conversionCards(view, me.id, owned.conversion, registry).map((c) => c.instanceId)).slice(0, needed);
+  const usable = conversionCards(view, me.id, owned.conversion, registry).map((c) => c.instanceId);
+  if (takesAnyCard(view, me, action, registry)) return anyCardForSha(view, me, usable, action.pendingResponseId ? null : action.targets, registry) !== undefined;
+  const cards = leastUseful(view, registry, usable).slice(0, needed);
   return cards.length === needed && !cards.some((id) => definitionIdOf(view, id) === 'peach');
 }
 

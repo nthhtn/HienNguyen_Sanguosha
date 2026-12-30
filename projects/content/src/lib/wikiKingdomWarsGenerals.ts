@@ -25,6 +25,8 @@ export interface WikiKingdomWarsGeneral {
   skills: WikiKingdomWarsSkill[];
   partners: string[];
   differenceNote: string | null;
+  // A Lord General: the id of the record it is the Lord version of.
+  lordOf: string | null;
   // Every skill is wired into the game (and there is at least one).
   skillsWorking: boolean;
 }
@@ -58,6 +60,7 @@ export function wikiKingdomWarsGenerals(addOnPackIds: readonly string[] = []): W
         skills,
         partners: rec.synergisticPartners,
         differenceNote: kingdomWarsDifferenceNote(rec.id),
+        lordOf: rec.lordOf ?? null,
         skillsWorking: skills.length > 0 && skills.every((s) => s.status !== 'missing'),
       };
     })

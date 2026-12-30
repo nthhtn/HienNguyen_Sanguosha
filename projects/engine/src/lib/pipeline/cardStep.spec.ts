@@ -115,6 +115,11 @@ describe('asking to use an ability', () => {
     });
   });
 
+  it('says which card it is about, when it is about one', () => {
+    expect(asked().pendingChoice!.reason).not.toHaveProperty('cardId');
+    expect(run(table([{ ...ask(), cardId: 'bolt' } as Effect])).pendingChoice!.reason).toMatchObject({ abilityId: 'charm', targetSeatId: 'a', cardId: 'bolt' });
+  });
+
   it('Use queues the ability’s effects, and the pick is logged', () => {
     const next = choose(asked(), 'use');
     expect(cardsIn(next, 'b:hand')).toEqual(['d1']);

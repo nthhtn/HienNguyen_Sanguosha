@@ -3,6 +3,7 @@ import { allRevealed } from '../domain/seatGenerals';
 import type { ContentRegistry } from '../registry/types';
 import { cardsOverHandLimit } from './handLimit';
 import { isInPlay } from '../domain/inPlay';
+import { lordWindowOpens } from './lord';
 
 export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play', 'Discard', 'End'];
 
@@ -12,20 +13,20 @@ export const PHASE_ORDER: readonly Phase[] = ['Start', 'Judgment', 'Draw', 'Play
 // once its entry triggers have resolved.
 export function phaseWaitsForPlayer(state: GameState, registry: ContentRegistry): boolean {
   if (state.phase === 'Start') return !!state.turn.startWindow;
-  // A Play Phase flagged to end (Godspeed, endFlagOf) stops waiting at once.
-  if (state.phase === 'Play') return !state.turn.flags?.[endFlagOf('Play')];
+  // A Play Phase flagged to end (Godspeed, endFlagOf) stops waiting at once, and one that is over waits for nothing more.
+  if (state.phase === 'Play') return !state.turn.playPhaseOver && !state.turn.flags?.[endFlagOf('Play')];
   if (state.phase === 'Discard') return discardOwed(state, state.turn.ownerSeatId, registry) > 0;
   return false;
 }
 
 // Whether `seatId`'s turn opens with a reveal window, before the Start Phase's
-// effects: a living, face-up seat holding a hidden General, played by a human.
-// Bots never wait, so bot-only games run as before.
-export function startWindowOpens(state: GameState, seatId: string): boolean {
+// effects: a living, face-up seat holding a hidden General, played by a human, or
+// by a bot when lordWindowOpens (it never waits otherwise). `state` is already in that turn.
+export function startWindowOpens(state: GameState, seatId: string, registry: ContentRegistry): boolean {
   const seat = state.seats.find((s) => s.id === seatId);
   if (!seat || !isInPlay(seat) || seat.faceDown || !seat.generals) return false;
   if (allRevealed(seat.generals)) return false;
-  return state.players.find((p) => p.seatId === seatId)?.kind === 'human';
+  return state.players.find((p) => p.seatId === seatId)?.kind === 'human' || lordWindowOpens(state, seatId, registry);
 }
 
 // How many cards `seatId` must still discard in its Discard Phase: what it is

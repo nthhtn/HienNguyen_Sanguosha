@@ -1,10 +1,15 @@
 import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { requireZoneOfKind, isInPlay } from 'engine';
+import { livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import { makeEternalLoyalty } from './fire';
 import { riverGoddessOutcome } from './wei';
+import { seatCardOptions } from '../shared/choices';
+import { freeSlotSeats } from '../shared/equipment';
 import { stashMove, stashZoneOf } from '../shared/farm';
-import { handOf } from '../shared/queries';
-import { ask, choiceOf, discardMoves, handZoneId, isLiving, on, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { formationMates, withFormationCall } from '../shared/formation';
+import { isOfOwnersKingdom } from '../shared/kingdom';
+import { handOf, seatDistance } from '../shared/queries';
+import { ask, choiceOf, discardMoves, equipZoneId, handZoneId, isLiving, on, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { afterSurvivedDamage } from '../shared/survivedDamage';
 
 // Bequeathed Strategy (may): after each 1 damage he suffers he may look at the top 2 cards of the draw
 // pile (he does not draw them), give one to any player (himself included), then give the remaining one
@@ -63,7 +68,9 @@ const bequeathedStrategy: SkillDefinition = {
 // and no Dismantle or Steal can reach it, and Guozhan's elimination discards the stash with her other
 // zones. `held` (the judgment's data) lists the ids she holds, so a Deng Ai partner's Farms in the same stash
 // are left alone. (With Deng Ai as her partner, Military Farm's distance bonus counts the stash, held cards
-// included, for the length of the process; nothing in her Start Phase measures distance.)
+// included, for the length of the process; nothing in her Start Phase measures distance. Swift Raid and Grain
+// Supply read the same pile, but never see a held card: the first is for the Play Phase, and no damage falls
+// between two of her judgments.)
 const GODDESS_LUO_ID = 'kingdomWars:goddess-luo';
 const heldOf = (data: Record<string, unknown> | undefined): string[] => (data?.['held'] as string[] | undefined) ?? [];
 const goddessLuoEnd = (owner: GeneralOwner, held: string[]): Effect => skillStep(owner, 'end', { held });
@@ -141,6 +148,104 @@ const dauntless: SkillDefinition = {
   },
 };
 
+// Swift Raid (Main General only, half an HP): a Farm may be used as Steal. Its distance counts that Farm, which
+// leaves only as the card is used.
+const SWIFT_RAID_ID = 'kingdomWars:swift-raid';
+const swiftRaid: SkillDefinition = {
+  id: SWIFT_RAID_ID,
+  slotOnly: 'main',
+  halfHpCost: true,
+  conversions: [{ id: SWIFT_RAID_ID, as: 'steal', cards: 1, from: 'stash', when: 'play' }],
+};
+
+// Grain Supply (Deputy General only, may): after a player of his Kingdom, himself included, takes damage and
+// survives, once per damage, he may give them one of his Farms, which goes to their hand. With no Farm he is not asked.
+const farmsOf = (state: GameState, seatId: string): CardInstance[] => stashZoneOf(state, seatId)?.cards ?? [];
+const canSupply = (state: GameState, seatId: string, owner: GeneralOwner, registry: ContentRegistry): boolean =>
+  farmsOf(state, owner.seatId).length > 0 && isOfOwnersKingdom(state, owner, seatId, registry);
+
+const grainSupply: SkillDefinition = {
+  id: 'kingdomWars:grain-supply',
+  slotOnly: 'deputy',
+  triggers: afterSurvivedDamage({ step: 'farm', condition: canSupply }),
+  // 'farm': which one. Checked again, as his reveal may have made him an Ambitionist.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const seatId = step.data?.['seatId'] as string;
+    if (!isLiving(state, owner.seatId) || !isLiving(state, seatId) || !canSupply(state, seatId, owner, registry)) return [];
+    const onlyFrom = stashZoneOf(state, owner.seatId)!.id;
+    const options = farmsOf(state, owner.seatId).map((card): ChoiceOption => ({
+      id: card.instanceId,
+      shows: { kind: 'card', card },
+      effects: [used(owner, 'gave-farm', seatId), { kind: 'MoveCardEffect', cardInstanceId: card.instanceId, toZoneId: handZoneId(state, seatId), onlyFrom }],
+    }));
+    return [choiceOf(state, owner, { verb: 'pick', targetSeatId: seatId, options })];
+  },
+};
+
+// Guardian Aid (may): in his End Phase he may put an Equipment card, from his hand or worn, into the free slot of any
+// player, himself included. Then he may discard a card, unseen from the hand or worn, of a player at distance 1 from
+// the receiver, himself included but not the receiver. With no Equipment that fits anywhere he is not asked.
+const placeableEquipment = (state: GameState, seatId: string, registry: ContentRegistry) =>
+  equipmentOf(state, seatId, registry).filter((c) => freeSlotSeats(state, seatId, c, registry, { withOwner: true }).length > 0);
+
+const guardianAid: SkillDefinition = {
+  id: 'kingdomWars:guardian-aid',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner, registry) =>
+        event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && placeableEquipment(state, owner.seatId, registry).length > 0,
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'card')])],
+    }),
+  ],
+  // 'card' asks for the Equipment, 'receiver' who takes it, 'place' moves it; 'whose' asks who loses a card, 'discard'
+  // which one, and 'discard-own' discards the card he picked of his own.
+  onStep: (state, step, registry) => {
+    const { owner } = step;
+    const me = owner.seatId;
+    if (!isLiving(state, me)) return [];
+    const [picked] = (step.data?.['picked'] as string[] | undefined) ?? [];
+    const pick = (of: 'cards' | 'seats', eligibleIds: string[], next: string, data?: Record<string, unknown>, mayCancel = true): Effect[] =>
+      eligibleIds.length === 0 ? [] : [selectionOf(state, owner, { of, eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, next, data) }, ...(mayCancel ? { onCancel: [] } : {}) })];
+    switch (step.step) {
+      case 'card':
+        return pick('cards', placeableEquipment(state, me, registry).map((c) => c.instanceId), 'receiver');
+      case 'receiver': {
+        const card = ownCards(state, me, true).find((c) => c.instanceId === picked);
+        return card ? pick('seats', freeSlotSeats(state, me, card, registry, { withOwner: true }), 'place', { card: picked }) : [];
+      }
+      case 'place': {
+        const card = step.data?.['card'] as string;
+        return [used(owner, 'placed', picked, card), { kind: 'MoveCardEffect', cardInstanceId: card, toZoneId: equipZoneId(state, picked) }, skillStep(owner, 'whose', { receiver: picked })];
+      }
+      // Its own step, so the distance is read with the Equipment in place.
+      case 'whose': {
+        const receiver = step.data?.['receiver'] as string;
+        const near = livingSeatOrderFrom(state, me).filter((id) => id !== receiver && seatDistance(state, receiver, id, registry) === 1 && ownCards(state, id, true).length > 0);
+        return pick('seats', near, 'discard');
+      }
+      case 'discard': {
+        if (picked === me) return pick('cards', ownCards(state, me, true).map((c) => c.instanceId), 'discard-own', {}, false);
+        const options = seatCardOptions(state, picked, requireZoneOfKind(state.zones, 'discardPile').id, { judgment: false });
+        return [choiceOf(state, owner, { verb: 'discard', targetSeatId: picked, options: options.map((o) => ({ ...o, effects: [used(owner, 'discarded', picked), ...o.effects] })) })];
+      }
+      case 'discard-own':
+        return [used(owner, 'discarded', me), ...discardMoves(state, [picked])];
+      default:
+        throw new Error(`Guardian Aid has no step ${step.step}`);
+    }
+  },
+};
+
+// Crane Wing (formation skill): everyone's distance to the others in his formation is 1 more.
+const craneWing = withFormationCall(
+  {
+    id: 'kingdomWars:crane-wing',
+    modifiers: { distanceTo: (state, ownerSeatId, from, to) => (from !== to && formationMates(state, ownerSeatId).includes(to) ? 1 : 0) },
+  },
+  'row'
+);
+
 // Kingdom Wars Wei skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -152,4 +257,8 @@ export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<
   'zhen-ji': { 洛神: goddessLuo },
   // Dauntless: Yue Jin is new to Kingdom Wars (Identity has no such General).
   'yue-jin': { 骁果: dauntless },
+  // Swift Raid, Grain Supply: they replace Identity's awakened Strategic Pass. Military Farm is unchanged (cleared wording).
+  'deng-ai': { 急袭: swiftRaid, 资粮: grainSupply },
+  // Guardian Aid, Crane Wing: Cao Hong is new to Kingdom Wars (Identity has no such General).
+  'cao-hong': { 护援: guardianAid, 鹤翼: craneWing },
 };

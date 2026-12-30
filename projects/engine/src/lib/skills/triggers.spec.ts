@@ -1,5 +1,5 @@
 import { gatherTriggeredSkills } from './triggers';
-import { ContentRegistry, GameModeDefinition, GeneralDefinition } from '../registry/types';
+import { CardDefinition, ContentRegistry, GameModeDefinition, GeneralDefinition } from '../registry/types';
 import { GameState, Seat } from '../domain/types';
 import { createRng } from '../rng/rng';
 
@@ -111,6 +111,45 @@ describe('gatherTriggeredSkills', () => {
     const late = { point: 'before:DamageEffect' as const, afterSkills: true as const, condition: () => true, effect: () => [] };
     const found = gatherTriggeredSkills(state, registry, stubMode([late, early]), 'before:DamageEffect', {});
     expect(found.map((f) => (f.trigger === early ? 'early' : f.trigger === late ? 'late' : 'skill'))).toEqual(['early', 'skill', 'late']);
+  });
+
+  it('puts a General skill\'s trigger flagged afterSkills behind the other Generals\', before the mode\'s late ones', () => {
+    const general = (id: string, over: object = {}): GeneralDefinition => ({
+      id, kingdom: 'Wei', maxHp: 4, skills: [{ id: `${id}-skill`, triggers: [{ point: 'before:DamageEffect', condition: () => true, effect: () => [], ...over }] }],
+    });
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map([['waits', general('waits', { afterSkills: true })], ['other', general('other')]]) };
+    const state = stateWithSeats([seat('seat-a', 0, 'waits', 'plain'), seat('seat-b', 1, 'other', 'plain')]);
+    const late = { point: 'before:DamageEffect' as const, afterSkills: true as const, condition: () => true, effect: () => [] };
+    const found = gatherTriggeredSkills(state, registry, stubMode([late]), 'before:DamageEffect', {});
+    expect(found.map((f) => (f.trigger === late ? 'mode' : f.owner?.seatId))).toEqual(['seat-b', 'seat-a', 'mode']);
+  });
+
+  it('keeps seat order among the General skills that wait', () => {
+    const general = (id: string, over: object = {}): GeneralDefinition => ({
+      id, kingdom: 'Wei', maxHp: 4, skills: [{ id: `${id}-skill`, triggers: [{ point: 'before:DamageEffect', condition: () => true, effect: () => [], ...over }] }],
+    });
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map([['waits', general('waits', { afterSkills: true })], ['waits-too', general('waits-too', { afterSkills: true })], ['other', general('other')]]) };
+    const state = stateWithSeats([seat('seat-a', 0, 'waits-too', 'plain'), seat('seat-b', 1, 'plain', 'waits'), seat('seat-c', 2, 'waits', 'other'), seat('seat-d', 3, 'other', 'plain')]);
+    const found = gatherTriggeredSkills(state, registry, stubMode(), 'before:DamageEffect', {});
+    expect(found.map((f) => f.owner?.seatId)).toEqual(['seat-c', 'seat-d', 'seat-a', 'seat-b', 'seat-c']);
+  });
+
+  it('puts triggers flagged beforeSkills ahead of every other skill and worn card, Generals before worn cards, behind the mode\'s', () => {
+    const point = 'before:DamageEffect' as const;
+    const trigger = (over: object = {}) => ({ point, condition: () => true, effect: () => [], ...over });
+    const general = (id: string, over: object = {}): GeneralDefinition => ({ id, kingdom: 'Wei', maxHp: 4, skills: [{ id: `${id}-skill`, triggers: [trigger(over)] }] });
+    const worn = (id: string, over: object = {}): [string, CardDefinition] => [id, { id, name: id, category: 'equipment', equipSlot: 'weapon', play: () => [], abilities: { triggers: [trigger(over)] } }];
+    const registry: ContentRegistry = {
+      cards: new Map([worn('blade'), worn('first-blade', { beforeSkills: true })]),
+      generals: new Map([['first', general('first', { beforeSkills: true })], ['other', general('other')]]),
+    };
+    const base = stateWithSeats([seat('seat-a', 0, 'other', 'plain'), seat('seat-b', 1, 'plain', 'first')]);
+    const equip = (seatId: string, definitionId: string): GameState['zones'][number] => ({
+      id: base.seats.find((s) => s.id === seatId)!.equipped.zoneId, kind: 'equip', ownerSeatId: seatId, cards: [{ instanceId: `${seatId}-${definitionId}`, definitionId, suit: 'spade', rank: 2 }],
+    });
+    const state: GameState = { ...base, zones: [equip('seat-a', 'first-blade'), equip('seat-b', 'blade')] };
+    const found = gatherTriggeredSkills(state, registry, stubMode([trigger()]), point, {});
+    expect(found.map((f) => (!f.owner ? 'mode' : f.owner.kind === 'equipment' ? f.owner.cardInstanceId : f.owner.skillId))).toEqual(['mode', 'first-skill', 'seat-a-first-blade', 'other-skill', 'seat-b-blade']);
   });
 
   it('passes the owning seat id and slot to a general trigger, once per holder', () => {

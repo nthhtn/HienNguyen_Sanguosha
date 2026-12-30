@@ -111,6 +111,16 @@ describe('a distance skill tied to one slot', () => {
   });
 });
 
+describe('a distance skill that counts something', () => {
+  it('counts each Farm of a revealed Deng Ai', () => {
+    // seat-b is an ally; seat-d rides Di Lu and seat-c sits opposite, so both are 2 away without the Farm.
+    const withFarms = (stash: ReturnType<typeof card>[]) =>
+      table({ 'seat-d:equip': [card('dl', 'di-lu', 'club', 5)], 'seat-a:stash': stash }, { generals: g('seat-a', 'dian-wei', 'kingdomWars:deng-ai'), kingdoms: { 'seat-b': 'Wei' } });
+    expect(skillOf(decide(withFarms([])))).toBe('EndPhaseAction');
+    expect(skillOf(decide(withFarms([card('f1', 'shan')])))).toBe('assault');
+  });
+});
+
 describe('a distance skill that reaches other seats', () => {
   // Test-only: +1 to everyone's distance to seat-d.
   registry.generals.set('far', { id: 'far', kingdom: 'Qun', maxHp: 4, skills: [{ id: 'far', modifiers: { distanceTo: (_s, _owner, _from, to) => (to === 'seat-d' ? 1 : 0) } }] });

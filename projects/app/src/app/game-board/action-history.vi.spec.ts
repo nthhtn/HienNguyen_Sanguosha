@@ -243,7 +243,9 @@ describe('choices and skills in Vietnamese', () => {
     ])).toEqual(['Người chơi 0 đưa 2 lá bài cho Người chơi 1']);
     expect(vi_([{ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', shows: { kind: 'seat', seatId: 'seat-1' }, reason }])).toEqual(['Người chơi 0 đã chọn Người chơi 1']);
     expect(vi_([{ kind: 'ChoiceMadeEvent', seatId: 'seat-1', verb: 'pick', shows: { kind: 'suit', suit: 'heart' }, reason }])).toEqual(['Người chơi 1 gọi tên ♥']);
-    expect(vi_([{ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', shows: { kind: 'label', text: 'Done' }, reason }])).toEqual(['Người chơi 0 đã chọn Done']);
+    expect(vi_([{ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', shows: { kind: 'label', text: 'Done' }, reason }])).toEqual(['Người chơi 0 đã chọn Xong']);
+    // A label without a translation stays as it is.
+    expect(vi_([{ kind: 'ChoiceMadeEvent', seatId: 'seat-0', verb: 'pick', shows: { kind: 'label', text: 'Unlisted' }, reason }])).toEqual(['Người chơi 0 đã chọn Unlisted']);
   });
 
   it('believing or doubting a claim', () => {

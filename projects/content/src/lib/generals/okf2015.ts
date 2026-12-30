@@ -1,4 +1,5 @@
 import { borrowedCards, usesACard, cardBarredAsSelf, type ContentRegistry, type Effect, type GameState, type PhaseChangedEvent, type PhaseSkippedEvent, type SkillDefinition, type AbilityOwner, type GeneralOwner, type CardPlayedEvent, type DamageDealtEvent, type SkillTrigger, type Target, NO_TOOLS_FLAG } from 'engine';
+import { damageDealtInPlayPhase } from '../shared/playPhase';
 import { abilityKey, actedOn, askAtStep, atStep, type CardStep } from '../shared/steps';
 import { recastEffects } from '../cards/chains';
 import { seatGender } from '../shared/gender';
@@ -660,12 +661,6 @@ export const secure: SkillDefinition = {
 // Fierce Assault (Guo Tu and Pang Ji, may): as their Play Phase begins they draw 2, and this turn their hand limit is the damage
 // they deal in that phase.
 const ASSAULT = (seatId: string) => `fierce-assault:${seatId}`;
-const dealtInPlayPhase = (state: GameState, seatId: string) => {
-  const from = state.log.map((e) => e.kind === 'PhaseChangedEvent' && e.phase === 'Play').lastIndexOf(true);
-  const after = state.log.slice(from + 1);
-  const to = after.findIndex((e) => e.kind === 'PhaseChangedEvent');
-  return (to === -1 ? after : after.slice(0, to)).reduce((sum, e) => sum + (e.kind === 'DamageDealtEvent' && e.damage.source?.kind === 'seat' && e.damage.source.seatId === seatId ? e.damage.amount : 0), 0);
-};
 export const fierceAssault: SkillDefinition = {
   id: 'fierce-assault',
   triggers: [
@@ -676,7 +671,7 @@ export const fierceAssault: SkillDefinition = {
   ],
   modifiers: {
     handLimitBonus: (state, seatId) =>
-      state.turn.ownerSeatId === seatId && state.turn.flags?.[ASSAULT(seatId)] ? dealtInPlayPhase(state, seatId) - state.seats.find((s) => s.id === seatId)!.combinedHp : 0,
+      state.turn.ownerSeatId === seatId && state.turn.flags?.[ASSAULT(seatId)] ? damageDealtInPlayPhase(state, seatId) - state.seats.find((s) => s.id === seatId)!.combinedHp : 0,
   },
 };
 

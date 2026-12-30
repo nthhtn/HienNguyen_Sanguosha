@@ -14,7 +14,9 @@
       "text": "At the end phase of your turn, you can draw three cards, then you stack your character cards."
     }
   ],
-  "synergisticPartners": [],
+  "synergisticPartners": [
+    "Cao Hong 曹洪"
+  ],
   "differenceFromNormal": "The ability description of “Entrenched” has been changed from “flip your character card” to “stack your character cards” to reflect the new execution for \"skip a turn\". Essentially, the ability works the same way.",
   "source": {
     "url": "http://sanguoshaenglish.blogspot.sg/2012/09/cao-ren.html",

@@ -166,7 +166,7 @@ describe('Wiki pages', () => {
 
   it('shows the Strategic Advantage cards with their pack label, and the Treasures tab', async () => {
     const { el, harness } = await open('/wiki/kingdom-wars/equipment');
-    expect(tabLabels(el())).toEqual(['Weapons (12)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
+    expect(tabLabels(el())).toEqual(['Weapons (13)', 'Armors (6)', 'Defensive Mount (3)', 'Offensive Mount (4)', 'Treasures (2)']);
     await harness.navigateByUrl('/wiki/kingdom-wars/equipment?tab=treasures');
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -217,6 +217,15 @@ describe('Wiki pages', () => {
     expect(src('strategic-green-dragon-blade')).toContain('/weapon/green-dragon-blade');
   });
 
+  it('shows Dragon Phoenix with its pack label and its name in place of a picture', async () => {
+    const { el } = await open('/wiki/kingdom-wars/equipment?tab=weapons');
+    const entry = el().querySelector('article.entry[data-id="dragon-phoenix"]')!;
+    expect(entry.querySelector('.expansion-tag')!.textContent).toBe('Formation');
+    expect(entry.querySelector('.badge')!.classList).toContain('on');
+    expect(entry.querySelector('img')).toBeNull();
+    expect(entry.querySelector('.card-art-placeholder')!.textContent!.trim()).toBe('Dragon Phoenix');
+  });
+
   it('shows the pack’s Slash copies as extra ones', async () => {
     const { el } = await open('/wiki/kingdom-wars/basic');
     const sha = el().querySelector('article.entry[data-id="sha"]')!;
@@ -229,7 +238,7 @@ describe('Wiki pages', () => {
   it.each(['basic', 'tools', 'equipment'])('a production build shows no Strategic Advantage card or copy on the %s page', async (page) => {
     const { el } = await open(`/wiki/kingdom-wars/${page}`, true);
     expect(el().textContent).not.toContain('Strategic Advantage');
-    for (const id of ['drowning', 'jade-seal', 'jing-fan']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
+    for (const id of ['drowning', 'jade-seal', 'jing-fan', 'dragon-phoenix']) expect(el().querySelector(`[data-id="${id}"]`)).toBeNull();
     expect(el().querySelector('[data-expansion]')).toBeNull();
   });
 });

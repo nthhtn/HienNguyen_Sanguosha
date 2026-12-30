@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { libraryAddOnPackIds } from 'content';
+import { FEATURE_FLAGS } from '../../feature-flags';
 import { TPipe } from '../../i18n/t.pipe';
 import { RichText } from './rich-text';
 import { SceneCard } from './scene/scene-card';
@@ -15,6 +17,9 @@ import { SceneSeat } from './scene/scene-seat';
 
     <h3>{{ 'rules.allegiance.kindsTitle' | t }}</h3>
     <p>{{ 'rules.allegiance.decided' | t }}</p>
+    @if (hasLords) {
+      <p class="exception"><app-rich key="rules.allegiance.lordException" /></p>
+    }
     <p>{{ 'rules.allegiance.kinds' | t }}</p>
     <app-scene caption="rules.allegiance.kindsCap">
       <div class="scene-row top">
@@ -108,4 +113,7 @@ import { SceneSeat } from './scene/scene-seat';
     </div>
   `,
 })
-export class RulesAllegiance {}
+export class RulesAllegiance {
+  // The exception a Lord makes shows only where the build offers the pack that has Lords.
+  protected readonly hasLords = libraryAddOnPackIds(inject(FEATURE_FLAGS).productionContent).includes('formation');
+}

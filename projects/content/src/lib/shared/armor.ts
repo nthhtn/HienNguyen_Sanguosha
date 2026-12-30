@@ -1,5 +1,5 @@
 import type { ContentRegistry, GameState, SkillTrigger, UsedCard } from 'engine';
-import { activeAbilities } from './abilities';
+import { shaUserIgnoresArmor } from './abilities';
 import { ambushTarget } from './queries';
 import { CardStep, atStep } from './steps';
 
@@ -11,7 +11,7 @@ export function shaIgnoresArmor(state: GameState, step: CardStep, registry: Cont
 }
 
 const cardIgnoresArmor = (state: GameState, card: UsedCard, userSeatId: string, registry: ContentRegistry, targetSeatId?: string) =>
-  card.as === 'sha' && (activeAbilities(state, userSeatId, registry).some((a) => a.modifiers?.ignoresArmor) || (!!targetSeatId && ambushTarget(state, userSeatId, targetSeatId)));
+  card.as === 'sha' && (shaUserIgnoresArmor(state, userSeatId, registry) || (!!targetSeatId && ambushTarget(state, userSeatId, targetSeatId)));
 
 // Armour that stops a Sha at step 2 when `applies` (Black Shield, Wood Armor):
 // the step becomes a logged "no effect" (naming the Sha's user), and the Sha

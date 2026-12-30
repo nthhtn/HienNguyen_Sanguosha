@@ -14,6 +14,8 @@ export type BeatVisual =
   | { kind: 'saved'; seatId: string }
   | { kind: 'reveal'; seatId: string; slot: 'main' | 'deputy' }
   | { kind: 'roleReveal'; seatId: string }
+  | { kind: 'allegiance'; seatId: string }
+  | { kind: 'skillLost'; seatId: string }
   | { kind: 'eliminated'; seatId: string }
   | { kind: 'ability'; seatId: string; abilityId: string }
   | { kind: 'gift'; seatId: string; toSeatId: string; count: number };
@@ -59,6 +61,8 @@ export const BEATS: { [K in EngineEvent['kind']]?: BeatDefinition<Extract<Engine
   SeatSavedEvent: { visual: (e) => ({ kind: 'saved', seatId: e.seatId }) },
   GeneralRevealedEvent: { visual: (e) => ({ kind: 'reveal', seatId: e.seatId, slot: e.slot }) },
   RoleRevealedEvent: { visual: (e) => ({ kind: 'roleReveal', seatId: e.seatId }) },
+  AllegianceChangedEvent: { visual: (e) => ({ kind: 'allegiance', seatId: e.seatId }) },
+  SkillLostEvent: { visual: (e) => ({ kind: 'skillLost', seatId: e.seatId }) },
   MaxHpGrantedEvent: { visual: (e) => ({ kind: 'heal', seatId: e.seatId, amount: e.amount }) },
   SeatEliminatedEvent: { visual: (e) => ({ kind: 'eliminated', seatId: e.seatId }) },
   AbilityUsedEvent: { visual: (e) => ({ kind: 'ability', seatId: e.owner.seatId, abilityId: e.abilityId }) },

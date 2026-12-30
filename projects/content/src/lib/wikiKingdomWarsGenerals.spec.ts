@@ -58,6 +58,112 @@ describe('recordsShown', () => {
   });
 });
 
+describe('Deng Ai of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with his slot tags', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('deng-ai');
+    const dengAi = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'deng-ai')!;
+    expect(dengAi).toMatchObject({ kingdom: 'Wei', maxHp: 4, skillsWorking: true, partners: [], differenceNote: 'Military Farm is the same. Swift Raid and Grain Supply replace the awakened skill.' });
+    expect(dengAi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Military Farm', 'worksAsIdentity', []],
+      ['Swift Raid', 'worksAsKingdomWars', ['mainOnly']],
+      ['Grain Supply', 'worksAsKingdomWars', ['deputyOnly']],
+    ]);
+  });
+});
+
+describe('Cao Hong of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his formation skill tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('cao-hong');
+    const caoHong = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'cao-hong')!;
+    expect(caoHong).toMatchObject({ kingdom: 'Wei', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Cao Ren 曹仁'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(caoHong.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Guardian Aid', 'worksAsKingdomWars', []],
+      ['Crane Wing', 'worksAsKingdomWars', ['formation']],
+    ]);
+  });
+});
+
+describe('Jiang Wei of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-wei');
+    const jiangWei = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-wei')!;
+    expect(jiangWei).toMatchObject({ kingdom: 'Shu', maxHp: 4, gender: 'male', skillsWorking: true, partners: [], differenceNote: "Instigate is the same. Heaven's Cover and Inherited Will replace the awakened skill." });
+    expect(jiangWei.skills.map((s) => [s.name, s.status])).toEqual([
+      ['Instigate', 'worksAsIdentity'],
+      ["Heaven's Cover", 'worksAsKingdomWars'],
+      ['Inherited Will', 'worksAsKingdomWars'],
+    ]);
+  });
+});
+
+describe('Jiang Wan and Fei Yi of the Formation pack', () => {
+  it('are one General, in the Wiki only of a build that shows the pack', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-wan-and-fei-yi');
+    const pair = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-wan-and-fei-yi')!;
+    expect(pair).toMatchObject({ name: 'Jiang Wan & Fei Yi', kingdom: 'Shu', maxHp: 3, gender: 'male', skillsWorking: true, partners: ['Wang Ping 王平'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(pair.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Quiet Growth', 'worksAsKingdomWars', []],
+      ['Keep the Realm', 'worksAsKingdomWars', []],
+    ]);
+  });
+});
+
+describe('Jiang Qin of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('jiang-qin');
+    const jiangQin = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'jiang-qin')!;
+    expect(jiangQin).toMatchObject({ kingdom: 'Wu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Zhou Tai 周泰'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(jiangQin.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Noble Candour', 'worksAsKingdomWars', []],
+      ['Soaring Birds', 'worksAsKingdomWars', ['formation']],
+    ]);
+  });
+});
+
+describe('Xu Sheng of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Ding Feng both ways', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('xu-sheng');
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    const xuSheng = generals.find((g) => g.id === 'xu-sheng')!;
+    expect(xuSheng).toMatchObject({ kingdom: 'Wu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Ding Feng 丁奉'], differenceNote: "His skill is different from Identity's." });
+    expect(xuSheng.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Decoy Walls', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'ding-feng')!.partners).toEqual(['Xu Sheng 徐盛']);
+  });
+});
+
+describe('Yu Ji of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zuo Ci, who is not in the deck yet', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('yu-ji');
+    const yuJi = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'yu-ji')!;
+    expect(yuJi).toMatchObject({ kingdom: 'Qun', maxHp: 3, gender: 'male', skillsWorking: true, partners: ['Zuo Ci 左慈'], differenceNote: "His skill is different from Identity's." });
+    expect(yuJi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Thousand Illusions', 'worksAsKingdomWars', []]]);
+  });
+});
+
+describe('Empress He of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('empress-he');
+    const empressHe = wikiKingdomWarsGenerals(['formation']).find((g) => g.id === 'empress-he')!;
+    expect(empressHe).toMatchObject({ kingdom: 'Qun', maxHp: 3, gender: 'female', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(empressHe.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Poisoned Wine', 'worksAsKingdomWars', []], ['Palace Revolt', 'worksAsKingdomWars', []]]);
+  });
+});
+
+describe('Lord Liu Bei of the Formation pack', () => {
+  it('is in the Wiki only of a build that shows the pack, apart from Liu Bei, his skills tagged', () => {
+    expect(wikiKingdomWarsGenerals().map((g) => g.id)).not.toContain('lord-liu-bei');
+    const generals = wikiKingdomWarsGenerals(['formation']);
+    const lord = generals.find((g) => g.id === 'lord-liu-bei')!;
+    expect(lord).toMatchObject({ name: 'Lord Liu Bei', title: 'Dragon over Shu Han', kingdom: 'Shu', maxHp: 4, gender: 'male', skillsWorking: true, partners: ['Every Shu General'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(lord.skills.map((s) => [s.name, s.status, s.traits])).toEqual([
+      ['Reign of Zhangwu', 'worksAsKingdomWars', ['locked']],
+      ['Bestowed Command', 'worksAsKingdomWars', ['lordSkill', 'locked']],
+      ['Stirring Edict', 'worksAsKingdomWars', ['limited']],
+    ]);
+    expect(generals.find((g) => g.id === 'liu-bei')!.skills.map((s) => s.name)).toEqual(['Benevolence']);
+  });
+});
+
 describe('wikiKingdomWarsGenerals', () => {
   const generals = wikiKingdomWarsGenerals();
   const byId = (id: string) => generals.find((g) => g.id === id)!;

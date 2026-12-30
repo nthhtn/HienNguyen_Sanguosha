@@ -73,6 +73,12 @@ describe('scoreGame survival and synergy', () => {
     expect(scoreGame(withLog(), evenSeatsChallenge).synergySeats).toEqual({ challenger: 1, baseline: 0 });
   });
 
+  it('counts Lord Liu Bei as the Liu Bei he was dealt as', () => {
+    const s = withLog();
+    const lord = { ...s, seats: s.seats.map((x) => (x.id === 'seat-0' ? { ...x, generals: { main: { generalDefinitionId: 'kingdomWars:lord-liu-bei' }, deputy: { generalDefinitionId: 'kingdomWars:guan-yu' } } } : x)) } as unknown as GameState;
+    expect(scoreGame(lord, evenSeatsChallenge).synergySeats).toEqual({ challenger: 1, baseline: 0 });
+  });
+
   it('scores none of these for an unfinished game', () => {
     const score = scoreGame({ ...withLog(), result: null } as unknown as GameState, evenSeatsChallenge);
     expect(score.deaths).toEqual({ challenger: 0, baseline: 0 });

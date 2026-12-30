@@ -28,6 +28,12 @@ export const KINGDOM_WARS_VARIANT_BASE: Readonly<Record<string, string>> = {
   'kingdomWars:resurrection': 'nirvana',
   // Ma Teng's Horsemanship is Ma Chao's: same texts and modifier.
   'kingdomWars:horsemanship': 'horsemanship',
+  // Same bot behaviour as Strategic Pass once awakened: a Farm as Steal.
+  'kingdomWars:swift-raid': 'strategic-pass',
+  // Same bot behaviour as See Through: a black hand card as Wuxie.
+  'kingdomWars:heavens-cover': 'see-through',
+  // Star Gazing under another name: Same texts and bot behaviour as Astrology.
+  'kingdomWars:inherited-will': 'astrology',
 };
 
 // Variants with no Identity counterpart, which therefore have no base entry (and need their own texts and bot support).
@@ -57,6 +63,28 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   // Zou Shi is new in Kingdom Wars: both her skills have no Identity counterpart.
   'kingdomWars:femme-fatale',
   'kingdomWars:impetus-for-conflicts',
+  // Deng Ai's Grain Supply is new in Kingdom Wars: Identity has no skill like it.
+  'kingdomWars:grain-supply',
+  // Cao Hong is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:guardian-aid',
+  'kingdomWars:crane-wing',
+  // Jiang Wan and Fei Yi are new in Kingdom Wars: neither skill has an Identity counterpart.
+  'kingdomWars:quiet-growth',
+  'kingdomWars:keep-the-realm',
+  // Jiang Qin is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:noble-candour',
+  'kingdomWars:soaring-birds',
+  // Xu Sheng's Decoy Walls is new in Kingdom Wars: Identity's Xu Sheng has another skill (Broken Arms).
+  'kingdomWars:decoy-walls',
+  // Yu Ji's Thousand Illusions is new in Kingdom Wars: Identity's Yu Ji has another skill (Bewilder).
+  'kingdomWars:thousand-illusions',
+  // Empress He is new in Kingdom Wars: neither of her skills has an Identity counterpart.
+  'kingdomWars:poisoned-wine',
+  'kingdomWars:palace-revolt',
+  // Lord Liu Bei is new in Kingdom Wars: none of his skills has an Identity counterpart.
+  'kingdomWars:reign-of-zhangwu',
+  'kingdomWars:bestowed-command',
+  'kingdomWars:stirring-edict',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

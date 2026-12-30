@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Action, CardInstance, Seat } from 'engine';
-import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl } from 'content';
+import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, type SkillNote } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
@@ -11,6 +11,7 @@ import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
 import { SiegeMark } from './siege-mark';
+import { LordBadge } from './lord-badge';
 import { AvatarSkill } from './avatar-skills';
 import { PlayingCard } from './playing-card';
 import { CardInfoDialog, CardInfoDialogData } from './card-info-dialog';
@@ -24,7 +25,7 @@ import { SpriteEffect } from './sprite-effect';
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -67,10 +68,14 @@ import { SpriteEffect } from './sprite-effect';
           @if (seat().role; as role) {
             <app-role-badge class="role" [class.flip]="cue()?.roleReveal" [role]="role" />
           }
+          <!-- A Kingdom Wars Lord, from his reveal on. -->
+          @if (seat().generals?.main?.lord) {
+            <app-lord-badge class="role" />
+          }
         </div>
         <div class="generals" [appTutorialAnchor]="anchor.generalInfo(seat().id)" [class.face-down]="seat().faceDown" [class.flip]="cue()?.reveal">
           @if (seat().generals; as generals) {
-            <app-seat-avatar [generals]="generals" [seat]="seat()" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" (useSkill)="useSkill.emit($event)" />
+            <app-seat-avatar [generals]="generals" [seat]="seat()" [skills]="skills()" [gainedSkills]="seat().gainedSkills ?? []" [skillNotes]="skillNotes()" (useSkill)="useSkill.emit($event)" />
           } @else {
             <span class="choosing">{{ 'seat.choosing' | t }}</span>
           }
@@ -359,6 +364,8 @@ export class SeatTile {
   readonly bigKingdom = input(false);
   // Whether the seat is besieged, as content works it out.
   readonly besieged = input(false);
+  // What the game has done to the seat's skills, as content works it out.
+  readonly skillNotes = input<readonly SkillNote[]>([]);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).
   readonly away = input(false);
   protected readonly lured = computed(() => this.away() && !this.seat().eliminated);

@@ -3,7 +3,7 @@ import { registry } from '../generals/skills.testing';
 import { formationMates } from './formation';
 import { besiegersOf } from './kingdom';
 
-// Stand-in formation skills for the specs (not exported from the package), until a real General has one.
+// Stand-in formation skills for the specs (not exported from the package): Crane Wing's effect, and one for a siege.
 
 // Every player outside: +1 distance to the others in its owner's formation.
 export const wing: SkillDefinition = {

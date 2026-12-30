@@ -126,7 +126,7 @@ Checked on 2026-12-28 against the same two sources.
 - **Where:** In the reveal window at the start of your turn, as a choice beside Liu Bei: "Reveal as Lord".
 - **Only a face-down Main General.** If Liu Bei was already revealed before your first turn, the chance is gone.
 - **Only your first turn.** Revealing him later gives the ordinary Liu Bei. A turn lost because you were face down does not use up the chance.
-- **Bots** normally get no reveal window. One opens for a bot on its first turn only, when its face-down Main General has a Lord version.
+- **Bots** normally get no reveal window. With the pack on, one opens for every bot on its first turn while its Main General is face down, so the window itself does not give a future Lord away. A bot without a Lord version reveals nothing in it.
 - **What changes:** The General and his skills. Damage already taken stays, and max HP is worked out again from the Lord's printed HP. For Liu Bei nothing moves, as both are 4 HP.
 - **Secret until it happens:** Only the owner sees that the choice exists.
 
@@ -162,11 +162,11 @@ HP is the printed value. "In game" means an Identity General of that name exists
 | Deng Ai 邓艾 | Đặng Ngải | Wei | 4 | Male | Warrior Gaining Strength | Kiểu nhiên tráng sĩ | Yes |
 | Cao Hong 曹洪 | Tào Hồng | Wei | 4 | Male | Wei's Lucky General | Phúc tướng nước Ngụy | No |
 | Jiang Wei 姜维 | Khương Duy | Shu | 4 | Male | The Dragon's Mantle | Long chi y bát | Yes |
-| Jiang Wan and Fei Yi 蒋琬&费祎 | Tưởng Uyển & Phí Y | Shu | 3 | Male | Pillars of the State | Trụ cột xã tắc | No |
+| Jiang Wan & Fei Yi 蒋琬&费祎 | Tưởng Uyển & Phí Y | Shu | 3 | Male | Pillars of the State | Trụ cột xã tắc | No |
 | Jiang Qin 蒋钦 | Tưởng Khâm | Wu | 4 | Male | As Fair as Qi Xi | Độ lượng như Kỳ Hề | No |
 | Xu Sheng 徐盛 | Từ Thịnh | Wu | 4 | Male | Iron Arm of Jiang Dong | Cánh tay sắt Giang Đông | Yes |
 | Yu Ji 于吉 | Vu Cát | Qun | 3 | Male | The Haunting Spirit | Hồn quanh quẩn bên người | Yes |
-| Empress He 何太后 | Hà Thái hậu | Qun | 3 | Female | The Viper of the Court | Rắn độc lộng quyền | No |
+| Empress He 何太后 | Hà Thái Hậu | Qun | 3 | Female | The Viper of the Court | Rắn độc lộng quyền | No |
 
 **Synergistic Partners:**
 
@@ -174,7 +174,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - Jiang Qin and Zhou Tai.
 - Xu Sheng and Ding Feng.
 - Yu Ji and Zuo Ci, who arrives with Biến.
-- Jiang Wan and Fei Yi with Wang Ping, who arrives with Quyền.
+- Jiang Wan & Fei Yi with Wang Ping, who arrives with Quyền.
 - Deng Ai, Jiang Wei and Empress He have none in the source.
 
 ### Deng Ai (Đặng Ngải)
@@ -189,7 +189,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 
 - **VI:** Kỹ năng Chủ tướng. Tướng này được tính giảm nửa điểm Sinh lực. Bạn có thể dùng một Điền làm Thuận Thủ Khiên Dương.
 - **EN:** Main-only. This General counts half an HP less. You may use a Farm as Steal.
-- **Distance:** Read before the Farm leaves, as with Strategic Pass in Identity. **(call)**
+- **Distance:** Read before the Farm leaves, and the same for Strategic Pass in Identity, which read it after until this part. **(call)** Confirmed for both decks on 2026-12-28.
 
 **Grain Supply (Tư lương, 资粮)** — Deputy-only
 
@@ -236,7 +236,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Star Gazing:** At the start of your turn, look at the top X cards of the draw pile (X is the number of living players, at most 5). Put any of them on top and the rest at the bottom, in any order.
 - **With Zhuge Liang as Main:** The 5 cards need both Generals face up. You get one Star Gazing, not two. **(call)**
 
-### Jiang Wan and Fei Yi (Tưởng Uyển & Phí Y)
+### Jiang Wan & Fei Yi (Tưởng Uyển & Phí Y)
 
 **Quiet Growth (Sinh tức, 生息)**
 
@@ -275,6 +275,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **EN:** When a player of your Kingdom becomes the target of a Sha, you may have them draw 1 card, then discard 1 card.
 - **The discard** is their choice, from hand or equipment, and must be made.
 - **Timing:** Before they are asked for a Shan. Each target of the same Sha is asked about on its own.
+- **A Sha moved to another player** (Da Qiao): The new target becomes its target, so it is asked about too. Confirmed on 2026-12-28.
 
 ### Yu Ji (Vu Cát)
 
@@ -287,10 +288,11 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Cancelling:** The card has been used and has no effect. A Sha still counts toward the turn's limit. A delayed Tool goes to the discard pile. **(call)**
 - **Any user's card** can be cancelled, a friendly Peach or your own card included.
 - **Only target:** It is counted when the card is used. A card aimed at several players never has an only target, even if the others drop out. **(call)**
+- **A Sha moved to another player:** If it had one target, the new one is its only target. Confirmed on 2026-12-28.
 - **Cards with no chosen target:** Peach, Wine, Draw Two and Lightning used on yourself target you. A Peach that rescues targets the dying player. Shan and Wuxie have no target. **(call)**
 - **Before Wuxie:** The question comes first. **(call)**
 
-### Empress He (Hà Thái hậu)
+### Empress He (Hà Thái Hậu)
 
 **Poisoned Wine (Trấm độc, 鸩毒)**
 
@@ -323,6 +325,7 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Losing it** means it leaves your hand and equipment, whoever causes it. Wearing it from your hand is not a loss. Putting it under the Wooden Ox is. **(call)**
 - **Spent as another card or as a cost:** That effect still happens, and the weapon goes to the bottom. **(call)**
 - **Once you are dead** neither part applies.
+- **Another skill wants the same card** (Comity, Evil Hero): Zhangwu takes it first. Confirmed on 2026-12-28.
 
 **Bestowed Command (Thụ việt, 授钺)** — Lord skill, compulsory
 
@@ -361,6 +364,8 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **EN:** When your Sha targets a player, you may make them discard a card. When your Sha brings its target to dying, you take one of their hand cards.
 - **The discard** is their choice, from hand or equipment. It comes before the Shan.
 - **The card you take** is picked unseen, before anyone is asked for a Peach. With an empty hand there is nothing to take. **(call)**
+- **Against Lord Liu Bei:** You take the card before he is asked about Stirring Edict. Confirmed on 2026-12-28.
+- **A Sha moved to another player** (Da Qiao): Both effects count the new target. Confirmed on 2026-12-28.
 - **In the deck** whenever the pack is ticked, even with no Lord. Anyone may wear it.
 
 ## How it is built
@@ -372,9 +377,9 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
    - Dealing a ticked pack's Generals in Guozhan, and counting them for the seat limit.
    - Slot-only skills, the half-HP cost, sieges, formation skills and the formation call, tested with stand-in Generals.
    - The `add-general` skill learns Kingdom Wars packs, including how a record is made without the old crawl.
-2. **Generals:** The 8, one commit each, with bots, Vietnamese and films. Pictures and voices may be missing.
+2. **Generals:** The 8, one commit each, with bots and Vietnamese. Pictures and voices may be missing.
 3. **Lord:** The Lord rules, Lord Liu Bei and Dragon Phoenix. If it grows too large, the Lord rules go first in a pull request of their own.
-4. **Finishing:** Rules page, missing art and voices, bot-only runs, a look in the running app, native Vietnamese review.
+4. **Finishing:** Rules page, preview films (moved here on 2026-12-28), missing art and voices, bot-only runs, a look in the running app, native Vietnamese review.
 
 ### Engine and content
 
@@ -436,11 +441,27 @@ Confirmed by the developer on 2026-12-28, the **(call)** points in this section 
 - **Nothing else moved:** The same seed without the pack gives the same game as before.
 - **Whole games:** Bot-only games with the pack, alone and with Strategic Advantage, finish at every table size.
 
+## Settled while building the Lord
+
+Points the design left open or put otherwise, as they are built (2026-12-30).
+
+- **First turn:** An extra turn before the first normal one counts as the first.
+- **Dragon Phoenix:**
+  - It asks for the discard after the Generals' skills of that moment, so a card drawn with Decoy Walls may be the one discarded.
+  - It takes a hand card only when the Sha's own damage brings the target to dying, not a later loss of HP.
+- **Reign of Zhangwu** still takes the weapon while he is dying. He draws before his other General's skill acts.
+- **Stirring Edict** is asked after every other skill of that moment. With Pang Tong as Deputy, Resurrection comes first, and if it is used the Edict is kept.
+- **A lost skill** stays lost for the rest of the game, even if the same General gains it again.
+- **Skills used from a face-down General:** The Banner strengthens them from the reveal on. A fully face-down Guan Yu is offered red cards only, as he shows no Kingdom yet.
+- **A member who outlives the Lord** counts as an Ambitionist in Profiles. Lord Liu Bei is a General of his own there.
+- **Used tag:** Only Stirring Edict has it. Older once per game skills show none.
+
 ## Art and voices needed
 
-- **Pictures:** Cao Hong, Jiang Wan and Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
+- **Pictures:** Cao Hong, Jiang Wan & Fei Yi, Jiang Qin, Empress He, Lord Liu Bei and Dragon Phoenix.
 - **Reused:** The other four Generals have an Identity portrait.
 - **Voices:** A death cry for each new General. Without one, the Kingdom's cry plays.
+- **State on 2026-12-30:** The six pictures are still missing. Cao Hong, Jiang Qin, Xu Sheng and Empress He have their voices; Jiang Wan & Fei Yi and Lord Liu Bei have none.
 
 ## Left to the builder
 

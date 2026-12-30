@@ -13,6 +13,7 @@ import { isAway } from '../domain/away';
 import { isInPlay } from '../domain/inPlay';
 import { playableCards, usableHandCards } from './usableCards';
 import { allianceGiftPick } from './allianceGift';
+import { canBecomeLord } from './lord';
 
 export function getLegalTargets(state: GameState, seatId: string): Target[] {
   return state.seats
@@ -144,11 +145,15 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
     return (handZone?.cards ?? []).map((card) => ({ kind: 'DiscardCardAction' as const, seatId, cardInstanceId: card.instanceId }));
   }
 
-  // The Start window: confirm which hidden Generals to reveal (none is allowed), then Start begins.
-  if (state.phase === 'Start' && state.turn.startWindow) return [{ kind: 'ConfirmRevealsAction', seatId, slots: [] }];
+  // The Start window: confirm which hidden Generals to reveal (none is allowed), then Start begins. The plain template
+  // comes first (a timeout takes it), then the one that makes the Main General the Lord.
+  if (state.phase === 'Start' && state.turn.startWindow) {
+    const reveal: Action = { kind: 'ConfirmRevealsAction', seatId, slots: [] };
+    return registry && canBecomeLord(state, seatId, registry) ? [reveal, { ...reveal, slots: ['main'], asLord: true }] : [reveal];
+  }
 
   // Besides the Start window and a Discard over the limit (above), only the Play phase waits for the turn owner; every other phase passes on its own.
-  if (state.phase !== 'Play') return [];
+  if (state.phase !== 'Play' || state.turn.playPhaseOver) return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
   for (const card of playableCards(state, seatId)) {
     if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
@@ -376,7 +381,8 @@ function acceptedOf(pool: CardInstance[], state: GameState, seatId: string, conv
 
 // The cards `seatId` may use for `conversion` in a play at `targets`: those
 // whose leaving still leaves the targets legal (a worn horse or Crossbow the
-// play needs can't be the card used).
+// play needs can't be the card used). A card of the stash is read in its place:
+// the targets are chosen before it leaves, so what it does there still counts.
 export function playConversionCards(state: GameState, seatId: string, conversion: Conversion, targets: Target[], registry: ContentRegistry): CardInstance[] {
   const handVia = conversionVia(conversion, state, seatId, registry);
   const under = underTreasureIds(state, seatId);
@@ -388,7 +394,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
     // A hand card for a pick of several: the pick is read with the hand as it
     // is (Sky Scorcher's "last hand cards"); a worn card must not be needed.
     if (pick && !wornIds.has(card.instanceId) && targets.length > 0) return fitsPick(pick, targets);
-    const without: GameState = { ...state, zones: state.zones.map((z) => ({ ...z, cards: z.cards.filter((c) => c.instanceId !== card.instanceId) })) };
+    const without: GameState = conversion.from === 'stash' ? state : { ...state, zones: state.zones.map((z) => ({ ...z, cards: z.cards.filter((c) => c.instanceId !== card.instanceId) })) };
     if (pick) return targetsAllowed(without, seatId, '', conversion.as, targets, registry, via);
     return legalTargetListsFor(without, seatId, '', conversion.as, registry, via).some((t) => sameValue(t, targets));
   });

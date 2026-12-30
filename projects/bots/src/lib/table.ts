@@ -1,5 +1,6 @@
 import type { ContentRegistry, GameState, GeneralSlot, Seat } from 'engine';
 import { anyRevealed, isInPlay } from 'engine';
+import type { DangerRating } from './danger';
 import { isAlly } from './helpers';
 
 // Reading the table: forces, the leading force, each seat's relation to the bot and a seat's danger.
@@ -72,13 +73,13 @@ export function relationOf(view: GameState, me: Seat, other: Seat): Relation {
 }
 
 // Rule 4: a seat's danger is the summed danger of its revealed Generals; a hidden General counts 0.
-// `danger` rates one General in its slot (Task 4's generalDanger); `registry` is passed for it.
+// `danger` rates one General in its slot, held by this seat (generalDanger).
 export function seatDanger(
-  _view: GameState, seat: Seat, _registry: ContentRegistry, danger: (generalId: string, slot?: GeneralSlot) => number,
+  view: GameState, seat: Seat, _registry: ContentRegistry, danger: DangerRating,
 ): number {
   if (!seat.generals) return 0;
   const { main, deputy } = seat.generals;
-  const worth = (g: typeof deputy, slot: GeneralSlot) => (g?.revealed ? danger(g.generalDefinitionId, slot) : 0);
+  const worth = (g: typeof deputy, slot: GeneralSlot) => (g?.revealed ? danger(g.generalDefinitionId, slot, { view, seat }) : 0);
   return worth(main, 'main') + worth(deputy, 'deputy');
 }
 
@@ -93,7 +94,7 @@ export function isDangerous(score: number): boolean {
 // more than friends. With no leading force there are no truce partners and today's rule stands (non-allies
 // at least as many as allies).
 export function massAttackWorthIt(
-  view: GameState, me: Seat, registry: ContentRegistry, danger: (generalId: string) => number,
+  view: GameState, me: Seat, registry: ContentRegistry, danger: DangerRating,
 ): boolean {
   const others = view.seats.filter((s) => s.id !== me.id && isInPlay(s));
   if (!leadingForceOf(view)) {

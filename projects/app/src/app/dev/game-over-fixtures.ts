@@ -58,6 +58,18 @@ export const GAME_OVER_CASES: Record<string, GameOverCase> = {
     ],
     result: res({ winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2'] }),
   },
+  // The Lord died: his members who still lived became Ambitionists, one of whom won. The one dead before him lost with the Kingdom.
+  'lord-fell': {
+    title: 'preview.over-lord-fell.title',
+    seats: [
+      seat(0, 'Shu', 'ambitionist', 'kingdomWars:guan-yu', 'kingdomWars:zhang-fei', false),
+      seat(1, 'Shu', 'kingdom', 'kingdomWars:lord-liu-bei', 'kingdomWars:zhao-yun', true),
+      seat(2, 'Shu', 'ambitionist', 'kingdomWars:ma-chao', 'kingdomWars:huang-zhong', true),
+      seat(3, 'Shu', 'kingdom', 'kingdomWars:zhuge-liang', 'kingdomWars:pang-tong', true),
+      seat(4, 'Wei', 'kingdom', 'kingdomWars:cao-cao', 'kingdomWars:sima-yi', true),
+    ],
+    result: res({ winningSeatIds: ['seat-0'], losingSeatIds: ['seat-1', 'seat-2', 'seat-3', 'seat-4'] }),
+  },
   'lone': {
     title: 'preview.over-lone.title',
     seats: [
