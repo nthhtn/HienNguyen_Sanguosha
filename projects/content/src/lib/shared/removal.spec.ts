@@ -107,6 +107,45 @@ describe('removeGeneral', () => {
     expect(s.log.some((e) => e.kind === 'SeatDyingEvent' || e.kind === 'SeatSavedEvent')).toBe(false);
   });
 
+  // Zou Shi turned Zhou Tai face down with his cards still on him, at 0 HP. His reveal completes a pair, and its reward
+  // is taken before he leaves: what counts is his HP then, not when the removal was decided.
+  const hiddenZhouTai = (): GameState => {
+    const start = { ...make(kw('zhou-tai'), kw('jiang-qin'), { revealed: false, hp: 0, cards: { 'seat-b:pile': pile } }), rules: { partnerReward: true } };
+    const asked = removeFrom(h.run(start, [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'deputy' }]), 'main');
+    expect(asked.pendingChoice!.reason).toEqual({ kind: 'partner-reward' });
+    expect(ids(asked, 'seat-b:pile')).toEqual(['p1', 'p2', 'p3']);
+    return asked;
+  };
+
+  it('does not ask for a rescue when the reveal healed a face-down Zhou Tai above 0 HP', () => {
+    // Refusing Death may discard one of its cards as he recovers: not this time.
+    const s = h.decline(h.choose(hiddenZhouTai(), 'recover'));
+    expect(seatB(s).generals!.main.removed).toBe(kw('zhou-tai'));
+    expect(hp(s, 'seat-b')).toBe(1);
+    expect(ids(s, 'seat-b:pile')).toEqual([]);
+    expect(ids(s, 'discardPile')).toEqual(['p1', 'p2', 'p3']);
+    expect(s.pendingResponse).toBeNull();
+    expect(s.log.some((e) => e.kind === 'SeatDyingEvent' || e.kind === 'SeatSavedEvent')).toBe(false);
+  });
+
+  it('asks for a rescue when the reveal of a face-down Zhou Tai gave no heal', () => {
+    const s = h.choose(hiddenZhouTai(), 'draw');
+    expect(ids(s, 'seat-b:pile')).toEqual([]);
+    expect(s.pendingResponse).toMatchObject({ reason: { kind: 'dying', seatId: 'seat-b' } });
+  });
+
+  it('discards, then asks for the rescue, before anything queued behind the removal', () => {
+    const start = make(kw('zhou-tai'), FILLER, { hp: 0, cards: { 'seat-b:pile': pile } });
+    const s = h.run(start, [...removeGeneral(start, 'seat-b', 'main', registry), { kind: 'DrawCardsEffect', seatId: 'seat-a', count: 1 }]);
+    expect(s.log.map((e) => e.kind)).toEqual(['GeneralRemovedEvent', 'CardMovedEvent', 'CardMovedEvent', 'CardMovedEvent', 'SeatDyingEvent']);
+    expect(ids(h.pass(s), 'seat-a:hand')).toHaveLength(1);
+  });
+
+  it('only reveals and removes: the mode settles the rest as the General leaves', () => {
+    const start = make(kw('zhou-tai'), FILLER, { revealed: false, hp: 0, cards: { 'seat-b:pile': pile } });
+    expect(removeGeneral(start, 'seat-b', 'main', registry).map((e) => e.kind)).toEqual(['RevealGeneralEffect', 'RemoveGeneralEffect']);
+  });
+
   it('does not ask a waiting question of the removed General', () => {
     const start = table({ drawPile: deck }, { generals: { 'seat-b': ['t-sender', 't-waiter'], 'seat-c': [FILLER, 'filler-dong-zhuo', false] } });
     const asked = h.run(start, [{ kind: 'RevealGeneralEffect', seatId: 'seat-c', slot: 'main' }]);

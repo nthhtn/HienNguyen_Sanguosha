@@ -22,6 +22,7 @@ import { threatenEmperorAsk } from '../cards/threaten-emperor';
 import { isAmbitionist } from '../shared/kingdom';
 import { lordDeathTrigger, lordRevealTrigger } from './lordTriggers';
 import { draw, heal, isHurt } from '../shared/skills';
+import { generalRemovedTrigger } from '../shared/removal';
 import { areSynergisticPartners } from '../synergisticPartners';
 
 // Public export, kept here for existing importers.
@@ -344,5 +345,6 @@ export const guozhanMode: GameModeDefinition = {
     spareDealTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
+    generalRemovedTrigger,
   ],
 };
