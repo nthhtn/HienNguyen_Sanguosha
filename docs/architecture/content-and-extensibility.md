@@ -144,6 +144,21 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`formation.spec.ts`** plays seeded games with 24 stand-in Generals beside the real ones, and requires calls, joins, refusals, sieges and a paid half HP to happen.
   - **`kingdomWars.spec.ts`** seats each of the 8 in every slot its skills need until each skill has worked, and all 8 at one table.
 
+### Soldiers and removing a General
+
+The Thế pack (`momentum`) removes Generals. What it does in play is in [the rules engine](rules-engine.md#removing-a-general). Spec: [Thế (Momentum) pack](../superpowers/specs/2026-12-30-momentum-pack-design.md).
+
+- **Soldiers.** `SOLDIERS` ([soldiers.ts](../../projects/content/src/lib/soldiers.ts)) holds 8 `GeneralDefinition`s marked `soldier`, one for each Kingdom and gender.
+  - They have no skills, no data file and 0 HP. Code that shows a Soldier's 0 HP forgot `printedGeneralId`.
+  - `generalPool` leaves them out, so they are never dealt, and the Wiki does not list them.
+  - `soldierName` gives the name in both languages.
+- **`removeGeneral(state, seatId, slot, registry, abilityId?)`** (`shared/removal.ts`) is the one way for a skill to remove a General.
+  - Queue what it returns. It is empty when there is nothing to remove: A Lord, a Soldier, an empty place or a player out of play.
+  - `abilityId` names the skill in the Action History.
+- **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
+- **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
+- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen.
+
 ### Adding a Lord General
 
 A Lord General replaces an ordinary Main General as that General is revealed on its player's first turn. The Lord rules are in the engine and the mode and name no General, so a new Lord is a record and its skills.
