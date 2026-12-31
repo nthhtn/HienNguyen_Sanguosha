@@ -1,6 +1,6 @@
 import { buildContentRegistry } from 'content';
 import { redactStateForSeat, resolve } from 'engine';
-import type { CardInstance, EngineEvent, GameModeDefinition, GameState } from 'engine';
+import type { CardInstance, EngineEvent, GameModeDefinition, GameState, GeneralInstance } from 'engine';
 import { foldEvent } from './displayed-state';
 
 const card = (instanceId: string, definitionId = 'shan', rank = 1): CardInstance => ({ instanceId, definitionId, suit: 'heart', rank });
@@ -298,5 +298,50 @@ describe('foldEvent', () => {
     const discarded = foldEvent(filed, target.log[1], target);
     expect(zone(discarded, 'a:stars').cards).toEqual([]);
     expect(zone(discarded, 'discardPile').cards).toEqual([x]);
+  });
+});
+
+describe('foldEvent with a removed General', () => {
+  const faceDown = { generalDefinitionId: 'd', revealed: false };
+  const soldier = { generalDefinitionId: 's', revealed: true, removed: 'd' };
+  const main = { generalDefinitionId: 'm', revealed: false };
+  const withGenerals = (deputy: GeneralInstance, mainGeneral: GeneralInstance = main): GameState => {
+    const state = fourSeats();
+    return { ...state, seats: state.seats.map((s) => (s.id === 'b' ? { ...s, generals: { main: mainGeneral, deputy } } : s)) };
+  };
+  const reveal = (slot: 'main' | 'deputy'): EngineEvent => ({ kind: 'GeneralRevealedEvent', seatId: 'b', slot });
+  const removal: EngineEvent = { kind: 'GeneralRemovedEvent', seatId: 'b', slot: 'deputy', generalId: 'd' };
+  const generalsOf = (state: GameState) => state.seats[1].generals!;
+
+  it('shows the General face up on his reveal, then the Soldier on his removal', () => {
+    const target = withGenerals(soldier);
+    const afterReveal = foldEvent(withGenerals(faceDown), reveal('deputy'), target);
+    expect(generalsOf(afterReveal).deputy).toEqual({ generalDefinitionId: 'd', revealed: true });
+    expect(generalsOf(foldEvent(afterReveal, removal, target)).deputy).toEqual(soldier);
+  });
+
+  it('names the removed General when the board had only his card back', () => {
+    const target = withGenerals(soldier);
+    const shown = foldEvent(withGenerals({ generalDefinitionId: 'hidden', revealed: false }), reveal('deputy'), target);
+    expect(generalsOf(shown).deputy).toEqual({ generalDefinitionId: 'd', revealed: true });
+  });
+
+  it('leaves the other slot as it was when the Main is revealed', () => {
+    const target = withGenerals(soldier, { ...main, revealed: true });
+    for (const deputy of [faceDown, { generalDefinitionId: 'hidden', revealed: false }]) {
+      const next = foldEvent(withGenerals(deputy), reveal('main'), target);
+      expect(generalsOf(next)).toEqual({ main: { ...main, revealed: true }, deputy });
+    }
+  });
+
+  it('keeps a Soldier already shown when the Main is revealed later', () => {
+    const target = withGenerals(soldier, { ...main, revealed: true });
+    expect(generalsOf(foldEvent(withGenerals(soldier), reveal('main'), target)).deputy).toEqual(soldier);
+  });
+
+  it('copies only its own slot on a removal', () => {
+    const target = withGenerals(soldier, { ...main, revealed: true });
+    const next = foldEvent(withGenerals({ ...faceDown, revealed: true }), removal, target);
+    expect(generalsOf(next)).toEqual({ main, deputy: soldier });
   });
 });

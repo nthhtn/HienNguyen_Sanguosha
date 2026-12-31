@@ -14,6 +14,8 @@ export interface GeneralInfoDialogData {
   generalDefinitionId: string;
   // The id whose picture shows, when it is not the General's own (Lü Bu's form in Hulao Gate).
   portraitId?: string;
+  // The General a Soldier stands in for.
+  removedGeneralId?: string;
   // Skills this seat holds on this General besides the printed ones (gained in a mode), shown after them.
   gainedSkillIds?: readonly string[];
   // What the game has done to this General's skills in this seat (strengthened, used, lost).
@@ -31,6 +33,9 @@ export interface GeneralInfoDialogData {
       <div class="details">
         @if (display?.title; as title) {
           <div class="title">{{ title }}</div>
+        }
+        @if (removedName; as removed) {
+          <p class="stands-in">{{ 'general.standsInFor' | t: { general: removed } }}</p>
         }
         @if (skills.length) {
           <ul class="skills">
@@ -57,6 +62,7 @@ export interface GeneralInfoDialogData {
     .skills { padding-left: 1.1em; margin: 0; }
     .skills li { margin-bottom: 6px; }
     .skills li.not-in-game, .skills li.lost { opacity: 0.6; }
+    .stands-in { margin: 0 0 8px; }
     .added { display: block; margin-top: 2px; }
     .empty { color: #666; }
     @media (max-width: 480px) { .content { flex-direction: column; align-items: center; } }
@@ -72,4 +78,7 @@ export class GeneralInfoDialog {
     this.i18n.locale()
   );
   protected readonly name = this.display?.name ?? generalDisplayName(this.data.generalDefinitionId, this.i18n.translator);
+  protected readonly removedName = this.data.removedGeneralId
+    ? (generalDisplayData(this.data.removedGeneralId, this.i18n.locale())?.name ?? generalDisplayName(this.data.removedGeneralId, this.i18n.translator))
+    : null;
 }

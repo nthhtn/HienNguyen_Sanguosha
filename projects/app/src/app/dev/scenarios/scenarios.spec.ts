@@ -33,9 +33,17 @@ describe('dev scenarios', () => {
     expect({ id, botDue }).toEqual({ id, botDue: scenario.botDue === true });
   });
 
-  it('Play Board has its nine scenarios, three for the phone board, one for an Identity table and one with a Kingdom Wars Lord', () => {
+  it('Play Board has its ten scenarios, three for the phone board, one for an Identity table, one with a Kingdom Wars Lord and one with a Soldier', () => {
     const ids = SCENARIOS.filter((s) => s.group === 'Play Board').map((s) => s.id);
-    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12', 'identity-board', 'lord-board']);
+    expect(ids).toEqual(['play-own-turn', 'play-other-turn', 'play-equipment', 'play-six-seats', 'phone-4', 'phone-8', 'phone-12', 'identity-board', 'lord-board', 'soldier-board']);
+  });
+
+  it('the Soldier board scenario has a removed Deputy at seat 1, with a skill gained in that place', () => {
+    const state = (findScenario('soldier-board') as BoardScenario).build(registry);
+    const seat = state.seats[1];
+    expect(state.seats).toHaveLength(4);
+    expect(seat.generals!.deputy).toMatchObject({ removed: 'kingdomWars:zhang-liao', revealed: true });
+    expect(seat.gainedSkills).toEqual([{ slot: 'deputy', skillId: 'kingdomWars:benevolence' }]);
   });
 
   it('the Identity board scenario is an Identity game: your own role, the Lord\'s public and the rest hidden from you', () => {

@@ -1,4 +1,4 @@
-import { AllegianceChangedEvent, CardInstance, CardZone, ChoiceMadeEvent, ContentRegistry, EngineEvent, findSkill, Player, Seat, UsedCard } from 'engine';
+import { AllegianceChangedEvent, CardInstance, CardZone, ChoiceMadeEvent, ContentRegistry, EngineEvent, findSkill, Player, printedGeneralId, Seat, UsedCard } from 'engine';
 import { baseSkillId, cardDisplayData, equipSlotOf, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
 import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, kingdomDisplayName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
@@ -53,10 +53,12 @@ export function actionHistory(
   // A pick waiting for its card's move, which says what was picked.
   let picked: ChoiceMadeEvent | null = null;
   const cards = (n: number) => tr(n === 1 ? 'history.cards.one' : 'history.cards.other', { n });
-  // The General in `slot` of a seat, by name, when the viewer can see it.
+  const nameOfGeneral = (id: string): string => generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr);
+  // The General dealt to `slot` of a seat, by name, when the viewer can see it: a removed one, not his Soldier.
   const generalIn = (seatId: string, slot: 'main' | 'deputy'): string | null => {
-    const id = seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
-    return id && id !== 'hidden' ? (generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr)) : null;
+    const general = seats.find((s) => s.id === seatId)?.generals?.[slot];
+    const id = general && printedGeneralId(general);
+    return id && id !== 'hidden' ? nameOfGeneral(id) : null;
   };
   // A seat that holds one General and no Deputy (an Identity pick), as the viewer's seats show it:
   // a pick still masked during selection keeps that shape. Without seats, the Guozhan pair.
@@ -317,6 +319,11 @@ export function actionHistory(
         } else {
           action(tr(event.slot === 'main' ? 'history.revealedMain' : 'history.revealedDeputy', { seat }));
         }
+        break;
+      }
+      case 'GeneralRemovedEvent': {
+        const params = { seat: name(event.seatId), general: nameOfGeneral(event.generalId) };
+        action(event.abilityId ? tr('history.generalRemovedBy', { ...params, ability: abilityDisplayName(event.abilityId, tr) }) : tr('history.generalRemoved', params));
         break;
       }
       case 'AllegianceChangedEvent':

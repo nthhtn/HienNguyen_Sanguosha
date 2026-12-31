@@ -79,6 +79,17 @@ describe('SeatDetailsDialog', () => {
     }
   });
 
+  it('shows a Soldier, whom he stands in for, and tells the General window', () => {
+    const soldier = { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:zhang-liao' };
+    const { el, open } = render(state(revealed({ generals: { main: { generalDefinitionId: 'cao-cao', revealed: true }, deputy: soldier } })));
+    const deputy = el.querySelector('.general[data-slot="deputy"]')!;
+    expect(deputy.querySelector('.general-name')!.textContent!.trim()).toBe('Soldier');
+    expect(deputy.querySelector('.stands-in')!.textContent!.trim()).toBe('Stands in for Zhang Liao, who was removed.');
+    expect(el.querySelector('.general[data-slot="main"] .stands-in')).toBeNull();
+    (deputy.querySelector('button.open-general') as HTMLButtonElement).click();
+    expect(open).toHaveBeenCalledWith(GeneralInfoDialog, expect.objectContaining({ data: expect.objectContaining({ generalDefinitionId: soldier.generalDefinitionId, removedGeneralId: 'kingdomWars:zhang-liao' }) }));
+  });
+
   it('opens the General info window from a revealed General', () => {
     const { el, open } = render(state(revealed()));
     (el.querySelector('.general[data-slot="main"] button.open-general') as HTMLButtonElement).click();

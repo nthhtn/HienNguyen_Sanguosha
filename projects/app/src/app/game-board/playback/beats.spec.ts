@@ -26,6 +26,7 @@ describe('planBeat', () => {
     ['SeatDyingEvent', { kind: 'SeatDyingEvent', seatId: 'seat-1' }, 900, 'dying'],
     ['SeatSavedEvent', { kind: 'SeatSavedEvent', seatId: 'seat-1' }, 300, 'saved'],
     ['GeneralRevealedEvent', { kind: 'GeneralRevealedEvent', seatId: 'seat-1', slot: 'main' }, 700, 'reveal'],
+    ['GeneralRemovedEvent', { kind: 'GeneralRemovedEvent', seatId: 'seat-1', slot: 'deputy', generalId: 'zhen-ji' }, 700, 'reveal'],
     ['RoleRevealedEvent', { kind: 'RoleRevealedEvent', seatId: 'seat-1', onDeath: true }, 700, 'roleReveal'],
     ['AllegianceChangedEvent', { kind: 'AllegianceChangedEvent', seatId: 'seat-1', allegiance: 'ambitionist' }, 700, 'allegiance'],
     ['SkillLostEvent', { kind: 'SkillLostEvent', seatId: 'seat-1', slot: 'main', skillId: 'x' }, 700, 'skillLost'],
@@ -88,4 +89,8 @@ describe('planBeat', () => {
     const beat = planBeat({ kind: 'ResponsePassedEvent', seatId: 'seat-1', pendingResponseId: 'p', allowedCardIds: ['shan', 'x'] }, 0, context());
     expect(beat.visual).toEqual({ kind: 'pass', seatId: 'seat-1', cardId: 'shan' });
   });
+});
+
+it('shows a removed General’s place turning over, as a reveal does', () => {
+  expect(planBeat({ kind: 'GeneralRemovedEvent', seatId: 'seat-1', slot: 'deputy', generalId: 'zhen-ji' }, 0, context()).visual).toEqual({ kind: 'reveal', seatId: 'seat-1', slot: 'deputy' });
 });

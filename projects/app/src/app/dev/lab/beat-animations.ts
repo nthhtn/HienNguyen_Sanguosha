@@ -1,5 +1,5 @@
 import { CardInstance, GameState, Phase, UsedCard, moveCard } from 'engine';
-import { generalDisplayData } from 'content';
+import { generalDisplayData, soldierIdFor } from 'content';
 import { setHp } from '../recipe';
 import { LabAnimation, LabParamValue, drawPileTop, numberParam, seatParam, withEvents } from './lab-animation';
 
@@ -140,6 +140,29 @@ export const BEAT_ANIMATIONS: LabAnimation[] = [
       const slot = p['slot'] as 'main' | 'deputy';
       return withEvents(t, [{ kind: 'GeneralRevealedEvent', seatId: seat(p, 'seat'), slot }], (s) =>
         update(s, seat(p, 'seat'), (x) => ({ ...x, generals: x.generals && { ...x.generals, [slot]: { ...x.generals[slot], revealed: true } } }))
+      );
+    },
+  }),
+  beat({
+    id: 'beat-removal',
+    title: 'preview.beat-removal.title',
+    description: 'preview.beat-removal.description',
+    params: [
+      seatParam('seat', 'preview.param.seat', 'seat-1'),
+      { key: 'slot', label: 'preview.param.general', kind: 'slot', default: 'deputy' },
+    ],
+    // A General is face up when he is removed.
+    before: (b, p) => {
+      const slot = p['slot'] as 'main' | 'deputy';
+      return update(b, seat(p, 'seat'), (x) => ({ ...x, generals: x.generals && { ...x.generals, [slot]: { ...x.generals[slot], revealed: true } } }));
+    },
+    play: (t, p) => {
+      const slot = p['slot'] as 'main' | 'deputy';
+      const { kingdom, generals } = t.seats.find((x) => x.id === seat(p, 'seat'))!;
+      const generalId = generals![slot]!.generalDefinitionId;
+      const soldier = { generalDefinitionId: soldierIdFor({ kingdom: kingdom as 'Wei' | 'Shu' | 'Wu' | 'Qun' }), revealed: true, removed: generalId };
+      return withEvents(t, [{ kind: 'GeneralRemovedEvent', seatId: seat(p, 'seat'), slot, generalId }], (s) =>
+        update(s, seat(p, 'seat'), (x) => ({ ...x, generals: x.generals && { ...x.generals, [slot]: soldier } }))
       );
     },
   }),

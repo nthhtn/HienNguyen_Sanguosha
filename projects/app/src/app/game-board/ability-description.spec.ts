@@ -250,3 +250,17 @@ describe('describeArrangement', () => {
     expect(describeArrangement(s, 'seat-1', [])).toBeNull();
   });
 });
+
+it('an ask of a removed General’s skill still shows that General', () => {
+  const pendingChoice: PendingChoice = {
+    id: 'ask', seatId: 'seat-0', verb: 'use',
+    reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'deputy', skillId: 'x' }, abilityId: 'x' },
+    options: [{ id: 'use', shows: { kind: 'use' }, effects: [] }, { id: 'decline', shows: { kind: 'decline' }, effects: [] }],
+  };
+  const seats: GameState['seats'] = [{
+    id: 'seat-0', index: 0, kingdom: 'Wei', combinedHp: 3, maxCombinedHp: 3, eliminated: false,
+    generals: { main: { generalDefinitionId: 'guan-yu', revealed: true }, deputy: { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:zhang-liao' } },
+    hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
+  }];
+  expect(describeAsk({ ...state({ pendingChoice }), seats }, 'seat-0', asked)).toMatchObject({ generalId: 'kingdomWars:zhang-liao' });
+});

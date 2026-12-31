@@ -175,3 +175,15 @@ describe('SeatAvatar art sets', () => {
     expect(src(half(el, 'main'))).toBe('/images/generals/special/hidden.jpg');
   });
 });
+
+it('shows a Soldier by name, and tells the details window whom he stands in for', async () => {
+  const el = render({
+    main: { generalDefinitionId: 'guan-yu', revealed: true },
+    deputy: { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:zhang-liao' },
+  });
+  expect(half(el, 'deputy').querySelector('.caption')!.textContent!.trim()).toBe('Soldier');
+  half(el, 'deputy').click();
+  await new Promise((r) => setTimeout(r));
+  expect(document.querySelector('.cdk-overlay-container app-general-info-dialog')!.textContent).toContain('Stands in for Zhang Liao, who was removed.');
+  document.querySelector('.cdk-overlay-container')?.replaceChildren();
+});

@@ -85,6 +85,9 @@ interface CardSection {
                   </span>
                 </button>
               }
+              @if (g.removedName; as removed) {
+                <p class="stands-in">{{ 'general.standsInFor' | t: { general: removed } }}</p>
+              }
               @if (g.form; as form) {
                 <p class="form">{{ 'seat.form' | t: { form: form } }}</p>
               }
@@ -155,7 +158,7 @@ interface CardSection {
   styles: `
     /* Material's own title colour rule is more specific than a bare h2, so the class is part of the selector. */
     h2.mdc-dialog__title { color: var(--force-text, inherit); }
-    .summary, .states, .form, .role { margin: 0 0 8px; font-size: 14px; }
+    .summary, .states, .form, .stands-in, .role { margin: 0 0 8px; font-size: 14px; }
     .summary { font-weight: 700; }
     .states { display: flex; flex-wrap: wrap; gap: 6px; }
     .state { padding: 2px 8px; border-radius: 10px; background: var(--mat-sys-surface-container-high); font-size: 14px; }
@@ -298,7 +301,9 @@ export class SeatDetailsDialog {
   protected openGeneral(generalDefinitionId: string, portraitId: string, slot: 'main' | 'deputy'): void {
     const gainedSkillIds = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId);
     const notes = skillNotesOn(this.notes(), slot);
-    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data: { generalDefinitionId, portraitId, gainedSkillIds, skillNotes: notes }, width: 'min(92vw, 520px)' });
+    const removedGeneralId = this.seat()?.generals?.[slot]?.removed;
+    const data = { generalDefinitionId, portraitId, gainedSkillIds, skillNotes: notes, ...(removedGeneralId ? { removedGeneralId } : {}) };
+    this.dialog.open<GeneralInfoDialog, GeneralInfoDialogData>(GeneralInfoDialog, { data, width: 'min(92vw, 520px)' });
   }
 
   protected openCard(card: CardInstance, name: string): void {
@@ -313,7 +318,7 @@ export class SeatDetailsDialog {
     const form = chosen
       ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, locale)?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, locale) })
       : null;
-    if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as NotedSkillLine[], form };
+    if (id === 'hidden') return { slot, id, portraitId: id, hidden: true, url: null, name: '', skills: [] as NotedSkillLine[], form, removedName: null };
     const display = generalDisplayData(id, locale);
     const portraitId = this.seat() ? seatPortraitGeneralId(this.seat()!, id) : id;
     // A printed skill tied to the other slot does not exist in this one.
@@ -328,6 +333,7 @@ export class SeatDetailsDialog {
       name: display?.name ?? generalDisplayName(id, this.i18n.translator),
       skills: notedSkillLines([...printed, ...gained], skillNotesOn(this.notes(), slot), locale),
       form,
+      removedName: general.removed ? (generalDisplayData(general.removed, locale)?.name ?? generalDisplayName(general.removed, this.i18n.translator)) : null,
     };
   }
 

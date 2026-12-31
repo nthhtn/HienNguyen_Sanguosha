@@ -60,6 +60,7 @@ export const BEATS: { [K in EngineEvent['kind']]?: BeatDefinition<Extract<Engine
   SeatDyingEvent: { visual: (e) => ({ kind: 'dying', seatId: e.seatId }) },
   SeatSavedEvent: { visual: (e) => ({ kind: 'saved', seatId: e.seatId }) },
   GeneralRevealedEvent: { visual: (e) => ({ kind: 'reveal', seatId: e.seatId, slot: e.slot }) },
+  GeneralRemovedEvent: { visual: (e) => ({ kind: 'reveal', seatId: e.seatId, slot: e.slot }) },
   RoleRevealedEvent: { visual: (e) => ({ kind: 'roleReveal', seatId: e.seatId }) },
   AllegianceChangedEvent: { visual: (e) => ({ kind: 'allegiance', seatId: e.seatId }) },
   SkillLostEvent: { visual: (e) => ({ kind: 'skillLost', seatId: e.seatId }) },

@@ -951,3 +951,20 @@ it('tells a formation call apart from any other use of an ability', () => {
   expect(lines()).toEqual(['Seat 0 made a formation call with Kindness', 'Seat 0 used Reconsider']);
   expect(lines(makeTranslator(vi))[0]).toContain('kêu gọi lập trận bằng');
 });
+
+describe('actionHistory with a removed General', () => {
+  const soldierSeat = testSeat('seat-0', 0, {
+    generals: { main: { generalDefinitionId: 'guan-yu', revealed: true }, deputy: { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:zhang-liao' } },
+  });
+  const lines = (log: EngineEvent[], tr?: Translator) => actionHistory(log, zones, registry, [], [soldierSeat], tr).flatMap((e) => (e.kind === 'action' ? [e.text] : []));
+  const removed: EngineEvent = { kind: 'GeneralRemovedEvent', seatId: 'seat-0', slot: 'deputy', generalId: 'kingdomWars:zhang-liao' };
+
+  it('says who was removed, and by which skill', () => {
+    expect(lines([removed])).toEqual(["Seat 0's General Zhang Liao was removed"]);
+    expect(lines([{ ...removed, abilityId: 'fighting-saint' }])).toEqual(["Seat 0's General Zhang Liao was removed by Fighting Saint"]);
+  });
+
+  it('keeps naming the General in the reveal line from before the removal', () => {
+    expect(lines([{ kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'deputy', forAbilityId: 'fighting-saint' }, removed])).toContain('Seat 0 revealed Zhang Liao to use Fighting Saint');
+  });
+});

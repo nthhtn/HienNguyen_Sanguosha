@@ -1,4 +1,4 @@
-import { CardInstance, EngineEvent, Player, Seat } from 'engine';
+import { CardInstance, EngineEvent, Player, printedGeneralId, Seat } from 'engine';
 import { competeOutcomeText, generalDisplayData } from 'content';
 import { abilityDisplayName, Force, rankLabel, seatForce, generalDisplayName, seatName } from '../labels';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
@@ -59,7 +59,8 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
     const targetName = seatName(players, event.targetSeatId, tr);
     // The General whose skill it is, when the viewer can see it.
     const slot = event.owner.kind === 'general' ? event.owner.slot : null;
-    const sourceGeneral = slot ? sourceSeat?.generals?.[slot]?.generalDefinitionId : undefined;
+    const general = slot ? sourceSeat?.generals?.[slot] : undefined;
+    const sourceGeneral = general && printedGeneralId(general);
     const generalId = sourceGeneral && sourceGeneral !== 'hidden' ? sourceGeneral : null;
     const display = generalId ? generalDisplayData(generalId, localeOf(tr)) : null;
     const name = abilityDisplayName(event.abilityId, tr);
