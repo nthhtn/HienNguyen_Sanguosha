@@ -312,6 +312,7 @@ export const en = {
   'history.paidBasic': "{target} discarded a Basic card for {owner}'s {ability}",
   'history.extraTurnBy': '{seat} takes an extra turn ({card})',
   'history.extraTurn': '{owner} gave {target} an extra turn ({ability})',
+  'history.handLimitLowered': "{player}'s hand limit is lowered by 1 this turn",
   'history.drewCard': '{owner} drew a card ({ability})',
   'history.placedEquipment': "{owner} placed an Equipment card in {target}'s equipment ({ability})",
   'history.gaveBack': '{owner} gave a discarded card back to {target} and took the rest ({ability})',

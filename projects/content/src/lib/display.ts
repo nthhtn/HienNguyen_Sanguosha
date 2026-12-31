@@ -256,6 +256,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:stirring-edict': 'Refill your hand and recover to 2 HP?',
   'kingdomWars:quiet-respect': 'Instead of drawing, look at the top 4 cards of the draw pile, take 2 and put the rest at the bottom',
   'kingdomWars:forget-grudges': 'You and {target} each draw 1 card',
+  'kingdomWars:bar-the-river': "Lower {target}'s hand limit by 1 until the turn ends",
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',

@@ -86,6 +86,7 @@ const rows: Row[] = [
   ['silenced', 'silenced', true, null, 'Seat 1 loses all skills (Axe)', 'Người chơi 1 mất mọi kỹ năng (Axe)'],
   ['silenced-main', 'silenced-main', true, null, "Seat 1's Main General loses all skills (Axe)", 'Chủ tướng của Người chơi 1 mất mọi kỹ năng (Axe)'],
   ['silenced-deputy', 'silenced-deputy', true, null, "Seat 1's Deputy General loses all skills (Axe)", 'Phó tướng của Người chơi 1 mất mọi kỹ năng (Axe)'],
+  ['hand-limit-lowered', 'hand-limit-lowered', true, null, "Seat 1's hand limit is lowered by 1 this turn", 'Giới hạn bài trên tay của Người chơi 1 giảm 1 trong lượt này'],
   ['new-form', 'new-form', false, null, 'Seat 0 gained a Form (Axe)', 'Người chơi 0 nhận một Hóa thân (Axe)'],
 ];
 

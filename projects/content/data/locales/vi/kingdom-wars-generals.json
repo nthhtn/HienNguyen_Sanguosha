@@ -232,6 +232,20 @@
       "Nhạc Tiến"
     ]
   },
+  "zang-ba": {
+    "name": "Tang Bá",
+    "title": "Trấn giữ Thanh Từ",
+    "skills": {
+      "bar-the-river": {
+        "name": "Hoành giang",
+        "text": "Mỗi khi bạn chịu 1 sát thương, bạn có thể giảm 1 giới hạn bài trên tay của người đang trong lượt cho đến hết lượt này. Khi lượt đó kết thúc, nếu người đó không bỏ lá nào trong giai đoạn bỏ bài, bạn rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Trương Liêu"
+    ]
+  },
   "zhang-he": {
     "name": "Trương Cáp",
     "title": "Liệu địch cơ tiên",
@@ -254,7 +268,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tang Bá"
+    ]
   },
   "zhen-ji": {
     "name": "Chân Cơ",

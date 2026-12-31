@@ -6,3 +6,7 @@ export const REWRITE_TARGETS_FLAG = 'rewrite-card-targets';
 
 // Set for the rest of the turn: the turn owner may not use a Tool (played, answered or converted).
 export const NO_TOOLS_FLAG = 'no-tools';
+
+// The turn counter (Turn.abilityUses) of how much a seat's hand limit is lowered until the turn ends, whoever lowered it.
+// Raised by an IncrementEffect with scope 'turn'; read by handLimit.
+export const handLimitLoweredKey = (seatId: string): string => `hand-limit-lowered:${seatId}`;

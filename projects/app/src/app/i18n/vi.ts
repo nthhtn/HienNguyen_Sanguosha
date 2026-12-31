@@ -311,6 +311,7 @@ export const vi: Messages = {
   'history.paidBasic': '{target} bỏ một lá bài Cơ bản cho {ability} của {owner}',
   'history.extraTurnBy': '{seat} có thêm một lượt ({card})',
   'history.extraTurn': '{owner} cho {target} thêm một lượt ({ability})',
+  'history.handLimitLowered': 'Giới hạn bài trên tay của {player} giảm 1 trong lượt này',
   'history.drewCard': '{owner} rút một lá bài ({ability})',
   'history.placedEquipment': '{owner} đặt một lá bài Trang bị vào trang bị của {target} ({ability})',
   'history.gaveBack': '{owner} trả lại một lá bài đã bỏ cho {target} và lấy phần còn lại ({ability})',

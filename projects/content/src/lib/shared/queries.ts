@@ -161,13 +161,42 @@ export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId
   return null;
 }
 
-/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged: read back to the turn before it, or to the start of the game. */
-export function killedInTurnBefore(state: GameState, began: Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>, seatId: string): boolean {
-  const at = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
-  for (let i = at - 1; i >= 0; i--) {
-    const entry = state.log[i];
-    if (entry.kind === 'TurnAdvancedEvent') return false;
-    if (entry.kind === 'SeatEliminatedEvent' && entry.killerSeatId === seatId && entry.seatId !== seatId) return true;
+type TurnBegan = Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>;
+
+// The log of the turn that ended as the turn of `began` was logged: back to the turn before it, or to the start of the game.
+// Turn numbers are never used twice, so a turn that was only passed over (a face-down seat's) has a log of its own.
+function turnBefore(state: GameState, began: TurnBegan): EngineEvent[] {
+  const end = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
+  if (end === -1) return [];
+  let start = end;
+  while (start > 0 && state.log[start - 1].kind !== 'TurnAdvancedEvent') start--;
+  return state.log.slice(start, end);
+}
+
+/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged. */
+export function killedInTurnBefore(state: GameState, began: TurnBegan, seatId: string): boolean {
+  return turnBefore(state, began).some((e) => e.kind === 'SeatEliminatedEvent' && e.killerSeatId === seatId && e.seatId !== seatId);
+}
+
+/** Whether `seatId`'s ability `abilityId` had `outcome` in the turn that ended as the turn of `began` was logged. */
+export function abilityAppliedInTurnBefore(state: GameState, began: TurnBegan, seatId: string, abilityId: string, outcome: string): boolean {
+  return turnBefore(state, began).some((e) => e.kind === 'AbilityUsedEvent' && e.owner.seatId === seatId && e.abilityId === abilityId && e.outcome === outcome);
+}
+
+/**
+ * Whether the player whose turn ended as the turn of `began` was logged discarded a hand card in its Discard Phase. A card a
+ * skill of theirs put elsewhere on its way (`insteadOf`) counts; what they held as they died does not.
+ */
+export function discardedInTurnBefore(state: GameState, began: TurnBegan): boolean {
+  const discardPile = state.zones.find((z) => z.kind === 'discardPile')?.id;
+  // The player in their Discard Phase, while it lasts.
+  let discarding: string | undefined;
+  for (const e of turnBefore(state, began)) {
+    if (e.kind === 'PhaseChangedEvent') discarding = e.phase === 'Discard' ? e.seatId : undefined;
+    else if (e.kind === 'SeatEliminatedEvent' && e.seatId === discarding) discarding = undefined;
+    else if (e.kind === 'CardMovedEvent' && discarding && (e.insteadOf ?? e.toZoneId) === discardPile) {
+      if (e.fromZoneId === state.seats.find((s) => s.id === discarding)?.hand.zoneId) return true;
+    }
   }
   return false;
 }

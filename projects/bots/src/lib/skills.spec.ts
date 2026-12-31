@@ -1090,3 +1090,11 @@ describe('Kingdom Wars Li Dian', () => {
     expect([asked(1, 3, 'Shu'), asked(3, 3, 'Shu'), asked(4, 1, 'Shu')]).toEqual(['use', 'decline', 'decline']);
   });
 });
+
+describe('Kingdom Wars Zang Ba', () => {
+  it('uses Bar the River on a foe always, never on an ally or itself', () => {
+    const asked = (target: string, kingdom: 'Wei' | 'Shu' = 'Shu') =>
+      picked(decide(asking(table({}, { kingdoms: { 'seat-b': kingdom, 'seat-c': 'Wu', 'seat-d': 'Qun' } }), 'kingdomWars:bar-the-river', target)));
+    expect([asked('seat-b'), asked('seat-b', 'Wei'), asked('seat-a')]).toEqual(['use', 'decline', 'decline']);
+  });
+});

@@ -538,6 +538,8 @@ export function actionHistory(
         } else if ((event.outcome === 'silenced-main' || event.outcome === 'silenced-deputy') && event.targetSeatId) {
           // Kingdom Wars Sorrow: one General of the seat, named by its place only.
           action(tr(event.outcome === 'silenced-main' ? 'history.silencedMain' : 'history.silencedDeputy', { target: name(event.targetSeatId), ability }));
+        } else if (event.outcome === 'hand-limit-lowered' && event.targetSeatId) {
+          action(tr('history.handLimitLowered', { player: name(event.targetSeatId) }));
         } else if (event.outcome === 'new-form') {
           action(tr('history.newForm', { owner, ability }));
         } else if (event.outcome === 'swap-first' && event.targetSeatId) {

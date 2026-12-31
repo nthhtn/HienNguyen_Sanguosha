@@ -193,6 +193,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   const MOMENTUM_SEATS: PackSeat[] = [
     { name: 'li-dian', slot: 'main', partner: 'yue-jin', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges'], outcomes: [TOOK_FROM_PILE] },
     { name: 'li-dian', slot: 'deputy', partner: 'zhang-liao', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges', 'raid'], outcomes: [TOOK_FROM_PILE] },
+    { name: 'zang-ba', slot: 'main', partner: 'zhang-liao', skills: ['kingdomWars:bar-the-river', 'raid'], outcomes: ['hand-limit-lowered', 'drew'] },
+    { name: 'zang-ba', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:bar-the-river', 'kingdomWars:dauntless'], outcomes: ['hand-limit-lowered', 'drew'] },
   ];
   const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 

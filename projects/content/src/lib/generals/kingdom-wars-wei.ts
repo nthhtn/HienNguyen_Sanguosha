@@ -1,5 +1,5 @@
-import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { drawPileTop, livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
+import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, TurnAdvancedEvent } from 'engine';
+import { drawPileTop, handLimitLoweredKey, livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import { makeEternalLoyalty } from './fire';
 import { BARE_THE_CHEST_FLAG, riverGoddessOutcome } from './wei';
 import { seatCardOptions } from '../shared/choices';
@@ -7,7 +7,7 @@ import { freeSlotSeats } from '../shared/equipment';
 import { stashMove, stashZoneOf } from '../shared/farm';
 import { formationMates, withFormationCall } from '../shared/formation';
 import { isOfOwnersKingdom } from '../shared/kingdom';
-import { handOf, seatDistance } from '../shared/queries';
+import { abilityAppliedInTurnBefore, discardedInTurnBefore, handOf, seatDistance } from '../shared/queries';
 import { ask, askDroppedWhen, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, isLiving, on, ownCards, reasonOf, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 import { afterSurvivedDamage } from '../shared/survivedDamage';
 
@@ -310,6 +310,39 @@ const forgetGrudges: SkillDefinition = {
   },
 };
 
+// Bar the River (may): each time he takes 1 damage, he may lower the hand limit of the player whose turn it is by 1 until the
+// turn ends; his own turn counts. Asked once per point, after any rescue; not once either of the two is out. When a turn he used
+// it in ends and its player discarded no card in the Discard Phase (it was skipped, they died: none), he draws 1 card, once
+// however often he used it. The draw is part of the use, so he is not asked: a General turned face down, silenced or removed
+// by then does not draw.
+const BAR_THE_RIVER_ID = 'kingdomWars:bar-the-river';
+const LIMIT_LOWERED = 'hand-limit-lowered';
+const isRevealed = (state: GameState, { seatId, slot }: GeneralOwner): boolean => !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.revealed;
+
+const barTheRiver: SkillDefinition = {
+  id: BAR_THE_RIVER_ID,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, { damage }, owner) => damage.target.seatId === owner.seatId && damage.amount > 0 && bothLive(state, owner, state.turn.ownerSeatId),
+      effect: (state, { damage }, owner) => {
+        const player = state.turn.ownerSeatId;
+        return Array.from({ length: damage.amount }, () => ask(owner, [skillStep(owner, 'lower', { player })], [], player));
+      },
+    }),
+    askDroppedWhen('lower', (state, asked, owner) => !bothLive(state, owner, asked.targetSeatId!)),
+    on<TurnAdvancedEvent>('after:TurnAdvancedEvent', {
+      condition: (state, began, owner) =>
+        isLiving(state, owner.seatId) && isRevealed(state, owner) && abilityAppliedInTurnBefore(state, began, owner.seatId, owner.skillId, LIMIT_LOWERED) && !discardedInTurnBefore(state, began),
+      effect: (_state, _began, owner) => [used(owner, 'drew'), draw(owner.seatId, 1)],
+    }),
+  ],
+  onStep: (state, step) => {
+    const player = step.data?.['player'] as string;
+    if (!bothLive(state, step.owner, player)) return [];
+    return [used(step.owner, LIMIT_LOWERED, player), { kind: 'IncrementEffect', scope: 'turn', key: handLimitLoweredKey(player), by: 1 }];
+  },
+};
+
 // Kingdom Wars Wei skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -327,4 +360,6 @@ export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<
   'cao-hong': { 护援: guardianAid, 鹤翼: craneWing },
   // Quiet Respect, Forget Grudges: Li Dian is new to Kingdom Wars (Identity has no such General).
   'li-dian': { 恂恂: quietRespect, 忘隙: forgetGrudges },
+  // Bar the River: Zang Ba is new to Kingdom Wars (Identity has no such General).
+  'zang-ba': { 横江: barTheRiver },
 };

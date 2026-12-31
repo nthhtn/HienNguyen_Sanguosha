@@ -255,6 +255,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Forget Grudges: both draw 1 card. With an ally always; with a foe only when it holds fewer cards than they do.
     case 'kingdomWars:forget-grudges':
       return !!target && (isAlly(me, target, view) || handSize(view, me) < handSize(view, target));
+    // Bar the River: only on a foe's turn.
+    case 'kingdomWars:bar-the-river':
+      return !!target && target.id !== me.id && !isAlly(me, target, view);
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
       return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;

@@ -176,6 +176,17 @@ describe('Li Dian of the Momentum pack', () => {
   });
 });
 
+describe('Zang Ba of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zhang Liao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('zang-ba');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const zangBa = generals.find((g) => g.id === 'zang-ba')!;
+    expect(zangBa).toMatchObject({ name: 'Zang Ba', title: 'Warden of Qing and Xu', kingdom: 'Wei', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: ['Zhang Liao 张辽'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(zangBa.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Bar the River', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'zhang-liao')!.partners).toEqual(['Zang Ba 臧霸']);
+  });
+});
+
 describe('the pack of a Kingdom Wars General', () => {
   it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
     const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));

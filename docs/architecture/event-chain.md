@@ -558,7 +558,10 @@ hand or worn card). A card under a Treasure is neither.
 
 **The Discard Phase's count.** It owes what the owner was over its hand limit
 as the phase began (`Turn.discardsLeft`), so a card drawn mid-phase (Linked
-Camps) isn't owed too.
+Camps) isn't owed too, and neither is a hand limit lowered mid-phase.
+
+**A hand limit lowered for the turn.** An `IncrementEffect` with scope `turn` on `handLimitLoweredKey(seatId)`, which
+`handLimit` subtracts (Bar the River). A new turn starts without the counter.
 
 **The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
 then count in the Discard Phase.
