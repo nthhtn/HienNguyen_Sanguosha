@@ -1,4 +1,4 @@
-import { nextInt, getActiveSeatId, getLegalActions, pickAllows, shuffle } from 'engine';
+import { arrangementAsGiven, nextInt, getActiveSeatId, getLegalActions, pickAllows, shuffle } from 'engine';
 import type { GameState, RngState, Action, ContentRegistry } from 'engine';
 import { fillSelection, lordAction } from './helpers';
 
@@ -27,9 +27,9 @@ export function pickRandomAction(
   if (lord) return { action: lord, rng };
   const step = nextInt(rng, legal.length);
   const picked = legal[step.value];
-  // An arrangement template: every card on top, as given.
+  // An arrangement template: the cards as given, all on top or the first ones taken.
   if (picked.kind === 'ArrangeCardsAction' && state.pendingArrangement) {
-    return { action: { ...picked, top: [...state.pendingArrangement.cardInstanceIds], bottom: [] }, rng: step.rng };
+    return { action: { ...picked, ...arrangementAsGiven(state.pendingArrangement) }, rng: step.rng };
   }
   // A target template: between min and max of its eligible seats, at random.
   if ((picked.kind === 'PlayCardAction' || picked.kind === 'UseConversionAction') && picked.pickTargets) {

@@ -37,6 +37,7 @@ export const LEGACY_HANDLED: readonly string[] = [
   'kingdomWars:soaring-birds', // its formation call
   'kingdomWars:decoy-walls', 'kingdomWars:thousand-illusions',
   'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:stirring-edict',
+  'kingdomWars:quiet-respect', 'kingdomWars:forget-grudges',
 ];
 
 // Ids the bot deliberately has no rule for, each with a one-line reason.

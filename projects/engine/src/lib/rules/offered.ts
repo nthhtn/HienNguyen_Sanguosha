@@ -7,7 +7,7 @@ function freeKeys(offered: Action): readonly string[] {
     case 'SelectAction':
       return ['ids'];
     case 'ArrangeCardsAction':
-      return ['top', 'bottom'];
+      return offered.taken ? ['top', 'bottom', 'taken'] : ['top', 'bottom'];
     case 'ConfirmRevealsAction':
       return ['slots'];
     case 'GiveAllianceCardsAction':

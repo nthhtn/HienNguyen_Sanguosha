@@ -27,7 +27,8 @@ export type Action =
   | { kind: 'GiveAllianceCardsAction'; seatId: string; cardInstanceIds: string[]; toSeatId: string; pick?: AllianceGiftPick }
   // Fills the pending arrangement: `top` (top card first) and `bottom` (in the
   // order they go under the pile). Offered as a template with both empty.
-  | { kind: 'ArrangeCardsAction'; seatId: string; arrangementId: string; top: string[]; bottom: string[] }
+  // `taken`: the cards that go to the seat's hand, only for an arrangement with `take`.
+  | { kind: 'ArrangeCardsAction'; seatId: string; arrangementId: string; top: string[]; bottom: string[]; taken?: string[] }
   // Closes the settled judgment (judgmentNotice rule). `seatId` is the acting seat; `by` the seat
   // whose player pressed Close; `timeout` when the notice clock ran out.
   | { kind: 'AcknowledgeJudgmentAction'; seatId: string; by?: string; timeout?: true };

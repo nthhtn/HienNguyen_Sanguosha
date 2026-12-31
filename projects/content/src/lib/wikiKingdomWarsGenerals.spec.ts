@@ -165,6 +165,17 @@ describe('Lord Liu Bei of the Formation pack', () => {
   });
 });
 
+describe('Li Dian of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Yue Jin both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('li-dian');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const liDian = generals.find((g) => g.id === 'li-dian')!;
+    expect(liDian).toMatchObject({ name: 'Li Dian', title: 'Man of Principle', kingdom: 'Wei', maxHp: 3, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: ['Yue Jin 乐进'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(liDian.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Quiet Respect', 'worksAsKingdomWars', []], ['Forget Grudges', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'yue-jin')!.partners).toEqual(['Li Dian 李典']);
+  });
+});
+
 describe('the pack of a Kingdom Wars General', () => {
   it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
     const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));

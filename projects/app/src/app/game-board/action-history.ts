@@ -591,6 +591,11 @@ export function actionHistory(
         action(tr('history.judgmentChanged', { owner: name(event.owner.seatId), ability: abilityDisplayName(event.abilityId, tr), face: cardFaceLabel(event.card) }), event.card);
         break;
       case 'ArrangementMadeEvent': {
+        if (event.taken !== undefined) {
+          const params = { seat: name(event.seatId), cards: cards(event.taken), n: event.bottom };
+          action(tr(event.bottom > 0 ? 'history.tookFromPileRest' : 'history.tookFromPile', params));
+          break;
+        }
         const top = event.top > 0 ? tr('history.arrangeTop', { cards: cards(event.top) }) : '';
         const bottom = event.bottom > 0 ? (top ? tr('history.arrangeBottom', { n: event.bottom }) : tr('history.arrangeBottomOnly', { cards: cards(event.bottom) })) : '';
         const parts = [top, bottom].filter(Boolean);

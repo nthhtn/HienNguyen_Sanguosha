@@ -245,6 +245,7 @@ describe('WikiKingdomWarsGeneralEntry', () => {
     expect(el.querySelector('.gender-tag')!.textContent!.trim()).toBe('Male');
     expect(text(el.querySelector('.expansion-tag'))).toBe('Base');
     expect(text(render({ ...kingdomWarsCaoCao, expansion: 'Formation' }).querySelector('.expansion-tag'))).toBe('Formation');
+    expect(text(render({ ...kingdomWarsCaoCao, expansion: 'Momentum' }).querySelector('.expansion-tag'))).toBe('Momentum');
     expect(el.querySelector('.badge')).toBeNull();
   });
 

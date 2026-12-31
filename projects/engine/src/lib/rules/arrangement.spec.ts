@@ -1,4 +1,4 @@
-import { validateArrangement } from './arrangement';
+import { arrangementAsGiven, validateArrangement } from './arrangement';
 import { GameState } from '../domain/types';
 
 const state = (topOnly: boolean): GameState =>
@@ -17,5 +17,40 @@ describe('validateArrangement', () => {
 
   it('still needs each card exactly once', () => {
     expect(validateArrangement(state(true), act(['c1'], []))).toMatch(/Place all 2/);
+  });
+});
+
+describe('an arrangement that takes cards', () => {
+  const arrangement = { id: 'a1', seatId: 'seat-a', reason: { kind: 'dying' as const, seatId: 'seat-a' }, cardInstanceIds: ['c1', 'c2', 'c3', 'c4'], take: 2 };
+  const taking = { pendingArrangement: arrangement } as unknown as GameState;
+  const take = (taken: string[] | undefined, bottom: string[], top: string[] = []) => ({ ...act(top, bottom), ...(taken ? { taken } : {}) });
+
+  it('takes that many cards and puts the rest at the bottom, in any order', () => {
+    expect(validateArrangement(taking, take(['c4', 'c1'], ['c3', 'c2']))).toBeNull();
+  });
+
+  it('takes no more and no fewer, and leaves nothing on top', () => {
+    expect(validateArrangement(taking, take(['c1'], ['c2', 'c3', 'c4']))).toMatch(/Take 2/);
+    expect(validateArrangement(taking, take(['c1', 'c2', 'c3'], ['c4']))).toMatch(/Take 2/);
+    expect(validateArrangement(taking, take(undefined, ['c1', 'c2', 'c3', 'c4']))).toMatch(/Take 2/);
+    expect(validateArrangement(taking, take(['c1', 'c2'], ['c3'], ['c4']))).toMatch(/on top/);
+  });
+
+  it('still places each card exactly once, and no other', () => {
+    expect(validateArrangement(taking, take(['c1', 'c1'], ['c2', 'c3']))).toMatch(/twice/);
+    expect(validateArrangement(taking, take(['c1', 'c2'], ['c2', 'c3', 'c4']))).toMatch(/twice/);
+    expect(validateArrangement(taking, take(['c1', 'x'], ['c3', 'c4']))).toMatch(/not one of the cards/);
+    expect(validateArrangement(taking, take(['c1', 'c2'], ['c3']))).toMatch(/Place all 4/);
+  });
+
+  it('a plain arrangement takes none', () => {
+    expect(validateArrangement(state(false), take(['c1'], ['c2']))).toMatch(/can’t be taken/);
+    expect(validateArrangement(state(false), take([], ['c1', 'c2']))).toMatch(/can’t be taken/);
+  });
+
+  it('as given: the first cards are taken and the rest keep their order; without a take, all go back on top', () => {
+    expect(arrangementAsGiven(arrangement)).toEqual({ top: [], bottom: ['c3', 'c4'], taken: ['c1', 'c2'] });
+    const { take: _take, ...plain } = arrangement;
+    expect(arrangementAsGiven(plain)).toEqual({ top: ['c1', 'c2', 'c3', 'c4'], bottom: [] });
   });
 });

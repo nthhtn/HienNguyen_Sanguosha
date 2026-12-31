@@ -67,6 +67,8 @@
     "kingdomWars:poisoned-wine": "Bỏ một lá bài trên tay; coi như {target} dùng Tửu, rồi chịu 1 sát thương từ bạn",
     "kingdomWars:palace-revolt": "Bạn đã hạ gục một người trong lượt vừa kết thúc; rút 3 lá bài",
     "kingdomWars:stirring-edict": "Bổ sung bài trên tay và hồi đến 2 Sinh lực?",
+    "kingdomWars:quiet-respect": "Thay vì rút bài, xem 4 lá trên cùng của chồng bài rút, lấy 2 lá và đặt các lá còn lại xuống đáy chồng bài rút",
+    "kingdomWars:forget-grudges": "Bạn và {target} mỗi người rút 1 lá bài",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",

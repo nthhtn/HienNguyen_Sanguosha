@@ -541,7 +541,8 @@ the count or replace the draw.
 - `pendingArrangement` asks a seat to put cards from the top of the draw
   pile back, some on top and some at the bottom, in its order
   (`ArrangeCardsAction`, checked by `validateArrangement`). Only that seat
-  sees the cards.
+  sees the cards. With `take` it takes that many of them into its hand, and
+  the rest goes to the bottom.
 
 **Judgment changers' order.** Content lists the skills that may replace a
 judgment's card (`JUDGMENT_CHANGERS` in `shared/judgments.ts`), each with the
@@ -711,7 +712,7 @@ mixed pick.
 | A worn card's ability used on purpose | `CardDefinition.wornActive` → `UseSkillAction` | Wooden Ox |
 | Changing or taking a judgment | `before:JudgmentShownEffect` / `before:JudgmentDoneEffect` triggers | Devil, Heaven's Envy |
 | Rewriting the Draw Phase | A `before:DrawPhaseEffect` trigger (content's `atDrawPhase`, asked once per draw via `acted`) | Brave Gesture, Bare the Chest, Raid |
-| Arranging the draw pile | `OpenArrangementEffect` (`drawPileTop` for the cards) | Astrology |
+| Arranging the draw pile | `OpenArrangementEffect` (`drawPileTop` for the cards) | Astrology, Quiet Respect |
 | A skill deciding in several moves | `SkillStepEffect` → `SkillDefinition.onStep`; a selection's `skill-step` continuation | Raid, Kindness, Sow Revolt |
 | A seat using a card a skill made | `UseCardEffect` (not counted, outside limits) | Sow Discord's Duel |
 | Showing a card to everyone | `ShowCardEffect` → `CardShownEvent` | Sow Revolt |

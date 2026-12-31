@@ -110,8 +110,8 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   if (state.pendingArrangement) {
     const arrangement = state.pendingArrangement;
     if (arrangement.seatId !== seatId) return [];
-    // A template: the seat fills in top and bottom (validateArrangement checks them).
-    return [{ kind: 'ArrangeCardsAction', seatId, arrangementId: arrangement.id, top: [], bottom: [] }];
+    // A template: the seat fills in top, bottom and taken (validateArrangement checks them).
+    return [{ kind: 'ArrangeCardsAction', seatId, arrangementId: arrangement.id, top: [], bottom: [], ...(arrangement.take !== undefined ? { taken: [] } : {}) }];
   }
 
   if (state.pendingResponse) {

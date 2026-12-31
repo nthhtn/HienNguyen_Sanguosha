@@ -1,0 +1,32 @@
+{
+  "id": "li-dian",
+  "name": "Li Dian",
+  "nameZh": "李典",
+  "force": "wei",
+  "title": "Man of Principle",
+  "maxHp": 3,
+  "gender": "male",
+  "hpFrom": "manual",
+  "pack": "momentum",
+  "skills": [
+    {
+      "name": "Quiet Respect",
+      "nameZh": "恂恂",
+      "text": "When your Draw Phase starts, you may give up drawing to look at the top 4 cards of the draw pile, take 2 of them and put the other 2 at the bottom."
+    },
+    {
+      "name": "Forget Grudges",
+      "nameZh": "忘隙",
+      "text": "Each time you deal 1 damage to another player, or take 1 damage from another player, if they are alive, you may have both of you draw 1 card."
+    }
+  ],
+  "synergisticPartners": [
+    "Yue Jin 乐进"
+  ],
+  "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+  "source": {
+    "url": "https://gltjk.com/sanguosha/rules/",
+    "listedUnder": "wei",
+    "crawledAt": "2026-12-30"
+  }
+}

@@ -1,7 +1,5 @@
-import type { ContentRegistry, Damage, DamageDealtEvent, Effect, GameState, GeneralOwner, SeatSavedEvent, SkillTrigger } from 'engine';
-import { ask, hpOf, isLiving, on, skillStep } from './skills';
-
-type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
+import type { ContentRegistry, Damage, DamageDealtEvent, GameState, GeneralOwner, SeatSavedEvent, SkillTrigger } from 'engine';
+import { ask, askDroppedWhen, hpOf, isLiving, on, skillStep } from './skills';
 
 interface SurvivedDamageRule {
   // The step (SkillDefinition.onStep) Use leads to; its data has the damaged player as `seatId`. The reveal of a hidden
@@ -36,13 +34,6 @@ export function afterSurvivedDamage({ step, condition }: SurvivedDamageRule): Sk
       condition: (state, { seatId }, owner, registry) => !!lastDropDamage(state, seatId) && applies(state, seatId, owner, registry),
       effect: (_state, { seatId }, owner) => offer(owner, seatId),
     }),
-    on<AskUse>('before:AskUseEffect', {
-      condition: (state, asked, owner, registry) => {
-        if (asked.owner.kind !== 'general' || asked.owner.seatId !== owner.seatId || asked.owner.slot !== owner.slot || asked.abilityId !== owner.skillId) return false;
-        const offered = asked.effects.find((e) => e.kind === 'SkillStepEffect' && e.step === step);
-        return !!offered && !applies(state, asked.targetSeatId!, owner, registry);
-      },
-      effect: () => [],
-    }),
+    askDroppedWhen(step, (state, asked, owner, registry) => !applies(state, asked.targetSeatId!, owner, registry)),
   ];
 }

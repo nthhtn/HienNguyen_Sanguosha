@@ -145,6 +145,13 @@ function decide(
   if (arrangeTemplate && view.pendingArrangement) {
     const ids = view.pendingArrangement.cardInstanceIds;
     const onTop = (id: string) => KEEP_ON_TOP.has(definitionIdOf(view, id) ?? '') || isShaCard(registry, definitionIdOf(view, id));
+    // Cards to take (Quiet Respect): the ones it values most.
+    const { take: count } = view.pendingArrangement;
+    if (count !== undefined) {
+      const worst = leastUseful(view, registry, ids);
+      const split = worst.length - count;
+      return take({ ...arrangeTemplate, top: [], bottom: worst.slice(0, split), taken: worst.slice(split) });
+    }
     // Top only (Winning Hearts): everything goes back on top, the cards worth drawing first.
     if (view.pendingArrangement.topOnly) return take({ ...arrangeTemplate, top: [...ids.filter(onTop), ...ids.filter((id) => !onTop(id))], bottom: [] });
     return take({ ...arrangeTemplate, top: ids.filter(onTop), bottom: ids.filter((id) => !onTop(id)) });

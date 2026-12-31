@@ -172,7 +172,9 @@
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
-    "partners": []
+    "partners": [
+      "Lý Điển"
+    ]
   },
   "deng-ai": {
     "name": "Đặng Ngải",
@@ -210,6 +212,24 @@
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
     "partners": [
       "Tào Nhân"
+    ]
+  },
+  "li-dian": {
+    "name": "Lý Điển",
+    "title": "Thấu hiểu đại nghĩa",
+    "skills": {
+      "quiet-respect": {
+        "name": "Tuân tuân",
+        "text": "Khi giai đoạn rút bài của bạn bắt đầu, bạn có thể bỏ việc rút bài để xem bốn lá trên cùng của chồng bài rút, lấy hai lá trong đó và đặt hai lá còn lại xuống đáy chồng bài rút."
+      },
+      "forget-grudges": {
+        "name": "Vong khích",
+        "text": "Mỗi khi bạn gây 1 sát thương cho người khác, hoặc chịu 1 sát thương do người khác gây ra, nếu người đó còn sống, bạn có thể để cả hai cùng rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Nhạc Tiến"
     ]
   },
   "zhang-he": {

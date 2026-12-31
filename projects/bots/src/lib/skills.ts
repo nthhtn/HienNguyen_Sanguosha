@@ -166,6 +166,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'loyal-bravery': // the Shan is taken out of the discard for someone friendly (the seat is picked next)
     case 'keen-insight': // a free look
     case 'kingdomWars:quiet-growth': // 2 free cards
+    case 'kingdomWars:quiet-respect': // the best 2 of 4 cards instead of the first 2
     case 'kingdomWars:palace-revolt': // 3 free cards
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
@@ -251,6 +252,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:keep-the-realm':
     case 'kingdomWars:decoy-walls':
       return !!target && (target.id === me.id || isAlly(me, target, view));
+    // Forget Grudges: both draw 1 card. With an ally always; with a foe only when it holds fewer cards than they do.
+    case 'kingdomWars:forget-grudges':
+      return !!target && (isAlly(me, target, view) || handSize(view, me) < handSize(view, target));
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
       return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;

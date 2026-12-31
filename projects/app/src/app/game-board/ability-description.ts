@@ -168,6 +168,8 @@ export interface ArrangeDescription {
   template: ArrangeAction;
   // The cards can only go back on top (Winning Hearts): the dialog offers no bottom.
   topOnly?: boolean;
+  // How many of the cards the seat takes; the others go to the bottom (Quiet Respect).
+  take?: number;
 }
 
 // What the Arrange window says, read off a pending arrangement the viewer owes. Null otherwise.
@@ -176,11 +178,15 @@ export function describeArrangement(state: GameState, viewerSeatId: string, lega
   if (!arrangement || arrangement.seatId !== viewerSeatId) return null;
   const template = legal.find((a): a is ArrangeAction => a.kind === 'ArrangeCardsAction');
   if (!template) return null;
+  const { take } = arrangement;
+  const takePrompt = (n: number) =>
+    [tr(n === 1 ? 'arrange.promptTake.one' : 'arrange.promptTake.other', { n }), ...(arrangement.cardInstanceIds.length > n ? [tr('arrange.promptTakeRest')] : [])].join(' ');
   return {
     title: arrangement.reason.kind === 'ability' ? abilityDisplayName(arrangement.reason.abilityId, tr) : tr('arrange.title'),
-    prompt: tr(arrangement.topOnly ? 'arrange.promptTop' : 'arrange.prompt'),
+    prompt: take !== undefined ? takePrompt(take) : tr(arrangement.topOnly ? 'arrange.promptTop' : 'arrange.prompt'),
     cards: arrangement.cardInstanceIds.map((id) => findCard(state, id)).filter((c): c is CardInstance => !!c),
     template,
     ...(arrangement.topOnly ? { topOnly: true } : {}),
+    ...(take !== undefined ? { take } : {}),
   };
 }

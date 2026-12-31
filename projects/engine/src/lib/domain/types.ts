@@ -371,6 +371,9 @@ export interface PendingArrangement {
   cardInstanceIds: string[];
   // The cards may only go back on top, in any order (Winning Hearts). Absent otherwise.
   topOnly?: true;
+  // The seat takes exactly this many of the cards into its hand, and the rest goes to the bottom in the order it
+  // likes: nothing stays on top (Quiet Respect). Absent otherwise.
+  take?: number;
 }
 
 export interface CardZone {

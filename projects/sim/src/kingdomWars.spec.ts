@@ -165,7 +165,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   // hidden to be called by the time bots show him themselves.
   // `firstSeed`: where the seeds start, near the first game in which a rare skill fires, which only saves time.
   // `outcomes`: what else one of its abilities must have logged, for a skill that does more than one thing.
-  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true; firstSeed?: number }[] = [
+  interface PackSeat { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true; firstSeed?: number }
+  const FORMATION_SEATS: PackSeat[] = [
     { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
@@ -185,6 +186,15 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'empress-he', slot: 'main', partner: 'lu-bu', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt'] },
     { name: 'empress-he', slot: 'deputy', partner: 'yu-ji', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:thousand-illusions'] },
   ];
+
+  // An outcome of these games' own, not an ability's: seat-0 took cards from the top of the draw pile.
+  const TOOK_FROM_PILE = 'took-from-pile';
+  // The Momentum pack's Generals, in the same way.
+  const MOMENTUM_SEATS: PackSeat[] = [
+    { name: 'li-dian', slot: 'main', partner: 'yue-jin', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges'], outcomes: [TOOK_FROM_PILE] },
+    { name: 'li-dian', slot: 'deputy', partner: 'zhang-liao', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges', 'raid'], outcomes: [TOOK_FROM_PILE] },
+  ];
+  const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 
   // The registry with the skill `id` taken off every General.
   const withoutSkill = (registry: ContentRegistry, id: string): ContentRegistry => ({
@@ -206,7 +216,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   // Whether seat-0 has used a card as Wuxie by Heaven's Cover.
   const coveredByHeaven = (state: GameState): boolean => state.log.some((e) => e.kind === 'CardPlayedEvent' && e.seatId === 'seat-0' && e.card.as === 'wuxie' && e.card.via?.abilityId === HEAVENS_COVER);
 
-  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, outcomes = [], shown, firstSeed = 1 }) => {
+  it.each(PACK_SEATS)('plays $name as $slot General beside $partner, with the $pack pack, until its skills have fired', ({ pack, name, slot, partner, skills, outcomes = [], shown, firstSeed = 1 }) => {
     const wanted = [...skills, ...outcomes];
     const registry = buildContentRegistry();
     const [noBirds, noWing] = [withoutSkill(registry, SOARING_BIRDS), withoutSkill(registry, CRANE_WING)];
@@ -217,7 +227,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     const failures: string[] = [];
     const fired = new Set<string>();
     for (let seed = firstSeed; seed < firstSeed + MAX_SEEDS && (seed < firstSeed + 2 || wanted.some((id) => !fired.has(id))); seed++) {
-      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
+      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: [pack] });
       const chosen = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
       const initial = shown && seed % 2 ? withShownGeneral(chosen, 'seat-0', slot, seed, ctx) : chosen;
       const broken = new Set<string>();
@@ -235,7 +245,10 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
         checkInvariants(finalState, registry).forEach((v) => broken.add(v));
         firedSkills(finalState, 'seat-0').forEach((id) => ![SOARING_BIRDS, CRANE_WING, HEAVENS_COVER].includes(id) && fired.add(id));
         if (coveredByHeaven(finalState)) fired.add(HEAVENS_COVER);
-        for (const e of finalState.log) if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
+        for (const e of finalState.log) {
+          if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
+          if (e.kind === 'ArrangementMadeEvent' && e.taken && e.seatId === 'seat-0') fired.add(TOOK_FROM_PILE);
+        }
       } catch (e) {
         broken.add(`engine error ${(e as Error).message}`);
       }

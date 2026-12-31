@@ -412,6 +412,7 @@ Small optional fields, each absent unless a skill sets it, so stored games hash 
 
 - **`HealEffect.source`.** The seat that heals another seat, set by the code that heals (Peach Garden, Green Vesicle, Marriage, Lament, Amend); read by Fa Zheng's Grudge. A dying-round Peach is read from the log instead.
 - **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
+- **`PendingArrangement.take`.** The seat takes exactly this many of the cards and the rest goes to the bottom (Quiet Respect, from the Thế pack). `ArrangeCardsAction.taken` names them, and the log says only how many.
 - **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
 - **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack).
 - **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.

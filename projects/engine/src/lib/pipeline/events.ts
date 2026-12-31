@@ -84,6 +84,8 @@ export interface ArrangementMadeEvent {
   reason: DecisionReason;
   top: number;
   bottom: number;
+  // How many it took into its hand; only for an arrangement that takes cards.
+  taken?: number;
 }
 
 // A seat lost HP: not damage, so it has no source and nothing that reacts to

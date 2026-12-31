@@ -1023,9 +1023,16 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         return found;
       };
       const rest = drawPile.cards.filter((c) => !arrangement.cardInstanceIds.includes(c.instanceId));
-      const zones = state.zones.map((z) => (z.id === drawPile.id ? { ...z, cards: [...action.top.map(inPile), ...rest, ...action.bottom.map(inPile)] } : z));
-      const event: ArrangementMadeEvent = { kind: 'ArrangementMadeEvent', seatId: action.seatId, reason: arrangement.reason, top: action.top.length, bottom: action.bottom.length };
-      return logWithTriggers({ ...cleared, zones }, [event], ctx);
+      // The cards taken lie on top until their moves, next in the queue, bring them to the hand.
+      const { taken } = action;
+      const zones = state.zones.map((z) => (z.id === drawPile.id ? { ...z, cards: [...(taken ?? []).map(inPile), ...action.top.map(inPile), ...rest, ...action.bottom.map(inPile)] } : z));
+      const event: ArrangementMadeEvent = {
+        kind: 'ArrangementMadeEvent', seatId: action.seatId, reason: arrangement.reason, top: action.top.length, bottom: action.bottom.length, ...(taken ? { taken: taken.length } : {}),
+      };
+      const made = logWithTriggers({ ...cleared, zones }, [event], ctx);
+      if (!taken) return made;
+      const toZoneId = state.seats.find((s) => s.id === action.seatId)!.hand.zoneId;
+      return { ...made, state: queueFront(made.state, taken.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId, onlyFrom: drawPile.id }))) };
     }
 
     case 'UseSkillAction': {

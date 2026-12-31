@@ -85,6 +85,9 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:reign-of-zhangwu',
   'kingdomWars:bestowed-command',
   'kingdomWars:stirring-edict',
+  // Li Dian is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:quiet-respect',
+  'kingdomWars:forget-grudges',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

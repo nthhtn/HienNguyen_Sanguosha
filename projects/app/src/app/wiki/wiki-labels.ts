@@ -93,6 +93,7 @@ const PACK_KEYS: Record<string, MessageKey> = {
   OKF2015: 'wiki.pack.OKF2015',
   StrategicAdvantage: 'wiki.pack.StrategicAdvantage',
   Formation: 'wiki.pack.Formation',
+  Momentum: 'wiki.pack.Momentum',
 };
 
 export function wikiPackLabel(pack: string, tr: Translator): string {

@@ -110,5 +110,7 @@
   "kingdomWars:palace-revolt": "low",
   "kingdomWars:reign-of-zhangwu": "medium",
   "kingdomWars:bestowed-command": "medium",
-  "kingdomWars:stirring-edict": "medium"
+  "kingdomWars:stirring-edict": "medium",
+  "kingdomWars:quiet-respect": "low",
+  "kingdomWars:forget-grudges": "low"
 }

@@ -1066,3 +1066,27 @@ describe('Kingdom Wars Cao Hong, Guardian Aid', () => {
     expect(picked(decide({ ...s, pendingChoice: choice }))).toBe('e1');
   });
 });
+
+describe('Kingdom Wars Li Dian', () => {
+  const respect = 'kingdomWars:quiet-respect';
+  const grudges = 'kingdomWars:forget-grudges';
+  const hand = (n: number, of: string) => Array.from({ length: n }, (_, i) => card(`${of}${i}`, 'shan'));
+
+  it('always uses Quiet Respect, and takes the 2 cards it values most', () => {
+    const s = table({ drawPile: [card('l', 'lightning'), card('s', 'sha'), card('p', 'peach', 'heart'), card('d', 'shan', 'diamond'), card('x', 'sha')] });
+    expect(picked(decide(asking(s, respect)))).toBe('use');
+    const owner = general('seat-a', respect);
+    const looking: GameState = { ...s, pendingArrangement: { id: 'a', seatId: 'seat-a', reason: { kind: 'ability', owner, abilityId: respect }, cardInstanceIds: ['l', 's', 'p', 'd'], take: 2 } };
+    const action = decide(looking);
+    if (action.kind !== 'ArrangeCardsAction') throw new Error(action.kind);
+    expect([[...action.taken!].sort(), action.top, [...action.bottom].sort()]).toEqual([['d', 'p'], [], ['l', 's']]);
+    expect(act(looking, action).zones.find((z) => z.id === 'seat-a:hand')!.cards).toHaveLength(2);
+  });
+
+  it('uses Forget Grudges with an ally always, with a foe only when it holds fewer cards', () => {
+    const asked = (mine: number, theirs: number, kingdom: 'Wei' | 'Shu') =>
+      picked(decide(asking(table({ 'seat-a:hand': hand(mine, 'a'), 'seat-b:hand': hand(theirs, 'b') }, { kingdoms: { 'seat-b': kingdom, 'seat-c': 'Wu', 'seat-d': 'Qun' } }), grudges, 'seat-b')));
+    expect([asked(5, 0, 'Wei'), asked(0, 5, 'Wei')]).toEqual(['use', 'use']);
+    expect([asked(1, 3, 'Shu'), asked(3, 3, 'Shu'), asked(4, 1, 'Shu')]).toEqual(['use', 'decline', 'decline']);
+  });
+});

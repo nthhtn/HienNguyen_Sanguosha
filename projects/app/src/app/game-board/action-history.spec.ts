@@ -624,6 +624,15 @@ describe('skill lines', () => {
       'Seat 0 put 2 cards on top of the draw pile and 1 at the bottom',
     ]);
   });
+
+  it('cards taken from the draw pile, by their count', () => {
+    const abilityId = 'kingdomWars:quiet-respect';
+    const reason = { kind: 'ability' as const, owner: general('seat-0', 'main', abilityId), abilityId };
+    expect(lines([
+      { kind: 'ArrangementMadeEvent', seatId: 'seat-0', reason, top: 0, bottom: 2, taken: 2 },
+      { kind: 'ArrangementMadeEvent', seatId: 'seat-0', reason, top: 0, bottom: 0, taken: 1 },
+    ])).toEqual(['Seat 0 took 1 card from the draw pile', 'Seat 0 took 2 cards from the draw pile and put 2 at the bottom']);
+  });
 });
 
 describe('actionHistory: the base Generals’ skills', () => {

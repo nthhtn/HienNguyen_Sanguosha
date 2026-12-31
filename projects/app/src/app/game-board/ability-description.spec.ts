@@ -249,6 +249,19 @@ describe('describeArrangement', () => {
     });
     expect(describeArrangement(s, 'seat-1', [])).toBeNull();
   });
+
+  it('says how many cards to take, and with nothing left over says no more', () => {
+    const s = state();
+    const taking: Action = { ...template, taken: [] };
+    s.zones = [...s.zones, { id: 'drawPile', kind: 'drawPile', cards: [sha, peach] }];
+    const reason = { kind: 'ability' as const, owner: { ...owner, skillId: 'kingdomWars:quiet-respect' }, abilityId: 'kingdomWars:quiet-respect' };
+    s.pendingArrangement = { id: 'arr', seatId: 'seat-0', reason, cardInstanceIds: ['s2', 'p1'], take: 1 };
+    expect(describeArrangement(s, 'seat-0', [taking])).toEqual({
+      title: 'Quiet Respect', prompt: 'Take 1 card. The others go to the bottom of the draw pile.', cards: [sha, peach], template: taking, take: 1,
+    });
+    s.pendingArrangement = { ...s.pendingArrangement, take: 2 };
+    expect(describeArrangement(s, 'seat-0', [taking])!.prompt).toBe('Take 2 cards.');
+  });
 });
 
 it('an ask of a removed General’s skill still shows that General', () => {

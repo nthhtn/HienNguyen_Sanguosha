@@ -43,6 +43,9 @@ describe('isOfferedAction', () => {
     expect(isOfferedAction({ ...select, selectionId: 'sel-2', ids: ['card-1'] } as Action, [select])).toBe(false);
     expect(isOfferedAction({ ...arrange, top: ['card-2'], bottom: ['card-1'] } as Action, [arrange])).toBe(true);
     expect(isOfferedAction({ ...arrange, arrangementId: 'arr-2' } as Action, [arrange])).toBe(false);
+    // Cards are taken only on a template that says so.
+    expect(isOfferedAction({ ...arrange, taken: ['card-1'] } as Action, [arrange])).toBe(false);
+    expect(isOfferedAction({ ...arrange, bottom: ['card-2'], taken: ['card-1'] } as Action, [{ ...arrange, taken: [] } as Action])).toBe(true);
   });
 
   it('lets the player pick targets on a template that offers a pick, with or without the pick itself', () => {
