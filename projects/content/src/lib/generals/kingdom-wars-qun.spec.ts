@@ -1119,6 +1119,20 @@ describe('Kingdom Wars Zou Shi, Impetus for Conflicts', () => {
     expect(h.select(h.useSkill(asLord(scene(), false), 'seat-a', id), 'e1').pendingSelection!.eligibleIds).not.toContain('seat-b');
   });
 
+  const soldierDeputy = (s: GameState, main: { lord?: true } = {}): GameState => ({
+    ...s, seats: s.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals: { main: { ...x.generals!.main, ...main }, deputy: { generalDefinitionId: 'kingdomWars:soldier-shu-male', revealed: true, removed: 'ma-chao' } } } : x)),
+  });
+
+  it('offers only the Main General of a seat whose Deputy is a Soldier', () => {
+    const asked = h.select(h.select(h.useSkill(soldierDeputy(scene()), 'seat-a', id), 'e1'), 'seat-b');
+    expect(asked.pendingChoice!.options.map((o) => o.id)).toEqual(['main']);
+  });
+
+  it('does not reach a Lord whose Deputy is a Soldier', () => {
+    const s = h.select(h.useSkill(soldierDeputy(scene(), { lord: true }), 'seat-a', id), 'e1');
+    expect(s.pendingSelection!.eligibleIds).not.toContain('seat-b');
+  });
+
   it('needs an Equipment card, in hand or worn', () => {
     expect(offered(scene({ 'seat-a:hand': [card('k', 'shan')] }), 'seat-a', id)).toBe(false);
     expect(offered(scene(), 'seat-a', id)).toBe(true);

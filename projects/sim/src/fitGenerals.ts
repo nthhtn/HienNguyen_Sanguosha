@@ -1,4 +1,4 @@
-import { createGame } from 'engine';
+import { createGame, printedGeneralId } from 'engine';
 import type { ContentRegistry } from 'engine';
 import { buildContentRegistry, guozhanMode, pairKey } from 'content';
 import { policyById, registerPolicy } from 'bots';
@@ -219,10 +219,10 @@ export function collectSamples(games: number, seats: number, firstSeed: number, 
     const winners = new Set(finalState.result.winningSeatIds);
     for (const seat of finalState.seats) {
       if (!seat.generals?.deputy) continue;
-      const main = dealtGeneralId(seat.generals.main.generalDefinitionId, registry);
+      const main = dealtGeneralId(printedGeneralId(seat.generals.main), registry);
       const kingdom = registry.generals.get(main)?.kingdom;
       if (!kingdom) throw new Error(`General ${main} is not in the registry`);
-      samples.push({ generalIds: [main, seat.generals.deputy.generalDefinitionId], won: winners.has(seat.id), seats, kingdom });
+      samples.push({ generalIds: [main, printedGeneralId(seat.generals.deputy)], won: winners.has(seat.id), seats, kingdom });
     }
   }
   return samples;

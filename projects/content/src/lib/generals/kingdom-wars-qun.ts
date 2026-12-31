@@ -456,8 +456,8 @@ const femmeFatale: SkillDefinition = {
 // its log line would otherwise name a General that is hidden from then on.
 const equipmentOf = (state: GameState, seatId: string, registry: ContentRegistry) =>
   ownCards(state, seatId, true).filter((c) => registry.cards.get(c.definitionId)?.category === 'equipment');
-// The shown Generals that can be turned face down: any but a Lord.
-const hideableSlots = (generals: SeatGenerals) => generalSlots(generals).filter((slot) => generals[slot]!.revealed && !generals[slot]!.lord);
+// The shown Generals that can be turned face down: any but a Lord or a Soldier.
+const hideableSlots = (generals: SeatGenerals) => generalSlots(generals).filter((slot) => generals[slot]!.revealed && !generals[slot]!.lord && !generals[slot]!.removed);
 const fullyExposedOthers = (state: GameState, seatId: string) =>
   otherLivingSeatIds(state, seatId).filter((id) => {
     const generals = state.seats.find((s) => s.id === id)?.generals;

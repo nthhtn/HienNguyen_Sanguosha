@@ -19,6 +19,9 @@ const standIn = (id: string, ...skills: SkillDefinition[]) => registry.generals.
 standIn('t-remover', remover('t-remove-deputy', 'deputy'), remover('t-remove-main', 'main'));
 standIn('t-sender', atReveal('t-sends', (state) => removeGeneral(state, 'seat-b', 'deputy', registry, 't-sends')));
 standIn('t-waiter', atReveal('t-waits', () => [{ kind: 'DrawCardsEffect', seatId: 'seat-b', count: 1 }]));
+// Printed HP 3 and 4, no skills.
+registry.generals.set('t-odd', { id: 't-odd', kingdom: 'Wei', maxHp: 3, skills: [] });
+registry.generals.set('t-four', { id: 't-four', kingdom: 'Wei', maxHp: 4, skills: [] });
 
 const h = harness(guozhanMode);
 const deck = Array.from({ length: 8 }, (_, i) => card(`d${i}`, 'sha'));
@@ -43,7 +46,6 @@ describe('removeGeneral', () => {
 
   it('reveals a face-down Deputy first, with its bonuses', () => {
     // 4 and 3 HP: an odd printed sum, so the second reveal draws a card.
-    registry.generals.set('t-odd', { id: 't-odd', kingdom: 'Wei', maxHp: 3, skills: [] });
     const start = make(FILLER, 't-odd', { revealed: false });
     const halfShown = h.run(start, [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'main' }]);
     const s = removeFrom(halfShown);
@@ -167,5 +169,31 @@ describe('removeGeneral', () => {
     expect(removeGeneral(withB({ generals: { ...generals, main: { ...generals.main, lord: true } } }), 'seat-b', 'main', registry)).toEqual([]);
     expect(removeGeneral(withB({ eliminated: true }), 'seat-b', 'deputy', registry)).toEqual([]);
     expect(removeGeneral(withB({ retreat: { turnsLeft: 1 } }), 'seat-b', 'deputy', registry)).toEqual([]);
+  });
+});
+
+describe('the rounding draw after a removal', () => {
+  const show = (s: GameState, slot: Slot) => h.run(s, [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot }]);
+  const hide = (s: GameState, slot: Slot) => h.run(s, [{ kind: 'HideGeneralEffect', seatId: 'seat-b', slot }]);
+  const drawn = (s: GameState) => ids(s, 'seat-b:hand').length;
+
+  it('pays the rounding draw when the Main General is revealed after the Deputy was removed', () => {
+    const removed = removeFrom(make(FILLER, 't-odd', { revealed: false }));
+    expect(drawn(removed)).toBe(0);
+    const shown = show(removed, 'main');
+    expect(drawn(shown)).toBe(1);
+    expect(drawn(show(hide(shown, 'main'), 'main'))).toBe(1);
+  });
+
+  it('pays nothing for an even pair whose Deputy was removed', () => {
+    const shown = show(removeFrom(make(FILLER, 't-four', { revealed: false })), 'main');
+    expect(seatB(shown).generals!.main.revealed).toBe(true);
+    expect(drawn(shown)).toBe(0);
+  });
+
+  it('does the same with the slots swapped', () => {
+    const removed = removeFrom(make('t-odd', FILLER, { revealed: false }), 'main');
+    expect(drawn(removed)).toBe(0);
+    expect(drawn(show(removed, 'deputy'))).toBe(1);
   });
 });

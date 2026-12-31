@@ -40,6 +40,12 @@ describe('finalSeatViews', () => {
     expect('retreating' in views[1]).toBe(false);
   });
 
+  it('names the General a Soldier replaced', () => {
+    const generals = { main: { generalDefinitionId: 'cao-cao', revealed: true }, deputy: { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:zhen-ji' } };
+    const [view] = finalSeatViews({ seats: [{ ...seat({}), generals }] });
+    expect([view.mainGeneralId, view.deputyGeneralId]).toEqual(['cao-cao', 'kingdomWars:zhen-ji']);
+  });
+
   it('reads an undecided allegiance as null', () => {
     expect(finalSeatViews({ seats: [seat({ main: 'cao-cao' })] })[0].allegiance).toBeNull();
   });

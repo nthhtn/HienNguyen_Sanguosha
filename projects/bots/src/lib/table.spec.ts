@@ -1,5 +1,6 @@
 import { redactStateForSeat } from 'engine';
 import type { GameState, Kingdom, Seat } from 'engine';
+import { dangerOf } from './danger';
 import { forcesOf, isDangerous, leadingForceOf, relationOf, seatDanger } from './table';
 import { registry, table } from './testing';
 
@@ -136,6 +137,17 @@ describe('seatDanger and isDangerous (rule 4)', () => {
     expect(seatDanger(bView, seat(bView, 'seat-b'), registry, danger)).toBe(2);
     const hidden = game(['hidden', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu']);
     expect(seatDanger(hidden, seat(hidden, 'seat-a'), registry, danger)).toBe(0);
+  });
+
+  it('counts nothing for a Soldier', () => {
+    const s = game(['Wei', 'Shu', 'Wu', 'Qun', 'Wei', 'Shu']);
+    const rated = dangerOf(registry);
+    const mainId = 'kingdomWars:zhang-liao';
+    const main = { generalDefinitionId: mainId, revealed: true };
+    const deputy = { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'kingdomWars:xu-chu' };
+    const holder = { ...seat(s, 'seat-a'), generals: { main, deputy } };
+    expect(rated(mainId)).toBeGreaterThan(0);
+    expect(seatDanger(s, holder, registry, rated)).toBe(seatDanger(s, { ...holder, generals: { main } }, registry, rated));
   });
 
   it('rates each General in the slot it holds', () => {

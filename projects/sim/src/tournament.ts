@@ -1,4 +1,4 @@
-import { createGame } from 'engine';
+import { createGame, printedGeneralId } from 'engine';
 import type { GameState } from 'engine';
 import { buildContentRegistry, guozhanMode, isCandidatePair } from 'content';
 import { dealtGeneralId } from './fitGenerals';
@@ -54,7 +54,7 @@ export function scoreGame(finalState: GameState, sideOfSeat: (seatId: string) =>
     const eliminatedAt = turnsBefore.get(seat.id);
     if (eliminatedAt !== undefined) score.deaths[side] += 1;
     score.turnsSurvived[side] += eliminatedAt ?? turns;
-    if (seat.generals?.deputy && isCandidatePair(dealtGeneralId(seat.generals.main.generalDefinitionId, registry), seat.generals.deputy.generalDefinitionId)) score.synergySeats[side] += 1;
+    if (seat.generals?.deputy && isCandidatePair(dealtGeneralId(printedGeneralId(seat.generals.main), registry), printedGeneralId(seat.generals.deputy))) score.synergySeats[side] += 1;
     if (won) score.wins[side] += 1;
     // An Ambitionist is its own group, not its printed Kingdom.
     const group = seat.allegiance === 'ambitionist' ? 'Ambitionist' : seat.kingdom;

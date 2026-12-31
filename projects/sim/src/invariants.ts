@@ -1,5 +1,5 @@
-import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, isAway, ownSkillChoice, phaseWaitsForPlayer } from 'engine';
-import type { ContentRegistry, GameState } from 'engine';
+import { awaitsAcknowledgement, decisionPending as isDecisionPending, getActiveSeatId, generalSlots, getLegalActions, isAway, ownSkillChoice, phaseWaitsForPlayer, printedGeneralId } from 'engine';
+import type { ContentRegistry, GameState, GeneralInstance } from 'engine';
 import { buildContentRegistry } from 'content';
 
 // Whether a skill kept `seatId` alive below 1 HP since its HP last dropped
@@ -106,6 +106,17 @@ export function checkLords(state: GameState): string[] {
   return violations;
 }
 
+// A Soldier and a removed General go together, and a Soldier is face up and no Lord.
+function checkSoldier(seatId: string, general: GeneralInstance, registry: ContentRegistry): string[] {
+  const { generalDefinitionId: id, removed, revealed, lord } = general;
+  if (!registry.generals.get(id)?.soldier) return removed ? [`Seat ${seatId} has ${removed} removed under ${id}, which is no Soldier`] : [];
+  return [
+    ...(removed ? [] : [`The Soldier of ${seatId} replaced no General`]),
+    ...(revealed ? [] : [`The Soldier of ${seatId} is face down`]),
+    ...(lord ? [`The Soldier of ${seatId} is marked as the Lord`] : []),
+  ];
+}
+
 export function checkInvariants(state: GameState, registry?: ContentRegistry): string[] {
   const violations: string[] = [];
 
@@ -186,14 +197,18 @@ export function checkInvariants(state: GameState, registry?: ContentRegistry): s
   for (const seat of state.seats) {
     if (!seat.generals) continue;
     for (const slot of generalSlots(seat.generals)) {
-      const generalId = seat.generals[slot]!.generalDefinitionId;
-      const other = holderByGeneralId.get(generalId);
-      if (other) violations.push(`General ${generalId} is held by both ${other} and ${seat.id}`);
-      holderByGeneralId.set(generalId, seat.id);
-      const kingdom = registry?.generals.get(generalId)?.kingdom;
-      if (registry && kingdom !== seat.kingdom) {
-        violations.push(`Seat ${seat.id} (${seat.kingdom}) holds ${generalId} of kingdom ${kingdom ?? 'unknown'}`);
+      const general = seat.generals[slot]!;
+      // A removed General still belongs to its seat. Soldiers are shared: any number of seats hold the same one.
+      const printedId = printedGeneralId(general);
+      const other = holderByGeneralId.get(printedId);
+      if (other) violations.push(`General ${printedId} is held by both ${other} and ${seat.id}`);
+      holderByGeneralId.set(printedId, seat.id);
+      if (!registry) continue;
+      for (const id of new Set([general.generalDefinitionId, printedId])) {
+        const kingdom = registry.generals.get(id)?.kingdom;
+        if (kingdom !== seat.kingdom) violations.push(`Seat ${seat.id} (${seat.kingdom}) holds ${id} of kingdom ${kingdom ?? 'unknown'}`);
       }
+      violations.push(...checkSoldier(seat.id, general, registry));
     }
   }
 
@@ -257,7 +272,9 @@ export function checkCompulsoryWhileHidden(state: GameState, registry: ContentRe
     if (event.kind === 'GeneralHiddenEvent') revealed.delete(slotKey(event.seatId, event.slot));
     if (event.kind !== 'AbilityUsedEvent' || event.owner.kind !== 'general') continue;
     const { seatId, slot, skillId } = event.owner;
-    const generalId = state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.generalDefinitionId;
+    // The log may run on to a removal: the skill was the General's who stood there before.
+    const general = state.seats.find((s) => s.id === seatId)?.generals?.[slot];
+    const generalId = general && printedGeneralId(general);
     const skill = generalId ? registry.generals.get(generalId)?.skills.find((s) => s.id === skillId) : undefined;
     if (skill?.compulsory && !revealed.has(slotKey(seatId, slot))) violations.push(`${seatId}'s hidden ${generalId} fired its compulsory ${skillId}`);
   }

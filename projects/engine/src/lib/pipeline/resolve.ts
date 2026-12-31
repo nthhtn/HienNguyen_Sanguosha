@@ -1,4 +1,4 @@
-import { allRevealed, anyRevealed } from '../domain/seatGenerals';
+import { allRevealed, anyRevealed, printedGeneralId } from '../domain/seatGenerals';
 import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Seat, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -745,9 +745,10 @@ function lordReveal(state: GameState, seat: Seat, slots: readonly string[], regi
   const generals = seat.generals;
   if (!generals?.deputy || !slots.includes('main') || !canBecomeLord(state, seat.id, registry)) throw new Error(`Seat ${seat.id} cannot reveal its Main General as the Lord`);
   const generalId = lordVersionOf(generals.main.generalDefinitionId, registry, state.rules?.addOnPackIds)!;
-  const deputy = lookupGeneral(registry, generals.deputy.generalDefinitionId);
+  // The printed HP: a removed Deputy General's still counts.
+  const deputy = lookupGeneral(registry, printedGeneralId(generals.deputy));
   const maxHpWith = (mainId: string) => pairMaxHp(lookupGeneral(registry, mainId), deputy);
-  return { generalId, hpChange: maxHpWith(generalId) - maxHpWith(generals.main.generalDefinitionId) };
+  return { generalId, hpChange: maxHpWith(generalId) - maxHpWith(printedGeneralId(generals.main)) };
 }
 
 // Validates an action and queues what it leads to. Nothing here resolves an

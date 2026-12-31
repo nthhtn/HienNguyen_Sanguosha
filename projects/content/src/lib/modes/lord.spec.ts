@@ -1,4 +1,4 @@
-import { redactEventsForSeat, redactStateForSeat } from 'engine';
+import { redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
 import type { Action, EngineEvent, GameState, Kingdom, Player, Seat } from 'engine';
 import { card, handIds, harness, hp, kwMode, registry, table } from '../generals/skills.testing';
 import { withFormationCall } from '../shared/formation';
@@ -145,6 +145,31 @@ describe('the Lord as a Synergistic Partner', () => {
 
   it('needs the table rule', () => {
     expect(h.act(window(OTHERS, { deputy: 't-even' }), { ...AS_LORD, slots: ['main', 'deputy'] } as Action).pendingChoice).toBeUndefined();
+  });
+});
+
+describe('the Lord with a removed Deputy General', () => {
+  // A 5 HP Lord in a registry of its own, so the shared 't-lord' stays at 4.
+  const own = { cards: registry.cards, generals: new Map(registry.generals) };
+  beforeAll(() => {
+    for (const [id, general] of registry.generals) own.generals.set(id, general);
+    own.generals.set('t-lord', { ...registry.generals.get('t-lord')!, maxHp: 5 });
+  });
+
+  // 't-mate' (3) was removed: the Soldier there has no HP of its own.
+  const becomeLord = () => {
+    const base = window([['Wei', 'k'], ['Wu', 'k'], ['Qun', 'k']], { rules: { ...PACK, partnerReward: true } });
+    const deputy = { generalDefinitionId: 'kingdomWars:soldier-shu-male', revealed: true, removed: 't-mate' };
+    const s = patch(base, 'seat-b', { allegiance: 'kingdom', combinedHp: 3, maxCombinedHp: 3, generals: { ...seatOf(base, 'seat-b').generals!, deputy } });
+    return resolve(s, AS_LORD, { registry: own, mode: kwMode }).state;
+  };
+
+  it('reads the removed General’s printed HP', () => {
+    expect(seatOf(becomeLord(), 'seat-b')).toMatchObject({ maxCombinedHp: 4, combinedHp: 4, generals: { main: { generalDefinitionId: 't-lord', lord: true } } });
+  });
+
+  it('makes no pair with a Soldier', () => {
+    expect(becomeLord().pendingChoice).toBeUndefined();
   });
 });
 
