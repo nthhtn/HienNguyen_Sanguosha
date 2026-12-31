@@ -1,5 +1,7 @@
-import type { ChoiceOption, Effect, GameState, GeneralOwner, SkillDefinition } from 'engine';
-import { abilityUseKey } from 'engine';
+import type { ChoiceOption, ContentRegistry, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
+import { abilityUseKey, isChained, livingSeatOrderFrom } from 'engine';
+import { canBeChained } from '../shared/abilities';
+import { cardFromEach } from '../shared/cardFromEach';
 import { colourFor } from '../shared/suits';
 import { makeStubborn } from './mountain';
 import { makeArmedConsorts, makeHumility, makeReconsider } from './wu';
@@ -8,7 +10,7 @@ import { withFormationCall } from '../shared/formation';
 import { besiegersOf, isOfOwnersKingdom } from '../shared/kingdom';
 import { distanceOneFlag, handOf } from '../shared/queries';
 import { actedOn, askAtStep, atStep } from '../shared/steps';
-import { choiceOf, discardMoves, draw, isLiving, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 
 // Close Combat (may): when he uses a Sha he may add one more target, who must be within physical distance 1
 // of him and a legal Sha target (so within his attack range, weapon included). The Sha's target pick reads
@@ -153,6 +155,50 @@ const decoyWalls: SkillDefinition = {
   },
 };
 
+// Shared Shackles (active, once per Play Phase): he chains another player who can be chained, then he is chained too, unless
+// something refuses it. Chained already, he stays so.
+const chainable = (state: GameState, seatId: string, registry: ContentRegistry) => otherLivingSeatIds(state, seatId).filter((id) => canBeChained(state, id, registry));
+const sharedShackles: SkillDefinition = {
+  id: 'kingdomWars:shared-shackles',
+  active: {
+    canUse: (state, { seatId, owner }, registry) => !state.turn.phaseUses?.[abilityUseKey(owner)] && chainable(state, seatId, registry).length > 0,
+    start: (state, { seatId, owner }, registry) => [
+      selectionOf(state, owner, { of: 'seats', eligibleIds: chainable(state, seatId, registry), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'picked') }, onCancel: [] }),
+    ],
+  },
+  onStep: (_state, { owner, data }) => {
+    const [target] = data?.['picked'] as string[];
+    return [
+      { kind: 'IncrementEffect', scope: 'phase', key: abilityUseKey(owner), by: 1 },
+      { kind: 'SetChainedEffect', seatId: target, chained: true },
+      { kind: 'SetChainedEffect', seatId: owner.seatId, chained: true },
+    ];
+  },
+};
+
+// Fight to the Death (may): in his End Phase, if he is chained, he discards 1 card of every chained player, in turn order from
+// him: his own from hand or worn, another's an unseen hand card or a worn one. 'start' fixes who they are, 'discard' goes
+// round them; one who is out or no longer chained when their turn comes is skipped.
+const chainedInOrder = (state: GameState, seatId: string) => livingSeatOrderFrom(state, seatId).filter((id) => isChained(state, id));
+const canFight = (state: GameState, seatId: string) => isChained(state, seatId) && chainedInOrder(state, seatId).some((id) => ownCards(state, id, true).length > 0);
+const fightToTheDeath: SkillDefinition = {
+  id: 'kingdomWars:fight-to-the-death',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && canFight(state, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [skillStep(owner, 'start')])],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (step.step === 'start') return canFight(state, owner.seatId) ? [used(owner), skillStep(owner, 'discard', { queue: chainedInOrder(state, owner.seatId) })] : [];
+    // Losing his own card may have killed him.
+    if (!isLiving(state, owner.seatId)) return [];
+    const queue = (step.data?.['queue'] as string[]).filter((id) => isChained(state, id));
+    return cardFromEach(state, step, queue, { verb: 'discard', judgment: false }) ?? [];
+  },
+};
+
 // Kingdom Wars Wu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -187,4 +233,6 @@ export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<s
   'jiang-qin': { 尚义: nobleCandour, 鸟翔: soaringBirds },
   // Decoy Walls: Identity's Xu Sheng has another skill.
   'xu-sheng': { 疑城: decoyWalls },
+  // Shared Shackles, Fight to the Death: Chen Wu and Dong Xi are new to Kingdom Wars (Identity has no such General).
+  'chen-wu-and-dong-xi': { 断绁: sharedShackles, 奋命: fightToTheDeath },
 };

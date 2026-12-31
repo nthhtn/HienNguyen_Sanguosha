@@ -258,6 +258,8 @@ export interface AbilityModifiers {
   doubleAnswersWithFemale?: boolean;
   // Whether `attackerSeatId`'s Sha at `targetSeatId` needs two Shan, whoever they are (the besiegers of a siege). A Duel is unchanged.
   doubleShanFor?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string): boolean;
+  // Whether `seatId`, the owner, cannot become chained now (Iron Armor). One chained already stays so.
+  refusesChain?(state: GameState, seatId: string, registry: ContentRegistry): boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
   // Players showing the owner's Kingdom, the owner included, use the stronger version of the skills that have one

@@ -1115,6 +1115,36 @@
       }
     },
     {
+      "id": "chen-wu-and-dong-xi",
+      "name": "Chen Wu & Dong Xi",
+      "nameZh": "陈武&董袭",
+      "force": "wu",
+      "title": "Fierce in Spirit",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Shared Shackles",
+          "nameZh": "断绁",
+          "text": "Once per Play Phase, you may chain another player. Then you are chained too."
+        },
+        {
+          "name": "Fight to the Death",
+          "nameZh": "奋命",
+          "text": "In your End Phase, if you are chained, you may discard 1 card of every chained player."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "da-qiao",
       "name": "Da Qiao",
       "nameZh": "大乔",

@@ -3,7 +3,7 @@ import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
 import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
-import type { Action, CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
+import type { Action, CardInstance, ChoiceOption, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
 
@@ -75,6 +75,19 @@ export function keepRankOfCard(registry: ContentRegistry, definitionId: string |
   if (isShaCard(registry, definitionId) || definitionId === 'wine' || definitionId === 'draw-two') return 2;
   if (definitionId && registry.cards.get(definitionId)?.category === 'equipment') return 1;
   return 0;
+}
+
+// What taking or discarding the shown card costs its holder: a weapon, then armour, then a mount, then an unseen hand card;
+// among face-up cards on the table (Harvest), the one worth keeping most.
+export function pickWorth(view: GameState, registry: ContentRegistry, shows: ChoiceOption['shows']): number {
+  if (shows.kind === 'hidden-hand') return 1;
+  if (shows.kind !== 'card') return 0;
+  const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === shows.card.instanceId));
+  if (zone?.kind === 'processing') return keepRank(view, registry, shows.card.instanceId);
+  // Its holder would draw for losing it.
+  if (zone?.ownerSeatId && claimsCard(view, zone.ownerSeatId, shows.card.definitionId, registry)) return -2;
+  const slot = registry.cards.get(shows.card.definitionId)?.equipSlot;
+  return slot === 'weapon' ? 4 : slot === 'armor' ? 3 : slot ? 2 : 0;
 }
 
 // Instance ids, least useful first (then lowest rank).
@@ -172,12 +185,14 @@ export const lowestHpFirst = (a: Seat, b: Seat): number => a.combinedHp - b.comb
 //   skills.ts   skillSelection sow-revolt
 //   skills.ts   skillSelection kingdomWars:guardian-aid (whose card to discard)
 //   skills.ts   skillSelection kingdomWars:noble-candour (whom to look at)
+//   skills.ts   skillSelection kingdomWars:shared-shackles (whom to chain)
 //   skills.ts   skillChoice kingdomWars:deathly-counsel
 //   skills.ts   skillChoice kingdomWars:double-edged (its Sha)
 //   skills.ts   skillChoice displace
 //   skills.ts   skillChoice sow-discord (the first pick)
 //   skills.ts   wantsActive kingdomWars:swift-and-deadly (a seat exists)
 //   skills.ts   wantsActive kingdomWars:noble-candour (a seat exists)
+//   skills.ts   wantsActive kingdomWars:shared-shackles (a seat exists)
 //   skills.ts   wantsActive sow-revolt (a seat exists)
 //   skills.ts   wantsActive sow-discord (a seat exists)
 //   wind.ts     wantsWind godspeed (a seat exists)

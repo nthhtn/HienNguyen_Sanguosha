@@ -216,7 +216,7 @@ describe('Kingdom Wars General art', () => {
   });
 
   // Pack Generals still waiting for a picture and a voice: they show the placeholder and are silent.
-  const WITHOUT_ART = ['li-dian', 'zang-ba'];
+  const WITHOUT_ART = ['li-dian', 'zang-ba', 'chen-wu-and-dong-xi'];
 
   it('ships the picture and the death voice every pack General has an entry for; without a voice it is silent', () => {
     const pack = kingdomWarsGeneralRecords().filter((g) => g.pack).map((g) => g.id);

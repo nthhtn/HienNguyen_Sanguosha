@@ -137,6 +137,8 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`isOfOwnersKingdom`** (`shared/kingdom.ts`): Of the owner's Kingdom, himself included. Check it again after his reveal.
   - **`damageDealtInPlayPhase`, `playPhaseSkipped`** (`shared/playPhase.ts`): Read off the log.
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
+  - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death). Who is left waits in the step's own data.
+  - **`canBeChained`** (`shared/abilities.ts`): In play, not chained yet, and no `refusesChain` modifier of its own (Iron Armor).
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.

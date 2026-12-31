@@ -257,6 +257,8 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:quiet-respect': 'Instead of drawing, look at the top 4 cards of the draw pile, take 2 and put the rest at the bottom',
   'kingdomWars:forget-grudges': 'You and {target} each draw 1 card',
   'kingdomWars:bar-the-river': "Lower {target}'s hand limit by 1 until the turn ends",
+  'kingdomWars:shared-shackles': 'Chain another player; then you are chained too',
+  'kingdomWars:fight-to-the-death': 'Discard 1 card of every chained player, you included',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -425,6 +427,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'sow-revolt': { prompt: 'Choose a seat', confirm: 'Choose' },
   'strike-at-the-heart': { prompt: 'Choose a seat to look at', confirm: 'Look' },
   'kingdomWars:noble-candour': { prompt: 'Choose a seat to show your hand to', confirm: 'Show' },
+  'kingdomWars:shared-shackles': { prompt: 'Choose a player to chain', confirm: 'Chain' },
   unprecedented: { prompt: 'Choose a seat whose Armor to switch off', confirm: 'Choose' },
   fantasy: { prompt: 'Choose a heart card to discard', confirm: 'Discard' },
   godspeed: { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
@@ -506,6 +509,8 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'kingdomWars:impetus-for-conflicts': "Choose which of {target}'s Generals to hide",
   // Beside another seat's cards it may pick from ("skill/cards").
   'kingdomWars:noble-candour/cards': 'You may discard a black card',
+  // Instead of "Choose a card to discard from {target}".
+  'kingdomWars:fight-to-the-death/cards': 'Choose a card of {target}',
 };
 
 export function choicePromptText(abilityId: string, locale = 'en'): string | null {
@@ -549,6 +554,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
   'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:decoy-walls/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
+  'kingdomWars:fight-to-the-death/discard': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:poisoned-wine/discarded': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
 };
 

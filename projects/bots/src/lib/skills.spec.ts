@@ -1098,3 +1098,45 @@ describe('Kingdom Wars Zang Ba', () => {
     expect([asked('seat-b'), asked('seat-b', 'Wei'), asked('seat-a')]).toEqual(['use', 'decline', 'decline']);
   });
 });
+
+describe('Kingdom Wars Chen Wu and Dong Xi', () => {
+  const shackles = 'kingdomWars:shared-shackles';
+  const fight = 'kingdomWars:fight-to-the-death';
+  const at = (cards: Record<string, CardInstance[]> = {}, o: Parameters<typeof table>[1] = {}, chained: string[] = []): GameState => {
+    const s = table(cards, { generals: { 'seat-a': ['kingdomWars:chen-wu-and-dong-xi', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Shu', 'seat-d': 'Qun' }, ...o });
+    return { ...s, seats: s.seats.map((x) => (chained.includes(x.id) ? { ...x, chained: true as const } : x)) };
+  };
+  const uses = (s: GameState) => {
+    const a = decide(s);
+    return a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === shackles;
+  };
+
+  it('uses Shared Shackles on the weakest foe, never on an ally', () => {
+    expect(uses(at())).toBe(true);
+    const s = useSkill(at({}, { hp: { 'seat-b': 1, 'seat-d': 2 } }), shackles);
+    expect(picked(decide(s))).toEqual(['seat-d']);
+    expect(uses(at({}, {}, ['seat-c', 'seat-d']))).toBe(false);
+    // The last foe cannot be chained: Wu is the only big Kingdom, and he wears Iron Armor.
+    expect(uses(at({ 'seat-c:equip': [card('ia', 'iron-armor')] }, {}, ['seat-d']))).toBe(false);
+  });
+
+  it('uses Fight to the Death only when more foes than allies would lose a card', () => {
+    const hand = (id: string) => ({ [`${id}:hand`]: [card(`${id}1`, 'shan')] });
+    const asked = (chained: string[], holding = ['seat-a', 'seat-b', 'seat-c', 'seat-d']) => picked(decide(asking(at(Object.assign({}, ...holding.map(hand)), {}, ['seat-a', ...chained]), fight)));
+    expect([asked(['seat-c']), asked(['seat-b', 'seat-c', 'seat-d'])]).toEqual(['use', 'use']);
+    expect([asked([]), asked(['seat-b']), asked(['seat-b', 'seat-c'])]).toEqual(['decline', 'decline', 'decline']);
+    expect(asked(['seat-c'], ['seat-a', 'seat-b'])).toBe('decline');
+  });
+
+  it('discards its own least useful card, a foe’s best worn card and what an ally misses least', () => {
+    const cards = { 'seat-a:hand': [card('a1', 'peach', 'heart'), card('a2', 'lightning')], 'seat-b:hand': [card('b1', 'shan')], 'seat-b:equip': [card('b2', 'crossbow')], 'seat-c:hand': [card('c1', 'shan')], 'seat-c:equip': [card('c2', 'crossbow')], 'seat-d:hand': [card('d1', 'shan')] };
+    const owner = general('seat-a', fight);
+    const start: Effect = { kind: 'SkillStepEffect', owner, step: 'start', data: {} };
+    let s = advanceToDecision({ ...at(cards, {}, ['seat-a', 'seat-b', 'seat-c', 'seat-d']), resolutionQueue: [start] }, ctx).state;
+    expect(picked(decide(s))).toEqual(['a2']);
+    s = act(s, decide(s));
+    expect([(s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(s))]).toEqual(['seat-b', 'hand']);
+    s = act(s, decide(s));
+    expect([(s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(s))]).toEqual(['seat-c', 'c2']);
+  });
+});

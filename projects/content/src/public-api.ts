@@ -53,6 +53,6 @@ export { attackRange, distanceAura, seatDistance } from './lib/shared/queries';
 export { shaTargetIds } from './lib/shared/shaRules';
 export * from './lib/wikiDistance';
 export * from './lib/skill-danger';
-export { activeAbilities, answersNeededAgainst } from './lib/shared/abilities';
+export { activeAbilities, answersNeededAgainst, canBeChained } from './lib/shared/abilities';
 export { extraCostOf, wouldStop } from './lib/shared/stops';
 export * from './lib/resolutionSpans';

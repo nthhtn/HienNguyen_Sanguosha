@@ -10,6 +10,7 @@ import { competeStart, competeStep } from '../shared/compete';
 import { colourFor, suitOf } from '../shared/suits';
 import { abilityKey } from '../shared/steps';
 import { seatForce } from '../shared/force';
+import { cardFromEach } from '../shared/cardFromEach';
 import { seatCardOptions } from '../shared/choices';
 import { shaAt } from '../cards/sha';
 import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
@@ -608,15 +609,7 @@ export const tribute: SkillDefinition = {
     const { owner } = step;
     const queue = (step.data?.['queue'] as string[] | undefined) ?? livingSeatOrderFrom(state, owner.seatId).filter((id) => id !== owner.seatId);
     const turn = (): Effect[] => [{ kind: state.seats.find((s) => s.id === owner.seatId)?.faceDown ? 'TurnFaceUpEffect' : 'TurnFaceDownEffect', seatId: owner.seatId }];
-    for (let i = 0; i < queue.length; i++) {
-      const seatId = queue[i];
-      const options = isLiving(state, seatId) ? seatCardOptions(state, seatId, handZoneId(state, owner.seatId)) : [];
-      if (options.length === 0) continue;
-      const next = skillStep(owner, 'take', { queue: queue.slice(i + 1) });
-      if (options.length === 1 && options[0].id === 'hand') return [...options[0].effects, next];
-      return [choiceOf(state, owner, { verb: 'take', options: options.map((o) => ({ ...o, effects: [...o.effects, next] })), targetSeatId: seatId })];
-    }
-    return [used(owner, 'turned'), ...turn()];
+    return cardFromEach(state, step, queue, { verb: 'take', judgment: true }) ?? [used(owner, 'turned'), ...turn()];
   },
 };
 

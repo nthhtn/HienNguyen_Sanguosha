@@ -187,6 +187,15 @@ describe('Zang Ba of the Momentum pack', () => {
   });
 });
 
+describe('Chen Wu and Dong Xi of the Momentum pack', () => {
+  it('are in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('chen-wu-and-dong-xi');
+    const pair = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'chen-wu-and-dong-xi')!;
+    expect(pair).toMatchObject({ name: 'Chen Wu & Dong Xi', title: 'Fierce in Spirit', kingdom: 'Wu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(pair.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Shared Shackles', 'worksAsKingdomWars', []], ['Fight to the Death', 'worksAsKingdomWars', []]]);
+  });
+});
+
 describe('the pack of a Kingdom Wars General', () => {
   it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
     const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));

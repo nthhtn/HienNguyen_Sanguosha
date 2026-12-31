@@ -616,6 +616,22 @@
       "Chu Thái (Người đã cứu ông)"
     ]
   },
+  "chen-wu-and-dong-xi": {
+    "name": "Trần Vũ & Đổng Tập",
+    "title": "Tráng hoài kích liệt",
+    "skills": {
+      "shared-shackles": {
+        "name": "Đoạn tiết",
+        "text": "Mỗi giai đoạn ra bài một lần, bạn có thể xích một người chơi khác, rồi bạn cũng bị xích."
+      },
+      "fight-to-the-death": {
+        "name": "Phấn mệnh",
+        "text": "Vào giai đoạn kết thúc, nếu bạn đang bị xích, bạn có thể bỏ một lá bài của mỗi người đang bị xích."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "da-qiao": {
     "name": "Đại Kiều",
     "title": "Căng trì chi hoa",

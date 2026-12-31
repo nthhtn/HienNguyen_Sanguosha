@@ -170,7 +170,9 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
   if (choice.reason.kind === 'ability' && (choice.verb === 'take' || choice.verb === 'discard')) {
     const from = choice.reason.targetSeatId ? seatName(state.players, choice.reason.targetSeatId, tr) : null;
     const take = choice.verb === 'take';
-    return { title: abilityDisplayName(choice.reason.abilityId, tr), prompt: chooseCardTo(tr, choice.verb, from), confirmLabel: tr(take ? 'choice.confirm.take' : 'choice.confirm.discard') };
+    // A skill's own words, its target named (Fight to the Death).
+    const own = from === null ? null : choicePromptText(`${choice.reason.abilityId}/cards`, localeOf(tr))?.replace('{target}', from);
+    return { title: abilityDisplayName(choice.reason.abilityId, tr), prompt: own ?? chooseCardTo(tr, choice.verb, from), confirmLabel: tr(take ? 'choice.confirm.take' : 'choice.confirm.discard') };
   }
   // A skill's pick (a seat, a suit, one of several labels) or who gets given cards.
   if (choice.reason.kind === 'ability' && (choice.verb === 'pick' || choice.verb === 'give')) {

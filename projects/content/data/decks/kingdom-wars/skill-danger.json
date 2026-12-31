@@ -113,5 +113,7 @@
   "kingdomWars:stirring-edict": "medium",
   "kingdomWars:quiet-respect": "low",
   "kingdomWars:forget-grudges": "low",
-  "kingdomWars:bar-the-river": "low"
+  "kingdomWars:bar-the-river": "low",
+  "kingdomWars:shared-shackles": "low",
+  "kingdomWars:fight-to-the-death": "medium"
 }

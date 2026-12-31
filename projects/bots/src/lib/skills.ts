@@ -1,8 +1,8 @@
-import { baseSkillId, equipSlotOf, isStrengthened, strengthenedSkillIds, wouldStop } from 'content';
+import { baseSkillId, canBeChained, equipSlotOf, isStrengthened, strengthenedSkillIds, wouldStop } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent, Target } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
-import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, rankHarmTargets, TargetRanker } from './helpers';
+import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { HARMFUL_TOOLS } from './responses';
 import { wantsWind, windChoice, windSelection } from './wind';
@@ -258,6 +258,11 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     // Bar the River: only on a foe's turn.
     case 'kingdomWars:bar-the-river':
       return !!target && target.id !== me.id && !isAlly(me, target, view);
+    // Fight to the Death: when more foes than allies would lose a card.
+    case 'kingdomWars:fight-to-the-death': {
+      const losing = others(view, me).filter((s) => isChained(view, s.id) && handSize(view, s) + equipCountOf(view, s.id) > 0);
+      return losing.filter((s) => !isAlly(me, s, view)).length > losing.filter((s) => isAlly(me, s, view)).length;
+    }
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
       return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;
@@ -507,6 +512,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'seize-weapon':
     case 'kingdomWars:decoy-walls': // the Sha's target discards
     case 'kingdomWars:poisoned-wine':
+    case 'kingdomWars:fight-to-the-death': // his own card
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
     // it values least (they are the foe's, so any 2).
@@ -588,6 +594,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     // Noble Candour: a foe whose hand he can look at, else one with a face-down General.
     case 'kingdomWars:noble-candour': {
       const foe = candourTarget(view, me, eligible, rank);
+      return foe ? [foe.id] : 'cancel';
+    }
+    // Shared Shackles: a foe.
+    case 'kingdomWars:shared-shackles': {
+      const foe = rankHarmTargets(view, me, eligible.filter((id) => others(view, me).some((s) => s.id === id && !isAlly(me, s, view))), rank, lowestHpFirst)[0];
       return foe ? [foe.id] : 'cancel';
     }
     // Swift and Deadly: his own pick is the least useful card; the seat is the weakest far foe, else the weakest foe.
@@ -831,6 +842,12 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const black = choice.options.flatMap((o) => (o.shows.kind === 'card' && !o.disabled ? [{ id: o.id, keep: keepRankOfCard(registry, o.shows.card.definitionId) }] : []));
       return id('look-hand') ?? black.sort((a, b) => b.keep - a.keep)[0]?.id ?? id('decline') ?? null;
     }
+    // Fight to the Death: what a foe misses most, and an ally least.
+    case 'kingdomWars:fight-to-the-death': {
+      const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const sign = from && isAlly(me, from, view) ? -1 : 1;
+      return [...choice.options].sort((a, b) => sign * (pickWorth(view, registry, b.shows) - pickWorth(view, registry, a.shows)))[0]?.id ?? null;
+    }
     // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
     case 'kingdomWars:guardian-aid':
       return choice.options[0]?.id ?? null;
@@ -1061,6 +1078,9 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     }
     case 'kingdomWars:noble-candour':
       return !!candourTarget(view, me, others(view, me).map((s) => s.id), rank);
+    // Shared Shackles: while a foe can be chained.
+    case 'kingdomWars:shared-shackles':
+      return others(view, me).some((s) => mayHarm(view, me, s, rank) && canBeChained(view, s.id, registry));
     // Call of Valour: once per game, so only when it pays: he is hurt, or an ally of his Kingdom draws too. (Its own Kingdom is a bot's seat's.)
     case 'kingdomWars:call-of-valour':
       return hurt(me) || allies.length > 0;
@@ -1171,7 +1191,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 
 const ACTIVE_ORDER = {
   early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'kingdomWars:noble-candour', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
-  late: ['searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
+  late: ['kingdomWars:shared-shackles', 'searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 
 // The active skill to use now from `group`, if any: offered and wanted (using it

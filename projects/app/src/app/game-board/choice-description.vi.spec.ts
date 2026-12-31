@@ -32,6 +32,10 @@ describe('describeChoice in Vietnamese', () => {
     expect(describeChoice(state(skill('sudden-attack', 'discard', 'seat-1')), 'seat-0', tr)).toMatchObject({ prompt: 'Chọn một lá bài của Người chơi 1 để bỏ', confirmLabel: 'Bỏ bài' });
   });
 
+  it('Fight to the Death: a card of the player, in its own words', () => {
+    expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ prompt: 'Chọn một lá bài của Người chơi 1', confirmLabel: 'Bỏ bài' });
+  });
+
   it('a Tool taking from another seat', () => {
     expect(describeChoice(state(toolChoice('take', 'seat-1')), 'seat-0', tr)).toMatchObject({ prompt: 'Chọn một lá bài để lấy từ Người chơi 1', confirmLabel: 'Lấy' });
   });

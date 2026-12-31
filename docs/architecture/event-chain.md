@@ -347,8 +347,8 @@ Attack and Lightning thunder), and the engine reads only the field. A card used
 as a Sha keeps `as: 'sha'` and carries its nature on its definition, so every
 rule about Sha still applies to it.
 
-A seat can be **chained** (`Seat.chained`), set by the Chains card or Shackle
-through `SetChainedEffect`.
+A seat can be **chained** (`Seat.chained`), set by the Chains card, Shackle or
+Shared Shackles through `SetChainedEffect`.
 
 - When fire or thunder damage is actually dealt to a
   chained seat, `applyEffect` unchains it (`ChainToggledEvent`), and the pipeline

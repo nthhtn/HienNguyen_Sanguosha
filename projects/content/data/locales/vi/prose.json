@@ -70,6 +70,8 @@
     "kingdomWars:quiet-respect": "Thay vì rút bài, xem 4 lá trên cùng của chồng bài rút, lấy 2 lá và đặt các lá còn lại xuống đáy chồng bài rút",
     "kingdomWars:forget-grudges": "Bạn và {target} mỗi người rút 1 lá bài",
     "kingdomWars:bar-the-river": "Giảm 1 giới hạn bài trên tay của {target} cho đến hết lượt này",
+    "kingdomWars:shared-shackles": "Xích một người chơi khác; rồi bạn cũng bị xích",
+    "kingdomWars:fight-to-the-death": "Bỏ một lá bài của mỗi người đang bị xích, kể cả bạn",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
@@ -238,6 +240,10 @@
     "sow-revolt": {
       "prompt": "Chọn một người chơi",
       "confirm": "Chọn"
+    },
+    "kingdomWars:shared-shackles": {
+      "prompt": "Chọn một người chơi để xích",
+      "confirm": "Xích"
     },
     "kingdomWars:noble-candour": {
       "prompt": "Chọn một người chơi để cho xem bài trên tay của bạn",
@@ -486,6 +492,7 @@
     "kingdomWars:swift-and-deadly": "Chọn một người chơi để ở khoảng cách 1 với bạn đến hết lượt"
   },
   "choicePrompt": {
+    "kingdomWars:fight-to-the-death/cards": "Chọn một lá bài của {target}",
     "kingdomWars:noble-candour/cards": "Bạn có thể bỏ một lá đen",
     "kingdomWars:grain-supply": "Chọn một Điền để đưa cho {target}",
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
@@ -623,6 +630,10 @@
       "confirm": "Bỏ bài"
     },
     "kingdomWars:decoy-walls/discarded": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:fight-to-the-death/discard": {
       "prompt": "Chọn một lá bài để bỏ",
       "confirm": "Bỏ bài"
     },
