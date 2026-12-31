@@ -1,6 +1,6 @@
 import { createRng, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { CardInstance, ContentRegistry, EngineEvent, GameState } from 'engine';
-import { findEventLeaks, findReshuffleLeaks, findRoleLeaks, findSkillLeaks, findViewLeaks } from './leaks';
+import { findEventLeaks, findReshuffleLeaks, findRoleLeaks, findSkillLeaks, findSoldierLeaks, findStepLeaks, findViewLeaks } from './leaks';
 
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 1 });
 
@@ -344,5 +344,37 @@ describe('findRoleLeaks', () => {
     // A record about a hidden seat whose role field is not that seat's role tells nothing.
     const other = withRoles();
     expect(findRoleLeaks(other, { ...sentView(other, 'seat-0'), extra: { x: { seatId: 'seat-1', role: 'traitor' } } }, 'seat-0')).toEqual([]);
+  });
+});
+
+describe('findSoldierLeaks', () => {
+  const registry = {
+    cards: new Map(),
+    generals: new Map([
+      ...['g-a', 'g-b', 'g-c', 'g-d'].map((id) => [id, { id, skills: [] }] as const),
+      ...['x:soldier-wei-male', 'x:soldier-wei-female'].map((id) => [id, { id, soldier: true, skills: [] }] as const),
+    ]),
+  } as unknown as ContentRegistry;
+  const removal = (soldierId: string) => ({ kind: 'RemoveGeneralEffect', seatId: 'seat-1', slot: 'deputy', soldierId });
+  const waiting = (soldierId: string, removed?: string) => {
+    const base = table({ resolutionQueue: [removal(soldierId)] } as unknown as Partial<GameState>);
+    const main = { generalDefinitionId: removed, revealed: true, removed: 'g-c' };
+    return { ...base, seats: base.seats.map((s) => (removed && s.id === 'seat-1' ? { ...s, generals: { ...s.generals!, main } } : s)) } as GameState;
+  };
+
+  it('reports the Soldier of a General who is still face down, anywhere in the view', () => {
+    const state = waiting('x:soldier-wei-female');
+    const expected = [expect.stringContaining('view.resolutionQueue[0].soldierId names Soldier x:soldier-wei-female')];
+    expect(findSoldierLeaks(state, sentView(state, 'seat-0'), 'seat-0', registry)).toEqual(expected);
+    expect(findStepLeaks(state, state, registry)).toEqual(expect.arrayContaining(expected));
+    // Inside a longer string, and as a key.
+    expect(findSoldierLeaks(state, { id: 'pick-x:soldier-wei-male-1', data: { 'x:soldier-wei-male': 1 } }, 'seat-0', registry)).toHaveLength(2);
+  });
+
+  it('does not report the id of a Soldier the viewer sees, but does another one', () => {
+    const seen = waiting('x:soldier-wei-female', 'x:soldier-wei-female');
+    expect(findSoldierLeaks(seen, sentView(seen, 'seat-0'), 'seat-0', registry)).toEqual([]);
+    const other = waiting('x:soldier-wei-female', 'x:soldier-wei-male');
+    expect(findSoldierLeaks(other, sentView(other, 'seat-0'), 'seat-0', registry)).toEqual([expect.stringContaining('soldier-wei-female')]);
   });
 });

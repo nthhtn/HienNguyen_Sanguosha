@@ -6,7 +6,7 @@ import { drawTop, moveCard, recordCountsAs, requireZoneOfKind } from '../cards/z
 import { EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
-import { canBeRemoved, generalSlots } from '../domain/seatGenerals';
+import { generalSlots } from '../domain/seatGenerals';
 import { lostSkill, skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isAway } from '../domain/away';
@@ -35,9 +35,10 @@ export type Effect =
   | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string; lord?: { generalId: string; hpChange: number } }
   // Turns a revealed General face down again (no-op when it already is, or for a Lord or a Soldier).
   | { kind: 'HideGeneralEffect'; seatId: string; slot: 'main' | 'deputy' }
-  // Removes a face-up General: the Soldier `soldierId` takes its place (GeneralInstance.removed). HP, Kingdom, allegiance and
-  // gained skills stay. No-op for a Lord, a Soldier, an empty place or a seat out of play. Content reveals a face-down General first.
-  | { kind: 'RemoveGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; soldierId: string; abilityId?: string }
+  // Removes a face-up General: the Soldier of its Kingdom and gender takes its place (GeneralInstance.removed). HP, Kingdom,
+  // allegiance and gained skills stay. No-op for a Lord, a Soldier, an empty place or a seat out of play. Content reveals a
+  // face-down General first. Every seat may see this effect waiting: it says nothing about the General.
+  | { kind: 'RemoveGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; abilityId?: string }
   // Changes the allegiance of a seat in play that has one already. Logs only a change.
   | { kind: 'SetAllegianceEffect'; seatId: string; allegiance: 'kingdom' | 'ambitionist' }
   // `source`: the seat that heals, when it is another seat (Fa Zheng's Grudge reads it). Never logged.
@@ -292,17 +293,6 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       );
       const event: EngineEvent = { kind: 'GeneralHiddenEvent', seatId: effect.seatId, slot: effect.slot };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
-    }
-    case 'RemoveGeneralEffect': {
-      const seat = state.seats.find((s) => s.id === effect.seatId);
-      if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
-      const general = seat.generals?.[effect.slot];
-      if (!isInPlay(seat) || !seat.generals || !general || !canBeRemoved(general)) return { state, events: [] };
-      if (!general.revealed) throw new Error('A face-down General is revealed before it is removed');
-      const generalId = general.generalDefinitionId;
-      const generals = { ...seat.generals, [effect.slot]: { generalDefinitionId: effect.soldierId, revealed: true, removed: generalId } };
-      const event: EngineEvent = { kind: 'GeneralRemovedEvent', seatId: seat.id, slot: effect.slot, generalId, ...(effect.abilityId ? { abilityId: effect.abilityId } : {}) };
-      return { state: { ...state, seats: state.seats.map((s) => (s.id === seat.id ? { ...s, generals } : s)), log: [...state.log, event] }, events: [event] };
     }
     case 'SetAllegianceEffect': {
       const seat = state.seats.find((s) => s.id === effect.seatId);
@@ -666,6 +656,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       return { state: withToolCancellations(state, left), events: [] };
     }
     case 'SkillStepEffect':
+    case 'RemoveGeneralEffect':
     case 'FireSkillTriggersEffect':
     case 'EnterStartPhaseEffect':
     case 'UnaskedEffect':

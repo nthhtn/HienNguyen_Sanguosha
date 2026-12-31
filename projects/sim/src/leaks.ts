@@ -267,8 +267,28 @@ export function findSkillLeaks(state: GameState, view: object, events: readonly 
   return leaks;
 }
 
+// Where `view` (as sent to `viewerSeatId`) names a Soldier the viewer sees in no slot: the Soldier of a General still to be
+// removed would tell that General's Kingdom and gender.
+export function findSoldierLeaks(state: GameState, view: object, viewerSeatId: string, registry: ContentRegistry): string[] {
+  const unseen = new Set([...registry.generals.values()].filter((g) => g.soldier).map((g) => g.id));
+  for (const seat of state.seats) {
+    for (const general of seat.generals ? generalInstances(seat.generals) : []) {
+      if (general.revealed || seat.id === viewerSeatId) unseen.delete(general.generalDefinitionId);
+    }
+  }
+  const pattern = wholeToken(unseen);
+  if (!pattern) return [];
+  const leaks: string[] = [];
+  walkStrings(view, (text, _key, path) => {
+    const hit = text.match(pattern);
+    if (hit) leaks.push(`${viewerSeatId}: ${path} names Soldier ${hit[0]}, who is in no place the seat can see`);
+  }, 'view');
+  return leaks;
+}
+
 // Every leak one step (prev → next) causes, for every seat. With `registry`,
-// also every hidden skill id a seat's view or its share of the new events names.
+// also every hidden skill id a seat's view or its share of the new events names,
+// and every Soldier its view names too early.
 export function findStepLeaks(prev: GameState, next: GameState, registry?: ContentRegistry): string[] {
   const leaks: string[] = [];
   const events = next.log.slice(prev.log.length);
@@ -277,7 +297,7 @@ export function findStepLeaks(prev: GameState, next: GameState, registry?: Conte
     const sent = redactEventsForSeat(next, events, seat.id);
     leaks.push(...findViewLeaks(next, view, seat.id));
     leaks.push(...findEventLeaks(next, sent, seat.id));
-    if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry));
+    if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry), ...findSoldierLeaks(next, view, seat.id, registry));
   }
   leaks.push(...findReshuffleLeaks(prev, next));
   return leaks;

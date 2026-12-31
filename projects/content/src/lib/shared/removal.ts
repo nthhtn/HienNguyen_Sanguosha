@@ -1,20 +1,18 @@
 import type { ContentRegistry, Effect, GameState, GeneralRemovedEvent, SkillTrigger } from 'engine';
 import { canBeRemoved, isInPlay, slotSkills } from 'engine';
 import { dyingRound } from '../modes/commonTriggers';
-import { soldierIdFor } from '../soldiers';
 
 // Removes the General in `slot` of `seatId` for good: a Soldier takes its place. Nothing for a Lord, a Soldier, an empty place
 // or a seat out of play. `abilityId`: the skill that does it, for the history. What the General leaves behind is settled by
 // generalRemovedTrigger, once it is gone.
-export function removeGeneral(state: GameState, seatId: string, slot: 'main' | 'deputy', registry: ContentRegistry, abilityId?: string): Effect[] {
+export function removeGeneral(state: GameState, seatId: string, slot: 'main' | 'deputy', abilityId?: string): Effect[] {
   const seat = state.seats.find((s) => s.id === seatId);
-  const general = seat?.generals?.[slot];
-  const definition = general && registry.generals.get(general.generalDefinitionId);
-  if (!seat || !isInPlay(seat) || !definition || !canBeRemoved(general)) return [];
+  if (!seat || !isInPlay(seat) || !canBeRemoved(seat.generals?.[slot])) return [];
   return [
-    // A normal reveal: its bonuses and the skills it triggers are over before the next effect.
-    ...(general!.revealed ? [] : [{ kind: 'RevealGeneralEffect' as const, seatId, slot }]),
-    { kind: 'RemoveGeneralEffect', seatId, slot, soldierId: soldierIdFor(definition), ...(abilityId ? { abilityId } : {}) },
+    // A normal reveal: its bonuses and the skills it triggers are over before the next effect. It does nothing for a General
+    // who is face up, and is always there: he may be turned face down before the effects run.
+    { kind: 'RevealGeneralEffect', seatId, slot },
+    { kind: 'RemoveGeneralEffect', seatId, slot, ...(abilityId ? { abilityId } : {}) },
   ];
 }
 

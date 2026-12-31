@@ -1,5 +1,5 @@
 import { CardInstance, GameState, Phase, UsedCard, moveCard } from 'engine';
-import { generalDisplayData, soldierIdFor } from 'content';
+import { SOLDIERS, generalDisplayData } from 'content';
 import { setHp } from '../recipe';
 import { LabAnimation, LabParamValue, drawPileTop, numberParam, seatParam, withEvents } from './lab-animation';
 
@@ -160,7 +160,7 @@ export const BEAT_ANIMATIONS: LabAnimation[] = [
       const slot = p['slot'] as 'main' | 'deputy';
       const { kingdom, generals } = t.seats.find((x) => x.id === seat(p, 'seat'))!;
       const generalId = generals![slot]!.generalDefinitionId;
-      const soldier = { generalDefinitionId: soldierIdFor({ kingdom: kingdom as 'Wei' | 'Shu' | 'Wu' | 'Qun' }), revealed: true, removed: generalId };
+      const soldier = { generalDefinitionId: SOLDIERS.find((g) => g.kingdom === kingdom)!.id, revealed: true, removed: generalId };
       return withEvents(t, [{ kind: 'GeneralRemovedEvent', seatId: seat(p, 'seat'), slot, generalId }], (s) =>
         update(s, seat(p, 'seat'), (x) => ({ ...x, generals: x.generals && { ...x.generals, [slot]: soldier } }))
       );

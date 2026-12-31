@@ -95,8 +95,12 @@ A skill with `slotOnly` exists only while its General is the Main General, or on
 
 A General can be removed for the rest of the game: A Soldier with no skills takes its place. Content calls `removeGeneral` ([removal.ts](../../projects/content/src/lib/shared/removal.ts)), which returns two effects:
 
-1. **`RevealGeneralEffect`**, only for a face-down General. It is a normal reveal: Its bonuses and the skills it triggers are over before the next effect.
+1. **`RevealGeneralEffect`** comes first, always:
+   - For a face-down General it is a normal reveal: Its bonuses and the skills it triggers are over before the next effect.
+   - For a face-up General it does nothing. It is there because the General may be turned face down before the effects run.
 2. **`RemoveGeneralEffect`** puts the Soldier in the place and logs `GeneralRemovedEvent`.
+   - `soldierFor` ([lookup.ts](../../projects/engine/src/lib/registry/lookup.ts)) finds the Soldier only then: The General marked `soldier` with the Kingdom and gender of the one removed. A registry without it is an error.
+   - The effect itself must not name the Soldier. It may wait in the queue or in an option of a choice, which every player receives, and would tell the Kingdom and gender of a face-down General.
 
 What the engine keeps:
 

@@ -152,12 +152,13 @@ The Thế pack (`momentum`) removes Generals. What it does in play is in [the ru
   - They have no skills, no data file and 0 HP. Code that shows a Soldier's 0 HP forgot `printedGeneralId`.
   - `generalPool` leaves them out, so they are never dealt, and the Wiki does not list them.
   - `soldierName` gives the name in both languages.
-- **`removeGeneral(state, seatId, slot, registry, abilityId?)`** (`shared/removal.ts`) is the one way for a skill to remove a General.
+  - The engine finds the right one as a General leaves (`soldierFor`). Content never picks it.
+- **`removeGeneral(state, seatId, slot, abilityId?)`** (`shared/removal.ts`) is the one way for a skill to remove a General.
   - Queue what it returns. It is empty when there is nothing to remove: A Lord, a Soldier, an empty place or a player out of play.
   - `abilityId` names the skill in the Action History.
 - **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
 - **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
-- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen.
+- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
 
 ### Adding a Lord General
 

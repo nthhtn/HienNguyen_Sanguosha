@@ -1,4 +1,4 @@
-import { findSkill, lookupCard, lookupGeneral, lookupMode } from './lookup';
+import { findSkill, lookupCard, lookupGeneral, lookupMode, soldierFor } from './lookup';
 import { ContentRegistry, ModeRegistry, CardDefinition, GeneralDefinition, GameModeDefinition, SkillDefinition } from './types';
 
 describe('registry lookups', () => {
@@ -17,6 +17,15 @@ describe('registry lookups', () => {
     const general: GeneralDefinition = { id: 'g1', kingdom: 'Wei', maxHp: 4, skills: [] };
     const registry: ContentRegistry = { cards: new Map(), generals: new Map([['g1', general]]) };
     expect(lookupGeneral(registry, 'g1')).toBe(general);
+  });
+
+  it('finds the Soldier of a General’s Kingdom and gender, male when it has none, or fails clearly', () => {
+    const general = (id: string, change: Partial<GeneralDefinition>): GeneralDefinition => ({ id, kingdom: 'Wei', maxHp: 0, skills: [], ...change });
+    const all = [general('plain', { gender: 'female' }), general('man', { gender: 'male', soldier: true }), general('woman', { gender: 'female', soldier: true })];
+    const registry: ContentRegistry = { cards: new Map(), generals: new Map(all.map((g) => [g.id, g])) };
+    expect(soldierFor(registry, all[0]).id).toBe('woman');
+    expect(soldierFor(registry, { id: 'x', kingdom: 'Wei' }).id).toBe('man');
+    expect(() => soldierFor(registry, { id: 'x', kingdom: 'Shu' })).toThrow('No Soldier for x: the registry has none that is Shu and male');
   });
 
   it('finds a registered game mode by id', () => {

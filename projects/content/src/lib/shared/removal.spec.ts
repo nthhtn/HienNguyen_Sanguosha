@@ -1,5 +1,5 @@
-import type { CardInstance, GameState, GeneralRevealedEvent, SkillDefinition } from 'engine';
-import { skillsInPlay } from 'engine';
+import type { CardInstance, CardsDrawnEvent, GameState, GeneralRevealedEvent, SkillDefinition } from 'engine';
+import { redactStateForSeat, skillsInPlay } from 'engine';
 import { card, harness, hp, ids, registry, table } from '../generals/skills.testing';
 import { guozhanMode } from '../modes/guozhan';
 import { ask, on } from './skills';
@@ -9,7 +9,7 @@ const kw = (id: string) => `kingdomWars:${id}`;
 type Slot = 'main' | 'deputy';
 
 // Stand-ins. The remover's skills take away seat-b's Deputy or Main General, from seat-a's Play Phase.
-const remover = (id: string, slot: Slot): SkillDefinition => ({ id, active: { canUse: () => true, start: (state, _ctx, reg) => removeGeneral(state, 'seat-b', slot, reg, 't-remove') } });
+const remover = (id: string, slot: Slot): SkillDefinition => ({ id, active: { canUse: () => true, start: (state) => removeGeneral(state, 'seat-b', slot, 't-remove') } });
 // A pair of skills that both ask as seat-c is revealed: the Main's takes the Deputy away.
 const atReveal = (id: string, effects: (state: GameState) => ReturnType<typeof removeGeneral>): SkillDefinition => ({
   id,
@@ -17,8 +17,30 @@ const atReveal = (id: string, effects: (state: GameState) => ReturnType<typeof r
 });
 const standIn = (id: string, ...skills: SkillDefinition[]) => registry.generals.set(id, { id, kingdom: 'Wei', gender: 'male', maxHp: 4, skills });
 standIn('t-remover', remover('t-remove-deputy', 'deputy'), remover('t-remove-main', 'main'));
-standIn('t-sender', atReveal('t-sends', (state) => removeGeneral(state, 'seat-b', 'deputy', registry, 't-sends')));
+standIn('t-sender', atReveal('t-sends', (state) => removeGeneral(state, 'seat-b', 'deputy', 't-sends')));
 standIn('t-waiter', atReveal('t-waits', () => [{ kind: 'DrawCardsEffect', seatId: 'seat-b', count: 1 }]));
+// Asks with a choice of whose Deputy goes: the removals wait in its options.
+const offer: SkillDefinition = {
+  id: 't-offer',
+  active: {
+    canUse: () => true,
+    start: (state, { owner }) => [{
+      kind: 'OpenChoiceEffect',
+      choice: {
+        id: 't-offer', seatId: owner.seatId, reason: { kind: 'ability', owner, abilityId: 't-offer' }, verb: 'pick',
+        options: ['seat-b', 'seat-d'].map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: removeGeneral(state, id, 'deputy', 't-offer') })),
+      },
+    }],
+  },
+};
+standIn('t-offerer', offer);
+// Compulsory: as its seat draws, its Deputy is removed.
+const purge: SkillDefinition = {
+  id: 't-purge',
+  compulsory: true,
+  triggers: [on<CardsDrawnEvent>('after:CardsDrawnEvent', { condition: (_s, event, owner) => event.seatId === owner.seatId, effect: (state, _event, owner) => removeGeneral(state, owner.seatId, 'deputy', 't-purge') })],
+};
+standIn('t-purger', purge);
 // Printed HP 3 and 4, no skills.
 registry.generals.set('t-odd', { id: 't-odd', kingdom: 'Wei', maxHp: 3, skills: [] });
 registry.generals.set('t-four', { id: 't-four', kingdom: 'Wei', maxHp: 4, skills: [] });
@@ -51,6 +73,38 @@ describe('removeGeneral', () => {
     const s = removeFrom(halfShown);
     expect(kindsAbout({ ...s, log: s.log.slice(halfShown.log.length) })).toEqual(['GeneralRevealedEvent', 'CardsDrawnEvent', 'GeneralRemovedEvent']);
     expect(ids(s, 'seat-b:hand')).toHaveLength(1);
+  });
+
+  it('only removes a General who is face up', () => {
+    const start = make(FILLER, kw('zhen-ji'));
+    const s = h.run(start, removeGeneral(start, 'seat-b', 'deputy'));
+    expect(s.log.map((e) => e.kind)).toEqual(['GeneralRemovedEvent']);
+    // The reveal ahead of it changes nothing.
+    const shown = h.run(start, [removeGeneral(start, 'seat-b', 'deputy')[0]]);
+    expect(shown).toEqual({ ...start, resolutionQueue: shown.resolutionQueue });
+    expect(shown.resolutionQueue ?? []).toEqual([]);
+  });
+
+  it('reveals a General turned face down between the call and the removal', () => {
+    const start = make(FILLER, kw('zhen-ji'));
+    const s = h.run(start, [{ kind: 'HideGeneralEffect', seatId: 'seat-b', slot: 'deputy' }, ...removeGeneral(start, 'seat-b', 'deputy')]);
+    expect(kindsAbout(s)).toEqual(['GeneralHiddenEvent', 'GeneralRevealedEvent', 'GeneralRemovedEvent']);
+    expect(seatB(s).generals!.deputy).toEqual({ generalDefinitionId: kw('soldier-wei-female'), revealed: true, removed: kw('zhen-ji') });
+  });
+
+  it.each([
+    ['the face-down Main', ['t-purger', FILLER], 'main'],
+    ['the face-down Deputy, himself', [FILLER, 't-purger'], 'deputy'],
+  ] as const)('asks to reveal the General whose skill removes the Deputy: %s', (_name, [main, deputy], slot) => {
+    const start = make(main, deputy);
+    const generals = { ...seatB(start).generals!, [slot]: { generalDefinitionId: 't-purger', revealed: false } };
+    const hidden = { ...start, seats: start.seats.map((x) => (x.id === 'seat-b' ? { ...x, generals } : x)) };
+    const asked = h.run(hidden, [{ kind: 'DrawCardsEffect', seatId: 'seat-b', count: 1 }]);
+    expect(asked.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: slot });
+    expect(seatB(h.decline(asked)).generals).toEqual(generals);
+    const s = h.use(asked);
+    expect(s.log.filter((e) => e.kind === 'GeneralRevealedEvent')).toEqual([{ kind: 'GeneralRevealedEvent', seatId: 'seat-b', slot, forAbilityId: 't-purge' }]);
+    expect(seatB(s).generals!.deputy!.removed).toBe(deputy);
   });
 
   it('waits for the reveal’s own questions', () => {
@@ -138,14 +192,14 @@ describe('removeGeneral', () => {
 
   it('discards, then asks for the rescue, before anything queued behind the removal', () => {
     const start = make(kw('zhou-tai'), FILLER, { hp: 0, cards: { 'seat-b:pile': pile } });
-    const s = h.run(start, [...removeGeneral(start, 'seat-b', 'main', registry), { kind: 'DrawCardsEffect', seatId: 'seat-a', count: 1 }]);
+    const s = h.run(start, [...removeGeneral(start, 'seat-b', 'main'), { kind: 'DrawCardsEffect', seatId: 'seat-a', count: 1 }]);
     expect(s.log.map((e) => e.kind)).toEqual(['GeneralRemovedEvent', 'CardMovedEvent', 'CardMovedEvent', 'CardMovedEvent', 'SeatDyingEvent']);
     expect(ids(h.pass(s), 'seat-a:hand')).toHaveLength(1);
   });
 
   it('only reveals and removes: the mode settles the rest as the General leaves', () => {
     const start = make(kw('zhou-tai'), FILLER, { revealed: false, hp: 0, cards: { 'seat-b:pile': pile } });
-    expect(removeGeneral(start, 'seat-b', 'main', registry).map((e) => e.kind)).toEqual(['RevealGeneralEffect', 'RemoveGeneralEffect']);
+    expect(removeGeneral(start, 'seat-b', 'main').map((e) => e.kind)).toEqual(['RevealGeneralEffect', 'RemoveGeneralEffect']);
   });
 
   it('does not ask a waiting question of the removed General', () => {
@@ -164,11 +218,11 @@ describe('removeGeneral', () => {
     const base = make(FILLER, kw('zhen-ji'));
     const withB = (change: object): GameState => ({ ...base, seats: base.seats.map((x) => (x.id === 'seat-b' ? { ...x, ...change } : x)) });
     const generals = seatB(base).generals!;
-    expect(removeGeneral(base, 'seat-b', 'deputy', registry)).not.toEqual([]);
-    expect(removeGeneral(removeFrom(base), 'seat-b', 'deputy', registry)).toEqual([]);
-    expect(removeGeneral(withB({ generals: { ...generals, main: { ...generals.main, lord: true } } }), 'seat-b', 'main', registry)).toEqual([]);
-    expect(removeGeneral(withB({ eliminated: true }), 'seat-b', 'deputy', registry)).toEqual([]);
-    expect(removeGeneral(withB({ retreat: { turnsLeft: 1 } }), 'seat-b', 'deputy', registry)).toEqual([]);
+    expect(removeGeneral(base, 'seat-b', 'deputy')).not.toEqual([]);
+    expect(removeGeneral(removeFrom(base), 'seat-b', 'deputy')).toEqual([]);
+    expect(removeGeneral(withB({ generals: { ...generals, main: { ...generals.main, lord: true } } }), 'seat-b', 'main')).toEqual([]);
+    expect(removeGeneral(withB({ eliminated: true }), 'seat-b', 'deputy')).toEqual([]);
+    expect(removeGeneral(withB({ retreat: { turnsLeft: 1 } }), 'seat-b', 'deputy')).toEqual([]);
   });
 });
 
@@ -195,5 +249,45 @@ describe('the rounding draw after a removal', () => {
     const removed = removeFrom(make('t-odd', FILLER, { revealed: false }), 'main');
     expect(drawn(removed)).toBe(0);
     expect(drawn(show(removed, 'deputy'))).toBe(1);
+  });
+});
+
+describe('a removal that waits tells nobody who the face-down General is', () => {
+  // A Wei woman, a Shu man, a Wu woman and a Qun man.
+  const HIDDEN = ['zhen-ji', 'zhang-fei', 'da-qiao', 'yu-ji'].map(kw);
+  const TELLS = /soldier|zhen-ji|zhang-fei|da-qiao|yu-ji|Wei|Shu|Wu|Qun|male/i;
+  const seen = (s: GameState) => redactStateForSeat(s, 'seat-c');
+
+  it('in the options of another seat’s choice', () => {
+    const views = HIDDEN.map((id) => {
+      const start = table({}, { generals: { 'seat-a': ['t-offerer', FILLER], 'seat-b': [FILLER, id, false], 'seat-d': [FILLER, 't-odd', false] } });
+      const asked = h.useSkill(start, 'seat-a', 't-offer');
+      expect(asked.pendingChoice!.options[0].effects).toHaveLength(2);
+      return seen(asked);
+    });
+    for (const view of views) {
+      expect(JSON.stringify(view.pendingChoice)).not.toMatch(TELLS);
+      expect(view).toEqual(views[0]);
+    }
+  });
+
+  it('in a queue with the removals of two seats, while the first reveal waits on a question', () => {
+    const views = HIDDEN.map((id) => {
+      const start = {
+        ...table({ drawPile: deck }, { generals: { 'seat-b': [kw('liu-bei'), kw('zhang-fei'), false], 'seat-d': [FILLER, id, false] } }),
+        rules: { partnerReward: true },
+      };
+      const shown = h.run(start, [{ kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'main' }]);
+      const asked = h.run(shown, [...removeGeneral(shown, 'seat-b', 'deputy'), ...removeGeneral(shown, 'seat-d', 'deputy')]);
+      expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-b', reason: { kind: 'partner-reward' } });
+      expect((asked.resolutionQueue as { kind: string; seatId: string }[]).map((e) => [e.kind, e.seatId])).toEqual([
+        ['RemoveGeneralEffect', 'seat-b'], ['RevealGeneralEffect', 'seat-d'], ['RemoveGeneralEffect', 'seat-d'],
+      ]);
+      return seen(asked);
+    });
+    for (const view of views) {
+      expect(JSON.stringify(view.resolutionQueue)).not.toMatch(TELLS);
+      expect(view).toEqual(views[0]);
+    }
   });
 });

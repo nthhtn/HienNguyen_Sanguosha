@@ -241,10 +241,10 @@ describe('a hidden General’s skill that reveals a General as part of what it d
     triggers: [{
       point: 'after:CardsDrawnEvent',
       condition: () => true,
-      effect: () => [{ kind: 'RevealGeneralEffect', seatId: 'a', slot: 'deputy' }, { kind: 'RemoveGeneralEffect', seatId: 'a', slot: 'deputy', soldierId: 'soldier' }],
+      effect: () => [{ kind: 'RevealGeneralEffect', seatId: 'a', slot: 'deputy' }, { kind: 'RemoveGeneralEffect', seatId: 'a', slot: 'deputy' }],
     }],
   };
-  const withPurge = { ...registry, generals: new Map([...registry.generals, ['purger', { id: 'purger', kingdom: 'Wei' as const, maxHp: 4, skills: [purge] }]]) };
+  const withPurge = { ...registry, generals: new Map([...registry.generals, ['purger', { id: 'purger', kingdom: 'Wei' as const, maxHp: 4, skills: [purge] }], ['soldier', { id: 'soldier', kingdom: 'Wei' as const, gender: 'male' as const, maxHp: 0, soldier: true as const, skills: [] }]]) };
   const purgeCtx = { registry: withPurge, mode };
 
   it.each(['main', 'deputy'] as const)('asks before it reveals its own General (%s)', (slot) => {

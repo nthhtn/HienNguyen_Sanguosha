@@ -38,7 +38,7 @@ const oust: SkillDefinition = {
   id: 'zz-oust',
   active: { canUse: (state, { owner }) => canOust(state, owner), start: (state, { owner }) => openOust(state, owner) },
   triggers: [onDamage(({ damage }) => (damage.source?.kind === 'seat' ? damage.source.seatId : null), canOust, openOust)],
-  onStep: (state, { owner, data }, registry) => ((data?.['picked'] as string[] | undefined) ?? []).flatMap((id) => removeGeneral(state, id, 'deputy', registry, owner.skillId)),
+  onStep: (state, { owner, data }) => ((data?.['picked'] as string[] | undefined) ?? []).flatMap((id) => removeGeneral(state, id, 'deputy', owner.skillId)),
 };
 
 // In his Play Phase, or after damage he survives: may remove one of his own Generals.
@@ -63,7 +63,7 @@ const retire: SkillDefinition = {
   id: 'zz-retire',
   active: { usesPerTurn: 1, canUse: (state, { owner }) => canRetire(state, owner), start: (state, { owner }) => openRetire(state, owner) },
   triggers: [onDamage(({ damage }) => (damage.target.kind === 'seat' ? damage.target.seatId : null), canRetire, openRetire)],
-  onStep: (state, { owner, step }, registry) => removeGeneral(state, owner.seatId, step as Slot, registry, owner.skillId),
+  onStep: (state, { owner, step }) => removeGeneral(state, owner.seatId, step as Slot, owner.skillId),
 };
 
 // Compulsory: as his Play Phase ends, his own Deputy General is removed.
@@ -76,7 +76,7 @@ const wane: SkillDefinition = {
       const { phase, seatId } = subject as PhaseEndingEvent;
       return owner?.kind === 'general' && phase === 'Play' && seatId === owner.seatId && removable(state, seatId, 'deputy');
     },
-    effect: (state, _subject, owner, registry) => removeGeneral(state, (owner as GeneralOwner).seatId, 'deputy', registry!, 'zz-wane'),
+    effect: (state, _subject, owner) => removeGeneral(state, (owner as GeneralOwner).seatId, 'deputy', 'zz-wane'),
   }],
 };
 

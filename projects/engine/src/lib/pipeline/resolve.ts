@@ -24,6 +24,7 @@ import { canBecomeLord, lordVersionOf } from '../rules/lord';
 import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
+import { applyRemoveGeneral } from './removeGeneral';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { namesLostCard, withLostCards } from './lostCards';
@@ -432,6 +433,8 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
           ? applySkillStep(state, current, ctx.registry)
           : current.kind === 'FireSkillTriggersEffect'
             ? fireSkillTriggers(state, current, ctx)
+            : current.kind === 'RemoveGeneralEffect'
+            ? applyRemoveGeneral(state, current, ctx.registry)
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'

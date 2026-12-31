@@ -1,4 +1,5 @@
 import { applyEffect, Effect } from './effects';
+import { applyRemoveGeneral } from './removeGeneral';
 import { advanceToDecision } from './resolve';
 import { canBeRemoved, hasDeputyGeneral, printedGeneralId } from '../domain/seatGenerals';
 import { createRng } from '../rng/rng';
@@ -32,15 +33,27 @@ function table(change: Partial<Seat> = {}): GameState {
     pendingResponse: null, log: [], rng: createRng(1), result: null, generalSelection: null,
   };
 }
-const remove = (slot: 'main' | 'deputy' = 'deputy', abilityId?: string): Effect => ({ kind: 'RemoveGeneralEffect', seatId: 'seat-a', slot, soldierId: 'soldier', ...(abilityId ? { abilityId } : {}) });
+const registry: ContentRegistry = {
+  cards: new Map(),
+  generals: new Map([
+    ['m', { id: 'm', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'own-m' }] }],
+    ['d', { id: 'd', kingdom: 'Wei', gender: 'female', maxHp: 4, skills: [{ id: 'own-d' }] }],
+    ['shu', { id: 'shu', kingdom: 'Shu', maxHp: 4, skills: [] }],
+    ['soldier', { id: 'soldier', kingdom: 'Wei', gender: 'male', maxHp: 0, soldier: true, skills: [] }],
+    ['soldier-f', { id: 'soldier-f', kingdom: 'Wei', gender: 'female', maxHp: 0, soldier: true, skills: [] }],
+  ]),
+  skills: new Map([['gained', { id: 'gained' }]]),
+};
+const remove = (slot: 'main' | 'deputy' = 'deputy', abilityId?: string): Extract<Effect, { kind: 'RemoveGeneralEffect' }> => ({ kind: 'RemoveGeneralEffect', seatId: 'seat-a', slot, ...(abilityId ? { abilityId } : {}) });
+const apply = (state: GameState, effect = remove()) => applyRemoveGeneral(state, effect, registry);
 
 describe('RemoveGeneralEffect', () => {
   it('puts a Soldier in the place, remembers the General and changes nothing else', () => {
     const state = table();
-    const removed = applyEffect(state, remove('deputy', 'x'));
+    const removed = apply(state, remove('deputy', 'x'));
     const seat = removed.state.seats[0];
     const event = { kind: 'GeneralRemovedEvent', seatId: 'seat-a', slot: 'deputy', generalId: 'd', abilityId: 'x' };
-    expect(seat.generals!.deputy).toEqual({ generalDefinitionId: 'soldier', revealed: true, removed: 'd' });
+    expect(seat.generals!.deputy).toEqual({ generalDefinitionId: 'soldier-f', revealed: true, removed: 'd' });
     expect({ ...seat, generals: null }).toEqual({ ...state.seats[0], generals: null });
     expect(seat.generals!.main).toEqual(state.seats[0].generals!.main);
     expect(removed.events).toEqual([event]);
@@ -51,7 +64,7 @@ describe('RemoveGeneralEffect', () => {
   });
 
   it('removes the Main General in the same way', () => {
-    const { state, events } = applyEffect(table(), remove('main'));
+    const { state, events } = apply(table(), remove('main'));
     expect(state.seats[0].generals).toEqual({ main: { generalDefinitionId: 'soldier', revealed: true, removed: 'm' }, deputy: { generalDefinitionId: 'd', revealed: true } });
     expect(events).toEqual([{ kind: 'GeneralRemovedEvent', seatId: 'seat-a', slot: 'main', generalId: 'm' }]);
     expect(hasDeputyGeneral(state.seats[0].generals!)).toBe(true);
@@ -59,23 +72,28 @@ describe('RemoveGeneralEffect', () => {
 
   const main = { generalDefinitionId: 'm', revealed: true };
   it.each<[string, GameState, 'main' | 'deputy']>([
-    ['a Soldier', applyEffect(table(), remove()).state, 'deputy'],
+    ['a Soldier', apply(table()).state, 'deputy'],
     ['a Lord', table({ generals: { main: { ...main, lord: true } } }), 'main'],
     ['an empty slot', table({ generals: { main } }), 'deputy'],
     ['an eliminated seat', table({ eliminated: true }), 'deputy'],
   ])('does nothing for %s', (_name, state, slot) => {
-    const after = applyEffect(state, remove(slot));
+    const after = apply(state, remove(slot));
     expect(after.state).toBe(state);
     expect(after.events).toEqual([]);
   });
 
   it('refuses a face-down General', () => {
     const state = table({ generals: { main, deputy: { generalDefinitionId: 'd', revealed: false } } });
-    expect(() => applyEffect(state, remove())).toThrow('A face-down General is revealed before it is removed');
+    expect(() => apply(state)).toThrow('A face-down General is revealed before it is removed');
+  });
+
+  it('fails clearly when no Soldier has the Kingdom and gender of the General', () => {
+    const state = table({ generals: { main, deputy: { generalDefinitionId: 'shu', revealed: true } } });
+    expect(() => apply(state)).toThrow('No Soldier for shu: the registry has none that is Shu and male');
   });
 
   it('a Soldier cannot be turned face down', () => {
-    const { state } = applyEffect(table(), remove());
+    const { state } = apply(table());
     const after = applyEffect(state, { kind: 'HideGeneralEffect', seatId: 'seat-a', slot: 'deputy' });
     expect(after.state).toBe(state);
     expect(after.events).toEqual([]);
@@ -99,15 +117,6 @@ describe('what a seat’s Generals say', () => {
 });
 
 describe('a waiting question of a removed General', () => {
-  const registry: ContentRegistry = {
-    cards: new Map(),
-    generals: new Map([
-      ['m', { id: 'm', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'own-m' }] }],
-      ['d', { id: 'd', kingdom: 'Wei', maxHp: 4, skills: [{ id: 'own-d' }] }],
-      ['soldier', { id: 'soldier', kingdom: 'Wei', maxHp: 0, soldier: true, skills: [] }],
-    ]),
-    skills: new Map([['gained', { id: 'gained' }]]),
-  };
   const mode: GameModeDefinition = { id: 'stub', setup: (() => { throw new Error('unused'); }) as GameModeDefinition['setup'], checkWinCondition: () => null, triggers: [] };
   const run = (skillId: string, slot: 'main' | 'deputy' = 'deputy') => {
     const owner: GeneralOwner = { kind: 'general', seatId: 'seat-a', slot, skillId };

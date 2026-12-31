@@ -1,4 +1,4 @@
-import { table, kwMode, harness, card, registry } from '../generals/skills.testing';
+import { table, kwMode, harness, card } from '../generals/skills.testing';
 import { removeGeneral } from '../shared/removal';
 import type { GameState } from 'engine';
 
@@ -76,7 +76,7 @@ describe('Guozhan: the Synergistic Partners reward', () => {
 
   it('is not offered for a listed pair whose Deputy was removed before the Main General is revealed', () => {
     const start = pairTable();
-    const removed = h.run(start, removeGeneral(start, 'seat-b', 'deputy', registry));
+    const removed = h.run(start, removeGeneral(start, 'seat-b', 'deputy'));
     expect(removed.seats.find((x) => x.id === 'seat-b')!.generals!.deputy!.removed).toBe(kw('zhang-fei'));
     const shown = reveal(removed, 'main');
     expect(shown.seats.find((x) => x.id === 'seat-b')!.generals!.main.revealed).toBe(true);
