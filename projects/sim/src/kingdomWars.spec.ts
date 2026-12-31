@@ -67,7 +67,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   it('plays each variant General as Main to a result, with no engine error, no leak and no broken invariant', () => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
-    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:'));
+    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:') && !registry.generals.get(id)?.soldier);
     const failures: string[] = [];
     const rows: string[] = [];
     for (const name of VARIANT_GENERALS) {
@@ -116,7 +116,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   it('plays each new General as Main to a result, with no engine error, no leak and no broken invariant, and its skills fire', () => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
-    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:'));
+    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:') && !registry.generals.get(id)?.soldier);
     const failures: string[] = [];
     const neverFired: Record<string, string[]> = {};
     const rows: string[] = [];
@@ -347,7 +347,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   it('scripted: Femme Fatale then Impetus for Conflicts hide a General with no leak to any viewer', () => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
-    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:'));
+    const pool = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:') && !registry.generals.get(id)?.soldier);
     const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3'], 77, { deck: 'kingdomWars' });
     let state = withForcedPairing(base, 'seat-0', ['kingdomWars:zou-shi', partnerOf('kingdomWars:zou-shi', registry, pool)]);
     // Bots play on until Zou Shi's own Play Phase waits for her.

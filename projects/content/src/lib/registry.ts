@@ -6,6 +6,7 @@ import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId } from './generalIds';
 import { LANDLORD_SKILLS } from './modes/landlordSkills';
 import { HULAO_GATE_SKILLS } from './modes/hulaoGateSkills';
+import { SOLDIERS } from './soldiers';
 import { allianceGiftRule } from './shared/alliance';
 import { fireAttackCard, lightningAttackCard, shaCard } from './cards/sha';
 import { shanCard } from './cards/shan';
@@ -86,6 +87,8 @@ function buildGenerals(): GeneralDefinition[] {
     }
   }
   generals.push(...kingdomWarsGeneralRecords().map(kingdomWarsGeneralDefinition));
+  // Last: the Soldiers are never dealt, and the first ids stay real Generals.
+  generals.push(...SOLDIERS);
   return generals;
 }
 

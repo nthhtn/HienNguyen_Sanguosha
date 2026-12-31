@@ -7,7 +7,7 @@ import { firedSkills, partnerOf, withForcedPairing } from './forcedPairing';
 
 const registry = buildContentRegistry();
 const ctx = { registry, mode: guozhanMode };
-const POOL = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:'));
+const POOL = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:') && !registry.generals.get(id)?.soldier);
 const GUO_JIA = 'kingdomWars:guo-jia';
 
 // Kingdom Wars Guo Jia is dealt on purpose: the cards he is shown and gives must reach no other seat's view or the log.

@@ -8,6 +8,7 @@ import { generalsData } from '../../data/generals';
 import { skillIdOf } from './skillId';
 import { skillTraits } from './skillTraits';
 import { baseGeneralId, isKingdomWarsGeneralId, kingdomWarsGeneralId } from './generalIds';
+import { soldierName } from './soldiers';
 import type { SkillDefinition } from 'engine';
 
 // What a skill line takes from the definition the game plays for it: its id, its badges, and the slot it is tied to.
@@ -33,6 +34,8 @@ export function strengthenedSkillLines(skill: SkillDefinition | undefined, force
 // registry, and the General skills import display.ts.
 export function generalDisplayData(id: string, locale = 'en'): GeneralDisplayData | null {
   const text = generalTextData(id, locale);
+  // A Soldier has no record and no skills: its text is all there is.
+  if (soldierName(id) !== null) return text;
   if (text && !isKingdomWarsGeneralId(id)) {
     const code = GENERAL_SKILLS.get(id);
     const data = generalsData[id]?.skills ?? [];

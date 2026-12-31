@@ -23,6 +23,7 @@ export * from './lib/kingdomWarsGenerals';
 export * from './lib/synergisticPartners';
 export * from './lib/comboPairs';
 export * from './lib/generalIds';
+export * from './lib/soldiers';
 export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,

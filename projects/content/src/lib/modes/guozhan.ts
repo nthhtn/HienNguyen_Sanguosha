@@ -42,10 +42,10 @@ const MAX_IDENTITY_SEATS = 10;
 
 // The sorted ids of the Generals a deck deals from: the `kingdomWars:` ones for Kingdom Wars, every other id
 // (fillers included) for Identity. A General tagged with an add-on pack is dealt only when that pack is listed. A Lord
-// General is never dealt: he replaces the General he is the Lord version of.
+// General is never dealt: he replaces the General he is the Lord version of. A Soldier is never dealt either.
 export function generalPool(registry: ContentRegistry, deck: DeckId, addOnPackIds: readonly string[] = []): string[] {
   return [...registry.generals]
-    .filter(([id, g]) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars') && g.lordOf === undefined && (g.pack === undefined || addOnPackIds.includes(g.pack)))
+    .filter(([id, g]) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars') && g.lordOf === undefined && !g.soldier && (g.pack === undefined || addOnPackIds.includes(g.pack)))
     .map(([id]) => id)
     .sort();
 }

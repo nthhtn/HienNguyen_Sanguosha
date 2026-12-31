@@ -412,6 +412,8 @@ export interface GeneralDefinition {
   pack?: string;
   // A Lord General: the id of the General it may replace as that General is revealed (canBecomeLord). It is never dealt.
   lordOf?: string;
+  // Stands in for a removed General. Never dealt, listed or offered.
+  soldier?: true;
   skills: SkillDefinition[];
 }
 
