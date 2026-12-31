@@ -174,7 +174,7 @@ describe('simulation: Guozhan games with removed Generals', () => {
       const numSeats = sizes[(seed - 1) % 5];
       const kind = Math.floor((seed - 1) / 5) % 2 ? 'random' : 'rule-based';
       const addOnPackIds = packs[(seed - 1) % 4];
-      // Half the games ask for the Synergistic Partners reward, which may come between a reveal and its removal.
+      // 20 of the 30 games have the Synergistic Partners reward, which may come between a reveal and its removal.
       const partnerReward = Math.floor((seed - 1) / 10) % 2 === 0;
       const where = `seed ${seed} (${numSeats} seats, ${kind}, ${addOnPackIds.join(' + ')})`;
       const seatIds = Array.from({ length: numSeats }, (_, i) => `seat-${i}`);
