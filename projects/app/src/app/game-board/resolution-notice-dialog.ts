@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import type { CardInstance, GameState } from 'engine';
-import { generalInstances } from 'engine';
+import { generalInstances, printedGeneralId } from 'engine';
 import { CARD_BACK_ART_URL, NOTICE_ENTRY_MS, NOTICE_SECONDS, NoticeText, ResolutionNoticeContent } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import { isIdentityState } from '../identity-state';
@@ -238,7 +238,9 @@ export class ResolutionNoticeDialog {
   private readonly sourceGeneral = computed(() => {
     const source = this.data.content.source;
     if (source.kind !== 'skill') return null;
-    const id = this.data.state.seats.find((s) => s.id === source.seatId)?.generals?.main.generalDefinitionId;
+    // The skill was the printed General's, though a Soldier may stand there by now.
+    const main = this.data.state.seats.find((s) => s.id === source.seatId)?.generals?.main;
+    const id = main && printedGeneralId(main);
     return id && id !== 'hidden' ? id : null;
   });
 
