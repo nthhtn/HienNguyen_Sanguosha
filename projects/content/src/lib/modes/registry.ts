@@ -48,6 +48,8 @@ export const PACKS: Record<string, ContentPackRegistration> = {
   strategicAdvantage: { id: 'strategicAdvantage', deckId: 'kingdomWars', production: true, addOn: true },
   // The Formation Generals, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
   formation: { id: 'formation', deckId: 'kingdomWars', production: false, addOn: true },
+  // The Momentum Generals, an add-on of the Kingdom Wars deck. Development only until the developer says otherwise.
+  momentum: { id: 'momentum', deckId: 'kingdomWars', production: false, addOn: true },
 };
 
 export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
@@ -55,7 +57,7 @@ export const MODE_REGISTRATIONS: Record<string, ModeRegistration> = {
     id: 'guozhan',
     style: 'dual',
     mode: guozhanMode,
-    packIds: ['kingdomWars', 'identity', 'strategicAdvantage', 'formation'],
+    packIds: ['kingdomWars', 'identity', 'strategicAdvantage', 'formation', 'momentum'],
     defaultPackId: 'kingdomWars',
     production: true,
     minSeats: 2,

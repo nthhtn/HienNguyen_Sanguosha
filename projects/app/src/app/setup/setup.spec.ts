@@ -344,7 +344,7 @@ describe('Setup', () => {
 
     it('offers an OKF checkbox under Identity only, and a ticked one is stored in the game rules', async () => {
       const { fixture, el, gameService } = await create(true);
-      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation']);
+      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation', 'Momentum']);
       choose(fixture, el, 'Identity');
       const box = el.querySelector('mat-checkbox.add-on')!;
       expect([...el.querySelectorAll('mat-checkbox.add-on')].map((b) => b.textContent!.trim())).toEqual(['OKF', 'God Generals']);
@@ -362,7 +362,7 @@ describe('Setup', () => {
       (god.querySelector('input') as HTMLInputElement).click();
       fixture.detectChanges();
       choose(fixture, el, 'Kingdom Wars');
-      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation']);
+      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation', 'Momentum']);
       choose(fixture, el, 'Identity');
       (el.querySelector('button.start') as HTMLButtonElement).click();
       expect(gameService.state()!.rules).toMatchObject({ addOnPackIds: ['god'] });
@@ -370,7 +370,7 @@ describe('Setup', () => {
 
     it('a ticked Strategic Advantage box is stored in the Guozhan game rules', async () => {
       const { fixture, el, gameService } = await create(true);
-      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation']);
+      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation', 'Momentum']);
       (el.querySelector('mat-checkbox.add-on input') as HTMLInputElement).click();
       fixture.detectChanges();
       (el.querySelector('button.start') as HTMLButtonElement).click();
@@ -387,6 +387,15 @@ describe('Setup', () => {
       expect(gameService.state()!.rules!.addOnPackIds).toEqual(['formation']);
     });
 
+    it('a ticked Momentum box starts a game with that pack in its rules', async () => {
+      const { fixture, el, gameService } = await create(true);
+      const momentum = [...el.querySelectorAll('mat-checkbox.add-on')].find((b) => b.textContent!.trim() === 'Momentum')!;
+      (momentum.querySelector('input') as HTMLInputElement).click();
+      fixture.detectChanges();
+      (el.querySelector('button.start') as HTMLButtonElement).click();
+      expect(gameService.state()!.rules!.addOnPackIds).toEqual(['momentum']);
+    });
+
     it('lists Mode and Expansion above Seats', async () => {
       const { fixture, el } = await create(true);
       choose(fixture, el, 'Identity');
@@ -398,7 +407,7 @@ describe('Setup', () => {
 
     it('groups the add-on checkboxes of the chosen mode under Expansion', async () => {
       const { fixture, el } = await create(true);
-      expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(2);
+      expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(3);
       choose(fixture, el, 'Identity');
       expect(el.querySelector('.expansion .label')!.textContent!.trim()).toBe('Expansion');
       expect(el.querySelectorAll('.expansion mat-checkbox.add-on')).toHaveLength(2);
@@ -493,7 +502,7 @@ describe('Setup', () => {
       (el.querySelector('button.start') as HTMLButtonElement).click();
       expect(gameService.state()!.rules).not.toHaveProperty('addOnPackIds');
       choose(fixture, el, 'Kingdom Wars');
-      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation']);
+      expect(addOns(el)).toEqual(['Strategic Advantage', 'Formation', 'Momentum']);
     });
 
     it('maxSeatsFor follows the add-on packs', async () => {

@@ -1105,6 +1105,7 @@ export const en = {
   'roomPack.god': 'God Generals',
   'roomPack.strategicAdvantage': 'Strategic Advantage',
   'roomPack.formation': 'Formation',
+  'roomPack.momentum': 'Momentum',
   'modeStyle.single': 'Single General',
   'modeStyle.dual': 'Dual General',
   'error.unknown_mode': "That game mode isn't available",

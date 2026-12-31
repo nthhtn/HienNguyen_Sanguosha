@@ -68,9 +68,11 @@ describe('room labels', () => {
     const viTr = makeTranslator(vi, 'vi');
     expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage'] })).toBe('Guozhan · Kingdom Wars + Strategic Advantage');
     expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'formation'] })).toBe('Guozhan · Kingdom Wars + Formation');
+    expect(roomSetupLabel({ modeId: 'guozhan', contentPackIds: ['kingdomWars', 'momentum'] })).toBe('Guozhan · Kingdom Wars + Momentum');
     expect(roomSetupLabel({ modeId: 'identity', contentPackIds: ['identity', 'okf'] })).toBe('Identity + OKF');
     expect(roomSetupLabel({ modeId: 'identity', contentPackIds: ['identity', 'okf', 'god'] })).toBe('Identity + OKF + God Generals');
     expect(roomPackLabel('strategicAdvantage', viTr)).toBe('Thế Bị Thiên');
     expect(roomPackLabel('formation', viTr)).toBe('Trận');
+    expect(roomPackLabel('momentum', viTr)).toBe('Thế');
   });
 });

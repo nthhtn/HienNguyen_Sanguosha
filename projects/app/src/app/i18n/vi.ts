@@ -1104,6 +1104,7 @@ export const vi: Messages = {
   'roomPack.god': 'Thần tướng',
   'roomPack.strategicAdvantage': 'Thế Bị Thiên',
   'roomPack.formation': 'Trận',
+  'roomPack.momentum': 'Thế',
   'modeStyle.single': 'Đơn tướng',
   'modeStyle.dual': 'Song tướng',
   'error.unknown_mode': 'Chế độ chơi này không tồn tại',
