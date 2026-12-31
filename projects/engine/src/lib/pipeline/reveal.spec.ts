@@ -232,3 +232,33 @@ describe('allegiance is decided by the mode at a seat’s first reveal', () => {
     expect(both(s)).toEqual([undefined, undefined]);
   });
 });
+
+describe('a hidden General’s skill that reveals a General as part of what it does', () => {
+  // Purge (compulsory): when its seat draws, the Deputy General is revealed and removed. Held by the Main or by the Deputy itself.
+  const purge: SkillDefinition = {
+    id: 'purge',
+    compulsory: true,
+    triggers: [{
+      point: 'after:CardsDrawnEvent',
+      condition: () => true,
+      effect: () => [{ kind: 'RevealGeneralEffect', seatId: 'a', slot: 'deputy' }, { kind: 'RemoveGeneralEffect', seatId: 'a', slot: 'deputy', soldierId: 'soldier' }],
+    }],
+  };
+  const withPurge = { ...registry, generals: new Map([...registry.generals, ['purger', { id: 'purger', kingdom: 'Wei' as const, maxHp: 4, skills: [purge] }]]) };
+  const purgeCtx = { registry: withPurge, mode };
+
+  it.each(['main', 'deputy'] as const)('asks before it reveals its own General (%s)', (slot) => {
+    const base = table();
+    const generals = { ...base.seats[0].generals!, [slot]: { generalDefinitionId: 'purger', revealed: false } };
+    const start: GameState = { ...base, seats: [{ ...base.seats[0], generals }, base.seats[1]], resolutionQueue: [{ kind: 'DrawCardsEffect', seatId: 'a', count: 1 }] };
+    const asked = advanceToDecision(start, purgeCtx).state;
+    expect(kinds(asked)).toEqual(['CardsDrawnEvent']);
+    expect(asked.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: slot });
+    const answer = (optionId: string) => resolve(asked, { kind: 'ChooseOptionAction', seatId: 'a', choiceId: asked.pendingChoice!.id, optionId }, purgeCtx).state;
+    expect(answer('decline').seats[0].generals).toEqual(generals);
+    const used = answer('use');
+    expect(used.log.find((e) => e.kind === 'GeneralRevealedEvent')).toEqual({ kind: 'GeneralRevealedEvent', seatId: 'a', slot, forAbilityId: 'purge' });
+    expect(used.seats[0].generals!.deputy).toMatchObject({ generalDefinitionId: 'soldier', revealed: true });
+    expect(used.seats[0].generals!.main.revealed).toBe(slot === 'main');
+  });
+});

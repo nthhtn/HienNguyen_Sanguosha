@@ -160,15 +160,18 @@ function logged(state: GameState, events: GameEvent[]): GameState {
 // Using a hidden General's skill reveals it first, and the owner is asked: an
 // ask reveals on Use, and a trigger may reveal for itself. Any other output of
 // such a trigger is wrapped in an ask of its own (Use reveals, then the output
-// runs; Don't runs nothing). No output: nothing to ask.
+// runs; Don't runs nothing). No output: nothing to ask. A reveal that is part of what the skill does (a General revealed to
+// be removed, its own too) is not a reveal to use it.
+const revealsToUse = (output: { kind?: unknown }, owner: GeneralOwner): boolean => {
+  if (output.kind !== 'RevealGeneralEffect') return output.kind === 'AskUseEffect';
+  const { seatId, slot, forAbilityId } = output as Extract<Effect, { kind: 'RevealGeneralEffect' }>;
+  return seatId === owner.seatId && slot === owner.slot && forAbilityId === owner.skillId;
+};
+
 function withReveal(gathered: GatheredTrigger, outputs: readonly unknown[]): QueueItem[] {
   const owner = gathered.owner;
   if (!gathered.needsReveal || owner?.kind !== 'general' || outputs.length === 0) return outputs as QueueItem[];
-  const asksItself = outputs.some((o) => {
-    const kind = (o as { kind?: unknown }).kind;
-    return kind === 'AskUseEffect' || kind === 'RevealGeneralEffect';
-  });
-  return asksItself ? (outputs as QueueItem[]) : [{ kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects: outputs as Effect[] }];
+  return outputs.some((o) => revealsToUse(o as { kind?: unknown }, owner)) ? (outputs as QueueItem[]) : [{ kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects: outputs as Effect[] }];
 }
 
 // Every after-trigger follow-up for `events`, in event order then trigger
@@ -344,8 +347,9 @@ function rewriteEffect(state: GameState, effect: Effect, ctx: EngineContext, ask
     }
     const outputs = gathered.trigger.effect(state, current, gathered.owner, ctx.registry) as Effect[];
     // A rewrite can't put a reveal ahead of the effect it rewrites: content must ask.
-    if (gathered.owner?.kind === 'general' && gathered.needsReveal && outputs.length > 0 && !outputs.some((o) => o.kind === 'AskUseEffect' || o.kind === 'RevealGeneralEffect')) {
-      throw new Error(`${gathered.owner.skillId} needs a reveal but returns direct effects from a before-trigger`);
+    const { owner } = gathered;
+    if (owner?.kind === 'general' && gathered.needsReveal && outputs.length > 0 && !outputs.some((o) => revealsToUse(o, owner))) {
+      throw new Error(`${owner.skillId} needs a reveal but returns direct effects from a before-trigger`);
     }
     if (outputs.length === 0) return null;
     current = outputs[0];
