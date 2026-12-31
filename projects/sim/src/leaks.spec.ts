@@ -220,6 +220,21 @@ describe('findSkillLeaks', () => {
     expect(findSkillLeaks(logged, sentView(logged, 'seat-0'), redactEventsForSeat(logged, events, 'seat-0'), 'seat-0', registry)).toEqual([]);
   });
 
+  it('does not flag a skill of a removed General, whom everyone saw, though a hidden General has it too', () => {
+    const shared = { cards: registry.cards, generals: new Map(registry.generals) } as ContentRegistry;
+    shared.generals.set('g-d', { ...registry.generals.get('g-d')!, skills: [{ id: 'edict' }] });
+    shared.generals.set('g-e', { ...registry.generals.get('g-d')!, id: 'g-e', skills: [{ id: 'edict' }] });
+    shared.generals.set('soldier', { ...registry.generals.get('g-d')!, id: 'soldier', skills: [] });
+    const events: EngineEvent[] = [{ kind: 'GeneralRemovedEvent', seatId: 'seat-1', slot: 'main', generalId: 'g-e', abilityId: 'edict' }];
+    const withMain = (main: object) => {
+      const base = table();
+      return { ...base, seats: base.seats.map((s) => (s.id === 'seat-1' ? { ...s, generals: { ...s.generals!, main } } : s)) } as GameState;
+    };
+    // The Deputy is face down and has the skill as well.
+    expect(findSkillLeaks(withMain({ generalDefinitionId: 'g-a', revealed: true }), {}, events, 'seat-0', shared)).toHaveLength(1);
+    expect(findSkillLeaks(withMain({ generalDefinitionId: 'soldier', revealed: true, removed: 'g-e' }), {}, events, 'seat-0', shared)).toEqual([]);
+  });
+
   it('passes the redacted view and events, a card named like the skill, and seats’ own or shown skills', () => {
     const state = table({
       resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-1', acted: ['seat-1:main:wine', 'seat-0:main:shown-skill'], rescueCardIds: { any: ['peach'], self: ['wine'] } }],

@@ -157,15 +157,26 @@ describe('the Lord with a removed Deputy General', () => {
   });
 
   // 't-mate' (3) was removed: the Soldier there has no HP of its own.
-  const becomeLord = () => {
+  const becomeLord = (from = own) => {
     const base = window([['Wei', 'k'], ['Wu', 'k'], ['Qun', 'k']], { rules: { ...PACK, partnerReward: true } });
     const deputy = { generalDefinitionId: 'kingdomWars:soldier-shu-male', revealed: true, removed: 't-mate' };
     const s = patch(base, 'seat-b', { allegiance: 'kingdom', combinedHp: 3, maxCombinedHp: 3, generals: { ...seatOf(base, 'seat-b').generals!, deputy } });
-    return resolve(s, AS_LORD, { registry: own, mode: kwMode }).state;
+    return resolve(s, AS_LORD, { registry: from, mode: kwMode }).state;
   };
 
   it('reads the removed General’s printed HP', () => {
     expect(seatOf(becomeLord(), 'seat-b')).toMatchObject({ maxCombinedHp: 4, combinedHp: 4, generals: { main: { generalDefinitionId: 't-lord', lord: true } } });
+  });
+
+  it('pays the rounding draw once, for the Lord’s HP and the removed General’s', () => {
+    const drawn = (s: GameState) => s.log.flatMap((e) => (e.kind === 'CardsDrawnEvent' && e.seatId === 'seat-b' ? [e.cardInstanceIds.length] : []));
+    // 4 and 3: 1 card, then the 2 of the Draw Phase. Neither place can be turned face down, so it never comes again.
+    const s = becomeLord(registry);
+    expect(drawn(s)).toEqual([1, 2]);
+    const again = (['main', 'deputy'] as const).reduce((x, slot) => reveal(h.run(x, [{ kind: 'HideGeneralEffect', seatId: 'seat-b', slot }]), 'seat-b', slot), s);
+    expect(drawn(again)).toEqual([1, 2]);
+    // 5 and 3 is even.
+    expect(drawn(becomeLord())).toEqual([2]);
   });
 
   it('makes no pair with a Soldier', () => {
