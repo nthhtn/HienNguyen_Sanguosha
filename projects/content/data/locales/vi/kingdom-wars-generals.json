@@ -1141,6 +1141,22 @@
       "Tả Từ"
     ]
   },
+  "zhang-ren": {
+    "name": "Trương Nhiệm",
+    "title": "Thần xạ đoạt mệnh",
+    "skills": {
+      "pierce-the-heart": {
+        "name": "Xuyên tâm",
+        "text": "Khi Sát hoặc Quyết Đấu bạn dùng trong giai đoạn ra bài của mình gây sát thương cho một mục tiêu khác thế lực có Phó tướng, bạn có thể ngăn sát thương đó. Người đó phải chọn: bỏ mọi trang bị rồi mất 1 Sinh lực, hoặc loại bỏ Phó tướng."
+      },
+      "arrowhead": {
+        "name": "Phong thỉ",
+        "text": "Trận pháp kỹ. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải bỏ một lá trang bị đang mặc."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "zou-shi": {
     "name": "Trâu Thị",
     "title": "Yêu cơ quyến rũ",

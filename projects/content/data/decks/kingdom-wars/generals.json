@@ -2087,6 +2087,36 @@
       }
     },
     {
+      "id": "zhang-ren",
+      "name": "Zhang Ren",
+      "nameZh": "张任",
+      "force": "qun",
+      "title": "Deadly Marksman",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Pierce the Heart",
+          "nameZh": "穿心",
+          "text": "When a Sha or Duel you use in your Play Phase deals damage to a target of another Kingdom who has a Deputy General, you may prevent that damage. They must choose: Discard all their Equipment and then lose 1 HP, or remove their Deputy General."
+        },
+        {
+          "name": "Arrowhead",
+          "nameZh": "锋矢",
+          "text": "Formation skill. While you are a besieger, when you or the other besieger uses a Sha on the besieged player, they must discard 1 worn Equipment card."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "zou-shi",
       "name": "Zou Shi (Lady Zou)",
       "nameZh": "邹氏",

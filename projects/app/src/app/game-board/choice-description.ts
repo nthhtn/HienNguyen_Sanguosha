@@ -38,6 +38,8 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'order-lose-hp': { key: 'choice.label.loseHp', params: () => ({}) },
   'feast-recover': { key: 'choice.label.recover', params: () => ({}) },
   'feast-draw': { key: 'choice.label.feastDraw', params: () => ({}) },
+  'pierced-discard': { key: 'choice.label.piercedDiscard', params: () => ({}) },
+  'pierced-remove': { key: 'choice.label.piercedRemove', params: () => ({}) },
   'burn-discard': { key: 'choice.label.burnDiscard', params: (n) => ({ n: n[0] }) },
   'burn-damage': { key: 'choice.label.burnDamage', params: () => ({}) },
   'persuade-add': { key: 'choice.label.addTarget', params: () => ({}) },

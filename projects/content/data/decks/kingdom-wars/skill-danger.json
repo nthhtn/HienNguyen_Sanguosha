@@ -117,5 +117,7 @@
   "kingdomWars:shared-shackles": "low",
   "kingdomWars:fight-to-the-death": "medium",
   "kingdomWars:extortion": "medium",
-  "kingdomWars:brutality": "low"
+  "kingdomWars:brutality": "low",
+  "kingdomWars:pierce-the-heart": "high",
+  "kingdomWars:arrowhead": "low"
 }

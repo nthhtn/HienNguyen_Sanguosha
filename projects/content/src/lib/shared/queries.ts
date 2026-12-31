@@ -1,6 +1,6 @@
-import type { CardInstance, ContentRegistry, EngineEvent, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
+import type { CardInstance, CardPlayedEvent, ContentRegistry, Damage, EngineEvent, EquipSlot, GameState, GeneralOwner, Target, UsedCard } from 'engine';
 import { activeAbilities, activeWithModifier, hiddenCompulsorySkills } from './abilities';
-import { isAway, isInPlay } from 'engine';
+import { isAway, isInPlay, usedCardKey } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
 // Returns Infinity when either seat is missing from the living set (an
@@ -199,4 +199,25 @@ export function discardedInTurnBefore(state: GameState, began: TurnBegan): boole
     }
   }
   return false;
+}
+
+// The latest use of the card (as what it was used), read off the log; with a seat, the latest by that seat.
+export function lastUseOf(state: GameState, card: UsedCard, seatId?: string): CardPlayedEvent | undefined {
+  const key = usedCardKey(card);
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i];
+    if (e.kind === 'CardPlayedEvent' && (!seatId || e.seatId === seatId) && e.card.as === card.as && usedCardKey(e.card) === key) return e;
+  }
+  return undefined;
+}
+
+// Whether the damage is what its source's own card does to the player it was used on, read off the log: that seat used the card
+// last, and the damaged player is one of its targets, or the one a Sha was moved to. Damage passed along chains or moved to
+// another player is not.
+export function targetedByCardOfDamage(state: GameState, damage: Damage): boolean {
+  const { source, target, chained, cause } = damage;
+  if (source?.kind !== 'seat' || target.kind !== 'seat' || chained || !cause?.card) return false;
+  const use = lastUseOf(state, cause.card);
+  if (!use || use.seatId !== source.seatId) return false;
+  return cause.aimedAt ? cause.aimedAt === target.seatId : use.targets.some((t) => t.kind === 'seat' && t.seatId === target.seatId);
 }

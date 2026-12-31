@@ -540,6 +540,8 @@ export function actionHistory(
           action(tr(event.outcome === 'silenced-main' ? 'history.silencedMain' : 'history.silencedDeputy', { target: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'hand-limit-lowered' && event.targetSeatId) {
           action(tr('history.handLimitLowered', { player: name(event.targetSeatId) }));
+        } else if (event.outcome === 'must-discard-equipment' && event.targetSeatId) {
+          action(tr('history.mustDiscardEquipment', { player: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'new-form') {
           action(tr('history.newForm', { owner, ability }));
         } else if (event.outcome === 'swap-first' && event.targetSeatId) {

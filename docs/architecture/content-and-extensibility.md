@@ -135,6 +135,8 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
 - **Shared rules the Generals brought**, for the next ones to reuse:
   - **`afterSurvivedDamage`** (`shared/survivedDamage.ts`): "When a player takes damage and survives", asked after a rescue too.
   - **`isOfOwnersKingdom`** (`shared/kingdom.ts`): Of the owner's Kingdom, himself included. Check it again after his reveal.
+  - **`groupOnReveal`** (`shared/kingdom.ts`): The group the owner would show, for a skill about other Kingdoms that a face-down General may offer: As `ownGroup`, but an Ambitionist once his Kingdom is full (Pierce the Heart).
+  - **`lastUseOf`, `targetedByCardOfDamage`** (`shared/queries.ts`): The last use of a card, read off the log, and whether a damage is what that card does to a player it was used on, not one it was moved or passed to.
   - **`damageDealtInPlayPhase`, `playPhaseSkipped`** (`shared/playPhase.ts`): Read off the log.
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
   - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death, Extortion). Who is left waits in the step's own data.
@@ -421,7 +423,7 @@ Small optional fields, each absent unless a skill sets it, so stored games hash 
 - **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
 - **`PendingArrangement.take`.** The seat takes exactly this many of the cards and the rest goes to the bottom (Quiet Respect, from the Thế pack). `ArrangeCardsAction.taken` names them, and the log says only how many.
 - **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
-- **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack).
+- **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack; Pierce the Heart, from the Thế pack, so that no skill or worn card of the target lowers or moves the damage first).
 - **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.
 - **Ambush flags.** A turn flag naming the opponent (`ambushFlagOf`), read by the Sha target distance, the armor-ignore test and the Sha play limit; plays at the opponent are tallied under `AMBUSH_PLAYS`.
 - **`wouldStop` for the user.** Bots read a trigger's `stops` hook for the user's own seat too (Speechless wastes the Tools he uses).

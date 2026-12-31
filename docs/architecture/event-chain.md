@@ -378,7 +378,8 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
   lets the owner of a Play Phase skip it first, and Stirring Edict lets the
   other skills of the same dying have their say. One flagged `beforeSkills`, a
   worn card's too, comes ahead of all of them: Dragon Phoenix takes a hand card
-  before the dying player's own skills.) Their owner is
+  before the dying player's own skills, and Pierce the Heart is decided before
+  the target's skills and armor change the damage.) Their owner is
   `{ kind: 'equipment', seatId, cardInstanceId }`; a General's is
   `{ kind: 'general', seatId, slot }`. Every trigger also receives the
   registry, so it can read other worn cards' modifiers (Silver Lion checks

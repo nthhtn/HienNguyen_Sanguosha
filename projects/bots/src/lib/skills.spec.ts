@@ -1,6 +1,6 @@
 import type { Action, CardInstance, Effect, GameState, PendingChoice, PendingSelection } from 'engine';
 import { advanceToDecision, getLegalActions } from 'engine';
-import { fillPick, weakestFirst } from './helpers';
+import { fillPick, leastUseful, weakestFirst } from './helpers';
 import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
@@ -1157,6 +1157,9 @@ describe('Kingdom Wars Dong Zhuo', () => {
     // An ally rid of a delayed Tool loses nothing.
     const relieved = at({ ...holding('d'), 'seat-b:judgment': [card('b2', 'capture')], 'seat-c:judgment': [card('c2', 'lightning')] }, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Wei' } });
     expect(picked(decide(asking(relieved, extortion, undefined, drawing(1))))).toBe('use');
+    // So does a foe: one with nothing else gains by it, though the card itself counts.
+    const jailed = (cards: Record<string, CardInstance[]>) => picked(decide(asking(at({ ...holding('b'), ...cards, 'seat-d:judgment': [card('d2', 'capture')] }), extortion, undefined, drawing(1))));
+    expect([jailed({}), jailed(holding('c')), jailed(holding('d')), jailed(holding('cd'))]).toEqual(['decline', 'decline', 'decline', 'use']);
   });
 
   it('takes a foe’s best worn card, and an ally’s delayed Tool or what it misses least', () => {
@@ -1176,5 +1179,49 @@ describe('Kingdom Wars Dong Zhuo', () => {
       return picked(decide({ ...s, pendingChoice: { id: 'p', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', collapse), abilityId: collapse }, options } })) as string;
     };
     expect([price(7, 7), price(3, 3), price(6, 7), price(2, 2), price(1, 2)]).toEqual(['lose-hp', 'lose-hp', 'reduce-max-hp', 'reduce-max-hp', 'reduce-max-hp']);
+  });
+});
+
+describe('Kingdom Wars Zhang Ren', () => {
+  const pierce = 'kingdomWars:pierce-the-heart';
+  const arrowhead = 'kingdomWars:arrowhead';
+  const bow = [card('e1', 'crossbow')];
+  const at = (deputy: string, cards: Record<string, CardInstance[]> = {}, hp = 4): GameState =>
+    table(cards, { generals: { 'seat-a': ['kingdomWars:zhang-ren', 'filler-meng-huo'], 'seat-b': ['filler-xu-huang', deputy] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wu', 'seat-c': 'Shu', 'seat-d': 'Wei' }, hp: { 'seat-b': hp } });
+  const damage = (amount: number): Effect[] => [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount, nature: 'normal' } }];
+  const asked = (s: GameState, amount = 1) => picked(decide(asking(s, pierce, 'seat-b', damage(amount))));
+  const STRONG = 'kingdomWars:lu-meng';
+  const WEAK = 'filler-dong-zhuo'; // no skills
+
+  it('pierces when the Deputy or the Equipment is worth more than the damage', () => {
+    expect([asked(at('kingdomWars:zhou-yu')), asked(at(WEAK))]).toEqual(['use', 'decline']);
+    expect(asked(at('kingdomWars:zhou-yu'), 3)).toBe('decline');
+    // The target pays the cheaper price: 1 HP and its one worn card, against 2 damage.
+    expect([asked(at('kingdomWars:zhou-yu', { 'seat-b:equip': bow })), asked(at('kingdomWars:zhou-yu', { 'seat-b:equip': bow }), 2)]).toEqual(['use', 'decline']);
+    // A face-down Deputy is worth an average one.
+    const down = at(WEAK);
+    down.seats[1].generals!.deputy!.revealed = false;
+    expect(asked(down)).toBe('use');
+  });
+
+  it('never when the damage would kill', () => {
+    expect([asked(at('kingdomWars:zhou-yu', {}, 1)), asked(at('kingdomWars:zhou-yu', {}, 2))]).toEqual(['decline', 'use']);
+    expect(asked(at(STRONG, {}, 2), 2)).toBe('decline');
+  });
+
+  it('chosen against, keeps the Deputy only with HP to spare', () => {
+    const choosing = (hp: number) => {
+      const s = table({ 'seat-a:equip': bow }, { hp: { 'seat-a': hp } });
+      const options = ['pierced-discard', 'pierced-remove'].map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] }));
+      return picked(decide({ ...s, pendingChoice: { id: 'p', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-b', pierce), abilityId: pierce, targetSeatId: 'seat-a' }, options } }));
+    };
+    expect([choosing(4), choosing(3), choosing(2), choosing(1)]).toEqual(['pierced-discard', 'pierced-discard', 'pierced-remove', 'pierced-remove']);
+  });
+
+  it('besieged, gives up the worn card it values least', () => {
+    const s = table({ 'seat-a:equip': [card('e1', 'eight-trigrams'), card('e2', 'crossbow')] });
+    const selection: PendingSelection = { id: 'p', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-b', arrowhead), abilityId: arrowhead }, of: 'cards', eligibleIds: ['e1', 'e2'], min: 1, max: 1, then: { kind: 'discard' } };
+    const pick = picked(decide({ ...s, pendingSelection: selection })) as string[];
+    expect(pick).toEqual(leastUseful(s, registry, ['e1', 'e2']).slice(0, 1));
   });
 });

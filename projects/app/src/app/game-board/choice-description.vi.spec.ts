@@ -142,6 +142,8 @@ describe('the Action History wording of a label the engine sent', () => {
     expect(translateLabelText('Draw 3, Then Discard 1', trVi)).toBe('Rút 3 lá bài, rồi bỏ 1 lá');
     expect(translateLabelText('Draw 1, Then Discard 3', trVi)).toBe('Rút 1 lá bài, rồi bỏ 3 lá');
     expect(translateLabelText('Reduce Max HP by 1', trVi)).toBe('Giảm Sinh lực tối đa đi 1');
+    expect(translateLabelText('Discard All Equipment and Lose 1 HP', trVi)).toBe('Bỏ mọi trang bị và mất 1 Sinh lực');
+    expect(translateLabelText('Remove the Deputy General', trVi)).toBe('Loại bỏ Phó tướng');
   });
   it('is the text itself for an unknown label', () => {
     expect(translateLabelText('Something else', trVi)).toBe('Something else');

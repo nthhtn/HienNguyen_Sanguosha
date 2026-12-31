@@ -97,6 +97,9 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:extortion',
   'kingdomWars:brutality',
   'kingdomWars:collapse',
+  // Zhang Ren is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:pierce-the-heart',
+  'kingdomWars:arrowhead',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

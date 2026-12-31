@@ -33,6 +33,7 @@ describe('besiegedSeatIds', () => {
 
   it('is the besieged seats while a face-up General has a siege skill', () => {
     expect(besiegedSeatIds(siege('t-birds'), registry)).toEqual(new Set(['seat-b']));
+    expect(besiegedSeatIds(siege('kingdomWars:zhang-ren'), registry)).toEqual(new Set(['seat-b']));
   });
 
   it('is none while that General is face down, or with only a skill of a row at the table', () => {

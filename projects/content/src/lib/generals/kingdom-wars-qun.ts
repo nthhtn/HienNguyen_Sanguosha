@@ -5,11 +5,13 @@ import type { OnlyTargetUse } from '../shared/cancel';
 import { cardFromEach } from '../shared/cardFromEach';
 import { holdsAnyCard, seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf, turnedUpCard } from '../shared/farm';
-import { exposedGroup, exposedKingdom, exposedKingdomCounts, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
-import { abilityKey } from '../shared/steps';
+import { withFormationCall } from '../shared/formation';
+import { besiegersOf, exposedGroup, exposedKingdom, exposedKingdomCounts, groupOnReveal, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
+import { abilityKey, actedOn, atStep } from '../shared/steps';
 import { playPhaseSkipped } from '../shared/playPhase';
-import { handOf, killedInTurnBefore } from '../shared/queries';
+import { handOf, killedInTurnBefore, targetedByCardOfDamage } from '../shared/queries';
 import { equipSlotOf } from '../cards/equipment';
+import { SHA_MOVED_STEP } from '../cards/sha';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { competeStart, competeStep } from '../shared/compete';
 import { removeGeneral } from '../shared/removal';
@@ -663,6 +665,80 @@ const brutality: SkillDefinition = {
   onStep: (state, { owner }) => (isLiving(state, owner.seatId) ? [{ kind: 'GainSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId: COLLAPSE_ID }] : []),
 };
 
+// Pierce the Heart (may): when his Sha or Duel, used in his own Play Phase, is about to damage the player it was used on, he may
+// prevent all of that damage. That player shows another Kingdom (an Ambitionist does too) and has a Deputy General. They choose:
+// discard all their worn cards, then lose 1 HP; or remove the Deputy. With nothing worn the Deputy goes at once.
+// Face down, he counts as what his reveal would make him, so he never pierces his own Kingdom.
+// `beforeSkills`: decided before any skill or worn card of the target lowers or moves the damage.
+const pierceable = (state: GameState, { damage }: DamageStep, owner: GeneralOwner, registry: ContentRegistry): boolean => {
+  if (damage.target.kind !== 'seat' || damage.target.seatId === owner.seatId || !isLiving(state, damage.target.seatId)) return false;
+  const group = exposedGroup(state, damage.target.seatId);
+  return group !== null && group !== groupOnReveal(state, owner, registry) && hasDeputyGeneral(state.seats.find((s) => s.id === (damage.target as { seatId: string }).seatId)!.generals!);
+};
+const pierceTheHeart: SkillDefinition = {
+  id: 'kingdomWars:pierce-the-heart',
+  triggers: [
+    {
+      ...on<DamageStep>('before:DamageEffect', {
+        condition: (state, step, owner, registry) => {
+          const { damage, acted } = step;
+          return (
+            !(acted ?? []).includes(abilityKey(owner)) && damage.source?.kind === 'seat' && damage.source.seatId === owner.seatId && damage.amount > 0 &&
+            state.phase === 'Play' && state.turn.ownerSeatId === owner.seatId && ['sha', 'duel'].includes(damage.cause?.card?.as ?? '') &&
+            targetedByCardOfDamage(state, damage) && pierceable(state, step, owner, registry)
+          );
+        },
+        effect: (_state, step, owner) => {
+          const passed = { ...step, acted: [...(step.acted ?? []), abilityKey(owner)] };
+          return [ask(owner, [skillStep(owner, 'pierce', { damage: passed })], [passed], (step.damage.target as { seatId: string }).seatId)];
+        },
+      }),
+      beforeSkills: true,
+    },
+  ],
+  // 'pierce': the target is checked again, as his reveal may have changed the table. No longer one to pierce, it takes the damage.
+  onStep: (state, { owner, data }, registry) => {
+    const passed = data?.['damage'] as DamageStep;
+    const { seatId } = passed.damage.target as { seatId: string };
+    if (!isLiving(state, seatId)) return [];
+    if (!pierceable(state, passed, owner, registry)) return [passed];
+    const removal = removeGeneral(state, seatId, 'deputy', owner.skillId);
+    const worn = wornOf(state, seatId).map((c) => c.instanceId);
+    if (worn.length === 0) return [used(owner, 'used', seatId), ...removal];
+    const options = [
+      { id: 'pierced-discard', shows: { kind: 'label' as const, text: 'Discard All Equipment and Lose 1 HP' }, effects: [...discardMoves(state, worn), { kind: 'LoseHpEffect' as const, seatId, amount: 1, abilityId: owner.skillId }] },
+      { id: 'pierced-remove', shows: { kind: 'label' as const, text: 'Remove the Deputy General' }, effects: removal },
+    ];
+    return [used(owner, 'used', seatId), choiceOf(state, owner, { seatId, verb: 'pick', options, targetSeatId: seatId })];
+  },
+};
+
+// Arrowhead (formation skill): while he is one of the 2 besiegers of a player, a Sha either of them uses on that player, or that
+// is moved to them, makes them discard 1 worn card of their choice, before the armor and the Shan. Nothing worn: nothing happens.
+// Its own outcome, as 'used' of a formation skill is its call.
+const arrowhead: SkillDefinition = withFormationCall(
+  {
+    id: 'kingdomWars:arrowhead',
+    triggers: [
+      atStep(['sha-targeted', SHA_MOVED_STEP], {
+        condition: (state, step, owner) => {
+          const besiegers = besiegersOf(state, step.target.seatId);
+          return !!besiegers && besiegers.includes(owner.seatId) && besiegers.includes(step.userSeatId) && wornOf(state, step.target.seatId).length > 0;
+        },
+        effect: (_state, step, owner) => [used(owner as GeneralOwner, 'must-discard-equipment', step.target.seatId), skillStep(owner as GeneralOwner, 'strip', { target: step.target.seatId }), actedOn(step, owner)],
+      }),
+    ],
+    onStep: (state, { owner, step, data }) => {
+      if (step === 'discarded') return discardMoves(state, data?.['picked'] as string[]);
+      const target = data?.['target'] as string;
+      const worn = isLiving(state, target) ? wornOf(state, target).map((c) => c.instanceId) : [];
+      if (worn.length === 0) return [];
+      return [selectionOf(state, owner, { of: 'cards', seatId: target, eligibleIds: worn, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'discarded') } })];
+    },
+  },
+  'siege'
+);
+
 // The skills of this file that no General prints: they are gained in play (gainedSkills.ts).
 export const KINGDOM_WARS_QUN_GAINED_SKILLS: readonly SkillDefinition[] = [kingdomWarsCollapse];
 
@@ -700,4 +776,6 @@ export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<
   'empress-he': { 鸩毒: poisonedWine, 戚乱: palaceRevolt },
   // Extortion, Brutality: Identity's Dong Zhuo has other skills.
   'dong-zhuo': { 横征: extortion, 暴凌: brutality },
+  // Pierce the Heart, Arrowhead: Zhang Ren is new to Kingdom Wars (Identity has no such General).
+  'zhang-ren': { 穿心: pierceTheHeart, 锋矢: arrowhead },
 };

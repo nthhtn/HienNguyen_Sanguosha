@@ -792,6 +792,10 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('kingdomWars:bar-the-river', 'drew')).toEqual(['Seat 0 drew a card (Bar the River)']);
       expect(line('kingdomWars:shared-shackles', 'used')).toEqual(['Seat 0 used Shared Shackles']);
       expect(line('kingdomWars:fight-to-the-death', 'used')).toEqual(['Seat 0 used Fight to the Death']);
+      expect(line('kingdomWars:pierce-the-heart', 'used', 'seat-1')).toEqual(['Seat 0 used Pierce the Heart']);
+      // A formation skill at work, told apart from its call.
+      expect(line('kingdomWars:arrowhead', 'must-discard-equipment', 'seat-1')).toEqual(['Seat 1 must discard an Equipment card because of Arrowhead']);
+      expect(line('kingdomWars:arrowhead', 'used')).toEqual(['Seat 0 made a formation call with Arrowhead']);
       expect(line('kingdomWars:thousand-illusions', 'stored-illusion')).toEqual(["Seat 0's Thousand Illusions: the top card becomes an Illusion"]);
       expect(line('kingdomWars:thousand-illusions', 'repeated-suit')).toEqual(["Seat 0's Thousand Illusions: the top card repeats a suit and is discarded"]);
       expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);

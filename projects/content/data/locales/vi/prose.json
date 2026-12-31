@@ -73,6 +73,7 @@
     "kingdomWars:shared-shackles": "Xích một người chơi khác; rồi bạn cũng bị xích",
     "kingdomWars:fight-to-the-death": "Bỏ một lá bài của mỗi người đang bị xích, kể cả bạn",
     "kingdomWars:extortion": "Thay vì rút bài, lấy một lá bài của mỗi người chơi khác",
+    "kingdomWars:pierce-the-heart": "Ngăn sát thương; mục tiêu bỏ mọi trang bị rồi mất 1 Sinh lực, hoặc loại bỏ Phó tướng",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
@@ -634,6 +635,10 @@
     },
     "kingdomWars:decoy-walls/discarded": {
       "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:arrowhead/discarded": {
+      "prompt": "Chọn một lá Trang bị để bỏ",
       "confirm": "Bỏ bài"
     },
     "kingdomWars:fight-to-the-death/discard": {

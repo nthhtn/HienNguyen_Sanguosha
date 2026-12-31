@@ -205,6 +205,15 @@ describe('Dong Zhuo of the Momentum pack', () => {
   });
 });
 
+describe('Zhang Ren of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('zhang-ren');
+    const ren = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'zhang-ren')!;
+    expect(ren).toMatchObject({ name: 'Zhang Ren', title: 'Deadly Marksman', kingdom: 'Qun', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(ren.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Pierce the Heart', 'worksAsKingdomWars', []], ['Arrowhead', 'worksAsKingdomWars', ['formation']]]);
+  });
+});
+
 describe('the pack of a Kingdom Wars General', () => {
   it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
     const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));

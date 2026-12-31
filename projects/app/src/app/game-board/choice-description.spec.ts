@@ -36,6 +36,10 @@ describe('describeChoice', () => {
     expect(describeChoice(state(skill('kingdomWars:collapse', 'pick', undefined, [])), 'seat-0')).toEqual({ title: 'Collapse', prompt: 'Choose how Collapse costs you', confirmLabel: 'Choose' });
   });
 
+  it('Pierce the Heart: its target picks one of two labels', () => {
+    expect(describeChoice(state(skill('kingdomWars:pierce-the-heart', 'pick', 'seat-0', [])), 'seat-0')).toMatchObject({ title: 'Pierce the Heart', confirmLabel: 'Choose' });
+  });
+
   it('Rouse the Tiger: the seat its target damages', () => {
     expect(describeChoice(state(skill('rouse-the-tiger', 'pick', 'seat-1')), 'seat-0')).toEqual({ title: 'Rouse the Tiger', prompt: 'Choose a seat for Seat 1 to damage', confirmLabel: 'Choose' });
   });
@@ -89,6 +93,16 @@ describe('describeChoice', () => {
     expect(describeChoice(state(pick), 'seat-0', viTr)).toMatchObject({ prompt: 'Chọn một', confirmLabel: 'Chọn' });
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ toàn bộ trang bị', 'Chịu 1 sát thương sét']);
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Your Equipment', 'Take 1 Thunder Damage']);
+  });
+
+  it("Pierce the Heart's label choice has translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'pierced-discard', shows: { kind: 'label', text: 'Discard All Equipment and Lose 1 HP' }, effects: [] },
+      { id: 'pierced-remove', shows: { kind: 'label', text: 'Remove the Deputy General' }, effects: [] },
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ mọi trang bị và mất 1 Sinh lực', 'Loại bỏ Phó tướng']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Equipment and Lose 1 HP', 'Remove the Deputy General']);
   });
 
   it("Alliance Feast's label choice has translated options", () => {

@@ -260,6 +260,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:shared-shackles': 'Chain another player; then you are chained too',
   'kingdomWars:fight-to-the-death': 'Discard 1 card of every chained player, you included',
   'kingdomWars:extortion': 'Instead of drawing, take 1 card from every other player',
+  'kingdomWars:pierce-the-heart': 'Prevent the damage; the target discards all Equipment and loses 1 HP, or removes their Deputy General',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -557,6 +558,7 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
   'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:decoy-walls/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
+  'kingdomWars:arrowhead/discarded': { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
   'kingdomWars:fight-to-the-death/discard': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:poisoned-wine/discarded': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
 };

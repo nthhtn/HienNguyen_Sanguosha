@@ -94,6 +94,14 @@ export function ownGroup(state: GameState, owner: GeneralOwner, registry: Conten
   return state.seats.find((x) => x.id === owner.seatId)?.allegiance === 'ambitionist' ? `ambitionist:${owner.seatId}` : ownKingdom(state, owner, registry);
 }
 
+/** Like `ownGroup`, but as it will be once his General is shown: an Ambitionist's group of one when his Kingdom is already full. */
+export function groupOnReveal(state: GameState, owner: GeneralOwner, registry: ContentRegistry): string | null {
+  const seat = state.seats.find((x) => x.id === owner.seatId);
+  const kingdom = ownKingdom(state, owner, registry);
+  if (seat && kingdom !== null && isAmbitionist(state, { ...seat, kingdom })) return `ambitionist:${owner.seatId}`;
+  return ownGroup(state, owner, registry);
+}
+
 /** Whether `seatId` is "a player of your Kingdom" to `owner`'s skill: the owner's own seat always, else one showing the owner's group. */
 export function isOfOwnersKingdom(state: GameState, owner: GeneralOwner, seatId: string, registry: ContentRegistry): boolean {
   if (seatId === owner.seatId) return true;

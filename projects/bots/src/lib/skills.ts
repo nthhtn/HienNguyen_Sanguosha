@@ -2,6 +2,7 @@ import { baseSkillId, canBeChained, equipSlotOf, isStrengthened, strengthenedSki
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent, Target } from 'engine';
 import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
+import { generalDanger } from './danger';
 import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { HARMFUL_TOOLS } from './responses';
@@ -106,6 +107,17 @@ export function devilCard(view: GameState, me: Seat, judgment: Judgment, registr
 }
 
 const declined = (choice: PendingChoice): Effect | undefined => choice.options.find((o) => o.id === 'decline')?.effects[0];
+
+// What Pierce the Heart costs its target, in HP: the cheaper of its Deputy (an average one while face down), and 1 HP with all
+// its worn cards at half an HP each. With nothing worn, only the Deputy can go.
+const AVERAGE_DEPUTY = 1.5;
+function piercedCost(view: GameState, target: Seat, registry: ContentRegistry): number {
+  const deputy = target.generals?.deputy;
+  if (!deputy) return 0;
+  const lost = deputy.revealed ? 0.5 + generalDanger(deputy.generalDefinitionId, registry, 'deputy', { view, seat: target }) : AVERAGE_DEPUTY;
+  const worn = equipCountOf(view, target.id);
+  return worn > 0 ? Math.min(lost, 1 + worn / 2) : lost;
+}
 
 // Cards that hurt their target, over the Tools worth a Wuxie: what an Illusion is spent on.
 const WORTH_AN_ILLUSION: ReadonlySet<string> = new Set([...HARMFUL_TOOLS, 'sha', 'blaze', 'coerce']);
@@ -263,13 +275,21 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       const losing = others(view, me).filter((s) => isChained(view, s.id) && handSize(view, s) + equipCountOf(view, s.id) > 0);
       return losing.filter((s) => !isAlly(me, s, view)).length > losing.filter((s) => isAlly(me, s, view)).length;
     }
-    // Extortion: when it brings more than the draw it gives up, and allies lose less than foes. An ally rid of a delayed Tool loses nothing.
+    // Extortion: when it brings more than the draw it gives up, and allies lose less than foes. Rid of a delayed Tool, an ally
+    // loses nothing, nor does a foe with no other card.
     case 'kingdomWars:extortion': {
       const holding = others(view, me).filter((s) => handSize(view, s) + equipCountOf(view, s.id) + judgmentCardsOf(view, s).length > 0);
       const allies = holding.filter((s) => isAlly(me, s, view));
       const drawn = declined(choice);
       const losing = allies.filter((s) => judgmentCardsOf(view, s).length === 0);
-      return holding.length > (drawn?.kind === 'DrawPhaseEffect' ? drawn.count : 2) && losing.length < holding.length - allies.length;
+      const foesLosing = holding.filter((s) => !isAlly(me, s, view) && handSize(view, s) + equipCountOf(view, s.id) > 0);
+      return holding.length > (drawn?.kind === 'DrawPhaseEffect' ? drawn.count : 2) && losing.length < foesLosing.length;
+    }
+    // Pierce the Heart: when what the target would give up is worth more than the damage; never when the damage would kill.
+    case 'kingdomWars:pierce-the-heart': {
+      const dealt = declined(choice);
+      const amount = dealt?.kind === 'DamageEffect' ? dealt.damage.amount : 1;
+      return harmable(target) && amount < target.combinedHp && piercedCost(view, target, registry) > amount;
     }
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
@@ -520,6 +540,7 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'seize-weapon':
     case 'kingdomWars:decoy-walls': // the Sha's target discards
     case 'kingdomWars:poisoned-wine':
+    case 'kingdomWars:arrowhead': // the besieged player discards
     case 'kingdomWars:fight-to-the-death': // his own card
       return leastUseful(view, registry, eligible).slice(0, 1);
     // Fallen Heir: he takes from up to 2 foes holding the most cards (never an ally); an attacker gives up the 2 Betrayals
@@ -867,6 +888,9 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Collapse, as Dong Zhuo of the Momentum pack gains it: max HP he does not use, else HP while more than 1 is left.
     case 'kingdomWars:collapse':
       return !hurt(me) && me.combinedHp > 2 ? 'lose-hp' : 'reduce-max-hp';
+    // Pierce the Heart, chosen against: the Deputy is kept only with HP to spare.
+    case 'kingdomWars:pierce-the-heart':
+      return me.combinedHp > 2 ? 'pierced-discard' : 'pierced-remove';
     // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
     case 'kingdomWars:guardian-aid':
       return choice.options[0]?.id ?? null;

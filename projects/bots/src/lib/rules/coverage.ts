@@ -39,6 +39,8 @@ export const LEGACY_HANDLED: readonly string[] = [
   'kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:stirring-edict',
   'kingdomWars:quiet-respect', 'kingdomWars:forget-grudges', 'kingdomWars:bar-the-river',
   'kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death', 'kingdomWars:extortion',
+  'kingdomWars:pierce-the-heart',
+  'kingdomWars:arrowhead', // its formation call
 ];
 
 // Ids the bot deliberately has no rule for, each with a one-line reason.
