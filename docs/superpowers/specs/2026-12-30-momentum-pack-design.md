@@ -402,6 +402,17 @@ Each one is merged by the developer before the next is cut from `main`, unless t
 - **Bold Resolve is held by the player.** Today every gained skill sits under one General (`gainedSkills` has a slot) and is hidden or silenced with it, so this needs another way to hold it.
 - **`invariants.ts`** in the simulator fails when two seats hold the same General. It must allow Soldiers, and check that a Soldier has the Kingdom of its seat.
 
+### Notes for part 2
+
+Found while part 1 was built. The names are those in the code today.
+
+- **Gentlewoman after a removal:** Two places drop her "recover 1 HP" today, as she no longer holds the skill once she is a Soldier.
+  - `gatherTriggeredSkills` (engine `triggers.ts`) needs a case for a skill that acts after its own General's removal, like the one for `afterDeath`.
+  - `askerRemoved` (engine `resolve.ts`) needs an exception for it, or her question is dropped.
+- **Save the Heir:** Queue the gain of Bold Resolve and the 2 cards as direct effects behind the removal. A `SkillStepEffect` of hers would be dropped once she is gone.
+- **The Wiki:** `KINGDOM_WARS_PACKS` (content `wiki.ts`) needs a `momentum` entry, and its type the name, once the pack has Generals or cards.
+- **Bold Resolve:** A question about a skill gained in a Soldier's slot names and shows the removed General (`describeAsk` reads `printedGeneralId`). Decide who holds the skill, as said above.
+
 ### Making the Lord code fit a second Lord
 
 From "Before the next Lord General" in `docs/deferrals.md`:
