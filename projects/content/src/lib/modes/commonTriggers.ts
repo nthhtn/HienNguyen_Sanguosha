@@ -6,6 +6,7 @@ import type {
   GeneralsChosenEvent,
   HpLostEvent,
   PhaseChangedEvent,
+  Seat,
   SeatEliminatedEvent,
   SkillTrigger,
   TriggerPoint,
@@ -52,9 +53,25 @@ function droppedSeatId(subject: unknown): string | null {
   return event.damage.target.kind === 'seat' ? event.damage.target.seatId : null;
 }
 
+// The dying round of `seat`: it asks every living seat in turn order from the turn owner. `pointsBelowOne`: how many points
+// of HP a drop took below 1 (Refusing Death turns one card each); `killerSeatId`: the seat whose damage did it (Heartbroken).
+export function dyingRound(state: GameState, seat: Seat, registry?: ContentRegistry, { pointsBelowOne, killerSeatId }: { pointsBelowOne?: number; killerSeatId?: string } = {}): Effect {
+  const everyone = turnOrderFrom(state, state.turn.ownerSeatId);
+  // Complete Kill: in its owner's turn only the owner and the dying seat are asked.
+  const locked = registry ? peachLockedTo(state, registry) : null;
+  return {
+    kind: 'DyingEffect',
+    seatId: seat.id,
+    order: locked ? everyone.filter((id) => id === locked || id === seat.id) : everyone,
+    rescueCardIds: RESCUE_CARD_IDS,
+    entering: true,
+    ...(pointsBelowOne === undefined ? {} : { pointsBelowOne }),
+    ...(killerSeatId ? { killerSeatId } : {}),
+  };
+}
+
 // What happens when a seat's HP drops, by damage or by losing HP: at 0 or below
-// it is dying (the rescue round asks every living seat in turn order from the
-// turn owner). Nothing is revealed by an HP drop; a death reveals both Generals.
+// it is dying (dyingRound). Nothing is revealed by an HP drop; a death reveals both Generals.
 export function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
   const seatOf = (state: GameState, subject: unknown) => state.seats.find((s) => s.id === droppedSeatId(subject));
   return [
@@ -68,20 +85,8 @@ export function hpDropTriggers(point: TriggerPoint): SkillTrigger[] {
         const seat = seatOf(state, subject)!;
         const event = subject as DamageDealtEvent | HpLostEvent;
         const amount = event.kind === 'HpLostEvent' ? event.amount : event.damage.amount;
-        const everyone = turnOrderFrom(state, state.turn.ownerSeatId);
-        // Complete Kill: in its owner's turn only the owner and the dying seat are asked.
-        const locked = registry ? peachLockedTo(state, registry) : null;
-        return [{
-          kind: 'DyingEffect',
-          seatId: seat.id,
-          order: locked ? everyone.filter((id) => id === locked || id === seat.id) : everyone,
-          rescueCardIds: RESCUE_CARD_IDS,
-          entering: true,
-          // How many points of HP this drop took below 1 (Refusing Death turns one card each).
-          pointsBelowOne: Math.min(amount, 1 - seat.combinedHp),
-          // The seat whose damage brought it down, for Heartbroken.
-          ...(event.kind === 'DamageDealtEvent' && event.damage.source?.kind === 'seat' && event.damage.source.seatId !== seat.id ? { killerSeatId: event.damage.source.seatId } : {}),
-        }];
+        const by = event.kind === 'DamageDealtEvent' && event.damage.source?.kind === 'seat' ? event.damage.source.seatId : undefined;
+        return [dyingRound(state, seat, registry, { pointsBelowOne: Math.min(amount, 1 - seat.combinedHp), ...(by && by !== seat.id ? { killerSeatId: by } : {}) })];
       },
     },
   ];

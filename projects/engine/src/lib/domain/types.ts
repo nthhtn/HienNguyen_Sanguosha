@@ -100,6 +100,8 @@ export interface GeneralInstance {
   revealed: boolean;
   // Revealed as a Lord General (Kingdom Wars): a Main General only, face up for the rest of the game. It stays after death.
   lord?: true;
+  // The General that stood here before a Soldier took its place (RemoveGeneralEffect). A Soldier stays face up.
+  removed?: string;
 }
 
 export interface SeatGenerals {

@@ -68,6 +68,15 @@ export interface GeneralHiddenEvent {
   slot: 'main' | 'deputy';
 }
 
+// A General was removed and a Soldier took its place. `generalId`: the one removed; `abilityId`: the skill that did it.
+export interface GeneralRemovedEvent {
+  kind: 'GeneralRemovedEvent';
+  seatId: string;
+  slot: 'main' | 'deputy';
+  generalId: string;
+  abilityId?: string;
+}
+
 // A seat arranged cards from the draw pile. Counts only: the cards stay hidden.
 export interface ArrangementMadeEvent {
   kind: 'ArrangementMadeEvent';
@@ -352,6 +361,7 @@ export type EngineEvent =
   | TurnAdvancedEvent
   | GeneralRevealedEvent
   | GeneralHiddenEvent
+  | GeneralRemovedEvent
   | AllegianceChangedEvent
   | HealEvent
   | CardMovedEvent

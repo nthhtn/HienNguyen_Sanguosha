@@ -390,6 +390,8 @@ export interface SkillDefinition extends Abilities {
   // that still names the card where it was heading does nothing; an effect that takes a card out of the draw pile by its
   // id must say so (MoveCardEffect.onlyFrom).
   lostCard?: { definitionId: string; to: 'drawPileBottom' };
+  // Where the seat keeps the cards this skill stores: they are discarded when its General is removed.
+  keepsCards?: 'stash' | 'pile';
   active?: ActiveSkill;
   // Reads a judgment this skill asked for (JudgmentReader 'skill').
   onJudged?(state: GameState, ctx: SkillJudgedContext, registry: ContentRegistry): unknown[];

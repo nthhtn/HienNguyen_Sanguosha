@@ -516,6 +516,7 @@ const illusionsOf = (state: GameState, seatId: string) => stashZoneOf(state, sea
 
 const thousandIllusions: SkillDefinition = {
   id: 'kingdomWars:thousand-illusions',
+  keepsCards: 'stash',
   triggers: [
     ...afterSurvivedDamage({ step: 'store', condition: (state, seatId, owner, registry) => !!stashZoneOf(state, owner.seatId) && isOfOwnersKingdom(state, owner, seatId, registry) }),
     ...mayCancelOnlyTarget({ step: 'cancel', applies: (state, target, owner, registry) => illusionsOf(state, owner.seatId).length > 0 && isLiving(state, target) && isOfOwnersKingdom(state, owner, target, registry) }),

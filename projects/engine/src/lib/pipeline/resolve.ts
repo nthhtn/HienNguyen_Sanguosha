@@ -18,7 +18,7 @@ import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, st
 import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { playableCards } from '../rules/usableCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
-import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { canBecomeLord, lordVersionOf } from '../rules/lord';
 import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
@@ -365,8 +365,8 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
   const current = rewritten.effect;
 
   // An ask that would reveal a hidden General its seat may not reveal now
-  // (revealBlockedFor) is not asked: what happens otherwise goes ahead.
-  if (current.kind === 'AskUseEffect' && askRevealBlocked(state, current, ctx)) {
+  // (revealBlockedFor) is not asked, nor one about a skill that left with its removed General: what happens otherwise goes ahead.
+  if (current.kind === 'AskUseEffect' && (askRevealBlocked(state, current, ctx) || askerRemoved(state, current, ctx))) {
     return { state: queueFront(state, [...(current.otherwise ?? []), ...rewritten.after]), events: [] };
   }
 
@@ -469,6 +469,13 @@ function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUse
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
   if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
+}
+
+// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held.
+function askerRemoved(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
+  if (ask.owner.kind !== 'general') return false;
+  const { seatId, slot } = ask.owner;
+  return !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry);
 }
 
 // Fire or thunder damage records its original amount before the target's own
