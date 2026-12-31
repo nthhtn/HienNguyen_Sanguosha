@@ -259,6 +259,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:bar-the-river': "Lower {target}'s hand limit by 1 until the turn ends",
   'kingdomWars:shared-shackles': 'Chain another player; then you are chained too',
   'kingdomWars:fight-to-the-death': 'Discard 1 card of every chained player, you included',
+  'kingdomWars:extortion': 'Instead of drawing, take 1 card from every other player',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -511,6 +512,8 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'kingdomWars:noble-candour/cards': 'You may discard a black card',
   // Instead of "Choose a card to discard from {target}".
   'kingdomWars:fight-to-the-death/cards': 'Choose a card of {target}',
+  'kingdomWars:extortion/cards': 'Choose a card of {target}',
+  'kingdomWars:collapse': 'Choose how Collapse costs you',
 };
 
 export function choicePromptText(abilityId: string, locale = 'en'): string | null {
@@ -590,7 +593,8 @@ function kingdomWarsSkillNames(locale: string): ReadonlyMap<string, string> {
   return names;
 }
 
-// The names of skills no General prints: a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four).
+// The names of skills no General prints (GAINED_ONLY_SKILLS): a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four),
+// and those another skill gives in play (Brutality's Collapse).
 const MODE_SKILL_NAMES: Record<string, string> = {
   soar: 'Soar',
   domineer: 'Domineer',
@@ -598,6 +602,7 @@ const MODE_SKILL_NAMES: Record<string, string> = {
   'divine-wrath': 'Divine Wrath',
   'divine-halberd': 'Divine Halberd',
   'ally-reforge': 'Reforge',
+  'kingdomWars:collapse': 'Collapse',
 };
 
 // The effect text of those skills, as a General's printed skill text reads.
@@ -608,9 +613,10 @@ const MODE_SKILL_TEXTS: Record<string, string> = {
   'divine-wrath': 'Compulsory. In your Draw Phase, you draw 2 extra cards. Your hand limit is raised by 2.',
   'divine-halberd': 'While you have no Weapon equipped, your Sha can target up to 3 players.',
   'ally-reforge': 'In your Play Phase, you may put a Weapon card from your hand into the discard pile to draw 1 card, any number of times.',
+  'kingdomWars:collapse': 'Compulsory. In your End Phase, if you do not have the lowest HP, choose: Lose 1 HP, or lower your max HP by 1.',
 };
 
-// The effect text of a mode's own skill, in a language; null for a skill that is not one.
+// The effect text of a skill no General prints, in a language; null for any other.
 export function modeSkillText(abilityId: string, locale = 'en'): string | null {
   return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
 }

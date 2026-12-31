@@ -424,7 +424,7 @@ export interface GeneralDefinition {
 export interface ContentRegistry {
   cards: Map<string, CardDefinition>;
   generals: Map<string, GeneralDefinition>;
-  // Skills printed on no General (a mode's own skills); findSkill falls back to them.
+  // Skills printed on no General (a mode's own, or one another skill gives); findSkill falls back to them.
   skills?: Map<string, SkillDefinition>;
   // The rule for giving away cards with an alliance mark; without it, marks do nothing.
   allianceGift?: AllianceGiftRule;

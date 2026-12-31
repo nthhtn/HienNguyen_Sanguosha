@@ -1,8 +1,7 @@
 import { kingdomWarsGeneralRecords, type KingdomWarsGeneralRecord } from './kingdomWarsGenerals';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
 import { abilityName, generalTextData, modeSkillText, STRENGTHENED_SKILL_IDS, strengthenedSkillText, type GeneralDisplayData, type SkillLine } from './display';
-import { LANDLORD_SKILLS } from './modes/landlordSkills';
-import { HULAO_GATE_SKILLS } from './modes/hulaoGateSkills';
+import { GAINED_ONLY_SKILLS } from './generals/gainedSkills';
 import { GENERAL_SKILLS } from './generals';
 import { generalsData } from '../../data/generals';
 import { skillIdOf } from './skillId';
@@ -54,15 +53,15 @@ export function generalDisplayData(id: string, locale = 'en'): GeneralDisplayDat
   };
 }
 
-// A skill no General prints, gained in a mode (the Landlord's Soar and Domineer), as a General's skill line:
+// A skill no General prints, gained in a mode or from another skill (the Landlord's Soar, Brutality's Collapse), as a General's skill line:
 // its name, effect text and badges. null for any other skill.
 export function modeSkillDisplayData(skillId: string, locale = 'en'): SkillLine | null {
   const text = modeSkillText(skillId, locale);
   if (text === null) return null;
-  return { name: abilityName(skillId, locale), text, id: skillId, traits: skillTraits([...LANDLORD_SKILLS, ...HULAO_GATE_SKILLS].find((s) => s.id === skillId)) };
+  return { name: abilityName(skillId, locale), text, id: skillId, traits: skillTraits(GAINED_ONLY_SKILLS.find((s) => s.id === skillId)) };
 }
 
-// Any skill a seat gained, as a General's skill line: a mode's own skill (Soar, Asura, Reforge), else a skill some General prints
+// Any skill a seat gained, as a General's skill line: one no General prints (Soar, Asura, Collapse), else a skill some General prints
 // (Lü Bu gains Horsemanship in Hulao Gate, Lord Liu Bei the Kingdom Wars Benevolence), with its name, effect text and badges in
 // the language. null for an id nobody defines.
 export function gainedSkillDisplayData(skillId: string, locale = 'en'): SkillLine | null {

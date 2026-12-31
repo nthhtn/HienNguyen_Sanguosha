@@ -115,5 +115,7 @@
   "kingdomWars:forget-grudges": "low",
   "kingdomWars:bar-the-river": "low",
   "kingdomWars:shared-shackles": "low",
-  "kingdomWars:fight-to-the-death": "medium"
+  "kingdomWars:fight-to-the-death": "medium",
+  "kingdomWars:extortion": "medium",
+  "kingdomWars:brutality": "low"
 }

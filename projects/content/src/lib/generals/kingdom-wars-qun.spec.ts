@@ -1,10 +1,12 @@
-import type { GameState, QueueItem } from 'engine';
-import { getActiveSeatId, redactStateForSeat, skillsInPlay } from 'engine';
+import type { CardMovedEvent, GameState, GeneralRevealedEvent, QueueItem, Seat } from 'engine';
+import { endFlagOf, getActiveSeatId, redactEventsForSeat, redactStateForSeat, skillsInPlay } from 'engine';
 import { seatDistance } from '../shared/queries';
 import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 import { readyKingdomWarsSkills } from '../kingdomWarsSkills';
 import { kingdomWarsGeneralRecords } from '../kingdomWarsGenerals';
 import { areSynergisticPartners } from '../synergisticPartners';
+import { ask, on } from '../shared/skills';
+import { gainedSkillDisplayData } from '../generalDisplay';
 
 const h = harness();
 const at = (seatId: string, general: string): TableOptions['generals'] => ({ [seatId]: [general, 'filler-jia-xu', true] });
@@ -2208,6 +2210,271 @@ describe('Kingdom Wars Empress He', () => {
         expect(done.phase).toBe('Play');
         expect(drawsAfter(s, done)).toEqual([3, 2]);
       });
+    });
+  });
+});
+
+// Stand-in Deputies: one is asked something as he is revealed, one draws a card at once, and one must lose 1 HP for a card taken from him.
+registry.generals.set('t-greeter', {
+  id: 't-greeter', kingdom: 'Qun', maxHp: 4, gender: 'female',
+  skills: [{ id: 't-greets', triggers: [on<GeneralRevealedEvent>('after:GeneralRevealedEvent', { condition: (_s, e, owner) => e.seatId === owner.seatId && e.slot === owner.slot, effect: (_s, _e, owner) => [ask(owner, [{ kind: 'DrawCardsEffect', seatId: owner.seatId, count: 1 }])] })] }],
+});
+registry.generals.set('t-brittle', {
+  id: 't-brittle', kingdom: 'Shu', maxHp: 4, gender: 'male',
+  skills: [{ id: 't-brittle', compulsory: true, triggers: [on<CardMovedEvent>('after:CardMovedEvent', {
+    condition: (_s, e, owner) => e.fromZoneId.startsWith(`${owner.seatId}:`) && e.toZoneId === 'seat-a:hand',
+    effect: (_s, _e, owner) => [{ kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: 't-brittle' }],
+  })] }],
+});
+
+describe('Kingdom Wars Dong Zhuo', () => {
+  const DONG = 'kingdomWars:dong-zhuo';
+  const extortion = 'kingdomWars:extortion';
+  const brutality = 'kingdomWars:brutality';
+  const collapse = 'kingdomWars:collapse';
+  const FILLER = 'filler-meng-huo';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  const k = harness(kwMode);
+  const pile = Array.from({ length: 12 }, (_, i) => card(`d${i}`, 'shan', 'diamond', 2));
+  const bow = (id: string) => card(id, 'crossbow', 'diamond', 1);
+  const seated = (s: GameState, seatId: string, over: Partial<Seat>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const dong = (cards: Cards = {}, o: TableOptions = {}) =>
+    table({ drawPile: pile, ...cards }, { ...o, generals: { 'seat-a': [DONG, FILLER], ...o.generals }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Wu', ...o.kingdoms } });
+  const shown = (s: GameState, main: boolean, deputy: boolean): GameState => {
+    const g = s.seats[0].generals!;
+    return seated(s, 'seat-a', { generals: { main: { ...g.main, revealed: main }, deputy: { ...g.deputy!, revealed: deputy } } });
+  };
+  const me = (s: GameState) => s.seats[0];
+  const life = (s: GameState) => [me(s).combinedHp, me(s).maxCombinedHp];
+  const sent = (s: GameState, viewer: string) => JSON.parse(JSON.stringify([redactStateForSeat(s, viewer), redactEventsForSeat(s, s.log, viewer)]));
+
+  it('is a Qun General of 4 HP, nobody’s partner, with Brutality only as Main General', () => {
+    expect(registry.generals.get(DONG)).toMatchObject({ kingdom: 'Qun', maxHp: 4, gender: 'male', pack: 'momentum' });
+    expect(registry.generals.get(DONG)!.skills.map((x) => [x.id, x.slotOnly, x.halfHpCost, x.compulsory])).toEqual([[extortion, undefined, undefined, undefined], [brutality, 'main', undefined, true]]);
+    const inPlay = (pair: [string, string]) => skillsInPlay(dong({}, { generals: { 'seat-a': pair } }), 'seat-a', registry).map((x) => x.skill.id);
+    expect([inPlay([DONG, FILLER]), inPlay([FILLER, DONG])]).toEqual([[extortion, brutality], [extortion]]);
+  });
+
+  describe('Extortion', () => {
+    const drawing = (cards: Cards = {}, o: TableOptions = {}, change: (s: GameState) => GameState = (s) => s) =>
+      k.run(change(dong(cards, { phase: 'Draw', ...o })), [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count: 2 }]);
+    const theirs = { 'seat-b:hand': [card('b1', 'sha'), card('b2', 'shan')], 'seat-b:equip': [bow('b3')], 'seat-b:judgment': [card('b4', 'capture')], 'seat-c:hand': [card('c1', 'peach')], 'seat-d:judgment': [card('e1', 'lightning')] };
+    const drew = (s: GameState) => s.log.some((e) => e.kind === 'CardsDrawnEvent');
+
+    it('instead of drawing he takes 1 card from everyone else in turn order: unseen from the hand, worn, or in the Judgment slot', () => {
+      let s = k.use(drawing(theirs));
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'take', reason: { abilityId: extortion, targetSeatId: 'seat-b' } });
+      expect(s.pendingChoice!.options.map((o) => o.shows)).toEqual([{ kind: 'hidden-hand', seatId: 'seat-b', count: 2 }, { kind: 'card', card: bow('b3') }, { kind: 'card', card: card('b4', 'capture') }]);
+      s = k.choose(s, 'b4');
+      // Seat-c has nothing but an unseen hand: no question.
+      expect(handIds(s, 'seat-a')).toEqual(['b4', 'c1']);
+      expect(s.pendingChoice).toMatchObject({ reason: { targetSeatId: 'seat-d' }, options: [{ id: 'e1' }] });
+      s = k.choose(s, 'e1');
+      expect(handIds(s, 'seat-a')).toEqual(['b4', 'c1', 'e1']);
+      expect([drew(s), askedAbout(s)]).toEqual([false, null]);
+      expect(abilityLog(s)).toMatchObject([{ abilityId: extortion, outcome: 'used' }]);
+    });
+
+    it('Don’t draws as usual', () => {
+      const s = k.decline(drawing(theirs));
+      expect(handIds(s, 'seat-a')).toEqual(['d0', 'd1']);
+      expect([askedAbout(s), abilityLog(s)]).toEqual([null, []]);
+    });
+
+    it('is asked only at 1 HP or with no hand cards, and only while somebody holds a card', () => {
+      const hand = { 'seat-a:hand': [card('a1', 'shan')] };
+      expect(askedAbout(drawing({ ...theirs, ...hand }))).toBeNull();
+      expect(askedAbout(drawing({ ...theirs, ...hand }, { hp: { 'seat-a': 2 } }))).toBeNull();
+      expect(askedAbout(drawing({ ...theirs, ...hand }, { hp: { 'seat-a': 1 } }))).toBe(extortion);
+      // His own worn cards are no hand cards, and nobody else's.
+      expect(askedAbout(drawing({ ...theirs, 'seat-a:equip': [bow('a2')] }))).toBe(extortion);
+      expect(askedAbout(drawing({ 'seat-a:equip': [bow('a2')] }))).toBeNull();
+      expect(askedAbout(drawing({ 'seat-b:hand': [card('b1', 'sha')] }, {}, (s) => seated(s, 'seat-b', { eliminated: true })))).toBeNull();
+      expect(askedAbout(k.run(dong(theirs, { owner: 'seat-b', phase: 'Draw' }), [{ kind: 'DrawPhaseEffect', seatId: 'seat-b', count: 2 }]))).toBeNull();
+    });
+
+    it('takes from allies too, skips a player without cards, and works as Deputy General', () => {
+      const s = k.use(drawing({ 'seat-b:equip': [bow('b1')], 'seat-d:equip': [bow('e1')] }, { kingdoms: { 'seat-b': 'Qun' }, generals: { 'seat-a': [FILLER, DONG] } }));
+      expect(s.pendingChoice).toMatchObject({ reason: { targetSeatId: 'seat-b' }, options: [{ id: 'b1' }] });
+      const next = k.choose(s, 'b1');
+      expect(next.pendingChoice).toMatchObject({ reason: { targetSeatId: 'seat-d' } });
+      expect(handIds(k.choose(next, 'e1'), 'seat-a')).toEqual(['b1', 'e1']);
+    });
+
+    it('one who dies on losing a card, or before their turn, stops nothing', () => {
+      const cards = { 'seat-b:equip': [bow('b1')], 'seat-c:equip': [bow('c1')], 'seat-d:equip': [bow('e1')] };
+      let s = k.choose(k.use(drawing(cards, { hp: { 'seat-b': 1 }, generals: { 'seat-b': ['t-brittle', FILLER] } })), 'b1');
+      for (let i = 0; i < 4 && s.pendingResponse; i++) s = k.pass(s);
+      expect(s.seats[1].eliminated).toBe(true);
+      expect(s.pendingChoice).toMatchObject({ reason: { abilityId: extortion, targetSeatId: 'seat-c' } });
+      const gone = k.choose(seated(k.use(drawing(cards)), 'seat-c', { eliminated: true }), 'b1');
+      expect(gone.pendingChoice).toMatchObject({ reason: { targetSeatId: 'seat-d' } });
+    });
+
+    it('face down, the ask reveals him alone; if the reveal takes his reason away, he draws after all', () => {
+      const asked = drawing(theirs, {}, (s) => shown(s, false, false));
+      expect(askedAbout(asked)).toBe(extortion);
+      for (const s of [asked, k.decline(asked)]) {
+        for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(sent(s, viewer))).not.toMatch(/extortion|kingdomWars:dong-zhuo/);
+      }
+      const used = k.use(asked);
+      expect(me(used).generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+      expect(used.pendingChoice).toMatchObject({ reason: { targetSeatId: 'seat-b' } });
+      // The reveal gave him a hand card, and he has more than 1 HP.
+      const { effects } = asked.pendingChoice!.options.find((o) => o.id === 'use')!;
+      const late = k.run(dong({ ...theirs, 'seat-a:hand': [card('a1', 'shan')] }, { phase: 'Draw' }), effects);
+      expect([askedAbout(late), handIds(late, 'seat-a')]).toEqual([null, ['a1', 'd0', 'd1']]);
+    });
+
+    it('nobody learns a hand card he takes, in any step', () => {
+      const steps = (other: boolean) => {
+        const face = (id: string) => (other ? card(id, 'duel', 'spade', 1) : card(id, 'peach', 'heart'));
+        const first = k.use(drawing({ 'seat-b:hand': [face('b1')], 'seat-b:equip': [bow('b2')], 'seat-c:hand': [face('c1')], 'seat-c:equip': [bow('c2')] }));
+        const second = k.choose(first, 'hand');
+        return [first, second, k.choose(second, 'hand')];
+      };
+      const others = steps(true);
+      steps(false).forEach((s, i) => expect(sent(s, 'seat-d')).toEqual(sent(others[i], 'seat-d')));
+      expect(JSON.stringify(sent(steps(false)[0], 'seat-a')[0].pendingChoice)).not.toMatch(/"b1"|peach/);
+    });
+  });
+
+  describe('Brutality', () => {
+    const endPlay = (s: GameState) => k.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    const kinds = (s: GameState) => s.log.flatMap((e) => (e.kind === 'AbilityUsedEvent' ? [e.abilityId] : ['GeneralRevealedEvent', 'GeneralRemovedEvent', 'MaxHpGrantedEvent', 'SkillGainedEvent'].includes(e.kind) ? [e.kind] : []));
+
+    it('as his Play Phase ends the Deputy is removed, he gains 3 max HP and 3 HP, and Collapse', () => {
+      const s = endPlay(dong({}, { hp: { 'seat-a': 2 } }));
+      expect(kinds(s)).toEqual([brutality, 'GeneralRemovedEvent', 'MaxHpGrantedEvent', 'SkillGainedEvent']);
+      expect(s.log.find((e) => e.kind === 'GeneralRemovedEvent')).toEqual({ kind: 'GeneralRemovedEvent', seatId: 'seat-a', slot: 'deputy', generalId: FILLER, abilityId: brutality });
+      expect(me(s).generals!.deputy).toMatchObject({ removed: FILLER, revealed: true });
+      expect(life(s)).toEqual([5, 7]);
+      expect(me(s).gainedSkills).toEqual([{ slot: 'main', skillId: collapse }]);
+    });
+
+    it('is done before the Discard Phase, so the new HP counts for his hand limit', () => {
+      const s = endPlay(dong({ 'seat-a:hand': pile.slice(0, 7).map((c, i) => ({ ...c, instanceId: `a${i}` })) }));
+      expect(s.phase).toBe('End');
+      expect(handIds(s, 'seat-a')).toHaveLength(7);
+    });
+
+    it('a face-down Dong Zhuo is not asked, and nothing happens; nor as Deputy General', () => {
+      for (const s of [endPlay(shown(dong(), false, true)), endPlay(dong({}, { generals: { 'seat-a': [FILLER, DONG] } }))]) {
+        expect([askedAbout(s), kinds(s), life(s)]).toEqual([null, [], [4, 4]]);
+        expect(s.turn.ownerSeatId).toBe('seat-b');
+      }
+    });
+
+    it('a face-down Deputy is revealed first, and his question is answered before he goes', () => {
+      const asked = endPlay(shown(dong({}, { generals: { 'seat-a': [DONG, 't-greeter'] } }), true, false));
+      expect(askedAbout(asked)).toBe('t-greets');
+      expect(kinds(asked)).toEqual([brutality, 'GeneralRevealedEvent']);
+      expect(life(asked)).toEqual([4, 4]);
+      const s = k.use(asked);
+      expect(kinds(s)).toEqual([brutality, 'GeneralRevealedEvent', 'GeneralRemovedEvent', 'MaxHpGrantedEvent', 'SkillGainedEvent']);
+      expect([handIds(s, 'seat-a').length, me(s).generals!.deputy!.removed, life(s)]).toEqual([1, 't-greeter', [7, 7]]);
+    });
+
+    it('until his Deputy is revealed, nobody else learns who he is', () => {
+      const views = ['kingdomWars:zhang-jiao', 'kingdomWars:lu-bu'].map((deputy) => sent(shown(dong({}, { generals: { 'seat-a': [DONG, deputy] } }), true, false), 'seat-b'));
+      expect(views[0]).toEqual(views[1]);
+    });
+
+    describe('Zhou Tai as Deputy at 0 HP', () => {
+      const wounds = { 'seat-a:pile': [card('p1', 'sha', 'spade', 2), card('p2', 'sha', 'club', 5)], 'seat-a:hand': [card('pe', 'peach', 'heart')] };
+      const dying = () => endPlay(dong(wounds, { hp: { 'seat-a': 0 }, generals: { 'seat-a': [DONG, 'kingdomWars:zhou-tai'] } }));
+
+      it('loses the cards that kept him alive and is dying; saved, he gains the 3 HP', () => {
+        const asked = dying();
+        expect(asked.pendingResponse).toMatchObject({ respondingSeatId: 'seat-a', reason: { kind: 'dying', seatId: 'seat-a' } });
+        const s = k.respond(asked, 'pe');
+        expect([life(s), me(s).gainedSkills?.length]).toEqual([[4, 7], 1]);
+      });
+
+      it('not saved, he dies and gains nothing', () => {
+        let s = dying();
+        for (let i = 0; i < 4 && s.pendingResponse; i++) s = k.pass(s);
+        expect(me(s).eliminated).toBe(true);
+        expect(kinds(s)).not.toContain('MaxHpGrantedEvent');
+        expect(kinds(s)).not.toContain('SkillGainedEvent');
+        expect(s.turn.ownerSeatId).toBe('seat-b');
+      });
+    });
+
+    it('with a Soldier for a Deputy, or none, it does nothing: it works once', () => {
+      const first = endPlay(dong());
+      const again = endPlay({ ...first, phase: 'Play', turn: { turnNumber: 5, ownerSeatId: 'seat-a', extraTurnStack: [] }, log: [], pendingChoice: undefined });
+      expect(kinds(again)).toEqual([]);
+      expect(life(again)).toEqual([7, 7]);
+    });
+
+    it('a Play Phase cut short ends too, but a skipped one does not', () => {
+      expect(life(k.run(dong(), [{ kind: 'SetTurnFlagEffect', flag: endFlagOf('Play') }]))).toEqual([7, 7]);
+      const captured = k.settle(dong({}, { phase: 'Draw', flags: { skipPlay: true } }));
+      expect([captured.turn.ownerSeatId, life(captured)]).toEqual(['seat-b', [4, 4]]);
+      const asked = k.settle(dong({}, { phase: 'Draw', generals: { 'seat-a': [DONG, 'kingdomWars:liu-shan'] } }));
+      expect(askedAbout(asked)).toBe('decentralization');
+      const skipped = k.use(asked);
+      expect([skipped.phase, life(skipped), kinds(skipped).includes(brutality)]).toEqual(['End', [4, 4], false]);
+    });
+  });
+
+  describe('Collapse', () => {
+    const endPlay = (s: GameState) => k.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+    // He gained it in an earlier turn: his Deputy is a Soldier.
+    const collapsing = (o: TableOptions = {}, over: Partial<Seat> = {}) =>
+      seated(dong({}, o), 'seat-a', { generals: { main: { generalDefinitionId: DONG, revealed: true }, deputy: { generalDefinitionId: 'kingdomWars:soldier-qun-male', revealed: true, removed: FILLER } }, gainedSkills: [{ slot: 'main', skillId: collapse }], ...over });
+
+    it('comes in the End Phase of the turn he gained it: lose 1 HP, or lower max HP by 1', () => {
+      const asked = endPlay(dong());
+      expect(asked).toMatchObject({ phase: 'End', pendingChoice: { seatId: 'seat-a', verb: 'pick', reason: { abilityId: collapse } } });
+      expect(asked.pendingChoice!.options.map((o) => o.id)).toEqual(['lose-hp', 'reduce-max-hp']);
+      const lost = k.choose(asked, 'lose-hp');
+      expect([life(lost), abilityLog(lost).at(-1)]).toMatchObject([[6, 7], { abilityId: collapse, outcome: 'collapsed' }]);
+      const lowered = k.choose(asked, 'reduce-max-hp');
+      expect([life(lowered), abilityLog(lowered).at(-1)]).toMatchObject([[6, 6], { abilityId: collapse, outcome: 'collapsed-max' }]);
+      expect(lowered.turn.ownerSeatId).toBe('seat-b');
+    });
+
+    it('does nothing when he has the least HP, alone or tied; one living player with less is enough', () => {
+      const asked = (hps: Record<string, number>) => askedAbout(endPlay(collapsing({ hp: hps })));
+      expect(asked({ 'seat-a': 1 })).toBeNull();
+      expect(asked({ 'seat-a': 2, 'seat-b': 2 })).toBeNull();
+      expect(asked({ 'seat-a': 2, 'seat-b': 1 })).toBe(collapse);
+      expect(askedAbout(endPlay(seated(collapsing({ hp: { 'seat-a': 2, 'seat-b': 0 } }), 'seat-b', { eliminated: true })))).toBeNull();
+    });
+
+    it('at 1 max HP nobody can have less, but Zhou Tai kept alive at 0 can: lowering it kills him', () => {
+      expect(askedAbout(endPlay(collapsing({ hp: { 'seat-a': 1, 'seat-b': 1 }, maxHp: { 'seat-a': 1 } })))).toBeNull();
+      const s = endPlay(seated(collapsing({ hp: { 'seat-a': 1, 'seat-b': 0 }, maxHp: { 'seat-a': 1 } }), 'seat-b', {}));
+      expect(askedAbout(s)).toBe(collapse);
+      expect(me(k.choose(s, 'reduce-max-hp')).eliminated).toBe(true);
+    });
+
+    it('looks again when its turn comes: he may have the least HP by then', () => {
+      const step = (s: GameState) => k.run(s, [{ kind: 'SkillStepEffect', owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: collapse }, step: 'price', data: {} }]);
+      expect(askedAbout(step(collapsing({ hp: { 'seat-a': 2, 'seat-b': 1 }, phase: 'End' })))).toBe(collapse);
+      expect(askedAbout(step(collapsing({ hp: { 'seat-a': 1, 'seat-b': 1 }, phase: 'End' })))).toBeNull();
+    });
+
+    it('turned face down after he gained it, he is asked to reveal first; Don’t costs nothing', () => {
+      const down = shown(collapsing({ hp: { 'seat-b': 1 } }), false, true);
+      const asked = endPlay(down);
+      expect(asked.pendingChoice).toMatchObject({ verb: 'use', reason: { abilityId: collapse }, options: [{ shows: { kind: 'use', reveals: 'main' } }, {}] });
+      expect(life(k.decline(asked))).toEqual([4, 4]);
+      const used = k.use(asked);
+      expect(me(used).generals!.main.revealed).toBe(true);
+      expect(used.pendingChoice).toMatchObject({ verb: 'pick', reason: { abilityId: collapse } });
+    });
+
+    it('is a skill no General prints, with a name, a text and a tag in both languages, and Identity’s stays apart', () => {
+      expect([...registry.generals.values()].some((g) => g.skills.some((x) => x.id === collapse))).toBe(false);
+      expect(registry.skills!.get(collapse)).toMatchObject({ id: collapse, compulsory: true });
+      expect(gainedSkillDisplayData(collapse)).toEqual({ id: collapse, name: 'Collapse', traits: ['locked'], text: 'Compulsory. In your End Phase, if you do not have the lowest HP, choose: Lose 1 HP, or lower your max HP by 1.' });
+      expect(gainedSkillDisplayData(collapse, 'vi')).toEqual({ id: collapse, name: 'Băng hoại', traits: ['locked'], text: 'Kỹ năng khóa. Vào giai đoạn kết thúc, nếu bạn không phải người có ít Sinh lực nhất, bạn phải chọn: mất 1 Sinh lực, hoặc giảm 1 Sinh lực tối đa.' });
+      // Identity's needs more HP than everybody: 4 against 4, 4 and 1 costs nothing.
+      const identity = dong({}, { generals: { 'seat-a': ['dong-zhuo', FILLER] }, hp: { 'seat-b': 1 } });
+      expect(askedAbout(endPlay(identity))).toBeNull();
     });
   });
 });

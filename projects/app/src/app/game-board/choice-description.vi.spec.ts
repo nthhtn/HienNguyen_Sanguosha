@@ -36,6 +36,12 @@ describe('describeChoice in Vietnamese', () => {
     expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ prompt: 'Chọn một lá bài của Người chơi 1', confirmLabel: 'Bỏ bài' });
   });
 
+  it('Extortion: a card of the player; Collapse: its own words', () => {
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(state(skill('kingdomWars:extortion', 'take', 'seat-1')), 'seat-0', viTr)).toMatchObject({ title: 'Hoành chinh', prompt: 'Chọn một lá bài của Người chơi 1', confirmLabel: 'Lấy' });
+    expect(describeChoice(state(skill('kingdomWars:collapse', 'pick', undefined)), 'seat-0', viTr)).toMatchObject({ title: 'Băng hoại', prompt: 'Chọn cách Băng hoại gây tổn hại cho bạn' });
+  });
+
   it('a Tool taking from another seat', () => {
     expect(describeChoice(state(toolChoice('take', 'seat-1')), 'seat-0', tr)).toMatchObject({ prompt: 'Chọn một lá bài để lấy từ Người chơi 1', confirmLabel: 'Lấy' });
   });

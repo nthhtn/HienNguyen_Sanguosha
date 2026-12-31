@@ -263,6 +263,14 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       const losing = others(view, me).filter((s) => isChained(view, s.id) && handSize(view, s) + equipCountOf(view, s.id) > 0);
       return losing.filter((s) => !isAlly(me, s, view)).length > losing.filter((s) => isAlly(me, s, view)).length;
     }
+    // Extortion: when it brings more than the draw it gives up, and allies lose less than foes. An ally rid of a delayed Tool loses nothing.
+    case 'kingdomWars:extortion': {
+      const holding = others(view, me).filter((s) => handSize(view, s) + equipCountOf(view, s.id) + judgmentCardsOf(view, s).length > 0);
+      const allies = holding.filter((s) => isAlly(me, s, view));
+      const drawn = declined(choice);
+      const losing = allies.filter((s) => judgmentCardsOf(view, s).length === 0);
+      return holding.length > (drawn?.kind === 'DrawPhaseEffect' ? drawn.count : 2) && losing.length < holding.length - allies.length;
+    }
     // Thousand Illusions: every free Illusion; one is spent only on a card that would hurt him or an ally.
     case 'kingdomWars:thousand-illusions':
       return choice.reason.cardId ? !!target && worthCancelling(view, me, target, choice.reason.cardId, registry) : true;
@@ -848,6 +856,17 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
       const sign = from && isAlly(me, from, view) ? -1 : 1;
       return [...choice.options].sort((a, b) => sign * (pickWorth(view, registry, b.shows) - pickWorth(view, registry, a.shows)))[0]?.id ?? null;
     }
+    // Extortion: a foe's best worn card, else its hand; an ally's delayed Tool, else what it misses least.
+    case 'kingdomWars:extortion': {
+      const from = view.seats.find((s) => s.id === (choice.reason as { targetSeatId?: string }).targetSeatId);
+      const judged = new Set(from ? judgmentCardsOf(view, from).map((c) => c.instanceId) : []);
+      const ally = !!from && isAlly(me, from, view);
+      const worth = (o: PendingChoice['options'][number]) => (judged.has(o.id) ? (ally ? 5 : -5) : (ally ? -1 : 1) * pickWorth(view, registry, o.shows));
+      return [...choice.options].sort((a, b) => worth(b) - worth(a))[0]?.id ?? null;
+    }
+    // Collapse, as Dong Zhuo of the Momentum pack gains it: max HP he does not use, else HP while more than 1 is left.
+    case 'kingdomWars:collapse':
+      return !hurt(me) && me.combinedHp > 2 ? 'lose-hp' : 'reduce-max-hp';
     // Guardian Aid: the foe's first offered card (an unseen hand card when it holds one).
     case 'kingdomWars:guardian-aid':
       return choice.options[0]?.id ?? null;

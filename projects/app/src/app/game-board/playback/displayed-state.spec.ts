@@ -320,6 +320,19 @@ describe('foldEvent with a removed General', () => {
     expect(generalsOf(foldEvent(afterReveal, removal, target)).deputy).toEqual(soldier);
   });
 
+  it('plays Brutality beat by beat: the Deputy face up, the Soldier, then the 3 HP', () => {
+    const start = withGenerals(faceDown, { ...main, revealed: true });
+    const target: GameState = { ...withGenerals(soldier, { ...main, revealed: true }), seats: withGenerals(soldier, { ...main, revealed: true }).seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 7, maxCombinedHp: 7 } : s)) };
+    const beats = [reveal('deputy'), removal, { kind: 'MaxHpGrantedEvent', seatId: 'b', amount: 3, maxHp: 7 } as EngineEvent];
+    let shown = { ...start, seats: start.seats.map((s) => (s.id === 'b' ? { ...s, combinedHp: 4, maxCombinedHp: 4 } : s)) };
+    const seen = beats.map((beat) => {
+      shown = foldEvent(shown, beat, target);
+      const { generals, combinedHp, maxCombinedHp } = shown.seats[1];
+      return [generals!.deputy, combinedHp, maxCombinedHp];
+    });
+    expect(seen).toEqual([[{ generalDefinitionId: 'd', revealed: true }, 4, 4], [soldier, 4, 4], [soldier, 7, 7]]);
+  });
+
   it('names the removed General when the board had only his card back', () => {
     const target = withGenerals(soldier);
     const shown = foldEvent(withGenerals({ generalDefinitionId: 'hidden', revealed: false }), reveal('deputy'), target);

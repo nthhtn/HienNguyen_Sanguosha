@@ -137,7 +137,7 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`isOfOwnersKingdom`** (`shared/kingdom.ts`): Of the owner's Kingdom, himself included. Check it again after his reveal.
   - **`damageDealtInPlayPhase`, `playPhaseSkipped`** (`shared/playPhase.ts`): Read off the log.
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
-  - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death). Who is left waits in the step's own data.
+  - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death, Extortion). Who is left waits in the step's own data.
   - **`canBeChained`** (`shared/abilities.ts`): In play, not chained yet, and no `refusesChain` modifier of its own (Iron Armor).
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
@@ -158,6 +158,11 @@ The Thế pack (`momentum`) removes Generals. What it does in play is in [the ru
 - **`removeGeneral(state, seatId, slot, abilityId?)`** (`shared/removal.ts`) is the one way for a skill to remove a General.
   - Queue what it returns. It is empty when there is nothing to remove: A Lord, a Soldier, an empty place or a player out of play.
   - `abilityId` names the skill in the Action History.
+- **After the removal.** Brutality (`generals/kingdom-wars-qun.ts`) is the first skill to use it. A gain that follows waits as a step that checks its owner is alive, as losing Zhou Tai's cards can kill.
+- **Skills gained in play that no General prints.** Collapse, from Brutality, is the first:
+  - It is a `SkillDefinition` exported by its force file and listed in `GAINED_ONLY_SKILLS` (`generals/gainedSkills.ts`), beside the modes' own skills. `ContentRegistry.skills` and the skill's tags read that list.
+  - Its name and text are in `MODE_SKILL_NAMES` and `MODE_SKILL_TEXTS` (`display.ts`), and in `modeSkillNames` and `modeSkillTexts` of the Vietnamese `prose.json`.
+  - Its id goes in `VARIANTS_WITHOUT_BASE` when Identity has another skill of that name. It has no entry in `skill-danger.json`.
 - **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
 - **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
 - **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
@@ -344,7 +349,7 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
 - **Shared triggers.** The Draw Phase, Judgment Phase, dying round and elimination triggers both modes use live in
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
 - **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
-- **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills`, `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
+- **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills` (built from `GAINED_ONLY_SKILLS`), `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
 - **Hulao Gate.** The fourth mode, in [hulaoGate.ts](../../projects/content/src/lib/modes/hulaoGate.ts) and `hulaoGateSkills.ts`: A fixed Lü Bu (role `lubu`) against three Allies. Spec: [Hulao Gate design](../superpowers/specs/2026-12-21-hulao-gate-mode-design.md).
   - **Flip.** Lü Bu turns into the Enraged God of War at 4 HP or less: The mode marks him `hulao-gate:enraged` and resets his HP with `TransformSeatEffect`, which logs one public `SeatTransformedEvent` so the board shows the new form at its own beat.
   - **Allies.** An Ally who dies unsaved retreats (`onUnsavedDeath` returns `RetreatSeatEffect`) and later regroups, so only Lü Bu's death or a full Retreat ends the game.

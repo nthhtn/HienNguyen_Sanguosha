@@ -109,6 +109,14 @@ describe('slot values', () => {
   });
 });
 
+describe('Dong Zhuo of the Kingdom Wars deck', () => {
+  it('is seated as Main General, where he has Brutality', () => {
+    const zhuo = 'kingdomWars:dong-zhuo';
+    const bu = 'kingdomWars:lu-bu';
+    expect(bestPair({ identity: {}, kingdomWars: KINGDOM_WARS_TABLE }, registry, [choose(bu, zhuo), choose(zhuo, bu)])).toEqual(choose(zhuo, bu));
+  });
+});
+
 describe('a Main General who may become a Lord', () => {
   const LIU = 'kingdomWars:liu-bei';
   const LORD = 'kingdomWars:lord-liu-bei';

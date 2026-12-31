@@ -196,6 +196,15 @@ describe('Chen Wu and Dong Xi of the Momentum pack', () => {
   });
 });
 
+describe('Dong Zhuo of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack; Collapse, which he gains, is not one of his lines', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('dong-zhuo');
+    const zhuo = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'dong-zhuo')!;
+    expect(zhuo).toMatchObject({ name: 'Dong Zhuo', title: 'Daemon King', kingdom: 'Qun', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: "Maximum HP is 4, not 8, and his skills are different from Identity's." });
+    expect(zhuo.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Extortion', 'worksAsKingdomWars', []], ['Brutality', 'worksAsKingdomWars', ['mainOnly', 'locked']]]);
+  });
+});
+
 describe('the pack of a Kingdom Wars General', () => {
   it('is Base in the deck itself and the add-on pack’s own name in a pack', () => {
     const packs = new Map(kingdomWarsGeneralRecords().map((r) => [r.id, r.pack]));

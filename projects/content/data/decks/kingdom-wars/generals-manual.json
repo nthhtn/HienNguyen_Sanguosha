@@ -11,6 +11,7 @@
   "chen-wu-and-dong-xi": { "force": "wu", "maxHp": 4, "gender": "male" },
   "jiang-qin": { "force": "wu", "maxHp": 4, "gender": "male" },
   "ding-feng": { "force": "wu", "maxHp": 4, "gender": "male" },
+  "dong-zhuo": { "force": "qun", "maxHp": 4, "gender": "male" },
   "empress-he": { "force": "qun", "maxHp": 3, "gender": "female" },
   "ji-ling": { "force": "qun", "maxHp": 4, "gender": "male" },
   "kong-rong": { "force": "qun", "maxHp": 3, "gender": "male" },

@@ -993,6 +993,22 @@
     "differenceNote": "Duy mạc giờ có thể bị chọn làm mục tiêu. Cẩm nang đen nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.\nLoạn vũ buộc mỗi người chơi khác đánh Sát vào người chơi gần họ nhất, nếu không sẽ mất 1 Sinh lực. Ở Vương triều chiến họ được chọn bất kỳ ai trong tầm tấn công. Kỹ năng vẫn chỉ dùng một lần mỗi ván.",
     "partners": []
   },
+  "dong-zhuo": {
+    "name": "Đổng Trác",
+    "title": "Ma vương",
+    "skills": {
+      "extortion": {
+        "name": "Hoành chinh",
+        "text": "Khi giai đoạn rút bài của bạn bắt đầu, nếu bạn còn 1 Sinh lực hoặc không có bài trên tay, bạn có thể bỏ việc rút bài để lấy một lá bài ở khu vực của mỗi người chơi khác."
+      },
+      "brutality": {
+        "name": "Bạo lăng",
+        "text": "Chủ tướng kỹ, kỹ năng khóa. Khi giai đoạn ra bài của bạn kết thúc, nếu Tướng này đang ngửa và bạn có Phó tướng, bạn loại bỏ Phó tướng, tăng 3 Sinh lực tối đa, hồi 3 Sinh lực và có Băng hoại."
+      }
+    },
+    "differenceNote": "Sinh lực tối đa là 4, không phải 8, và kỹ năng khác với Vương triều chiến.",
+    "partners": []
+  },
   "empress-he": {
     "name": "Hà Thái Hậu",
     "title": "Rắn độc lộng quyền",

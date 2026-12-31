@@ -977,6 +977,16 @@ describe('actionHistory with a removed General', () => {
     expect(lines([{ ...removed, abilityId: 'fighting-saint' }])).toEqual(["Seat 0's General Zhang Liao was removed by Fighting Saint"]);
   });
 
+  it('tells Brutality whole: the skill, who left, the HP and the skill it gives', () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-0', slot: 'main' as const, skillId: 'kingdomWars:brutality' };
+    expect(lines([
+      { kind: 'AbilityUsedEvent', owner, abilityId: owner.skillId, outcome: 'used' },
+      { ...removed, abilityId: owner.skillId },
+      { kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 3, maxHp: 7 },
+      { kind: 'SkillGainedEvent', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:collapse' },
+    ]).reverse()).toEqual(['Seat 0 used Brutality', "Seat 0's General Zhang Liao was removed by Brutality", 'Seat 0 gets +3 max HP and HP', 'Seat 0 gained Collapse']);
+  });
+
   it('keeps naming the General in the reveal line from before the removal', () => {
     expect(lines([{ kind: 'GeneralRevealedEvent', seatId: 'seat-0', slot: 'deputy', forAbilityId: 'fighting-saint' }, removed])).toContain('Seat 0 revealed Zhang Liao to use Fighting Saint');
   });

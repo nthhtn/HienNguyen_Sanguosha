@@ -31,7 +31,10 @@ export interface PickTables {
 // and 0.117 at 4, 6 and 8 seats, 300 pairs of rule-based games each). Measure again when the bots or the fitted table change.
 const LORD_VALUES: Readonly<Record<string, number>> = { 'kingdomWars:lord-liu-bei': 0.17 };
 
-export const KINGDOM_WARS_TABLE: DeckTable = { values: { ...KINGDOM_WARS_VALUES, ...LORD_VALUES }, pairBonuses: KINGDOM_WARS_PAIR_BONUSES };
+// PROVISIONAL, made by hand: Dong Zhuo has Brutality only as Main General. The pack's Generals are not in the fit yet.
+const SLOT_VALUES: DeckTable['slotValues'] = { 'kingdomWars:dong-zhuo': { main: 0.05 } };
+
+export const KINGDOM_WARS_TABLE: DeckTable = { values: { ...KINGDOM_WARS_VALUES, ...LORD_VALUES }, pairBonuses: KINGDOM_WARS_PAIR_BONUSES, slotValues: SLOT_VALUES };
 
 const KINGDOM_WARS_PREFIX = 'kingdomWars:';
 

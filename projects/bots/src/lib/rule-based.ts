@@ -70,6 +70,8 @@ const KEEP_ON_TOP = new Set(['peach', 'shan']);
 
 // Abilities whose discard choice (a judgment card) the skill rules pick: Soar (Landlord) and Asura (Hulao Gate).
 const DISCARD_PICKS: ReadonlySet<string> = new Set(['soar', 'asura', 'kingdomWars:fight-to-the-death']);
+// Abilities whose choice of a card to take they pick.
+const TAKE_PICKS: ReadonlySet<string> = new Set(['kingdomWars:extortion']);
 
 // Abilities whose card selections the bot fills rather than cancels.
 const SELECTS_FOR = new Set(['axe', 'green-dragon-blade', 'serpent-spear', ...CONVERSION_SKILLS]);
@@ -230,7 +232,7 @@ function decide(
       if (pick) return take(pick);
     }
     // A skill's pick of a seat, a suit or a label, or who gets given cards.
-    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))))) {
+    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))) || (choiceNow.verb === 'take' && TAKE_PICKS.has(choiceNow.reason.abilityId)))) {
       const abilityId = choiceNow.reason.abilityId;
       const optionId = ruleFor(features, abilityId)?.choose?.(ruleContext(me), choiceNow) ?? (ruled(abilityId) ? null : skillChoice(view, me, choiceNow, registry, legacyRank));
       return take(choiceActions.find((a) => a.optionId === optionId) ?? choiceActions[0]);

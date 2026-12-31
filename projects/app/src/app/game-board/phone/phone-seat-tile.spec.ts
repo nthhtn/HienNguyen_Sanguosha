@@ -289,6 +289,16 @@ describe('PhoneSeatTile', () => {
   });
 
   describe('HP', () => {
+    it('shows 7 max HP (Dong Zhuo after Brutality) as 7 icons on a full tile and as numbers on a slim one', () => {
+      const deputy = { generalDefinitionId: 'kingdomWars:soldier-qun-male', revealed: true, removed: 'kingdomWars:lu-bu' };
+      const seat = testSeat('seat-3', 3, { kingdom: 'Qun', combinedHp: 5, maxCombinedHp: 7, generals: { main: { generalDefinitionId: 'kingdomWars:dong-zhuo', revealed: true }, deputy } });
+      const el = render(seat);
+      expect([el.querySelectorAll('.hp .hp-icon').length, el.querySelectorAll('.hp .hp-icon.lost').length]).toEqual([7, 2]);
+      expect(el.querySelector('.hp-numbers')).toBeNull();
+      expect(el.querySelector('.hp')!.getAttribute('aria-label')).toBe('HP 5/7');
+      expect(render(seat, { slim: true }).querySelector('.hp')!.textContent!.trim()).toBe('favorite5/7');
+    });
+
     it('shows one HP icon per max HP on a full tile, lost ones dark, with the numbers as its label', () => {
       const el = render(testSeat('seat-3', 3, { combinedHp: 3, maxCombinedHp: 4 }));
       const icons = [...el.querySelectorAll('.hp .hp-icon')];

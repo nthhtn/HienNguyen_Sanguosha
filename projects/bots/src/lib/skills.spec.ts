@@ -1140,3 +1140,41 @@ describe('Kingdom Wars Chen Wu and Dong Xi', () => {
     expect([(s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(s))]).toEqual(['seat-c', 'c2']);
   });
 });
+
+describe('Kingdom Wars Dong Zhuo', () => {
+  const extortion = 'kingdomWars:extortion';
+  const collapse = 'kingdomWars:collapse';
+  const at = (cards: Record<string, CardInstance[]> = {}, o: Parameters<typeof table>[1] = {}): GameState =>
+    table(cards, { generals: { 'seat-a': ['kingdomWars:dong-zhuo', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Shu', 'seat-d': 'Wei' }, ...o });
+  const holding = (letters: string) => Object.fromEntries([...letters].map((x) => [`seat-${x}:hand`, [card(`${x}1`, 'shan')]]));
+  const drawing = (count = 2): Effect[] => [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count }];
+
+  it('uses Extortion when it brings more than the draw and foes lose more than allies', () => {
+    const asked = (letters: string, count = 2, o: Parameters<typeof table>[1] = {}) => picked(decide(asking(at(holding(letters), o), extortion, undefined, drawing(count))));
+    expect([asked('bcd'), asked('bcd', 3), asked('cd'), asked('bc')]).toEqual(['use', 'decline', 'decline', 'decline']);
+    // Two allies and one foe.
+    expect(asked('bcd', 2, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Wei' } })).toBe('decline');
+    // An ally rid of a delayed Tool loses nothing.
+    const relieved = at({ ...holding('d'), 'seat-b:judgment': [card('b2', 'capture')], 'seat-c:judgment': [card('c2', 'lightning')] }, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Wei' } });
+    expect(picked(decide(asking(relieved, extortion, undefined, drawing(1))))).toBe('use');
+  });
+
+  it('takes a foe’s best worn card, and an ally’s delayed Tool or what it misses least', () => {
+    const cards = { 'seat-b:hand': [card('b1', 'shan')], 'seat-b:equip': [card('b2', 'crossbow')], 'seat-b:judgment': [card('b3', 'capture')], 'seat-c:hand': [card('c1', 'shan')], 'seat-c:equip': [card('c2', 'crossbow')], 'seat-c:judgment': [card('c3', 'capture')] };
+    const take = (c: Record<string, CardInstance[]>) => advanceToDecision({ ...at(c), phase: 'Draw', resolutionQueue: [{ kind: 'SkillStepEffect', owner: general('seat-a', extortion), step: 'start', data: {} }] }, ctx).state;
+    const first = take(cards);
+    expect([(first.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(first))]).toEqual(['seat-b', 'b3']);
+    const second = act(first, decide(first));
+    expect([(second.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(second))]).toEqual(['seat-c', 'c2']);
+    expect(picked(decide(take({ ...cards, 'seat-b:judgment': [] })))).toBe('hand');
+  });
+
+  it('for Collapse lowers max HP while hurt, else loses HP as long as it stays above 1', () => {
+    const price = (hp: number, max: number): string => {
+      const s = at({}, { hp: { 'seat-a': hp }, maxHp: { 'seat-a': max } });
+      const options = ['lose-hp', 'reduce-max-hp'].map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] }));
+      return picked(decide({ ...s, pendingChoice: { id: 'p', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', collapse), abilityId: collapse }, options } })) as string;
+    };
+    expect([price(7, 7), price(3, 3), price(6, 7), price(2, 2), price(1, 2)]).toEqual(['lose-hp', 'lose-hp', 'reduce-max-hp', 'reduce-max-hp', 'reduce-max-hp']);
+  });
+});

@@ -56,7 +56,7 @@ export function table(cards: Record<string, CardInstance[]> = {}, o: Options = {
       ...ids.flatMap((id) => [
         { id: `${id}:hand`, kind: 'hand' as const, ownerSeatId: id, cards: cards[`${id}:hand`] ?? [] },
         { id: `${id}:equip`, kind: 'equip' as const, ownerSeatId: id, cards: cards[`${id}:equip`] ?? [] },
-        { id: `${id}:judgment`, kind: 'judgment' as const, ownerSeatId: id, cards: [] },
+        { id: `${id}:judgment`, kind: 'judgment' as const, ownerSeatId: id, cards: cards[`${id}:judgment`] ?? [] },
         { id: `${id}:stash`, kind: 'pile' as const, ownerSeatId: id, cards: cards[`${id}:stash`] ?? [] },
         ...(o.treasures ? [{ id: `${id}:treasure`, kind: 'pile' as const, ownerSeatId: id, secret: true as const, cards: cards[`${id}:treasure`] ?? [] }] : []),
       ]),

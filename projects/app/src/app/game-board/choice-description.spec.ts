@@ -31,6 +31,11 @@ describe('describeChoice', () => {
     expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0')).toEqual({ title: 'Fight to the Death', prompt: 'Choose a card of Seat 1', confirmLabel: 'Discard' });
   });
 
+  it('Extortion: a card of the player; the Collapse it leads to: its own words', () => {
+    expect(describeChoice(state(skill('kingdomWars:extortion', 'take', 'seat-1')), 'seat-0')).toEqual({ title: 'Extortion', prompt: 'Choose a card of Seat 1', confirmLabel: 'Take' });
+    expect(describeChoice(state(skill('kingdomWars:collapse', 'pick', undefined, [])), 'seat-0')).toEqual({ title: 'Collapse', prompt: 'Choose how Collapse costs you', confirmLabel: 'Choose' });
+  });
+
   it('Rouse the Tiger: the seat its target damages', () => {
     expect(describeChoice(state(skill('rouse-the-tiger', 'pick', 'seat-1')), 'seat-0')).toEqual({ title: 'Rouse the Tiger', prompt: 'Choose a seat for Seat 1 to damage', confirmLabel: 'Choose' });
   });

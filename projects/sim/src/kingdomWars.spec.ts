@@ -197,6 +197,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'zang-ba', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:bar-the-river', 'kingdomWars:dauntless'], outcomes: ['hand-limit-lowered', 'drew'] },
     { name: 'chen-wu-and-dong-xi', slot: 'main', partner: 'ding-feng', skills: ['kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death', 'kingdomWars:swift-and-deadly'] },
     { name: 'chen-wu-and-dong-xi', slot: 'deputy', partner: 'zhou-tai', skills: ['kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death'] },
+    { name: 'dong-zhuo', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:extortion', 'kingdomWars:brutality', 'kingdomWars:collapse'], outcomes: ['collapsed', 'collapsed-max'] },
+    { name: 'dong-zhuo', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:extortion'] },
   ];
   const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 

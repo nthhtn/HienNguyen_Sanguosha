@@ -666,7 +666,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
-  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
+  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. Only Dong Zhuo has one so far, made by hand.
   - **Showing the General.** A bot reveals nothing in its one reveal window, except to become the Lord, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
   - **Wuxie for others.** Kingdom Wars bots play Wuxie only for themselves, so Heaven's Cover rarely helps a mate.
   - **Swapping the weapon.** A bot Lord never replaces a worn Dragon Phoenix to draw 2 cards, as bots never swap a worn Weapon.

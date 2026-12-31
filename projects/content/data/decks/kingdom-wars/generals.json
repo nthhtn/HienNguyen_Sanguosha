@@ -1806,6 +1806,36 @@
       }
     },
     {
+      "id": "dong-zhuo",
+      "name": "Dong Zhuo",
+      "nameZh": "董卓",
+      "force": "qun",
+      "title": "Daemon King",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Extortion",
+          "nameZh": "横征",
+          "text": "When your Draw Phase starts, if you have 1 HP or no hand cards, you may give up drawing to take 1 card from the area of every other player."
+        },
+        {
+          "name": "Brutality",
+          "nameZh": "暴凌",
+          "text": "Main-only, compulsory. When your Play Phase ends, if this General is face up and you have a Deputy General, remove the Deputy, gain 3 max HP, recover 3 HP and gain Collapse."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "Maximum HP is 4, not 8, and his skills are different from Identity's.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "empress-he",
       "name": "Empress He",
       "nameZh": "何太后",

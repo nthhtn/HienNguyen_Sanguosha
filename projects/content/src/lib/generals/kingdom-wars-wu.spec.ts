@@ -1042,6 +1042,16 @@ describe('Kingdom Wars Chen Wu and Dong Xi', () => {
       expect(asks(k.act(chain(at(two, { owner: 'seat-b' }), 'seat-a', 'seat-b'), { kind: 'EndPhaseAction', seatId: 'seat-b' }))).toBe(false);
     });
 
+    it('does nothing when, between the ask and Use, he was unchained or nobody chained holds a card any more', () => {
+      const asked = endPlay(chain(at({ 'seat-b:hand': [card('b1', 'sha')] }), 'seat-a', 'seat-b'));
+      expect(asks(asked)).toBe(true);
+      const emptied: GameState = { ...asked, zones: asked.zones.map((z) => (z.id === 'seat-b:hand' ? { ...z, cards: [] } : z)) };
+      for (const changed of [seated(asked, 'seat-a', { chained: undefined }), emptied]) {
+        const s = k.use(changed);
+        expect([askedAbout(s), abilityLog(s), ids(s, 'discardPile')]).toEqual([null, [], []]);
+      }
+    });
+
     it('goes round every chained player in turn order from him, allies too, and skips one without cards and the unchained', () => {
       const cards = { 'seat-b:equip': [bow('b1')], 'seat-c:hand': [card('c1', 'sha')], 'seat-d:equip': [bow('d1')], 'seat-e:hand': [card('e1', 'sha')] };
       let s = begin(cards, ['seat-b', 'seat-d', 'seat-e', 'seat-f'], { seats: 6, kingdoms: { 'seat-b': 'Wu' } });
