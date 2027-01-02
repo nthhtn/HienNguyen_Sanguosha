@@ -610,6 +610,7 @@ export class RoomService {
       now: this.now,
       schedule: (delayMs, work) => this.scheduler.schedule(delayMs, () => this.onQueue(entry, work)),
       persist: (actions) => this.repos.transaction((tx) => tx.games.appendActions(gameId, actions[0].seq - 1, actions, new Date(this.now()))),
+      storedActions: () => this.repos.games.listActions(gameId),
       publish: (logFrom) => this.publishGame(entry, logFrom),
       seatsChanged: () => this.broadcast(entry),
       finished: () => this.endGame(entry, 'finished'),
