@@ -1225,3 +1225,49 @@ describe('Kingdom Wars Zhang Ren', () => {
     expect(pick).toEqual(leastUseful(s, registry, ['e1', 'e2']).slice(0, 1));
   });
 });
+
+describe('Kingdom Wars Sun Ce', () => {
+  const eagle = 'kingdomWars:eagles-flight';
+  it('always draws with Passion and uses Fallen Soul', () => {
+    for (const id of ['kingdomWars:passion', 'kingdomWars:fallen-soul']) expect(picked(decide(asking(table(), id)))).toBe('use');
+  });
+
+  // seat-a has Eagle's Flight and `mine`; seat-b has Heaven's Justice and `theirs`, and competes unless `byMe`.
+  const competing = (mine: number, theirs: number, o: { byMe?: boolean; ally?: boolean; hidden?: boolean } = {}): GameState => {
+    const CI = 'kingdomWars:taishi-ci';
+    const user = o.byMe ? 'seat-a' : 'seat-b';
+    let s = table(
+      { 'seat-a:hand': [card('x', 'shan', 'spade', mine)], 'seat-b:hand': [card('y', 'shan', 'spade', theirs)] },
+      { owner: user, generals: { 'seat-a': o.byMe ? [CI, 'kingdomWars:sun-ce'] : ['kingdomWars:sun-ce', 'filler-meng-huo'], 'seat-b': o.byMe ? ['filler-xu-huang', 'filler-dong-zhuo'] : [CI, 'filler-dong-zhuo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': o.ally ? 'Wu' : 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } }
+    );
+    const pick = (ids: string[]) => { s = act(s, { kind: 'SelectAction', seatId: s.pendingSelection!.seatId, selectionId: s.pendingSelection!.id, ids }); };
+    if (o.hidden) s.seats[0].generals!.main.revealed = false;
+    const use = getLegalActions(s, user, registry).find((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'heavens-justice')!;
+    s = act(s, use);
+    if (s.pendingSelection?.of === 'seats') pick([o.byMe ? 'seat-b' : 'seat-a']);
+    pick([o.byMe ? 'x' : 'y']);
+    pick([o.byMe ? 'y' : 'x']);
+    expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: eagle } });
+    return s;
+  };
+  const chosen = (s: GameState) => {
+    const first = decide(s);
+    return picked(first) === 'use' ? picked(decide(act(s, first))) : 'decline';
+  };
+
+  it('changes its Compete number only when 3 more, or 3 less, gives the result it wants', () => {
+    // As the target it wins a tie; as the user it needs more.
+    expect([[7, 10], [6, 10], [10, 7], [7, 7]].map(([m, t]) => chosen(competing(m, t)))).toEqual(['rank-up', 'decline', 'decline', 'decline']);
+    expect([[8, 10], [7, 10], [7, 7], [11, 10]].map(([m, t]) => chosen(competing(m, t, { byMe: true })))).toEqual(['rank-up', 'decline', 'rank-up', 'decline']);
+    // Up to 13, no further.
+    expect([chosen(competing(12, 13, { byMe: true })), chosen(competing(12, 13))]).toEqual(['decline', 'rank-up']);
+  });
+
+  it('lets an ally who competes with it win', () => {
+    expect([chosen(competing(9, 8, { ally: true })), chosen(competing(7, 10, { ally: true })), chosen(competing(12, 8, { ally: true }))]).toEqual(['rank-down', 'decline', 'decline']);
+  });
+
+  it('decides the same while face down', () => {
+    expect([chosen(competing(7, 10, { hidden: true })), chosen(competing(6, 10, { hidden: true }))]).toEqual(['rank-up', 'decline']);
+  });
+});

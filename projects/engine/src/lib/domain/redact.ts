@@ -353,10 +353,16 @@ function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly
 // Each event's masking per set of hidden skills (events are immutable and shared between log copies).
 const maskedEvents = new WeakMap<EngineEvent, Map<string, EngineEvent>>();
 
+// A skill gained by a face-up General is public (the seat and the turn show it), also when a hidden General has the same one:
+// 'hidden' in its place would tell that he does.
+const isPublicGain = (event: EngineEvent, state: GameState): boolean =>
+  event.kind === 'SkillGainedEvent' && !!state.seats.find((s) => s.id === event.seatId)?.generals?.[event.slot]?.revealed;
+
 // `events` with `skills` read 'hidden', or `events` itself when there is nothing to hide. Never changes them.
-function maskEvents(events: readonly EngineEvent[], skills: HiddenSkills): readonly EngineEvent[] {
+function maskEvents(events: readonly EngineEvent[], skills: HiddenSkills, state: GameState): readonly EngineEvent[] {
   if (skills.ids.size === 0) return events;
   return events.map((event) => {
+    if (isPublicGain(event, state)) return event;
     let byKey = maskedEvents.get(event);
     if (!byKey) maskedEvents.set(event, (byKey = new Map()));
     let masked = byKey.get(skills.key);
@@ -412,7 +418,7 @@ function hidePickedCards(events: readonly EngineEvent[], hidden: ReadonlySet<str
 
 // `events` as the viewer may see them: the one way out for the log of a view and for the events sent beside it.
 function redactLog(events: readonly EngineEvent[], state: GameState, viewerSeatId: string, hidden: ReadonlySet<string>, skills: HiddenSkills): EngineEvent[] {
-  return maskEvents(hidePickedCards(hideSecretMoves(events, state, viewerSeatId), hidden), skills) as EngineEvent[];
+  return maskEvents(hidePickedCards(hideSecretMoves(events, state, viewerSeatId), hidden), skills, state) as EngineEvent[];
 }
 
 // `events` (usually a slice of `state.log`) as `viewerSeatId` may see them,

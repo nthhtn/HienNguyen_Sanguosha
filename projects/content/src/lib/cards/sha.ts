@@ -56,6 +56,9 @@ function wornWith(state: GameState, registry: ContentRegistry, seatId: string, k
   return state.zones.find((z) => z.id === zoneId)?.cards.find((c) => registry.cards.get(c.definitionId)?.abilities?.modifiers?.[key]);
 }
 
+// Whether `userSeatId`'s Sha bars its targets from revealing a General while it resolves (Green Dragon Blade).
+export const shaBarsReveals = (state: GameState, registry: ContentRegistry, userSeatId: string): boolean => !!wornWith(state, registry, userSeatId, 'shaBlocksReveals');
+
 // The Sha's steps at the first of `seatIds`, then `sha-next` for the rest: a dodge on the way sets `stopFlag`, and the rest
 // are left alone. The last one has nothing after it to stop.
 function shaInTurn(card: UsedCard, userSeatId: string, seatIds: string[], stopFlag: string, data: ShaStepData): Effect[] {

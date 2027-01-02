@@ -27,6 +27,24 @@ describe('describeChoice', () => {
     expect(describeChoice(state(skill('sudden-attack', 'discard', 'seat-1')), 'seat-0')).toEqual({ title: 'Sudden Attack', prompt: 'Choose a card to discard from Seat 1', confirmLabel: 'Discard' });
   });
 
+  it("Eagle's Flight: the prompt shows both Compete cards, and its labels are translated", () => {
+    const eagle = 'kingdomWars:eagles-flight';
+    const next = (rank: number) => ({ kind: 'SkillStepEffect' as const, owner: { kind: 'general' as const, seatId: 'seat-0', slot: 'deputy' as const, skillId: 'heavens-justice' }, step: 'compete-shown', data: { target: 'seat-1', userCard: 'x', targetCard: 'y', asked: ['seat-0'], ranks: { user: rank, target: 10 } } });
+    const options: ChoiceOption[] = [
+      { id: 'rank-up', shows: { kind: 'label', text: 'Raise by 3' }, effects: [next(12)] },
+      { id: 'rank-down', shows: { kind: 'label', text: 'Lower by 3' }, effects: [next(6)] },
+    ];
+    const s: GameState = {
+      ...state(skill(eagle, 'pick', 'seat-1', options)),
+      log: [{ kind: 'CardShownEvent', seatId: 'seat-0', card: { instanceId: 'x', definitionId: 'shan', suit: 'heart', rank: 9 } }, { kind: 'CardShownEvent', seatId: 'seat-1', card: { instanceId: 'y', definitionId: 'sha', suit: 'spade', rank: 10 } }],
+    };
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(s, 'seat-0')).toEqual({ title: "Eagle's Flight", prompt: "Your card: 9 ♥. Seat 1's card: 10 ♠", confirmLabel: 'Choose' });
+    expect(describeChoice(s, 'seat-0', viTr)).toMatchObject({ title: 'Ưng dương', prompt: 'Lá của bạn: 9 ♥. Lá của Người chơi 1: 10 ♠' });
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Raise by 3', 'Lower by 3']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Tăng 3', 'Giảm 3']);
+  });
+
   it('Fight to the Death: a card of the player, in its own words', () => {
     expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0')).toEqual({ title: 'Fight to the Death', prompt: 'Choose a card of Seat 1', confirmLabel: 'Discard' });
   });

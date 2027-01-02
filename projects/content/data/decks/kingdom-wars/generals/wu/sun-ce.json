@@ -1,0 +1,39 @@
+{
+  "id": "sun-ce",
+  "name": "Sun Ce",
+  "nameZh": "孙策",
+  "force": "wu",
+  "title": "Little Conqueror of Jiangdong",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "identity",
+  "pack": "momentum",
+  "skills": [
+    {
+      "name": "Passion",
+      "nameZh": "激昂",
+      "text": "When you use a Duel or a red Sha, or become the target of one, you may draw 1 card."
+    },
+    {
+      "name": "Eagle's Flight",
+      "nameZh": "鹰扬",
+      "text": "When your Compete card is shown, you may raise or lower its number by 3 for this Compete."
+    },
+    {
+      "name": "Fallen Soul",
+      "nameZh": "魂殇",
+      "text": "Deputy-only. This General counts half an HP less. In your Start Phase, if your HP is 1, you have Heroic Demeanor and Heroic Spirit this turn."
+    }
+  ],
+  "synergisticPartners": [
+    "Zhou Yu 周瑜",
+    "Taishi Ci 太史慈",
+    "Da Qiao 大乔"
+  ],
+  "differenceFromNormal": "Passion is optional and counts once per card. Eagle's Flight and Fallen Soul are new.",
+  "source": {
+    "url": "https://gltjk.com/sanguosha/rules/",
+    "listedUnder": "wu",
+    "crawledAt": "2026-12-30"
+  }
+}

@@ -141,6 +141,8 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
   - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death, Extortion). Who is left waits in the step's own data.
   - **`canBeChained`** (`shared/abilities.ts`): In play, not chained yet, and no `refusesChain` modifier of its own (Iron Armor).
+  - **`competeShift`, `competeAsked`** (`shared/compete.ts`): A skill that changes its owner's Compete number, and both shown cards while it decides, for the app's words and the bots (Eagle's Flight).
+  - **`shaBarsReveals`** (`cards/sha.ts`): Whether a Sha keeps its targets from revealing a General, for a skill that asks before the Sha's own block is set (Passion).
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.
@@ -326,6 +328,8 @@ reference example:
 - `compete-user` opens the target's pick.
 - `compete-target` shows and discards both cards and queues the owning skill's
   result step with `won` set.
+- `compete-shown` comes between the two when a side may change its number
+  ([Competing](event-chain.md)).
 - Heaven's Justice, Rouse the Tiger and Intense Edge each supply only their own
   result step.
 - The same pattern drives Bewilder's doubt round and Sha's dodge steps.

@@ -119,5 +119,8 @@
   "kingdomWars:extortion": "medium",
   "kingdomWars:brutality": "low",
   "kingdomWars:pierce-the-heart": "high",
-  "kingdomWars:arrowhead": "low"
+  "kingdomWars:arrowhead": "low",
+  "kingdomWars:passion": "medium",
+  "kingdomWars:eagles-flight": "low",
+  "kingdomWars:fallen-soul": "low"
 }

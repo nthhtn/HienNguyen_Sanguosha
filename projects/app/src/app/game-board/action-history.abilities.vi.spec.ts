@@ -177,6 +177,11 @@ describe('competing', () => {
     expect(vi_(lost)).toEqual([`${justice} của Người chơi 0: không có Slash trong lượt này`, 'Người chơi 0 đấu điểm với Người chơi 1: 7 ♠ so với Q ♥, Người chơi 1 thắng']);
   });
 
+  it('a changed number has its own line', () => {
+    const changed = [...shown, { ...used('compete-won', { targetSeatId: 'seat-1' }), ranks: { user: 13, target: 12 } } as EngineEvent];
+    expect(vi_(changed)).toEqual(['Người chơi 0 đấu điểm với Người chơi 1: K ♠ so với Q ♥, Người chơi 0 thắng', 'Lá đấu điểm của Người chơi 0 được tính là K']);
+  });
+
   it('with no shown cards prints no faces, and no follow-up for another skill', () => {
     const bare = [used('compete-won', { targetSeatId: 'seat-1' })];
     expect(en_(bare)).toEqual(['Seat 0 competed with Seat 1, Seat 0 won']);

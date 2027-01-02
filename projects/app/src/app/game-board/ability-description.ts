@@ -1,5 +1,6 @@
 import { Action, CardInstance, ContentRegistry, GameState, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
 import { abilityHint, cardDisplayData, generalDisplayData, selectionText, stepSelectionText, strengthenedSkillIds } from 'content';
+import { describeCompeteCards } from './compete-cards';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import type { Force } from '../labels';
 import type { MessageKey } from '../i18n/messages';
@@ -44,7 +45,10 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const generalId = general ? printedGeneralId(general) : null;
   const generalName = generalId ? (generalDisplayData(generalId, localeOf(tr))?.name ?? generalDisplayName(generalId, tr)) : null;
   const strengthened = !!registry && owner.kind === 'general' && strengthenedSkillIds(state, owner.seatId, registry).includes(abilityId);
-  const hint = abilityHint(abilityId, localeOf(tr), strengthened);
+  const says = abilityHint(abilityId, localeOf(tr), strengthened);
+  // Both shown cards come before what the skill does to the viewer's (Eagle's Flight).
+  const competing = describeCompeteCards(state, viewerSeatId, tr);
+  const hint = competing && says ? `${competing}. ${says}` : says;
   // An ask about a card (Thousand Illusions) has its own question, naming the card and whoever it is aimed at, the viewer too.
   // It is the prompt; while using it reveals a General, that is the prompt and the question says what it does.
   const cardQuestion = cardId && targetSeatId

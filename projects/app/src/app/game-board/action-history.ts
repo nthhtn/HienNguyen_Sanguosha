@@ -1,7 +1,7 @@
 import { AllegianceChangedEvent, CardInstance, CardZone, ChoiceMadeEvent, ContentRegistry, EngineEvent, findSkill, Player, printedGeneralId, Seat, UsedCard } from 'engine';
 import { baseSkillId, cardDisplayData, equipSlotOf, generalDisplayData, isRecast } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
-import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, kingdomDisplayName, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
+import { abilityDisplayName, roleDisplayName, cardFaceLabel, cardIdDisplayName, Force, seatForce, generalDisplayName, judgmentReaderName, kingdomDisplayName, rankLabel, seatName, shownCardId, suitSymbol, targetLabel } from '../labels';
 import { translateLabelText } from './choice-description';
 import { treasureName, wornTreasure } from './equip-slots';
 
@@ -461,9 +461,17 @@ export function actionHistory(
             if (at >= 0) entries.splice(at, 1);
           }
           const winner = event.outcome === 'compete-won' ? owner : rival;
+          // A number a skill changed gets its own line, and stands for the card's in the next one (Eagle's Flight).
+          const countsAs = (shown: typeof mine, rank: number | undefined, player: string) => {
+            if (!shown || rank === undefined || rank === shown.card.rank) return shown?.card;
+            action(tr('history.competeCountsAs', { player, number: rankLabel(rank) }));
+            return { ...shown.card, rank };
+          };
+          const mineCounts = countsAs(mine, event.ranks?.user, owner);
+          const theirsCounts = countsAs(theirs, event.ranks?.target, rival);
           action(
-            mine && theirs
-              ? tr('history.competedFaces', { owner, target: rival, mine: cardFaceLabel(mine.card), theirs: cardFaceLabel(theirs.card), winner })
+            mineCounts && theirsCounts
+              ? tr('history.competedFaces', { owner, target: rival, mine: cardFaceLabel(mineCounts), theirs: cardFaceLabel(theirsCounts), winner })
               : tr('history.competed', { owner, target: rival, winner })
           );
           if (event.abilityId === 'heavens-justice') {

@@ -235,6 +235,17 @@ describe('findSkillLeaks', () => {
     expect(findSkillLeaks(withMain({ generalDefinitionId: 'soldier', revealed: true, removed: 'g-e' }), {}, events, 'seat-0', shared)).toEqual([]);
   });
 
+  it('does not flag a skill granted for the turn to a face-up General, though a hidden General has it too; flags it otherwise', () => {
+    // seat-1's face-down Main has 'wine'.
+    const withDeputy = (revealed: boolean) => {
+      const base = table({ turn: { turnNumber: 1, ownerSeatId: 'seat-1', extraTurnStack: [], grantedSkills: [{ seatId: 'seat-1', slot: 'deputy', skillId: 'wine' }] } });
+      return { ...base, seats: base.seats.map((s) => (s.id === 'seat-1' ? { ...s, generals: { ...s.generals!, deputy: { generalDefinitionId: 'g-d', revealed } } } : s)) } as GameState;
+    };
+    const events: EngineEvent[] = [{ kind: 'SkillGainedEvent', seatId: 'seat-1', slot: 'deputy', skillId: 'wine' }];
+    expect(findSkillLeaks(withDeputy(true), {}, events, 'seat-0', registry)).toEqual([]);
+    expect(findSkillLeaks(withDeputy(false), {}, events, 'seat-0', registry)).toHaveLength(1);
+  });
+
   it('passes the redacted view and events, a card named like the skill, and seats’ own or shown skills', () => {
     const state = table({
       resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-1', acted: ['seat-1:main:wine', 'seat-0:main:shown-skill'], rescueCardIds: { any: ['peach'], self: ['wine'] } }],

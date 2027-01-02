@@ -610,6 +610,11 @@ last hand card, Heaven's Justice's +1).
   `AbilityUsedEvent` says `compete-won` or `compete-lost`, and the skill's result
   step gets `won`.
 - A tie loses.
+- **A changed number.** A skill with the modifier `competeShift` may change its owner's number for that Compete (Eagle's Flight):
+  - Once both cards are shown, each side that has one is asked, the user first, face-down Generals included (`compete-shown`).
+  - Use leads to the skill's own `pick` step (`shiftStep`): Raise or lower, between 1 and 13. The numbers wait in the step's data.
+  - The result is then worked out from them, and its `AbilityUsedEvent` carries `ranks` if one differs from its card. The Compete popup and the Action History read `ranks` first.
+  - With no such skill on either side, the effects and the log are the same as without this rule.
 - The app's `competeResults` reads the public log (the two `CardShownEvent`s and
   the `AbilityUsedEvent`) into the Compete popup's data; the outcome wording per
   skill is `competeOutcomeText` in `display.ts`, and the popup is themed in the

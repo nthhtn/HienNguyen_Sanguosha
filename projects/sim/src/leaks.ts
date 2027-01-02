@@ -186,14 +186,15 @@ export function findReshuffleLeaks(prev: GameState, next: GameState): string[] {
     .map((id) => `reshuffled card ${id} kept the id it had in the discard pile`);
 }
 
-// The skill ids a General slot holds: its General's, any it gained, and the Form it chose; and any it has lost alone. A Soldier's
+// The skill ids a General slot holds: its General's, any it gained (for this turn too), and the Form it chose; and any it has lost alone. A Soldier's
 // slot still counts the skills of the General it replaced: everyone saw that one before it was removed.
-function slotSkillIds(seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
+function slotSkillIds(state: GameState, seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
   const general = seat.generals?.[slot];
   if (!general) return [];
   return [
     ...(registry.generals.get(printedGeneralId(general))?.skills.map((s) => s.id) ?? []),
     ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId),
+    ...(state.turn?.grantedSkills ?? []).filter((g) => g.seatId === seat.id && g.slot === slot).map((g) => g.skillId),
     ...(seat.lostSkills ?? []).filter((l) => l.slot === slot).map((l) => l.skillId),
     ...(seat.forms?.slot === slot && seat.forms.chosen ? [seat.forms.chosen.skillId] : []),
   ];
@@ -208,7 +209,7 @@ export function secretSkillIds(state: GameState, viewerSeatId: string, registry:
     for (const slot of ['main', 'deputy'] as const) {
       const general = seat.generals?.[slot];
       if (!general) continue;
-      const ids = slotSkillIds(seat, slot, registry);
+      const ids = slotSkillIds(state, seat, slot, registry);
       ids.forEach((id) => (seat.id === viewerSeatId || general.revealed ? seen : secret).add(id));
     }
   }

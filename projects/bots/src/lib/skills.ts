@@ -1,6 +1,7 @@
-import { baseSkillId, canBeChained, equipSlotOf, isStrengthened, strengthenedSkillIds, wouldStop } from 'content';
+import { baseSkillId, canBeChained, COMPETE_SHIFTS, competeAsked, equipSlotOf, isStrengthened, shiftedRank, strengthenedSkillIds, wouldStop } from 'content';
+import type { CompeteShift } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent, Target } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
+import { cardsNeeded, colourOf, conversionCards, conversionsOf, findSkill, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { generalDanger } from './danger';
 import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
@@ -134,6 +135,22 @@ function worthCancelling(view: GameState, me: Seat, target: Seat, cardId: string
   return !wouldStop(view, { card: use.card, userSeatId: user.id, targetSeatId: target.id }, registry);
 }
 
+// Eagle's Flight: the change that gives the Compete the winner the bot wants, when it has another one now. It wants itself to
+// win, or an ally who competes with it.
+function wantedShift(view: GameState, me: Seat, abilityId: string, registry: ContentRegistry): CompeteShift | null {
+  const asked = competeAsked(view);
+  const by = findSkill(registry, abilityId)?.modifiers?.competeShift;
+  if (!asked || !by) return null;
+  const mine = asked.user.seatId === me.id;
+  const user = view.seats.find((s) => s.id === asked.user.seatId);
+  const userWins = mine || (!!user && isAlly(me, user, view));
+  // The user needs the higher number: a tie loses.
+  const wins = (own: number) => (mine ? own > asked.target.rank : asked.user.rank > own) === userWins;
+  const own = (mine ? asked.user : asked.target).rank;
+  if (wins(own)) return null;
+  return (Object.keys(COMPETE_SHIFTS) as CompeteShift[]).find((shift) => wins(shiftedRank(own, shift, by))) ?? null;
+}
+
 // Whether to use a General's optional skill (an ask); null: not a skill ask.
 export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, registry: ContentRegistry, rank?: TargetRanker): boolean | null {
   if (choice.reason.kind !== 'ability' || choice.reason.owner.kind !== 'general') return null;
@@ -180,6 +197,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:quiet-growth': // 2 free cards
     case 'kingdomWars:quiet-respect': // the best 2 of 4 cards instead of the first 2
     case 'kingdomWars:palace-revolt': // 3 free cards
+    case 'kingdomWars:passion': // a free card
+    case 'kingdomWars:fallen-soul': // two skills for the turn
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -285,6 +304,9 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       const foesLosing = holding.filter((s) => !isAlly(me, s, view) && handSize(view, s) + equipCountOf(view, s.id) > 0);
       return holding.length > (drawn?.kind === 'DrawPhaseEffect' ? drawn.count : 2) && losing.length < foesLosing.length;
     }
+    // Eagle's Flight: only to change who wins.
+    case 'kingdomWars:eagles-flight':
+      return wantedShift(view, me, choice.reason.abilityId, registry) !== null;
     // Pierce the Heart: when what the target would give up is worth more than the damage; never when the damage would kill.
     case 'kingdomWars:pierce-the-heart': {
       const dealt = declined(choice);
@@ -888,6 +910,8 @@ export function skillChoice(view: GameState, me: Seat, choice: PendingChoice, re
     // Collapse, as Dong Zhuo of the Momentum pack gains it: max HP he does not use, else HP while more than 1 is left.
     case 'kingdomWars:collapse':
       return !hurt(me) && me.combinedHp > 2 ? 'lose-hp' : 'reduce-max-hp';
+    case 'kingdomWars:eagles-flight':
+      return wantedShift(view, me, choice.reason.abilityId, registry) ?? choice.options[0]?.id ?? null;
     // Pierce the Heart, chosen against: the Deputy is kept only with HP to spare.
     case 'kingdomWars:pierce-the-heart':
       return me.combinedHp > 2 ? 'pierced-discard' : 'pierced-remove';

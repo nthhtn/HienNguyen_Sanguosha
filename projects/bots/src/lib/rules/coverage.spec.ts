@@ -5,7 +5,7 @@ import { IGNORED, LEGACY_HANDLED } from './coverage';
 import { KINGDOM_WARS_RULES } from './kingdom-wars';
 
 // Every Kingdom Wars card, and every skill of a Kingdom Wars General that is not compulsory, not Lord and has an
-// active, a conversion or a trigger, is covered by exactly one of: a bot rule, the legacy ladder, or a stated reason.
+// active, a conversion, a trigger or a change to a Compete's number (which asks), is covered by exactly one of: a bot rule, the legacy ladder, or a stated reason.
 const deckCardIds = (): string[] => {
   const deck = JSON.parse(readFileSync(join(__dirname, '../../../../content/data/decks/kingdom-wars/deck.json'), 'utf8'));
   return [...new Set<string>(deck.entries.map((e: { cardId: string }) => e.cardId))];
@@ -22,7 +22,7 @@ const decisionSkillIds = (): string[] => {
   for (const general of buildContentRegistry().generals.values()) {
     if (!general.id.startsWith('kingdomWars:')) continue;
     for (const skill of general.skills) {
-      if (!skill.compulsory && !skill.lord && (skill.active || skill.conversions?.length || skill.triggers?.length)) ids.add(skill.id);
+      if (!skill.compulsory && !skill.lord && (skill.active || skill.conversions?.length || skill.triggers?.length || skill.modifiers?.competeShift)) ids.add(skill.id);
     }
   }
   return [...ids];

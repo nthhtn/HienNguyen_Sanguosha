@@ -450,3 +450,18 @@ describe('Kingdom Wars skill traits', () => {
     expect(traits.length).toBeGreaterThan(0);
   });
 });
+
+describe('Sun Ce of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zhou Yu, Taishi Ci and Da Qiao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('sun-ce');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const ce = generals.find((g) => g.id === 'sun-ce')!;
+    expect(ce).toMatchObject({
+      name: 'Sun Ce', title: 'Little Conqueror of Jiangdong', kingdom: 'Wu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true,
+      partners: ['Zhou Yu 周瑜', 'Taishi Ci 太史慈', 'Da Qiao 大乔'],
+      differenceNote: "Passion is optional and counts once per card. Eagle's Flight and Fallen Soul are new.",
+    });
+    expect(ce.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Passion', 'worksAsKingdomWars', []], ["Eagle's Flight", 'worksAsKingdomWars', []], ['Fallen Soul', 'worksAsKingdomWars', ['deputyOnly']]]);
+    for (const id of ['zhou-yu', 'taishi-ci', 'da-qiao']) expect(generals.find((g) => g.id === id)!.partners).toContain('Sun Ce 孙策');
+  });
+});

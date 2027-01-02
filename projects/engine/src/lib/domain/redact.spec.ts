@@ -933,3 +933,26 @@ describe('a logged pick of cards the viewer cannot see', () => {
     expect(idsFor(state, 'seat-a')).toEqual(['seat-a']);
   });
 });
+
+describe('redactStateForSeat: a skill gained beside a hidden General that has it', () => {
+  const gained = { kind: 'SkillGainedEvent', seatId: 'seat-b', slot: 'deputy', skillId: 'brave-spirit' } as const;
+  const owner = { kind: 'general', seatId: 'seat-b', slot: 'main', skillId: 'brave-spirit' } as const;
+  const tableOf = (deputyShown: boolean): GameState => {
+    const state = makeState();
+    return {
+      ...state,
+      seats: state.seats.map((s) => (s.id === 'seat-b' ? { ...s, generals: { main: { ...s.generals!.main, revealed: false }, deputy: { ...s.generals!.deputy!, revealed: deputyShown } } } : s)),
+      log: [{ kind: 'ChoiceMadeEvent', seatId: 'seat-b', reason: { kind: 'ability', owner, abilityId: 'brave-spirit' }, verb: 'use', shows: { kind: 'decline' } }, gained],
+    } as GameState;
+  };
+
+  it('is named when a face-up General gained it, and the hidden one’s own ask is not', () => {
+    const view = redactStateForSeat(tableOf(true), 'seat-a');
+    expect(view.log[1]).toEqual(gained);
+    expect(JSON.stringify(view.log[0])).not.toContain('brave-spirit');
+  });
+
+  it('stays hidden while the General that gained it is face down', () => {
+    expect(redactStateForSeat(tableOf(false), 'seat-a').log[1]).toMatchObject({ skillId: 'hidden' });
+  });
+});

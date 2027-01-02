@@ -1166,7 +1166,8 @@
         }
       ],
       "synergisticPartners": [
-        "Xiao Qiao (Sister)"
+        "Xiao Qiao (Sister)",
+        "Sun Ce 孙策"
       ],
       "differenceFromNormal": "Nil.",
       "source": {
@@ -1372,6 +1373,45 @@
       }
     },
     {
+      "id": "sun-ce",
+      "name": "Sun Ce",
+      "nameZh": "孙策",
+      "force": "wu",
+      "title": "Little Conqueror of Jiangdong",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Passion",
+          "nameZh": "激昂",
+          "text": "When you use a Duel or a red Sha, or become the target of one, you may draw 1 card."
+        },
+        {
+          "name": "Eagle's Flight",
+          "nameZh": "鹰扬",
+          "text": "When your Compete card is shown, you may raise or lower its number by 3 for this Compete."
+        },
+        {
+          "name": "Fallen Soul",
+          "nameZh": "魂殇",
+          "text": "Deputy-only. This General counts half an HP less. In your Start Phase, if your HP is 1, you have Heroic Demeanor and Heroic Spirit this turn."
+        }
+      ],
+      "synergisticPartners": [
+        "Zhou Yu 周瑜",
+        "Taishi Ci 太史慈",
+        "Da Qiao 大乔"
+      ],
+      "differenceFromNormal": "Passion is optional and counts once per card. Eagle's Flight and Fallen Soul are new.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "sun-jian",
       "name": "Sun Jian",
       "nameZh": "孙坚",
@@ -1411,7 +1451,9 @@
           "text": "During your action phase, you can conduct a Points Duel with another player. If you win, you acquire all of the following until the end of your turn.\n1. Your ATTACKS 杀 are not limited by range,\n2. You can use one additional ATTACK,\n3. You can target one additional player when you use ATTACK.\nIf you lose, you cannot use ATTACK till the end of the turn. Limited to once per phase."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Sun Ce 孙策"
+      ],
       "differenceFromNormal": "Nil.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/taishi-ci.html",
@@ -1587,7 +1629,8 @@
       ],
       "synergisticPartners": [
         "Huang Gai (\"Trojan Flesh\" ploy partner)",
-        "Xiao Qiao (Wife)"
+        "Xiao Qiao (Wife)",
+        "Sun Ce 孙策"
       ],
       "differenceFromNormal": "“Sow Dissension” has been changed such that the victim acquires the on-hand card before receiving damage. Zhou Yu cannot get back the card if he kills another player by “Sow Dissension”.\nBut the really obvious difference is Zhou Yu's unbelievably hideous portrait. What in the world were they thinking?!?!",
       "source": {

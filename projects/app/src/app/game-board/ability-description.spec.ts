@@ -33,6 +33,20 @@ const ask = (abilityId: string, targetSeatId?: string): PendingChoice => ({
 const asked: Action[] = ['use', 'decline'].map((optionId) => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'ask', optionId }));
 
 describe('describeAsk', () => {
+  it("Eagle's Flight: the ask shows both Compete cards, and what an earlier change made of the other", () => {
+    const eagle = { kind: 'general' as const, seatId: 'seat-0', slot: 'main' as const, skillId: 'kingdomWars:eagles-flight' };
+    const competing = { kind: 'general' as const, seatId: 'seat-1', slot: 'main' as const, skillId: 'heavens-justice' };
+    const at = (ranks?: { user: number; target: number }): GameState => {
+      const next = { kind: 'SkillStepEffect' as const, owner: competing, step: 'compete-shown', data: { target: 'seat-0', userCard: 'p1', targetCard: 's2', asked: ['seat-0'], ...(ranks ? { ranks } : {}) } };
+      const choice = ask('kingdomWars:eagles-flight', 'seat-1');
+      const s = state({ pendingChoice: { ...choice, reason: { kind: 'ability', owner: eagle, abilityId: eagle.skillId, targetSeatId: 'seat-1' }, options: choice.options.map((o) => (o.id === 'decline' ? { ...o, effects: [next] } : o)) } });
+      return { ...s, log: [{ kind: 'CardShownEvent', seatId: 'seat-1', card: peach }, { kind: 'CardShownEvent', seatId: 'seat-0', card: sha }] };
+    };
+    expect(describeAsk(at(), 'seat-0', asked)).toMatchObject({ title: "Eagle's Flight", hint: "Your card: 7 ♠. Seat 1's card: 3 ♥. Raise or lower the number of your card by 3" });
+    expect(describeAsk(at({ user: 6, target: 7 }), 'seat-0', asked)).toMatchObject({ hint: "Your card: 7 ♠. Seat 1's card: 6 ♥. Raise or lower the number of your card by 3" });
+    expect(describeAsk(at(), 'seat-0', asked, makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Ưng dương', hint: 'Lá của bạn: 7 ♠. Lá của Người chơi 1: 3 ♥. Tăng hoặc giảm 3 số của lá bài của bạn' });
+  });
+
   it('Dragon Phoenix: the ask names the target, and its target picks with the usual words', () => {
     const phoenix = 'dragon-phoenix';
     expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked)).toMatchObject({ title: 'Dragon Phoenix', hint: 'Make Seat 1 discard a card?' });

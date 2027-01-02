@@ -14,7 +14,9 @@
       "text": "During your action phase, you can conduct a Points Duel with another player. If you win, you acquire all of the following until the end of your turn.\n1. Your ATTACKS 杀 are not limited by range,\n2. You can use one additional ATTACK,\n3. You can target one additional player when you use ATTACK.\nIf you lose, you cannot use ATTACK till the end of the turn. Limited to once per phase."
     }
   ],
-  "synergisticPartners": [],
+  "synergisticPartners": [
+    "Sun Ce 孙策"
+  ],
   "differenceFromNormal": "Nil.",
   "source": {
     "url": "http://sanguoshaenglish.blogspot.sg/2012/09/taishi-ci.html",

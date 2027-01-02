@@ -55,6 +55,9 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
     const sourceSeat = seats.find((s) => s.id === event.owner.seatId);
     const targetSeat = seats.find((s) => s.id === event.targetSeatId);
     const won = event.outcome === 'compete-won';
+    // A number a skill changed is the one compared; the cards stay as printed.
+    const ranks = event.ranks ?? { user: mine.rank, target: theirs.rank };
+    const tie = ranks.user === ranks.target;
     const userName = seatName(players, event.owner.seatId, tr);
     const targetName = seatName(players, event.targetSeatId, tr);
     // The General whose skill it is, when the viewer can see it.
@@ -75,8 +78,8 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
       user: { seatId: event.owner.seatId, name: userName, generalId: faceUpGeneral(sourceSeat), force: seatForce(sourceSeat), card: mine },
       target: { seatId: event.targetSeatId, name: targetName, generalId: faceUpGeneral(targetSeat), force: seatForce(targetSeat), card: theirs },
       won,
-      tie: mine.rank === theirs.rank,
-      comparison: { winnerRank: rankLabel(won ? mine.rank : theirs.rank), loserRank: rankLabel(won ? theirs.rank : mine.rank), tie: mine.rank === theirs.rank },
+      tie,
+      comparison: { winnerRank: rankLabel(won ? ranks.user : ranks.target), loserRank: rankLabel(won ? ranks.target : ranks.user), tie },
       winnerName: won ? userName : targetName,
       outcome: competeOutcomeText(event.abilityId, won, { user: userName, target: targetName }, localeOf(tr)),
     });

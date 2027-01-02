@@ -199,8 +199,10 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'chen-wu-and-dong-xi', slot: 'deputy', partner: 'zhou-tai', skills: ['kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death'] },
     { name: 'dong-zhuo', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:extortion', 'kingdomWars:brutality', 'kingdomWars:collapse'], outcomes: ['collapsed', 'collapsed-max'] },
     { name: 'dong-zhuo', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:extortion'] },
-    { name: 'zhang-ren', slot: 'main', partner: 'yu-ji', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'] },
-    { name: 'zhang-ren', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'] },
+    { name: 'zhang-ren', slot: 'main', partner: 'yu-ji', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'], firstSeed: 64 },
+    { name: 'zhang-ren', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'], firstSeed: 68 },
+    { name: 'sun-ce', slot: 'main', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'heavens-justice'] },
+    { name: 'sun-ce', slot: 'deputy', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'kingdomWars:fallen-soul', 'brave-gesture', 'brave-spirit'] },
   ];
   const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 

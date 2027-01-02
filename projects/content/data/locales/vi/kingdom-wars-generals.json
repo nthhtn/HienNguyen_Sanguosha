@@ -647,7 +647,8 @@
     },
     "differenceNote": "Không có khác biệt.",
     "partners": [
-      "Tiểu Kiều (Chị em)"
+      "Tiểu Kiều (Chị em)",
+      "Tôn Sách"
     ]
   },
   "ding-feng": {
@@ -756,6 +757,30 @@
     "differenceNote": "Độ thế thay cho Liên doanh. Trong giai đoạn ra bài, ông có thể dùng một lá bài đỏ trên tay làm Dĩ Dật Đãi Lao, bao nhiêu lần tùy ý.\nKhiêm tốn giờ có thể bị chọn làm mục tiêu. Thuận Thủ Khiên Dương hoặc Lạc Bất Tư Thục nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.",
     "partners": []
   },
+  "sun-ce": {
+    "name": "Tôn Sách",
+    "title": "Tiểu Bá Vương Giang Đông",
+    "skills": {
+      "passion": {
+        "name": "Kích ngang",
+        "text": "Khi bạn dùng Quyết Đấu hoặc Sát đỏ, hoặc trở thành mục tiêu của một trong hai lá đó, bạn có thể rút một lá."
+      },
+      "eagles-flight": {
+        "name": "Ưng dương",
+        "text": "Khi bài đấu điểm của bạn được lật, bạn có thể tăng hoặc giảm 3 số của lá đó cho lần đấu điểm này."
+      },
+      "fallen-soul": {
+        "name": "Hồn thương",
+        "text": "Phó tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Vào giai đoạn bắt đầu, nếu Sinh lực của bạn là 1, bạn có Anh tư và Anh hồn trong lượt này."
+      }
+    },
+    "differenceNote": "Kích ngang là tùy chọn và chỉ tính một lần cho mỗi lá. Ưng dương và Hồn thương là kỹ năng mới.",
+    "partners": [
+      "Chu Du",
+      "Thái Sử Từ",
+      "Đại Kiều"
+    ]
+  },
   "sun-jian": {
     "name": "Tôn Kiên",
     "title": "Vũ Liệt Đế",
@@ -778,7 +803,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tôn Sách"
+    ]
   },
   "sun-shangxiang": {
     "name": "Tôn Thượng Hương",
@@ -876,7 +903,8 @@
     "differenceNote": "Không có khác biệt.",
     "partners": [
       "Hoàng Cái (Đối tác trong kế “Khổ nhục”)",
-      "Tiểu Kiều (Vợ)"
+      "Tiểu Kiều (Vợ)",
+      "Tôn Sách"
     ]
   },
   "yuan-shao": {

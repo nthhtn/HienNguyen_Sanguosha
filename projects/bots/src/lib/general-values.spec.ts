@@ -117,6 +117,14 @@ describe('Dong Zhuo of the Kingdom Wars deck', () => {
   });
 });
 
+describe('Sun Ce of the Kingdom Wars deck', () => {
+  it('is seated as Deputy General, where he has Fallen Soul', () => {
+    const ce = 'kingdomWars:sun-ce';
+    const ci = 'kingdomWars:taishi-ci';
+    expect(bestPair({ identity: {}, kingdomWars: KINGDOM_WARS_TABLE }, registry, [choose(ce, ci), choose(ci, ce)])).toEqual(choose(ci, ce));
+  });
+});
+
 describe('a Main General who may become a Lord', () => {
   const LIU = 'kingdomWars:liu-bei';
   const LORD = 'kingdomWars:lord-liu-bei';

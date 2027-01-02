@@ -314,6 +314,12 @@ export interface JudgmentChangedEvent {
   replaced: CardInstance;
 }
 
+// The number each side's card counts as in a Compete: the seat whose skill it is, and its target.
+export interface CompeteRanks {
+  user: number;
+  target: number;
+}
+
 // An ability applied (Black Shield stopping a Sha; Eight Trigrams counting as a
 // Shan). `outcome` is content's code for what it did; `targetSeatId` is the
 // other seat involved, if any.
@@ -325,6 +331,8 @@ export interface AbilityUsedEvent {
   targetSeatId?: string;
   // The card it was about (Bewilder's claim).
   cardId?: string;
+  // The numbers a Compete was decided by, when a skill changed one; absent, the cards' own count.
+  ranks?: CompeteRanks;
 }
 
 // A seat made a selection. Card ids name no face, and redaction hides those of

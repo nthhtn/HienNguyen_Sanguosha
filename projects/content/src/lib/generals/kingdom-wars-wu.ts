@@ -1,16 +1,19 @@
-import type { ChoiceOption, ContentRegistry, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { abilityUseKey, isChained, livingSeatOrderFrom } from 'engine';
+import type { CardPlayedEvent, ChoiceOption, ContentRegistry, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, UsedCard } from 'engine';
+import { abilityUseKey, isChained, livingSeatOrderFrom, skillsInPlay } from 'engine';
 import { canBeChained } from '../shared/abilities';
 import { cardFromEach } from '../shared/cardFromEach';
 import { colourFor } from '../shared/suits';
+import { braveSpirit } from './forest';
 import { makeStubborn } from './mountain';
-import { makeArmedConsorts, makeHumility, makeReconsider } from './wu';
-import { SHA_MOVED_STEP } from '../cards/sha';
+import { braveGesture, makeArmedConsorts, makeHumility, makeReconsider } from './wu';
+import { SHA_MOVED_STEP, shaBarsReveals, shaData } from '../cards/sha';
+import { SHA_AIMED_STEP } from '../shared/cancel';
+import { shiftStep } from '../shared/compete';
 import { withFormationCall } from '../shared/formation';
 import { besiegersOf, isOfOwnersKingdom } from '../shared/kingdom';
-import { distanceOneFlag, handOf } from '../shared/queries';
+import { distanceOneFlag, handOf, lastUseOf } from '../shared/queries';
 import { actedOn, askAtStep, atStep } from '../shared/steps';
-import { ask, choiceOf, discardMoves, draw, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
+import { ask, choiceOf, discardMoves, draw, hpOf, isLiving, on, otherLivingSeatIds, ownCards, selectionOf, skillStep, used } from '../shared/skills';
 
 // Close Combat (may): when he uses a Sha he may add one more target, who must be within physical distance 1
 // of him and a legal Sha target (so within his attack range, weapon included). The Sha's target pick reads
@@ -199,6 +202,71 @@ const fightToTheDeath: SkillDefinition = {
   },
 };
 
+// Passion (may): when he uses a Duel or a red Sha, or becomes a target of one, he draws 1. Once per card, asked as soon as it is
+// used, before anyone answers. Two Sha name him later than that, so they are asked about where they are aimed: one used as an
+// answer (Coerce), whose use names no target, and one moved to him, if he had no part in it yet.
+const passionate = (card: UsedCard) => card.as === 'duel' || (card.as === 'sha' && card.colour === 'red');
+const isUserOrTarget = (use: CardPlayedEvent | undefined, seatId: string) => !!use && (use.seatId === seatId || use.targets.some((t) => t.seatId === seatId));
+const isHidden = (state: GameState, owner: GeneralOwner) => !state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.revealed;
+const passion: SkillDefinition = {
+  id: 'kingdomWars:passion',
+  triggers: [
+    on<CardPlayedEvent>('after:CardPlayedEvent', {
+      // A target that the Sha bars from revealing (Green Dragon Blade) can't reveal him for it.
+      condition: (state, event, owner, registry) =>
+        !event.inResponseTo && passionate(event.card) && isUserOrTarget(event, owner.seatId) && !(event.card.as === 'sha' && event.seatId !== owner.seatId && isHidden(state, owner) && shaBarsReveals(state, registry, event.seatId)),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner, 'drew'), draw(owner.seatId, 1)])],
+    }),
+    atStep([SHA_AIMED_STEP, SHA_MOVED_STEP], {
+      condition: (state, step, owner) => {
+        if (owner.kind !== 'general' || !passionate(step.card)) return false;
+        const use = lastUseOf(state, step.card, step.userSeatId);
+        if (step.step === SHA_MOVED_STEP) return step.target.seatId === owner.seatId && !isUserOrTarget(use, owner.seatId);
+        // Aimed for the first time, by a use that named no target.
+        return !shaData(step).then && use?.targets.length === 0 && (step.target.seatId === owner.seatId || (!!use.inResponseTo && use.seatId === owner.seatId));
+      },
+      effect: (_state, step, owner) => {
+        const general = owner as GeneralOwner;
+        return [askAtStep(general, general.skillId, step, [used(general, 'drew'), draw(general.seatId, 1), actedOn(step, general)], null)];
+      },
+    }),
+  ],
+};
+
+// Eagle's Flight (may): once both Compete cards are shown, he may raise or lower the number of his by 3 for that Compete,
+// between 1 and 13. The shared Compete asks him and compares the changed numbers (shared/compete.ts).
+const EAGLES_SHIFT = 3;
+const eaglesFlight: SkillDefinition = { id: 'kingdomWars:eagles-flight', modifiers: { competeShift: EAGLES_SHIFT }, onStep: (state, step) => shiftStep(state, step, EAGLES_SHIFT) };
+
+// Fallen Soul (Deputy only, half an HP less): in his Start Phase, at exactly 1 HP, he has Brave Gesture and Brave Spirit this
+// turn. One that a face-up General of his has is not given again; one that only his face-down Main General has is, since
+// leaving it out would tell everyone who that is, and the copy does nothing beside it (skillsInPlay). Brave Spirit then takes part
+// in this same Start Phase.
+const fallenSoul: SkillDefinition = {
+  id: 'kingdomWars:fallen-soul',
+  slotOnly: 'deputy',
+  halfHpCost: true,
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId && state.turn.ownerSeatId === owner.seatId && hpOf(state, owner.seatId) === 1,
+      effect: (_state, event, owner) => [skillStep(owner, 'start', { event })],
+    }),
+  ],
+  onStep: (state, { owner, data }, registry) => {
+    // His reveal may have changed his HP.
+    if (!isLiving(state, owner.seatId) || hpOf(state, owner.seatId) !== 1) return [];
+    const shown = skillsInPlay(state, owner.seatId, registry).filter((s) => !s.needsReveal).map((s) => s.skill.id);
+    const gains = [braveGesture.id, braveSpirit.id].filter((id) => !shown.includes(id));
+    if (gains.length === 0) return [];
+    const event = data?.['event'] as PhaseChangedEvent;
+    return [
+      used(owner),
+      ...gains.map((skillId): Effect => ({ kind: 'GrantTurnSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId })),
+      ...(gains.includes(braveSpirit.id) ? [{ kind: 'FireSkillTriggersEffect' as const, owner: { ...owner, skillId: braveSpirit.id }, point: 'after:PhaseChangedEvent' as const, subject: event }] : []),
+    ];
+  },
+};
+
 // Kingdom Wars Wu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -235,4 +303,6 @@ export const KINGDOM_WARS_WU_VARIANTS: Readonly<Record<string, Readonly<Record<s
   'xu-sheng': { 疑城: decoyWalls },
   // Shared Shackles, Fight to the Death: Chen Wu and Dong Xi are new to Kingdom Wars (Identity has no such General).
   'chen-wu-and-dong-xi': { 断绁: sharedShackles, 奋命: fightToTheDeath },
+  // Passion, Eagle's Flight, Fallen Soul: Identity's Sun Ce has other skills; its Passion is compulsory and counts other cards.
+  'sun-ce': { 激昂: passion, 鹰扬: eaglesFlight, 魂殇: fallenSoul },
 };

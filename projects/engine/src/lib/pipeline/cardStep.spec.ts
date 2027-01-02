@@ -146,6 +146,12 @@ describe('small engine pieces', () => {
     expect(next.log).toEqual([{ kind: 'AbilityUsedEvent', owner: charmOwner, abilityId: 'charm', outcome: 'no-effect', targetSeatId: 'a' }]);
   });
 
+  it('AbilityUsedEffect logs the numbers a Compete was decided by, when a skill changed one', () => {
+    const ranks = { user: 12, target: 10 };
+    const next = run(table([{ kind: 'AbilityUsedEffect', owner: charmOwner, abilityId: 'charm', outcome: 'compete-won', targetSeatId: 'a', ranks }]));
+    expect(next.log).toEqual([{ kind: 'AbilityUsedEvent', owner: charmOwner, abilityId: 'charm', outcome: 'compete-won', targetSeatId: 'a', ranks }]);
+  });
+
   it('MoveCardEffect with onlyFrom moves the card only while it is still there', () => {
     expect(run(table([{ kind: 'MoveCardEffect', cardInstanceId: 'charm-1', toZoneId: 'discardPile', onlyFrom: 'processing' }])).log).toEqual([]);
     const moved = run(table([{ kind: 'MoveCardEffect', cardInstanceId: 'charm-1', toZoneId: 'a:hand', onlyFrom: 'b:equip' }]));

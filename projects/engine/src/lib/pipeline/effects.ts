@@ -3,7 +3,7 @@ import { queueFront } from './queue';
 import { toolKeyOf } from '../domain/usedCard';
 import { nextInt } from '../rng/rng';
 import { drawTop, moveCard, recordCountsAs, requireZoneOfKind } from '../cards/zones';
-import { EngineEvent } from './events';
+import { CompeteRanks, EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
 import { generalSlots } from '../domain/seatGenerals';
@@ -175,7 +175,8 @@ export type Effect =
   | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; cardId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
-  | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
+  // `ranks`: the numbers a Compete was decided by, when a skill changed one.
+  | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string; ranks?: CompeteRanks }
   // Asks `selection.seatId` to pick cards or seats; the queue waits.
   | { kind: 'OpenSelectionEffect'; selection: PendingSelection }
   // One step of a General's skill (SkillDefinition.onStep).
@@ -572,6 +573,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         outcome: effect.outcome,
         ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}),
         ...(effect.cardId ? { cardId: effect.cardId } : {}),
+        ...(effect.ranks ? { ranks: effect.ranks } : {}),
       };
       return { state: { ...state, log: [...state.log, event] }, events: [event] };
     }

@@ -727,6 +727,20 @@ describe('actionHistory: the Wind skills', () => {
       expect(texts(competed('rouse-the-tiger', 'compete-lost'))).toEqual(['Seat 0 competed with Seat 1: 9 ♠ against 7 ♥, Seat 1 won']);
     });
 
+    it('a Compete number a skill changed has its own line, and is the one compared', () => {
+      const changed = (ranks: { user: number; target: number }) => competed('rouse-the-tiger', 'compete-won').map((e) => (e.kind === 'AbilityUsedEvent' ? { ...e, ranks } : e));
+      // The newest line comes first.
+      expect(texts(changed({ user: 12, target: 7 }))).toEqual(['Seat 0 competed with Seat 1: Q ♠ against 7 ♥, Seat 0 won', "Seat 0's Compete card counts as Q"]);
+      expect(texts(changed({ user: 9, target: 4 }))).toEqual(['Seat 0 competed with Seat 1: 9 ♠ against 4 ♥, Seat 0 won', "Seat 1's Compete card counts as 4"]);
+      expect(texts(changed({ user: 12, target: 4 }))).toHaveLength(3);
+    });
+
+    it('Passion draws in one line, and Fallen Soul is used', () => {
+      const line = (skillId: string, outcome: string) => texts([{ kind: 'AbilityUsedEvent', owner: general('seat-0', skillId), abilityId: skillId, outcome }]);
+      expect(line('kingdomWars:passion', 'drew')).toEqual(['Seat 0 drew a card (Passion)']);
+      expect(line('kingdomWars:fallen-soul', 'used')).toEqual(['Seat 0 used Fallen Soul']);
+    });
+
     it("Heaven's Justice says what the win or loss means", () => {
       expect(texts(competed('heavens-justice', 'compete-won'))).toEqual([
         "Seat 0's Heaven's Justice: one more Slash this turn, at any distance, with one more target",
