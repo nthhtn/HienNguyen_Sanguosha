@@ -1,4 +1,5 @@
 import { PhoneBoard } from './phone/phone-board';
+import { SeatDetailsDialog, SeatDetailsData } from './phone/seat-details-dialog';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { ScreenWakeLock } from '../screen-wake-lock.service';
@@ -192,6 +193,7 @@ const FLIP_NOTICE_MS = 6000;
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
                       [underCount]="ownUnder().length"
                       (openUnder)="openTreasureCards()"
+                      (openDetails)="openSeatDetails($event)"
                       [pile]="zoneCards(seat.pile?.zoneId ?? '')"
                       [stash]="[...zoneCards(seat.stash?.zoneId ?? ''), ...zoneCards(seat.stars?.zoneId ?? '')]"
                       [dying]="dyingOf(seat)"
@@ -235,7 +237,7 @@ const FLIP_NOTICE_MS = 6000;
             <div class="board">
               <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="visible" [viewerSeatId]="viewerSeatId()" />
               <div class="board-grid">
-                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [besiegedSeatIds]="besieged()" [skillNotes]="seatSkillNotes()" [registry]="gameService.registry" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
+                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [besiegedSeatIds]="besieged()" [skillNotes]="seatSkillNotes()" [registry]="gameService.registry" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()" (openDetails)="openSeatDetails($event)">
                   @if (layout.panelAsOverlay()) {
                     <div viewerSeat><ng-container [ngTemplateOutlet]="seatTpl" /></div>
                   }
@@ -812,6 +814,16 @@ export class GameBoard {
   private readonly closeTreasureOnLeave = inject(DestroyRef).onDestroy(() => this.treasureDialog?.close());
   protected openTreasureCards(): void {
     this.treasureDialog = openTreasureCards(this.dialog, { cards: this.ownUnder, treasure: this.ownTreasureName });
+  }
+
+  // The window with a seat's details, as on a phone, closed with the board.
+  private seatDetails: MatDialogRef<SeatDetailsDialog> | null = null;
+  private readonly closeSeatDetailsOnLeave = inject(DestroyRef).onDestroy(() => this.seatDetails?.close());
+  protected openSeatDetails(seatId: string): void {
+    const opened = this.visibleState();
+    if (!opened) return;
+    const state = computed(() => this.visibleState() ?? opened);
+    this.seatDetails = this.dialog.open<SeatDetailsDialog, SeatDetailsData>(SeatDetailsDialog, { data: { state, registry: this.gameService.registry, seatId, viewerSeatId: this.viewerSeatId() }, width: 'min(92vw, 560px)' });
   }
 
   // The besieged seats on the state the board shows.

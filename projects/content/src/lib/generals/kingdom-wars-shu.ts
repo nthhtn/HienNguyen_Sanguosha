@@ -288,8 +288,9 @@ const saveTheHeir: SkillDefinition = {
 
 // Bold Resolve, which Save the Heir gives: when a Sha used by a player of the holder's Kingdom in their own Play Phase is done and
 // in the discard pile, and it was the first card they used in that phase, they may take it back. The user is the holder, or both
-// show the same Kingdom: a hidden one is never read, as the ask would tell the table. The Sha is marked by the skill, not by its
-// owner, so two holders ask once; the ask waits behind everything the Sha does, to all its targets.
+// show the same Kingdom: a hidden one is never read, as the ask would tell the table. Only what is shown once the Sha is resolved
+// counts, as the user may reveal a General during it; so any holder in play marks the Sha, by the skill and not by its owner, and
+// two holders ask once. The ask waits behind everything the Sha does, to all its targets.
 const sharesKingdom = (state: GameState, holderId: string, userId: string): boolean => {
   const group = exposedGroup(state, userId);
   return holderId === userId || (group !== null && exposedGroup(state, holderId) === group);
@@ -303,7 +304,7 @@ const boldResolve: SkillDefinition = {
       condition: (state, step, owner) =>
         step.step === 'sha-use' && step.card.physical.length > 0 && !actedSkills(step).includes(owner.skillId) &&
         state.phase === 'Play' && state.turn.ownerSeatId === step.userSeatId &&
-        sharesKingdom(state, owner.seatId, step.userSeatId) && isFirstUseOfPlayPhase(state, step.userSeatId, step.card),
+        isFirstUseOfPlayPhase(state, step.userSeatId, step.card),
       // One effect stands in for the step: a second one would go before the steps this Sha leads to.
       effect: (_state, step, owner) => [skillStep(owner, 'use', { sha: { ...step, data: { ...step.data, acted: [...actedSkills(step), owner.skillId] } } })],
     }),

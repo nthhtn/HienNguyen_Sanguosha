@@ -191,7 +191,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **VI:** Khi lá Sát do một người cùng thế lực dùng trong giai đoạn ra bài của họ được xử lý xong và vào chồng bài bỏ, nếu đó là lá bài đầu tiên họ dùng trong giai đoạn đó, họ có thể lấy lại lá đó.
 - **EN:** When a Sha that a player of your Kingdom used in their Play Phase is resolved and enters the discard pile, if it was the first card they used in that phase, they may take it back.
 - **It belongs to the player,** not to one of their Generals. It works while both are face down, never reveals one, and stays for the rest of the game, whatever happens to the Generals. **(call)**
-- **"Your Kingdom" is the holder's.** The holder always counts, also as an Ambitionist or with no Kingdom shown.
+- **"Your Kingdom" is the holder's.** The holder always counts, also as an Ambitionist or with no Kingdom shown. What counts is the Kingdom shown when the Sha is resolved: The user may reveal a General during it.
 - **The user of the Sha decides** and takes the card.
 - **First card of any kind:** A Wine or an Equipment before the Sha uses up the chance.
 - **A Sha made of other cards:** They take all the cards that made it. A Sha with no card gives nothing. **(call)**

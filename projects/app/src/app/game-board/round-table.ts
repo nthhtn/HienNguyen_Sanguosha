@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CardInstance, GameState, Seat, barredColours, isAway, isSeatDying, ContentRegistry } from 'engine';
@@ -105,6 +105,7 @@ const STATUS_HEIGHT = 24;
             [cue]="cues()[p.seat.id] ?? null"
             [damageEffect]="damageEffects()[p.seat.id] ?? null"
             [dimmed]="resolving() && !cues()[p.seat.id]?.involved"
+            (openDetails)="openDetails.emit($event)"
           />
         </div>
       }
@@ -171,6 +172,8 @@ export class RoundTable {
   protected readonly isAway = isAway;
   protected readonly barredColours = barredColours;
   readonly state = input.required<GameState>();
+  // The seat whose details a tile asks for.
+  readonly openDetails = output<string>();
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);

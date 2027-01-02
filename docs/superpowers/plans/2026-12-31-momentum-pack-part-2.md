@@ -194,7 +194,7 @@ Approved with this plan on 2026-12-31. The Vietnamese still gets the usual nativ
   - Then, as direct effects: `removeGeneral` of her own slot, `GainSkillEffect` with `ofPlayer`, and 2 cards for another player.
 - [ ] **Bold Resolve:** `kingdomWars:bold-resolve`, registered as Collapse. In content only, on the `sha-use` step:
   - In the user's own Play Phase, when the log since that phase began has no earlier card used, and the Sha has physical cards.
-  - The holder is the user, or both show the same Kingdom (`exposedGroup`, not null). Never `isOfOwnersKingdom`: It would read a hidden General and give away the Kingdom.
+  - Once the Sha is resolved, and not before, the holder must be the user, or both show the same Kingdom (`exposedGroup`, not null). The user may reveal a General during the Sha. Never `isOfOwnersKingdom`: It would read a hidden General and give away the Kingdom.
   - A step behind all of the Sha's targets then asks the user, if the holder still lives and is of that Kingdom, and cards of the Sha are still in the discard pile. They take those.
   - Mark the Sha as handled by the skill, not by its owner, so two holders ask once.
 - [ ] **Bots:** As in the table.

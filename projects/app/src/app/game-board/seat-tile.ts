@@ -111,7 +111,7 @@ import { SpriteEffect } from './sprite-effect';
         }
         <!-- A skill the player holds, whatever becomes of the Generals (Bold Resolve). -->
         @for (skill of playerSkills(); track skill.name) {
-          <span class="player-skill" [attr.title]="('seat.playerSkills' | t) + ': ' + skill.text">{{ skill.name }}</span>
+          <button type="button" class="player-skill" [attr.aria-label]="'ui.info' | t: { name: skill.name }" [attr.title]="('seat.playerSkills' | t) + ': ' + skill.text" (click)="openDetails.emit(seat().id)">{{ skill.name }}</button>
         }
         @if (seat().silenced) {
           <span class="silenced-badge">{{ 'seat.noSkills' | t }}</span>
@@ -335,6 +335,7 @@ import { SpriteEffect } from './sprite-effect';
     .generals { position: relative; }
     .generals.face-down app-seat-avatar { filter: grayscale(0.6) brightness(0.8); }
     .form-badge, .silenced-badge, .player-skill { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
+    .player-skill { border: 0; font-family: inherit; cursor: pointer; }
     /* The two chain pieces hang from the holder's top corners, over its border; the holder is the General panel. */
     .panel.general { position: relative; }
     .chain { position: absolute; top: -6px; width: 44%; max-width: 120px; height: auto; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%)); }
@@ -348,13 +349,12 @@ import { SpriteEffect } from './sprite-effect';
     /* A card placed as another (Country Scene's Capture): named over its bottom edge. */
     .counts-as { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; line-height: 1.2; text-align: center; background: rgb(251 247 236 / 0.9); pointer-events: none; }
     .slot-card { padding: 0; border: none; background: none; cursor: pointer; display: block; }
-    .slot-card:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+    .slot-card:focus-visible, button.under-count:focus-visible, .player-skill:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .under-count {
       position: absolute; right: 0; bottom: 0; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box;
       border: 1px solid #fbf7ec; border-radius: 6px 0 0 0; background: #3b2f2a; color: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center;
     }
     button.under-count { cursor: pointer; }
-    button.under-count:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .judgment { display: flex; flex-direction: column; gap: 5px; align-items: center; }
     .slot.empty mat-icon { font-size: 22px; width: 22px; height: 22px; color: #b9a37a; }
   `,
@@ -387,6 +387,8 @@ export class SeatTile {
   // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
   readonly underCount = input(0);
   readonly openUnder = output<void>();
+  // A press on a skill the player holds: the board opens the seat's details, where its text is.
+  readonly openDetails = output<string>();
   protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // The cards kept face up under the seat's General (Refusing Death).
   readonly pile = input<CardInstance[]>([]);

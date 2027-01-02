@@ -27,6 +27,11 @@ describe('extra skills (gained, or borrowed through a chosen Form)', () => {
     expect(borrowed.map((e) => [e.slot, e.skill.id])).toEqual([['deputy', 'instigate']]);
   });
 
+  it('leaves out a skill the player holds: it is under no General', () => {
+    const held = { slot: 'main', skillId: 'kindness', ofPlayer: true };
+    expect(extraSkillsOf(seat({ gainedSkills: [held, { slot: 'deputy', skillId: 'reconsider' }] }), registry).map((e) => [e.slot, e.skill.id])).toEqual([['deputy', 'reconsider']]);
+  });
+
   it('a borrowed active skill gets its own button, enabled by the engine’s action', () => {
     const instigate: Action = { kind: 'UseSkillAction', seatId: 'seat-0', owner: { kind: 'general', seatId: 'seat-0', slot: 'deputy', skillId: 'instigate' } };
     const extra = [{ slot: 'deputy' as const, skill: { id: 'instigate', active } }];
