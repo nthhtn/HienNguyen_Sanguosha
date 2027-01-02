@@ -1508,16 +1508,19 @@ describe('Kingdom Wars Sun Ce', () => {
       expect([gestures, handIds(s, 'seat-a').length]).toEqual([1, 4]);
     });
 
-    it('beside a face-down Sun Jian there is no second Heroic Spirit either, and nothing tells the others who he is', () => {
+    it('beside a face-down Sun Jian or Zhou Yu there is no second copy either, and the log shows the same gains as beside anyone else', () => {
       const start = (main: string) => begin({ generals: { 'seat-a': [main, CE] } }, (s) => faceDown(s, 'seat-a', 'main'));
       const asked = start('kingdomWars:sun-jian');
       expect(asked.pendingChoice).toMatchObject({ reason: { abilityId: 'brave-spirit', owner: { slot: 'main' } }, options: [{ shows: { reveals: 'main' } }, {}] });
       const s = k.decline(asked);
       expect([asks(s, 'brave-gesture'), held(s, 'brave-spirit')]).toEqual([true, [['brave-spirit', 'main']]]);
-      // What he gained reads the same as beside anyone else.
+      const yu = start('kingdomWars:zhou-yu');
+      expect([asks(yu, 'brave-spirit'), held(yu, 'brave-gesture'), held(yu, 'brave-spirit')]).toEqual([true, [['brave-gesture', 'main']], [['brave-spirit', 'deputy']]]);
+      // Only the gains are compared. An ask that does not come a second time may still let the others guess.
       const gainedAs = (x: GameState) => sent(x, 'seat-b')[1].filter((e: { kind: string }) => e.kind === 'SkillGainedEvent');
-      expect(gainedAs(s)).toEqual(gainedAs(start(FILLER)));
-      expect(JSON.stringify(sent(s, 'seat-b'))).not.toMatch(/sun-jian/);
+      expect(gainedAs(start(FILLER))).toHaveLength(2);
+      for (const x of [s, yu]) expect(gainedAs(x)).toEqual(gainedAs(start(FILLER)));
+      for (const x of [s, yu]) expect(JSON.stringify(sent(x, 'seat-b'))).not.toMatch(/sun-jian|zhou-yu/);
     });
 
     it('a silenced Main General has lost his: then he gains it', () => {

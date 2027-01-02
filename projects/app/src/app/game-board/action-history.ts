@@ -461,17 +461,15 @@ export function actionHistory(
             if (at >= 0) entries.splice(at, 1);
           }
           const winner = event.outcome === 'compete-won' ? owner : rival;
-          // A number a skill changed gets its own line, and stands for the card's in the next one (Eagle's Flight).
+          // A number a skill changed gets its own line (Eagle's Flight); the result line keeps the printed cards.
           const countsAs = (shown: typeof mine, rank: number | undefined, player: string) => {
-            if (!shown || rank === undefined || rank === shown.card.rank) return shown?.card;
-            action(tr('history.competeCountsAs', { player, number: rankLabel(rank) }));
-            return { ...shown.card, rank };
+            if (shown && rank !== undefined && rank !== shown.card.rank) action(tr('history.competeCountsAs', { player, number: rankLabel(rank) }));
           };
-          const mineCounts = countsAs(mine, event.ranks?.user, owner);
-          const theirsCounts = countsAs(theirs, event.ranks?.target, rival);
+          countsAs(mine, event.ranks?.user, owner);
+          countsAs(theirs, event.ranks?.target, rival);
           action(
-            mineCounts && theirsCounts
-              ? tr('history.competedFaces', { owner, target: rival, mine: cardFaceLabel(mineCounts), theirs: cardFaceLabel(theirsCounts), winner })
+            mine && theirs
+              ? tr('history.competedFaces', { owner, target: rival, mine: cardFaceLabel(mine.card), theirs: cardFaceLabel(theirs.card), winner })
               : tr('history.competed', { owner, target: rival, winner })
           );
           if (event.abilityId === 'heavens-justice') {

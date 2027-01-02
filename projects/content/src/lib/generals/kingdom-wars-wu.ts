@@ -239,9 +239,9 @@ const EAGLES_SHIFT = 3;
 const eaglesFlight: SkillDefinition = { id: 'kingdomWars:eagles-flight', modifiers: { competeShift: EAGLES_SHIFT }, onStep: (state, step) => shiftStep(state, step, EAGLES_SHIFT) };
 
 // Fallen Soul (Deputy only, half an HP less): in his Start Phase, at exactly 1 HP, he has Brave Gesture and Brave Spirit this
-// turn. One that a face-up General of his has is not given again; one that only his face-down Main General has is, since
-// leaving it out would tell everyone who that is, and the copy does nothing beside it (skillsInPlay). Brave Spirit then takes part
-// in this same Start Phase.
+// turn. One that a face-up General of his has is not given again; one that only his face-down Main General has is, so
+// that the log shows the same gains whoever that is. The copy does nothing beside it (skillsInPlay), and others may still infer
+// him from an ask that does not come. Brave Spirit then takes part in this same Start Phase.
 const fallenSoul: SkillDefinition = {
   id: 'kingdomWars:fallen-soul',
   slotOnly: 'deputy',
