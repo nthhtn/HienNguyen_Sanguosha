@@ -844,6 +844,7 @@ Left by Identity work, but not specific to it.
   - **A hidden General's ask.** The skill and the General are masked, but the queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`), so the skill can be guessed.
   - **An ask that waits.** The queued ask of a hidden General is seen even if its phase is then skipped and nobody is asked.
   - **Eligible receivers** in another seat's pick: Who has the slot free hints at the kind of Equipment card (Guardian Aid, Direct Instruction).
+  - **A gained skill after a turn face down.** The seat's `gainedSkills` still names a skill (Collapse) whose General was turned face down again, while the log masks it. Everyone saw that General face up, so it tells nothing new. Mask it before a pack can swap a hidden General that keeps its gained skills.
   - **A hidden card's id.** The target of a Compete gets the id of the other's face-down card while choosing, and a Bewilder doubter that of the claimed card. The faces are masked.
 - **Why it waits.**
   - Skills of every deck share this, so it belongs in the engine's redaction, once for all of them.
