@@ -6,7 +6,7 @@ import type { Action, ClockState, DecisionKind, DecisionSpec, EngineContext, Gam
 import { BOT_THINK_MS } from 'protocol';
 import type { ActionSource, GameClockView, GameUpdate } from 'protocol';
 import { GameRecord } from '../persistence/records';
-import { NewGameAction } from '../persistence/repositories';
+import { NewGameAction, StaleGameError } from '../persistence/repositories';
 import { RoomError } from '../rooms/errors';
 import { toGameUpdate } from '../views/game';
 import { applyActions, applyMove, IllegalMoveError, stateHash } from './engineGame';
@@ -25,6 +25,8 @@ export interface RunnerHost {
   schedule(delayMs: number, work: () => Promise<void>): () => void;
   // Stores the actions, or throws and stores none.
   persist(actions: NewGameAction[]): Promise<void>;
+  // Every action stored for the game, in order.
+  storedActions(): Promise<readonly NewGameAction[]>;
   // Sends every member their update, with the log from `logFrom`.
   publish(logFrom: number): void;
   // A seat was taken over or given back: members' botControlled changed.
@@ -283,13 +285,15 @@ export class GameRunner {
   // Stores a move, then applies it. A human move that can't be stored throws.
   // A server move that can't be stored is logged and retried. `stored` runs
   // once the move is stored, before the next decision is scheduled. Returns
-  // whether the move was stored. An engine failure after that (setting the
+  // whether the move was stored. When the store turns out to be ahead (see
+  // `store`), the game takes the stored moves instead. An engine failure after that (setting the
   // next timer, or building the updates) breaks the game: the move stands, so
   // it is not thrown.
   private async commit(seatId: string, source: ActionSource, actions: Action[], steps: GameState[], stored?: () => void): Promise<boolean> {
     const rows: NewGameAction[] = actions.map((action, i) => ({ seq: this.seq + 1 + i, seatId, source, action, stateHash: stateHash(steps[i]) }));
+    let landed: { steps: GameState[]; own: boolean };
     try {
-      await this.host.persist(rows);
+      landed = await this.store(rows, steps);
     } catch (err) {
       if (source === 'human') throw err;
       this.host.logError(err, `Game ${this.record.id}: a ${source} move could not be stored; retrying`);
@@ -299,15 +303,15 @@ export class GameRunner {
     }
     const logFrom = this.state.log.length;
     const wasSelecting = this.state.phase === 'GeneralSelection';
-    this.state = steps[steps.length - 1];
-    this.seq += rows.length;
+    this.state = landed.steps[landed.steps.length - 1];
+    this.seq += landed.steps.length;
     if (this.options.pacePlayback !== false) {
       const zoneKindOf = (zoneId: string) => this.state.zones.find((z) => z.id === zoneId)?.kind;
       this.playbackUntil = Math.max(this.playbackUntil, this.host.now()) + batchPlaybackMs(this.state.log.slice(logFrom), zoneKindOf, this.state.log[logFrom - 1]) + this.noticeMs();
     }
     if (wasSelecting && this.state.phase !== 'GeneralSelection') this.holdUntil = this.host.now() + (this.options.startHoldMs ?? GAME_START_LEAD_IN_MS);
     try {
-      stored?.();
+      if (landed.own) stored?.();
       if (this.state.result) this.stop();
       else this.reschedule();
       this.host.publish(logFrom);
@@ -316,7 +320,24 @@ export class GameRunner {
       return true;
     }
     if (this.state.result) await this.host.finished();
-    return true;
+    if (!landed.own && source === 'human') throw new RoomError('stale');
+    return landed.own;
+  }
+
+  // Stores a move. The connection can fail after the database has stored a move but before it says so: the move then
+  // looks refused, and every later one is stale. So on a stale append, the moves stored since are read back and become
+  // the steps to take. `own` says whether they are this very move (the same states), sent again.
+  private async store(rows: NewGameAction[], steps: GameState[]): Promise<{ steps: GameState[]; own: boolean }> {
+    try {
+      await this.host.persist(rows);
+      return { steps, own: true };
+    } catch (err) {
+      if (!(err instanceof StaleGameError)) throw err;
+      const missed = (await this.host.storedActions()).slice(this.seq);
+      if (missed.length === 0) throw err;
+      if (missed.length === rows.length && missed.every((row, i) => row.stateHash === rows[i].stateHash)) return { steps, own: true };
+      return { steps: applyActions(this.ctx, this.state, missed.map((row) => row.action)), own: false };
+    }
   }
 
   // The time the Resolution Notices of the resolutions that just finished stay on screen. A notice does not block the

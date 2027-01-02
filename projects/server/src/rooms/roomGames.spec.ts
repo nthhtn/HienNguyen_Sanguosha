@@ -370,6 +370,25 @@ describe('RoomService games', () => {
     expect(await repos.games.findById(gameId)).toMatchObject({ status: 'finished', result: room.lastGame!.result });
   }, 60_000);
 
+  it('goes on with a game whose move was stored though the answer was lost', async () => {
+    const { repos, scheduler, withBot, start, command } = await setup();
+    const { roomId, a } = await withBot();
+    await start(a, roomId);
+    await scheduler.advance(0);
+    const { gameId, seq, legalActions } = a.connection.game!;
+    const transaction = repos.transaction.bind(repos);
+    const spy = jest.spyOn(repos, 'transaction').mockImplementationOnce(async (work) => {
+      await transaction(work);
+      throw new Error('connection lost');
+    });
+    const move = { type: 'game.submit' as const, gameId, baseSeq: seq, actions: [legalActions[0]] as never };
+    await expect(command(a, roomId, move)).rejects.toThrow('connection lost');
+    await command(a, roomId, move);
+    spy.mockRestore();
+    expect(a.connection.game!.seq).toBeGreaterThan(seq);
+    expect(await repos.games.listActions(gameId)).toHaveLength(a.connection.game!.seq);
+  });
+
   it('gives a host who is away when the game ends 60 s before the role passes', async () => {
     const { rooms, scheduler, pair, start } = await setup({ botPolicy: failing });
     const { roomId, a, b } = await pair();
