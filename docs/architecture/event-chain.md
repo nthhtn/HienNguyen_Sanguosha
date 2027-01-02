@@ -566,7 +566,7 @@ Camps) isn't owed too, and neither is a hand limit lowered mid-phase.
 
 **A colour barred for the turn.** A `SetTurnFlagEffect` on `colourBarredFlag(seatId, colour)` (Sneak Attack): Until the
 turn ends, that seat cannot use or play hand cards of the colour. The flag is public, and `barredColours` reads it for
-the mark on the seat's tile. `rules/barredCards.ts` holds the rule:
+the mark on the seat's tile; an eliminated seat has none. `rules/barredCards.ts` holds the rule:
 
 - **One card:** `handCardBarred` is true for a card in the seat's own hand whose colour, as its skills read the suit, is
   barred. Worn cards, stored cards and those under a Treasure are never barred.
@@ -574,7 +574,8 @@ the mark on the seat's tile. `rules/barredCards.ts` holds the rule:
   for a Wuxie or a rescue. A player whose only such card is barred is passed over, as one who has none.
 - **Not barred:** Discards, costs, a Compete, showing a card, a changed judgment, and a Recast, which is no use of the card.
 - **Two cards as one:** Cards of both colours make a card with no colour, which is allowed. The selection's `barred`
-  lists which cards need another beside them, `validateSelection` checks it, and only the chooser is sent it.
+  lists the colour and which cards need another beside them, `validateSelection` checks it, and only the chooser is sent
+  it. `colourPickedBarred` names the colour some picks break, so the selection window says why it cannot be confirmed.
 
 **The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
 then count in the Discard Phase.
@@ -625,7 +626,7 @@ last hand card, Heaven's Justice's +1).
 - **A changed number.** A skill with the modifier `competeShift` may change its owner's number for that Compete (Eagle's Flight):
   - Once both cards are shown, each side that has one is asked, the user first, face-down Generals included (`compete-shown`).
   - Use leads to the skill's own `pick` step (`shiftStep`): Raise or lower, between 1 and 13. The numbers wait in the step's data.
-  - The result is then worked out from them, and its `AbilityUsedEvent` carries `ranks` if one differs from its card. The Compete popup compares `ranks`. The Action History gives a changed number a line of its own, and its result line keeps the printed cards.
+  - The result is then worked out from them, and its `AbilityUsedEvent` carries `ranks` if one differs from its card. The Compete popup shows the printed cards, compares `ranks` and says which card counts as another number. The Action History gives a changed number a line of its own, and its result line keeps the printed cards.
   - With no such skill on either side, the effects and the log are the same as without this rule.
 - The app's `competeResults` reads the public log (the two `CardShownEvent`s and
   the `AbilityUsedEvent`) into the Compete popup's data; the outcome wording per

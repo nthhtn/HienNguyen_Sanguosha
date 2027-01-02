@@ -124,6 +124,31 @@ What is still waiting when the General goes:
 
 **A hidden General's skill that removes** still asks its owner to reveal it first (`withReveal`). The reveal that is part of a removal does not count as that, not even when the General removes itself.
 
+### Skills that outlive their General
+
+Two optional marks let a skill act although no General in play has it. How they are gathered is in [event-chain.md](event-chain.md).
+
+- **Held by the player.** `GainSkillEffect.ofPlayer` makes a gained skill the player's own (Bold Resolve):
+  - It works while both Generals are face down, silenced or removed, and never asks to reveal one. Only `Seat.silenced` turns it off.
+  - Everyone knows it, so redaction never masks it.
+  - Ask `heldByPlayer`, never the entry's `slot`.
+- **After the removal.** `SkillDefinition.afterRemoval` lets a skill answer its own General's `GeneralRemovedEvent` once (Gentlewoman). What it leads to must be direct effects: A step would be dropped with the General.
+
+### A barred colour of hand cards
+
+A seat may be kept from using or playing hand cards of one colour until the turn ends (Sneak Attack). `rules/barredCards.ts` holds the rule, and [event-chain.md](event-chain.md) says where it is asked.
+
+- **The bar** is a turn flag (`colourBarredFlag`), so it is public, ends with the turn and does not depend on who set it.
+- **What it stops:** Playing, answering and converting a card of the seat's own hand, read in the colour its skills give it. Discards, costs, a Compete and a Recast stay open, and so do worn cards and those under a Treasure.
+- **Secrets:** A seat whose only Wuxie or Peach is barred is passed over, exactly as one that has none.
+
+### A changed Compete number
+
+A skill with the modifier `competeShift` may change the number of its owner's Compete card for that Compete (Eagle's Flight). Compete is content ([compete.ts](../../projects/content/src/lib/shared/compete.ts)); the engine knows only the log entry.
+
+- **The cards** stay as printed. `AbilityUsedEvent.ranks` holds the two numbers compared, and only when one of them differs from its card.
+- **A reader of the result** must take `ranks` before the cards' own numbers.
+
 ### Formation skills and sieges
 
 A formation skill works through where players sit. `SkillDefinition.formation` is `'row'` (players of one Kingdom side by side) or `'siege'` (both neighbours of a player are of one other Kingdom).
@@ -446,8 +471,8 @@ Instead it carries **plain data describing what happens next**:
 - A `ChoiceOption` carries `effects`, queued at the front when it is picked.
 - A `PendingSelection.then` is a `SelectionContinuation`: "discard the picked
   cards", "use them as a Sha", or "queue this skill step with the picked ids
-  added to its data". `barred` lists picks the engine refuses together, for the
-  chooser's eyes only.
+  added to its data". `barred` lists picks the engine refuses together and the
+  colour they break, for the chooser's eyes only.
 - `CardStepEffect` and `SkillStepEffect` name a step of a card or skill
   (`'sha-shan'`, `'compete-user'`) and carry its data. The card's or skill's
   `onStep` is looked up in the registry when the step comes up.

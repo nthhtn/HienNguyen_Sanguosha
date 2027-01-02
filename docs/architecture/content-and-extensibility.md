@@ -144,16 +144,17 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`competeShift`, `competeAsked`** (`shared/compete.ts`): A skill that changes its owner's Compete number, and both shown cards while it decides, for the app's words and the bots (Eagle's Flight).
   - **`shaBarsReveals`** (`cards/sha.ts`): Whether a Sha keeps its targets from revealing a General, for a skill that asks before the Sha's own block is set (Passion).
   - **`handCardBarred`, `colourBarredFlag`** (engine, `rules/barredCards.ts`): A colour of hand cards a seat cannot use or play this turn (Sneak Attack). A card or skill that uses a hand card outside the play, answer and conversion actions must ask `handCardBarred` itself.
+  - **`PendingArrangement.take`** (engine): The seat takes exactly this many of the cards and the rest goes to the bottom (Quiet Respect). `ArrangeCardsAction.taken` names them, and the log says only how many.
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.
 - **Whole games.** Two specs of `projects/sim/src`:
   - **`formation.spec.ts`** plays seeded games with 24 stand-in Generals beside the real ones, and requires calls, joins, refusals, sieges and a paid half HP to happen.
-  - **`kingdomWars.spec.ts`** seats each of the 8 in every slot its skills need until each skill has worked, and all 8 at one table.
+  - **`kingdomWars.spec.ts`** seats each pack's 8 in every slot their skills need until each skill has worked, and all 8 at one table. A skill that needs a neighbour gets an `ally` in its row (Arrowhead).
 
 ### Soldiers and removing a General
 
-The Thế pack (`momentum`) removes Generals. What it does in play is in [the rules engine](rules-engine.md#removing-a-general). Spec: [Thế (Momentum) pack](../superpowers/specs/2026-12-30-momentum-pack-design.md).
+The Thế pack (`momentum`) is the second: 8 Generals, two per Kingdom, and no card of its own yet. It removes Generals. What that does in play is in [the rules engine](rules-engine.md#removing-a-general). Spec: [Thế (Momentum) pack](../superpowers/specs/2026-12-30-momentum-pack-design.md).
 
 - **Soldiers.** `SOLDIERS` ([soldiers.ts](../../projects/content/src/lib/soldiers.ts)) holds 8 `GeneralDefinition`s marked `soldier`, one for each Kingdom and gender.
   - They have no skills, no data file and 0 HP. Code that shows a Soldier's 0 HP forgot `printedGeneralId`.
@@ -173,7 +174,7 @@ The Thế pack (`momentum`) removes Generals. What it does in play is in [the ru
 - **The first card of a Play Phase.** `isFirstUseOfPlayPhase` (`shared/playPhase.ts`) reads the log. A Sha played as an answer and a Recast are no uses.
 - **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
 - **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
-- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
+- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals, beside the real ones, that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
 
 ### Adding a Lord General
 
@@ -430,7 +431,6 @@ Small optional fields, each absent unless a skill sets it, so stored games hash 
 
 - **`HealEffect.source`.** The seat that heals another seat, set by the code that heals (Peach Garden, Green Vesicle, Marriage, Lament, Amend); read by Fa Zheng's Grudge. A dying-round Peach is read from the log instead.
 - **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
-- **`PendingArrangement.take`.** The seat takes exactly this many of the cards and the rest goes to the bottom (Quiet Respect, from the Thế pack). `ArrangeCardsAction.taken` names them, and the log says only how many.
 - **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
 - **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack; Pierce the Heart, from the Thế pack, so that no skill or worn card of the target lowers or moves the damage first).
 - **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.
