@@ -51,7 +51,7 @@ permission. A new push to a pull request cancels its in-flight run.
 | `verify` | `npm run verify`: Lint, typecheck, build | Yes |
 | `unit` | `npm run test:coverage` against a `postgres:17` service, so the database specs run too | Through `test` |
 | `sim-short` | `npm run test:sim:short` | Through `test` |
-| `sim-long` | `npm run test:sim:long`, split over four parallel groups | No |
+| `sim-long` | `npm run test:sim:long`, split over three parallel groups | No |
 | `tooling` | `npm run test:guardrails`, `npm run test:scripts` and `npm run test:assets` | Through `test` |
 | `test` | Nothing itself: Passes only when `unit`, `sim-short` and `tooling` succeeded | Yes |
 | `coverage` | `npm run coverage:check` on the artifact `unit` uploaded: Fails below 90% statements, lines or functions | No |
