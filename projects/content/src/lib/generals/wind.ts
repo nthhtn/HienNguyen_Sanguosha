@@ -272,7 +272,7 @@ export const darkMagic: SkillDefinition = {
   triggers: [
     on<Shown>('before:JudgmentShownEffect', {
       condition: (state, shown, owner, registry) => nextToChange(state, shown, owner, registry) && blackCards(state, owner.seatId, registry).length > 0,
-      effect: (state, shown, owner, registry) => [judgmentChangeAsk(state, shown, owner, blackCards(state, owner.seatId, registry).map((c) => c.instanceId), handZoneId(state, owner.seatId))],
+      effect: (state, shown, owner, registry) => [judgmentChangeAsk(state, shown, owner, registry, handZoneId(state, owner.seatId))],
     }),
   ],
 };

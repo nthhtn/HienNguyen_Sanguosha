@@ -1,5 +1,5 @@
 import type { CardInstance, ContentRegistry, Effect, GameState, GeneralOwner } from 'engine';
-import { livingSeatOrderFrom, skillAffordable, skillsInPlay } from 'engine';
+import { handCardBarred, livingSeatOrderFrom, skillAffordable, skillsInPlay } from 'engine';
 import { handOf } from './queries';
 import { ownCards, selectionOf } from './skills';
 import { colourFor } from './suits';
@@ -10,12 +10,13 @@ type Shown = Extract<Effect, { kind: 'JudgmentShownEffect' }>;
 export const blackCards = (state: GameState, seatId: string, registry: ContentRegistry) => ownCards(state, seatId, true).filter((c) => colourFor(state, seatId, c, registry) === 'black');
 
 // The skills that may replace a judgment's card, each with the cards its seat
-// may change one with (Devil: a hand card; Dark Magic, stage 8: a black hand or
-// worn card). A card under a Treasure is neither (ruled 2026-12-25). Each holder
+// may change one with (Devil: a hand card, which it plays, so none that is barred
+// this turn; Dark Magic, stage 8: a black hand or worn card, which it interchanges,
+// barred or not). Who is asked and what may be picked both read this. A card under a Treasure is neither (ruled 2026-12-25). Each holder
 // is asked in seat order, one at a time (nextToChange). Both are registered
 // here, so a changer needs no General file imported first.
 export const JUDGMENT_CHANGERS: Map<string, (state: GameState, seatId: string, registry: ContentRegistry) => CardInstance[]> = new Map([
-  ['devil', (state: GameState, seatId: string) => handOf(state, seatId)],
+  ['devil', (state, seatId, registry) => handOf(state, seatId).filter((c) => !handCardBarred(state, seatId, c, registry))],
   ['dark-magic', blackCards],
 ]);
 
@@ -40,11 +41,12 @@ export function nextToChange(state: GameState, shown: Shown, owner: GeneralOwner
   return changerOrder(state, shown).find((seatId) => maySay(state, shown, seatId, registry)) === owner.seatId;
 }
 
-// The ask of a skill that may replace `shown`'s card with one of `eligibleIds` (`oldTo`: where the old
-// card goes, else the discard pile). The ask and the pick after it are both marked as a judgment
+// The ask of a skill that may replace `shown`'s card with one its seat may change it with (JUDGMENT_CHANGERS;
+// `oldTo`: where the old card goes, else the discard pile). The ask and the pick after it are both marked as a judgment
 // change, so they run on the judgment-change clock and are shown inside the judgment popup. Declining,
 // or cancelling the pick, lets the card stand and records the seat as having had its say.
-export function judgmentChangeAsk(state: GameState, shown: Shown, owner: GeneralOwner, eligibleIds: string[], oldTo?: string): Effect {
+export function judgmentChangeAsk(state: GameState, shown: Shown, owner: GeneralOwner, registry: ContentRegistry, oldTo?: string): Effect {
+  const eligibleIds = (JUDGMENT_CHANGERS.get(owner.skillId)?.(state, owner.seatId, registry) ?? []).map((c) => c.instanceId);
   const passed: Shown = { ...shown, acted: [...(shown.acted ?? []), owner.seatId] };
   const pick = selectionOf(state, owner, {
     of: 'cards', eligibleIds, min: 1, max: 1,

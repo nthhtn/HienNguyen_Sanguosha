@@ -572,7 +572,9 @@ the mark on the seat's tile; an eliminated seat has none. `rules/barredCards.ts`
   barred. Worn cards, stored cards and those under a Treasure are never barred.
 - **Where it is asked:** Playing and answering (`cardBarredAsSelf`), conversions (`conversionCards`), and who is asked
   for a Wuxie or a rescue. A player whose only such card is barred is passed over, as one who has none.
-- **Not barred:** Discards, costs, a Compete, showing a card, a changed judgment, and a Recast, which is no use of the card.
+- **A changed judgment:** Demonic Talent plays the card, so a barred one is not among its cards (`JUDGMENT_CHANGERS`), and
+  its player is not asked with no other. Dark Magic interchanges the cards, which is no play, so it takes any black card.
+- **Not barred:** Discards, costs, a Compete, showing a card, and a Recast, which is no use of the card.
 - **Two cards as one:** Cards of both colours make a card with no colour, which is allowed. The selection's `barred`
   lists the colour and which cards need another beside them, `validateSelection` checks it, and only the chooser is sent
   it. `colourPickedBarred` names the colour some picks break, so the selection window says why it cannot be confirmed.

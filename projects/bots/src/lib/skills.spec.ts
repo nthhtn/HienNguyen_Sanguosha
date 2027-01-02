@@ -176,6 +176,14 @@ describe('Devil', () => {
     expect(picked(decide({ ...table({ 'seat-a:hand': hand }), pendingSelection: selection }))).toEqual(['h']);
   });
 
+  it('counts no hand card that is barred this turn', () => {
+    const answer = (flags: Record<string, boolean>) => {
+      const s = asking(table({ 'seat-a:hand': hand, processing: [card('j', 'sha', 'club', 9)] }), 'devil', 'seat-a', [shown('seat-a')]);
+      return picked(decide({ ...s, turn: { ...s.turn, flags } }));
+    };
+    expect([answer({}), answer({ [colourBarredFlag('seat-a', 'red')]: true })]).toEqual(['use', 'decline']);
+  });
+
   it('swaps a Starvation judgment that would land on an ally, with a club', () => {
     const starvation = { as: 'starvation', colour: 'black' as const, suit: 'spade' as const, rank: 6, physical: [card('sp', 'starvation', 'spade', 6)] };
     const landing: Effect = { kind: 'JudgmentShownEffect', judgment: { seatId: 'seat-a', reader: { kind: 'card', card: starvation }, card: card('j', 'sha', 'spade', 9) }, acted: ['seat-a'] };

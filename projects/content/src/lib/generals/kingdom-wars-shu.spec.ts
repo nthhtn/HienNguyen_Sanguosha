@@ -1127,7 +1127,7 @@ describe('Kingdom Wars Ma Dai', () => {
       });
     });
 
-    it('discards, costs, a Compete, a card shown and a changed judgment take any hand card', () => {
+    it('discards, costs, a Compete and a card shown take any hand card', () => {
       // Discard Phase.
       const over = kw.act(mine({ 'seat-a:hand': hearts('shan', 'shan'), drawPile: pile('spade') }, { hp: { 'seat-a': 1 } }), { kind: 'EndPhaseAction', seatId: 'seat-a' });
       expect([over.phase, over.turn.ownerSeatId]).toEqual(['Discard', 'seat-a']);
@@ -1145,11 +1145,40 @@ describe('Kingdom Wars Ma Dai', () => {
       let fire = kw.play(table({ 'seat-a:hand': [card('fa', 'blaze', 'club'), ...hearts('shan')], 'seat-b:hand': [card('y', 'shan', 'heart')] }, { flags: { ...red('seat-a'), ...red('seat-b') } }), 'fa', 'seat-b');
       fire = kw.select(fire, 'y');
       expect(fire.pendingSelection).toMatchObject({ seatId: 'seat-a', eligibleIds: ['h0'] });
-      // A changed judgment (Demonic Talent).
-      const judged = kw.use(kw.run(table({ 'seat-b:hand': hearts('sha'), drawPile: pile('spade') }, { flags: red('seat-b'), generals: { 'seat-a': [DAI, FILLER], 'seat-b': ['kingdomWars:sima-yi', FILLER] } }), [
-        { kind: 'JudgeEffect', seatId: 'seat-a', reader: { kind: 'skill', owner: { kind: 'general', seatId: 'seat-a', slot: 'main', generalId: DAI, skillId: sneak } as never } },
-      ]));
-      expect(judged.pendingSelection).toMatchObject({ seatId: 'seat-b', eligibleIds: ['h0'] });
+    });
+
+    describe('a judgment that another player may change', () => {
+      const SIMA = 'kingdomWars:sima-yi';
+      const ZHANG = 'kingdomWars:zhang-jiao';
+      // seat-a judges while seat-b, whose red hand cards are barred, may have a say.
+      const judging = (held: CardInstance[], general: string, o: { shown?: boolean; flags?: Record<string, boolean> } = {}) =>
+        kw.run(table({ 'seat-b:hand': held, drawPile: pile('spade') }, { flags: o.flags ?? red('seat-b'), generals: { 'seat-a': [DAI, FILLER], 'seat-b': [general, FILLER, o.shown ?? true] } }), [
+          { kind: 'JudgeEffect', seatId: 'seat-a', reader: { kind: 'skill', owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: sneak } } },
+        ]);
+
+      it('Demonic Talent plays a hand card: a barred one is not offered, and the engine refuses it', () => {
+        const asked = judging([...hearts('sha'), ...spades('sha')], SIMA);
+        expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-b', reason: { abilityId: 'devil' } });
+        const picking = kw.use(asked);
+        expect(picking.pendingSelection).toMatchObject({ seatId: 'seat-b', eligibleIds: ['s0'] });
+        expect(() => kw.select(picking, 'h0')).toThrow();
+        expect(handIds(kw.select(picking, 's0'), 'seat-b')).toEqual(['h0']);
+      });
+
+      it('with only barred cards he is not asked; without the bar he is, with them all', () => {
+        expect(askedAbout(judging(hearts('sha', 'shan'), SIMA))).not.toBe('devil');
+        const free = kw.use(judging(hearts('sha', 'shan'), SIMA, { flags: {} }));
+        expect(free.pendingSelection).toMatchObject({ seatId: 'seat-b', eligibleIds: ['h0', 'h1'] });
+      });
+
+      it('face down and not asked, he looks to the others like a General with no such skill', () => {
+        const [he, plain] = [SIMA, FILLER].map((general) => judging(hearts('sha'), general, { shown: false }));
+        for (const viewer of ['seat-a', 'seat-c', 'seat-d']) expect(sent(he, viewer)).toEqual(sent(plain, viewer));
+      });
+
+      it('Dark Magic interchanges the cards, which is no play: a barred one may be taken', () => {
+        expect(kw.use(judging(spades('sha'), ZHANG, { flags: black('seat-b') })).pendingSelection).toMatchObject({ seatId: 'seat-b', eligibleIds: ['s0'] });
+      });
     });
 
     it('a Coerced player cannot use a barred Sha: nobody is attacked', () => {

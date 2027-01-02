@@ -167,6 +167,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Discarding** a barred card, or paying a cost with it, is allowed.
 - **Recasting** a barred card (Chains) is allowed: It is discarded to draw a card, not used. **(call)**
 - **A hand card with a card under the Wooden Ox,** used together as one, is barred when both have the barred colour: The card they make has that colour and uses a hand card. Two cards under the Wooden Ox are free. **(call)**
+- **Changing a judgment:** Sima Yi's Demonic Talent plays a hand card, so a barred one cannot replace the judgment. Zhang Jiao's Dark Sorcery interchanges the cards, which is no play, so it is allowed. **(call)**
 - **Everyone sees** who is barred, and from which colour.
 - **Not the Identity skill:** That one has the same name, but lowers max HP.
 

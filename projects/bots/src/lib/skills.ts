@@ -388,7 +388,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return handCards(view, me).filter((c) => isShaCard(registry, c.definitionId)).length >= 2;
     case 'devil': {
       const shown = declined(choice);
-      return shown?.kind === 'JudgmentShownEffect' && devilCard(view, me, shown.judgment, registry, undefined, rank) !== null;
+      const playable = handCards(view, me).filter((c) => !handCardBarred(view, me.id, c, registry)).map((c) => c.instanceId);
+      return shown?.kind === 'JudgmentShownEffect' && devilCard(view, me, shown.judgment, registry, playable, rank) !== null;
     }
     case 'displace':
       // A card to spare (ranked below Shan) and a non-ally other than the Sha's user to move it to.

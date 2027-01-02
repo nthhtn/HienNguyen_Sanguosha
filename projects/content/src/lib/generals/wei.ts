@@ -189,6 +189,7 @@ export const heavensEnvy: SkillDefinition = {
 
 // Devil (may): when any seat's judgment card is turned up, before it takes
 // effect, you may play a hand card to replace it; the old card is discarded.
+// A hand card barred for the turn can't be played (JUDGMENT_CHANGERS).
 // Asked in seat order from the judged seat; after a replacement, again from
 // the seat after the one that replaced it (shared/judgments.ts).
 export const devil: SkillDefinition = {
@@ -196,7 +197,7 @@ export const devil: SkillDefinition = {
   triggers: [
     on<Shown>('before:JudgmentShownEffect', {
       condition: (state, shown, owner, registry) => nextToChange(state, shown, owner, registry),
-      effect: (state, shown, owner) => [judgmentChangeAsk(state, shown, owner, handOf(state, owner.seatId).map((c) => c.instanceId))],
+      effect: (state, shown, owner, registry) => [judgmentChangeAsk(state, shown, owner, registry)],
     }),
   ],
 };
