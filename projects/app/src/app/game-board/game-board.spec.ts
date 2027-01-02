@@ -28,7 +28,7 @@ import { SeatTile } from './seat-tile';
 import { CompeteDialog } from './compete-dialog';
 import { MusicService, SoundEffects } from '../music.service';
 import { SpritePreload } from '../sprite-preload.service';
-import { Action, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
+import { Action, colourBarredFlag, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
 import { GeneralSelection } from './general-selection';
 import { HandView } from './hand-view';
 import { cardDefinitionId } from '../labels';
@@ -958,6 +958,15 @@ describe('GameBoard: formations', () => {
   }
 
   const marked = (el: HTMLElement) => [...el.querySelectorAll('.siege-mark')].map((mark) => mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
+
+  it('marks a seat whose colour is barred this turn, the viewer’s own too, and no other', () => {
+    siegeTable((state) => ({ ...state, turn: { ...state.turn, flags: { [colourBarredFlag('seat-0', 'black')]: true, [colourBarredFlag('seat-2', 'red')]: true } } }));
+    const el = board();
+    expect([...el.querySelectorAll('.barred-mark')].map((mark) => [mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'), mark.getAttribute('aria-label')]).sort()).toEqual([
+      ['seat-0', 'Cannot use or play black hand cards this turn'],
+      ['seat-2', 'Cannot use or play red hand cards this turn'],
+    ]);
+  });
 
   it('marks the besieged seat only', () => {
     siegeTable();

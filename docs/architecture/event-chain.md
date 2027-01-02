@@ -564,6 +564,18 @@ Camps) isn't owed too, and neither is a hand limit lowered mid-phase.
 **A hand limit lowered for the turn.** An `IncrementEffect` with scope `turn` on `handLimitLoweredKey(seatId)`, which
 `handLimit` subtracts (Bar the River). A new turn starts without the counter.
 
+**A colour barred for the turn.** A `SetTurnFlagEffect` on `colourBarredFlag(seatId, colour)` (Sneak Attack): Until the
+turn ends, that seat cannot use or play hand cards of the colour. The flag is public, and `barredColours` reads it for
+the mark on the seat's tile. `rules/barredCards.ts` holds the rule:
+
+- **One card:** `handCardBarred` is true for a card in the seat's own hand whose colour, as its skills read the suit, is
+  barred. Worn cards, stored cards and those under a Treasure are never barred.
+- **Where it is asked:** Playing and answering (`cardBarredAsSelf`), conversions (`conversionCards`), and who is asked
+  for a Wuxie or a rescue. A player whose only such card is barred is passed over, as one who has none.
+- **Not barred:** Discards, costs, a Compete, showing a card, a changed judgment, and a Recast, which is no use of the card.
+- **Two cards as one:** Cards of both colours make a card with no colour, which is allowed. The selection's `barred`
+  lists which cards need another beside them, `validateSelection` checks it, and only the chooser is sent it.
+
 **The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
 then count in the Discard Phase.
 

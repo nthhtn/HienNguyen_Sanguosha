@@ -1,14 +1,15 @@
-import type { CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
 import { makeNirvana, ofColour } from './fire';
 import { makeIntenseEdge } from './forest';
 import { makeAstrology, makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
 import { formationMates, withFormationCall } from '../shared/formation';
 import { exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom';
 import { damageDealtInPlayPhase, playPhaseSkipped } from '../shared/playPhase';
-import { handOf } from '../shared/queries';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLastMoveOfStep, isLiving, on, seatOptions, skillStep, used } from '../shared/skills';
+import { handOf, seatDistance } from '../shared/queries';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
-import { heldSkills, isInPlay } from 'engine';
+import { colourFor } from '../shared/suits';
+import { colourBarredFlag, heldSkills, isInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
 // Kingdom to draw 1 card. Only exposed seats count (a hidden seat has no Kingdom, so is never picked);
@@ -215,6 +216,34 @@ export const stirringEdict: SkillDefinition = {
 
 // Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
+// Sneak Attack (may): in his Start Phase he may judge. Then, from the distances as they are now, he must pick a seat at
+// distance 1, if there is one: until the turn ends it cannot use or play hand cards of the result's colour (handCardBarred).
+// The bar is the turn's, so it goes on if he dies or is removed.
+export const sneakAttackColour = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'red' | 'black' => colourFor(state, seatId, judged, registry);
+
+const sneakAttack: SkillDefinition = {
+  id: 'kingdomWars:sneak-attack',
+  triggers: [
+    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+      condition: (_state, event, owner) => event.phase === 'Start' && event.seatId === owner.seatId,
+      effect: (_state, _event, owner) => [ask(owner, [{ kind: 'JudgeEffect', seatId: owner.seatId, reader: { kind: 'skill', owner } }])],
+    }),
+  ],
+  onJudged: (state, { owner, judged, done }, registry) => [done, skillStep(owner, 'pick', { colour: sneakAttackColour(state, owner.seatId, judged, registry) })],
+  onStep: (state, { owner, step, data }, registry) => {
+    const colour = data?.['colour'] as 'red' | 'black';
+    if (step === 'pick') {
+      const near = isLiving(state, owner.seatId) ? otherLivingSeatIds(state, owner.seatId).filter((id) => seatDistance(state, owner.seatId, id, registry!) === 1) : [];
+      if (near.length === 0) return [];
+      return [selectionOf(state, owner, { of: 'seats', eligibleIds: near, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'picked', { colour }) } })];
+    }
+    return ((data?.['picked'] as string[] | undefined) ?? []).flatMap((id): Effect[] => [
+      used(owner, `${colour}-barred`, id),
+      { kind: 'SetTurnFlagEffect', flag: colourBarredFlag(id, colour) },
+    ]);
+  },
+};
+
 export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
   // Benevolence: heals at 3 cards given in the turn (Identity: 2).
   'liu-bei': { 仁德: { ...makeKindness(3), id: 'kingdomWars:benevolence' } },
@@ -234,4 +263,6 @@ export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<
   'jiang-wei': { 天覆: heavensCover, 遗志: inheritedWill },
   // Quiet Growth, Keep the Realm: Jiang Wan and Fei Yi are new to Kingdom Wars (Identity has no such General).
   'jiang-wan-and-fei-yi': { 生息: quietGrowth, 守成: keepTheRealm },
+  // Sneak Attack: it bars a colour (Identity's cuts max HP). Horsemanship is unchanged (cleared wording).
+  'ma-dai': { 潜袭: sneakAttack },
 };

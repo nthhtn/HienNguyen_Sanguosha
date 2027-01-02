@@ -262,6 +262,7 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:extortion': 'Instead of drawing, take 1 card from every other player',
   'kingdomWars:passion': 'Draw 1 card',
   'kingdomWars:eagles-flight': 'Raise or lower the number of your card by 3',
+  'kingdomWars:sneak-attack': 'Judge, then choose a player at distance 1: this turn they cannot use or play hand cards of that colour',
   'kingdomWars:fallen-soul': 'This turn, you have Heroic Demeanor and Heroic Spirit',
   'kingdomWars:pierce-the-heart': 'Prevent the damage; the target discards all Equipment and loses 1 HP, or removes their Deputy General',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
@@ -456,6 +457,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   lament: { prompt: 'Choose cards to discard', confirm: 'Discard' },
   'direct-instruction': { prompt: 'Choose an Equipment card to place', confirm: 'Place' },
   instigate: { prompt: 'Choose a seat to play a Slash at you', confirm: 'Choose' },
+  'kingdomWars:sneak-attack': { prompt: 'Choose a player at distance 1', confirm: 'Choose' },
 };
 
 export function selectionText(abilityId: string, locale = 'en'): { prompt: string; confirm: string; cancel?: string } | null {
@@ -739,6 +741,10 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
     red: '{owner} takes the card and may play black hand cards as Duel this turn',
     black: '{owner} takes the card and may play red hand cards as Duel this turn',
   },
+  'kingdomWars:sneak-attack': {
+    red: '{owner} chooses a player at distance 1, who cannot use or play red hand cards this turn',
+    black: '{owner} chooses a player at distance 1, who cannot use or play black hand cards this turn',
+  },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
   'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
   'expand-and-recover': { heal: '{seat} recovers 1 HP', draw: '{seat} draws as many cards as the damage' },
@@ -774,6 +780,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'lightning-strike': 'A spade deals 2 thunder damage.',
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
+  'kingdomWars:sneak-attack': 'Its colour decides which hand cards a player at distance 1 cannot use or play this turn.',
   'military-farm': 'Anything but a heart is stashed as a Farm.',
   'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
   'fighting-soul': 'A Peach or Peach Garden saves the judged seat. Anything else kills it.',

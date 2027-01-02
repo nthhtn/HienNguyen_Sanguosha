@@ -52,6 +52,17 @@ describe('SelectionDialog', () => {
     expect(close).toHaveBeenCalledWith({ ...template, ids: ['a', 'x'] });
   });
 
+  it('does not confirm a pick the engine bars', () => {
+    const { el, click } = render({ barred: [{ ids: ['a', 'b'], freedBy: ['x'] }] });
+    const disabled = () => (el.querySelector('button.confirm') as HTMLButtonElement).disabled;
+    click('[data-item-id="a"]');
+    click('[data-item-id="b"]');
+    expect(disabled()).toBe(true);
+    click('[data-item-id="b"]');
+    click('[data-item-id="x"]');
+    expect(disabled()).toBe(false);
+  });
+
   it('a picked item can be unpicked', () => {
     const { el, click } = render();
     click('[data-item-id="a"]');

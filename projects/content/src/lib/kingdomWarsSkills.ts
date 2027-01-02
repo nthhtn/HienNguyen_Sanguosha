@@ -24,6 +24,7 @@ export const CLEARED_WORDING: Readonly<Record<string, readonly string[]>> = {
   'jiang-wei': ['挑衅'],
   'liu-shan': ['享乐', '放权'],
   'ma-chao': ['马术', '铁骑'],
+  'ma-dai': ['马术'],
   'pang-tong': ['连环'],
   'zhu-rong': ['巨象'],
   'cao-cao': ['奸雄'],

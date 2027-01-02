@@ -10,6 +10,7 @@ import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
+import { BarredMark } from './barred-mark';
 import { SiegeMark } from './siege-mark';
 import { LordBadge } from './lord-badge';
 import { AvatarSkill } from './avatar-skills';
@@ -25,7 +26,7 @@ import { SpriteEffect } from './sprite-effect';
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, BarredMark, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -137,7 +138,13 @@ import { SpriteEffect } from './sprite-effect';
           }
           <span>{{ 'seat.hp' | t: { hp: seat().combinedHp, max: seat().maxCombinedHp } }}</span>
           <span class="hand-count" [attr.title]="'seat.handTitle' | t" [attr.aria-label]="'seat.handAria' | t: { n: handCount() }">
-            <mat-icon aria-hidden="true">style</mat-icon>{{ handCount() }}
+            <!-- The mark takes the icon's place, so the stats row does not wrap when a colour is barred. -->
+            @for (colour of barredColours(); track colour) {
+              <app-barred-mark [colour]="colour" />
+            } @empty {
+              <mat-icon aria-hidden="true">style</mat-icon>
+            }
+            {{ handCount() }}
           </span>
         </div>
       </section>
@@ -364,6 +371,8 @@ export class SeatTile {
   readonly bigKingdom = input(false);
   // Whether the seat is besieged, as content works it out.
   readonly besieged = input(false);
+  // The colours of hand cards the seat cannot use or play this turn, as the engine reads them.
+  readonly barredColours = input<readonly ('red' | 'black')[]>([]);
   // What the game has done to the seat's skills, as content works it out.
   readonly skillNotes = input<readonly SkillNote[]>([]);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).

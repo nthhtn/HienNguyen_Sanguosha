@@ -159,6 +159,11 @@ describe('describeSelection', () => {
     expect(describe2(sel)!.title).toBe('Amass');
   });
 
+  it('passes on the picks the engine refuses', () => {
+    const barred = [{ ids: ['p1'], freedBy: ['s2'] }];
+    expect(describe2(selection('serpent-spear', { eligibleIds: ['p1', 's2'], barred }))!.barred).toEqual(barred);
+  });
+
   it('Axe: choose 2 cards to discard, shown face up, with Cancel', () => {
     expect(describe2(selection('axe', { eligibleIds: ['p1', 's2'] }))).toEqual({
       title: 'Axe', prompt: 'Choose 2 cards to discard', confirmLabel: 'Discard', cancelLabel: 'Cancel', min: 2, max: 2,

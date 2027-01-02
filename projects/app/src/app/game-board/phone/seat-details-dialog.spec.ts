@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { colourBarredFlag } from 'engine';
 import type { CardInstance, CardZone, GameState, Seat } from 'engine';
 import { buildContentRegistry, generalDisplayData, strengthenedSkillText, generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
@@ -241,6 +242,12 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Face Down');
     expect(states).toContain('Chained');
     expect(states).toContain('Eliminated');
+  });
+
+  it('says which hand cards the player cannot use or play this turn', () => {
+    const s = state(revealed());
+    const { el } = render({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } } });
+    expect(el.querySelector('.states')!.textContent).toContain('Cannot use or play red hand cards this turn');
   });
 
   it('says Lured Away for a player away from the table (Lure Tiger)', () => {

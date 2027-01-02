@@ -227,7 +227,7 @@ describe('Kingdom Wars General art', () => {
       return [generalSkinUrl(kingdomWarsGeneralId(id))!.replace('/images/', ''), ...(voice ? [voice.slice(1)] : [])].filter((file) => !existsSync(join(__dirname, '../../assets', file)));
     });
     expect(missing).toEqual([]);
-    expect(pack.filter((id) => generalDeathVoiceUrl(kingdomWarsGeneralId(id)) === null).sort()).toEqual(['jiang-wan-and-fei-yi', 'lord-liu-bei', ...WITHOUT_ART].sort());
+    expect(pack.filter((id) => generalDeathVoiceUrl(kingdomWarsGeneralId(id)) === null).sort()).toEqual(['jiang-wan-and-fei-yi', 'lord-liu-bei', 'ma-dai', ...WITHOUT_ART].sort());
   });
 
   it('falls back to the placeholder for a General with no art', () => {

@@ -399,12 +399,47 @@
           "text": "After selecting a player as the target of your ATTACK 杀, you can make a judgement. If the result is red-suited, the target cannot respond to this ATTACK with DODGE 闪."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Ma Dai 马岱"
+      ],
       "differenceFromNormal": "The ability description of “Iron Calvary” has been changed from “cannot be evaded” to “cannot respond with DODGE.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ma-chao.html",
         "listedUnder": "shu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "ma-dai",
+      "name": "Ma Dai",
+      "nameZh": "马岱",
+      "force": "shu",
+      "title": "Takes Charge in Danger",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Horsemanship",
+          "nameZh": "马术",
+          "text": "Your distance calculated to other players is reduced by 1.",
+          "tag": "Enforced ability"
+        },
+        {
+          "name": "Sneak Attack",
+          "nameZh": "潜袭",
+          "text": "In your Start Phase, you may judge, then choose a player at distance 1 from you. This turn they cannot use or play hand cards of the result's colour."
+        }
+      ],
+      "synergisticPartners": [
+        "Ma Chao 马超"
+      ],
+      "differenceFromNormal": "Horsemanship is the same. Sneak Attack bars a colour of hand cards instead of lowering max HP.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-30"
       }
     },
     {

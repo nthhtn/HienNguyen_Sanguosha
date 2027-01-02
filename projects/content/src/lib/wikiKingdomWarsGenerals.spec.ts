@@ -465,3 +465,18 @@ describe('Sun Ce of the Momentum pack', () => {
     for (const id of ['zhou-yu', 'taishi-ci', 'da-qiao']) expect(generals.find((g) => g.id === id)!.partners).toContain('Sun Ce 孙策');
   });
 });
+
+describe('Ma Dai of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Ma Chao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('ma-dai');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const dai = generals.find((g) => g.id === 'ma-dai')!;
+    expect(dai).toMatchObject({
+      name: 'Ma Dai', title: 'Takes Charge in Danger', kingdom: 'Shu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true,
+      partners: ['Ma Chao 马超'],
+      differenceNote: 'Horsemanship is the same. Sneak Attack bars a colour of hand cards instead of lowering max HP.',
+    });
+    expect(dai.skills.map((s) => [s.name, s.status])).toEqual([['Horsemanship', 'worksAsIdentity'], ['Sneak Attack', 'worksAsKingdomWars']]);
+    expect(generals.find((g) => g.id === 'ma-chao')!.partners).toContain('Ma Dai 马岱');
+  });
+});

@@ -16,6 +16,7 @@ import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
+import { BarredMark } from '../barred-mark';
 import { SiegeMark } from '../siege-mark';
 import { LordBadge } from '../lord-badge';
 import { seatPortraitGeneralId } from '../lubu-form';
@@ -42,7 +43,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
 // opens Seat Details.
 @Component({
   selector: 'app-phone-seat-tile',
-  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [NgTemplateOutlet, MatIconModule, SpriteEffect, RoleBadge, BarredMark, BigKingdomCrown, SiegeMark, LordBadge, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <ng-template #body>
       <div class="name-row">
@@ -107,7 +108,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
             }
           </span>
         }
-        <span class="hand" [attr.aria-label]="'seat.handAria' | t: { n: handCount() }"><mat-icon aria-hidden="true">style</mat-icon>{{ handCount() }}</span>
+        <span class="hand" [attr.aria-label]="'seat.handAria' | t: { n: handCount() }">@for (colour of barredColours(); track colour) {<app-barred-mark [colour]="colour" />} @empty {<mat-icon aria-hidden="true">style</mat-icon>}{{ handCount() }}</span>
         @if (seat().chained) {
           <mat-icon class="chain-mark" [appTutorialAnchor]="anchor.chainBadge(seat().id)" role="img" [attr.aria-label]="'seat.chained' | t">link</mat-icon>
         }
@@ -193,6 +194,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
     .slim .name-row { padding: 1px 3px; }
     .hand { display: inline-flex; align-items: center; }
     .hand mat-icon { width: 14px; height: 14px; font-size: 14px; }
+    .hand app-barred-mark { width: 14px; height: 14px; border-width: 1px; }
     .chain-mark { margin-left: auto; width: 16px; height: 16px; font-size: 16px; color: #4a443d; }
     /* One column per slot, four or five; the row keeps its height when no slot holds a card. */
     .equipment { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-height: 18px; padding: 0 5px 4px; box-sizing: content-box; }
@@ -240,6 +242,7 @@ export class PhoneSeatTile {
   readonly isBot = input(false);
   readonly bigKingdom = input(false);
   readonly besieged = input(false);
+  readonly barredColours = input<readonly ('red' | 'black')[]>([]);
   // As SeatTile: away from the table until the end of the turn (Lure Tiger).
   readonly away = input(false);
   protected readonly lured = computed(() => this.away() && !this.seat().eliminated);

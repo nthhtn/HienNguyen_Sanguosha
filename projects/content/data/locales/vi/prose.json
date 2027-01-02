@@ -75,6 +75,7 @@
     "kingdomWars:extortion": "Thay vì rút bài, lấy một lá bài của mỗi người chơi khác",
     "kingdomWars:passion": "Rút 1 lá bài",
     "kingdomWars:eagles-flight": "Tăng hoặc giảm 3 số của lá bài của bạn",
+    "kingdomWars:sneak-attack": "Phán xét, rồi chọn một người có khoảng cách 1: người đó không thể dùng hoặc đánh bài trên tay cùng màu với kết quả trong lượt này",
     "kingdomWars:fallen-soul": "Trong lượt này, bạn có Anh tư và Anh hồn",
     "kingdomWars:pierce-the-heart": "Ngăn sát thương; mục tiêu bỏ mọi trang bị rồi mất 1 Sinh lực, hoặc loại bỏ Phó tướng",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
@@ -475,6 +476,10 @@
     "feign-innocence": {
       "prompt": "Chọn người hoặc lá bài để bỏ",
       "confirm": "Chọn"
+    },
+    "kingdomWars:sneak-attack": {
+      "prompt": "Chọn một người có khoảng cách 1",
+      "confirm": "Chọn"
     }
   },
   "seatPick": {
@@ -754,6 +759,10 @@
       "red": "{owner} nhận lá bài và có thể đánh bài đen trên tay làm Quyết Đấu trong lượt này",
       "black": "{owner} nhận lá bài và có thể đánh bài đỏ trên tay làm Quyết Đấu trong lượt này"
     },
+    "kingdomWars:sneak-attack": {
+      "red": "{owner} chọn một người có khoảng cách 1; người đó không thể dùng hoặc đánh bài đỏ trên tay trong lượt này",
+      "black": "{owner} chọn một người có khoảng cách 1; người đó không thể dùng hoặc đánh bài đen trên tay trong lượt này"
+    },
     "military-farm": {
       "farm": "{owner} cất lá bài làm Điền",
       "discard": "Lá bài bị bỏ"
@@ -806,6 +815,7 @@
     "lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "kingdomWars:lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
+    "kingdomWars:sneak-attack": "Màu của lá bài quyết định một người có khoảng cách 1 không thể dùng hoặc đánh bài trên tay màu nào trong lượt này.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
     "expand-and-recover": "Đỏ: hồi 1 Sinh lực; đen: rút số lá bằng lượng sát thương.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",

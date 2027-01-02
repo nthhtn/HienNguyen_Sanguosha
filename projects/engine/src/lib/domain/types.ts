@@ -314,6 +314,12 @@ export interface ChoiceOption {
   disabled?: true;
 }
 
+// Cards used together as one: one of `ids` needs one of `freedBy`, a card of another colour, beside it.
+export interface BarredPicks {
+  ids: string[];
+  freedBy: string[];
+}
+
 // A seat picking cards or seats (Axe's 2 cards, Sky Scorcher's extra targets,
 // Serpent Spear's 2 hand cards). Pauses the queue like a response window or a
 // choice, and may be open over a response window (Serpent Spear answering).
@@ -327,6 +333,8 @@ export interface PendingSelection {
   eligibleIds: string[];
   // Picks must share a suit.
   sameSuit?: true;
+  // Cards that may be picked only with one that frees them (picksBarred). For the chooser's eyes: they tell of its hand.
+  barred?: BarredPicks[];
   min: number;
   max: number;
   // What the picks lead to.

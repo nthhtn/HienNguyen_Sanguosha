@@ -86,6 +86,17 @@ describe('PhoneSeatTile', () => {
     expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
   });
 
+  it('shows a barred colour in place of the hand icon, named, and the count still', () => {
+    for (const [colour, label] of [['red', 'Cannot use or play red hand cards this turn'], ['black', 'Cannot use or play black hand cards this turn']]) {
+      const hand = render(testSeat('seat-3', 3), { barredColours: [colour] }).querySelector('.hand')!;
+      const mark = hand.querySelector('.barred-mark')!;
+      expect([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title'), hand.querySelector('mat-icon')]).toEqual(['img', label, label, null]);
+      expect(hand.textContent).toMatch(/\d/);
+    }
+    const plain = render(testSeat('seat-3', 3)).querySelector('.hand')!;
+    expect([plain.querySelector('.barred-mark'), plain.querySelector('mat-icon')]).toEqual([null, expect.anything()]);
+  });
+
   it('crowns a seat of a big Kingdom beside its name, and no other', () => {
     const crown = render(testSeat('seat-3', 3), { bigKingdom: true }).querySelector('.name-row .big-kingdom')!;
     expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');

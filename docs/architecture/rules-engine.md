@@ -446,7 +446,8 @@ Instead it carries **plain data describing what happens next**:
 - A `ChoiceOption` carries `effects`, queued at the front when it is picked.
 - A `PendingSelection.then` is a `SelectionContinuation`: "discard the picked
   cards", "use them as a Sha", or "queue this skill step with the picked ids
-  added to its data".
+  added to its data". `barred` lists picks the engine refuses together, for the
+  chooser's eyes only.
 - `CardStepEffect` and `SkillStepEffect` name a step of a card or skill
   (`'sha-shan'`, `'compete-user'`) and carry its data. The card's or skill's
   `onStep` is looked up in the registry when the step comes up.

@@ -1,4 +1,4 @@
-import { abilityUseKey, isInPlay, pickAllows, skillsInPlay } from 'engine';
+import { abilityUseKey, isInPlay, pickAllows, skillsInPlay, picksBarred } from 'engine';
 import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
@@ -124,9 +124,16 @@ export function equipmentForAllies(view: GameState, me: Seat, registry: ContentR
 }
 
 // The first `selection.min` of `ordered` (eligible ids, best first) that the
-// selection accepts: for a same-suit pick, the first suit with enough cards.
-export function fillSelection(view: GameState, selection: PendingSelection, ordered: readonly string[]): string[] {
-  if (!selection.sameSuit) return ordered.slice(0, selection.min);
+// selection accepts: for a same-suit pick, the first suit with enough cards; when those break a bar (picksBarred), the last
+// of them makes way for the first one that frees them.
+export function fillSelection(view: GameState, selection: Pick<PendingSelection, 'min' | 'sameSuit' | 'barred'>, ordered: readonly string[]): string[] {
+  if (!selection.sameSuit) {
+    const first = ordered.slice(0, selection.min);
+    if (!picksBarred(selection, first)) return first;
+    const kept = first.slice(0, -1);
+    const freeing = ordered.find((id) => !first.includes(id) && !picksBarred(selection, [...kept, id]));
+    return freeing ? [...kept, freeing] : first;
+  }
   const suitOf = (id: string) => view.zones.flatMap((z) => z.cards).find((c) => c.instanceId === id)?.suit;
   for (const id of ordered) {
     const group = ordered.filter((other) => suitOf(other) === suitOf(id));

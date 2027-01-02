@@ -8,6 +8,7 @@ import { violentTyrantOutcome } from './generals/forest';
 import { colourFor } from './shared/suits';
 import { fightingSoulOutcome } from './generals/wind';
 import { lamentOutcome, militaryFarmOutcome } from './generals/mountain';
+import { sneakAttackColour } from './generals/kingdom-wars-shu';
 import { ironCavalryOutcome } from './generals/shu';
 import { lightningStrikeOutcome } from './generals/wind';
 import { riverGoddessOutcome, unyieldingOutcome } from './generals/wei';
@@ -72,6 +73,8 @@ const PRESENTATION: Record<string, Record<string, JudgmentPresentation>> = {
   'lightning-strike': LIGHTNING_STRIKE,
   'kingdomWars:lightning-strike': LIGHTNING_STRIKE,
   'dueling-heroes': { red: neutral, black: neutral },
+  // Either colour may hit the target or miss it, and it is not picked yet.
+  'kingdomWars:sneak-attack': { red: neutral, black: neutral },
   'military-farm': { farm: good(), discard: bad() },
   'violent-tyrant': { heal: good(), nothing: bad() },
   'expand-and-recover': { heal: good(), draw: good() },
@@ -120,6 +123,7 @@ const READERS: Record<string, Decide> = {
   'lightning-strike': (state, view, registry) => ({ key: lightningStrikeOutcome(state, view.seatId, view.card, registry) }),
   // Kingdom Wars Lightning Strike judges and strikes as Identity's; only who he may pick differs.
   'kingdomWars:lightning-strike': (state, view, registry) => ({ key: lightningStrikeOutcome(state, view.seatId, view.card, registry) }),
+  'kingdomWars:sneak-attack': (state, view, registry) => ({ key: sneakAttackColour(state, view.seatId, view.card, registry) }),
   'dueling-heroes': (state, view, registry) => ({ key: duelingHeroesOutcome(state, view.seatId, view.card, registry) }),
   'military-farm': (state, view, registry) => ({ key: militaryFarmOutcome(state, view.seatId, view.card, registry) }),
   'expand-and-recover': (state, view, registry) => ({ key: colourFor(state, view.seatId, view.card, registry) === 'red' ? 'heal' : 'draw' }),

@@ -518,7 +518,27 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Mã Đại"
+    ]
+  },
+  "ma-dai": {
+    "name": "Mã Đại",
+    "title": "Lâm nguy thụ mệnh",
+    "skills": {
+      "horsemanship": {
+        "name": "Mã thuật",
+        "text": "Khoảng cách của bạn tính đến người chơi khác giảm 1."
+      },
+      "sneak-attack": {
+        "name": "Tiềm tập",
+        "text": "Vào giai đoạn bắt đầu, bạn có thể phán xét, rồi chọn một người có khoảng cách 1 tính từ bạn. Người đó không thể dùng hoặc đánh bài trên tay cùng màu với kết quả trong lượt này."
+      }
+    },
+    "differenceNote": "Mã thuật giữ nguyên. Tiềm tập cấm một màu bài trên tay thay vì giảm Sinh lực tối đa.",
+    "partners": [
+      "Mã Siêu"
+    ]
   },
   "meng-huo": {
     "name": "Mạnh Hoạch",

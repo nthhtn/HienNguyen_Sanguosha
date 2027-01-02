@@ -253,7 +253,11 @@ function hideCardIds<T>(value: T, hidden: ReadonlySet<string>): T {
 // such id in what the picks or a Cancel lead to either (the card a skill has already chosen).
 function redactPendingSelection(selection: PendingSelection, viewerSeatId: string, hidden: ReadonlySet<string>): PendingSelection {
   const masked = maskHiddenCards(selection, hidden);
-  if (selection.seatId !== viewerSeatId) return hideCardIds(masked, hidden);
+  if (selection.seatId !== viewerSeatId) {
+    // That there are bars at all would tell that it holds a barred card.
+    const { barred: _bars, ...rest } = masked;
+    return hideCardIds(rest, hidden);
+  }
   return { ...masked, eligibleIds: masked.eligibleIds.filter((id) => !hidden.has(id)) };
 }
 

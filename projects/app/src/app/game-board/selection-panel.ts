@@ -1,11 +1,11 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Action } from 'engine';
+import { Action, picksBarred } from 'engine';
 import { SelectionDescription } from './ability-description';
 import { PlayingCard } from './playing-card';
 import { SeatPortrait } from './seat-portrait';
 
-// Picking cards or seats for an ability. Confirms between min and max picks; Cancel when it may be. The
+// Picking cards or seats for an ability. Confirms between min and max picks the engine takes together; Cancel when it may be. The
 // content of the Selection dialog, and of the decision area of the Judgment popup. It offers only the
 // engine's own actions: the SelectAction filled with the picks, or the cancel the engine offered.
 @Component({
@@ -81,7 +81,7 @@ export class SelectionPanel {
   readonly chosen = output<Action>();
 
   protected readonly picked = signal<string[]>([]);
-  protected readonly ready = computed(() => this.picked().length >= this.description().min && this.picked().length <= this.description().max);
+  protected readonly ready = computed(() => this.picked().length >= this.description().min && this.picked().length <= this.description().max && !picksBarred(this.description(), this.picked()));
 
   protected isPicked(id: string): boolean {
     return this.picked().includes(id);

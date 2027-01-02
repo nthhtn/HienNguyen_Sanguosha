@@ -1,4 +1,4 @@
-import { AbilityOwner, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, Turn, UsedCard, WuxieSubject } from '../domain/types';
+import { AbilityOwner, CardInstance, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, Turn, UsedCard, WuxieSubject } from '../domain/types';
 import { queueFront } from './queue';
 import { toolKeyOf } from '../domain/usedCard';
 import { nextInt } from '../rng/rng';
@@ -754,12 +754,14 @@ export function applyReduceMaxHp(state: GameState, effect: Extract<Effect, { kin
 // only while it holds a rescue card; eliminated when no one is left to ask.
 // `mayRescue`: whether a seat with no usable rescue card could still answer
 // with one (a conversion into a Peach); the pipeline supplies it, since it
-// needs the registry. `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
+// needs the registry, and so `cardBarred`: whether a seat may not use a card of its hand this turn.
+// `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
 export function applyDying(
   state: GameState,
   effect: Extract<Effect, { kind: 'DyingEffect' }>,
   mayRescue?: (seatId: string) => boolean,
-  onUnsavedDeath?: UnsavedDeathHook
+  onUnsavedDeath?: UnsavedDeathHook,
+  cardBarred?: (seatId: string, card: CardInstance) => boolean
 ): ApplyResult {
   const seat = state.seats.find((s) => s.id === effect.seatId);
   if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
@@ -774,7 +776,7 @@ export function applyDying(
 
   // Other seats are asked only while they hold a card that may save someone else.
   const holdsRescue = (seatId: string) =>
-    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
+    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId) && !cardBarred?.(seatId, c)) || !!mayRescue?.(seatId);
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
   // A rescue is a card at the dying seat: none reaches a seat away from the table, and such a seat uses none.
   const index = isAway(state, seat.id) ? -1 : effect.order.findIndex((id) => isLiving(id) && !isAway(state, id) && (id === seat.id || holdsRescue(id)));

@@ -546,6 +546,8 @@ export function actionHistory(
           action(tr(event.outcome === 'silenced-main' ? 'history.silencedMain' : 'history.silencedDeputy', { target: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'hand-limit-lowered' && event.targetSeatId) {
           action(tr('history.handLimitLowered', { player: name(event.targetSeatId) }));
+        } else if ((event.outcome === 'red-barred' || event.outcome === 'black-barred') && event.targetSeatId) {
+          action(tr(event.outcome === 'red-barred' ? 'history.redBarred' : 'history.blackBarred', { player: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'must-discard-equipment' && event.targetSeatId) {
           action(tr('history.mustDiscardEquipment', { player: name(event.targetSeatId), ability }));
         } else if (event.outcome === 'new-form') {

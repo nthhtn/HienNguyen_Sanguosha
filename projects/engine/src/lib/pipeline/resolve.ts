@@ -15,8 +15,9 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playBarred, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { playableCards } from '../rules/usableCards';
+import { barredPicks, handCardBarred } from '../rules/barredCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
 import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
@@ -438,7 +439,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'
-            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx))
+            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx), (seatId, card) => handCardBarred(state, seatId, card, ctx.registry))
             : current.kind === 'ReduceMaxHpEffect'
             ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
@@ -805,6 +806,9 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (!targetsAllowed(state, action.seatId, action.cardInstanceId, cardInHand.definitionId, action.targets, ctx.registry)) {
         throw new Error(`Card ${cardInHand.definitionId} cannot be played with those targets`);
       }
+      if (playBarred(state, action.seatId, cardInHand, action.targets, ctx.registry)) {
+        throw new Error(`Card ${cardInHand.definitionId} cannot be played as itself now`);
+      }
       return useCard(state, action.seatId, usedCardOf(cardInHand, ctx.registry), { targets: action.targets, counted: true }, ctx);
     }
 
@@ -971,16 +975,19 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         const usedNow = useCard(state, action.seatId, made, { targets: action.targets, counted: !action.pendingResponseId, ...(pending ? { respondTo: pending } : {}) }, ctx);
         return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId, owned.owner) ?? [])]), events: usedNow.events };
       }
+      // A play may only use cards whose leaving keeps its targets legal.
+      const eligible = action.pendingResponseId ? conversionCards(state, action.seatId, owned.conversion, ctx.registry) : playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry);
+      const barred = barredPicks(state, action.seatId, eligible, ctx.registry);
       const selection: PendingSelection = {
         id: `convert-${owned.conversion.id}-${action.seatId}-${state.log.length}`,
         seatId: action.seatId,
         reason: { kind: 'ability', owner: owned.owner, abilityId: owned.abilityId },
         of: 'cards',
-        // A play may only use cards whose leaving keeps its targets legal.
-        eligibleIds: (action.pendingResponseId ? conversionCards(state, action.seatId, owned.conversion, ctx.registry) : playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry)).map((c) => c.instanceId),
+        eligibleIds: eligible.map((c) => c.instanceId),
         min: cardCount,
         max: cardCount,
         ...(owned.conversion.sameSuit ? { sameSuit: true as const } : {}),
+        ...(barred.length > 0 ? { barred } : {}),
         then: {
           kind: 'use-card',
           as: owned.conversion.as,

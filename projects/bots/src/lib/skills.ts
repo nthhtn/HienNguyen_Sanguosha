@@ -1,10 +1,10 @@
 import { baseSkillId, canBeChained, COMPETE_SHIFTS, competeAsked, equipSlotOf, isStrengthened, shiftedRank, strengthenedSkillIds, wouldStop } from 'content';
 import type { CompeteShift } from 'content';
 import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment, PendingChoice, PendingSelection, Seat, CardPlayedEvent, Target } from 'engine';
-import { cardsNeeded, colourOf, conversionCards, conversionsOf, findSkill, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
+import { barredPicks, cardsNeeded, colourOf, conversionCards, conversionsOf, findSkill, handCardBarred, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { generalDanger } from './danger';
-import { definitionIdOf, equipmentForAllies, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
+import { definitionIdOf, equipmentForAllies, fillSelection, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { HARMFUL_TOOLS } from './responses';
 import { wantsWind, windChoice, windSelection } from './wind';
@@ -198,6 +198,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:quiet-respect': // the best 2 of 4 cards instead of the first 2
     case 'kingdomWars:palace-revolt': // 3 free cards
     case 'kingdomWars:passion': // a free card
+    case 'kingdomWars:sneak-attack': // costs nothing (the player is picked next)
     case 'kingdomWars:fallen-soul': // two skills for the turn
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
@@ -321,7 +322,7 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
       return harmable(target) && target.combinedHp <= 2;
     // Stirring Edict: when his own Peaches and Wine, at 1 HP each, can't bring him above 0 HP.
     case 'kingdomWars:stirring-edict':
-      return me.combinedHp + usableHandCards(view, me.id).filter((c) => c.definitionId === 'peach' || c.definitionId === 'wine').length <= 0;
+      return me.combinedHp + usableHandCards(view, me.id).filter((c) => (c.definitionId === 'peach' || c.definitionId === 'wine') && !handCardBarred(view, me.id, c, registry)).length <= 0;
     // Guardian Aid: only to equip an ally, from the hand.
     case 'kingdomWars:guardian-aid':
       return equipmentForAllies(view, me, registry).length > 0;
@@ -646,6 +647,13 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
     case 'kingdomWars:noble-candour': {
       const foe = candourTarget(view, me, eligible, rank);
       return foe ? [foe.id] : 'cancel';
+    }
+    // Sneak Attack must take someone: the foe it would rather attack, else any other foe, else the ally with the fewest hand cards.
+    case 'kingdomWars:sneak-attack': {
+      const seats = eligible.map((id) => view.seats.find((s) => s.id === id)!).filter(Boolean);
+      const foes = seats.filter((s) => !isAlly(me, s, view));
+      const fewest = [...(foes.length > 0 ? foes : seats)].sort((a, b) => handSize(view, a) - handSize(view, b) || a.index - b.index)[0];
+      return [(rankHarmTargets(view, me, foes.map((s) => s.id), rank, lowestHpFirst)[0] ?? fewest).id];
     }
     // Shared Shackles: a foe.
     case 'kingdomWars:shared-shackles': {
@@ -1310,9 +1318,10 @@ export function conversionSpare(view: GameState, me: Seat, action: UseConversion
     const truthful = conversionCards(view, me.id, owned.conversion, registry).some((c) => c.definitionId === owned.conversion.as);
     return truthful || handCards(view, me).length > 4;
   }
-  const usable = conversionCards(view, me.id, owned.conversion, registry).map((c) => c.instanceId);
+  const from = conversionCards(view, me.id, owned.conversion, registry);
+  const usable = from.map((c) => c.instanceId);
   if (takesAnyCard(view, me, action, registry)) return anyCardForSha(view, me, usable, action.pendingResponseId ? null : action.targets, registry) !== undefined;
-  const cards = leastUseful(view, registry, usable).slice(0, needed);
+  const cards = fillSelection(view, { min: needed, barred: barredPicks(view, me.id, from, registry) }, leastUseful(view, registry, usable));
   return cards.length === needed && !cards.some((id) => definitionIdOf(view, id) === 'peach');
 }
 

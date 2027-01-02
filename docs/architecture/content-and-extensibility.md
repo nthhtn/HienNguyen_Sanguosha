@@ -143,6 +143,7 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
   - **`canBeChained`** (`shared/abilities.ts`): In play, not chained yet, and no `refusesChain` modifier of its own (Iron Armor).
   - **`competeShift`, `competeAsked`** (`shared/compete.ts`): A skill that changes its owner's Compete number, and both shown cards while it decides, for the app's words and the bots (Eagle's Flight).
   - **`shaBarsReveals`** (`cards/sha.ts`): Whether a Sha keeps its targets from revealing a General, for a skill that asks before the Sha's own block is set (Passion).
+  - **`handCardBarred`, `colourBarredFlag`** (engine, `rules/barredCards.ts`): A colour of hand cards a seat cannot use or play this turn (Sneak Attack). A card or skill that uses a hand card outside the play, answer and conversion actions must ask `handCardBarred` itself.
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.

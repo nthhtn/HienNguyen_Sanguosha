@@ -104,6 +104,8 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:passion',
   'kingdomWars:eagles-flight',
   'kingdomWars:fallen-soul',
+  // Ma Dai's Sneak Attack shares only its name with Identity's.
+  'kingdomWars:sneak-attack',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

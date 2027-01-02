@@ -1,4 +1,4 @@
-import { Action, CardInstance, ContentRegistry, GameState, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
+import { Action, BarredPicks, CardInstance, ContentRegistry, GameState, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
 import { abilityHint, cardDisplayData, generalDisplayData, selectionText, stepSelectionText, strengthenedSkillIds } from 'content';
 import { describeCompeteCards } from './compete-cards';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
@@ -88,6 +88,8 @@ export interface SelectionDescription {
   min: number;
   max: number;
   items: SelectionItem[];
+  // Picks the engine refuses (PendingSelection.barred).
+  barred?: BarredPicks[];
   // The engine's SelectAction, to be filled with the picked ids.
   template: SelectAction;
   cancel: Action | null;
@@ -157,6 +159,7 @@ export function describeSelection(state: GameState, viewerSeatId: string, legal:
     min: selection.min,
     max: selection.max,
     items,
+    ...(selection.barred ? { barred: selection.barred } : {}),
     template,
     cancel: legal.find((a) => a.kind === 'CancelSelectionAction') ?? null,
   };

@@ -1,6 +1,7 @@
 import type { Action, CardInstance, Effect, GameState, PendingChoice, PendingSelection } from 'engine';
-import { advanceToDecision, getLegalActions } from 'engine';
-import { fillPick, leastUseful, weakestFirst } from './helpers';
+import { advanceToDecision, colourBarredFlag, getLegalActions } from 'engine';
+import { playableSha } from './exposure';
+import { fillPick, fillSelection, leastUseful, weakestFirst } from './helpers';
 import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
@@ -1269,5 +1270,57 @@ describe('Kingdom Wars Sun Ce', () => {
 
   it('decides the same while face down', () => {
     expect([chosen(competing(7, 10, { hidden: true })), chosen(competing(6, 10, { hidden: true }))]).toEqual(['rank-up', 'decline']);
+  });
+});
+
+describe('Kingdom Wars Ma Dai', () => {
+  const sneak = 'kingdomWars:sneak-attack';
+  const DAI = 'kingdomWars:ma-dai';
+  const picking = (eligibleIds: string[], o: Parameters<typeof table>[1] = {}, cards: Record<string, CardInstance[]> = {}): GameState => {
+    const owner = general('seat-a', sneak);
+    return {
+      ...table(cards, { generals: { 'seat-a': [DAI, 'filler-meng-huo'] }, ...o }),
+      pendingSelection: { id: 'p', seatId: 'seat-a', reason: { kind: 'ability', owner, abilityId: sneak }, of: 'seats', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner, step: 'picked', data: { colour: 'red' } } } },
+    };
+  };
+  const target = (s: GameState) => (decide(s) as Extract<Action, { kind: 'SelectAction' }>).ids;
+
+  it('always judges, and bars the foe it would attack first', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': [DAI, 'filler-meng-huo'] } }), sneak)))).toBe('use');
+    const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Wei' } as const;
+    expect(target(picking(['seat-b', 'seat-c', 'seat-d'], { kingdoms, hp: { 'seat-d': 1 } }))).toEqual(['seat-d']);
+  });
+
+  it('with only allies near it takes the one with the fewest hand cards', () => {
+    const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Shu' } as const;
+    expect(target(picking(['seat-b', 'seat-d'], { kingdoms }, { 'seat-b:hand': [card('x', 'shan'), card('y', 'shan')], 'seat-d:hand': [card('z', 'shan')] }))).toEqual(['seat-d']);
+  });
+
+  describe('a bot whose red hand cards are barred', () => {
+    const barred = (s: GameState): GameState => ({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-a', 'red')]: true } } });
+    const spear = [card('sp', 'serpent-spear', 'spade', 12)];
+
+    it('fills a two-card pick with a pair the bar allows', () => {
+      const sel = { min: 2, barred: [{ ids: ['r1', 'r2'], freedBy: ['b1'] }] };
+      expect([fillSelection(table(), sel, ['r1', 'r2', 'b1']), fillSelection(table(), sel, ['r1', 'b1', 'r2']), fillSelection(table(), { min: 2 }, ['r1', 'r2'])]).toEqual([['r1', 'b1'], ['r1', 'b1'], ['r1', 'r2']]);
+    });
+
+    it('uses Serpent Spear with such a pair, and not when that costs a Peach', () => {
+      const s = (free: string) => barred(table({ 'seat-a:hand': [card('r1', 'di-lu', 'heart'), card('r2', 'di-lu', 'heart'), card('b1', free, 'spade')], 'seat-a:equip': spear }));
+      const spare = (x: GameState) => {
+        const use = getLegalActions(x, 'seat-a', registry).find((a): a is Extract<Action, { kind: 'UseConversionAction' }> => a.kind === 'UseConversionAction')!;
+        return conversionSpare(x, x.seats[0], use, registry);
+      };
+      expect([spare(s('di-lu')), spare(s('peach'))]).toEqual([true, false]);
+      const use = getLegalActions(s('di-lu'), 'seat-a', registry).find((a) => a.kind === 'UseConversionAction')!;
+      const open = act(s('di-lu'), use);
+      expect(act(open, decide(open)).pendingSelection ?? null).toBeNull();
+    });
+
+    it('counts only the Sha it may play', () => {
+      const hand = [card('r1', 'sha', 'heart'), card('b1', 'sha', 'spade')];
+      const s = table({ 'seat-a:hand': hand });
+      expect([barred(s), s].map((x) => playableSha(x, x.seats[0], registry))).toEqual([1, 2]);
+    });
   });
 });

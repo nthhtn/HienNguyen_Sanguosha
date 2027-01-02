@@ -203,6 +203,9 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'zhang-ren', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'], firstSeed: 68 },
     { name: 'sun-ce', slot: 'main', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'heavens-justice'] },
     { name: 'sun-ce', slot: 'deputy', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'kingdomWars:fallen-soul', 'brave-gesture', 'brave-spirit'] },
+    // Beside Ma Chao others are 2 closer, so someone is always near enough.
+    { name: 'ma-dai', slot: 'main', partner: 'ma-chao', skills: ['kingdomWars:sneak-attack', 'iron-cavalry'], outcomes: ['red-barred', 'black-barred'] },
+    { name: 'ma-dai', slot: 'deputy', partner: 'zhao-yun', skills: ['kingdomWars:sneak-attack'], outcomes: ['red-barred', 'black-barred'] },
   ];
   const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 
