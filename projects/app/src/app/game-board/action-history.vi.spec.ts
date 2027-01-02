@@ -310,3 +310,10 @@ describe('seats without a player name', () => {
     expect(texts()).toEqual(['Seat 0 used Peach (Q ♥)']);
   });
 });
+
+it('tells that a General was removed, with and without the skill that did it', () => {
+  const viTr = makeTranslator(vi, 'vi');
+  const removed: EngineEvent = { kind: 'GeneralRemovedEvent', seatId: 'seat-0', slot: 'deputy', generalId: 'kingdomWars:zhang-liao' };
+  expect(textsOf([removed], viTr)).toEqual(['Tướng Trương Liêu của Người chơi 0 bị loại bỏ']);
+  expect(textsOf([{ ...removed, abilityId: 'fighting-saint' }], viTr)[0]).toMatch(/^Tướng Trương Liêu của Người chơi 0 bị loại bỏ bởi \S/);
+});

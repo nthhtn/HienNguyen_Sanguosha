@@ -159,6 +159,12 @@ describe('Guozhan setup and deal', () => {
     expect(createGame(guozhanMode, withStandIns(40), SEATS_8, 7, rules)).toEqual(createGame(guozhanMode, registry, SEATS_8, 7, rules));
   });
 
+  it('deals the same game whether or not the registry holds the Soldiers', () => {
+    const rules = { deck: 'kingdomWars' };
+    const without = { ...registry, generals: new Map([...registry.generals].filter(([, g]) => !g.soldier)) };
+    expect(createGame(guozhanMode, registry, SEATS_8, 7, rules)).toEqual(createGame(guozhanMode, without, SEATS_8, 7, rules));
+  });
+
   it('counts a ticked pack’s Generals for the seat limit', () => {
     // 50 base Generals seat 10. Ten more, all in the pack, seat 12.
     const reg = kw(50);

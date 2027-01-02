@@ -1,4 +1,4 @@
-import { Action, CardInstance, ContentRegistry, GameState, PendingSelection, SeatGenerals } from 'engine';
+import { Action, CardInstance, ContentRegistry, GameState, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
 import { abilityHint, cardDisplayData, generalDisplayData, selectionText, stepSelectionText, strengthenedSkillIds } from 'content';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
 import type { Force } from '../labels';
@@ -40,7 +40,8 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const target = targetSeatId && targetSeatId !== viewerSeatId ? seatName(state.players, targetSeatId, tr) : null;
   const shows = choice.options.find((o) => o.id === 'use')?.shows;
   const reveals = shows?.kind === 'use' && !!shows.reveals;
-  const generalId = owner.kind === 'general' ? (state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot]?.generalDefinitionId ?? null) : null;
+  const general = owner.kind === 'general' ? state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot] : undefined;
+  const generalId = general ? printedGeneralId(general) : null;
   const generalName = generalId ? (generalDisplayData(generalId, localeOf(tr))?.name ?? generalDisplayName(generalId, tr)) : null;
   const strengthened = !!registry && owner.kind === 'general' && strengthenedSkillIds(state, owner.seatId, registry).includes(abilityId);
   const hint = abilityHint(abilityId, localeOf(tr), strengthened);

@@ -1,4 +1,4 @@
-import { CardInstance, EngineEvent, GameState, Seat, isFaceUpZone } from 'engine';
+import { CardInstance, EngineEvent, GameState, GeneralInstance, Seat, SeatGenerals, generalSlots, isFaceUpZone } from 'engine';
 
 type FoldDefinition<E extends EngineEvent> = (state: GameState, event: E, target: GameState) => GameState;
 
@@ -39,7 +39,7 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
   },
   // A Lord's reveal also shows his Kingdom, which he is never outside of, and adds what replacing the General gave in HP.
   GeneralRevealedEvent: (state, e, target) => {
-    const shown = copyGenerals(state, e.seatId, target);
+    const shown = copyGenerals(state, e.seatId, target, e.slot);
     if (!e.lord) return shown;
     const { hpChange = 0 } = e;
     return updateSeat(shown, e.seatId, (s) => ({
@@ -47,6 +47,11 @@ export const FOLDS: { [K in EngineEvent['kind']]?: FoldDefinition<Extract<Engine
     }));
   },
   GeneralHiddenEvent: (state, e, target) => copyGenerals(state, e.seatId, target),
+  // The Soldier takes the removed General's place at this beat, and only there.
+  GeneralRemovedEvent: (state, e, target) => {
+    const soldier = target.seats.find((s) => s.id === e.seatId)?.generals?.[e.slot];
+    return soldier === undefined ? state : updateSeat(state, e.seatId, (s) => (s.generals ? { ...s, generals: { ...s.generals, [e.slot]: soldier } } : s));
+  },
   // The Kingdom comes with it, as a seat first shown moments before still reads hidden here.
   AllegianceChangedEvent: (state, e, target) => updateSeat(state, e.seatId, (s) => ({ ...s, kingdom: kingdomIn(target, s), allegiance: e.allegiance })),
   SkillLostEvent: (state, { seatId, slot, skillId }) =>
@@ -80,9 +85,21 @@ const changeHp = (state: GameState, seatId: string, delta: number): GameState =>
 // The seat's Kingdom in the latest state.
 const kingdomIn = (target: GameState, seat: Seat): Seat['kingdom'] => target.seats.find((s) => s.id === seat.id)?.kingdom ?? seat.kingdom;
 
-const copyGenerals = (state: GameState, seatId: string, target: GameState): GameState => {
-  const generals = target.seats.find((s) => s.id === seatId)?.generals;
-  return generals === undefined ? state : updateSeat(state, seatId, (s) => ({ ...s, generals }));
+// The seat's Generals as the latest state has them. A General removed there but not yet on the board stays until his own
+// GeneralRemovedEvent plays: `revealedSlot` turns him face up.
+const copyGenerals = (state: GameState, seatId: string, target: GameState, revealedSlot?: 'main' | 'deputy'): GameState => {
+  const latest = target.seats.find((s) => s.id === seatId)?.generals;
+  if (!latest) return state;
+  return updateSeat(state, seatId, (s) => {
+    const generals: SeatGenerals = { ...latest };
+    for (const slot of generalSlots(latest)) {
+      const removed = latest[slot]?.removed;
+      const shown: GeneralInstance | undefined = s.generals?.[slot];
+      if (!removed || !shown || shown.removed) continue;
+      generals[slot] = slot === revealedSlot ? { ...shown, generalDefinitionId: removed, revealed: true } : shown;
+    }
+    return { ...s, generals };
+  });
 };
 
 const copySeatStatus = (state: GameState, seatId: string, target: GameState): GameState => {

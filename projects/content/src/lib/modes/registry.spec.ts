@@ -31,8 +31,15 @@ describe('mode and content pack registries', () => {
     expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'formation'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
   });
 
-  it('exactly the Formation and God packs are held back from production', () => {
-    expect(Object.values(PACKS).filter((p) => !p.production).map((p) => p.id)).toEqual(['god', 'formation']);
+  it('the Momentum pack is a Kingdom Wars add-on of Guozhan, development only', () => {
+    const setup = { modeId: 'guozhan', contentPackIds: ['kingdomWars', 'strategicAdvantage', 'formation', 'momentum'] };
+    expect(checkRoomSetup(setup, dev)).toEqual({ ok: true });
+    expect(checkRoomSetup(setup, prod)).toEqual({ ok: false, reason: 'development_only' });
+    expect(checkRoomSetup({ modeId: 'guozhan', contentPackIds: ['identity', 'momentum'] }, dev)).toEqual({ ok: false, reason: 'pack_not_accepted' });
+  });
+
+  it('exactly the Formation, Momentum and God packs are held back from production', () => {
+    expect(Object.values(PACKS).filter((p) => !p.production).map((p) => p.id)).toEqual(['god', 'formation', 'momentum']);
     expect(Object.values(MODE_REGISTRATIONS).filter((m) => !m.production)).toEqual([]);
   });
 

@@ -7,6 +7,7 @@ import { kingdomWarsDifferenceNote, kingdomWarsGeneralRecords } from './kingdomW
 import { skillIdOf } from './skillId';
 import { baseSkillId, lookupWithBase } from './kingdomWarsBase';
 import { kingdomWarsGeneralId, baseGeneralId, isKingdomWarsGeneralId } from './generalIds';
+import { soldierName } from './soldiers';
 import viCards from '../../data/locales/vi/cards.json';
 import viKingdomWarsCards from '../../data/locales/vi/kingdom-wars-cards.json';
 import viPackCards from '../../data/locales/vi/pack-cards.json';
@@ -109,6 +110,8 @@ export type SkillLine = GeneralDisplayData['skills'][number];
 // raw content JSON. `inGame` is added by generalDisplayData (generalDisplay.ts), which needs the skill
 // registry; this file must not import it, since the General skills import this file.
 export function generalTextData(id: string, locale = 'en'): GeneralDisplayData | null {
+  const soldier = soldierName(id, locale);
+  if (soldier !== null) return { name: soldier, title: null, skills: [] };
   if (isKingdomWarsGeneralId(id)) {
     const kingdomWars = kingdomWarsGeneralDisplayData(baseGeneralId(id), locale);
     if (!kingdomWars) return null;

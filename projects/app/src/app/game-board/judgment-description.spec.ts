@@ -179,3 +179,10 @@ describe('keepsChainPopupOpen', () => {
     expect(keepsChainPopupOpen(null, false)).toBe(false);
   });
 });
+
+it('names the General whose skill it is after he was removed', () => {
+  const state = table(view(skillReader(), 'seat-0', card('j', 'club', 5), { data: { sourceSeatId: 'seat-1' } }));
+  const soldier = { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'xiahou-dun' };
+  const removed = { ...state, seats: state.seats.map((s) => (s.id === 'seat-0' ? { ...s, generals: { ...s.generals!, main: soldier } } : s)) };
+  expect(describeIt(removed)!.source).toMatchObject({ generalId: 'xiahou-dun', generalName: 'Xiahou Dun' });
+});

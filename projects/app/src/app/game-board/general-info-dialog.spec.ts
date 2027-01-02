@@ -163,3 +163,16 @@ describe('GeneralInfoDialog', () => {
     expect(render('guan-yu').querySelector('.not-in-game-hint')).toBeNull();
   });
 });
+
+it('shows a Soldier, and whom he stands in for', () => {
+  TestBed.configureTestingModule({
+    imports: [GeneralInfoDialog],
+    providers: [{ provide: MAT_DIALOG_DATA, useValue: { generalDefinitionId: 'kingdomWars:soldier-wei-male', removedGeneralId: 'kingdomWars:zhang-liao' } }],
+  });
+  const fixture = TestBed.createComponent(GeneralInfoDialog);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  expect(el.querySelector('h2')!.textContent!.trim()).toBe('Soldier');
+  expect(el.querySelector('.stands-in')!.textContent!.trim()).toBe('Stands in for Zhang Liao, who was removed.');
+  expect(el.textContent).toContain('No skills listed.');
+});

@@ -33,8 +33,12 @@ export type Effect =
   // `forAbilityId`: revealed to use that skill (the history names it).
   // `lord`: the Lord General that replaces it as it is revealed, and what that adds to the seat's max HP and HP.
   | { kind: 'RevealGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; forAbilityId?: string; lord?: { generalId: string; hpChange: number } }
-  // Turns a revealed General face down again (no-op when it already is, or for a Lord).
+  // Turns a revealed General face down again (no-op when it already is, or for a Lord or a Soldier).
   | { kind: 'HideGeneralEffect'; seatId: string; slot: 'main' | 'deputy' }
+  // Removes a face-up General: the Soldier of its Kingdom and gender takes its place (GeneralInstance.removed). HP, Kingdom,
+  // allegiance and gained skills stay. No-op for a Lord, a Soldier, an empty place or a seat out of play. Content reveals a
+  // face-down General first. Every seat may see this effect waiting: it says nothing about the General.
+  | { kind: 'RemoveGeneralEffect'; seatId: string; slot: 'main' | 'deputy'; abilityId?: string }
   // Changes the allegiance of a seat in play that has one already. Logs only a change.
   | { kind: 'SetAllegianceEffect'; seatId: string; allegiance: 'kingdom' | 'ambitionist' }
   // `source`: the seat that heals, when it is another seat (Fa Zheng's Grudge reads it). Never logged.
@@ -283,7 +287,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const generals = seat.generals;
       if (!generals) throw new Error(`Seat ${effect.seatId} has not chosen its generals yet`);
       const general = generals[effect.slot];
-      if (!general?.revealed || general.lord) return { state, events: [] };
+      if (!general?.revealed || general.lord || general.removed) return { state, events: [] };
       const seats = state.seats.map((s) =>
         s.id === effect.seatId ? { ...s, generals: { ...generals, [effect.slot]: { ...generals[effect.slot], revealed: false } } } : s
       );
@@ -652,6 +656,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       return { state: withToolCancellations(state, left), events: [] };
     }
     case 'SkillStepEffect':
+    case 'RemoveGeneralEffect':
     case 'FireSkillTriggersEffect':
     case 'EnterStartPhaseEffect':
     case 'UnaskedEffect':

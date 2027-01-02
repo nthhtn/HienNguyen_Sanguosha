@@ -185,6 +185,7 @@ export const militaryFarmOutcome = (state: GameState, ownerSeatId: string, judge
 
 export const militaryFarm: SkillDefinition = {
   id: 'military-farm',
+  keepsCards: 'stash',
   modifiers: { distanceToOthersFrom: (state, seatId) => -farmCount(state, seatId) },
   triggers: [
     on<CardMovedEvent>('after:CardMovedEvent', {

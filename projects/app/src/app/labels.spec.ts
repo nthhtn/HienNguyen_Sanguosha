@@ -49,6 +49,11 @@ describe('generalDisplayName', () => {
     expect(generalDisplayName('kingdomWars:liu-bei', makeTranslator(vi, 'vi'))).toBe(generalDisplayData('kingdomWars:liu-bei', 'vi')!.name);
   });
 
+  it('names a Soldier in both languages', () => {
+    expect(generalDisplayName('kingdomWars:soldier-wu-female')).toBe('Soldier');
+    expect(generalDisplayName('kingdomWars:soldier-wu-female', makeTranslator(vi, 'vi'))).toBe('Binh sĩ');
+  });
+
   it('does not throw on an unknown Kingdom Wars id and shows no id text', () => {
     const shown = generalDisplayName('kingdomWars:nobody');
     expect(shown).toBe('Nobody');

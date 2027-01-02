@@ -28,6 +28,26 @@ function lordTable(registry: ContentRegistry): GameState {
   return give(equip(setTurn(state, 'seat-0', 'Play'), 'seat-0', 'dragon-phoenix'), 'seat-0', ['sha', 'shan', 'peach']);
 }
 
+// Seat 1's Deputy General was removed: a Soldier stands in his place, with a skill gained there.
+function soldierTable(registry: ContentRegistry): GameState {
+  let state = playableGame(registry, SEED, 4, ['momentum']);
+  const pairs: Record<string, [string, string]> = {
+    'seat-0': ['kingdomWars:guan-yu', 'kingdomWars:zhang-fei'],
+    'seat-1': ['kingdomWars:cao-cao', 'kingdomWars:zhang-liao'],
+    'seat-2': ['kingdomWars:ma-chao', 'kingdomWars:huang-zhong'],
+    'seat-3': ['kingdomWars:sima-yi', 'kingdomWars:xiahou-dun'],
+  };
+  for (const [seatId, [main, deputy]] of Object.entries(pairs)) state = revealGenerals(setGenerals(state, registry, seatId, main, deputy), seatId);
+  const seats = state.seats.map((s) => ({ ...s, allegiance: 'kingdom' as const }));
+  const { main, deputy } = seats[1].generals!;
+  seats[1] = {
+    ...seats[1],
+    generals: { main, deputy: { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: deputy!.generalDefinitionId } },
+    gainedSkills: [{ slot: 'deputy', skillId: 'kingdomWars:benevolence' }],
+  };
+  return give(setTurn({ ...state, seats }, 'seat-0', 'Play'), 'seat-0', ['sha', 'shan', 'peach']);
+}
+
 export const PLAY_BOARD_SCENARIOS: BoardScenario[] = [
   {
     kind: 'board',
@@ -141,5 +161,15 @@ export const PLAY_BOARD_SCENARIOS: BoardScenario[] = [
     seatCount: 6,
     build: lordTable,
     reaches: (s) => s.seats[0].generals?.main.lord === true && playPhaseOf(s, 'seat-0') && cardsOf(s, 'seat-0:equip').includes('dragon-phoenix'),
+  },
+  {
+    kind: 'board',
+    id: 'soldier-board',
+    group: 'Play Board',
+    title: 'preview.soldier-board.title',
+    description: 'preview.soldier-board.description',
+    seatCount: 4,
+    build: soldierTable,
+    reaches: (s) => !!s.seats[1].generals?.deputy?.removed && playPhaseOf(s, 'seat-0'),
   },
 ];

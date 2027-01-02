@@ -8,7 +8,7 @@ import { firedSkills, partnerOf, withForcedPairing } from './forcedPairing';
 
 const registry = buildContentRegistry();
 const ctx = { registry, mode: guozhanMode };
-const POOL = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:'));
+const POOL = [...registry.generals.keys()].filter((id) => id.startsWith('kingdomWars:') && !registry.generals.get(id)?.soldier);
 const CAI_WENJI = 'kingdomWars:cai-wenji';
 
 // Kingdom Wars Cai Wenji is dealt on purpose. When she is killed her player, though out, picks the killer's

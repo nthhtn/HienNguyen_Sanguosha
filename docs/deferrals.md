@@ -20,6 +20,7 @@ When an item is done, delete its entry and say where it went in the commit.
 - [OKF add-on pack](#okf-add-on-pack)
 - [Strategic Advantage add-on pack](#strategic-advantage-add-on-pack)
 - [Trận (Formation) add-on pack](#trận-formation-add-on-pack)
+- [Thế (Momentum) add-on pack](#thế-momentum-add-on-pack)
 - [Deployment](#deployment)
 - [Backend](#backend)
 - [Presentation](#presentation)
@@ -847,6 +848,51 @@ Left by Identity work, but not specific to it.
   - Skills of every deck share this, so it belongs in the engine's redaction, once for all of them.
 - **Revisit when.**
   - The redaction is next changed, or online play is judged on fairness.
+
+## Thế (Momentum) add-on pack
+
+- **Part 1 of 4 is built:** The pack entry, the Soldiers and the rules for removing a General. The pack is off in production (`PACKS.momentum.production`) and has no General yet.
+
+### The parts to come
+
+- **What is missing.**
+  - **Part 2:** The 8 Generals, with their bot rules.
+  - **Part 3:** The Lord rules made fit for several Lords, then Way of Peace and Lord Zhang Jiao.
+  - **Part 4:** The Rules page, preview films, missing pictures and voices, bot-only runs and a look in the running app.
+- **Why it waits.**
+  - Each part is its own pull request, merged before the next one starts.
+- **Revisit when.**
+  - Part 1 is merged.
+
+### The Momentum texts are draft
+
+- **What is missing.**
+  - A native speaker's review of the pack's Vietnamese: Its name and the lines about removed Generals.
+  - "Binh sĩ", the Soldier's name, is in `projects/content/src/lib/soldiers.ts`. `npm run i18n:status` does not track it there, so it must be reviewed by hand.
+- **Why it waits.**
+  - It needs a native speaker.
+- **Revisit when.**
+  - The Vietnamese review begins.
+
+### Goddess Luo's cards stay behind if Zhen Ji is removed mid-chain
+
+- **What is missing.**
+  - While Goddess Luo goes on, Zhen Ji's black cards lie in her seat's stash. If she is removed then, the skill's last step is dropped with her and the cards stay there.
+  - Her skill has no `keepsCards`: That flag empties the whole stash, so it would also discard the Farms of a Deng Ai on the same seat.
+- **Why it waits.**
+  - No game can reach it: The chain runs in her Start Phase, and no skill in the pack removes a General in another player's Start Phase.
+- **Revisit when.**
+  - A skill can remove a General in another player's Start Phase, or one of her own can in hers.
+
+### Identity's Collapse triggers too rarely
+
+- **What is missing.**
+  - Dong Zhuo's Collapse in Identity (`collapse` in `projects/content/src/lib/generals/forest.ts`) triggers only when he has more HP than everyone else.
+  - The printed rule is that his HP is not the lowest, so it should trigger far more often.
+- **Why it waits.**
+  - It is an Identity rule, found while the Kingdom Wars Dong Zhuo of this pack was designed. Changing it makes him weaker in a mode that is live.
+- **Revisit when.**
+  - The Kingdom Wars Dong Zhuo is built (part 2), or Identity's Generals are next corrected.
 
 ## Deployment
 

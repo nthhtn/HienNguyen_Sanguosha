@@ -495,6 +495,53 @@ describe('checkCompulsoryWhileHidden', () => {
   });
 });
 
+describe('Soldiers, who stand in for removed Generals', () => {
+  const registry = buildContentRegistry();
+  const WEI = 'kingdomWars:soldier-wei-male';
+  const shown = (generalDefinitionId: string) => ({ generalDefinitionId, revealed: true });
+  const soldier = (removed: string, over: object = {}) => ({ ...shown(WEI), removed, ...over });
+  // Wei seats, each with a Main General of its own and the Deputy given.
+  const table = (...deputies: NonNullable<GameState['seats'][number]['generals']>['deputy'][]): GameState => {
+    const [a] = baseState().seats;
+    const mains = ['kingdomWars:cao-cao', 'kingdomWars:xiahou-dun'];
+    return baseState({ seats: deputies.map((deputy, i) => ({ ...a, id: `seat-${'ab'[i]}`, index: i, generals: { main: shown(mains[i]), deputy } })) });
+  };
+  const check = (state: GameState) => checkInvariants(state, registry);
+
+  it('lets two seats hold the same Soldier', () => {
+    expect(check(table(soldier('kingdomWars:zhang-liao'), soldier('kingdomWars:xu-chu')))).toEqual([]);
+  });
+
+  it('flags the same removed General on two seats, and one removed there and seated here', () => {
+    const held = [expect.stringContaining('General kingdomWars:zhang-liao is held by both seat-a and seat-b')];
+    expect(check(table(soldier('kingdomWars:zhang-liao'), soldier('kingdomWars:zhang-liao')))).toEqual(held);
+    expect(check(table(soldier('kingdomWars:zhang-liao'), shown('kingdomWars:zhang-liao')))).toEqual(held);
+  });
+
+  it('flags a Soldier, or a removed General, of another Kingdom than its seat', () => {
+    expect(check(table(soldier('kingdomWars:zhang-liao', { generalDefinitionId: 'kingdomWars:soldier-shu-male' })))).toEqual([expect.stringContaining('of kingdom Shu')]);
+    expect(check(table(soldier('kingdomWars:zhao-yun')))).toEqual([expect.stringContaining('kingdomWars:zhao-yun of kingdom Shu')]);
+  });
+
+  it('flags a Soldier who replaced nobody, and a General removed under one that is no Soldier', () => {
+    expect(check(table(shown(WEI)))).toEqual([expect.stringContaining('replaced no General')]);
+    expect(check(table({ ...shown('kingdomWars:xu-chu'), removed: 'kingdomWars:zhang-liao' }))).toEqual([expect.stringContaining('is no Soldier')]);
+  });
+
+  it('flags a Soldier who is face down or marked as the Lord', () => {
+    expect(check(table(soldier('kingdomWars:zhang-liao', { revealed: false })))).toEqual([expect.stringContaining('Soldier of seat-a is face down')]);
+    expect(check(table(soldier('kingdomWars:zhang-liao', { lord: true })))).toEqual([expect.stringContaining('Soldier of seat-a is marked as the Lord')]);
+  });
+
+  it('still flags a compulsory skill that a General removed later fired before its reveal', () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-a', slot: 'deputy' as const, skillId: 'linked-camps' };
+    const fired = { kind: 'AbilityUsedEvent' as const, owner, abilityId: 'linked-camps', outcome: 'used' };
+    const state = table(soldier('lu-xun'));
+    state.log = [fired, { kind: 'GeneralRevealedEvent', seatId: 'seat-a', slot: 'deputy' }, { kind: 'GeneralRemovedEvent', seatId: 'seat-a', slot: 'deputy', generalId: 'lu-xun' }];
+    expect(checkCompulsoryWhileHidden(state, registry)).toEqual(["seat-a's hidden lu-xun fired its compulsory linked-camps"]);
+  });
+});
+
 describe('a seat kept alive below 0 HP', () => {
   it('is fine after Refusing Death says so, and not before', () => {
     const owner = { kind: 'general' as const, seatId: 'seat-a', slot: 'main' as const, skillId: 'refusing-death' };

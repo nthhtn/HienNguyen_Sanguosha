@@ -1,7 +1,7 @@
 import { PROTOCOL_VERSION } from './version';
 
 describe('protocol version', () => {
-  it('PROTOCOL_VERSION is 5', () => {
-    expect(PROTOCOL_VERSION).toBe(5);
+  it('PROTOCOL_VERSION is 6', () => {
+    expect(PROTOCOL_VERSION).toBe(6);
   });
 });

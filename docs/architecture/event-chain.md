@@ -474,7 +474,8 @@ A General's ability owner is `{ kind: 'general', seatId, slot, skillId }`.
   is confirmed: `PendingSelection.onSelect` resolves at the confirm, before the
   continuation. Cancel leaves the General hidden.
 - A hidden General's after-trigger
-  that returns neither an ask nor a `RevealGeneralEffect` is wrapped in an
+  that returns neither an ask nor a `RevealGeneralEffect` of its own place for that
+  skill (`forAbilityId`) is wrapped in an
   `AskUseEffect` of its own (`withReveal`): Use reveals, then the outputs run; Don't
   runs nothing (no outputs, no ask). So every reveal by a condition event, in any
   phase of any turn, is the owner's decision.

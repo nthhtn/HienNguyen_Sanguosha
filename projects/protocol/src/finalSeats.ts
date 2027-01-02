@@ -1,4 +1,4 @@
-import type { GameState, Kingdom } from 'engine';
+import type { GameState, GeneralInstance, Kingdom } from 'engine';
 
 // What the Game Over screen needs of one seat, once the game has ended and
 // every General is shown.
@@ -8,7 +8,7 @@ export interface FinalSeatView {
   kingdom: Kingdom;
   // null: never decided.
   allegiance: 'kingdom' | 'ambitionist' | null;
-  // null when absent or 'hidden'.
+  // null when absent or 'hidden'. A removed General is named, not the Soldier who took its place.
   mainGeneralId: string | null;
   deputyGeneralId: string | null;
   eliminated: boolean;
@@ -22,7 +22,9 @@ export interface FinalSeatView {
 
 const HIDDEN_GENERAL_ID = 'hidden';
 
-function shownGeneralId(id: string | undefined): string | null {
+// As the engine's printedGeneralId: this package takes only types from it.
+function shownGeneralId(general: GeneralInstance | undefined): string | null {
+  const id = general && (general.removed ?? general.generalDefinitionId);
   return id && id !== HIDDEN_GENERAL_ID ? id : null;
 }
 
@@ -32,8 +34,8 @@ export function finalSeatViews(state: Pick<GameState, 'seats'>): FinalSeatView[]
     seatId: seat.id,
     kingdom: seat.kingdom,
     allegiance: seat.allegiance ?? null,
-    mainGeneralId: shownGeneralId(seat.generals?.main.generalDefinitionId),
-    deputyGeneralId: shownGeneralId(seat.generals?.deputy?.generalDefinitionId),
+    mainGeneralId: shownGeneralId(seat.generals?.main),
+    deputyGeneralId: shownGeneralId(seat.generals?.deputy),
     eliminated: seat.eliminated,
     role: seat.role ?? null,
     ...(seat.retreat ? { retreating: true } : {}),

@@ -5,7 +5,7 @@ import { registry } from './testing';
 
 type Choice = Extract<Action, { kind: 'ChooseGeneralsAction' }>;
 const choose = (mainId: string, deputyId: string): Choice => ({ kind: 'ChooseGeneralsAction', seatId: 's', mainId, deputyId });
-const wei = [...registry.generals.values()].filter((g) => g.kingdom === 'Wei').sort((a, b) => b.maxHp - a.maxHp);
+const wei = [...registry.generals.values()].filter((g) => g.kingdom === 'Wei' && !g.soldier).sort((a, b) => b.maxHp - a.maxHp);
 const [bigA, bigB, ...rest] = wei;
 const small = rest[rest.length - 1];
 const smaller = rest[rest.length - 2];

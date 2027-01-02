@@ -487,7 +487,7 @@ describe('add-on Generals in the Wiki', () => {
   });
 
   it('lists the add-on packs a build shows: every one in development, only production ones in a production build', () => {
-    expect(libraryAddOnPackIds(false)).toEqual(['okf', 'god', 'strategicAdvantage', 'formation']);
+    expect(libraryAddOnPackIds(false)).toEqual(['okf', 'god', 'strategicAdvantage', 'formation', 'momentum']);
     expect(libraryAddOnPackIds(true)).toEqual(['okf', 'strategicAdvantage']);
   });
 

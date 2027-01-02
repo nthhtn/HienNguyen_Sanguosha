@@ -82,3 +82,10 @@ describe('competeResults', () => {
     expect(tie.comparison).toEqual({ winnerRank: '9', loserRank: '9', tie: true });
   });
 });
+
+it('names the General whose skill it was after he was removed, and shows the seat as it is now', () => {
+  const soldier = { generalDefinitionId: 'kingdomWars:soldier-wei-male', revealed: true, removed: 'taishi-ci' };
+  const [result] = competeResults(competition(true), 0, [{ ...seats[0], generals: { ...seats[0].generals!, main: soldier } }, seats[1]], players);
+  expect(result).toMatchObject({ generalId: 'taishi-ci', generalName: 'Taishi Ci', user: { generalId: soldier.generalDefinitionId } });
+  expect(result.skillText).toBeTruthy();
+});

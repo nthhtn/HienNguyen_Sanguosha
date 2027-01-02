@@ -1,4 +1,4 @@
-import { generalInstances, isFaceUpZone, redactEventsForSeat, redactStateForSeat } from 'engine';
+import { generalInstances, isFaceUpZone, printedGeneralId, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { CardInstance, ContentRegistry, EngineEvent, GameState, Seat } from 'engine';
 
 const HIDDEN = 'hidden';
@@ -186,12 +186,13 @@ export function findReshuffleLeaks(prev: GameState, next: GameState): string[] {
     .map((id) => `reshuffled card ${id} kept the id it had in the discard pile`);
 }
 
-// The skill ids a General slot holds: its General's, any it gained, and the Form it chose; and any it has lost alone.
+// The skill ids a General slot holds: its General's, any it gained, and the Form it chose; and any it has lost alone. A Soldier's
+// slot still counts the skills of the General it replaced: everyone saw that one before it was removed.
 function slotSkillIds(seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
   const general = seat.generals?.[slot];
   if (!general) return [];
   return [
-    ...(registry.generals.get(general.generalDefinitionId)?.skills.map((s) => s.id) ?? []),
+    ...(registry.generals.get(printedGeneralId(general))?.skills.map((s) => s.id) ?? []),
     ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId),
     ...(seat.lostSkills ?? []).filter((l) => l.slot === slot).map((l) => l.skillId),
     ...(seat.forms?.slot === slot && seat.forms.chosen ? [seat.forms.chosen.skillId] : []),
@@ -266,8 +267,28 @@ export function findSkillLeaks(state: GameState, view: object, events: readonly 
   return leaks;
 }
 
+// Where `view` (as sent to `viewerSeatId`) names a Soldier the viewer sees in no slot: the Soldier of a General still to be
+// removed would tell that General's Kingdom and gender.
+export function findSoldierLeaks(state: GameState, view: object, viewerSeatId: string, registry: ContentRegistry): string[] {
+  const unseen = new Set([...registry.generals.values()].filter((g) => g.soldier).map((g) => g.id));
+  for (const seat of state.seats) {
+    for (const general of seat.generals ? generalInstances(seat.generals) : []) {
+      if (general.revealed || seat.id === viewerSeatId) unseen.delete(general.generalDefinitionId);
+    }
+  }
+  const pattern = wholeToken(unseen);
+  if (!pattern) return [];
+  const leaks: string[] = [];
+  walkStrings(view, (text, _key, path) => {
+    const hit = text.match(pattern);
+    if (hit) leaks.push(`${viewerSeatId}: ${path} names Soldier ${hit[0]}, who is in no place the seat can see`);
+  }, 'view');
+  return leaks;
+}
+
 // Every leak one step (prev → next) causes, for every seat. With `registry`,
-// also every hidden skill id a seat's view or its share of the new events names.
+// also every hidden skill id a seat's view or its share of the new events names,
+// and every Soldier its view names too early.
 export function findStepLeaks(prev: GameState, next: GameState, registry?: ContentRegistry): string[] {
   const leaks: string[] = [];
   const events = next.log.slice(prev.log.length);
@@ -276,7 +297,7 @@ export function findStepLeaks(prev: GameState, next: GameState, registry?: Conte
     const sent = redactEventsForSeat(next, events, seat.id);
     leaks.push(...findViewLeaks(next, view, seat.id));
     leaks.push(...findEventLeaks(next, sent, seat.id));
-    if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry));
+    if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry), ...findSoldierLeaks(next, view, seat.id, registry));
   }
   leaks.push(...findReshuffleLeaks(prev, next));
   return leaks;

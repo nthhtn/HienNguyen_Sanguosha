@@ -91,6 +91,39 @@ A skill with `slotOnly` exists only while its General is the Main General, or on
 - **In the other slot** the skill is not offered, fires nothing, has no modifiers and cannot be used to reveal its General.
 - **Not covered.** Skills gained, granted for a turn or taken from a chosen Form are not filtered by slot.
 
+### Removing a General
+
+A General can be removed for the rest of the game: A Soldier with no skills takes its place. Content calls `removeGeneral` ([removal.ts](../../projects/content/src/lib/shared/removal.ts)), which returns two effects:
+
+1. **`RevealGeneralEffect`** comes first, always:
+   - For a face-down General it is a normal reveal: Its bonuses and the skills it triggers are over before the next effect.
+   - For a face-up General it does nothing. It is there because the General may be turned face down before the effects run.
+2. **`RemoveGeneralEffect`** puts the Soldier in the place and logs `GeneralRemovedEvent`.
+   - `soldierFor` ([lookup.ts](../../projects/engine/src/lib/registry/lookup.ts)) finds the Soldier only then: The General marked `soldier` with the Kingdom and gender of the one removed. A registry without it is an error.
+   - The effect itself must not name the Soldier. It may wait in the queue or in an option of a choice, which every player receives, and would tell the Kingdom and gender of a face-down General.
+
+What the engine keeps:
+
+- **`GeneralInstance.removed`** holds the id of the General that was there.
+  - `printedGeneralId` reads it. Use it for printed HP, names in the history and results. `generalDefinitionId` is the Soldier's.
+  - `hasDeputyGeneral` is false for a Soldier.
+  - `canBeRemoved` is false for a Lord and a Soldier.
+- **A Soldier** is face up for good: `HideGeneralEffect` does nothing to it.
+- **The seat** keeps its HP, max HP, Kingdom, allegiance and gained skills.
+
+What is still waiting when the General goes:
+
+- **Dropped:** A question (`AskUseEffect`) or a step (`SkillStepEffect`) of a skill that left with it. A question's `otherwise` effects still happen.
+- **Still happens:** A direct effect. Every trigger of one event is gathered before any of them resolves, so an effect the General's skill already queued for that event goes on after the General is removed. Effects already running (a barred colour, a lowered hand limit) go on too.
+
+**The mode settles the rest.** `generalRemovedTrigger` listens to `after:GeneralRemovedEvent`:
+
+- It discards the cards the General's skills stored (`SkillDefinition.keepsCards`).
+- It starts a dying round for a player at 0 HP or less whom only those cards kept alive (Zhou Tai).
+- A mode where Generals can be removed must list it in its `triggers`. Only Guozhan does today.
+
+**A hidden General's skill that removes** still asks its owner to reveal it first (`withReveal`). The reveal that is part of a removal does not count as that, not even when the General removes itself.
+
 ### Formation skills and sieges
 
 A formation skill works through where players sit. `SkillDefinition.formation` is `'row'` (players of one Kingdom side by side) or `'siege'` (both neighbours of a player are of one other Kingdom).

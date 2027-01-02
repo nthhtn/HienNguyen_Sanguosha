@@ -49,6 +49,14 @@ describe('ResolutionNoticeDialog', () => {
     expect(skill.el.querySelector('.source .who')!.textContent).toContain('Resurgence');
   });
 
+  it('names and shows the General a Soldier replaced, whose skill it was', () => {
+    const base = seat('seat-0', 'Wu', 'kingdomWars:soldier-wu-male');
+    const removed = { ...base, generals: { ...base.generals, main: { ...base.generals.main, removed: 'zhou-yu' } } };
+    const { el } = render(content({ source: { kind: 'skill', id: 'resurgence', seatId: 'seat-0' } }), { ...state, seats: [removed, state.seats[1]] } as unknown as GameState);
+    expect(el.querySelector('.source .who')!.textContent).toContain('Zhou Yu');
+    expect(el.querySelector('.source app-card-art img')!.getAttribute('src')).toContain('zhouyu');
+  });
+
   describe("a Hulao Gate Lü Bu's skill notice", () => {
     const lubuState = (marks?: Record<string, number>) =>
       ({ ...state, seats: [{ ...seat('seat-0', 'Qun', 'lu-bu'), role: 'lubu', marks }, seat('seat-1', 'Wei', 'cao-cao', 2)] }) as unknown as GameState;

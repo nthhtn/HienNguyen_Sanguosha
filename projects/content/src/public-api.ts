@@ -23,6 +23,7 @@ export * from './lib/kingdomWarsGenerals';
 export * from './lib/synergisticPartners';
 export * from './lib/comboPairs';
 export * from './lib/generalIds';
+export * from './lib/soldiers';
 export * from './lib/wikiKingdomWarsGenerals';
 export {
   abilityHint, abilityName, kingdomWarsCardTranslation, kingdomWarsGeneralDisplayData, kingdomWarsGeneralTranslations, cardDisplayData, cardIds,
@@ -41,6 +42,7 @@ export * from './lib/resolutionNotice';
 export { seatGender } from './lib/shared/gender';
 export { besiegersOf, bigKingdoms, kingdomHasRoom, kingdomSize, livingLordOf, lordFallen, seatsOfSize } from './lib/shared/kingdom';
 export type { KingdomSize } from './lib/shared/kingdom';
+export { removeGeneral } from './lib/shared/removal';
 export { besiegedSeatIds, FORMATION_CALL_OPTIONS, formationMates, isFormationCallChoice, withFormationCall } from './lib/shared/formation';
 export { isStrengthened, strengthenedSkillIds } from './lib/shared/strengthened';
 export { equipSlotOf } from './lib/cards/equipment';

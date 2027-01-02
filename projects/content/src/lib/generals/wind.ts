@@ -188,6 +188,7 @@ const refusingAsk = (owner: GeneralOwner, dying: Dying, left: number): Effect =>
 // you may discard one of those cards.
 export const refusingDeath: SkillDefinition = {
   id: 'refusing-death',
+  keepsCards: 'pile',
   triggers: [
     on<Dying>('before:DyingEffect', {
       condition: (state, dying, owner) =>

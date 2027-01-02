@@ -77,12 +77,12 @@ describe('buildContentRegistry', () => {
     });
 
     const registry = buildContentRegistry();
-    const kingdomWarsGenerals = () => [...registry.generals.values()].filter((g) => isKingdomWarsGeneralId(g.id));
+    const kingdomWarsGenerals = () => [...registry.generals.values()].filter((g) => isKingdomWarsGeneralId(g.id) && !g.soldier);
 
     it('registers all 60 under the kingdomWars: prefix, beside the Identity ids (65 base, plus the OKF 2011 Generals so far)', () => {
       expect(kingdomWarsGenerals().filter((g) => !g.pack).length).toBe(60);
       expect(kingdomWarsGenerals().map((g) => g.id).sort()).toEqual(kingdomWarsGeneralRecords().map((r) => kingdomWarsGeneralId(r.id)).sort());
-      expect([...registry.generals.values()].filter((g) => !(isKingdomWarsGeneralId(g.id) && g.pack)).length).toBe(60 + 65 + OKF_GENERAL_IDS.length);
+      expect([...registry.generals.values()].filter((g) => !g.soldier && !(isKingdomWarsGeneralId(g.id) && g.pack)).length).toBe(60 + 65 + OKF_GENERAL_IDS.length);
     });
 
     it('takes kingdom, HP and gender from the record', () => {

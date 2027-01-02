@@ -1,4 +1,4 @@
-import { allRevealed, anyRevealed } from '../domain/seatGenerals';
+import { allRevealed, anyRevealed, printedGeneralId } from '../domain/seatGenerals';
 import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Seat, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -18,12 +18,13 @@ import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, st
 import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { playableCards } from '../rules/usableCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
-import { abilityUseKeyFor, revealBlockedFor, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { canBecomeLord, lordVersionOf } from '../rules/lord';
 import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
 import { queueFront, withQueue } from './queue';
 import { applyLifecycleEffect, isLifecycleEffect } from './toolLifecycle';
+import { applyRemoveGeneral } from './removeGeneral';
 import { applyJudgmentStepEffect, isJudgmentStepEffect } from './judgment';
 import { applyCardStep } from './cardStep';
 import { namesLostCard, withLostCards } from './lostCards';
@@ -160,15 +161,18 @@ function logged(state: GameState, events: GameEvent[]): GameState {
 // Using a hidden General's skill reveals it first, and the owner is asked: an
 // ask reveals on Use, and a trigger may reveal for itself. Any other output of
 // such a trigger is wrapped in an ask of its own (Use reveals, then the output
-// runs; Don't runs nothing). No output: nothing to ask.
+// runs; Don't runs nothing). No output: nothing to ask. A reveal that is part of what the skill does (a General revealed to
+// be removed, its own too) is not a reveal to use it.
+const revealsToUse = (output: { kind?: unknown }, owner: GeneralOwner): boolean => {
+  if (output.kind !== 'RevealGeneralEffect') return output.kind === 'AskUseEffect';
+  const { seatId, slot, forAbilityId } = output as Extract<Effect, { kind: 'RevealGeneralEffect' }>;
+  return seatId === owner.seatId && slot === owner.slot && forAbilityId === owner.skillId;
+};
+
 function withReveal(gathered: GatheredTrigger, outputs: readonly unknown[]): QueueItem[] {
   const owner = gathered.owner;
   if (!gathered.needsReveal || owner?.kind !== 'general' || outputs.length === 0) return outputs as QueueItem[];
-  const asksItself = outputs.some((o) => {
-    const kind = (o as { kind?: unknown }).kind;
-    return kind === 'AskUseEffect' || kind === 'RevealGeneralEffect';
-  });
-  return asksItself ? (outputs as QueueItem[]) : [{ kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects: outputs as Effect[] }];
+  return outputs.some((o) => revealsToUse(o as { kind?: unknown }, owner)) ? (outputs as QueueItem[]) : [{ kind: 'AskUseEffect', owner, abilityId: owner.skillId, effects: outputs as Effect[] }];
 }
 
 // Every after-trigger follow-up for `events`, in event order then trigger
@@ -344,8 +348,9 @@ function rewriteEffect(state: GameState, effect: Effect, ctx: EngineContext, ask
     }
     const outputs = gathered.trigger.effect(state, current, gathered.owner, ctx.registry) as Effect[];
     // A rewrite can't put a reveal ahead of the effect it rewrites: content must ask.
-    if (gathered.owner?.kind === 'general' && gathered.needsReveal && outputs.length > 0 && !outputs.some((o) => o.kind === 'AskUseEffect' || o.kind === 'RevealGeneralEffect')) {
-      throw new Error(`${gathered.owner.skillId} needs a reveal but returns direct effects from a before-trigger`);
+    const { owner } = gathered;
+    if (owner?.kind === 'general' && gathered.needsReveal && outputs.length > 0 && !outputs.some((o) => revealsToUse(o, owner))) {
+      throw new Error(`${owner.skillId} needs a reveal but returns direct effects from a before-trigger`);
     }
     if (outputs.length === 0) return null;
     current = outputs[0];
@@ -365,8 +370,8 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
   const current = rewritten.effect;
 
   // An ask that would reveal a hidden General its seat may not reveal now
-  // (revealBlockedFor) is not asked: what happens otherwise goes ahead.
-  if (current.kind === 'AskUseEffect' && askRevealBlocked(state, current, ctx)) {
+  // (revealBlockedFor) is not asked, nor one about a skill that left with its removed General: what happens otherwise goes ahead.
+  if (current.kind === 'AskUseEffect' && (askRevealBlocked(state, current, ctx) || askerRemoved(state, current, ctx))) {
     return { state: queueFront(state, [...(current.otherwise ?? []), ...rewritten.after]), events: [] };
   }
 
@@ -428,6 +433,8 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
           ? applySkillStep(state, current, ctx.registry)
           : current.kind === 'FireSkillTriggersEffect'
             ? fireSkillTriggers(state, current, ctx)
+            : current.kind === 'RemoveGeneralEffect'
+            ? applyRemoveGeneral(state, current, ctx.registry)
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'
@@ -469,6 +476,13 @@ function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUse
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
   if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
+}
+
+// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held.
+function askerRemoved(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
+  if (ask.owner.kind !== 'general') return false;
+  const { seatId, slot } = ask.owner;
+  return !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry);
 }
 
 // Fire or thunder damage records its original amount before the target's own
@@ -738,9 +752,10 @@ function lordReveal(state: GameState, seat: Seat, slots: readonly string[], regi
   const generals = seat.generals;
   if (!generals?.deputy || !slots.includes('main') || !canBecomeLord(state, seat.id, registry)) throw new Error(`Seat ${seat.id} cannot reveal its Main General as the Lord`);
   const generalId = lordVersionOf(generals.main.generalDefinitionId, registry, state.rules?.addOnPackIds)!;
-  const deputy = lookupGeneral(registry, generals.deputy.generalDefinitionId);
+  // The printed HP: a removed Deputy General's still counts.
+  const deputy = lookupGeneral(registry, printedGeneralId(generals.deputy));
   const maxHpWith = (mainId: string) => pairMaxHp(lookupGeneral(registry, mainId), deputy);
-  return { generalId, hpChange: maxHpWith(generalId) - maxHpWith(generals.main.generalDefinitionId) };
+  return { generalId, hpChange: maxHpWith(generalId) - maxHpWith(printedGeneralId(generals.main)) };
 }
 
 // Validates an action and queues what it leads to. Nothing here resolves an

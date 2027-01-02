@@ -19,6 +19,8 @@ interface AvatarHalf {
   id: string;
   // The id whose picture shows: the General's own, but Lü Bu's form in Hulao Gate.
   portraitId: string;
+  // The General a Soldier stands in for.
+  removedGeneralId?: string;
   // Another seat's General that hasn't been revealed: only the card back is known.
   masked: boolean;
   // The viewer's own General that is still face-down to everyone else.
@@ -36,7 +38,7 @@ function toHalf(slot: 'main' | 'deputy', general: GeneralInstance, tr: Translato
   const name = generalDisplayData(id, localeOf(tr))?.name ?? generalDisplayName(id, tr);
   const ownHidden = !general.revealed;
   const portraitId = seat ? seatPortraitGeneralId(seat, id) : id;
-  return { slot, id, portraitId, masked: false, ownHidden, url: generalSkinUrl(portraitId, choice), caption: ownHidden ? tr('avatar.hiddenOwn', { name }) : name, name };
+  return { slot, id, portraitId, removedGeneralId: general.removed, masked: false, ownHidden, url: generalSkinUrl(portraitId, choice), caption: ownHidden ? tr('avatar.hiddenOwn', { name }) : name, name };
 }
 
 // One seat's Generals as a single split portrait: Main left, Deputy right.
@@ -174,6 +176,7 @@ export class SeatAvatar {
       data: {
         generalDefinitionId: h.id,
         portraitId: h.portraitId,
+        ...(h.removedGeneralId ? { removedGeneralId: h.removedGeneralId } : {}),
         gainedSkillIds: this.gainedSkills().filter((g) => g.slot === h.slot).map((g) => g.skillId),
         skillNotes: skillNotesOn(this.skillNotes(), h.slot),
       },

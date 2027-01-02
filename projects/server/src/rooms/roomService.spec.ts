@@ -654,7 +654,7 @@ describe('RoomService', () => {
       markIdentityDevelopmentOnly();
       const { rooms, registered } = await setup({ registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
-        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }, { id: 'formation', developmentOnly: true, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
+        { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: true }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }, { id: 'formation', developmentOnly: true, addOn: true }, { id: 'momentum', developmentOnly: true, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },
         { id: 'identity', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }, { id: 'god', developmentOnly: true, addOn: true }], defaultPackId: 'identity', developmentOnly: true, seatLimits: { min: 4, max: identityMaxSeats(registry()) } },
         { id: 'landlord', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 3, max: 3 } },
         { id: 'hulao-gate', style: 'single', packs: [{ id: 'identity', developmentOnly: true }, { id: 'okf', developmentOnly: false, addOn: true }], defaultPackId: 'identity', developmentOnly: false, seatLimits: { min: 4, max: 4 } },
@@ -691,7 +691,7 @@ describe('RoomService', () => {
       ]);
     });
 
-    it('a production listing offers every mode, without the Formation and God packs', async () => {
+    it('a production listing offers every mode, without the Formation, Momentum and God packs', async () => {
       const { rooms, registered } = await setup({ production: true, registry: registry() });
       expect(rooms.list(await registered('Ann')).modes).toEqual([
         { id: 'guozhan', style: 'dual', packs: [{ id: 'kingdomWars', developmentOnly: false }, { id: 'identity', developmentOnly: false }, { id: 'strategicAdvantage', developmentOnly: false, addOn: true }], defaultPackId: 'kingdomWars', developmentOnly: false, seatLimits: LIMITS },

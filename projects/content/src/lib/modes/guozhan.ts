@@ -10,7 +10,7 @@ import type {
   Seat,
   RngState,
 } from 'engine';
-import { allRevealed, anyRevealed, buildDeck, drawTop, shuffle, isInPlay, pairHpSum } from 'engine';
+import { allRevealed, anyRevealed, buildDeck, drawTop, hasDeputyGeneral, shuffle, isInPlay, pairHpSum, printedGeneralId } from 'engine';
 import { kingdomWarsCardData } from '../kingdomWarsCards';
 import { packCardData, packDeckEntries } from '../packs';
 import type { PackPrinting } from '../packs';
@@ -22,6 +22,7 @@ import { threatenEmperorAsk } from '../cards/threaten-emperor';
 import { isAmbitionist } from '../shared/kingdom';
 import { lordDeathTrigger, lordRevealTrigger } from './lordTriggers';
 import { draw, heal, isHurt } from '../shared/skills';
+import { generalRemovedTrigger } from '../shared/removal';
 import { areSynergisticPartners } from '../synergisticPartners';
 
 // Public export, kept here for existing importers.
@@ -42,10 +43,10 @@ const MAX_IDENTITY_SEATS = 10;
 
 // The sorted ids of the Generals a deck deals from: the `kingdomWars:` ones for Kingdom Wars, every other id
 // (fillers included) for Identity. A General tagged with an add-on pack is dealt only when that pack is listed. A Lord
-// General is never dealt: he replaces the General he is the Lord version of.
+// General is never dealt: he replaces the General he is the Lord version of. A Soldier is never dealt either.
 export function generalPool(registry: ContentRegistry, deck: DeckId, addOnPackIds: readonly string[] = []): string[] {
   return [...registry.generals]
-    .filter(([id, g]) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars') && g.lordOf === undefined && (g.pack === undefined || addOnPackIds.includes(g.pack)))
+    .filter(([id, g]) => isKingdomWarsGeneralId(id) === (deck === 'kingdomWars') && g.lordOf === undefined && !g.soldier && (g.pack === undefined || addOnPackIds.includes(g.pack)))
     .map(([id]) => id)
     .sort();
 }
@@ -162,14 +163,15 @@ const revealBonusTriggers: SkillTrigger[] = [
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
       if (!generals?.deputy || !allRevealed(generals) || !registry) return false;
       if (!firstTimeBothRevealed(state, event.seatId)) return false;
-      const main = registry.generals.get(generals.main.generalDefinitionId);
-      const deputy = registry.generals.get(generals.deputy.generalDefinitionId);
+      // The printed HP of the pair, a removed General's too: a Soldier has none.
+      const main = registry.generals.get(printedGeneralId(generals.main));
+      const deputy = registry.generals.get(printedGeneralId(generals.deputy));
       return !!main && !!deputy && pairHpSum(main, deputy) % 2 === 1;
     },
     effect: (_state, subject) => [{ kind: 'DrawCardsEffect', seatId: (subject as GeneralRevealedEvent).seatId, count: 1 }],
   },
-  // Synergistic Partners (the partnerReward rule): the reveal that leaves both Generals of a listed pair, or a Lord and any Deputy,
-  // revealed, the first time only, lets the seat draw 2 cards or recover 1 HP. Recover shows but cannot be
+  // Synergistic Partners (the partnerReward rule): the reveal that leaves both Generals of a listed pair, or a Lord and any Deputy
+  // General (a Soldier is none), revealed, the first time only, lets the seat draw 2 cards or recover 1 HP. Recover shows but cannot be
   // picked at full HP. It comes after the Rounding draw, so both resolve.
   {
     point: 'after:GeneralRevealedEvent',
@@ -178,7 +180,7 @@ const revealBonusTriggers: SkillTrigger[] = [
       if (!state.rules?.partnerReward || event.onDeath) return false;
       const generals = state.seats.find((s) => s.id === event.seatId)?.generals;
       if (!generals?.deputy || !allRevealed(generals)) return false;
-      if (generals.main.lord) return firstTimeBothRevealed(state, event.seatId);
+      if (generals.main.lord) return hasDeputyGeneral(generals) && firstTimeBothRevealed(state, event.seatId);
       // The pair table is the Kingdom Wars deck's: its Generals are seated as `kingdomWars:<id>`, Identity's have no prefix.
       const [main, deputy] = [generals.main.generalDefinitionId, generals.deputy.generalDefinitionId];
       if (!isKingdomWarsGeneralId(main) || !isKingdomWarsGeneralId(deputy)) return false;
@@ -344,5 +346,6 @@ export const guozhanMode: GameModeDefinition = {
     spareDealTrigger,
     ...hpDropTriggers('after:DamageDealtEvent'),
     ...hpDropTriggers('after:HpLostEvent'),
+    generalRemovedTrigger,
   ],
 };
