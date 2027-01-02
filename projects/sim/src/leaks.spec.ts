@@ -1,6 +1,6 @@
 import { createRng, redactEventsForSeat, redactStateForSeat } from 'engine';
 import type { CardInstance, ContentRegistry, EngineEvent, GameState } from 'engine';
-import { findEventLeaks, findReshuffleLeaks, findRoleLeaks, findSkillLeaks, findSoldierLeaks, findStepLeaks, findViewLeaks } from './leaks';
+import { findEventLeaks, findOverMaskedSkills, findReshuffleLeaks, findRoleLeaks, findSkillLeaks, findSoldierLeaks, findStepLeaks, findViewLeaks } from './leaks';
 
 const card = (instanceId: string, definitionId: string): CardInstance => ({ instanceId, definitionId, suit: 'spade', rank: 1 });
 
@@ -298,6 +298,38 @@ describe('findSkillLeaks', () => {
     expect(leaksIn({ zones: [{ cards: [{ ...card('card-3', 'shan'), alliance: true }] }] })).toEqual([]);
     expect(leaksIn({ uses: { alliance: 1 } })).toHaveLength(1);
     expect(leaksIn({ choice: { id: 'ask-alliance-1' } })).toHaveLength(1);
+  });
+});
+
+describe('findOverMaskedSkills', () => {
+  // seat-0's Main (g-a) is face up, its Deputy and seat-1's Generals are not.
+  const ownerOf = (seatId: string, slot: 'main' | 'deputy', skillId: string) => ({ kind: 'general' as const, seatId, slot, skillId });
+  const ask = (owner: ReturnType<typeof ownerOf>) => ({ id: `ask-${owner.skillId}-${owner.seatId}-3`, seatId: owner.seatId, reason: { kind: 'ability', owner, abilityId: owner.skillId }, options: [] });
+  const used = (owner: ReturnType<typeof ownerOf>) => ({ kind: 'AbilityUsedEvent', owner, abilityId: owner.skillId, outcome: 'used' });
+
+  it('reports a face-up General’s skill that reads hidden: in an ask, its id, an event, an `acted` key and a gained skill', () => {
+    const shown = ownerOf('seat-0', 'main', 'hidden');
+    const view = { pendingChoice: ask(shown), resolutionQueue: [{ kind: 'DyingEffect', acted: ['seat-0:main:hidden', 'seat-1:main:hidden'] }] };
+    const events = [used(shown), { kind: 'SkillGainedEvent', seatId: 'seat-0', slot: 'main', skillId: 'hidden' }] as unknown as EngineEvent[];
+    const found = findOverMaskedSkills(table(), view, events, 'seat-1').map((l) => l.split(' hides')[0].replace('seat-1: ', ''));
+    expect(found.sort()).toEqual([
+      'log AbilityUsedEvent events[0].abilityId', 'log AbilityUsedEvent events[0].owner.skillId', 'log SkillGainedEvent events[1].skillId',
+      'view.pendingChoice.id', 'view.pendingChoice.reason.abilityId', 'view.pendingChoice.reason.owner.skillId', 'view.resolutionQueue[0].acted[0]',
+    ]);
+  });
+
+  it('reports nothing for a face-down General, nor while seats pick one General each', () => {
+    const down = ownerOf('seat-0', 'deputy', 'hidden');
+    expect(findOverMaskedSkills(table(), { pendingChoice: ask(down) }, [used(down)] as unknown as EngineEvent[], 'seat-1')).toEqual([]);
+    const picking = table({ generalSelection: { candidates: {}, generalsPerSeat: 1 } });
+    expect(findOverMaskedSkills(picking, { pendingChoice: ask(ownerOf('seat-0', 'main', 'hidden')) }, [], 'seat-1')).toEqual([]);
+  });
+
+  it('finds nothing in a redacted view where a face-down General has the same skill', () => {
+    const state = table({ pendingChoice: ask(ownerOf('seat-0', 'main', 'raid')), log: [used(ownerOf('seat-0', 'main', 'raid')), { ...ask(ownerOf('seat-1', 'main', 'raid')), kind: 'ChoiceMadeEvent' }] } as unknown as Partial<GameState>);
+    const sent = redactEventsForSeat(state, state.log, 'seat-0');
+    expect(JSON.stringify(sent[1])).not.toContain('raid');
+    expect(findOverMaskedSkills(state, sentView(state, 'seat-0'), sent, 'seat-0')).toEqual([]);
   });
 });
 

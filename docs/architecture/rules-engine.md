@@ -281,8 +281,13 @@ Generals are secret. The state stored by the application is the **full** state;
   masked as tokens, so a Wine card stays Wine while Dong Zhuo's hidden Wine
   skill is masked. A longer known id that holds a hidden one stays whole too:
   `kingdomWars:swift-raid` while `raid` is hidden;
-  - A skill that a face-up General gained is public, so its `SkillGainedEvent`
-    is never masked, even beside a hidden General that has the same skill.
+  - **Whose skill it is decides:** What belongs to a General the viewer sees
+    (its own, or a face-up one), or to a player who holds the skill, keeps the
+    id, also beside a hidden General that has the same skill. A `'hidden'` there
+    would give that General away. `findOverMaskedSkills` in the simulator checks it;
+  - **No owner named** (`HpLostEvent`): The id stays if a General in plain sight
+    has the skill and no hidden one can have used it. An event from before a
+    General was turned face down again stays masked.
 - `judgmentView` is public (the judged card is already face up), so redaction
   keeps it as it is;
 - Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);

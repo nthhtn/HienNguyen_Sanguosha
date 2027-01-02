@@ -1538,6 +1538,30 @@ describe('Kingdom Wars Sun Ce', () => {
       expect([of(s, 'seat-a').generals!.deputy!.revealed, gained(s), asks(s, 'brave-spirit')]).toEqual([true, ['brave-gesture', 'brave-spirit'], true]);
     });
 
+    it('the others see his asks for both skills the same, whoever lies face down at seat-b and was asked before', () => {
+      // seat-b said Don't to a skill of its own General on its turn; the filler stands for any General that asks.
+      const own: [string, string][] = [['kingdomWars:zhou-yu', 'brave-gesture'], ['kingdomWars:sun-jian', 'brave-spirit'], [FILLER, 'some-skill']];
+      const steps = ([general, skillId]: [string, string]) => {
+        const declined = { kind: 'ChoiceMadeEvent', seatId: 'seat-b', reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-b', slot: 'main', skillId }, abilityId: skillId }, verb: 'use', shows: { kind: 'decline' } };
+        let s = begin({ generals: { 'seat-b': [general, FILLER, false] }, kingdoms: { 'seat-b': 'Wu' } }, (x) => ({ ...x, log: [...x.log, declined] as GameState['log'] }));
+        const seen = [s];
+        for (let i = 0; i < 20 && s.phase !== 'Play'; i++) {
+          s = s.pendingChoice ? k.choose(s, s.pendingChoice.options[0].id) : k.select(s, ...s.pendingSelection!.eligibleIds.slice(0, s.pendingSelection!.min));
+          seen.push(s);
+        }
+        return seen;
+      };
+      const [yu, jian, filler] = own.map(steps);
+      expect(yu.map((s) => askedAbout(s))).toEqual(expect.arrayContaining(['brave-spirit', 'brave-gesture']));
+      yu.forEach((s, i) => {
+        for (const viewer of ['seat-c', 'seat-d']) {
+          expect(sent(s, viewer)).toEqual(sent(filler[i], viewer));
+          expect(sent(jian[i], viewer)).toEqual(sent(filler[i], viewer));
+        }
+        expect(JSON.stringify(sent(s, 'seat-c')[0].pendingChoice ?? null)).not.toContain('hidden');
+      });
+    });
+
     it('looks at his HP again after the reveal: healed by it, he gains nothing', () => {
       const asked = begin({}, (s) => faceDown(s, 'seat-a', 'deputy'));
       const s = k.use(seated(asked, 'seat-a', { combinedHp: 2 }));
