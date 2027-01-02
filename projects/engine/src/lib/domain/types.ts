@@ -316,8 +316,10 @@ export interface ChoiceOption {
   disabled?: true;
 }
 
-// Cards used together as one: one of `ids` needs one of `freedBy`, a card of another colour, beside it.
+// Cards used together as one: one of `ids`, hand cards of the barred `colour`, needs one of `freedBy`, a card of another
+// colour, beside it.
 export interface BarredPicks {
+  colour: 'red' | 'black';
   ids: string[];
   freedBy: string[];
 }

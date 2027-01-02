@@ -200,6 +200,8 @@ describe('describeResponse: Wuxie Kongjie checks', () => {
     const held = (cards: CardInstance[]): GameState => ({ ...state([], pending), seats: [testSeat('seat-0', 0)], zones: [{ id: 'seat-0:hand', kind: 'hand', ownerSeatId: 'seat-0', cards }] });
     expect(describeResponse(held([guo]), 'seat-0')!.prompt).toBe('Play Wuxie Kingdom to cancel Barbarians?');
     expect(describeResponse(held([plain, guo]), 'seat-0')!.prompt).toBe('Play Wuxie to cancel Barbarians?');
+    // The plain one is of a barred colour (Sneak Attack).
+    expect(describeResponse(held([plain, guo]), 'seat-0', undefined, undefined, (c) => c === plain)!.prompt).toBe('Play Wuxie Kingdom to cancel Barbarians?');
   });
 
   it('names the counter card the seat actually played, such as Wuxie Kingdom', () => {
@@ -351,6 +353,15 @@ describe('describeResponse: saving yourself with Wine', () => {
 
   it('offers Peach or Wine when you are dying and hold a Wine', () => {
     expect(describeResponse(withHand(dyingWindow(['peach', 'wine']), [wine]), 'seat-0')!.prompt).toBe('Play a Peach or Wine to save yourself?');
+  });
+
+  it('names no card of a barred colour (Sneak Attack)', () => {
+    const peach: CardInstance = { instanceId: 'p1', definitionId: 'peach', suit: 'heart', rank: 3 };
+    const prompt = (hand: CardInstance[], barred: CardInstance[]) => describeResponse(withHand(dyingWindow(['peach', 'wine']), hand), 'seat-0', undefined, undefined, (c) => barred.includes(c))!.prompt;
+    expect(prompt([wine], [wine])).toBe('Play a Peach to save yourself?');
+    expect(prompt([wine, peach], [wine])).toBe('Play a Peach to save yourself?');
+    expect(prompt([wine, peach], [peach])).toBe('Play a Wine to save yourself?');
+    expect(prompt([wine, peach], [])).toBe('Play a Peach or Wine to save yourself?');
   });
 
   it('asks only for a Peach when you hold no Wine', () => {

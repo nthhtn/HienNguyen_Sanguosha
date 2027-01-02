@@ -160,7 +160,7 @@ describe('describeSelection', () => {
   });
 
   it('passes on the picks the engine refuses', () => {
-    const barred = [{ ids: ['p1'], freedBy: ['s2'] }];
+    const barred = [{ colour: 'red' as const, ids: ['p1'], freedBy: ['s2'] }];
     expect(describe2(selection('serpent-spear', { eligibleIds: ['p1', 's2'], barred }))!.barred).toEqual(barred);
   });
 

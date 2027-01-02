@@ -2,7 +2,7 @@ import { redactStateForSeat } from '../domain/redact';
 import type { CardInstance, GameState, PendingSelection } from '../domain/types';
 import type { ContentRegistry } from '../registry/types';
 import { createRng } from '../rng/rng';
-import { barredColours, barredPicks, handCardBarred, picksBarred, unbarredCards } from './barredCards';
+import { barredColours, barredPicks, colourPickedBarred, handCardBarred, picksBarred, unbarredCards } from './barredCards';
 import { colourBarredFlag } from './cardFlags';
 import { validateSelection } from './selection';
 
@@ -35,11 +35,13 @@ it('bars the hand cards of the colour for that seat alone, as its skills read th
   const barred = (s: GameState, seatId = 'a') => [h1, h2, s1, o1].filter((c) => handCardBarred(s, seatId, c, registry)).map((c) => c.instanceId);
   expect([barred(table(undefined)), barred(table(red)), barred(table(red), 'b'), barred(table(red, 'reader'))]).toEqual([[], ['h1', 'h2'], [], ['h1', 'h2', 's1']]);
   expect([barredColours(table(red), 'a'), barredColours(table(red), 'b')]).toEqual([['red'], []]);
+  const dead = table(red);
+  expect(barredColours({ ...dead, seats: dead.seats.map((s) => ({ ...s, eliminated: s.id === 'a' })) }, 'a')).toEqual([]);
 });
 
 it('of cards used together, a barred one needs one of another colour', () => {
   const s = table(red);
-  expect(barredPicks(s, 'a', [h1, h2, s1, o1], registry)).toEqual([{ ids: ['h1', 'h2'], freedBy: ['s1'] }]);
+  expect(barredPicks(s, 'a', [h1, h2, s1, o1], registry)).toEqual([{ colour: 'red', ids: ['h1', 'h2'], freedBy: ['s1'] }]);
   expect(barredPicks(s, 'a', [s1, o1], registry)).toEqual([]);
   const left = (cards: CardInstance[], count: number, oneColour = false) => ids(unbarredCards(s, 'a', cards, count, oneColour, registry));
   expect([left([h1, h2, s1, o1], 2), left([h1, h2, o1], 2), left([h1, s1], 1), left([h1, s1, o1], 2, true)]).toEqual([['h1', 'h2', 's1', 'o1'], ['o1'], ['s1'], ['s1', 'o1']]);
@@ -47,11 +49,12 @@ it('of cards used together, a barred one needs one of another colour', () => {
   const both = table({ ...red, [colourBarredFlag('a', 'black')]: true });
   const barred = barredPicks(both, 'a', [h1, h2, s1], registry);
   expect([picksBarred({ barred }, ['h1', 'h2']), picksBarred({ barred }, ['h1', 's1'])]).toEqual([true, false]);
+  expect([colourPickedBarred({ barred }, ['h1', 'h2']), colourPickedBarred({ barred }, ['h1', 's1']), colourPickedBarred({}, ['h1'])]).toEqual(['red', null, null]);
 });
 
 it('a selection refuses a barred pick, and only the picker sees what it bars', () => {
   const selection: PendingSelection = {
-    id: 'p', seatId: 'a', reason: { kind: 'death-penalty' }, of: 'cards', eligibleIds: ['h1', 'h2', 's1'], min: 2, max: 2, barred: [{ ids: ['h1', 'h2'], freedBy: ['s1'] }],
+    id: 'p', seatId: 'a', reason: { kind: 'death-penalty' }, of: 'cards', eligibleIds: ['h1', 'h2', 's1'], min: 2, max: 2, barred: [{ colour: 'red', ids: ['h1', 'h2'], freedBy: ['s1'] }],
     then: { kind: 'effects', effects: [] } as never,
   };
   const s = { ...table(red), pendingSelection: selection };

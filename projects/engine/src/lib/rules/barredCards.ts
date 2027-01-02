@@ -7,10 +7,11 @@ import { colourBarredFlag } from './cardFlags';
 export type CardColour = 'red' | 'black';
 const COLOURS: readonly CardColour[] = ['red', 'black'];
 
-// The colours of hand cards `seatId` may not use or play until the turn ends. Public, as the flags are.
+// The colours of hand cards `seatId` may not use or play until the turn ends. Public, as the flags are. None for an eliminated
+// seat, which uses no cards.
 export function barredColours(state: GameState, seatId: string): CardColour[] {
   const { flags } = state.turn;
-  return flags ? COLOURS.filter((colour) => flags[colourBarredFlag(seatId, colour)]) : [];
+  return flags && !state.seats.find((s) => s.id === seatId)?.eliminated ? COLOURS.filter((colour) => flags[colourBarredFlag(seatId, colour)]) : [];
 }
 
 // The suit `card` counts as for the holder of `skills` (Beauty).
@@ -44,7 +45,7 @@ export function barredPicks(state: GameState, seatId: string, cards: readonly Ca
   const inHand = new Set(handOf(state, seatId).map((c) => c.instanceId));
   const idsOf = (of: readonly CardInstance[]) => of.map((c) => c.instanceId);
   return barred
-    .map((colour) => ({ ids: idsOf(cards.filter((c) => inHand.has(c.instanceId) && read(c) === colour)), freedBy: idsOf(cards.filter((c) => read(c) !== colour)) }))
+    .map((colour) => ({ colour, ids: idsOf(cards.filter((c) => inHand.has(c.instanceId) && read(c) === colour)), freedBy: idsOf(cards.filter((c) => read(c) !== colour)) }))
     .filter((b) => b.ids.length > 0);
 }
 
@@ -55,7 +56,9 @@ export function unbarredCards(state: GameState, seatId: string, cards: CardInsta
   return stuck.size > 0 ? cards.filter((c) => !stuck.has(c.instanceId)) : cards;
 }
 
-// Whether `ids` break one of a selection's bars: a barred card picked without one that frees it.
-export function picksBarred(selection: Pick<PendingSelection, 'barred'>, ids: readonly string[]): boolean {
-  return (selection.barred ?? []).some((b) => ids.some((id) => b.ids.includes(id)) && !ids.some((id) => b.freedBy.includes(id)));
+// The barred colour that `ids` break a selection's bars with, a barred card picked without one that frees it; null when they break none.
+export function colourPickedBarred(selection: Pick<PendingSelection, 'barred'>, ids: readonly string[]): CardColour | null {
+  return (selection.barred ?? []).find((b) => ids.some((id) => b.ids.includes(id)) && !ids.some((id) => b.freedBy.includes(id)))?.colour ?? null;
 }
+
+export const picksBarred = (selection: Pick<PendingSelection, 'barred'>, ids: readonly string[]): boolean => colourPickedBarred(selection, ids) !== null;

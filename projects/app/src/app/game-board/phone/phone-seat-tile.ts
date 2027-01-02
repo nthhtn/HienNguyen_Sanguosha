@@ -16,7 +16,7 @@ import { SpriteEffect } from '../sprite-effect';
 import { RoleBadge } from '../role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from '../equip-slots';
 import { BigKingdomCrown } from '../big-kingdom-crown';
-import { BarredMark } from '../barred-mark';
+import { BarredMark, barredText } from '../barred-mark';
 import { SiegeMark } from '../siege-mark';
 import { LordBadge } from '../lord-badge';
 import { seatPortraitGeneralId } from '../lubu-form';
@@ -145,7 +145,7 @@ export function generalArtFitsFaceCrop(tileWidth: number, tileHeight: number, de
         }
       }
     </ng-template>
-    <button type="button" class="tile" [appTutorialAnchor]="anchor.seat(seat().id)" [class]="tileClasses()" [attr.data-force]="force()" [attr.aria-label]="name()" (click)="opened.emit()">
+    <button type="button" class="tile" [appTutorialAnchor]="anchor.seat(seat().id)" [class]="tileClasses()" [attr.data-force]="force()" [attr.aria-label]="name()" [attr.aria-description]="barredNote()" (click)="opened.emit()">
       <ng-container [ngTemplateOutlet]="body" />
     </button>
   `,
@@ -243,6 +243,7 @@ export class PhoneSeatTile {
   readonly bigKingdom = input(false);
   readonly besieged = input(false);
   readonly barredColours = input<readonly ('red' | 'black')[]>([]);
+  protected readonly barredNote = computed(() => this.barredColours().map((colour) => this.i18n.t(barredText(colour))).join('. ') || null);
   // As SeatTile: away from the table until the end of the turn (Lure Tiger).
   readonly away = input(false);
   protected readonly lured = computed(() => this.away() && !this.seat().eliminated);

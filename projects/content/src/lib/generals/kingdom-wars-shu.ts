@@ -216,11 +216,12 @@ export const stirringEdict: SkillDefinition = {
   },
 };
 
+// The colour Sneak Attack's judgment bars, as its owner's skills read the card.
+export const sneakAttackColour = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'red' | 'black' => colourFor(state, seatId, judged, registry);
+
 // Sneak Attack (may): in his Start Phase he may judge. Then, from the distances as they are now, he must pick a seat at
 // distance 1, if there is one: until the turn ends it cannot use or play hand cards of the result's colour (handCardBarred).
 // The bar is the turn's, so it goes on if he dies or is removed.
-export const sneakAttackColour = (state: GameState, seatId: string, judged: CardInstance, registry: ContentRegistry): 'red' | 'black' => colourFor(state, seatId, judged, registry);
-
 const sneakAttack: SkillDefinition = {
   id: 'kingdomWars:sneak-attack',
   triggers: [

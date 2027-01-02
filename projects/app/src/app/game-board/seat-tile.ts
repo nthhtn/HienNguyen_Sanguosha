@@ -10,7 +10,7 @@ import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
-import { BarredMark } from './barred-mark';
+import { BarredMark, barredText } from './barred-mark';
 import { SiegeMark } from './siege-mark';
 import { LordBadge } from './lord-badge';
 import { AvatarSkill } from './avatar-skills';
@@ -141,7 +141,7 @@ import { SpriteEffect } from './sprite-effect';
             </span>
           }
           <span>{{ 'seat.hp' | t: { hp: seat().combinedHp, max: seat().maxCombinedHp } }}</span>
-          <span class="hand-count" [attr.title]="'seat.handTitle' | t" [attr.aria-label]="'seat.handAria' | t: { n: handCount() }">
+          <span class="hand-count" role="img" [attr.title]="'seat.handTitle' | t" [attr.aria-label]="handLabel()">
             <!-- The mark takes the icon's place, so the stats row does not wrap when a colour is barred. -->
             @for (colour of barredColours(); track colour) {
               <app-barred-mark [colour]="colour" />
@@ -377,6 +377,7 @@ export class SeatTile {
   readonly besieged = input(false);
   // The colours of hand cards the seat cannot use or play this turn, as the engine reads them.
   readonly barredColours = input<readonly ('red' | 'black')[]>([]);
+  protected readonly handLabel = computed(() => [this.i18n.t('seat.handAria', { n: this.handCount() }), ...this.barredColours().map((colour) => this.i18n.t(barredText(colour)))].join('. '));
   // What the game has done to the seat's skills, as content works it out.
   readonly skillNotes = input<readonly SkillNote[]>([]);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).

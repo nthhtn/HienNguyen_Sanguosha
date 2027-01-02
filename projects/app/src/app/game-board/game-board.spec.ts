@@ -966,6 +966,19 @@ describe('GameBoard: formations', () => {
       ['seat-0', 'Cannot use or play black hand cards this turn'],
       ['seat-2', 'Cannot use or play red hand cards this turn'],
     ]);
+    // A screen reader gets both off the count: the mark's own label lies inside an image with a name.
+    const count = (seatId: string) => el.querySelector(`[data-seat-id="${seatId}"] .hand-count`)!;
+    expect([count('seat-0').getAttribute('role'), count('seat-0').getAttribute('aria-label')]).toEqual(['img', expect.stringMatching(/^Cards in Hand: \d+\. Cannot use or play black hand cards this turn$/)]);
+    expect(count('seat-1').getAttribute('aria-label')).toMatch(/^Cards in Hand: \d+$/);
+  });
+
+  it('marks no eliminated seat', () => {
+    siegeTable((state) => ({
+      ...state,
+      seats: state.seats.map((seat) => (seat.id === 'seat-2' ? { ...seat, eliminated: true } : seat)),
+      turn: { ...state.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } },
+    }));
+    expect(board().querySelector('.barred-mark')).toBeNull();
   });
 
   it('marks the besieged seat only', () => {

@@ -1,5 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
+import type { MessageKey } from '../i18n/messages';
+
+// What a barred colour means, in words.
+export const barredText = (colour: 'red' | 'black'): MessageKey => (colour === 'red' ? 'seat.barred.red' : 'seat.barred.black');
 
 // A crossed-out card of a colour, in the place of a seat tile's hand icon: that player cannot use or play hand cards of the
 // colour this turn. The suit tells the colour too, and the label says it in words. The user of it sizes it.
@@ -19,5 +23,5 @@ import { I18n } from '../i18n/i18n.service';
 export class BarredMark {
   private readonly i18n = inject(I18n);
   readonly colour = input.required<'red' | 'black'>();
-  protected readonly label = computed(() => this.i18n.t(this.colour() === 'red' ? 'seat.barred.red' : 'seat.barred.black'));
+  protected readonly label = computed(() => this.i18n.t(barredText(this.colour())));
 }

@@ -902,10 +902,28 @@ describe('Kingdom Wars Ma Dai', () => {
 
     it('goes on when he is removed, and when the barred player gets cards later', () => {
       const s = kw.select(kw.use(begin('heart')), 'seat-c');
-      const removed = seated(s, 'seat-a', { generals: { main: { generalDefinitionId: 'kingdomWars:soldier-shu-male', revealed: true, removed: DAI }, deputy: of(s, 'seat-a').generals!.deputy } });
+      const removed = kw.run(s, [{ kind: 'RemoveGeneralEffect', seatId: 'seat-a', slot: 'main' }]);
+      expect([of(removed, 'seat-a').generals!.main.removed, barredColours(removed, 'seat-c'), removed.turn.ownerSeatId]).toEqual([DAI, ['red'], 'seat-a']);
       const later = card('r', 'sha', 'heart');
       const dealt = { ...removed, zones: removed.zones.map((z) => (z.id === 'seat-c:hand' ? { ...z, cards: [later] } : z)) };
       expect(handCardBarred(dealt, 'seat-c', later, registry)).toBe(true);
+    });
+
+    it('an extra turn starts without the bar', () => {
+      const s = kw.run(kw.select(kw.use(begin('heart')), 'seat-c'), [{ kind: 'GrantExtraTurnEffect', seatId: 'seat-c', resumeAfterSeatId: 'seat-a' }]);
+      expect(barredColours(s, 'seat-c')).toEqual(['red']);
+      const extra = kw.act(s, { kind: 'EndPhaseAction', seatId: 'seat-a' });
+      expect([extra.turn.ownerSeatId, barredColours(extra, 'seat-c'), extra.turn.flags ?? {}]).toEqual(['seat-c', [], {}]);
+    });
+
+    it('the barred player’s death ends nothing else: he is marked no longer, and the turn goes on', () => {
+      const held = { 'seat-c:hand': [card('x', 'sha', 'heart')] };
+      const s = kw.select(kw.use(begin('heart', held, { hp: { 'seat-c': 1 } })), 'seat-c');
+      let dead = kw.run(s, [{ kind: 'DamageEffect', damage: { source: null, target: { kind: 'seat', seatId: 'seat-c' }, amount: 1, nature: 'normal' } }]);
+      for (let i = 0; i < 8 && dead.pendingResponse; i++) dead = kw.pass(dead);
+      expect([of(dead, 'seat-c').eliminated, barredColours(dead, 'seat-c'), dead.turn.ownerSeatId, dead.phase]).toEqual([true, [], 'seat-a', 'Play']);
+      expect(ids(dead, 'discardPile')).toContain('x');
+      expect(kw.act(dead, { kind: 'EndPhaseAction', seatId: 'seat-a' }).turn.ownerSeatId).toBe('seat-b');
     });
 
     it('face down, he is asked to reveal first; until then, or after a Don’t, the others learn nothing', () => {
@@ -1001,7 +1019,7 @@ describe('Kingdom Wars Ma Dai', () => {
       it('a pair of both colours is allowed, a pair of the barred one is not offered and refused', () => {
         const s = two([...hearts('shan', 'peach'), ...spades('shan')]);
         const picking = kw.convert(s, 'seat-a', 'serpent-spear', 'seat-b');
-        expect(picking.pendingSelection).toMatchObject({ eligibleIds: ['h0', 'h1', 's0'], barred: [{ ids: ['h0', 'h1'], freedBy: ['s0'] }] });
+        expect(picking.pendingSelection).toMatchObject({ eligibleIds: ['h0', 'h1', 's0'], barred: [{ colour: 'red', ids: ['h0', 'h1'], freedBy: ['s0'] }] });
         expect(() => kw.select(picking, 'h0', 'h1')).toThrow();
         for (const pair of [['h0', 's0'], ['s0', 'h1']]) expect(kw.select(picking, ...pair).pendingResponse).toMatchObject({ respondingSeatId: 'seat-b' });
         expect(offered(two(hearts('shan', 'peach')))).toBe(false);
@@ -1020,6 +1038,22 @@ describe('Kingdom Wars Ma Dai', () => {
         const picking = kw.convert(two(hearts('shan'), { 'seat-a:treasure': ox }, { treasures: true }), 'seat-a', 'serpent-spear', 'seat-b');
         expect(picking.pendingSelection!.eligibleIds).toEqual(['o1', 'o2']);
         expect(kw.select(picking, 'o1', 'o2').pendingResponse).toBeTruthy();
+      });
+
+      it('a red hand card with a black card under the Wooden Ox is allowed', () => {
+        const picking = kw.convert(two(hearts('shan'), { 'seat-a:treasure': spades('shan') }, { treasures: true }), 'seat-a', 'serpent-spear', 'seat-b');
+        expect(picking.pendingSelection).toMatchObject({ eligibleIds: ['h0', 's0'], barred: [{ colour: 'red', ids: ['h0'], freedBy: ['s0'] }] });
+        expect(kw.select(picking, 'h0', 's0').pendingResponse).toMatchObject({ respondingSeatId: 'seat-b' });
+      });
+
+      it('Random Strike, two of one suit, offers no card of the barred colour', () => {
+        const volley = (hand: CardInstance[], flags = red('seat-a')) => table({ 'seat-a:hand': hand }, { flags, generals: { 'seat-a': ['kingdomWars:yuan-shao', FILLER] } });
+        const strikes = (s: GameState) => kw.legal(s, 'seat-a').some((a) => a.kind === 'UseConversionAction' && a.via.conversionId === 'random-strike');
+        expect([strikes(volley(hearts('shan', 'peach'))), strikes(volley(hearts('shan', 'peach'), {}))]).toEqual([false, true]);
+        const all = [...hearts('shan', 'peach'), ...spades('shan', 'peach')];
+        const picking = kw.convert(volley(all), 'seat-a', 'random-strike');
+        expect(picking.pendingSelection!.eligibleIds).toEqual(['s0', 's1']);
+        expect(() => kw.select(picking, 'h0', 'h1')).toThrow();
       });
 
       it('what may not be picked is for the picker’s eyes only', () => {
@@ -1054,6 +1088,16 @@ describe('Kingdom Wars Ma Dai', () => {
         expect(answers(s)).toEqual(['s0']);
         expect(() => kw.respond(s, 'h0')).toThrow();
       });
+      it('a Wuxie Kingdom is barred as a plain one is', () => {
+        expect(answers(tool(spades('wuxie-guo')))).toEqual(['s0']);
+        expect(tool(hearts('wuxie-guo')).pendingResponse).toBeNull();
+      });
+      it('a player whose only answer is a barred conversion is not asked', () => {
+        const liang = (flags: Record<string, boolean>) =>
+          kw.play(table({ 'seat-a:hand': [card('t', 'draw-two')], 'seat-b:hand': spades('shan'), drawPile: pile('spade') }, { flags, generals: { 'seat-b': ['kingdomWars:fire-zhuge-liang', FILLER] } }), 't');
+        expect(answers(liang(red('seat-b')))).toEqual(['see-through']);
+        expect(liang(black('seat-b')).pendingResponse).toBeNull();
+      });
       it('one under the Wooden Ox is free', () => {
         const s = kw.play(table({ 'seat-a:hand': [card('t', 'draw-two')], 'seat-b:treasure': [card('o', 'wuxie', 'heart')], drawPile: pile('spade') }, { flags: red('seat-b'), treasures: true }), 't');
         expect(answers(s)).toEqual(['o']);
@@ -1068,6 +1112,11 @@ describe('Kingdom Wars Ma Dai', () => {
         expect(askedSeats(dying(hearts('peach'), { flags: {} }))).toContain('seat-b');
         expect(askedSeats(dying(hearts('peach')))).not.toContain('seat-b');
         for (const viewer of ['seat-a', 'seat-c', 'seat-d']) expect(sent(dying(hearts('peach')), viewer)).toEqual(sent(dying(hearts('shan')), viewer));
+      });
+      it('a player whose only answer is a barred conversion is not asked', () => {
+        const tuo = { generals: { 'seat-b': ['kingdomWars:hua-tuo', FILLER] as [string, string] } };
+        expect(askedSeats(dying(hearts('shan'), { ...tuo, flags: {} }))).toContain('seat-b');
+        expect(askedSeats(dying(hearts('shan'), tuo))).not.toContain('seat-b');
       });
       it('dying himself, he is asked as always and may use a Wine of the other colour but no barred Peach', () => {
         const s = kw.run(table({ 'seat-b:hand': [...hearts('peach'), ...spades('wine')] }, { hp: { 'seat-b': 1 }, flags: red('seat-b') }), [{ kind: 'DamageEffect', damage: { source: null, target: { kind: 'seat', seatId: 'seat-b' }, amount: 1, nature: 'normal' } }]);

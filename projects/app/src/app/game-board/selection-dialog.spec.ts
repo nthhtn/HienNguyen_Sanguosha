@@ -52,15 +52,24 @@ describe('SelectionDialog', () => {
     expect(close).toHaveBeenCalledWith({ ...template, ids: ['a', 'x'] });
   });
 
-  it('does not confirm a pick the engine bars', () => {
-    const { el, click } = render({ barred: [{ ids: ['a', 'b'], freedBy: ['x'] }] });
+  it('does not confirm a pick the engine bars, and says why', () => {
+    const { el, click } = render({ barred: [{ colour: 'red', ids: ['a', 'b'], freedBy: ['x'] }] });
     const disabled = () => (el.querySelector('button.confirm') as HTMLButtonElement).disabled;
+    const why = () => el.querySelector('.why[role="status"]')!.textContent!.trim();
     click('[data-item-id="a"]');
     click('[data-item-id="b"]');
-    expect(disabled()).toBe(true);
+    expect([disabled(), why()]).toEqual([true, 'Cannot use or play red hand cards this turn']);
     click('[data-item-id="b"]');
     click('[data-item-id="x"]');
-    expect(disabled()).toBe(false);
+    expect([disabled(), why()]).toEqual([false, '']);
+  });
+
+  it('says nothing of a bar while too few are picked, or where there is none', () => {
+    const { el, click } = render({ barred: [{ colour: 'black', ids: ['a', 'b'], freedBy: ['x'] }] });
+    click('[data-item-id="a"]');
+    expect(el.querySelector('.why')!.textContent!.trim()).toBe('');
+    TestBed.resetTestingModule();
+    expect(render().el.querySelector('.why')).toBeNull();
   });
 
   it('a picked item can be unpicked', () => {

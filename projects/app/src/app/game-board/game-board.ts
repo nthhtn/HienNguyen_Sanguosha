@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, barredColours, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isAway, isSeatDying, generalSlots, lordVersionOf } from 'engine';
+import { Action, barredColours, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, handCardBarred, isAway, isSeatDying, generalSlots, lordVersionOf } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -1142,7 +1142,7 @@ export class GameBoard {
     const visible = this.visibleState();
     const seatId = this.viewerSeatId();
     if (this.responseDialogFor === pendingId || !visible || !seatId) return;
-    const description = describeResponse(visible, seatId, (effect) => this.gameService.previewEffect(visible, effect), this.i18n.translator);
+    const description = describeResponse(visible, seatId, (effect) => this.gameService.previewEffect(visible, effect), this.i18n.translator, (card) => handCardBarred(visible, seatId, card, this.gameService.registry));
     const legal = this.legalActions();
     const noResponse = legal.find((a) => a.kind === 'PassAction');
     if (!description || !noResponse) return;

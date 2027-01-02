@@ -7,6 +7,7 @@ import { abilityName, equipSlotOf, gainedByGeneral, gainedSkillDisplayData, gene
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
 import { I18n } from '../../i18n/i18n.service';
+import { barredText } from '../barred-mark';
 import { TPipe } from '../../i18n/t.pipe';
 import type { MessageKey } from '../../i18n/messages';
 import { localeOf } from '../../i18n/translator';
@@ -239,7 +240,7 @@ export class SeatDetailsDialog {
       states.push(`${t('seat.retreat')} (${this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n })})`);
     } else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
     if (!seat.eliminated && isAway(this.state(), seat.id)) states.push(t('seat.luredAway'));
-    for (const colour of barredColours(this.state(), seat.id)) states.push(t(colour === 'red' ? 'seat.barred.red' : 'seat.barred.black'));
+    for (const colour of barredColours(this.state(), seat.id)) states.push(t(barredText(colour)));
     if (seat.faceDown) states.push(t('seat.faceDown'));
     if (seat.chained) states.push(t('seat.chained'));
     if (seat.silenced) states.push(t('seat.noSkills'));

@@ -1,7 +1,9 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Action, picksBarred } from 'engine';
+import { Action, colourPickedBarred } from 'engine';
 import { SelectionDescription } from './ability-description';
+import { barredText } from './barred-mark';
+import { TPipe } from '../i18n/t.pipe';
 import { PlayingCard } from './playing-card';
 import { SeatPortrait } from './seat-portrait';
 
@@ -10,7 +12,7 @@ import { SeatPortrait } from './seat-portrait';
 // engine's own actions: the SelectAction filled with the picks, or the cancel the engine offered.
 @Component({
   selector: 'app-selection-panel',
-  imports: [MatButtonModule, PlayingCard, SeatPortrait],
+  imports: [MatButtonModule, PlayingCard, SeatPortrait, TPipe],
   template: `
     <p class="prompt">{{ description().prompt }}</p>
     <ul class="items">
@@ -38,6 +40,10 @@ import { SeatPortrait } from './seat-portrait';
         </li>
       }
     </ul>
+    <!-- Why Confirm stays off for these picks. There from the start, so a screen reader hears it change. -->
+    @if (description().barred) {
+      <p class="why" role="status">@if (barredColour(); as colour) { {{ barredText(colour) | t }} }</p>
+    }
     <div class="actions">
       @if (description().cancel; as cancel) {
         <button mat-button type="button" class="cancel" (click)="chosen.emit(cancel)">{{ description().cancelLabel }}</button>
@@ -63,11 +69,13 @@ import { SeatPortrait } from './seat-portrait';
     .item[data-force='God'] { --force: var(--force-god); }
     .item[data-force='Ambitionist'] { --force: var(--force-ambitionist); }
     .seat { padding: 8px; font: var(--mat-sys-title-small); }
+    .why { min-height: 20px; margin: 12px 0 0; font: var(--mat-sys-body-medium); color: var(--mat-sys-error); }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     /* The phone board (spec 3h): the cards scroll vertically inside their own area and the buttons sit below it, never
        over a card. */
     :host-context([data-layout='compact']) { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
     :host-context([data-layout='compact']) .items { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; }
+    :host-context([data-layout='compact']) .why { flex: none; margin-top: 4px; }
     :host-context([data-layout='compact']) .actions { flex: none; padding: 8px 0 0; margin-top: 0; }
     :host-context([data-layout='compact']) .item {
       box-sizing: border-box; min-height: unset; overflow: hidden; align-items: stretch;
@@ -81,7 +89,11 @@ export class SelectionPanel {
   readonly chosen = output<Action>();
 
   protected readonly picked = signal<string[]>([]);
-  protected readonly ready = computed(() => this.picked().length >= this.description().min && this.picked().length <= this.description().max && !picksBarred(this.description(), this.picked()));
+  private readonly countFits = computed(() => this.picked().length >= this.description().min && this.picked().length <= this.description().max);
+  // The barred colour the engine would refuse these picks for, once there are enough of them.
+  protected readonly barredColour = computed(() => (this.countFits() ? colourPickedBarred(this.description(), this.picked()) : null));
+  protected readonly ready = computed(() => this.countFits() && !this.barredColour());
+  protected readonly barredText = barredText;
 
   protected isPicked(id: string): boolean {
     return this.picked().includes(id);

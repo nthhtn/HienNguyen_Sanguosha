@@ -93,6 +93,10 @@ describe('PhoneSeatTile', () => {
       expect([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title'), hand.querySelector('mat-icon')]).toEqual(['img', label, label, null]);
       expect(hand.textContent).toMatch(/\d/);
     }
+    // The tile is one button, which hides what is inside it from a screen reader.
+    const tile = render(testSeat('seat-3', 3), { barredColours: ['red', 'black'] }).querySelector('button.tile')!;
+    expect(tile.getAttribute('aria-description')).toBe('Cannot use or play red hand cards this turn. Cannot use or play black hand cards this turn');
+    expect(render(testSeat('seat-3', 3)).querySelector('button.tile')!.hasAttribute('aria-description')).toBe(false);
     const plain = render(testSeat('seat-3', 3)).querySelector('.hand')!;
     expect([plain.querySelector('.barred-mark'), plain.querySelector('mat-icon')]).toEqual([null, expect.anything()]);
   });

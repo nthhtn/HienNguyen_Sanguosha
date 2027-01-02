@@ -1301,7 +1301,7 @@ describe('Kingdom Wars Ma Dai', () => {
     const spear = [card('sp', 'serpent-spear', 'spade', 12)];
 
     it('fills a two-card pick with a pair the bar allows', () => {
-      const sel = { min: 2, barred: [{ ids: ['r1', 'r2'], freedBy: ['b1'] }] };
+      const sel = { min: 2, barred: [{ colour: 'red' as const, ids: ['r1', 'r2'], freedBy: ['b1'] }] };
       expect([fillSelection(table(), sel, ['r1', 'r2', 'b1']), fillSelection(table(), sel, ['r1', 'b1', 'r2']), fillSelection(table(), { min: 2 }, ['r1', 'r2'])]).toEqual([['r1', 'b1'], ['r1', 'b1'], ['r1', 'r2']]);
     });
 

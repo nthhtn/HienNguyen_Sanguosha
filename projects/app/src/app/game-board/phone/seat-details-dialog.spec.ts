@@ -250,6 +250,12 @@ describe('SeatDetailsDialog', () => {
     expect(el.querySelector('.states')!.textContent).toContain('Cannot use or play red hand cards this turn');
   });
 
+  it('says nothing of a barred colour for an eliminated player', () => {
+    const s = state(revealed({ eliminated: true }));
+    const { el } = render({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } } });
+    expect(el.querySelector('.states')!.textContent).not.toContain('Cannot use or play');
+  });
+
   it('says Lured Away for a player away from the table (Lure Tiger)', () => {
     const s = state(revealed());
     const { el } = render({ ...s, turn: { ...s.turn, away: [revealed().id] } });
