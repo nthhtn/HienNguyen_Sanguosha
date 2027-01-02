@@ -17,6 +17,8 @@ function render(topOnly = false, taking?: ArrangeDescription) {
   const data: ArrangeDialogData = { description: taking ?? { title: 'Astrology', prompt: 'Put each card…', cards, template, ...(topOnly ? { topOnly: true } : {}) }, arrangedChanged };
   TestBed.configureTestingModule({ providers: [{ provide: MAT_DIALOG_DATA, useValue: data }, { provide: MatDialogRef, useValue: { close } }] });
   const fixture = TestBed.createComponent(ArrangeDialog);
+  // In the page, so a button can have the focus.
+  document.body.appendChild(fixture.nativeElement);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   const click = (selector: string) => {
@@ -80,6 +82,15 @@ describe('ArrangeDialog for an arrangement that takes cards', () => {
     expect(rows(el)).toEqual([['Take', ['t3', 't4']], ['Bottom', ['t1', 't2']]]);
     click('button.confirm');
     expect(close).toHaveBeenCalledWith({ ...taking, top: [], taken: ['t3', 't4'], bottom: ['t1', 't2'] });
+  });
+
+  it('after Take, the focus goes to the Take button of the card now in that place', () => {
+    const { el, click } = open();
+    for (const [taken, now] of [['t4', 't1'], ['t3', 't2']]) {
+      (el.querySelector(`[data-card-id="${taken}"] button.take`) as HTMLButtonElement).focus();
+      click(`[data-card-id="${taken}"] button.take`);
+      expect(document.activeElement).toBe(el.querySelector(`[data-card-id="${now}"] button.take`));
+    }
   });
 
   it('orders only the cards for the bottom', () => {

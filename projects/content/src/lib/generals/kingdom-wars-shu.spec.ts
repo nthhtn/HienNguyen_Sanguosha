@@ -1463,6 +1463,21 @@ describe('Kingdom Wars Lady Mi', () => {
             expect(without(end(shot(boldTable(cards, { holders }))))).toEqual(without(end(shot(boldTable(cards, { holders: [] })))));
           }
         }
+        // A Sha that kills, and one that Fire Fan makes a fire Sha.
+        const kills = (names: string[]) => {
+          let s = shot(boldTable({}, { holders: names, hp: { 'seat-d': 1 } }));
+          for (let i = 0; i < 8 && s.pendingResponse; i++) s = kw.pass(s);
+          expect([of(s, 'seat-d').eliminated, ids(s, 'discardPile')]).toEqual([true, ['s1']]);
+          return s;
+        };
+        const fanned = (names: string[]) => {
+          const asked = shot(boldTable({ 'seat-a:equip': [card('ff', 'fire-fan', 'diamond', 1)] }, { holders: names }));
+          expect(askedAbout(asked)).toBe('fire-fan');
+          const s = kw.pass(kw.use(asked));
+          expect(s.log.some((e) => e.kind === 'DamageDealtEvent' && e.damage.nature === 'fire')).toBe(true);
+          return s;
+        };
+        for (const play of [kills, fanned]) for (const holders of [['seat-c'], ['seat-c', 'seat-d']]) expect(without(play(holders))).toEqual(without(play([])));
       });
     });
 

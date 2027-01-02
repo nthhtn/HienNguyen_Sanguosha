@@ -1971,7 +1971,7 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     ({ id: `w-${as}`, respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: allowed, reason: { kind: 'card-effect', card: { ...used, as }, userSeatId: 'seat-1' }, context: { effect: { kind: 'noop' } } }) as never;
   const pass = { kind: 'PassAction', seatId: 'seat-0', pendingResponseId: 'w-sha' } as Action;
 
-  const setup = async (skip: readonly AutoPassWindow[], pending: unknown) => {
+  const setup = async (skip: readonly AutoPassWindow[], pending: unknown, change: (s: GameState) => GameState = (s) => s) => {
     await TestBed.configureTestingModule({
       imports: [GameBoard],
       providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), autoPassWindows: skip } }],
@@ -1986,13 +1986,28 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     const submit = jest.spyOn(gameService, 'submit').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
-    online._state.update((s) => ({ ...s, pendingResponse: pending as never }));
+    online._state.update((s) => change({ ...s, pendingResponse: pending as never }));
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, submit, owed };
   };
   const dialogs = () => TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof ResponseDialog);
+
+  it('the popup names no card that is barred this turn', async () => {
+    const dying = { id: 'w-sha', respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach', 'wine'], reason: { kind: 'dying', seatId: 'seat-0' }, context: { effect: { kind: 'noop' } } };
+    const hand = [{ instanceId: 'b-peach', definitionId: 'peach', suit: 'heart' as const, rank: 3 }, { instanceId: 'b-wine', definitionId: 'wine', suit: 'spade' as const, rank: 9 }];
+    await setup([], dying, (s) => ({
+      ...s,
+      seats: s.seats.map((seat) => (seat.id === 'seat-0' ? { ...seat, combinedHp: 0 } : seat)),
+      zones: s.zones.map((zone) => (zone.kind === 'hand' && zone.ownerSeatId === 'seat-0' ? { ...zone, cards: hand } : zone)),
+      turn: { ...s.turn, flags: { [colourBarredFlag('seat-0', 'red')]: true } },
+    }));
+    expect(dialogs()).toHaveLength(1);
+    const text = document.querySelector('app-response-dialog')!.textContent;
+    expect(text).toContain('Play a Wine to save yourself?');
+    expect(text).not.toContain('Peach');
+  });
 
   it('opens the popup as before while the list is empty', async () => {
     const { submit } = await setup([], window('sha', ['shan']));

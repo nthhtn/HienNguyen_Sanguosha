@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -116,6 +116,8 @@ interface Placed {
 export class ArrangeDialog {
   protected readonly data = inject<ArrangeDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject<MatDialogRef<ArrangeDialog, Action>>(MatDialogRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   protected readonly items = signal<Placed[]>(this.data.description.cards.map((card) => ({ card, place: 'top' })));
 
   // How many cards are taken: always the first ones of `items`, the one taken longest ago first. 0 for an arrangement that takes none.
@@ -138,12 +140,14 @@ export class ArrangeDialog {
 
   // Takes the card at `index` instead of the one taken longest ago, which goes to its place: the number taken never changes,
   // so the arrangement is one a timeout may use at any time.
+  // The button pressed goes with its card, so the focus moves to the one of the card now in its place.
   protected takeInstead(index: number): void {
     this.items.update((items) => {
       const [oldest, ...kept] = items.slice(0, this.take);
       return [...kept, items[index], ...items.slice(this.take).map((item, i) => (this.take + i === index ? oldest : item))];
     });
     this.changed();
+    afterNextRender(() => this.host.nativeElement.querySelectorAll<HTMLButtonElement>('button.take')[index - this.take]?.focus(), { injector: this.injector });
   }
 
   protected move(index: number, by: number): void {

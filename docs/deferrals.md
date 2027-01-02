@@ -858,7 +858,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - **Part 3:** The Lord rules made fit for several Lords, then Way of Peace and Lord Zhang Jiao.
-  - **Part 4:** The Rules page, preview films, missing pictures and voices, and bot-only runs.
+  - **Part 4:** The Rules page, preview films, missing pictures and voices, bot-only runs, and a look in the running app.
 - **Why it waits.**
   - Each part is its own pull request, merged before the next one starts.
 - **Revisit when.**
@@ -868,6 +868,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - **Pictures.** Li Dian, Zang Ba, Lady Mi, Chen Wu & Dong Xi and Zhang Ren show the placeholder. Ma Dai, Sun Ce and Dong Zhuo have Identity's.
+  - **Soldier pictures.** The male and the female Soldier have none either. "Art and voices needed" in the [design](superpowers/specs/2026-12-30-momentum-pack-design.md#art-and-voices-needed) says where to look first.
   - **Voices.** The same five have none. Nor has Ma Dai: `NO_DEATH_VOICE` lists him, although `shu/madai.ogg` ships.
   - **Films.** No skill of the pack has a film of its own, nor have Collapse and Bold Resolve. Horsemanship has Identity's, which fits.
   - **A wrong film.** Ma Dai's Wiki entry offers Identity's film of Sneak Attack, which shows that deck's rule (lower max HP). `skillPreviewUrl` looks a film up by the base General and the skill's English name, so two skills of one name share it.

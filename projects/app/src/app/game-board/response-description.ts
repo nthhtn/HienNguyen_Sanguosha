@@ -157,10 +157,12 @@ export function describeResponse(
     const peach = cardName({ definitionId: 'peach' }, tr);
     const who = self ? tr('response.yourself') : name(dyingId);
     const ask = canDrink && !onlyWine ? tr('response.dying.promptWine', { peach, wine, who }) : tr('response.dying.prompt', { peach: onlyWine ? wine : peach, who });
+    // With Wine alone to play, what is missing is counted in HP: each Wine or Peach gives back 1.
+    const needs = onlyWine ? tr('response.dying.needsHp', { n: needed }) : tr('response.dying.needs', { n: needed, peaches: tr('response.peaches', { peach }) });
     return {
       source: self ? tr('response.dying.you', { hp }) : tr('response.dying.other', { seat: name(dyingId), hp }),
       latest: null,
-      prompt: ask + (needed > 1 ? tr('response.dying.needs', { n: needed, peaches: tr('response.peaches', { peach }) }) : ''),
+      prompt: ask + (needed > 1 ? needs : ''),
       outcome: self ? tr('response.eliminated.you') : tr('response.eliminated.other', { seat: name(dyingId) }),
       outcomeForce: seatForce(dying),
     };

@@ -404,6 +404,7 @@ export const vi: Messages = {
   'response.dying.prompt': 'Đánh {peach} để cứu {who}?',
   'response.dying.promptWine': 'Đánh {peach} hoặc {wine} để cứu {who}?',
   'response.dying.needs': ' (cần {n} {peaches})',
+  'response.dying.needsHp': ' (cần {n} Sinh lực)',
   'response.peaches': '{peach}',
   'response.eliminated.you': 'Bạn trận vong',
   'response.eliminated.other': '{seat} trận vong',

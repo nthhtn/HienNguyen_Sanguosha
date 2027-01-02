@@ -405,6 +405,7 @@ export const en = {
   'response.dying.prompt': 'Play a {peach} to save {who}?',
   'response.dying.promptWine': 'Play a {peach} or {wine} to save {who}?',
   'response.dying.needs': ' (needs {n} {peaches})',
+  'response.dying.needsHp': ' (needs {n} HP)',
   'response.peaches': '{peach}es',
   'response.eliminated.you': 'You are eliminated',
   'response.eliminated.other': '{seat} is eliminated',

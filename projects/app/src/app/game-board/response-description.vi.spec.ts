@@ -150,6 +150,14 @@ describe('the dying round, in English and Vietnamese', () => {
     });
   });
 
+  it('with every Peach barred, the HP to recover is counted', () => {
+    const peach: CardInstance = { instanceId: 'p1', definitionId: 'peach', suit: 'heart', rank: 3 };
+    const holding = seated(state([], dyingWindow('seat-0', ['peach', 'wine'])), -1, [wine, peach]);
+    expect(both((t) => describeResponse(holding, 'seat-0', undefined, t, (c) => c.definitionId === 'peach')!.prompt)).toEqual({
+      en: 'Play a Wine to save yourself? (needs 2 HP)', vi: 'Đánh Wine để cứu chính bạn? (cần 2 Sinh lực)',
+    });
+  });
+
   it('one Peach needed prints no suffix, and Wine is offered only when held', () => {
     const holding = seated(state([], dyingWindow('seat-0', ['peach', 'wine'])), 0, [wine]);
     const empty = seated(state([], dyingWindow('seat-0', ['peach', 'wine'])), 0);
