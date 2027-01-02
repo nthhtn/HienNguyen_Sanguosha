@@ -18,6 +18,8 @@
     "test": "jest",
     "test:coverage": "jest --coverage --ignoreProjects sim",
     "test:sim": "jest --selectProjects sim --testSequencer \"$PWD/scripts/sim-sequencer.cjs\"",
+    "test:sim:short": "npm run test:sim -- --filter \"$PWD/scripts/sim-filter-short.cjs\"",
+    "test:sim:long": "npm run test:sim -- --filter \"$PWD/scripts/sim-filter-long.cjs\"",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "coverage:check": "node scripts/check-coverage.mjs",
     "lint": "eslint .",

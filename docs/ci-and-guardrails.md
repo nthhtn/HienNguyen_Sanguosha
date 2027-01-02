@@ -29,9 +29,11 @@ Cheap checks come first, so a typo fails in seconds. Tests are not part of
   `npm run coverage:check` fails if statements, lines or functions are below 90%.
   Branches are reported, not gated.
 - `npm run test:sim`: The `sim` project, without coverage, longest file first. Add
-  `-- --shard=1/4` to run one of the groups CI runs.
-- `npm run test:scripts`: The tests for `scripts/` (`node --test`). They prove that the `sim`
-  groups together are exactly the files jest finds.
+  `-- --shard=1/4` to run a part of it.
+- `npm run test:sim:short` and `npm run test:sim:long`: The two halves of `test:sim` that CI
+  runs. Long means over 90 s in a CI run, or no recorded time.
+- `npm run test:scripts`: The tests for `scripts/` (`node --test`). They prove that the
+  short `sim` files and the long groups together are exactly the files jest finds.
 - `npm run test:guardrails`: The tests for the deny rules below (`node --test`).
 - `npm run test:assets`: The tests for the asset pipeline (`scripts/assetlib`, Python
   `unittest`; they need Pillow, and `ffmpeg` for the video tests, which skip without it; CI installs both).
@@ -48,9 +50,10 @@ permission. A new push to a pull request cancels its in-flight run.
 | --- | --- | --- |
 | `verify` | `npm run verify`: Lint, typecheck, build | Yes |
 | `unit` | `npm run test:coverage` against a `postgres:17` service, so the database specs run too | Through `test` |
-| `sim` | `npm run test:sim`, split over four parallel groups | Through `test` |
+| `sim-short` | `npm run test:sim:short` | Through `test` |
+| `sim-long` | `npm run test:sim:long`, split over four parallel groups | No |
 | `tooling` | `npm run test:guardrails`, `npm run test:scripts` and `npm run test:assets` | Through `test` |
-| `test` | Nothing itself: Passes only when `unit`, every `sim` group and `tooling` succeeded | Yes |
+| `test` | Nothing itself: Passes only when `unit`, `sim-short` and `tooling` succeeded | Yes |
 | `coverage` | `npm run coverage:check` on the artifact `unit` uploaded: Fails below 90% statements, lines or functions | No |
 
 "Required" is set in the repository's branch ruleset (Settings, Rules), not in
@@ -64,20 +67,32 @@ skipped.
   as an artifact.
 - **`tooling`** installs Pillow and `ffmpeg` for the asset tests.
 - **`test`** runs with `if: always()`. Without it a failed job would leave `test`
-  skipped, and the ruleset counts a skipped check as passed. A new test job must be
-  added to its `needs`.
+  skipped, and the ruleset counts a skipped check as passed. A new required test job
+  must be added to its `needs`.
 
-### The `sim` groups
+### The `sim` jobs
 
-One file cannot be split, so the slowest `sim` file sets the shortest possible run.
+The `sim` project plays whole bot games, and its slowest files take many minutes. So only the
+short files hold up a merge.
+
+- **Short files** (`sim-short`) are required. They include the invariant and leak tests.
+- **Long files** (`sim-long`) are optional: They run on every pull request and on `main`, and a
+  failure is a warning. They play many Generals together and can find bugs the other tests
+  miss, so wait for them before merging a change to the engine, or to Generals and cards.
+- **The line between them** is 90 s, `LONG_SECONDS` in `scripts/sim-long.cjs`.
+
+How the long files are split:
+
+- **Limit:** One file cannot be split, so the slowest file sets the shortest possible run.
 
 - **Balance:** `scripts/sim-sequencer.cjs` hands each file, longest first, to the group
   with the least work so far. Jest's own `--shard` splits by a hash of the path, which
   can put the slowest files together.
 - **Times:** They are in `scripts/sim-durations.json`, in seconds, taken from a CI run. When
-  the groups drift apart, copy new ones from the `PASS sim …` lines of the `sim` job logs.
+  the groups drift apart, copy new ones from the `PASS sim …` lines of the `sim-short` and `sim-long` job logs. A file
+  whose time crosses 90 s changes sides.
 - **New files** need no change: Jest finds them, and a file with no recorded time counts as
-  300 s. Add its time when you know it.
+  300 s, so it is optional. Add its time when you know it.
 - **Number of groups:** Edit the `group` list in `ci.yml`. It must stay 1, 2, 3…, which
   `npm run test:scripts` checks.
 

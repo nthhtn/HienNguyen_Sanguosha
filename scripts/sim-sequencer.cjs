@@ -1,13 +1,9 @@
 // Splits the sim specs over the CI jobs by how long they take, and runs the longest first. Used by `npm run test:sim`.
 // Jest hands over every sim spec it found, so a new file always lands in a group, whether or not sim-durations.json knows it.
-const path = require('node:path');
 const Sequencer = require('@jest/test-sequencer').default;
-const durations = require('./sim-durations.json');
+const sim = require('./sim-long.cjs');
 
-// A file with no recorded time counts as a long one: a new General pack usually is.
-const UNKNOWN_SECONDS = 300;
-
-const seconds = (test) => durations[path.basename(test.path)] ?? UNKNOWN_SECONDS;
+const seconds = (test) => sim.seconds(test.path);
 // The path breaks ties, so every job works out the same split.
 const longestFirst = (tests) =>
   [...tests].sort((a, b) => seconds(b) - seconds(a) || (a.path < b.path ? -1 : 1));

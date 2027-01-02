@@ -25,21 +25,21 @@ test('the matrix in ci.yml numbers its groups 1, 2, 3…', () => {
   );
 });
 
-test('the groups together are exactly the sim specs jest finds', async () => {
-  // The groups come from the command CI runs, the whole list from plain jest.
-  const shard = (group) =>
-    list('npm', 'run', 'test:sim', '--', `--shard=${group}/${groups.length}`);
-  const [all, ...split] = await Promise.all([
+test('the short specs and the long groups together are exactly the sim specs jest finds', async () => {
+  // Both sets come from the commands CI runs, the whole list from plain jest.
+  const long = (group) =>
+    list('npm', 'run', 'test:sim:long', '--', `--shard=${group}/${groups.length}`);
+  const [all, short, ...split] = await Promise.all([
     list('npx', 'jest', '--selectProjects', 'sim'),
-    ...groups.map(shard),
+    list('npm', 'run', 'test:sim:short', '--'),
+    ...groups.map(long),
   ]);
   assert.ok(all.length > 0);
-  assert.deepEqual(split.flat().sort(), all.sort());
-  split.forEach((files, i) =>
-    console.log(
-      `group ${groups[i]}: ${files.map((f) => f.replace(/.*\/|\.spec\.ts$/g, '')).join(', ')}`,
-    ),
-  );
+  assert.ok(short.length > 0);
+  assert.deepEqual([short, ...split].flat().sort(), all.sort());
+  const names = (files) => files.map((f) => f.replace(/.*\/|\.spec\.ts$/g, '')).join(', ');
+  console.log(`short: ${names(short)}`);
+  split.forEach((files, i) => console.log(`long ${groups[i]}: ${names(files)}`));
 });
 
 test('a spec with no recorded duration still lands in one group', () => {
