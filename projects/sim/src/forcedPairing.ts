@@ -18,22 +18,24 @@ export function partnerOf(generalId: string, registry: ContentRegistry, pool: re
   return same[(same.indexOf(generalId) + 1) % same.length];
 }
 
-// `seatId` is dealt exactly `pair` (so it plays them, the first as Main); every
+// `seatId` is dealt exactly `pair` (so it plays them, the first as Main), and so is every seat of `more`; every
 // other seat 5 of the rest. Any 5 Generals hold a same-kingdom pair (four
 // kingdoms), so every seat can still choose.
-export function withForcedPairing(state: GameState, seatId: string, pair: [string, string]): GameState {
+export function withForcedPairing(state: GameState, seatId: string, pair: [string, string], more: Record<string, [string, string]> = {}): GameState {
   const candidates = state.generalSelection?.candidates;
   if (!candidates) throw new Error('withForcedPairing needs a game still choosing its Generals');
-  const pool = Object.values(candidates).flat().filter((id) => !pair.includes(id));
-  const others = Object.keys(candidates).filter((id) => id !== seatId);
+  const fixed: Record<string, [string, string]> = { [seatId]: pair, ...more };
+  const taken = Object.values(fixed).flat();
+  const pool = Object.values(candidates).flat().filter((id) => !taken.includes(id));
+  const others = Object.keys(candidates).filter((id) => !fixed[id]);
   if (pool.length < others.length * 5) throw new Error(`Not enough Generals left to deal ${others.length} seats`);
-  const next: Record<string, string[]> = { [seatId]: [...pair] };
+  const next: Record<string, string[]> = Object.fromEntries(Object.entries(fixed).map(([id, ids]) => [id, [...ids]]));
   others.forEach((id, i) => (next[id] = pool.slice(i * 5, i * 5 + 5)));
   return {
     ...state,
     generalSelection: { candidates: next },
     // A forced General must not also be a spare one.
-    ...(state.spareGenerals ? { spareGenerals: state.spareGenerals.filter((id) => !pair.includes(id)) } : {}),
+    ...(state.spareGenerals ? { spareGenerals: state.spareGenerals.filter((id) => !taken.includes(id)) } : {}),
   };
 }
 

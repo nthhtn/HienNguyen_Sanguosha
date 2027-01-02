@@ -5,7 +5,7 @@ import { runGame } from './runGame';
 import { findStepLeaks } from './leaks';
 import { checkCardPlacement, checkInvariants, checkRestingState } from './invariants';
 
-// Stand-in skills, until the pack has Generals of its own: one of each way the pack removes a General.
+// Stand-in skills beside the pack's own Generals, which remove too seldom: one of each way the pack removes a General.
 type Slot = 'main' | 'deputy';
 const seatOf = (state: GameState, id: string) => state.seats.find((s) => s.id === id)!;
 const removable = (state: GameState, seatId: string, slot: Slot) => isInPlay(seatOf(state, seatId)) && canBeRemoved(seatOf(state, seatId).generals?.[slot]);
