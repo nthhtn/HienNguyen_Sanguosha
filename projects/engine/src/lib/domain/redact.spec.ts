@@ -956,3 +956,33 @@ describe('redactStateForSeat: a skill gained beside a hidden General that has it
     expect(redactStateForSeat(tableOf(false), 'seat-a').log[1]).toMatchObject({ skillId: 'hidden' });
   });
 });
+
+describe('redactStateForSeat: a skill a player holds', () => {
+  const owner = { kind: 'general', seatId: 'seat-b', slot: 'main', skillId: 'lore' } as const;
+  const gained = { kind: 'SkillGainedEvent', seatId: 'seat-b', slot: 'main', skillId: 'lore' } as const;
+  const used = { kind: 'AbilityUsedEvent', owner, abilityId: 'lore', outcome: 'used' } as const;
+  const tableOf = (ofPlayer: boolean): GameState => {
+    const state = makeState();
+    const hidden = (g: { generalDefinitionId: string }) => ({ ...g, revealed: false });
+    return {
+      ...state,
+      seats: state.seats.map((s) => (s.id === 'seat-b' ? { ...s, generals: { main: hidden(s.generals!.main), deputy: hidden(s.generals!.deputy!) }, gainedSkills: [{ slot: 'main', skillId: 'lore', ...(ofPlayer ? { ofPlayer: true } : {}) }] } : s)),
+      log: [gained, used],
+      resolutionQueue: [{ kind: 'SkillStepEffect', owner, step: 'x', data: {} }],
+    } as GameState;
+  };
+
+  it('is public with both Generals face down, and they and the Kingdom stay hidden', () => {
+    const view = redactStateForSeat(tableOf(true), 'seat-a');
+    expect(view.log).toEqual([gained, used]);
+    expect(view.resolutionQueue).toEqual([{ kind: 'SkillStepEffect', owner, step: 'x', data: {} }]);
+    const seat = view.seats[1];
+    expect(seat.gainedSkills).toEqual([{ slot: 'main', skillId: 'lore', ofPlayer: true }]);
+    expect([seat.kingdom, seat.generals!.main.generalDefinitionId, seat.generals!.deputy!.generalDefinitionId]).toEqual(['hidden', 'hidden', 'hidden']);
+  });
+
+  it('one a face-down General gained is still masked', () => {
+    const view = redactStateForSeat(tableOf(false), 'seat-a');
+    expect(JSON.stringify([view.log, view.resolutionQueue])).not.toContain('lore');
+  });
+});

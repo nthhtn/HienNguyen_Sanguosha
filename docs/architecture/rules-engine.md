@@ -113,7 +113,7 @@ What the engine keeps:
 
 What is still waiting when the General goes:
 
-- **Dropped:** A question (`AskUseEffect`) or a step (`SkillStepEffect`) of a skill that left with it. A question's `otherwise` effects still happen.
+- **Dropped:** A question (`AskUseEffect`) or a step (`SkillStepEffect`) of a skill that left with it. A question's `otherwise` effects still happen. The one exception is a question of a skill marked `afterRemoval`, which acts on its own General's removal ([event-chain.md](event-chain.md)).
 - **Still happens:** A direct effect. Every trigger of one event is gathered before any of them resolves, so an effect the General's skill already queued for that event goes on after the General is removed. Effects already running (a barred colour, a lowered hand limit) go on too.
 
 **The mode settles the rest.** `generalRemovedTrigger` listens to `after:GeneralRemovedEvent`:

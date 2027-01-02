@@ -382,6 +382,9 @@ export interface SkillDefinition extends Abilities {
   // Its triggers are also gathered for its own seat's elimination, though an
   // eliminated seat has no skills in play (Heartbroken).
   afterDeath?: true;
+  // Its triggers on after:GeneralRemovedEvent are also gathered for its own General's removal, though the Soldier in its
+  // place has no skills. They must lead to direct effects: a step of the skill would be dropped (applySkillStep).
+  afterRemoval?: true;
   // While revealed, in its owner's turn: no other seat may reveal a General by
   // choice or by an ask (revealBlockedFor). A death's reveal still happens.
   blocksOtherReveals?: true;

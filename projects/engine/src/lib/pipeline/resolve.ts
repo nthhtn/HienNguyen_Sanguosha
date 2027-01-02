@@ -1,4 +1,4 @@
-import { allRevealed, anyRevealed, printedGeneralId } from '../domain/seatGenerals';
+import { allRevealed, anyRevealed, heldByPlayer, printedGeneralId } from '../domain/seatGenerals';
 import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Seat, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -19,7 +19,7 @@ import { activeSkillActions, answerConditionMet, answeringConversions, cardBarre
 import { playableCards } from '../rules/usableCards';
 import { barredPicks, handCardBarred } from '../rules/barredCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
-import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsAfterRemoval, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { canBecomeLord, lordVersionOf } from '../rules/lord';
 import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
@@ -475,15 +475,17 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
+  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false || heldByPlayer(seat, ask.owner.slot, ask.owner.skillId)) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 
-// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held.
+// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held, and one
+// that acts after its General's removal (SkillDefinition.afterRemoval) is still asked about.
 function askerRemoved(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
-  const { seatId, slot } = ask.owner;
-  return !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry);
+  const { seatId, slot, skillId } = ask.owner;
+  const seat = state.seats.find((s) => s.id === seatId);
+  return !!seat?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry) && !skillsAfterRemoval(seat, slot, ctx.registry).some((s) => s.id === skillId);
 }
 
 // Fire or thunder damage records its original amount before the target's own

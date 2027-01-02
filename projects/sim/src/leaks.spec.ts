@@ -246,6 +246,16 @@ describe('findSkillLeaks', () => {
     expect(findSkillLeaks(withDeputy(false), {}, events, 'seat-0', registry)).toHaveLength(1);
   });
 
+  it('does not flag a skill a player holds, with the General in its slot face down', () => {
+    const holding = (ofPlayer: boolean) => {
+      const base = table();
+      return { ...base, seats: base.seats.map((s) => (s.id === 'seat-1' ? { ...s, gainedSkills: [{ slot: 'main' as const, skillId: 'lore', ...(ofPlayer ? { ofPlayer: true as const } : {}) }] } : s)) } as GameState;
+    };
+    const events: EngineEvent[] = [{ kind: 'SkillGainedEvent', seatId: 'seat-1', slot: 'main', skillId: 'lore' }];
+    expect(findSkillLeaks(holding(true), {}, events, 'seat-0', registry)).toEqual([]);
+    expect(findSkillLeaks(holding(false), {}, events, 'seat-0', registry)).toHaveLength(1);
+  });
+
   it('passes the redacted view and events, a card named like the skill, and seats’ own or shown skills', () => {
     const state = table({
       resolutionQueue: [{ kind: 'DyingEffect', seatId: 'seat-1', acted: ['seat-1:main:wine', 'seat-0:main:shown-skill'], rescueCardIds: { any: ['peach'], self: ['wine'] } }],

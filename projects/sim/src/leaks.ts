@@ -186,14 +186,14 @@ export function findReshuffleLeaks(prev: GameState, next: GameState): string[] {
     .map((id) => `reshuffled card ${id} kept the id it had in the discard pile`);
 }
 
-// The skill ids a General slot holds: its General's, any it gained (for this turn too), and the Form it chose; and any it has lost alone. A Soldier's
+// The skill ids a General slot holds (one its player holds is public, and not the slot's): its General's, any it gained (for this turn too), and the Form it chose; and any it has lost alone. A Soldier's
 // slot still counts the skills of the General it replaced: everyone saw that one before it was removed.
 function slotSkillIds(state: GameState, seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
   const general = seat.generals?.[slot];
   if (!general) return [];
   return [
     ...(registry.generals.get(printedGeneralId(general))?.skills.map((s) => s.id) ?? []),
-    ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId),
+    ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot && !g.ofPlayer).map((g) => g.skillId),
     ...(state.turn?.grantedSkills ?? []).filter((g) => g.seatId === seat.id && g.slot === slot).map((g) => g.skillId),
     ...(seat.lostSkills ?? []).filter((l) => l.slot === slot).map((l) => l.skillId),
     ...(seat.forms?.slot === slot && seat.forms.chosen ? [seat.forms.chosen.skillId] : []),
@@ -201,11 +201,12 @@ function slotSkillIds(state: GameState, seat: Seat, slot: 'main' | 'deputy', reg
 }
 
 // Skill ids `viewerSeatId` must not learn: those of other seats' face-down
-// General slots, bar any it can see anyway (its own, or a shown General's).
+// General slots, bar any it can see anyway (its own, a shown General's, or one a player holds).
 export function secretSkillIds(state: GameState, viewerSeatId: string, registry: ContentRegistry): Set<string> {
   const secret = new Set<string>();
   const seen = new Set<string>();
   for (const seat of state.seats) {
+    for (const g of seat.gainedSkills ?? []) if (g.ofPlayer) seen.add(g.skillId);
     for (const slot of ['main', 'deputy'] as const) {
       const general = seat.generals?.[slot];
       if (!general) continue;

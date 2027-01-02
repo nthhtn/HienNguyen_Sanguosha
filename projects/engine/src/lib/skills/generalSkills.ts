@@ -2,7 +2,7 @@ import { AbilityOwner, GameState, GeneralOwner, Seat } from '../domain/types';
 import type { Effect } from '../pipeline/effects';
 import { ContentRegistry, SkillDefinition } from '../registry/types';
 import { findSkill } from '../registry/lookup';
-import { lordSkillInert } from '../domain/seatGenerals';
+import { heldByPlayer, lordSkillInert } from '../domain/seatGenerals';
 import { isInPlay } from '../domain/inPlay';
 import { slotSkills } from './slotSkills';
 
@@ -25,7 +25,7 @@ export function slotSilenced(seat: Pick<Seat, 'silenced' | 'silencedSlots'>, slo
   return !!seat.silenced || !!seat.silencedSlots?.includes(slot);
 }
 
-// Whether the General in `slot` has lost this one skill (LoseSkillEffect), however it held it.
+// Whether the General in `slot` has lost this one skill (LoseSkillEffect), however it held it. A skill the player holds is not its.
 export function lostSkill(seat: Pick<Seat, 'lostSkills'>, slot: 'main' | 'deputy', skillId: string): boolean {
   return !!seat.lostSkills?.some((l) => l.slot === slot && l.skillId === skillId);
 }
@@ -38,7 +38,8 @@ export function lostSkill(seat: Pick<Seat, 'lostSkills'>, slot: 'main' | 'deputy
 // (lostSkill) is gone. While
 // another seat's skill blocks its reveals (revealBlockedFor), a hidden General
 // offers nothing at all: no skill of it can be used, asked or fired. A formation skill needs its General
-// face up and FORMATION_MIN_LIVING players alive.
+// face up and FORMATION_MIN_LIVING players alive. A skill the player holds (heldByPlayer) is in play whatever its General's
+// state, and never needs a reveal; only silencing the whole seat stops it.
 // `withHiddenCompulsory`: also a hidden General's compulsory skills (needsReveal), for the triggers that ask
 // to reveal it (gatherTriggeredSkills); their modifiers stay off, so queries leave this out.
 // A new source of skills here must also be covered by content's skip check `mayHaveInSkills` (shared/abilities.ts).
@@ -58,11 +59,21 @@ export function skillsInPlay(state: GameState, seatId: string, registry: Content
     if (found.some((f) => f.skill.id === skill.id && (unique || f.owner.slot === slot))) return;
     found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: !general.revealed });
   };
+  const addPlayers = (slot: 'main' | 'deputy', skill: SkillDefinition | undefined) => {
+    if (!skill || lordSkillInert(skill, seat) || found.some((f) => f.skill.id === skill.id && !f.needsReveal)) return;
+    // It stands for a face-down General's own copy in that slot.
+    const copy = found.findIndex((f) => f.skill.id === skill.id && f.owner.slot === slot);
+    if (copy !== -1) found.splice(copy, 1);
+    found.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill, needsReveal: false });
+  };
   for (const slot of SLOTS) {
     for (const skill of slotSkills(registry.generals.get(seat.generals[slot]?.generalDefinitionId ?? ''), slot)) add(slot, skill);
   }
   // Skills gained for good, then the chosen spare General's skill.
-  for (const { slot, skillId } of seat.gainedSkills ?? []) add(slot, findSkill(registry, skillId), true);
+  for (const { slot, skillId, ofPlayer } of seat.gainedSkills ?? []) {
+    if (ofPlayer) addPlayers(slot, findSkill(registry, skillId));
+    else add(slot, findSkill(registry, skillId), true);
+  }
   // Skills granted for this turn only.
   for (const g of state.turn.grantedSkills ?? []) if (g.seatId === seatId) add(g.slot, findSkill(registry, g.skillId), true);
   if (seat.forms?.chosen) {
@@ -83,7 +94,7 @@ export function revealBlockedFor(state: GameState, seatId: string, registry: Con
   const owner = state.seats.find((s) => s.id === ownerId);
   if (!owner?.generals || !isInPlay(owner) || owner.silenced) return false;
   return heldSkills(state, ownerId, registry).some(
-    ({ owner: held, skill }) => !!skill.blocksOtherReveals && !lordSkillInert(skill, owner) && owner.generals![held.slot]?.revealed && !slotSilenced(owner, held.slot)
+    ({ owner: held, skill }) => !!skill.blocksOtherReveals && !lordSkillInert(skill, owner) && (heldByPlayer(owner, held.slot, held.skillId) || (owner.generals![held.slot]?.revealed && !slotSilenced(owner, held.slot)))
   );
 }
 
@@ -95,7 +106,7 @@ export function heldSkills(state: GameState, seatId: string, registry: ContentRe
   if (!seat?.generals) return [];
   const held: Array<{ owner: GeneralOwner; skill: SkillDefinition }> = [];
   const add = (slot: 'main' | 'deputy', skill: SkillDefinition | undefined) => {
-    if (!skill || lostSkill(seat, slot, skill.id) || held.some((h) => h.skill.id === skill.id && h.owner.slot === slot)) return;
+    if (!skill || (lostSkill(seat, slot, skill.id) && !heldByPlayer(seat, slot, skill.id)) || held.some((h) => h.skill.id === skill.id && h.owner.slot === slot)) return;
     held.push({ owner: { kind: 'general', seatId, slot, skillId: skill.id }, skill });
   };
   for (const slot of SLOTS) {
@@ -112,6 +123,8 @@ export function heldSkills(state: GameState, seatId: string, registry: ContentRe
 // The skill behind a General owner (printed, gained or borrowed), whether or not it is in play now.
 export function skillOf(state: GameState, owner: GeneralOwner, registry: ContentRegistry): SkillDefinition | undefined {
   const seat = state.seats.find((s) => s.id === owner.seatId);
+  // What the player holds is theirs whatever the General in its slot has lost; a silenced seat has nothing at all.
+  if (seat && !seat.silenced && heldByPlayer(seat, owner.slot, owner.skillId)) return findSkill(registry, owner.skillId);
   // A silenced seat holds nothing; a silenced General holds nothing; a skill lost alone is not held.
   if (seat && (slotSilenced(seat, owner.slot) || lostSkill(seat, owner.slot, owner.skillId))) return undefined;
   const general = seat?.generals?.[owner.slot];
@@ -122,6 +135,14 @@ export function skillOf(state: GameState, owner: GeneralOwner, registry: Content
   if (state.turn.grantedSkills?.some((g) => g.seatId === owner.seatId && g.slot === owner.slot && g.skillId === owner.skillId)) return findSkill(registry, owner.skillId);
   const chosen = seat.forms?.slot === owner.slot ? seat.forms.chosen : undefined;
   return chosen && chosen.skillId === owner.skillId ? registry.generals.get(chosen.generalId)?.skills.find((s) => s.id === owner.skillId) : undefined;
+}
+
+// The skills with which the General removed from `slot` still acts after its removal (SkillDefinition.afterRemoval): those it
+// printed for that slot and had not lost.
+export function skillsAfterRemoval(seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): SkillDefinition[] {
+  const removed = seat.generals?.[slot]?.removed;
+  if (!removed || slotSilenced(seat, slot)) return [];
+  return slotSkills(registry.generals.get(removed), slot).filter((s) => s.afterRemoval && !lordSkillInert(s, seat) && !lostSkill(seat, slot, s.id));
 }
 
 // The key an active skill's uses are counted under in Turn.abilityUses.

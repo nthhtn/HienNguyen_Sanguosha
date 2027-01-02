@@ -6,7 +6,7 @@ import { drawTop, moveCard, recordCountsAs, requireZoneOfKind } from '../cards/z
 import { CompeteRanks, EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
-import { generalSlots } from '../domain/seatGenerals';
+import { generalSlots, heldByPlayer } from '../domain/seatGenerals';
 import { lostSkill, skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isAway } from '../domain/away';
@@ -72,7 +72,7 @@ export type Effect =
   | { kind: 'RevealRoleEffect'; seatId: string }
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
-  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
+  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string; ofPlayer?: true }
   // The General in `slot` loses one skill it holds, printed, gained or chosen, for the rest of the game: gaining it again
   // there does nothing (Seat.lostSkills). Content names only a skill it holds.
   | { kind: 'LoseSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
@@ -338,8 +338,13 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const held = seat.gainedSkills ?? [];
-      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
-      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
+      // A player holds a skill once, in whatever slot it came, and no loss of a General's keeps it away.
+      const refused = effect.ofPlayer
+        ? held.some((g) => g.ofPlayer && g.skillId === effect.skillId)
+        : lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId);
+      if (refused) return { state, events: [] };
+      const gained = { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}), ...(effect.ofPlayer ? { ofPlayer: true as const } : {}) };
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, gained] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
@@ -347,7 +352,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const { slot, skillId } = effect;
-      if (lostSkill(seat, slot, skillId)) return { state, events: [] };
+      // A General loses it; what the player holds stays.
+      if (lostSkill(seat, slot, skillId) || heldByPlayer(seat, slot, skillId)) return { state, events: [] };
       const { gainedSkills = [], ...rest } = seat;
       const kept = gainedSkills.filter((g) => g.slot !== slot || g.skillId !== skillId);
       const without: Seat = { ...rest, ...(kept.length > 0 ? { gainedSkills: kept } : {}), lostSkills: [...(seat.lostSkills ?? []), { slot, skillId }] };
@@ -546,7 +552,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       // An owner who is out can't be asked: what happens otherwise goes ahead.
       if (!owner || !isInPlay(owner)) return { state: queueFront(state, effect.otherwise ?? []), events: [] };
       // A hidden General's skill: Use reveals it first.
-      const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false ? effect.owner.slot : null;
+      const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false && !heldByPlayer(owner, effect.owner.slot, effect.owner.skillId) ? effect.owner.slot : null;
       const reveal: Effect[] = hidden ? [{ kind: 'RevealGeneralEffect', seatId: owner.id, slot: hidden, forAbilityId: effect.abilityId }] : [];
       const choice: PendingChoice = {
         id: `ask-${effect.abilityId}-${owner.id}-${state.log.length}`,

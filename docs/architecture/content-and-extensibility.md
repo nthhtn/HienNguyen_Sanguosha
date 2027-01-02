@@ -303,6 +303,7 @@ conversions) and adds:
 | `onStep` | The skill's own multi-move resolution |
 | `onJudged` | Reading a judgment the skill asked for |
 | `spareGenerals`, `afterDeath` | The two special cases Incarnation and Heartbroken need |
+| `afterRemoval` | Acts once more after its General was removed (Gentlewoman) |
 
 Most skills are written with the helpers in
 [shared/skills.ts](../../projects/content/src/lib/shared/skills.ts) so they all

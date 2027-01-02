@@ -675,6 +675,12 @@ mixed pick.
   General in `slot` (a hidden slot still needs a reveal; its compulsory modifiers are off).
   `skillOf` finds them too, so their steps and judgments resolve. A step for a
   skill the seat no longer holds does nothing.
+- **Skills held by the player.** `GainSkillEffect.ofPlayer` marks the entry as the
+  player's own, not the General's in `slot`. Every reader asks `heldByPlayer`:
+  - It is in play while both Generals are face down, silenced or removed, and never
+    needs a reveal. Only `Seat.silenced` turns it off.
+  - It is public, so redaction and the leak check never mask it. The Generals stay hidden.
+  - `LoseSkillEffect` names a General, so it does not take it.
 - **Awakening.** `SkillDefinition.awakening`; content's `awakeningAtTurnStart`
   fires once at its owner's turn start when its condition holds and marks the
   seat (`awakened:<skillId>`, an `IncrementEffect`). `limited` and `awakening`
@@ -687,6 +693,9 @@ mixed pick.
   (the seat's `heldSkills`), not only its printed skills. The killer travels on the dying round:
   `DyingEffect.killerSeatId` (set by the mode from the fatal damage's source) →
   `SeatEliminatedEvent.killerSeatId`.
+- **A skill that outlives its General.** A Soldier has no skills. `SkillDefinition.afterRemoval`
+  skills of the removed General are gathered for its own `GeneralRemovedEvent` only
+  (`skillsAfterRemoval`), and their question opens. They lead to direct effects: A step would be dropped.
 - **Spare Generals (Forms).** `GameState.spareGenerals` is the pool of Generals
   nobody was dealt. When Generals are chosen, a Guozhan trigger on
   `after:GeneralsChosenEvent` deals `SkillDefinition.spareGenerals` of them

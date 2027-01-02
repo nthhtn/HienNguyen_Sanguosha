@@ -168,7 +168,9 @@ export interface Seat {
   // Skills gained for the rest of the game. `slot` is the General that gained
   // them: its reveal state governs their use.
   // `payToken`: a seat mark that pays 1 for each use of the skill (God Sima Yi's Promotion: Endurance Tokens).
-  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string }[];
+  // `ofPlayer`: the player holds it, not the General in `slot`, so nothing that happens to a General touches it, and it is
+  // public. Every reader asks `heldByPlayer`; `slot` is then only part of the skill's owner key.
+  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string; ofPlayer?: true }[];
   // Single skills lost for the rest of the game (LoseSkillEffect), by the General in `slot` that held them, however it did:
   // gaining one again under that General changes nothing. Its other skills stay. Another seat sees which only while that General is face up.
   lostSkills?: { slot: 'main' | 'deputy'; skillId: string }[];

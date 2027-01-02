@@ -1,5 +1,5 @@
 import type { EngineEvent } from '../pipeline/events';
-import { allRevealed, anyRevealed } from './seatGenerals';
+import { allRevealed, anyRevealed, heldByPlayer } from './seatGenerals';
 import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState, PendingChoice, PendingSelection, Seat, SeatGenerals } from './types';
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -166,6 +166,8 @@ function skillIdsIn(values: readonly unknown[], state: GameState, viewerSeatId: 
       const general = seat?.generals?.[owner.slot];
       if (!seat || !general) continue;
       if (general.revealed && !isMaskedPick(seat, viewerSeatId, state)) continue;
+      // A skill the player holds is public: it says nothing about the General in its slot.
+      if (heldByPlayer(seat, owner.slot, owner.skillId)) continue;
       hidden.add(owner.skillId);
       ids.forEach((id) => hidden.add(id));
     }
@@ -358,9 +360,12 @@ function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly
 const maskedEvents = new WeakMap<EngineEvent, Map<string, EngineEvent>>();
 
 // A skill gained by a face-up General is public (the seat and the turn show it), also when a hidden General has the same one:
-// 'hidden' in its place would tell that he does.
-const isPublicGain = (event: EngineEvent, state: GameState): boolean =>
-  event.kind === 'SkillGainedEvent' && !!state.seats.find((s) => s.id === event.seatId)?.generals?.[event.slot]?.revealed;
+// 'hidden' in its place would tell that he does. So is one a player gained for themselves.
+const isPublicGain = (event: EngineEvent, state: GameState): boolean => {
+  if (event.kind !== 'SkillGainedEvent') return false;
+  const seat = state.seats.find((s) => s.id === event.seatId);
+  return !!seat?.generals?.[event.slot]?.revealed || heldByPlayer(seat, event.slot, event.skillId);
+};
 
 // `events` with `skills` read 'hidden', or `events` itself when there is nothing to hide. Never changes them.
 function maskEvents(events: readonly EngineEvent[], skills: HiddenSkills, state: GameState): readonly EngineEvent[] {
