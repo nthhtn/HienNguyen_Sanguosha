@@ -2666,7 +2666,7 @@ describe('Kingdom Wars Zhang Ren', () => {
 
       it('nobody else learns who is asked about what', () => {
         for (const s of [hit(hidden('Wei')), k.decline(hit(hidden('Wei')))]) {
-          for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(sent(s, viewer))).not.toMatch(/pierce-the-heart|zhang-ren/);
+          for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(JSON.stringify(sent(s, viewer))).not.toMatch(/pierc|zhang-ren/i);
         }
       });
     });
@@ -2717,6 +2717,12 @@ describe('Kingdom Wars Zhang Ren', () => {
         expect(askedAbout(asked)).toBe('kingdomWars:celebrity');
         const s = k.use(asked);
         expect([asks(s), outcomes(s)]).toEqual([true, []]);
+      });
+
+      it('and when he then says Don’t, Celebrity lowers the damage exactly once', () => {
+        const start = faceDown(at({}, { flags: { wine: true }, generals: { 'seat-b': ['kingdomWars:kong-rong', FILLER] }, kingdoms: { 'seat-b': 'Wu' } }), 'seat-b', 'main', 'deputy');
+        const s = k.decline(k.use(hit(faceDown(start, 'seat-a', 'deputy'))));
+        expect([outcomes(s), dealt(s), hp(s, 'seat-b'), askedAbout(s)]).toEqual([[['kingdomWars:celebrity', 'used', 'seat-a']], [['seat-b', 1]], 3, null]);
       });
 
       it('and before worn Armor: Silver Lion has not cut the damage, nor is Breastplate asked', () => {
@@ -2778,6 +2784,15 @@ describe('Kingdom Wars Zhang Ren', () => {
       const s = k.choose(choosing, 'pierced-remove');
       expect(s.log.flatMap((e) => (['GeneralRevealedEvent', 'GeneralRemovedEvent'].includes(e.kind) ? [e.kind] : []))).toEqual(['GeneralRevealedEvent', 'GeneralRemovedEvent']);
       expect(removed(s, 'seat-b')).toBe('filler-dong-zhuo');
+    });
+
+    it('a face-down Deputy whose reveal asks something is revealed, answers, and is then removed', () => {
+      const asked = k.choose(k.use(hit(faceDown(at(worn, { generals: { 'seat-b': ['filler-xu-huang', 't-greeter'] } }), 'seat-b', 'deputy'))), 'pierced-remove');
+      expect([askedAbout(asked), asked.pendingChoice?.seatId]).toEqual(['t-greets', 'seat-b']);
+      expect(of(asked, 'seat-b').generals!.deputy).toMatchObject({ generalDefinitionId: 't-greeter', revealed: true });
+      for (const [s, drawn] of [[k.use(asked), 1], [k.decline(asked), 0]] as const) {
+        expect([handIds(s, 'seat-b').length, removed(s, 'seat-b'), dealt(s), askedAbout(s)]).toEqual([drawn, 't-greeter', [], null]);
+      }
     });
 
     it('while the choice is open the others see it and what it offers, never the face-down Deputy or a hand', () => {

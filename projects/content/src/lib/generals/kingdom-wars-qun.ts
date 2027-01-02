@@ -690,13 +690,13 @@ const pierceTheHeart: SkillDefinition = {
         },
         effect: (_state, step, owner) => {
           const passed = { ...step, acted: [...(step.acted ?? []), abilityKey(owner)] };
-          return [ask(owner, [skillStep(owner, 'pierce', { damage: passed })], [passed], (step.damage.target as { seatId: string }).seatId)];
+          return [ask(owner, [skillStep(owner, 'pick', { damage: passed })], [passed], (step.damage.target as { seatId: string }).seatId)];
         },
       }),
       beforeSkills: true,
     },
   ],
-  // 'pierce': the target is checked again, as his reveal may have changed the table. No longer one to pierce, it takes the damage.
+  // 'pick': the target is checked again, as his reveal may have changed the table. No longer one to pierce, it takes the damage.
   onStep: (state, { owner, data }, registry) => {
     const passed = data?.['damage'] as DamageStep;
     const { seatId } = passed.damage.target as { seatId: string };
