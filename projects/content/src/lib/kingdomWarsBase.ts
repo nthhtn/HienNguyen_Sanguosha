@@ -106,6 +106,10 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:fallen-soul',
   // Ma Dai's Sneak Attack shares only its name with Identity's.
   'kingdomWars:sneak-attack',
+  // Lady Mi is new in Kingdom Wars: neither of her skills, nor the one she gives, has an Identity counterpart.
+  'kingdomWars:gentlewoman',
+  'kingdomWars:save-the-heir',
+  'kingdomWars:bold-resolve',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

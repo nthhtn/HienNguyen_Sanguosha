@@ -64,6 +64,8 @@
     "kingdomWars:decoy-walls": "Người bị Sát nhắm tới rút 1 lá bài, rồi bỏ 1 lá bài",
     "kingdomWars:thousand-illusions": "Đặt lá trên cùng của chồng bài rút lên Tướng này làm Huyễn; nếu trùng chất với một lá Huyễn đã có, lá đó bị bỏ",
     "kingdomWars:thousand-illusions/card": "Bỏ một Huyễn để hủy {card} nhắm vào {target}?",
+    "kingdomWars:gentlewoman": "Khi được lật: rút 2 lá bài. Khi bị loại bỏ: hồi 1 Sinh lực",
+    "kingdomWars:bold-resolve/card": "Lấy lại {card}?",
     "kingdomWars:poisoned-wine": "Bỏ một lá bài trên tay; coi như {target} dùng Tửu, rồi chịu 1 sát thương từ bạn",
     "kingdomWars:palace-revolt": "Bạn đã hạ gục một người trong lượt vừa kết thúc; rút 3 lá bài",
     "kingdomWars:stirring-edict": "Bổ sung bài trên tay và hồi đến 2 Sinh lực?",
@@ -477,6 +479,10 @@
       "prompt": "Chọn người hoặc lá bài để bỏ",
       "confirm": "Chọn"
     },
+    "kingdomWars:save-the-heir": {
+      "prompt": "Chọn người nhận Dũng quyết",
+      "confirm": "Chọn"
+    },
     "kingdomWars:sneak-attack": {
       "prompt": "Chọn một người có khoảng cách 1",
       "confirm": "Chọn"
@@ -832,7 +838,8 @@
     "divine-wrath": "Thần uy",
     "divine-halberd": "Thần kích",
     "ally-reforge": "Đúc lại",
-    "kingdomWars:collapse": "Băng hoại"
+    "kingdomWars:collapse": "Băng hoại",
+    "kingdomWars:bold-resolve": "Dũng quyết"
   },
   "modeSkillTexts": {
     "soar": "Đầu giai đoạn phán xét, có thể bỏ 2 lá bài trên tay để bỏ 1 lá trong khu phán xét của mình.",
@@ -841,7 +848,8 @@
     "divine-wrath": "Kỹ năng bắt buộc. Trong giai đoạn rút bài, rút thêm 2 lá. Giới hạn bài trên tay tăng thêm 2.",
     "divine-halberd": "Khi không trang bị Vũ khí, Sát của mình có thể chỉ định tối đa 3 người chơi.",
     "ally-reforge": "Trong giai đoạn ra bài, có thể bỏ 1 lá Vũ khí trên tay vào chồng bài bỏ để rút 1 lá, không giới hạn số lần.",
-    "kingdomWars:collapse": "Kỹ năng khóa. Vào giai đoạn kết thúc, nếu bạn không phải người có ít Sinh lực nhất, bạn phải chọn: mất 1 Sinh lực, hoặc giảm 1 Sinh lực tối đa."
+    "kingdomWars:collapse": "Kỹ năng khóa. Vào giai đoạn kết thúc, nếu bạn không phải người có ít Sinh lực nhất, bạn phải chọn: mất 1 Sinh lực, hoặc giảm 1 Sinh lực tối đa.",
+    "kingdomWars:bold-resolve": "Khi lá Sát do một người cùng thế lực dùng trong giai đoạn ra bài của họ được xử lý xong và vào chồng bài bỏ, nếu đó là lá bài đầu tiên họ dùng trong giai đoạn đó, họ có thể lấy lại lá đó."
   },
   "strengthenedSkills": {
     "fighting-saint": "Bạn có thể dùng hoặc đánh một lá bài bất kỳ trên tay làm Sát.",

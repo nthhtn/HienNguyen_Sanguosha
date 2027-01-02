@@ -296,3 +296,21 @@ it('an ask of a removed General’s skill still shows that General', () => {
   }];
   expect(describeAsk({ ...state({ pendingChoice }), seats }, 'seat-0', asked)).toMatchObject({ generalId: 'kingdomWars:zhang-liao' });
 });
+
+it.each([
+  ['en', englishTranslator, 'Bold Resolve', 'Take back Slash?'],
+  ['vi', makeTranslator(vi, 'vi'), 'Dũng quyết', 'Lấy lại Sát?'],
+] as const)('an ask of a skill the player holds names no General, and asks about the card (%s)', (_locale, tr, title, prompt) => {
+  const pendingChoice: PendingChoice = {
+    id: 'ask', seatId: 'seat-0', verb: 'use',
+    reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:bold-resolve' }, abilityId: 'kingdomWars:bold-resolve', targetSeatId: 'seat-0', cardId: 'sha' },
+    options: [{ id: 'use', shows: { kind: 'use' }, effects: [] }, { id: 'decline', shows: { kind: 'decline' }, effects: [] }],
+  };
+  const seats: GameState['seats'] = [{
+    id: 'seat-0', index: 0, kingdom: 'Wei', combinedHp: 3, maxCombinedHp: 3, eliminated: false,
+    generals: { main: { generalDefinitionId: 'guan-yu', revealed: false }, deputy: { generalDefinitionId: 'zhang-fei', revealed: false } },
+    gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:bold-resolve', ofPlayer: true }],
+    hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
+  }];
+  expect(describeAsk({ ...state({ pendingChoice }), seats }, 'seat-0', asked, tr)).toMatchObject({ generalId: null, title, prompt, hint: null });
+});

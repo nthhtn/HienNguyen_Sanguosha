@@ -1,15 +1,17 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, Effect, GameState, GeneralOwner, GeneralRemovedEvent, GeneralRevealedEvent, HealEvent, PhaseChangedEvent, PhaseEndingEvent, SkillDefinition } from 'engine';
 import { makeNirvana, ofColour } from './fire';
 import { makeIntenseEdge } from './forest';
 import { makeAstrology, makeEmptyCity, makeGatheringWisdom, makeKindness } from './shu';
 import { formationMates, withFormationCall } from '../shared/formation';
-import { exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom';
-import { damageDealtInPlayPhase, playPhaseSkipped } from '../shared/playPhase';
+import { exposedGroup, exposedKingdom, isOfOwnersKingdom, ownKingdom } from '../shared/kingdom';
+import { damageDealtInPlayPhase, isFirstUseOfPlayPhase, playPhaseSkipped } from '../shared/playPhase';
 import { handOf, seatDistance } from '../shared/queries';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
+import { removeGeneral } from '../shared/removal';
+import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isHurt, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, seatOptions, selectionOf, skillStep, used } from '../shared/skills';
 import { abilityKey } from '../shared/steps';
+import type { CardStep } from '../shared/steps';
 import { colourFor } from '../shared/suits';
-import { colourBarredFlag, heldSkills, isInPlay } from 'engine';
+import { canBeRemoved, colourBarredFlag, heldSkills, isInPlay, livingSeatOrderFrom, requireZoneOfKind, skillsInPlay } from 'engine';
 
 // Prudence (may): whenever she regains HP, once per point regained, she may pick another seat of her
 // Kingdom to draw 1 card. Only exposed seats count (a hidden seat has no Kingdom, so is never picked);
@@ -214,8 +216,6 @@ export const stirringEdict: SkillDefinition = {
   },
 };
 
-// Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
-// Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 // Sneak Attack (may): in his Start Phase he may judge. Then, from the distances as they are now, he must pick a seat at
 // distance 1, if there is one: until the turn ends it cannot use or play hand cards of the result's colour (handCardBarred).
 // The bar is the turn's, so it goes on if he dies or is removed.
@@ -244,6 +244,109 @@ const sneakAttack: SkillDefinition = {
   },
 };
 
+// Gentlewoman (may): after she is revealed, each time and however it came (not by her death), draw 2 cards. After she is removed,
+// recover 1 HP. The second acts once she is gone (`afterRemoval`), so its effects are direct ones: a step of hers would be dropped.
+const gentlewoman: SkillDefinition = {
+  id: 'kingdomWars:gentlewoman',
+  afterRemoval: true,
+  triggers: [
+    on<GeneralRevealedEvent>('after:GeneralRevealedEvent', {
+      condition: (state, event, owner) => !event.onDeath && event.seatId === owner.seatId && event.slot === owner.slot && isLiving(state, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner), draw(owner.seatId, 2)])],
+    }),
+    on<GeneralRemovedEvent>('after:GeneralRemovedEvent', {
+      condition: (state, event, owner) => event.seatId === owner.seatId && event.slot === owner.slot && isHurt(state, owner.seatId),
+      effect: (_state, _event, owner) => [ask(owner, [used(owner), heal(owner.seatId)])],
+    }),
+  ],
+};
+
+// Save the Heir: in her Play Phase, she may pick a player, herself too. She is removed, they gain Bold Resolve, held by the
+// player and not by a General, and another player draws 2 cards. Face down, she is revealed first, and Gentlewoman's draw comes
+// before the pick, which can no longer be cancelled. All of it is direct effects, as her steps are dropped once she is gone.
+const heirSelection = (state: GameState, owner: GeneralOwner, onCancel?: Effect[]): Effect =>
+  selectionOf(state, owner, { of: 'seats', eligibleIds: livingSeatOrderFrom(state, owner.seatId), min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'picked') }, ...(onCancel ? { onCancel } : {}) });
+const generalIn = (state: GameState, { seatId, slot }: GeneralOwner) => state.seats.find((s) => s.id === seatId)?.generals?.[slot];
+
+const saveTheHeir: SkillDefinition = {
+  id: 'kingdomWars:save-the-heir',
+  active: {
+    canUse: (state, { owner }) => canBeRemoved(generalIn(state, owner)),
+    start: (state, { owner }) => (generalIn(state, owner)?.revealed ? [heirSelection(state, owner, [])] : [skillStep(owner, 'pick')]),
+  },
+  onStep: (state, { owner, step, data }) => {
+    if (!isLiving(state, owner.seatId) || !canBeRemoved(generalIn(state, owner))) return [];
+    if (step === 'pick') return [heirSelection(state, owner)];
+    const [target] = data?.['picked'] as string[];
+    return [
+      ...removeGeneral(state, owner.seatId, owner.slot, owner.skillId),
+      { kind: 'GainSkillEffect', seatId: target, slot: 'main', skillId: boldResolve.id, ofPlayer: true },
+      ...(target === owner.seatId ? [] : [draw(target, 2)]),
+    ];
+  },
+};
+
+// Bold Resolve, which Save the Heir gives: when a Sha used by a player of the holder's Kingdom in their own Play Phase is done and
+// in the discard pile, and it was the first card they used in that phase, they may take it back. The user is the holder, or both
+// show the same Kingdom: a hidden one is never read, as the ask would tell the table. The Sha is marked by the skill, not by its
+// owner, so two holders ask once; the ask waits behind everything the Sha does, to all its targets.
+const sharesKingdom = (state: GameState, holderId: string, userId: string): boolean => {
+  const group = exposedGroup(state, userId);
+  return holderId === userId || (group !== null && exposedGroup(state, holderId) === group);
+};
+const actedSkills = (step: CardStep) => (step.data?.['acted'] as string[] | undefined) ?? [];
+
+const boldResolve: SkillDefinition = {
+  id: 'kingdomWars:bold-resolve',
+  triggers: [
+    on<CardStep>('before:CardStepEffect', {
+      condition: (state, step, owner) =>
+        step.step === 'sha-use' && step.card.physical.length > 0 && !actedSkills(step).includes(owner.skillId) &&
+        state.phase === 'Play' && state.turn.ownerSeatId === step.userSeatId &&
+        sharesKingdom(state, owner.seatId, step.userSeatId) && isFirstUseOfPlayPhase(state, step.userSeatId, step.card),
+      // One effect stands in for the step: a second one would go before the steps this Sha leads to.
+      effect: (_state, step, owner) => [skillStep(owner, 'use', { sha: { ...step, data: { ...step.data, acted: [...actedSkills(step), owner.skillId] } } })],
+    }),
+  ],
+  onStep: (state, { owner, step, data }, registry) => {
+    const sha = data?.['sha'] as CardStep;
+    if (step === 'use') return [sha, skillStep(owner, 'resolved', { sha })];
+    const { userSeatId, card } = sha;
+    if (!isLiving(state, userSeatId)) return [];
+    // The holder now: another one of that Kingdom does as well, when the first has died.
+    const holder = livingSeatOrderFrom(state, userSeatId)
+      .filter((id) => sharesKingdom(state, id, userSeatId))
+      .flatMap((id) => skillsInPlay(state, id, registry!).filter((held) => held.skill.id === boldResolve.id))[0]?.owner;
+    const discardPile = requireZoneOfKind(state.zones, 'discardPile');
+    const back = card.physical.filter((c) => discardPile.cards.some((d) => d.instanceId === c.instanceId));
+    if (!holder || back.length === 0) return [];
+    return [
+      choiceOf(state, holder, {
+        verb: 'use',
+        seatId: userSeatId,
+        targetSeatId: userSeatId,
+        cardId: card.physical.length === 1 ? card.physical[0].definitionId : card.as,
+        options: [
+          {
+            id: 'use',
+            shows: { kind: 'use' },
+            effects: [
+              used(holder, 'took-back', userSeatId),
+              ...back.map((c): Effect => ({ kind: 'MoveCardEffect', cardInstanceId: c.instanceId, toZoneId: handZoneId(state, userSeatId), onlyFrom: discardPile.id })),
+            ],
+          },
+          { id: 'decline', shows: { kind: 'decline' }, effects: [] },
+        ],
+      }),
+    ];
+  },
+};
+
+// The skills of this file that no General prints: they are gained in play (gainedSkills.ts).
+export const KINGDOM_WARS_SHU_GAINED_SKILLS: readonly SkillDefinition[] = [boldResolve];
+
+// Kingdom Wars Shu skills whose rules differ from Identity's, by General id then the Chinese skill name.
+// Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
   // Benevolence: heals at 3 cards given in the turn (Identity: 2).
   'liu-bei': { 仁德: { ...makeKindness(3), id: 'kingdomWars:benevolence' } },
@@ -265,4 +368,6 @@ export const KINGDOM_WARS_SHU_VARIANTS: Readonly<Record<string, Readonly<Record<
   'jiang-wan-and-fei-yi': { 生息: quietGrowth, 守成: keepTheRealm },
   // Sneak Attack: it bars a colour (Identity's cuts max HP). Horsemanship is unchanged (cleared wording).
   'ma-dai': { 潜袭: sneakAttack },
+  // Gentlewoman, Save the Heir: Lady Mi is new to Kingdom Wars (Identity has no such General).
+  'mi-fu-ren': { 闺秀: gentlewoman, 存嗣: saveTheHeir },
 };

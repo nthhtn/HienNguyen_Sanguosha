@@ -4,6 +4,7 @@ import type { Action, CardInstance, ContentRegistry, Effect, GameState, Judgment
 import { barredPicks, cardsNeeded, colourOf, conversionCards, conversionsOf, findSkill, handCardBarred, isAway, isInPlay, isChained, sameAbilityOwner, usableHandCards, usedCardFrom, usedCardOf } from 'engine';
 import { isEquipUpgrade } from './card-play';
 import { generalDanger } from './danger';
+import { expectedSha } from './exposure';
 import { definitionIdOf, equipmentForAllies, fillSelection, givenByEitherGeneral, givenThisTurn, handCards, isAlly, keepRank, keepRankOfCard, leastUseful, lowestHpFirst, mayHarm, ownCards, isShaCard, pickWorth, rankHarmTargets, TargetRanker } from './helpers';
 import { harmTargetsOf, targetWasted } from './waste';
 import { HARMFUL_TOOLS } from './responses';
@@ -200,6 +201,8 @@ export function wantsSkill(view: GameState, me: Seat, choice: PendingChoice, reg
     case 'kingdomWars:passion': // a free card
     case 'kingdomWars:sneak-attack': // costs nothing (the player is picked next)
     case 'kingdomWars:fallen-soul': // two skills for the turn
+    case 'kingdomWars:gentlewoman': // 2 free cards, or 1 HP
+    case 'kingdomWars:bold-resolve': // the Sha again
     case 'uphold-unity': // free cards for allies and himself (the seats are picked next)
       return true;
     // Sneak Attack: on a non-ally who would survive the plain damage; when it would kill, let the damage kill.
@@ -654,6 +657,11 @@ export function skillSelection(view: GameState, me: Seat, selection: PendingSele
       const foes = seats.filter((s) => !isAlly(me, s, view));
       const fewest = [...(foes.length > 0 ? foes : seats)].sort((a, b) => handSize(view, a) - handSize(view, b) || a.index - b.index)[0];
       return [(rankHarmTargets(view, me, foes.map((s) => s.id), rank, lowestHpFirst)[0] ?? fewest).id];
+    }
+    // Save the Heir: the ally who can be expected to hold the most Sha; with no ally, herself.
+    case 'kingdomWars:save-the-heir': {
+      const allies = others(view, me).filter((s) => eligible.includes(s.id) && isAlly(me, s, view));
+      return [([...allies].sort((a, b) => expectedSha(view, b, registry) - expectedSha(view, a, registry) || a.index - b.index)[0] ?? me).id];
     }
     // Shared Shackles: a foe.
     case 'kingdomWars:shared-shackles': {
@@ -1153,6 +1161,10 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
     }
     case 'kingdomWars:noble-candour':
       return !!candourTarget(view, me, others(view, me).map((s) => s.id), rank);
+    // Save the Heir: when hurt, as her removal gives 1 HP back. Once revealed she has nothing else to give; but when her side has the
+    // skill already she is worth more, as one holder serves the whole Kingdom.
+    case 'kingdomWars:save-the-heir':
+      return hurt(me) && ![me, ...allies].some((s) => s.gainedSkills?.some((g) => g.ofPlayer && g.skillId === 'kingdomWars:bold-resolve'));
     // Shared Shackles: while a foe can be chained.
     case 'kingdomWars:shared-shackles':
       return others(view, me).some((s) => mayHarm(view, me, s, rank) && canBeChained(view, s.id, registry));
@@ -1265,7 +1277,7 @@ function wantsActive(view: GameState, me: Seat, skillId: string, registry: Conte
 }
 
 const ACTIVE_ORDER = {
-  early: ['ally-reforge', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'kingdomWars:noble-candour', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
+  early: ['ally-reforge', 'kingdomWars:save-the-heir', 'winning-hearts', 'battered-body', 'kingdomWars:swift-and-deadly', 'kingdomWars:noble-candour', 'reconsider', 'green-vesicle', 'marriage', 'shackle', 'heavens-justice', 'ambush', 'rouse-the-tiger', 'alliance'],
   late: ['kingdomWars:shared-shackles', 'searing-flame', 'strike-at-the-heart', 'sow-revolt', 'sow-discord', 'dazzle', 'element-of-surprise', 'pity', 'corporal-punishment', 'cautious-action', 'production', 'surrender', 'stabilize-the-nation', 'warriors-regret', 'bird-song', 'harbor-suspicion', 'battles-end', 'banquet-of-treachery', 'horsebow', 'relief', 'rejection', 'recommendation', 'exposure', 'brilliant-scheme', 'kindness', 'assault', 'upheaval', 'instigate', 'direct-instruction', 'kingdomWars:call-of-valour'],
 } as const;
 

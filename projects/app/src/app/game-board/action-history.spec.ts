@@ -91,6 +91,21 @@ describe('actionHistory with a Lord', () => {
     expect(texts(log)).toEqual(['Seat 0 took Dragon Phoenix (6 ♠) with Reign of Zhangwu', "Seat 1's Dragon Phoenix was discarded"]);
   });
 
+  // Bold Resolve: the holder's skill (seat-1) gives the user (seat-0) their Sha back.
+  const BOLD = 'kingdomWars:bold-resolve';
+  const tookBack = (holder: string, ...taken: CardInstance[]): EngineEvent[] => [
+    { kind: 'ChoiceMadeEvent', seatId: 'seat-0', reason: { kind: 'ability', owner: { kind: 'general', seatId: holder, slot: 'main', skillId: BOLD }, abilityId: BOLD, targetSeatId: 'seat-0', cardId: 'sha' }, verb: 'use', shows: { kind: 'use' } },
+    by(holder, BOLD, 'took-back', 'seat-0'),
+    ...taken.map((c) => move(c, 'discardPile', 'seat-0:hand')),
+  ];
+  const sword: CardInstance = { ...phoenix, instanceId: 'x', definitionId: 'sha', suit: 'heart', rank: 9 };
+
+  it.each(['seat-0', 'seat-1'])('a Sha taken back is one line about its user, whoever holds the skill (%s)', (holder) => {
+    expect(texts(tookBack(holder, sword))).toEqual(['Seat 0 took Slash (9 ♥) with Bold Resolve']);
+    expect(texts(tookBack(holder, sword, phoenix))).toEqual(['Seat 0 took Slash (9 ♥), Dragon Phoenix (6 ♠) with Bold Resolve']);
+    expect(lines(tookBack(holder, sword), makeTranslator(vi, 'vi')).map(([text]) => text)).toEqual(['Người chơi 0 lấy Sát (9 ♥) bằng Dũng quyết']);
+  });
+
   it('leaves the line alone when the skill drew cards instead', () => {
     expect(texts([by('seat-0', REIGN, 'used')])).toEqual(['Seat 0 used Reign of Zhangwu']);
   });

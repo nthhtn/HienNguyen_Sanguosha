@@ -5,6 +5,7 @@
   "yue-jin": { "force": "wei", "maxHp": 4, "gender": "male" },
   "lord-liu-bei": { "force": "shu", "maxHp": 4, "gender": "male" },
   "jiang-wan-and-fei-yi": { "force": "shu", "maxHp": 3, "gender": "male" },
+  "mi-fu-ren": { "force": "shu", "maxHp": 3, "gender": "female" },
   "cao-hong": { "force": "wei", "maxHp": 4, "gender": "male" },
   "li-dian": { "force": "wei", "maxHp": 3, "gender": "male" },
   "zang-ba": { "force": "wei", "maxHp": 4, "gender": "male" },

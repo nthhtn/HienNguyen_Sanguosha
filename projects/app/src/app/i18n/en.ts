@@ -548,6 +548,7 @@ export const en = {
   'seat.faceDown': 'Face Down',
   'seat.underGeneral': 'Under General',
   'seat.farms': 'Set Aside Cards',
+  'seat.playerSkills': 'Skills of the Player',
   'seat.form': 'Form: {form}',
   'seat.formName': '{general} ({skill})',
   'seat.formFallback': 'Form',

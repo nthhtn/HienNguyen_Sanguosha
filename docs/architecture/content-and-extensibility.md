@@ -168,6 +168,9 @@ The Thế pack (`momentum`) removes Generals. What it does in play is in [the ru
   - It is a `SkillDefinition` exported by its force file and listed in `GAINED_ONLY_SKILLS` (`generals/gainedSkills.ts`), beside the modes' own skills. `ContentRegistry.skills` and the skill's tags read that list.
   - Its name and text are in `MODE_SKILL_NAMES` and `MODE_SKILL_TEXTS` (`display.ts`), and in `modeSkillNames` and `modeSkillTexts` of the Vietnamese `prose.json`.
   - Its id goes in `VARIANTS_WITHOUT_BASE` when Identity has another skill of that name. It has no entry in `skill-danger.json`.
+  - **Held by the player.** Bold Resolve, from Save the Heir, is gained with `ofPlayer`, so it stays whatever becomes of the Generals ([event-chain.md](event-chain.md)). A list of gained skills reads `gainedByGeneral` or `playerSkillLines` (`seatSkills.ts`), never `gainedSkills` itself, so that it stands under "Skills of the Player" and not under a General.
+- **A skill that removes its own General.** Save the Heir (`generals/kingdom-wars-shu.ts`): What follows the removal is direct effects, as a step would be dropped.
+- **The first card of a Play Phase.** `isFirstUseOfPlayPhase` (`shared/playPhase.ts`) reads the log. A Sha played as an answer and a Recast are no uses.
 - **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
 - **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
 - **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.

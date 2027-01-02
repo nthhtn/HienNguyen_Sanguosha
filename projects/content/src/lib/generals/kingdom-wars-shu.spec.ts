@@ -6,6 +6,7 @@ import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, regist
 import { readyKingdomWarsSkills } from '../kingdomWarsSkills';
 import { kingdomWarsGeneralRecords } from '../kingdomWarsGenerals';
 import { seatDistance } from '../shared/queries';
+import { removeGeneral } from '../shared/removal';
 
 const h = harness();
 const kw = harness(kwMode);
@@ -1119,6 +1120,316 @@ describe('Kingdom Wars Ma Dai', () => {
     it('with no bar, nothing is added to the turn or to a selection', () => {
       const picking = kw.convert(table({ 'seat-a:hand': [...hearts('shan'), ...spades('shan')], 'seat-a:equip': [card('sp', 'serpent-spear', 'spade', 12)] }), 'seat-a', 'serpent-spear', 'seat-b');
       expect('barred' in picking.pendingSelection!).toBe(false);
+    });
+  });
+});
+
+describe('Kingdom Wars Lady Mi', () => {
+  const MI = 'kingdomWars:mi-fu-ren';
+  const gentle = 'kingdomWars:gentlewoman';
+  const heir = 'kingdomWars:save-the-heir';
+  const bold = 'kingdomWars:bold-resolve';
+  const FILLER = 'filler-meng-huo';
+  const PLAIN = 'filler-xu-huang';
+  type Cards = Record<string, CardInstance[]>;
+  const of = (s: GameState, seatId: string) => s.seats.find((x) => x.id === seatId)!;
+  const seated = (s: GameState, seatId: string, over: Partial<GameState['seats'][number]>): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === seatId ? { ...x, ...over } : x)) });
+  const sent = (s: GameState, viewer: string) => JSON.stringify([redactStateForSeat(s, viewer), redactEventsForSeat(s, s.log, viewer)]);
+  const pile = Array.from({ length: 12 }, (_, i) => card(`d${i}`, 'shan', 'spade'));
+  const hers = { slot: 'main' as const, skillId: bold, ofPlayer: true as const };
+  const offered = (s: GameState, skillId: string) => kw.legal(s, 'seat-a').some((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === skillId);
+  // What happened, in order: the events this General is about.
+  const story = (s: GameState) => s.log.flatMap((e) => {
+    if (e.kind === 'GeneralRevealedEvent') return ['revealed'];
+    if (e.kind === 'GeneralRemovedEvent') return ['removed'];
+    if (e.kind === 'CardsDrawnEvent') return [`${e.seatId} drew ${e.cardInstanceIds.length}`];
+    if (e.kind === 'HealEvent') return ['healed'];
+    if (e.kind === 'SkillGainedEvent') return [`${e.seatId} gained`];
+    return [];
+  });
+
+  it('is a Shu General of 3 HP with both skills in either slot', () => {
+    expect(registry.generals.get(MI)).toMatchObject({ kingdom: 'Shu', maxHp: 3, gender: 'female', pack: 'momentum' });
+    for (const pair of [[MI, FILLER], [FILLER, MI]] as [string, string][]) {
+      expect(skillsInPlay(table({}, { generals: { 'seat-a': pair } }), 'seat-a', registry).map((x) => x.skill.id)).toEqual([gentle, heir]);
+    }
+  });
+
+  it('no General prints Bold Resolve; the registry has it', () => {
+    expect([...registry.generals.values()].some((g) => g.skills.some((x) => x.id === bold))).toBe(false);
+    expect(findSkill(registry, bold)?.id).toBe(bold);
+  });
+
+  // seat-a has her at 2 of 4 HP. `slot`: where she is.
+  const withHer = (slot: 'main' | 'deputy' = 'main', shown = true, cards: Cards = {}, o: TableOptions = {}) =>
+    table({ drawPile: pile, ...cards }, { hp: { 'seat-a': 2 }, ...o, generals: { 'seat-a': slot === 'main' ? [MI, FILLER, shown] : [FILLER, MI, shown], ...o.generals } });
+
+  describe('Save the Heir and Gentlewoman', () => {
+    it.each(['main', 'deputy'] as const)('face up as %s: pick, removal, recover, gain, 2 cards', (slot) => {
+      const picking = kw.useSkill(withHer(slot), 'seat-a', heir);
+      expect(picking.pendingSelection).toMatchObject({ seatId: 'seat-a', of: 'seats', eligibleIds: ['seat-a', 'seat-b', 'seat-c', 'seat-d'], min: 1, max: 1 });
+      const asked = kw.select(picking, 'seat-c');
+      expect([askedAbout(asked), asked.pendingChoice?.seatId, of(asked, 'seat-a').generals![slot]!.removed]).toEqual([gentle, 'seat-a', MI]);
+      const s = kw.use(asked);
+      expect(story(s)).toEqual(['removed', 'healed', 'seat-c gained', 'seat-c drew 2']);
+      expect([hp(s, 'seat-a'), of(s, 'seat-c').gainedSkills, handIds(s, 'seat-c').length, offered(s, heir)]).toEqual([3, [hers], 2, false]);
+      expect([of(s, 'seat-a').maxCombinedHp, skillsInPlay(s, 'seat-a', registry).map((x) => x.skill.id)]).toEqual([4, []]);
+    });
+
+    it.each(['main', 'deputy'] as const)('face down as %s: reveal, 2 cards, then a pick that cannot be cancelled', (slot) => {
+      const before = withHer(slot, false);
+      const asked = kw.useSkill(before, 'seat-a', heir);
+      expect([of(asked, 'seat-a').generals![slot]!.revealed, askedAbout(asked), asked.pendingChoice?.verb]).toEqual([true, gentle, 'use']);
+      const picking = kw.use(asked);
+      expect([handIds(picking, 'seat-a').length, askedAbout(picking), picking.pendingSelection?.onCancel]).toEqual([2, heir, undefined]);
+      expect(() => kw.cancel(picking)).toThrow();
+      const s = kw.use(kw.select(picking, 'seat-b'));
+      expect(story(s)).toEqual(['revealed', 'seat-a drew 2', 'removed', 'healed', 'seat-b gained', 'seat-b drew 2']);
+    });
+
+    it('face up, a cancelled pick changes nothing', () => {
+      const s = kw.cancel(kw.useSkill(withHer(), 'seat-a', heir));
+      expect([of(s, 'seat-a').generals!.main.removed, story(s), offered(s, heir)]).toEqual([undefined, [], true]);
+    });
+
+    it('a Don’t to both asks leaves the rest as it is', () => {
+      const s = kw.decline(kw.select(kw.decline(kw.useSkill(withHer('main', false), 'seat-a', heir)), 'seat-b'));
+      expect([story(s), hp(s, 'seat-a')]).toEqual([['revealed', 'removed', 'seat-b gained', 'seat-b drew 2'], 2]);
+    });
+
+    it('given to herself: she gains it and draws nothing', () => {
+      const s = kw.decline(kw.select(kw.useSkill(withHer(), 'seat-a', heir), 'seat-a'));
+      expect([story(s), of(s, 'seat-a').gainedSkills]).toEqual([['removed', 'seat-a gained'], [hers]]);
+    });
+
+    it('a player who has it already still draws', () => {
+      const s = kw.decline(kw.select(kw.useSkill(seated(withHer(), 'seat-b', { gainedSkills: [hers] }), 'seat-a', heir), 'seat-b'));
+      expect([of(s, 'seat-b').gainedSkills, handIds(s, 'seat-b').length]).toEqual([[hers], 2]);
+    });
+
+    it('at full HP there is nothing to recover, so no ask', () => {
+      const s = kw.select(kw.useSkill(withHer('main', true, {}, { hp: {} }), 'seat-a', heir), 'seat-b');
+      expect([s.pendingChoice ?? null, story(s)]).toEqual([null, ['removed', 'seat-b gained', 'seat-b drew 2']]);
+    });
+
+    it('is not offered outside her Play Phase, nor when she is silenced', () => {
+      expect(offered(withHer(), heir)).toBe(true);
+      expect(offered(withHer('main', true, {}, { owner: 'seat-b' }), heir)).toBe(false);
+      expect(offered(seated(withHer(), 'seat-a', { silencedSlots: ['main'] }), heir)).toBe(false);
+    });
+
+    it('while the pick and the asks wait, the other seats learn no card and no hidden General', () => {
+      const asked = kw.useSkill(withHer('deputy', false, { drawPile: [card('p1', 'peach', 'heart'), card('p2', 'peach', 'heart')] }), 'seat-a', heir);
+      const picking = kw.use(asked);
+      for (const viewer of ['seat-b', 'seat-c', 'seat-d']) {
+        for (const s of [asked, picking]) expect(sent(s, viewer)).not.toContain(FILLER);
+        expect(sent(picking, viewer)).not.toContain('"peach"');
+      }
+    });
+  });
+
+  describe('Gentlewoman', () => {
+    const reveal = (slot: 'main' | 'deputy'): Effect => ({ kind: 'RevealGeneralEffect', seatId: 'seat-a', slot });
+
+    it('each reveal asks: turned face down and revealed again, she draws again', () => {
+      const once = kw.use(kw.run(withHer('main', false), [reveal('main')]));
+      expect(story(once)).toEqual(['revealed', 'seat-a drew 2']);
+      const again = kw.run(once, [{ kind: 'HideGeneralEffect', seatId: 'seat-a', slot: 'main' }, reveal('main')]);
+      expect(askedAbout(again)).toBe(gentle);
+      expect(handIds(kw.use(again), 'seat-a')).toHaveLength(4);
+    });
+
+    it('the other General’s reveal does not ask', () => {
+      const s = kw.run(table({ drawPile: pile }, { generals: { 'seat-a': [PLAIN, MI, false] } }), [reveal('main')]);
+      expect(askedAbout(s)).not.toBe(gentle);
+    });
+
+    it('her death reveals her and gives nothing', () => {
+      const s = kw.run(withHer('main', false), [{ kind: 'EliminateSeatEffect', seatId: 'seat-a' }]);
+      expect([of(s, 'seat-a').eliminated, s.pendingChoice ?? null, handIds(s, 'seat-a')]).toEqual([true, null, []]);
+    });
+
+    it.each([[false, ['revealed', 'seat-a drew 2', 'removed', 'healed']], [true, ['removed', 'healed']]])('removed by another player’s skill (face up: %s)', (shown, told) => {
+      let s = kw.run(withHer('deputy', shown as boolean), removeGeneral(withHer('deputy', shown as boolean), 'seat-a', 'deputy', 'kingdomWars:pierce-the-heart'));
+      while (askedAbout(s) === gentle) s = kw.use(s);
+      expect(story(s)).toEqual(told);
+    });
+
+    it('Zhang Ren pierces her: 2 cards, then 1 HP back', () => {
+      // seat-b has a Kingdom shown by its Main General; she is its face-down Deputy.
+      const start = table({ drawPile: pile, 'seat-a:hand': [card('s1', 'sha')] }, { kingdoms: { 'seat-a': 'Qun' }, hp: { 'seat-b': 2 }, generals: { 'seat-a': ['kingdomWars:zhang-ren', FILLER], 'seat-b': [PLAIN, MI] } });
+      const faceDown = seated(start, 'seat-b', { generals: { ...of(start, 'seat-b').generals!, deputy: { generalDefinitionId: MI, revealed: false } } });
+      const pierce = kw.pass(kw.play(faceDown, 's1', 'seat-b'));
+      expect(askedAbout(pierce)).toBe('kingdomWars:pierce-the-heart');
+      // The 1 card is the rounding draw of a seat with both Generals up.
+      const s = kw.use(kw.use(kw.use(pierce)));
+      expect([story(s), hp(s, 'seat-b')]).toEqual([['revealed', 'seat-b drew 1', 'seat-b drew 2', 'removed', 'healed'], 3]);
+    });
+
+    it('the other General’s removal does not ask', () => {
+      const s = kw.run(withHer('main'), removeGeneral(withHer('main'), 'seat-a', 'deputy'));
+      expect([of(s, 'seat-a').generals!.deputy!.removed, s.pendingChoice ?? null]).toEqual([FILLER, null]);
+    });
+  });
+
+  describe('Bold Resolve', () => {
+    // seat-b holds it; seat-a and seat-b show Wu, seat-c and seat-d Qun. seat-a's Play Phase.
+    const boldTable = (cards: Cards = {}, o: TableOptions & { holders?: string[] } = {}) => {
+      const t = table(
+        { drawPile: pile, 'seat-a:hand': [card('s1', 'sha'), card('s2', 'sha'), card('w1', 'wine')], ...cards },
+        { kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Qun', 'seat-d': 'Qun' }, ...o },
+      );
+      return (o.holders ?? ['seat-b']).reduce((s, id) => seated(s, id, { gainedSkills: [hers] }), t);
+    };
+    const asks = (s: GameState) => askedAbout(s) === bold;
+    const shot = (s: GameState, id = 's1', ...targets: string[]) => kw.play(s, id, ...(targets.length ? targets : ['seat-d']));
+    const hit = (s: GameState, id = 's1') => kw.pass(shot(s, id));
+
+    it('asks the user once the Sha is resolved, and gives the Sha back', () => {
+      const asked = hit(boldTable());
+      expect([hp(asked, 'seat-d'), ids(asked, 'discardPile')]).toEqual([3, ['s1']]);
+      expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: bold, owner: { seatId: 'seat-b' }, targetSeatId: 'seat-a', cardId: 'sha' } });
+      const s = kw.use(asked);
+      expect([handIds(s, 'seat-a').sort(), ids(s, 'discardPile'), s.phase]).toEqual([['s1', 's2', 'w1'], [], 'Play']);
+      expect(abilityLog(s).filter((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === bold)).toMatchObject([{ owner: { seatId: 'seat-b' }, outcome: 'took-back', targetSeatId: 'seat-a' }]);
+    });
+
+    it('a Don’t leaves it in the discard pile', () => {
+      const s = kw.decline(hit(boldTable()));
+      expect([handIds(s, 'seat-a').sort(), ids(s, 'discardPile')]).toEqual([['s2', 'w1'], ['s1']]);
+    });
+
+    it('asks after a dodged Sha too', () => {
+      const s = kw.respond(shot(boldTable({ 'seat-d:hand': [card('x', 'shan', 'heart')] })), 'x');
+      expect(asks(s)).toBe(true);
+    });
+
+    it('the holder’s own Sha, whatever has become of the Generals', () => {
+      const own = boldTable({}, { holders: ['seat-a'] });
+      const slots = of(own, 'seat-a').generals!;
+      const down = { main: { ...slots.main, revealed: false }, deputy: { ...slots.deputy!, revealed: false } };
+      const soldier = { main: { generalDefinitionId: 'kingdomWars:soldier-shu-female', revealed: true, removed: MI }, deputy: slots.deputy };
+      for (const over of [{}, { generals: down, kingdom: 'hidden' as const }, { allegiance: 'ambitionist' as const }, { silencedSlots: ['main' as const, 'deputy' as const] }, { generals: soldier }]) {
+        const asked = hit(seated(own, 'seat-a', over));
+        expect([asks(asked), asked.pendingChoice?.seatId]).toEqual([true, 'seat-a']);
+        expect(asked.pendingChoice!.options[0].shows).toEqual({ kind: 'use' });
+        expect(handIds(kw.use(asked), 'seat-a')).toContain('s1');
+      }
+    });
+
+    it('another holder must show the same Kingdom as the user', () => {
+      const down = (s: GameState, seatId: string) => seated(s, seatId, { generals: { main: { ...of(s, seatId).generals!.main, revealed: false }, deputy: { ...of(s, seatId).generals!.deputy!, revealed: false } } });
+      expect(asks(hit(boldTable({}, { holders: ['seat-c'] })))).toBe(false);
+      expect(asks(hit(down(boldTable(), 'seat-b')))).toBe(false);
+      expect(asks(hit(down(boldTable(), 'seat-a')))).toBe(false);
+      expect(asks(hit(down(down(boldTable(), 'seat-a'), 'seat-b')))).toBe(false);
+      expect(asks(hit(seated(boldTable(), 'seat-b', { allegiance: 'ambitionist' })))).toBe(false);
+      expect(asks(hit(seated(seated(boldTable(), 'seat-b', { allegiance: 'ambitionist' }), 'seat-a', { allegiance: 'ambitionist' })))).toBe(false);
+    });
+
+    it('a face-down player of the same Kingdom is not given away: nothing any seat is sent differs from a foe’s Sha', () => {
+      const down = (kingdom: 'Wu' | 'Wei', main: string) => {
+        const t = boldTable({}, { generals: { 'seat-a': [main, FILLER, false] } });
+        return hit(seated(t, 'seat-a', { kingdom }));
+      };
+      const [mate, foe] = [down('Wu', 'kingdomWars:sun-ce'), down('Wei', 'kingdomWars:xu-chu')];
+      for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(sent(mate, viewer)).toBe(sent(foe, viewer));
+    });
+
+    it('the holder’s own state does not matter: silenced, removed or turned down Generals, while a Kingdom shows', () => {
+      const slots = of(boldTable(), 'seat-b').generals!;
+      for (const over of [{ silencedSlots: ['main' as const] }, { generals: { ...slots, main: { ...slots.main, revealed: false } } }, { generals: { ...slots, main: { generalDefinitionId: 'kingdomWars:soldier-wu-female', revealed: true, removed: MI } } }]) {
+        expect(asks(hit(seated(boldTable(), 'seat-b', over)))).toBe(true);
+      }
+    });
+
+    it('only the first card used in the Play Phase: not after a Wine, an Equipment or a Sha', () => {
+      const s = kw.play(boldTable(), 'w1');
+      expect(asks(hit(s))).toBe(false);
+      const worn = kw.play(boldTable({ 'seat-a:hand': [card('e', 'di-lu'), card('s1', 'sha')] }), 'e');
+      expect(asks(hit(worn))).toBe(false);
+      const second = { ...kw.use(hit(boldTable())) };
+      expect(asks(hit({ ...second, turn: { ...second.turn, cardPlays: {} } }))).toBe(false); // the very Sha taken back
+    });
+
+    it('a card used before the Play Phase, by another player, or a card recast, does not count', () => {
+      const used = (seatId: string, as: string, targets: string[], more = {}) => ({ kind: 'CardPlayedEvent', seatId, card: { as, physical: [card(`u-${as}`, as)] }, targets: targets.map((id) => ({ kind: 'seat', seatId: id })), ...more }) as unknown as GameState['log'][number];
+      const play = { kind: 'PhaseChangedEvent', seatId: 'seat-a', phase: 'Play' } as unknown as GameState['log'][number];
+      const t = boldTable();
+      for (const log of [[used('seat-a', 'wine', ['seat-a']), play], [play, used('seat-c', 'wuxie', ['seat-a'])], [play, used('seat-a', 'chains', [])], [play, used('seat-a', 'sha', ['seat-c'], { inResponseTo: { kind: 'card-effect' } })]]) {
+        expect(asks(hit({ ...t, log }))).toBe(true);
+      }
+      expect(asks(hit({ ...t, log: [play, used('seat-a', 'wine', ['seat-a'])] }))).toBe(false);
+      // A second Play Phase counts anew.
+      expect(asks(hit({ ...t, log: [play, used('seat-a', 'wine', ['seat-a']), play] }))).toBe(true);
+    });
+
+    it('not in another player’s Play Phase, nor in another phase', () => {
+      const sha = (state: GameState, seatId: string) => kw.run(state, [{ kind: 'UseCardEffect', seatId, card: { as: 'sha', physical: [card('s1', 'sha')] }, targets: [{ kind: 'seat', seatId: 'seat-d' }] } as Effect]);
+      const answer = (s: GameState) => (s.pendingResponse ? kw.pass(s) : s);
+      expect(asks(answer(sha(boldTable(), 'seat-a')))).toBe(true);
+      expect(asks(answer(sha({ ...boldTable(), turn: { ...boldTable().turn, ownerSeatId: 'seat-c' } }, 'seat-a')))).toBe(false);
+      expect(asks(answer(sha({ ...boldTable(), phase: 'Discard' }, 'seat-a')))).toBe(false);
+    });
+
+    it('a Sha of two cards gives back both; a Sha of none asks nothing', () => {
+      const spear = boldTable({ 'seat-a:hand': [card('x', 'shan'), card('y', 'peach', 'heart')], 'seat-a:equip': [card('sp', 'serpent-spear')] });
+      const pick = kw.legal(spear, 'seat-a').find((a) => a.kind === 'UseConversionAction')!;
+      const asked = kw.pass(kw.select(kw.act(spear, { ...pick, targets: [{ kind: 'seat', seatId: 'seat-d' }] } as Parameters<typeof kw.act>[1]), 'x', 'y'));
+      expect(asked.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { abilityId: bold, cardId: 'sha' } });
+      expect(handIds(kw.use(asked), 'seat-a').sort()).toEqual(['x', 'y']);
+      const none = kw.pass(kw.run(boldTable(), [{ kind: 'UseCardEffect', seatId: 'seat-a', card: { as: 'sha', physical: [], colour: 'none' }, targets: [{ kind: 'seat', seatId: 'seat-d' }] }]));
+      expect(asks(none)).toBe(false);
+    });
+
+    it('Cao Cao takes the Sha first: nothing is left to take back', () => {
+      const s = hit(boldTable({}, { generals: { 'seat-d': ['kingdomWars:cao-cao', PLAIN] } }));
+      expect(askedAbout(s)).toBe('evil-hero');
+      const took = kw.use(s);
+      expect([asks(took), handIds(took, 'seat-d')]).toEqual([false, ['s1']]);
+      expect(asks(kw.decline(s))).toBe(true);
+    });
+
+    it('a Sha that kills asks after the death, and not when the user died', () => {
+      let s = hit(boldTable({}, { hp: { 'seat-d': 1 } }));
+      for (let i = 0; i < 12 && s.pendingResponse; i++) s = kw.pass(s);
+      expect([of(s, 'seat-d').eliminated, asks(s)]).toEqual([true, true]);
+      const dead = kw.settle(seated({ ...shot(boldTable()) }, 'seat-a', { eliminated: true }));
+      expect(asks(dead.pendingResponse ? kw.pass(dead) : dead)).toBe(false);
+    });
+
+    it('a Sha that Fire Fan changes, either way, is asked about once', () => {
+      const fan = shot(boldTable({ 'seat-a:equip': [card('ff', 'fire-fan')] }));
+      expect(askedAbout(fan)).toBe('fire-fan');
+      for (const next of [kw.use(fan), kw.decline(fan)]) {
+        const asked = kw.pass(next);
+        expect(asks(asked)).toBe(true);
+        expect(asks(kw.decline(asked))).toBe(false);
+      }
+    });
+
+    it('with two targets it waits for both', () => {
+      const sha: Effect = { kind: 'UseCardEffect', seatId: 'seat-a', card: { as: 'sha', physical: [card('s1', 'sha')] }, targets: ['seat-c', 'seat-d'].map((seatId) => ({ kind: 'seat', seatId })) } as Effect;
+      const first = kw.pass(kw.run(boldTable(), [sha]));
+      expect([asks(first), first.pendingResponse?.respondingSeatId]).toEqual([false, 'seat-d']);
+      expect(asks(kw.pass(first))).toBe(true);
+    });
+
+    it('two holders ask once, and the second stands in when the first dies during the Sha', () => {
+      const both = boldTable({}, { holders: ['seat-a', 'seat-b'] });
+      const asked = hit(both);
+      expect(asks(asked)).toBe(true);
+      expect(asks(kw.decline(asked))).toBe(false);
+      const three = boldTable({}, { seats: 5, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Wu', 'seat-d': 'Qun', 'seat-e': 'Qun' }, holders: ['seat-b', 'seat-c'] });
+      const window = shot(three, 's1', 'seat-e');
+      expect(kw.pass(seated(window, 'seat-b', { eliminated: true })).pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { owner: { seatId: 'seat-c' } } });
+      expect(asks(kw.pass(seated(seated(window, 'seat-b', { eliminated: true }), 'seat-c', { eliminated: true })))).toBe(false);
+    });
+
+    it('a holder who no longer shows the Kingdom at the end does not count', () => {
+      const window = shot(boldTable());
+      const turned = of(window, 'seat-b').generals!;
+      expect(asks(kw.pass(seated(window, 'seat-b', { generals: { main: { ...turned.main, revealed: false }, deputy: { ...turned.deputy!, revealed: false } } })))).toBe(false);
     });
   });
 });

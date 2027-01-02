@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { buildContentRegistry } from './registry';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
-import { generalDisplayData } from './generalDisplay';
+import { gainedSkillDisplayData, generalDisplayData } from './generalDisplay';
 import { kingdomWarsGeneralIds, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { KINGDOM_WARS_PACKS } from './wiki';
 import { byWikiOrder, kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
@@ -478,5 +478,18 @@ describe('Ma Dai of the Momentum pack', () => {
     });
     expect(dai.skills.map((s) => [s.name, s.status])).toEqual([['Horsemanship', 'worksAsIdentity'], ['Sneak Attack', 'worksAsKingdomWars']]);
     expect(generals.find((g) => g.id === 'ma-chao')!.partners).toContain('Ma Dai 马岱');
+  });
+});
+
+describe('Lady Mi of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner; Bold Resolve, which she gives, is not one of her lines', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('mi-fu-ren');
+    const mi = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'mi-fu-ren')!;
+    expect(mi).toMatchObject({
+      name: 'Lady Mi', title: 'Fragrance in Troubled Times', kingdom: 'Shu', maxHp: 3, gender: 'female', expansion: 'Momentum', skillsWorking: true, partners: [],
+      differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.',
+    });
+    expect(mi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Gentlewoman', 'worksAsKingdomWars', []], ['Save the Heir', 'worksAsKingdomWars', []]]);
+    expect([gainedSkillDisplayData('kingdomWars:bold-resolve'), gainedSkillDisplayData('kingdomWars:bold-resolve', 'vi')]).toMatchObject([{ name: 'Bold Resolve' }, { name: 'Dũng quyết' }]);
   });
 });

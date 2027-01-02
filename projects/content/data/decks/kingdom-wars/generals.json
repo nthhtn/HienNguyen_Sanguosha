@@ -475,6 +475,36 @@
       }
     },
     {
+      "id": "mi-fu-ren",
+      "name": "Lady Mi",
+      "nameZh": "糜夫人",
+      "force": "shu",
+      "title": "Fragrance in Troubled Times",
+      "maxHp": 3,
+      "gender": "female",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Gentlewoman",
+          "nameZh": "闺秀",
+          "text": "After you reveal this General, you may draw 2 cards. After this General is removed, you may recover 1 HP."
+        },
+        {
+          "name": "Save the Heir",
+          "nameZh": "存嗣",
+          "text": "In your Play Phase, you may remove this General and choose a player. They gain Bold Resolve. If it is another player, they draw 2 cards."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "pang-tong",
       "name": "Pang Tong",
       "nameZh": "庞统",

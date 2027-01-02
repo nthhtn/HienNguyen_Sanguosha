@@ -547,6 +547,7 @@ export const vi: Messages = {
   'seat.faceDown': 'Chồng Tướng',
   'seat.underGeneral': 'Lá bài Sang',
   'seat.farms': 'Bài để riêng',
+  'seat.playerSkills': 'Kỹ năng của người chơi',
   'seat.form': 'Hóa thân: {form}',
   'seat.formName': '{general} ({skill})',
   'seat.formFallback': 'Hóa thân',

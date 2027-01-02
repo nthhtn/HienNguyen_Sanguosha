@@ -558,6 +558,22 @@
       "Chúc Dung (Vợ)"
     ]
   },
+  "mi-fu-ren": {
+    "name": "Mi phu nhân",
+    "title": "Trầm hương thời loạn",
+    "skills": {
+      "gentlewoman": {
+        "name": "Khuê tú",
+        "text": "Sau khi bạn lật Tướng này, bạn có thể rút hai lá. Sau khi Tướng này bị loại bỏ, bạn có thể hồi 1 Sinh lực."
+      },
+      "save-the-heir": {
+        "name": "Tồn tự",
+        "text": "Trong giai đoạn ra bài, bạn có thể loại bỏ Tướng này và chọn một người chơi. Người đó có Dũng quyết. Nếu đó là người khác, họ rút hai lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "pang-tong": {
     "name": "Bàng Thống",
     "title": "Phượng Sồ",

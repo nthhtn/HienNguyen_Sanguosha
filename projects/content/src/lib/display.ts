@@ -249,8 +249,10 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:noble-candour': 'Show another player your hand; then look at theirs and you may discard a black card of it, or look at their face-down Generals',
   'kingdomWars:decoy-walls': 'The target of the Sha draws 1 card, then discards 1 card',
   'kingdomWars:thousand-illusions': 'Put the top card of the draw pile on this General as an Illusion; if its suit is already there, it is discarded',
+  'kingdomWars:gentlewoman': 'Revealed: draw 2 cards. Removed: recover 1 HP',
   // `<ability>/card`: what an ask about a card says, as its question ({card} at {target}).
   'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
+  'kingdomWars:bold-resolve/card': 'Take back {card}?',
   'kingdomWars:poisoned-wine': 'Discard a hand card; {target} counts as using Wine, then takes 1 damage from you',
   'kingdomWars:palace-revolt': 'You killed someone in the turn that just ended; draw 3 cards',
   'kingdomWars:stirring-edict': 'Refill your hand and recover to 2 HP?',
@@ -458,6 +460,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'direct-instruction': { prompt: 'Choose an Equipment card to place', confirm: 'Place' },
   instigate: { prompt: 'Choose a seat to play a Slash at you', confirm: 'Choose' },
   'kingdomWars:sneak-attack': { prompt: 'Choose a player at distance 1', confirm: 'Choose' },
+  'kingdomWars:save-the-heir': { prompt: 'Choose who gains Bold Resolve', confirm: 'Choose' },
 };
 
 export function selectionText(abilityId: string, locale = 'en'): { prompt: string; confirm: string; cancel?: string } | null {
@@ -601,7 +604,7 @@ function kingdomWarsSkillNames(locale: string): ReadonlyMap<string, string> {
 }
 
 // The names of skills no General prints (GAINED_ONLY_SKILLS): a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four),
-// and those another skill gives in play (Brutality's Collapse).
+// and those another skill gives in play (Brutality's Collapse, Save the Heir's Bold Resolve).
 const MODE_SKILL_NAMES: Record<string, string> = {
   soar: 'Soar',
   domineer: 'Domineer',
@@ -610,6 +613,7 @@ const MODE_SKILL_NAMES: Record<string, string> = {
   'divine-halberd': 'Divine Halberd',
   'ally-reforge': 'Reforge',
   'kingdomWars:collapse': 'Collapse',
+  'kingdomWars:bold-resolve': 'Bold Resolve',
 };
 
 // The effect text of those skills, as a General's printed skill text reads.
@@ -621,6 +625,8 @@ const MODE_SKILL_TEXTS: Record<string, string> = {
   'divine-halberd': 'While you have no Weapon equipped, your Sha can target up to 3 players.',
   'ally-reforge': 'In your Play Phase, you may put a Weapon card from your hand into the discard pile to draw 1 card, any number of times.',
   'kingdomWars:collapse': 'Compulsory. In your End Phase, if you do not have the lowest HP, choose: Lose 1 HP, or lower your max HP by 1.',
+  'kingdomWars:bold-resolve':
+    'When a Sha that a player of your Kingdom used in their Play Phase is resolved and enters the discard pile, if it was the first card they used in that phase, they may take it back.',
 };
 
 // The effect text of a skill no General prints, in a language; null for any other.

@@ -1,4 +1,4 @@
-import { Action, BarredPicks, CardInstance, ContentRegistry, GameState, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
+import { Action, BarredPicks, CardInstance, ContentRegistry, GameState, heldByPlayer, PendingSelection, printedGeneralId, SeatGenerals } from 'engine';
 import { abilityHint, cardDisplayData, generalDisplayData, selectionText, stepSelectionText, strengthenedSkillIds } from 'content';
 import { describeCompeteCards } from './compete-cards';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../labels';
@@ -41,7 +41,9 @@ export function describeAsk(state: GameState, viewerSeatId: string, legal: reado
   const target = targetSeatId && targetSeatId !== viewerSeatId ? seatName(state.players, targetSeatId, tr) : null;
   const shows = choice.options.find((o) => o.id === 'use')?.shows;
   const reveals = shows?.kind === 'use' && !!shows.reveals;
-  const general = owner.kind === 'general' ? state.seats.find((s) => s.id === owner.seatId)?.generals?.[owner.slot] : undefined;
+  const ownerSeat = state.seats.find((s) => s.id === owner.seatId);
+  // A skill the player holds (Bold Resolve) is no General's, so none is shown.
+  const general = owner.kind === 'general' && !heldByPlayer(ownerSeat, owner.slot, owner.skillId) ? ownerSeat?.generals?.[owner.slot] : undefined;
   const generalId = general ? printedGeneralId(general) : null;
   const generalName = generalId ? (generalDisplayData(generalId, localeOf(tr))?.name ?? generalDisplayName(generalId, tr)) : null;
   const strengthened = !!registry && owner.kind === 'general' && strengthenedSkillIds(state, owner.seatId, registry).includes(abilityId);

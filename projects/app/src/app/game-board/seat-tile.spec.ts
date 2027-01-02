@@ -487,3 +487,10 @@ describe('SeatTile: a lured player (Lure Tiger)', () => {
     expect(render(makeSeat({ combinedHp: 0 }), { away: true }).querySelector('.status')!.textContent).toContain('Dying');
   });
 });
+
+it('names a skill the player holds, with its text, whatever their Generals are', () => {
+  const held = { gainedSkills: [{ slot: 'main' as const, skillId: 'kingdomWars:bold-resolve', ofPlayer: true as const }] };
+  const badge = render(makeSeat(held)).querySelector('.player-skill')!;
+  expect([badge.textContent?.trim(), badge.getAttribute('title')]).toEqual(['Bold Resolve', expect.stringContaining('Skills of the Player: When a Sha that a player of your Kingdom used')]);
+  expect(render(makeSeat({ gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:collapse' }] })).querySelector('.player-skill')).toBeNull();
+});

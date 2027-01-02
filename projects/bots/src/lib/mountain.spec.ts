@@ -267,4 +267,10 @@ describe('Kingdom Wars Sorrow', () => {
     expect(picked(decide(sorrow('filler-dong-zhuo', 'zhang-he')))).toBe('deputy');
     expect(picked(decide(sorrow('zhang-he', 'liu-shan', ['deputy'])))).toBe('deputy');
   });
+
+  it('does not count a skill the player holds: no General loses it', () => {
+    const s = sorrow('filler-dong-zhuo', 'zhang-he');
+    const held = [1, 2, 3].map((i) => ({ slot: 'main' as const, skillId: ['soar', 'domineer', 'kingdomWars:bold-resolve'][i - 1], ofPlayer: true as const }));
+    expect(picked(decide({ ...s, seats: s.seats.map((x) => (x.id === 'seat-c' ? { ...x, gainedSkills: held } : x)) }))).toBe('deputy');
+  });
 });

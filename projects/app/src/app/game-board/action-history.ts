@@ -144,7 +144,8 @@ export function actionHistory(
   // The last "took a hand card" line, said before the card moves: it is wrong when the card turns out to be one its keeper keeps.
   let lastTook: { line: ActionLine; fromSeatId: string; used: string } | null = null;
   // The last "used" line of a skill that keeps a card of its owner's, which taking that card back completes.
-  let lastKeeperUse: { line: ActionLine; seatId: string; definitionId: string; ability: string } | null = null;
+  // `definitionId`: the one card it is about; without it, any card counts, and `taken` lists them all (Bold Resolve).
+  let lastKeeperUse: { line: ActionLine; seatId: string; definitionId?: string; taken: string[]; ability: string } | null = null;
   // The last line that named a skill as its owner's doing (an ask answered Use, a General revealed for it, seats picked with it,
   // a card converted by it). The plain "used" the skill logs next would say it again.
   let lastNamed: { line: ActionLine; seatId: string; abilityId: string } | null = null;
@@ -243,9 +244,10 @@ export function actionHistory(
         }
         if (answered) break;
         if (from?.kind === 'discardPile' && to?.kind === 'hand' && lastKeeperUse && lastKeeperUse.line === entries[entries.length - 1]) {
-          const { line: used, seatId, definitionId, ability } = lastKeeperUse;
-          if (to.ownerSeatId === seatId && moved?.definitionId === definitionId) {
-            Object.assign(used, { text: tr('history.pickTook', { chooser: name(seatId), what: named(moved), tool: tr('history.withSuffix', { tool: ability }) }), card: moved });
+          const { line: used, seatId, definitionId, taken, ability } = lastKeeperUse;
+          if (to.ownerSeatId === seatId && moved && (definitionId === undefined || moved.definitionId === definitionId)) {
+            taken.push(named(moved));
+            Object.assign(used, { text: tr('history.pickTook', { chooser: name(seatId), what: taken.join(', '), tool: tr('history.withSuffix', { tool: ability }) }), card: moved });
             break;
           }
         }
@@ -411,7 +413,12 @@ export function actionHistory(
           // One line stands for one use: the next one has its own.
           lastNamed = null;
           if (event.owner.kind === 'equipment') noteWornUse(event.owner.seatId);
-          if (skill?.lostCard) lastKeeperUse = { line: entries[entries.length - 1] as ActionLine, seatId: event.owner.seatId, definitionId: skill.lostCard.definitionId, ability };
+          if (skill?.lostCard) lastKeeperUse = { line: entries[entries.length - 1] as ActionLine, seatId: event.owner.seatId, definitionId: skill.lostCard.definitionId, taken: [], ability };
+        } else if (event.outcome === 'took-back' && event.targetSeatId) {
+          // The owner may be another player (Bold Resolve): the line is about the one who takes the cards, and was said as they chose to.
+          if (!justNamed(event.targetSeatId, event.abilityId)) action(tr('history.abilityUsed', { owner: name(event.targetSeatId), ability }));
+          lastNamed = null;
+          lastKeeperUse = { line: entries[entries.length - 1] as ActionLine, seatId: event.targetSeatId, taken: [], ability };
         } else if (event.outcome === 'passed' && event.owner.kind === 'equipment' && event.targetSeatId) {
           // A worn Treasure moved by its own ability; a General's skill may log the same outcome.
           wornOutcome(event.owner.seatId, tr('history.passedTreasure', { seat: owner, treasure: nameOfTreasure(event.owner.seatId), target: name(event.targetSeatId) }));

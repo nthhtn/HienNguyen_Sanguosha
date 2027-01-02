@@ -325,6 +325,22 @@ describe('SeatDetailsDialog in an Identity game', () => {
   }
   const one = { main: { generalDefinitionId: 'cao-cao', revealed: true } };
 
+  it('lists a skill the player holds under its own heading, and under no General', () => {
+    const gainedSkills = [{ slot: 'main' as const, skillId: 'kingdomWars:bold-resolve', ofPlayer: true as const }, { slot: 'main' as const, skillId: 'kingdomWars:collapse' }];
+    const el = render(testSeat('seat-2', 2, { generals: one, gainedSkills }));
+    const section = el.querySelector('section.player-skills')!;
+    expect(section.querySelector('h3')!.textContent).toBe('Skills of the Player');
+    expect(section.querySelector('.skill')!.textContent).toBe('Bold Resolve');
+    expect(section.querySelector('.skill-text')!.textContent).toContain('they may take it back');
+    expect(el.querySelector('.general')!.textContent).toContain('Collapse');
+    expect(el.querySelector('.general')!.textContent).not.toContain('Bold Resolve');
+    TestBed.resetTestingModule();
+    const hidden = { main: { generalDefinitionId: 'hidden', revealed: false } };
+    expect(render(testSeat('seat-2', 2, { generals: hidden, gainedSkills: gainedSkills.slice(0, 1) })).querySelector('.player-skills .skill')!.textContent).toBe('Bold Resolve');
+    TestBed.resetTestingModule();
+    expect(render(testSeat('seat-2', 2, { generals: one })).querySelector('.player-skills')).toBeNull();
+  });
+
   it('a one-General seat shows one portrait and no Deputy slot', () => {
     const el = render(testSeat('seat-2', 2, { generals: one }));
     expect(el.querySelectorAll('.general')).toHaveLength(1);

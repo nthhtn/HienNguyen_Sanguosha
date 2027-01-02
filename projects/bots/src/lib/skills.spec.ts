@@ -1324,3 +1324,32 @@ describe('Kingdom Wars Ma Dai', () => {
     });
   });
 });
+
+describe('Kingdom Wars Lady Mi', () => {
+  const [gentle, heir, bold] = ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'];
+  const mi = (o: { hp?: number; kingdoms?: Record<string, 'Wei' | 'Shu' | 'Wu' | 'Qun'>; cards?: Record<string, CardInstance[]> } = {}) =>
+    table({ 'seat-a:hand': [card('k1', 'shan')], ...o.cards }, { hp: { 'seat-a': o.hp ?? 2 }, generals: { 'seat-a': ['kingdomWars:mi-fu-ren', 'filler-meng-huo', true] }, kingdoms: { 'seat-a': 'Shu', ...o.kingdoms } });
+  const wants = (s: GameState) => pickActiveSkill(s, s.seats[0], getLegalActions(s, 'seat-a', registry), registry, 'early');
+
+  it('Gentlewoman and Bold Resolve are always used', () => {
+    for (const id of [gentle, bold]) expect(picked(decide(asking(table(), id)))).toBe('use');
+  });
+
+  it('Save the Heir is used when she is hurt, before any other card, and not at full HP', () => {
+    expect(wants(mi())).toMatchObject({ owner: { skillId: heir } });
+    expect(wants(mi({ hp: 4 }))).toBeUndefined();
+  });
+
+  it('gives Bold Resolve to the ally with the most Sha to expect; with no ally, to herself', () => {
+    const target = (s: GameState) => picked(decide(useSkill(s, heir)));
+    const kingdoms = { 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } as const;
+    expect(target(mi({ kingdoms: { ...kingdoms, 'seat-c': 'Wu' } }))).toEqual(['seat-a']);
+    expect(target(mi({ kingdoms }))).toEqual(['seat-c']);
+    const two = mi({ kingdoms: { ...kingdoms, 'seat-d': 'Shu' }, cards: { 'seat-d:hand': [card('h1', 'hidden'), card('h2', 'hidden')] } });
+    const allied = { ...two, seats: two.seats.map((s) => ({ ...s, ...(s.kingdom === 'Shu' ? { allegiance: 'kingdom' as const } : {}) })) };
+    expect(target(allied)).toEqual(['seat-d']);
+    // Her side has the skill already: one holder serves the whole Kingdom, so she stays. A foe's does not count.
+    const held = (id: string) => ({ ...allied, seats: allied.seats.map((s) => (s.id === id ? { ...s, gainedSkills: [{ slot: 'main' as const, skillId: bold, ofPlayer: true as const }] } : s)) });
+    expect([wants(held('seat-d')), wants(held('seat-b'))]).toMatchObject([undefined, { owner: { skillId: heir } }]);
+  });
+});

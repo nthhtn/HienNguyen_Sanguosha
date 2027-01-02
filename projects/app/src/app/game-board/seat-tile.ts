@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Action, CardInstance, Seat } from 'engine';
-import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, type SkillNote } from 'content';
+import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, playerSkillLines, type SkillNote } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
@@ -108,6 +108,10 @@ import { SpriteEffect } from './sprite-effect';
         }
         @if (formName(); as form) {
           <span class="form-badge">{{ 'seat.form' | t: { form: form } }}</span>
+        }
+        <!-- A skill the player holds, whatever becomes of the Generals (Bold Resolve). -->
+        @for (skill of playerSkills(); track skill.name) {
+          <span class="player-skill" [attr.title]="('seat.playerSkills' | t) + ': ' + skill.text">{{ skill.name }}</span>
         }
         @if (seat().silenced) {
           <span class="silenced-badge">{{ 'seat.noSkills' | t }}</span>
@@ -330,7 +334,7 @@ import { SpriteEffect } from './sprite-effect';
     .equip.with-treasure { column-gap: 2px; }
     .generals { position: relative; }
     .generals.face-down app-seat-avatar { filter: grayscale(0.6) brightness(0.8); }
-    .form-badge, .silenced-badge { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
+    .form-badge, .silenced-badge, .player-skill { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
     /* The two chain pieces hang from the holder's top corners, over its border; the holder is the General panel. */
     .panel.general { position: relative; }
     .chain { position: absolute; top: -6px; width: 44%; max-width: 120px; height: auto; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%)); }
@@ -393,6 +397,7 @@ export class SeatTile {
     const chosen = this.seat().forms?.chosen;
     return chosen ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, this.i18n.locale())?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, this.i18n.locale()) }) : null;
   });
+  protected readonly playerSkills = computed(() => playerSkillLines(this.seat(), this.i18n.locale()));
   // A retreating seat's turns still to skip (Hulao Gate), as the tile's second line.
   protected readonly retreatTurns = computed(() => {
     const n = this.seat().retreat?.turnsLeft ?? 0;

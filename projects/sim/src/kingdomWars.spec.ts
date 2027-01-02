@@ -206,6 +206,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     // Beside Ma Chao others are 2 closer, so someone is always near enough.
     { name: 'ma-dai', slot: 'main', partner: 'ma-chao', skills: ['kingdomWars:sneak-attack', 'iron-cavalry'], outcomes: ['red-barred', 'black-barred'] },
     { name: 'ma-dai', slot: 'deputy', partner: 'zhao-yun', skills: ['kingdomWars:sneak-attack'], outcomes: ['red-barred', 'black-barred'] },
+    { name: 'mi-fu-ren', slot: 'main', partner: 'gan-fu-ren', skills: ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'], outcomes: ['took-back'] },
+    { name: 'mi-fu-ren', slot: 'deputy', partner: 'zhao-yun', skills: ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'], outcomes: ['took-back'] },
   ];
   const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 
