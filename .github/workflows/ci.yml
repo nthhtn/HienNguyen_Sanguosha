@@ -23,8 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  # Required by the ruleset, with verify.
-  test:
+  # Every Jest project except `sim`, with coverage.
+  unit:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -45,10 +45,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run test:guardrails
-      - run: pip install pillow
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: npm run test:assets
       - run: npm run test:coverage
       - name: Coverage summary
         if: always()
@@ -62,10 +58,53 @@ jobs:
         if: always()
         with: { name: coverage, path: coverage, if-no-files-found: ignore }
 
+  # The bot games. scripts/sim-sequencer.cjs splits the files over the groups by duration; a file it has no time for still runs.
+  # To change the number of groups, edit the list: it must stay 1, 2, 3… (scripts/sim-sequencer.test.mjs checks it).
+  sim:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:sim -- --shard=${{ matrix.group }}/${{ strategy.job-total }}
+
+  # The checks of the repository's own tools: the deny rules, the sim split and the asset pipeline.
+  tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:guardrails
+      - run: npm run test:scripts
+      - run: pip install pillow
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run test:assets
+
+  # Required by the ruleset, with verify. It runs nothing itself: it passes only when every test job did.
+  # `always()` matters: without it a failed job would leave this one skipped, which the ruleset counts as passed.
+  test:
+    needs: [unit, sim, tooling]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every test job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
+
   # Optional: left out of the ruleset's required checks, so a red run warns without blocking the merge.
-  # It only reads the coverage the test job wrote, so the suite is not run twice.
+  # It only reads the coverage the unit job wrote, so the suite is not run twice.
   coverage:
-    needs: test
+    needs: unit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
