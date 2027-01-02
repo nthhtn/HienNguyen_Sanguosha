@@ -11,6 +11,8 @@ export interface CompetePlayer {
   // The seat's own Force, for its side of the popup to wear.
   force: Force;
   card: CardInstance;
+  // The number the card counts as, when a skill changed it (Eagle's Flight).
+  countsAs?: string;
 }
 
 // Everything the Compete popup shows, read off the public log.
@@ -58,6 +60,7 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
     // A number a skill changed is the one compared; the cards stay as printed.
     const ranks = event.ranks ?? { user: mine.rank, target: theirs.rank };
     const tie = ranks.user === ranks.target;
+    const countsAs = (card: CardInstance, rank: number) => (rank === card.rank ? {} : { countsAs: rankLabel(rank) });
     const userName = seatName(players, event.owner.seatId, tr);
     const targetName = seatName(players, event.targetSeatId, tr);
     // The General whose skill it is, when the viewer can see it.
@@ -75,8 +78,8 @@ export function competeResults(log: readonly EngineEvent[], from: number, seats:
       generalId,
       generalName: generalId ? (display?.name ?? generalDisplayName(generalId, tr)) : generalDisplayName('hidden', tr),
       force: seatForce(sourceSeat),
-      user: { seatId: event.owner.seatId, name: userName, generalId: faceUpGeneral(sourceSeat), force: seatForce(sourceSeat), card: mine },
-      target: { seatId: event.targetSeatId, name: targetName, generalId: faceUpGeneral(targetSeat), force: seatForce(targetSeat), card: theirs },
+      user: { seatId: event.owner.seatId, name: userName, generalId: faceUpGeneral(sourceSeat), force: seatForce(sourceSeat), card: mine, ...countsAs(mine, ranks.user) },
+      target: { seatId: event.targetSeatId, name: targetName, generalId: faceUpGeneral(targetSeat), force: seatForce(targetSeat), card: theirs, ...countsAs(theirs, ranks.target) },
       won,
       tie,
       comparison: { winnerRank: rankLabel(won ? ranks.user : ranks.target), loserRank: rankLabel(won ? ranks.target : ranks.user), tie },

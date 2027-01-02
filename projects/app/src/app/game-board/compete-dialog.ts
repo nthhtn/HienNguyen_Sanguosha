@@ -67,6 +67,12 @@ const UNLOCK_AT = 4200;
         }
       </section>
 
+      <!-- Why the numbers compared are not the printed ones. -->
+      @for (side of sides(); track side.player.seatId) {
+        @if (side.player.countsAs; as number) {
+          <p class="counts-as" [class.in]="resultShown()">{{ 'history.competeCountsAs' | t: { player: side.player.name, number } }}</p>
+        }
+      }
       <p class="cmp" [class.in]="resultShown()">{{ comparisonText() }}</p>
       <!-- The result in words, for screen readers: the cards turn too fast to be read off the table. -->
       <p class="result">{{ resultText() }}</p>
@@ -121,7 +127,8 @@ const UNLOCK_AT = 4200;
     .face { display: flex; align-items: flex-start; justify-content: center; border: 3px solid transparent; overflow: hidden; }
     .face app-playing-card { display: block; line-height: 0; }
     .cmp { margin: 0; min-height: 24px; text-align: center; font: var(--mat-sys-title-medium); opacity: 0; transition: opacity 0.3s; }
-    .cmp.in { opacity: 1; }
+    .counts-as { margin: 0; text-align: center; font: var(--mat-sys-body-medium); opacity: 0; transition: opacity 0.3s; }
+    .cmp.in, .counts-as.in { opacity: 1; }
     .result { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .rise { opacity: 0; transform: translateY(8px); transition: opacity 0.35s, transform 0.35s; }
     .rise.in { opacity: 1; transform: none; }
@@ -149,7 +156,7 @@ const UNLOCK_AT = 4200;
     :host-context([data-layout='compact']) .outcome p { margin: 2px 0 0; font: var(--mat-sys-body-medium); }
     :host-context([data-layout='compact']) .timer { padding: 4px 12px 8px; }
     @media (prefers-reduced-motion: reduce) {
-      .vs, .side, .tag, .pc, .inner, .cmp, .rise, .fill { transition-duration: 0s !important; transition-delay: 0s !important; }
+      .vs, .side, .tag, .pc, .inner, .cmp, .counts-as, .rise, .fill { transition-duration: 0s !important; transition-delay: 0s !important; }
     }
   `,
 })

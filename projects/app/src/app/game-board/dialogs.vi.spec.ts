@@ -149,6 +149,12 @@ describe('CompeteDialog and competeResults in Vietnamese', () => {
     expect(el.querySelector('.timer')!.getAttribute('aria-label')).toBe(`Còn ${AUTO_CLOSE_SECONDS} giây`);
   });
 
+  it('a card whose number a skill changed', async () => {
+    const plain = result();
+    const { el } = await mount(CompeteDialog, { ...plain, user: { ...plain.user, countsAs: 'Q' } });
+    expect([...el.querySelectorAll('.counts-as')].map(text)).toEqual(['Lá đấu điểm của Hing được tính là Q']);
+  });
+
   it('a tie counts as a loss for the challenger', async () => {
     const { el } = await mount(CompeteDialog, result({ won: false, tie: true, winnerName: 'Seat 1', comparison: { winnerRank: '9', loserRank: '9', tie: true } }));
     expect(text(el.querySelector('.result'))).toBe('Hòa: 9 ♠ so với 7 ♥. Seat 1 thắng, vì hòa tính là thua đối với Hing');
