@@ -136,6 +136,13 @@ On the live URL:
   uses about 744, so keep this the only free service in the workspace. A restart
   (a deploy, a crash) still drops the sockets; the server rebuilds running games
   from their action log.
+- **Database trouble.** The server outlives a lost database connection:
+  - **Dropped connection:** Only the requests using it fail. The log shows
+    `Postgres connection error`.
+  - **No answer:** A query without an answer for 30 s fails, and its connection
+    is closed. The log shows `Postgres query got no answer`.
+  - **At start:** The server tries again for up to 5 minutes before it exits. The
+    log shows `Database unreachable`.
 - **Deploys.** Every merge to `main` restarts the server. A merge that changes
   engine or content behaviour makes a running game stop as `outdated`; other
   merges leave games running. Prefer to merge engine changes when nobody is

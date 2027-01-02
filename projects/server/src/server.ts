@@ -15,6 +15,7 @@ import { migrateToLatest } from './persistence/migrate';
 import { createDb } from './persistence/postgres/db';
 import { createPostgresRepositories } from './persistence/postgres/postgresRepositories';
 import { Repositories } from './persistence/repositories';
+import { retryWhileUnreachable } from './persistence/retry';
 import { backfillSeatResults } from './profile/backfill';
 import { ProfileService } from './profile/profileService';
 import { ROOM_TICK_MS, RoomService } from './rooms/roomService';
@@ -93,6 +94,7 @@ export async function createServer(config: ServerConfig, options: { logger?: boo
 async function openStore(databaseUrl: string | null, databaseSsl: boolean): Promise<{ repos: Repositories; close(): Promise<void> }> {
   if (!databaseUrl) return { repos: createMemoryRepositories(), close: async () => undefined };
   const db = createDb(databaseUrl, databaseSsl);
-  await migrateToLatest(db);
+  // A database that is briefly away (restarting, or the network) must not stop the start.
+  await retryWhileUnreachable(() => migrateToLatest(db), { log: (message) => console.error(message) });
   return { repos: createPostgresRepositories(db), close: () => db.destroy() };
 }

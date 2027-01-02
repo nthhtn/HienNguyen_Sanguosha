@@ -293,6 +293,12 @@ Postgres tables (migrations in `persistence/migrations`): `users`, `sessions`,
 - **Without `DATABASE_URL`:** The server uses an in-memory store and forgets
   everything on restart. That is for local runs only.
 - **In production:** It requires `DATABASE_URL` and an `https` `PUBLIC_ORIGIN`.
+- **Lost connections:** `createDb` handles the errors of connections in use as
+  well as idle ones, and closes a connection whose query gets no answer in 30 s.
+  At start, `retryWhileUnreachable` waits for the database for up to 5 minutes.
+- **Lost answers:** A move can be stored although its answer was lost. The next
+  append is then stale, so the `GameRunner` reads the stored moves back and goes
+  on from them.
 - **Tests:** One repository contract suite runs against both stores
   (`npm run test:db`).
 

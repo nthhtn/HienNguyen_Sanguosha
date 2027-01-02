@@ -42,6 +42,7 @@ function table(kind: MemberKind, mainId: string) {
     now: scheduler.clock,
     schedule: (delayMs, work) => scheduler.schedule(delayMs, work),
     persist: async () => undefined,
+    storedActions: async () => [],
     publish: () => undefined,
     seatsChanged: () => undefined,
     finished: async () => undefined,

@@ -5,7 +5,7 @@ import { batchPlaybackMs, defaultActionsFor, getActiveSeatId, getLegalActions, m
 import type { Action, EngineContext, GameState } from 'engine';
 import type { MemberKind } from 'protocol';
 import { GameRecord, GameSeat } from '../persistence/records';
-import { NewGameAction } from '../persistence/repositories';
+import { NewGameAction, StaleGameError } from '../persistence/repositories';
 import { engineContext, openingState, stateHash } from './engineGame';
 import { BOT_DELAY_MS, GameRunner, RunnerHost, TAKEOVER_AWAY_MS } from './gameRunner';
 import { JUDGMENT_LEAD_IN_MS } from 'engine';
@@ -32,13 +32,24 @@ class FakeHost implements RunnerHost {
   finishedCount = 0;
   broken: unknown = null;
   failPersist = false;
+  // The next move is stored, but the answer is lost: the caller sees a failure.
+  loseAnswer = false;
   // An error publish throws, as the engine might while building the updates.
   failPublish: Error | null = null;
   now = () => this.scheduler.now;
   schedule = (delayMs: number, work: () => Promise<void>) => this.scheduler.schedule(delayMs, work);
   async persist(actions: NewGameAction[]): Promise<void> {
     if (this.failPersist) throw new Error('database down');
+    // As the real store: an append must follow the last stored action.
+    if (actions[0].seq !== this.stored.length + 1) throw new StaleGameError();
     this.stored.push(...actions);
+    if (this.loseAnswer) {
+      this.loseAnswer = false;
+      throw new Error('connection lost');
+    }
+  }
+  async storedActions(): Promise<NewGameAction[]> {
+    return this.stored;
   }
   publish(logFrom: number): void {
     if (this.failPublish) throw this.failPublish;
@@ -554,6 +565,38 @@ describe('GameRunner', () => {
     host.failPersist = false;
     await scheduler.advance(BOT_DELAY_MS);
     expect(host.stored).toEqual([expect.objectContaining({ seq: 1, seatId: 'seat-0', source: 'bot' })]);
+  });
+
+  it('goes on after a bot move that was stored though the answer was lost, storing it once', async () => {
+    const { runner, host, scheduler } = setup({ kinds: ['bot', 'human'], connected: ['p1'] });
+    host.loseAnswer = true;
+    await scheduler.advance(0);
+    expect(runner.seq).toBe(0);
+    await scheduler.advance(BOT_DELAY_MS);
+    expect(runner.seq).toBe(1);
+    expect(host.stored).toHaveLength(1);
+    expect(stateHash(runner.state)).toBe(host.stored[0].stateHash);
+  });
+
+  it('accepts a human move sent again after it was stored though the answer was lost', async () => {
+    const { runner, host, legal } = setup();
+    const move = legal()[0];
+    host.loseAnswer = true;
+    await expect(runner.submit('p0', GAME_ID, 0, [move])).rejects.toThrow('connection lost');
+    await expect(runner.submit('p0', GAME_ID, 0, [move])).resolves.toBeUndefined();
+    expect(runner.seq).toBe(1);
+    expect(host.stored).toHaveLength(1);
+  });
+
+  it('takes the stored move, and calls a different one stale, when the answer to the first was lost', async () => {
+    const { runner, host, legal } = setup();
+    const [first, second] = legal();
+    host.loseAnswer = true;
+    await expect(runner.submit('p0', GAME_ID, 0, [first])).rejects.toThrow('connection lost');
+    await expect(runner.submit('p0', GAME_ID, 0, [second])).rejects.toEqual(code('stale'));
+    expect(runner.seq).toBe(1);
+    expect(stateHash(runner.state)).toBe(host.stored[0].stateHash);
+    expect(host.published.length).toBeGreaterThan(0);
   });
 
   it("gives a departed member's seat to a bot for the rest of the game", async () => {
