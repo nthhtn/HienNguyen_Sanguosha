@@ -4,7 +4,7 @@ import { advanceToDecision } from './resolve';
 import { canBeRemoved, hasDeputyGeneral, printedGeneralId } from '../domain/seatGenerals';
 import { createRng } from '../rng/rng';
 import { CardInstance, GameState, GeneralOwner, Seat } from '../domain/types';
-import { ContentRegistry, GameModeDefinition } from '../registry/types';
+import { ContentRegistry, GameModeDefinition, SkillDefinition } from '../registry/types';
 
 const seatOf = (id: string, index: number): Seat => ({
   id, index, kingdom: 'Wei', combinedHp: 4, maxCombinedHp: 4, eliminated: false, generals: null,
@@ -136,5 +136,47 @@ describe('a waiting question of a removed General', () => {
       expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use' });
       expect(drawn(s)).toBe(0);
     }
+  });
+});
+
+describe('a skill that acts after its General’s removal', () => {
+  const draws = (id: string, afterRemoval: boolean): SkillDefinition => ({
+    id,
+    ...(afterRemoval ? { afterRemoval: true as const } : {}),
+    triggers: [{
+      point: 'after:GeneralRemovedEvent',
+      condition: (_state, subject, owner) => owner?.kind === 'general' && owner.seatId === (subject as { seatId: string }).seatId && owner.slot === (subject as { slot: string }).slot,
+      effect: (_state, _subject, owner) => [{ kind: 'AskUseEffect', owner: owner!, abilityId: id, effects: [{ kind: 'DrawCardsEffect', seatId: owner!.seatId, count: 1 }] }],
+    }],
+  });
+  const mode: GameModeDefinition = { id: 'stub', setup: (() => { throw new Error('unused'); }) as GameModeDefinition['setup'], checkWinCondition: () => null, triggers: [] };
+  const run = (skill: SkillDefinition, change: Partial<Seat> = {}) => {
+    const withSkill: ContentRegistry = { ...registry, generals: new Map(registry.generals).set('d', { ...registry.generals.get('d')!, skills: [skill] }) };
+    return advanceToDecision({ ...table({ silencedSlots: undefined, ...change }), resolutionQueue: [remove()] }, { registry: withSkill, mode }).state;
+  };
+
+  it('is asked about, for the General that left', () => {
+    expect(run(draws('parting', true)).pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { abilityId: 'parting', owner: { slot: 'deputy' } } });
+  });
+
+  it('a skill without the flag, one silenced and one lost are not', () => {
+    expect(run(draws('parting', false)).pendingChoice ?? null).toBeNull();
+    expect(run(draws('parting', true), { silencedSlots: ['deputy'] }).pendingChoice ?? null).toBeNull();
+    expect(run(draws('parting', true), { lostSkills: [{ slot: 'deputy', skillId: 'parting' }] }).pendingChoice ?? null).toBeNull();
+  });
+});
+
+describe('an ask about a skill the player holds, while the seat may not reveal', () => {
+  const mode: GameModeDefinition = { id: 'stub', setup: (() => { throw new Error('unused'); }) as GameModeDefinition['setup'], checkWinCondition: () => null, triggers: [] };
+  const run = (ofPlayer: boolean) => {
+    const hidden = { main: { generalDefinitionId: 'm', revealed: false }, deputy: { generalDefinitionId: 'd', revealed: false } };
+    const base = table({ generals: hidden, silencedSlots: undefined, gainedSkills: [{ slot: 'deputy', skillId: 'gained', ...(ofPlayer ? { ofPlayer: true as const } : {}) }] });
+    const ask: Effect = { kind: 'AskUseEffect', owner: { kind: 'general', seatId: 'seat-a', slot: 'deputy', skillId: 'gained' }, abilityId: 'gained', effects: [] };
+    return advanceToDecision({ ...base, turn: { ...base.turn, revealBlocks: [{ key: 'k', seatIds: ['seat-a'] }] }, resolutionQueue: [ask] }, { registry, mode }).state.pendingChoice ?? null;
+  };
+
+  it('opens, where a face-down General’s does not', () => {
+    expect(run(true)).toMatchObject({ seatId: 'seat-a', verb: 'use' });
+    expect(run(false)).toBeNull();
   });
 });

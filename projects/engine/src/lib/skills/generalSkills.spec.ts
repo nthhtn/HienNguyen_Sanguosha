@@ -234,3 +234,66 @@ describe('a formation skill', () => {
     expect(inPlay(seated(5, false), true)).toEqual(['plain']);
   });
 });
+
+describe('a skill the player holds', () => {
+  const lore: SkillDefinition = { id: 'lore', compulsory: true, triggers: [onX()] };
+  const withLore: ContentRegistry = { ...registry, skills: new Map([['lore', lore]]) };
+  const holding = (change: Partial<Seat> = {}, ofPlayer = true, shown = false): GameState => {
+    const t = table(shown, shown);
+    return { ...t, seats: t.seats.map((s) => ({ ...s, gainedSkills: [{ slot: 'main' as const, skillId: 'lore', ...(ofPlayer ? { ofPlayer: true as const } : {}) }], ...change })) };
+  };
+  const inPlay = (t: GameState) => skillsInPlay(t, 'a', withLore, true).filter((s) => s.skill.id === 'lore').map((s) => [s.owner, s.needsReveal]);
+  const soldier = { generalDefinitionId: 'soldier', revealed: true as const, removed: 'smith' };
+
+  it.each<[string, Partial<Seat>]>([
+    ['both Generals face down', {}],
+    ['its slot’s General silenced', { silencedSlots: ['main', 'deputy'] }],
+    ['its slot’s General removed', { generals: { main: soldier, deputy: { generalDefinitionId: 'seer', revealed: false } } }],
+    ['the skill lost by a General of that slot', { lostSkills: [{ slot: 'main', skillId: 'lore' }] }],
+  ])('is in play, held and found, with no reveal: %s', (_name, change) => {
+    const t = holding(change);
+    expect(inPlay(t)).toEqual([[owner('main', 'lore'), false]]);
+    expect(skillsInPlay(t, 'a', withLore).some((s) => s.skill.id === 'lore')).toBe(true);
+    expect(skillOf(t, owner('main', 'lore'), withLore)).toBe(lore);
+    expect(heldSkills(t, 'a', withLore).filter((h) => h.skill.id === 'lore')).toHaveLength(1);
+  });
+
+  it('works while the seat may not reveal', () => {
+    const t = holding();
+    expect(inPlay({ ...t, turn: { ...t.turn, revealBlocks: [{ key: 'k', seatIds: ['a'] }] } })).toHaveLength(1);
+  });
+
+  it('is off for a seat that is out, or lost every skill', () => {
+    expect(inPlay(holding({ eliminated: true }))).toEqual([]);
+    expect(inPlay(holding({ silenced: true }))).toEqual([]);
+    expect(skillOf(holding({ silenced: true }), owner('main', 'lore'), withLore)).toBeUndefined();
+  });
+
+  it('one a General gained is as before: hidden and silenced with it', () => {
+    expect(inPlay(holding({}, false))).toEqual([[owner('main', 'lore'), true]]);
+    expect(skillsInPlay(holding({}, false), 'a', withLore).some((s) => s.skill.id === 'lore')).toBe(false);
+    expect(inPlay(holding({ silencedSlots: ['main'] }, false, true))).toEqual([]);
+  });
+
+  it('is gained once whatever the slot, also where a General lost it, and no General’s loss takes it', () => {
+    const gain = (slot: 'main' | 'deputy'): Effect => ({ kind: 'GainSkillEffect', seatId: 'a', slot, skillId: 'lore', ofPlayer: true });
+    const first = applyEffect({ ...table(false, false), seats: [{ ...table(false, false).seats[0], lostSkills: [{ slot: 'main', skillId: 'lore' }] }] }, gain('main'));
+    expect(first.state.seats[0].gainedSkills).toEqual([{ slot: 'main', skillId: 'lore', ofPlayer: true }]);
+    expect(first.events).toEqual([{ kind: 'SkillGainedEvent', seatId: 'a', slot: 'main', skillId: 'lore' }]);
+    expect(applyEffect(first.state, gain('deputy')).state).toBe(first.state);
+    const held = holding();
+    expect(applyEffect(held, { kind: 'LoseSkillEffect', seatId: 'a', slot: 'main', skillId: 'lore' }).state).toBe(held);
+  });
+
+  it('a General’s gain writes no mark of the player’s', () => {
+    const { state } = applyEffect(table(true, true), { kind: 'GainSkillEffect', seatId: 'a', slot: 'main', skillId: 'lore' });
+    expect(state.seats[0].gainedSkills).toEqual([{ slot: 'main', skillId: 'lore' }]);
+  });
+
+  it('an ask about it reveals nobody', () => {
+    const asked = (t: GameState) => applyEffect(t, { kind: 'AskUseEffect', owner: owner('main', 'lore'), abilityId: 'lore', effects: [] }).state.pendingChoice!.options[0];
+    expect(asked(holding())).toMatchObject({ shows: { kind: 'use' }, effects: [] });
+    expect(asked(holding()).shows).toEqual({ kind: 'use' });
+    expect(asked(holding({}, false)).shows).toEqual({ kind: 'use', reveals: 'main' });
+  });
+});

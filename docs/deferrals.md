@@ -666,7 +666,7 @@ Left by Identity work, but not specific to it.
 
 - **What is missing.**
   - **Two Shan.** Shipped bots spend a lone Shan on a Sha that needs two, as they do against Matchless today (`answerRule` is off).
-  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. `slotValues` is empty so far.
+  - **Slot values.** `ctx.generalValue` in the bots has no slot, so a rule that reads it does not see `slotValues`. Two Generals have one, both made by hand: Dong Zhuo as Main and Sun Ce as Deputy (the Thế pack). The choice of Generals does read them.
   - **Showing the General.** A bot reveals nothing in its one reveal window, except to become the Lord, and a formation skill never asks to reveal. A bot shows a General whose only skill is a formation skill by accident at most, and so hardly ever calls.
   - **Wuxie for others.** Kingdom Wars bots play Wuxie only for themselves, so Heaven's Cover rarely helps a mate.
   - **Swapping the weapon.** A bot Lord never replaces a worn Dragon Phoenix to draw 2 cards, as bots never swap a worn Weapon.
@@ -675,8 +675,9 @@ Left by Identity work, but not specific to it.
 - **Why it waits.**
   - `answerRule` was left off by an earlier decision for all of Kingdom Wars.
   - No General of the pack has a formation skill alone.
+  - The two slot values are guesses, as the packs' Generals are not in the fit yet. A rule that read them would gain little.
 - **Revisit when.**
-  - `slotValues` is filled, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
+  - The packs' Generals are added to the fit, Kingdom Wars bots are next tuned, or a General with only a formation skill is added.
 
 ### Lord Liu Bei wins too often in bot games
 
@@ -843,6 +844,7 @@ Left by Identity work, but not specific to it.
   - **A hidden General's ask.** The skill and the General are masked, but the queued effects still name the step and the target (`store`, `farm`, `draw`, `targetSeatId`), so the skill can be guessed.
   - **An ask that waits.** The queued ask of a hidden General is seen even if its phase is then skipped and nobody is asked.
   - **Eligible receivers** in another seat's pick: Who has the slot free hints at the kind of Equipment card (Guardian Aid, Direct Instruction).
+  - **A gained skill after a turn face down.** The seat's `gainedSkills` still names a skill (Collapse) whose General was turned face down again, while the log masks it. Everyone saw that General face up, so it tells nothing new. Mask it before a pack can swap a hidden General that keeps its gained skills.
   - **A hidden card's id.** The target of a Compete gets the id of the other's face-down card while choosing, and a Bewilder doubter that of the claimed card. The faces are masked.
 - **Why it waits.**
   - Skills of every deck share this, so it belongs in the engine's redaction, once for all of them.
@@ -851,23 +853,55 @@ Left by Identity work, but not specific to it.
 
 ## Thế (Momentum) add-on pack
 
-- **Part 1 of 4 is built:** The pack entry, the Soldiers and the rules for removing a General. The pack is off in production (`PACKS.momentum.production`) and has no General yet.
+- **Parts 1 and 2 of 4 are built:** The Soldiers, the rules for removing a General, and the 8 Generals with their bot rules. The pack is off in production (`PACKS.momentum.production`); where it is offered, ticking it deals the Generals.
 
 ### The parts to come
 
 - **What is missing.**
-  - **Part 2:** The 8 Generals, with their bot rules.
   - **Part 3:** The Lord rules made fit for several Lords, then Way of Peace and Lord Zhang Jiao.
-  - **Part 4:** The Rules page, preview films, missing pictures and voices, bot-only runs and a look in the running app.
+  - **Part 4:** The Rules page, preview films, missing pictures and voices, bot-only runs, and a look in the running app.
 - **Why it waits.**
   - Each part is its own pull request, merged before the next one starts.
 - **Revisit when.**
-  - Part 1 is merged.
+  - Part 2 is merged.
+
+### Pictures, films and voices of the 8 Generals
+
+- **What is missing.**
+  - **Pictures.** Li Dian, Zang Ba, Lady Mi, Chen Wu & Dong Xi and Zhang Ren show the placeholder. Ma Dai, Sun Ce and Dong Zhuo have Identity's.
+  - **Soldier pictures.** The male and the female Soldier have none either. "Art and voices needed" in the [design](superpowers/specs/2026-12-30-momentum-pack-design.md#art-and-voices-needed) says where to look first.
+  - **Voices.** The same five have none. Nor has Ma Dai: `NO_DEATH_VOICE` lists him, although `shu/madai.ogg` ships.
+  - **Films.** No skill of the pack has a film of its own, nor have Collapse and Bold Resolve. Horsemanship has Identity's, which fits.
+  - **A wrong film.** Ma Dai's Wiki entry offers Identity's film of Sneak Attack, which shows that deck's rule (lower max HP). `skillPreviewUrl` looks a film up by the base General and the skill's English name, so two skills of one name share it.
+- **Why it waits.**
+  - The developer supplies the pictures and voices, and the films belong to part 4.
+- **Revisit when.**
+  - The pictures arrive, or part 4 begins. The wrong film must be gone before the pack is switched on.
+
+### The Wiki does not show the text of skills gained in play
+
+- **What is missing.**
+  - Collapse (from Brutality) and Bold Resolve (from Save the Heir) are only named in the text of the skill that gives them. The Generals Wiki lists printed skills alone.
+  - In a game, the General window and Seat Details show the full text once a player has the skill.
+- **Why it waits.**
+  - No General prints them, so the Wiki entry needs a place for them first.
+- **Revisit when.**
+  - Part 4 writes the pack's Rules page, or another pack adds such a skill.
+
+### Bots count cards of a barred colour in two places
+
+- **What is missing.** Under Sneak Attack a bot still counts hand cards it cannot use in:
+  - **`shouldHoldShan`** (`projects/bots/src/lib/responses.ts`): A barred Shan counts as one in hand. The bot may then spend its usable one instead of keeping it.
+  - **Lure Tiger** (`lureTigerRule`, `projects/bots/src/lib/rules/strategic-advantage.ts`): A barred Sha counts as a Sha to follow with, so the Tool may be wasted.
+- **Why it waits.**
+  - Both are small losses for one turn. The bot never tries a card the engine refuses.
+- **Revisit when.**
+  - Kingdom Wars bots are next tuned.
 
 ### The Momentum texts are draft
 
 - **What is missing.**
-  - A native speaker's review of the pack's Vietnamese: Its name and the lines about removed Generals.
+  - A native speaker's review of the pack's Vietnamese: Its name, the lines about removed Generals, and the 8 Generals with their skills, difference notes, prompts, marks and Action History lines.
   - "Binh sĩ", the Soldier's name, is in `projects/content/src/lib/soldiers.ts`. `npm run i18n:status` does not track it there, so it must be reviewed by hand.
 - **Why it waits.**
   - It needs a native speaker.
@@ -890,9 +924,10 @@ Left by Identity work, but not specific to it.
   - Dong Zhuo's Collapse in Identity (`collapse` in `projects/content/src/lib/generals/forest.ts`) triggers only when he has more HP than everyone else.
   - The printed rule is that his HP is not the lowest, so it should trigger far more often.
 - **Why it waits.**
-  - It is an Identity rule, found while the Kingdom Wars Dong Zhuo of this pack was designed. Changing it makes him weaker in a mode that is live.
+  - It is an Identity rule in a mode that is live, and changing it makes him weaker there.
+  - The Kingdom Wars Dong Zhuo, built on 2026-12-31, follows the printed rule with a skill of his own (`kingdomWars:collapse`), so he does not need this change.
 - **Revisit when.**
-  - The Kingdom Wars Dong Zhuo is built (part 2), or Identity's Generals are next corrected.
+  - Identity's Generals are next corrected.
 
 ## Deployment
 

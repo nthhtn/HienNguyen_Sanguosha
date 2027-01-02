@@ -1,6 +1,6 @@
-import type { CardInstance, ContentRegistry, EngineEvent, EquipSlot, GameState, GeneralOwner, Target } from 'engine';
+import type { CardInstance, CardPlayedEvent, ContentRegistry, Damage, EngineEvent, EquipSlot, GameState, GeneralOwner, Target, UsedCard } from 'engine';
 import { activeAbilities, activeWithModifier, hiddenCompulsorySkills } from './abilities';
-import { isAway, isInPlay } from 'engine';
+import { isAway, isInPlay, usedCardKey } from 'engine';
 
 // Seat-to-seat distance measured around the table over living seats only.
 // Returns Infinity when either seat is missing from the living set (an
@@ -161,13 +161,63 @@ export function rescuePlayedFor(state: GameState, ownerSeatId: string): { seatId
   return null;
 }
 
-/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged: read back to the turn before it, or to the start of the game. */
-export function killedInTurnBefore(state: GameState, began: Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>, seatId: string): boolean {
-  const at = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
-  for (let i = at - 1; i >= 0; i--) {
-    const entry = state.log[i];
-    if (entry.kind === 'TurnAdvancedEvent') return false;
-    if (entry.kind === 'SeatEliminatedEvent' && entry.killerSeatId === seatId && entry.seatId !== seatId) return true;
+type TurnBegan = Extract<EngineEvent, { kind: 'TurnAdvancedEvent' }>;
+
+// The log of the turn that ended as the turn of `began` was logged: back to the turn before it, or to the start of the game.
+// Turn numbers are never used twice, so a turn that was only passed over (a face-down seat's) has a log of its own.
+function turnBefore(state: GameState, began: TurnBegan): EngineEvent[] {
+  const end = state.log.findIndex((e) => e.kind === 'TurnAdvancedEvent' && e.turnNumber === began.turnNumber);
+  if (end === -1) return [];
+  let start = end;
+  while (start > 0 && state.log[start - 1].kind !== 'TurnAdvancedEvent') start--;
+  return state.log.slice(start, end);
+}
+
+/** Whether `seatId` killed another player in the turn that ended as the turn of `began` was logged. */
+export function killedInTurnBefore(state: GameState, began: TurnBegan, seatId: string): boolean {
+  return turnBefore(state, began).some((e) => e.kind === 'SeatEliminatedEvent' && e.killerSeatId === seatId && e.seatId !== seatId);
+}
+
+/** Whether `seatId`'s ability `abilityId` had `outcome` in the turn that ended as the turn of `began` was logged. */
+export function abilityAppliedInTurnBefore(state: GameState, began: TurnBegan, seatId: string, abilityId: string, outcome: string): boolean {
+  return turnBefore(state, began).some((e) => e.kind === 'AbilityUsedEvent' && e.owner.seatId === seatId && e.abilityId === abilityId && e.outcome === outcome);
+}
+
+/**
+ * Whether the player whose turn ended as the turn of `began` was logged discarded a hand card in its Discard Phase. A card a
+ * skill of theirs put elsewhere on its way (`insteadOf`) counts; what they held as they died does not.
+ */
+export function discardedInTurnBefore(state: GameState, began: TurnBegan): boolean {
+  const discardPile = state.zones.find((z) => z.kind === 'discardPile')?.id;
+  // The player in their Discard Phase, while it lasts.
+  let discarding: string | undefined;
+  for (const e of turnBefore(state, began)) {
+    if (e.kind === 'PhaseChangedEvent') discarding = e.phase === 'Discard' ? e.seatId : undefined;
+    else if (e.kind === 'SeatEliminatedEvent' && e.seatId === discarding) discarding = undefined;
+    else if (e.kind === 'CardMovedEvent' && discarding && (e.insteadOf ?? e.toZoneId) === discardPile) {
+      if (e.fromZoneId === state.seats.find((s) => s.id === discarding)?.hand.zoneId) return true;
+    }
   }
   return false;
+}
+
+// The latest use of the card (as what it was used), read off the log; with a seat, the latest by that seat.
+export function lastUseOf(state: GameState, card: UsedCard, seatId?: string): CardPlayedEvent | undefined {
+  const key = usedCardKey(card);
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i];
+    if (e.kind === 'CardPlayedEvent' && (!seatId || e.seatId === seatId) && e.card.as === card.as && usedCardKey(e.card) === key) return e;
+  }
+  return undefined;
+}
+
+// Whether the damage is what its source's own card does to the player it was used on, read off the log: that seat used the card
+// last, and the damaged player is one of its targets, or the one a Sha was moved to. Damage passed along chains or moved to
+// another player is not.
+export function targetedByCardOfDamage(state: GameState, damage: Damage): boolean {
+  const { source, target, chained, cause } = damage;
+  if (source?.kind !== 'seat' || target.kind !== 'seat' || chained || !cause?.card) return false;
+  const use = lastUseOf(state, cause.card);
+  if (!use || use.seatId !== source.seatId) return false;
+  return cause.aimedAt ? cause.aimedAt === target.seatId : use.targets.some((t) => t.kind === 'seat' && t.seatId === target.seatId);
 }

@@ -27,13 +27,13 @@ function cardName(card: Pick<CardInstance, 'definitionId'>, tr: Translator): str
 }
 
 // The card a window asks for, by name ("Wuxie Kongjie"), when it names one. When
-// the viewer is the seat asked and holds one of the allowed cards, that card
-// is the one named (a seat with only Wuxie Kingdom is asked for it, not for Wuxie).
-function askedCardName(state: GameState, tr: Translator, viewerSeatId?: string): string {
+// the viewer is the seat asked and holds one of the allowed cards, and it is not
+// barred, that card is the one named (a seat with only Wuxie Kingdom is asked for it, not for Wuxie).
+function askedCardName(state: GameState, tr: Translator, viewerSeatId?: string, barred: (card: CardInstance) => boolean = () => false): string {
   const pending = state.pendingResponse;
   const allowed = pending?.allowedCardIds;
   if (!allowed?.length) return tr('response.anyCard');
-  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? usableHandCards(state, viewerSeatId) : [];
+  const hand = viewerSeatId && viewerSeatId === pending?.respondingSeatId ? usableHandCards(state, viewerSeatId).filter((c) => !barred(c)) : [];
   return cardName({ definitionId: allowed.find((id) => hand.some((c) => c.definitionId === id)) ?? allowed[0] }, tr);
 }
 
@@ -123,11 +123,13 @@ function outcomeOf(effect: Effect, viewerSeatId: string, state: GameState, tr: T
 // public log. Null when no response is pending.
 // `preview` shows a pending effect as it would really land (e.g. after Silver
 // Lion's cap); without one, the effect is described as it stands.
+// `barred` tells which of the viewer's cards it may not use now (Sneak Attack): the prompt names none of them.
 export function describeResponse(
   state: GameState,
   viewerSeatId: string,
   preview: (effect: Effect) => Effect | null = (effect) => effect,
-  tr: Translator = englishTranslator
+  tr: Translator = englishTranslator,
+  barred: (card: CardInstance) => boolean = () => false
 ): ResponseDescription | null {
   const pending = state.pendingResponse;
   if (!pending) return null;
@@ -147,16 +149,20 @@ export function describeResponse(
     const self = dyingId === viewerSeatId;
     const needed = 1 - hp;
     // Wine is offered only to the dying seat itself; name it when you hold one.
-    const canDrink = self && !!pending.allowedCardIds?.includes('wine') && usableHandCards(state, viewerSeatId).some((c) => c.definitionId === 'wine');
+    const held = self ? usableHandCards(state, viewerSeatId) : [];
+    const canDrink = !!pending.allowedCardIds?.includes('wine') && held.some((c) => c.definitionId === 'wine' && !barred(c));
+    // Every Peach held is barred, so Wine alone is named.
+    const onlyWine = canDrink && held.some((c) => c.definitionId === 'peach') && held.every((c) => c.definitionId !== 'peach' || barred(c));
+    const wine = cardName({ definitionId: 'wine' }, tr);
     const peach = cardName({ definitionId: 'peach' }, tr);
     const who = self ? tr('response.yourself') : name(dyingId);
-    const ask = canDrink
-      ? tr('response.dying.promptWine', { peach, wine: cardName({ definitionId: 'wine' }, tr), who })
-      : tr('response.dying.prompt', { peach, who });
+    const ask = canDrink && !onlyWine ? tr('response.dying.promptWine', { peach, wine, who }) : tr('response.dying.prompt', { peach: onlyWine ? wine : peach, who });
+    // With Wine alone to play, what is missing is counted in HP: each Wine or Peach gives back 1.
+    const needs = onlyWine ? tr('response.dying.needsHp', { n: needed }) : tr('response.dying.needs', { n: needed, peaches: tr('response.peaches', { peach }) });
     return {
       source: self ? tr('response.dying.you', { hp }) : tr('response.dying.other', { seat: name(dyingId), hp }),
       latest: null,
-      prompt: ask + (needed > 1 ? tr('response.dying.needs', { n: needed, peaches: tr('response.peaches', { peach }) }) : ''),
+      prompt: ask + (needed > 1 ? needs : ''),
       outcome: self ? tr('response.eliminated.you') : tr('response.eliminated.other', { seat: name(dyingId) }),
       outcomeForce: seatForce(dying),
     };
@@ -173,7 +179,7 @@ export function describeResponse(
       return {
         source: you ? tr('response.judge.source.you', { tool: toolName }) : tr('response.judge.source.other', { seat: name(judgedOwner), tool: toolName }),
         latest: null,
-        prompt: tr('response.cancelTool', { card: askedCardName(state, tr, viewerSeatId), tool: toolName }),
+        prompt: tr('response.cancelTool', { card: askedCardName(state, tr, viewerSeatId, barred), tool: toolName }),
         outcome: you ? tr('response.judge.outcome.you', { tool: toolName }) : tr('response.judge.outcome.other', { seat: name(judgedOwner), tool: toolName }),
         outcomeForce: seatForce(state.seats.find((s) => s.id === judgedOwner)),
       };
@@ -184,7 +190,7 @@ export function describeResponse(
     return {
       source: aimedAt ? tr('response.usedOn', { seat: name(toolUserSeatId), tool: toolName, target: whom(aimedAt) }) : tr('response.used', { seat: name(toolUserSeatId), tool: toolName }),
       latest: null,
-      prompt: tr('response.cancelTool', { card: askedCardName(state, tr, viewerSeatId), tool: toolName }),
+      prompt: tr('response.cancelTool', { card: askedCardName(state, tr, viewerSeatId, barred), tool: toolName }),
       outcome: aimedAt ? tr('response.takesEffectOn', { tool: toolName, target: whom(aimedAt) }) : tr('response.takesEffect', { tool: toolName }),
       outcomeForce: seatForce(state.seats.find((s) => s.id === targetId)),
     };
@@ -192,7 +198,7 @@ export function describeResponse(
 
   if (pending.reason?.kind === 'counter-wuxie') {
     const { wuxieSeatId } = pending.reason;
-    const asked = askedCardName(state, tr, viewerSeatId);
+    const asked = askedCardName(state, tr, viewerSeatId, barred);
     // The counter card that seat answered with (Wuxie, or Wuxie Kingdom), else the asked one.
     const answered = lastAnswerBy(state.log, wuxieSeatId);
     const counter = answered ? cardName({ definitionId: shownCardId(answered.card) }, tr) : asked;

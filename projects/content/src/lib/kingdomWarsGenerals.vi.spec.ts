@@ -52,7 +52,7 @@ describe('the Vietnamese Kingdom Wars Generals', () => {
   });
 
   it('returns null for an id the Kingdom Wars deck lacks', () => {
-    expect(kingdomWarsGeneralDisplayData('dong-zhuo', 'vi')).toBeNull();
+    expect(kingdomWarsGeneralDisplayData('zuo-ci', 'vi')).toBeNull();
   });
 
   it('uses its own text, not Identity’s, for a shared id whose English differs', () => {

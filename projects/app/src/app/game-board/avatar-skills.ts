@@ -1,4 +1,5 @@
 import { Action, ContentRegistry, Seat, SeatGenerals, SkillDefinition, findSkill, generalSlots, slotSkills } from 'engine';
+import { gainedByGeneral } from 'content';
 import { abilityDisplayName } from '../labels';
 import { englishTranslator, Translator } from '../i18n/translator';
 
@@ -15,14 +16,14 @@ export interface AvatarSkill {
 
 export interface ExtraSkill { slot: 'main' | 'deputy'; skill: SkillDefinition }
 
-// The skills a seat holds besides its Generals' printed ones: those gained for
+// The skills a seat's Generals hold besides their printed ones (not those the player holds): those gained for
 // good, and the one it chose from its Forms (Incarnation). The engine decides
 // which are in play; the buttons only ever enable on its actions.
 export function extraSkillsOf(seat: Pick<Seat, 'gainedSkills' | 'forms'>, registry: ContentRegistry): ExtraSkill[] {
-  const gained = (seat.gainedSkills ?? []).flatMap(({ slot, skillId }) => {
+  const gained = (['main', 'deputy'] as const).flatMap((slot) => gainedByGeneral(seat, slot).flatMap((skillId): ExtraSkill[] => {
     const skill = findSkill(registry, skillId);
     return skill ? [{ slot, skill }] : [];
-  });
+  }));
   const chosen = seat.forms?.chosen;
   const borrowed = chosen ? registry.generals.get(chosen.generalId)?.skills.find((s) => s.id === chosen.skillId) : undefined;
   return [...gained, ...(chosen && borrowed ? [{ slot: seat.forms!.slot, skill: borrowed }] : [])];

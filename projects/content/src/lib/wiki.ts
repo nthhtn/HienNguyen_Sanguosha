@@ -11,7 +11,7 @@ import kingdomWarsEnglish from '../../data/decks/kingdom-wars/texts.en.json';
 import kingdomWarsIds from '../../data/decks/kingdom-wars/ids.json';
 
 // Every pack, in the order the Wiki lists them.
-const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015', 'StrategicAdvantage', 'Formation'] as const;
+const PACK_ORDER = ['Base', 'EX', 'Army', 'Wind', 'Fire', 'Forest', 'Mountain', 'OKF2011', 'OKF2012', 'OKF2013', 'OKF2014', 'OKF2015', 'StrategicAdvantage', 'Formation', 'Momentum'] as const;
 export type WikiPack = (typeof PACK_ORDER)[number];
 
 // Whether a skill works in the game: the game has code for it, it is a Lord skill
@@ -82,7 +82,7 @@ export interface WikiCard {
   mount: NonNullable<CardData['mount']> | null;
   delayed: boolean;
   // The pack an Identity card belongs to, or the add-on pack of a Kingdom Wars card; null on a card of the Kingdom Wars deck itself.
-  expansion: Extract<WikiPack, 'Base' | 'EX' | 'Army' | 'StrategicAdvantage' | 'Formation'> | null;
+  expansion: Extract<WikiPack, 'Base' | 'EX' | 'Army' | 'StrategicAdvantage' | 'Formation' | 'Momentum'> | null;
   // Whether the game has behaviour for the card (in the Kingdom Wars deck, the same test).
   inGame: boolean;
   deck: DeckId;
@@ -150,7 +150,7 @@ export function wikiCards(category: WikiCard['category'], deck: DeckId = DEFAULT
 }
 
 // The Wiki's name for each add-on pack with cards or Generals (the specs fail for a pack that has some and no name here).
-export const KINGDOM_WARS_PACKS: Record<string, 'StrategicAdvantage' | 'Formation'> = { strategicAdvantage: 'StrategicAdvantage', formation: 'Formation' };
+export const KINGDOM_WARS_PACKS: Record<string, 'StrategicAdvantage' | 'Formation' | 'Momentum'> = { strategicAdvantage: 'StrategicAdvantage', formation: 'Formation', momentum: 'Momentum' };
 
 interface KingdomWarsCardData {
   nameZh: string;

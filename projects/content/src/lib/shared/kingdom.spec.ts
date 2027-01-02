@@ -1,4 +1,4 @@
-import { besiegersOf, exposedKingdom, exposedKingdomCounts, exposedGroup, formationOf, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
+import { besiegersOf, exposedKingdom, exposedKingdomCounts, exposedGroup, formationOf, groupOnReveal, kingdomCap, ownKingdom, sameKingdomSeatIds, seatsInKingdom } from './kingdom';
 import type { GameState, Seat } from 'engine';
 
 function seat(id: string, index: number, kingdom: Seat['kingdom'], eliminated = false, revealed = kingdom !== 'hidden'): Seat {
@@ -120,6 +120,20 @@ describe('Ambitionists and the Kingdom cap', () => {
     expect(exposedGroup(s, 'a')).toBe('Wei');
     expect(exposedGroup(s, 'b')).toBe('ambitionist:b');
     expect(exposedGroup(s, 'c')).toBeNull();
+  });
+
+  it('groupOnReveal is the Kingdom his General would show, or an Ambitionist’s own group when that is full', () => {
+    const general = { id: 'g1', kingdom: 'Wei' as const, maxHp: 4, skills: [] };
+    const registry = { cards: new Map(), generals: new Map([['g1', general]]) } as unknown as Parameters<typeof groupOnReveal>[2];
+    const owner = { kind: 'general' as const, seatId: 'a', slot: 'main' as const, skillId: 'x' };
+    const sworn = (id: string, index: number): Seat => ({ ...seat(id, index, 'Wei'), allegiance: 'kingdom' });
+    const down = seat('a', 0, 'Wei', false, false);
+    const group = (...seats: Seat[]) => groupOnReveal(stateWith(seats), owner, registry);
+    expect(group(down, sworn('b', 1), seat('c', 2, 'Shu'), seat('d', 3, 'Shu'))).toBe('Wei');
+    expect(group(down, sworn('b', 1), sworn('c', 2), seat('d', 3, 'Shu'))).toBe('ambitionist:a');
+    // Decided already, the full Kingdom changes nothing.
+    expect(group({ ...sworn('a', 0) }, sworn('b', 1), seat('c', 2, 'Shu'), seat('d', 3, 'Shu'))).toBe('Wei');
+    expect(group({ ...down, allegiance: 'ambitionist' }, sworn('b', 1), seat('c', 2, 'Shu'), seat('d', 3, 'Shu'))).toBe('ambitionist:a');
   });
 
   it('ownKingdom is null for an Ambitionist', () => {

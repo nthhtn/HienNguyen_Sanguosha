@@ -1,5 +1,5 @@
 import type { Abilities, AbilityModifiers, AbilityOwner, CardInstance, ContentRegistry, Damage, GameState, Seat } from 'engine';
-import { isAway, isInPlay, skillsInPlay } from 'engine';
+import { isAway, isChained, isInPlay, skillsInPlay } from 'engine';
 import { seatGender } from './gender';
 import { ambushTarget } from './queries';
 
@@ -127,6 +127,12 @@ export function peachLockedTo(state: GameState, registry: ContentRegistry): stri
 // Whether `seatId`'s Tools ignore distance (Wondrous Talent).
 export function toolsIgnoreDistance(state: GameState, seatId: string, registry: ContentRegistry): boolean {
   return activeAbilities(state, seatId, registry).some((a) => a.modifiers?.toolsIgnoreDistance);
+}
+
+// Whether something can chain `seatId` now: in play, not chained yet, and with no ability that refuses it.
+export function canBeChained(state: GameState, seatId: string, registry: ContentRegistry): boolean {
+  const inPlay = state.seats.some((s) => s.id === seatId && isInPlay(s));
+  return inPlay && !isChained(state, seatId) && !activeAbilities(state, seatId, registry).some((a) => a.modifiers?.refusesChain?.(state, seatId, registry));
 }
 
 // Whether `owner`'s card is still worn by its seat.

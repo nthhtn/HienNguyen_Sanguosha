@@ -2,11 +2,12 @@ import { Component, DestroyRef, Signal, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CardInstance, ContentRegistry, GameState, GeneralInstance, isAway, isSeatDying, generalSlots } from 'engine';
-import { abilityName, equipSlotOf, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL, notedSkillLines, type NotedSkillLine, skillNotes, skillNotesOn } from 'content';
+import { CardInstance, ContentRegistry, GameState, GeneralInstance, barredColours, isAway, isSeatDying, generalSlots } from 'engine';
+import { abilityName, equipSlotOf, gainedByGeneral, gainedSkillDisplayData, generalDisplayData, generalSkinUrl, HIDDEN_GENERAL_ART_URL, notedSkillLines, type NotedSkillLine, playerSkillLines, skillNotes, skillNotesOn } from 'content';
 import { ArtSets } from '../../art-sets.service';
 import { cardIdDisplayName, generalDisplayName, seatForce, seatName } from '../../labels';
 import { I18n } from '../../i18n/i18n.service';
+import { barredText } from '../barred-mark';
 import { TPipe } from '../../i18n/t.pipe';
 import type { MessageKey } from '../../i18n/messages';
 import { localeOf } from '../../i18n/translator';
@@ -94,6 +95,16 @@ interface CardSection {
             </section>
           }
         </div>
+        <!-- Skills the player holds, whatever becomes of the Generals (Bold Resolve). -->
+        @if (playerSkills().length) {
+          <section class="player-skills">
+            <h3>{{ 'seat.playerSkills' | t }}</h3>
+            @for (skill of playerSkills(); track skill.name) {
+              <span class="skill">{{ skill.name }}</span>
+              <p class="skill-text">{{ skill.text }}</p>
+            }
+          </section>
+        }
         <div class="cards-area" [class.with-judgment]="judgmentCards().length > 0">
         <section class="equipment" [class.with-treasure]="!!seat.underTreasure">
           <h3>{{ 'seat.equipment' | t }}</h3>
@@ -175,6 +186,7 @@ interface CardSection {
     .general-name { font-size: 14px; font-weight: 600; }
     .skill { font-size: 14px; color: var(--mat-sys-on-surface-variant); }
     .skill-text { font-size: 14px; }
+    .player-skills .skill-text { margin: 2px 0 8px; }
     .lost { opacity: 0.6; }
     h3 { margin: 8px 0 4px; font-size: 14px; font-weight: 600; }
     .card {
@@ -228,6 +240,7 @@ export class SeatDetailsDialog {
       states.push(`${t('seat.retreat')} (${this.i18n.t(n === 1 ? 'seat.retreatTurns.one' : 'seat.retreatTurns.other', { n })})`);
     } else if (isSeatDying(this.state(), seat.id)) states.push(t('seat.dying'));
     if (!seat.eliminated && isAway(this.state(), seat.id)) states.push(t('seat.luredAway'));
+    for (const colour of barredColours(this.state(), seat.id)) states.push(t(barredText(colour)));
     if (seat.faceDown) states.push(t('seat.faceDown'));
     if (seat.chained) states.push(t('seat.chained'));
     if (seat.silenced) states.push(t('seat.noSkills'));
@@ -244,6 +257,8 @@ export class SeatDetailsDialog {
     const generals = seat.generals;
     return generalSlots(generals).map((slot) => this.general(slot, generals[slot]!));
   });
+
+  protected readonly playerSkills = computed(() => playerSkillLines(this.seat(), localeOf(this.i18n.translator)));
 
   protected readonly hiddenArt = HIDDEN_GENERAL_ART_URL;
 
@@ -299,7 +314,7 @@ export class SeatDetailsDialog {
   });
 
   protected openGeneral(generalDefinitionId: string, portraitId: string, slot: 'main' | 'deputy'): void {
-    const gainedSkillIds = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId);
+    const gainedSkillIds = gainedByGeneral(this.seat(), slot);
     const notes = skillNotesOn(this.notes(), slot);
     const removedGeneralId = this.seat()?.generals?.[slot]?.removed;
     const data = { generalDefinitionId, portraitId, gainedSkillIds, skillNotes: notes, ...(removedGeneralId ? { removedGeneralId } : {}) };
@@ -323,7 +338,7 @@ export class SeatDetailsDialog {
     const portraitId = this.seat() ? seatPortraitGeneralId(this.seat()!, id) : id;
     // A printed skill tied to the other slot does not exist in this one.
     const printed = (display?.skills ?? []).filter((s) => !s.slotOnly || s.slotOnly === slot);
-    const gained = (this.seat()?.gainedSkills ?? []).filter((g) => g.slot === slot).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? []);
+    const gained = gainedByGeneral(this.seat(), slot).flatMap((skillId) => gainedSkillDisplayData(skillId, locale) ?? []);
     return {
       slot,
       id,

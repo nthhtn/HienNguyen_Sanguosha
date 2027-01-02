@@ -332,8 +332,8 @@ logs two `CardShownEvent`s and an `AbilityUsedEvent` with outcome
 `compete-won` or `compete-lost`.
 
 - **`competeResults`** turns those into a
-  `CompeteResult` (source General and skill, both players and cards, winner,
-  outcome text).
+  `CompeteResult` (source General and skill, both players and cards, the number
+  a card counts as when a skill changed it, winner, outcome text).
 - A board effect queues each result and opens
   [compete-dialog.ts](../../projects/app/src/app/game-board/compete-dialog.ts)
   for it, one at a time, themed by the source seat's Force.

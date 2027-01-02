@@ -268,6 +268,15 @@ describe('SeatTile', () => {
     expect(imgs.every((i) => i.getAttribute('alt') === '')).toBe(true);
   });
 
+  it('shows all 7 HP of a Dong Zhuo after Brutality, beside his Soldier', () => {
+    const deputy = { generalDefinitionId: 'kingdomWars:soldier-qun-male', revealed: true, removed: 'kingdomWars:lu-bu' };
+    const el = render(makeSeat({ kingdom: 'Qun', combinedHp: 7, maxCombinedHp: 7, generals: { main: { generalDefinitionId: 'kingdomWars:dong-zhuo', revealed: true }, deputy }, gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:collapse' }] }));
+    const imgs = Array.from(el.querySelectorAll('.stats img.hp-icon')) as HTMLImageElement[];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `/images/ui/hp-ramp/${n}.png`));
+    expect(el.textContent).toContain('HP 7/7');
+    expect(el.textContent).toContain('Soldier');
+  });
+
   it('shows no HP icon for a dying seat', () => {
     expect(render(makeSeat({ combinedHp: 0 })).querySelector('img.hp-icon')).toBeNull();
   });
@@ -477,4 +486,11 @@ describe('SeatTile: a lured player (Lure Tiger)', () => {
     expect([...out.querySelectorAll('.status')].map((s) => s.textContent!.trim())).toEqual(['Eliminated']);
     expect(render(makeSeat({ combinedHp: 0 }), { away: true }).querySelector('.status')!.textContent).toContain('Dying');
   });
+});
+
+it('names a skill the player holds, with its text, whatever their Generals are', () => {
+  const held = { gainedSkills: [{ slot: 'main' as const, skillId: 'kingdomWars:bold-resolve', ofPlayer: true as const }] };
+  const badge = render(makeSeat(held)).querySelector('button.player-skill')!;
+  expect([badge.textContent?.trim(), badge.getAttribute('aria-label'), badge.getAttribute('title')]).toEqual(['Bold Resolve', 'Info: Bold Resolve', expect.stringContaining('Skills of the Player: When a Sha that a player of your Kingdom used')]);
+  expect(render(makeSeat({ gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:collapse' }] })).querySelector('.player-skill')).toBeNull();
 });

@@ -1,23 +1,28 @@
-import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SeatEliminatedEvent, SeatGenerals, SkillDefinition, TurnAdvancedEvent, UsedCard } from 'engine';
-import { allRevealed, discardOwed, endFlagOf, generalSlots, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
+import type { CardInstance, CardMovedEvent, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, PhaseEndingEvent, SeatEliminatedEvent, SeatGenerals, SkillDefinition, TurnAdvancedEvent, UsedCard } from 'engine';
+import { allRevealed, discardOwed, endFlagOf, generalSlots, hasDeputyGeneral, requireZoneOfKind, slotSilenced, isInPlay } from 'engine';
 import { cancelWaiting, mayCancelOnlyTarget, stillWaiting } from '../shared/cancel';
 import type { OnlyTargetUse } from '../shared/cancel';
-import { seatCardOptions } from '../shared/choices';
+import { cardFromEach } from '../shared/cardFromEach';
+import { holdsAnyCard, seatCardOptions } from '../shared/choices';
 import { stashMove, stashZoneOf, turnedUpCard } from '../shared/farm';
-import { exposedGroup, exposedKingdom, exposedKingdomCounts, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
-import { abilityKey } from '../shared/steps';
+import { withFormationCall } from '../shared/formation';
+import { besiegersOf, exposedGroup, exposedKingdom, exposedKingdomCounts, groupOnReveal, isOfOwnersKingdom, ownGroup, sameKingdomSeatIds } from '../shared/kingdom';
+import { abilityKey, actedOn, atStep } from '../shared/steps';
 import { playPhaseSkipped } from '../shared/playPhase';
-import { handOf, killedInTurnBefore } from '../shared/queries';
+import { handOf, killedInTurnBefore, targetedByCardOfDamage } from '../shared/queries';
 import { equipSlotOf } from '../cards/equipment';
+import { SHA_MOVED_STEP } from '../cards/sha';
 import { isShaDamage, untargetableBy } from '../shared/abilities';
 import { competeStart, competeStep } from '../shared/compete';
+import { removeGeneral } from '../shared/removal';
 import { afterSurvivedDamage } from '../shared/survivedDamage';
-import { makeCurtain, makeUpheaval } from './forest';
+import { makeCollapse, makeCurtain, makeUpheaval } from './forest';
 import { makeEclipseTheMoon, sowDiscord } from './qun';
 import { makeLightningStrike } from './wind';
 import { horsemanship } from './shu';
+import { BARE_THE_CHEST_FLAG } from './wei';
 import { killedByLivingOther } from './mountain';
-import { ask, choiceOf, discardMoves, draw, equipZoneId, handZoneId, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, hpOf, isLastMoveOfStep, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 
 // Sorrow (compulsory): when a seat kills her, her player (she is out: afterDeath) chooses the killer's
 // Main or Deputy General, and that General loses all its skills for the rest of the game; the other
@@ -604,6 +609,139 @@ const palaceRevolt: SkillDefinition = {
   ],
 };
 
+// Extortion (may): in his Draw Phase, at 1 HP or with no hand cards, instead of drawing he takes 1 card from every other player
+// who has one, allies too, in turn order: an unseen hand card, a worn one or one in the Judgment slot. 'start' checks again, as
+// his reveal may have healed him or given him a card: then he draws after all.
+const canExtort = (state: GameState, seatId: string) =>
+  (hpOf(state, seatId) === 1 || handOf(state, seatId).length === 0) && otherLivingSeatIds(state, seatId).some((id) => holdsAnyCard(state, id));
+const extortion: SkillDefinition = {
+  id: 'kingdomWars:extortion',
+  triggers: [
+    atDrawPhase({
+      // Not once Bare the Chest has cut this draw: its 1 fewer card must be drawn (as Raid).
+      condition: (state, _draw, owner) => canExtort(state, owner.seatId) && !state.turn.flags?.[BARE_THE_CHEST_FLAG],
+      use: (_state, passed, owner) => [skillStep(owner, 'start', { draw: passed })],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner, data } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    if (step.step === 'start') {
+      return canExtort(state, owner.seatId) ? [used(owner), skillStep(owner, 'take', { queue: otherLivingSeatIds(state, owner.seatId) })] : [data!['draw'] as Effect];
+    }
+    return cardFromEach(state, step, data!['queue'] as string[], { verb: 'take', judgment: true }) ?? [];
+  },
+};
+
+// Collapse, which Brutality gives and no General prints: his price is due while somebody living has less HP than he has.
+const COLLAPSE_ID = 'kingdomWars:collapse';
+const kingdomWarsCollapse = makeCollapse(COLLAPSE_ID, (state, seatId) => otherLivingSeatIds(state, seatId).some((id) => hpOf(state, id) < hpOf(state, seatId)), { rechecks: true });
+
+// Brutality (Main General only, compulsory): as his Play Phase ends, if he is face up and has a Deputy General, that one is
+// removed, and he gains 3 max HP, 3 HP and Collapse. He must be face up already, so it never asks to reveal him. A phase cut
+// short ends too; one skipped as it began does not.
+const brutality: SkillDefinition = {
+  id: 'kingdomWars:brutality',
+  slotOnly: 'main',
+  compulsory: true,
+  triggers: [
+    on<PhaseEndingEvent>('after:PhaseEndingEvent', {
+      condition: (state, event, owner, registry) => {
+        const generals = state.seats.find((s) => s.id === owner.seatId)?.generals;
+        return (
+          event.phase === 'Play' && event.seatId === owner.seatId && isLiving(state, owner.seatId) &&
+          !!generals?.[owner.slot]?.revealed && hasDeputyGeneral(generals) && !playPhaseSkipped(state, owner.seatId, registry)
+        );
+      },
+      effect: (state, _event, owner) => [
+        used(owner),
+        ...removeGeneral(state, owner.seatId, 'deputy', owner.skillId),
+        { kind: 'GrantMaxHpEffect', seatId: owner.seatId, amount: 3 },
+        skillStep(owner, 'gain'),
+      ],
+    }),
+  ],
+  // 'gain': a step, not a direct effect, as losing Zhou Tai's cards may have killed him, and the dead gain nothing.
+  onStep: (state, { owner }) => (isLiving(state, owner.seatId) ? [{ kind: 'GainSkillEffect', seatId: owner.seatId, slot: owner.slot, skillId: COLLAPSE_ID }] : []),
+};
+
+// Pierce the Heart (may): when his Sha or Duel, used in his own Play Phase, is about to damage the player it was used on, he may
+// prevent all of that damage. That player shows another Kingdom (an Ambitionist does too) and has a Deputy General. They choose:
+// discard all their worn cards, then lose 1 HP; or remove the Deputy. With nothing worn the Deputy goes at once.
+// Face down, he counts as what his reveal would make him, so he never pierces his own Kingdom.
+// `beforeSkills`: decided before any skill or worn card of the target lowers or moves the damage.
+const pierceable = (state: GameState, { damage }: DamageStep, owner: GeneralOwner, registry: ContentRegistry): boolean => {
+  if (damage.target.kind !== 'seat' || damage.target.seatId === owner.seatId || !isLiving(state, damage.target.seatId)) return false;
+  const group = exposedGroup(state, damage.target.seatId);
+  return group !== null && group !== groupOnReveal(state, owner, registry) && hasDeputyGeneral(state.seats.find((s) => s.id === (damage.target as { seatId: string }).seatId)!.generals!);
+};
+const pierceTheHeart: SkillDefinition = {
+  id: 'kingdomWars:pierce-the-heart',
+  triggers: [
+    {
+      ...on<DamageStep>('before:DamageEffect', {
+        condition: (state, step, owner, registry) => {
+          const { damage, acted } = step;
+          return (
+            !(acted ?? []).includes(abilityKey(owner)) && damage.source?.kind === 'seat' && damage.source.seatId === owner.seatId && damage.amount > 0 &&
+            state.phase === 'Play' && state.turn.ownerSeatId === owner.seatId && ['sha', 'duel'].includes(damage.cause?.card?.as ?? '') &&
+            targetedByCardOfDamage(state, damage) && pierceable(state, step, owner, registry)
+          );
+        },
+        effect: (_state, step, owner) => {
+          const passed = { ...step, acted: [...(step.acted ?? []), abilityKey(owner)] };
+          return [ask(owner, [skillStep(owner, 'pick', { damage: passed })], [passed], (step.damage.target as { seatId: string }).seatId)];
+        },
+      }),
+      beforeSkills: true,
+    },
+  ],
+  // 'pick': the target is checked again, as his reveal may have changed the table. No longer one to pierce, it takes the damage.
+  onStep: (state, { owner, data }, registry) => {
+    const passed = data?.['damage'] as DamageStep;
+    const { seatId } = passed.damage.target as { seatId: string };
+    if (!isLiving(state, seatId)) return [];
+    if (!pierceable(state, passed, owner, registry)) return [passed];
+    const removal = removeGeneral(state, seatId, 'deputy', owner.skillId);
+    const worn = wornOf(state, seatId).map((c) => c.instanceId);
+    if (worn.length === 0) return [used(owner, 'used', seatId), ...removal];
+    const options = [
+      { id: 'pierced-discard', shows: { kind: 'label' as const, text: 'Discard All Equipment and Lose 1 HP' }, effects: [...discardMoves(state, worn), { kind: 'LoseHpEffect' as const, seatId, amount: 1, abilityId: owner.skillId }] },
+      { id: 'pierced-remove', shows: { kind: 'label' as const, text: 'Remove the Deputy General' }, effects: removal },
+    ];
+    return [used(owner, 'used', seatId), choiceOf(state, owner, { seatId, verb: 'pick', options, targetSeatId: seatId })];
+  },
+};
+
+// Arrowhead (formation skill): while he is one of the 2 besiegers of a player, a Sha either of them uses on that player, or that
+// is moved to them, makes them discard 1 worn card of their choice, before the armor and the Shan. Nothing worn: nothing happens.
+// Its own outcome, as 'used' of a formation skill is its call.
+const arrowhead: SkillDefinition = withFormationCall(
+  {
+    id: 'kingdomWars:arrowhead',
+    triggers: [
+      atStep(['sha-targeted', SHA_MOVED_STEP], {
+        condition: (state, step, owner) => {
+          const besiegers = besiegersOf(state, step.target.seatId);
+          return !!besiegers && besiegers.includes(owner.seatId) && besiegers.includes(step.userSeatId) && wornOf(state, step.target.seatId).length > 0;
+        },
+        effect: (_state, step, owner) => [used(owner as GeneralOwner, 'must-discard-equipment', step.target.seatId), skillStep(owner as GeneralOwner, 'strip', { target: step.target.seatId }), actedOn(step, owner)],
+      }),
+    ],
+    onStep: (state, { owner, step, data }) => {
+      if (step === 'discarded') return discardMoves(state, data?.['picked'] as string[]);
+      const target = data?.['target'] as string;
+      const worn = isLiving(state, target) ? wornOf(state, target).map((c) => c.instanceId) : [];
+      if (worn.length === 0) return [];
+      return [selectionOf(state, owner, { of: 'cards', seatId: target, eligibleIds: worn, min: 1, max: 1, then: { kind: 'skill-step', step: skillStep(owner, 'discarded') } })];
+    },
+  },
+  'siege'
+);
+
+// The skills of this file that no General prints: they are gained in play (gainedSkills.ts).
+export const KINGDOM_WARS_QUN_GAINED_SKILLS: readonly SkillDefinition[] = [kingdomWarsCollapse];
+
 // Kingdom Wars Qun skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -636,4 +774,8 @@ export const KINGDOM_WARS_QUN_VARIANTS: Readonly<Record<string, Readonly<Record<
   'yu-ji': { 千幻: thousandIllusions },
   // Poisoned Wine, Palace Revolt: Empress He is new to Kingdom Wars (Identity has no such General).
   'empress-he': { 鸩毒: poisonedWine, 戚乱: palaceRevolt },
+  // Extortion, Brutality: Identity's Dong Zhuo has other skills.
+  'dong-zhuo': { 横征: extortion, 暴凌: brutality },
+  // Pierce the Heart, Arrowhead: Zhang Ren is new to Kingdom Wars (Identity has no such General).
+  'zhang-ren': { 穿心: pierceTheHeart, 锋矢: arrowhead },
 };

@@ -45,6 +45,23 @@ describe('competeResults', () => {
     expect(result).toMatchObject({ won: false, tie: true });
   });
 
+  it('a number a skill changed is the one compared, and the cards stay as printed', () => {
+    const changed = (won: boolean, ranks: { user: number; target: number }) => competition(won, seven, nine).map((e) => (e.kind === 'AbilityUsedEvent' ? { ...e, ranks } : e));
+    const [raised] = competeResults(changed(true, { user: 12, target: 9 }), 0, seats, players);
+    expect(raised).toMatchObject({ won: true, tie: false, winnerName: 'Hing', user: { card: seven }, target: { card: nine }, comparison: { winnerRank: 'Q', loserRank: '9', tie: false } });
+    expect([raised.user.countsAs, 'countsAs' in raised.target]).toEqual(['Q', false]);
+    const [tied] = competeResults(changed(false, { user: 9, target: 9 }), 0, seats, players);
+    expect(tied).toMatchObject({ won: false, tie: true, winnerName: 'Seat 1', comparison: { winnerRank: '9', loserRank: '9', tie: true } });
+  });
+
+  it('marks no card whose number was not changed, with or without the numbers in the log', () => {
+    const same = competition(true).map((e) => (e.kind === 'AbilityUsedEvent' ? { ...e, ranks: { user: 9, target: 7 } } : e));
+    for (const log of [competition(true), same]) {
+      const [{ user, target }] = competeResults(log, 0, seats, players);
+      expect(['countsAs' in user, 'countsAs' in target]).toEqual([false, false]);
+    }
+  });
+
   it('is themed by the source seat’s Force', () => {
     const [result] = competeResults(competition(true), 0, [{ ...seats[0], kingdom: 'Qun' }, seats[1]], players);
     expect(result.force).toBe('Qun');

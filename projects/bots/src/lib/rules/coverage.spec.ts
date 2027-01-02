@@ -4,8 +4,8 @@ import { buildContentRegistry, packDeckEntries } from 'content';
 import { IGNORED, LEGACY_HANDLED } from './coverage';
 import { KINGDOM_WARS_RULES } from './kingdom-wars';
 
-// Every Kingdom Wars card, and every skill of a Kingdom Wars General that is not compulsory, not Lord and has an
-// active, a conversion or a trigger, is covered by exactly one of: a bot rule, the legacy ladder, or a stated reason.
+// Every Kingdom Wars card, and every skill of a Kingdom Wars General, or gained in play, that is not compulsory, not Lord and has an
+// active, a conversion, a trigger or a change to a Compete's number (which asks), is covered by exactly one of: a bot rule, the legacy ladder, or a stated reason.
 const deckCardIds = (): string[] => {
   const deck = JSON.parse(readFileSync(join(__dirname, '../../../../content/data/decks/kingdom-wars/deck.json'), 'utf8'));
   return [...new Set<string>(deck.entries.map((e: { cardId: string }) => e.cardId))];
@@ -18,14 +18,10 @@ const packIds = (): string[] => {
 };
 
 const decisionSkillIds = (): string[] => {
-  const ids = new Set<string>();
-  for (const general of buildContentRegistry().generals.values()) {
-    if (!general.id.startsWith('kingdomWars:')) continue;
-    for (const skill of general.skills) {
-      if (!skill.compulsory && !skill.lord && (skill.active || skill.conversions?.length || skill.triggers?.length)) ids.add(skill.id);
-    }
-  }
-  return [...ids];
+  const { generals, skills } = buildContentRegistry();
+  const printed = [...generals.values()].filter((general) => general.id.startsWith('kingdomWars:')).flatMap((general) => general.skills);
+  const gained = [...(skills?.values() ?? [])].filter((skill) => skill.id.startsWith('kingdomWars:'));
+  return [...new Set([...printed, ...gained].filter((s) => !s.compulsory && !s.lord && (s.active || s.conversions?.length || s.triggers?.length || s.modifiers?.competeShift)).map((s) => s.id))];
 };
 
 describe('bot coverage of the Kingdom Wars deck', () => {

@@ -1,6 +1,7 @@
 import { handLimit, cardsOverHandLimit } from './handLimit';
 import { phaseWaitsForPlayer } from './phaseSequence';
 import { CardInstance, GameState, Phase } from '../domain/types';
+import { handLimitLoweredKey } from './cardFlags';
 import { createRng } from '../rng/rng';
 import type { ContentRegistry, SkillDefinition } from '../registry/types';
 
@@ -47,6 +48,17 @@ describe('hand limit', () => {
     const revealed = (st: GameState): GameState => ({ ...st, seats: st.seats.map((x) => ({ ...x, generals: { ...x.generals!, main: { generalDefinitionId: 'g1', revealed: true } } })) });
     expect(handLimit(revealed(state('Discard', 0, 3)), 'seat-a', registryWith([bloodline]))).toBe(5);
     expect(handLimit(revealed(state('Discard', 0, 3)), 'seat-a', registryWith([{ id: 'other' }]))).toBe(3);
+  });
+
+  it('is lowered for the turn by what was counted against the seat, never below 0', () => {
+    const lowered = (by: number, seatId = 'seat-a'): GameState => {
+      const s = state('Discard', 3, 3);
+      return { ...s, turn: { ...s.turn, abilityUses: { [handLimitLoweredKey(seatId)]: by } } };
+    };
+    expect(handLimit(lowered(2), 'seat-a', none)).toBe(1);
+    expect(cardsOverHandLimit(lowered(2), 'seat-a', none)).toBe(2);
+    expect(handLimit(lowered(5), 'seat-a', none)).toBe(0);
+    expect(handLimit(lowered(2, 'seat-b'), 'seat-a', none)).toBe(3);
   });
 
   it('throws for an unknown seat', () => {

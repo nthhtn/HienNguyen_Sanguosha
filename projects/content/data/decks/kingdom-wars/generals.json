@@ -399,12 +399,47 @@
           "text": "After selecting a player as the target of your ATTACK 杀, you can make a judgement. If the result is red-suited, the target cannot respond to this ATTACK with DODGE 闪."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Ma Dai 马岱"
+      ],
       "differenceFromNormal": "The ability description of “Iron Calvary” has been changed from “cannot be evaded” to “cannot respond with DODGE.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ma-chao.html",
         "listedUnder": "shu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "ma-dai",
+      "name": "Ma Dai",
+      "nameZh": "马岱",
+      "force": "shu",
+      "title": "Takes Charge in Danger",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Horsemanship",
+          "nameZh": "马术",
+          "text": "Your distance calculated to other players is reduced by 1.",
+          "tag": "Enforced ability"
+        },
+        {
+          "name": "Sneak Attack",
+          "nameZh": "潜袭",
+          "text": "In your Start Phase, you may judge, then choose a player at distance 1 from you. This turn they cannot use or play hand cards of the result's colour."
+        }
+      ],
+      "synergisticPartners": [
+        "Ma Chao 马超"
+      ],
+      "differenceFromNormal": "Horsemanship is the same. Sneak Attack bars a colour of hand cards instead of lowering max HP.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-30"
       }
     },
     {
@@ -437,6 +472,36 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/meng-huo.html",
         "listedUnder": "shu",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "mi-fu-ren",
+      "name": "Lady Mi",
+      "nameZh": "糜夫人",
+      "force": "shu",
+      "title": "Fragrance in Troubled Times",
+      "maxHp": 3,
+      "gender": "female",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Gentlewoman",
+          "nameZh": "闺秀",
+          "text": "After you reveal this General, you may draw 2 cards. After this General is removed, you may recover 1 HP."
+        },
+        {
+          "name": "Save the Heir",
+          "nameZh": "存嗣",
+          "text": "In your Play Phase, you may remove this General and choose a player. They gain Bold Resolve. If it is another player, they draw 2 cards."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "shu",
+        "crawledAt": "2026-12-30"
       }
     },
     {
@@ -871,7 +936,9 @@
           "text": "At the ending phase of another player's turn, you can discard a basic card. If you do so, that player needs to discard an equipment card, or else you inflict 1 unit of damage to that player."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Li Dian 李典"
+      ],
       "differenceFromNormal": "This is a brand new character specifically created for Kingdom Wars.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/yue-jin.html",
@@ -947,6 +1014,65 @@
       }
     },
     {
+      "id": "li-dian",
+      "name": "Li Dian",
+      "nameZh": "李典",
+      "force": "wei",
+      "title": "Man of Principle",
+      "maxHp": 3,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Quiet Respect",
+          "nameZh": "恂恂",
+          "text": "When your Draw Phase starts, you may give up drawing to look at the top 4 cards of the draw pile, take 2 of them and put the other 2 at the bottom."
+        },
+        {
+          "name": "Forget Grudges",
+          "nameZh": "忘隙",
+          "text": "Each time you deal 1 damage to another player, or take 1 damage from another player, if they are alive, you may have both of you draw 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Yue Jin 乐进"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wei",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
+      "id": "zang-ba",
+      "name": "Zang Ba",
+      "nameZh": "臧霸",
+      "force": "wei",
+      "title": "Warden of Qing and Xu",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Bar the River",
+          "nameZh": "横江",
+          "text": "Each time you take 1 damage, you may lower the hand limit of the player whose turn it is by 1 until the turn ends. When that turn ends, if they discarded no card in the Discard Phase, you draw 1 card."
+        }
+      ],
+      "synergisticPartners": [
+        "Zhang Liao 张辽"
+      ],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wei",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "zhang-he",
       "name": "Zhang He",
       "nameZh": "张郃",
@@ -986,7 +1112,9 @@
           "text": "During your drawing phase, you can forfeit drawing cards from the deck. Instead, you acquire one on-hand card each from one to two other players."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Zang Ba 臧霸"
+      ],
       "differenceFromNormal": "Minor description clarifications, but makes no difference to the usual way he is played.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/zhang-liao.html",
@@ -1052,6 +1180,36 @@
       }
     },
     {
+      "id": "chen-wu-and-dong-xi",
+      "name": "Chen Wu & Dong Xi",
+      "nameZh": "陈武&董袭",
+      "force": "wu",
+      "title": "Fierce in Spirit",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Shared Shackles",
+          "nameZh": "断绁",
+          "text": "Once per Play Phase, you may chain another player. Then you are chained too."
+        },
+        {
+          "name": "Fight to the Death",
+          "nameZh": "奋命",
+          "text": "In your End Phase, if you are chained, you may discard 1 card of every chained player."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "da-qiao",
       "name": "Da Qiao",
       "nameZh": "大乔",
@@ -1073,7 +1231,8 @@
         }
       ],
       "synergisticPartners": [
-        "Xiao Qiao (Sister)"
+        "Xiao Qiao (Sister)",
+        "Sun Ce 孙策"
       ],
       "differenceFromNormal": "Nil.",
       "source": {
@@ -1279,6 +1438,45 @@
       }
     },
     {
+      "id": "sun-ce",
+      "name": "Sun Ce",
+      "nameZh": "孙策",
+      "force": "wu",
+      "title": "Little Conqueror of Jiangdong",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "identity",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Passion",
+          "nameZh": "激昂",
+          "text": "When you use a Duel or a red Sha, or become the target of one, you may draw 1 card."
+        },
+        {
+          "name": "Eagle's Flight",
+          "nameZh": "鹰扬",
+          "text": "When your Compete card is shown, you may raise or lower its number by 3 for this Compete."
+        },
+        {
+          "name": "Fallen Soul",
+          "nameZh": "魂殇",
+          "text": "Deputy-only. This General counts half an HP less. In your Start Phase, if your HP is 1, you have Heroic Demeanor and Heroic Spirit this turn."
+        }
+      ],
+      "synergisticPartners": [
+        "Zhou Yu 周瑜",
+        "Taishi Ci 太史慈",
+        "Da Qiao 大乔"
+      ],
+      "differenceFromNormal": "Passion is optional and counts once per card. Eagle's Flight and Fallen Soul are new.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "wu",
+        "crawledAt": "2026-12-30"
+      }
+    },
+    {
       "id": "sun-jian",
       "name": "Sun Jian",
       "nameZh": "孙坚",
@@ -1318,7 +1516,9 @@
           "text": "During your action phase, you can conduct a Points Duel with another player. If you win, you acquire all of the following until the end of your turn.\n1. Your ATTACKS 杀 are not limited by range,\n2. You can use one additional ATTACK,\n3. You can target one additional player when you use ATTACK.\nIf you lose, you cannot use ATTACK till the end of the turn. Limited to once per phase."
         }
       ],
-      "synergisticPartners": [],
+      "synergisticPartners": [
+        "Sun Ce 孙策"
+      ],
       "differenceFromNormal": "Nil.",
       "source": {
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/taishi-ci.html",
@@ -1494,7 +1694,8 @@
       ],
       "synergisticPartners": [
         "Huang Gai (\"Trojan Flesh\" ploy partner)",
-        "Xiao Qiao (Wife)"
+        "Xiao Qiao (Wife)",
+        "Sun Ce 孙策"
       ],
       "differenceFromNormal": "“Sow Dissension” has been changed such that the victim acquires the on-hand card before receiving damage. Zhou Yu cannot get back the card if he kills another player by “Sow Dissension”.\nBut the really obvious difference is Zhou Yu's unbelievably hideous portrait. What in the world were they thinking?!?!",
       "source": {
@@ -1710,6 +1911,36 @@
         "url": "http://sanguoshaenglish.blogspot.sg/2012/09/jia-xu.html",
         "listedUnder": "heroes",
         "crawledAt": "2026-10-21"
+      }
+    },
+    {
+      "id": "dong-zhuo",
+      "name": "Dong Zhuo",
+      "nameZh": "董卓",
+      "force": "qun",
+      "title": "Daemon King",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Extortion",
+          "nameZh": "横征",
+          "text": "When your Draw Phase starts, if you have 1 HP or no hand cards, you may give up drawing to take 1 card from the area of every other player."
+        },
+        {
+          "name": "Brutality",
+          "nameZh": "暴凌",
+          "text": "Main-only, compulsory. When your Play Phase ends, if this General is face up and you have a Deputy General, remove the Deputy, gain 3 max HP, recover 3 HP and gain Collapse."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "Maximum HP is 4, not 8, and his skills are different from Identity's.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-30"
       }
     },
     {
@@ -1961,6 +2192,36 @@
         "url": "https://raw.githubusercontent.com/QSanguosha-Rara/QSanguosha-For-Hegemony/master/lang/zh_CN/Package/FormationPackage.lua",
         "listedUnder": "qun",
         "crawledAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "zhang-ren",
+      "name": "Zhang Ren",
+      "nameZh": "张任",
+      "force": "qun",
+      "title": "Deadly Marksman",
+      "maxHp": 4,
+      "gender": "male",
+      "hpFrom": "manual",
+      "pack": "momentum",
+      "skills": [
+        {
+          "name": "Pierce the Heart",
+          "nameZh": "穿心",
+          "text": "When a Sha or Duel you use in your Play Phase deals damage to a target of another Kingdom who has a Deputy General, you may prevent that damage. They must choose: Discard all their Equipment and then lose 1 HP, or remove their Deputy General."
+        },
+        {
+          "name": "Arrowhead",
+          "nameZh": "锋矢",
+          "text": "Formation skill. While you are a besieger, when you or the other besieger uses a Sha on the besieged player, they must discard 1 worn Equipment card."
+        }
+      ],
+      "synergisticPartners": [],
+      "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+      "source": {
+        "url": "https://gltjk.com/sanguosha/rules/",
+        "listedUnder": "qun",
+        "crawledAt": "2026-12-30"
       }
     },
     {

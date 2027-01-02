@@ -933,3 +933,163 @@ describe('a logged pick of cards the viewer cannot see', () => {
     expect(idsFor(state, 'seat-a')).toEqual(['seat-a']);
   });
 });
+
+describe('redactStateForSeat: a skill gained beside a hidden General that has it', () => {
+  const gained = { kind: 'SkillGainedEvent', seatId: 'seat-b', slot: 'deputy', skillId: 'brave-spirit' } as const;
+  const owner = { kind: 'general', seatId: 'seat-b', slot: 'main', skillId: 'brave-spirit' } as const;
+  const tableOf = (deputyShown: boolean): GameState => {
+    const state = makeState();
+    return {
+      ...state,
+      seats: state.seats.map((s) => (s.id === 'seat-b' ? { ...s, generals: { main: { ...s.generals!.main, revealed: false }, deputy: { ...s.generals!.deputy!, revealed: deputyShown } } } : s)),
+      log: [{ kind: 'ChoiceMadeEvent', seatId: 'seat-b', reason: { kind: 'ability', owner, abilityId: 'brave-spirit' }, verb: 'use', shows: { kind: 'decline' } }, gained],
+    } as GameState;
+  };
+
+  it('is named when a face-up General gained it, and the hidden one’s own ask is not', () => {
+    const view = redactStateForSeat(tableOf(true), 'seat-a');
+    expect(view.log[1]).toEqual(gained);
+    expect(JSON.stringify(view.log[0])).not.toContain('brave-spirit');
+  });
+
+  it('stays hidden while the General that gained it is face down', () => {
+    expect(redactStateForSeat(tableOf(false), 'seat-a').log[1]).toMatchObject({ skillId: 'hidden' });
+  });
+});
+
+describe('redactStateForSeat: a skill a player holds', () => {
+  const owner = { kind: 'general', seatId: 'seat-b', slot: 'main', skillId: 'lore' } as const;
+  const gained = { kind: 'SkillGainedEvent', seatId: 'seat-b', slot: 'main', skillId: 'lore' } as const;
+  const used = { kind: 'AbilityUsedEvent', owner, abilityId: 'lore', outcome: 'used' } as const;
+  const tableOf = (ofPlayer: boolean): GameState => {
+    const state = makeState();
+    const hidden = (g: { generalDefinitionId: string }) => ({ ...g, revealed: false });
+    return {
+      ...state,
+      seats: state.seats.map((s) => (s.id === 'seat-b' ? { ...s, generals: { main: hidden(s.generals!.main), deputy: hidden(s.generals!.deputy!) }, gainedSkills: [{ slot: 'main', skillId: 'lore', ...(ofPlayer ? { ofPlayer: true } : {}) }] } : s)),
+      log: [gained, used],
+      resolutionQueue: [{ kind: 'SkillStepEffect', owner, step: 'x', data: {} }],
+    } as GameState;
+  };
+
+  it('is public with both Generals face down, and they and the Kingdom stay hidden', () => {
+    const view = redactStateForSeat(tableOf(true), 'seat-a');
+    expect(view.log).toEqual([gained, used]);
+    expect(view.resolutionQueue).toEqual([{ kind: 'SkillStepEffect', owner, step: 'x', data: {} }]);
+    const seat = view.seats[1];
+    expect(seat.gainedSkills).toEqual([{ slot: 'main', skillId: 'lore', ofPlayer: true }]);
+    expect([seat.kingdom, seat.generals!.main.generalDefinitionId, seat.generals!.deputy!.generalDefinitionId]).toEqual(['hidden', 'hidden', 'hidden']);
+  });
+
+  it('one a face-down General gained is still masked', () => {
+    const view = redactStateForSeat(tableOf(false), 'seat-a');
+    expect(JSON.stringify([view.log, view.resolutionQueue])).not.toContain('lore');
+  });
+});
+
+describe('redactStateForSeat: a skill of a face-up General that a hidden General has too', () => {
+  const ownerOf = (seatId: string, skillId = 'raid') => ({ kind: 'general' as const, seatId, slot: 'main' as const, skillId });
+  const asked = (seatId: string) => ({ kind: 'ChoiceMadeEvent', seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'raid' }, verb: 'use', shows: { kind: 'decline' } });
+  const usedByA = [
+    { kind: 'GeneralRevealedEvent', seatId: 'seat-a', slot: 'main', forAbilityId: 'raid' },
+    { kind: 'AbilityUsedEvent', owner: ownerOf('seat-a'), abilityId: 'raid', outcome: 'used' },
+    { kind: 'HpLostEvent', seatId: 'seat-a', amount: 1, abilityId: 'raid' },
+    { kind: 'CardPlayedEvent', seatId: 'seat-a', card: { as: 'sha', colour: 'red', physical: [], via: { owner: ownerOf('seat-a'), abilityId: 'raid', conversionId: 'red-as-sha' } }, targets: [] },
+    { kind: 'ResponsePassedEvent', seatId: 'seat-c', pendingResponseId: 'raid-seat-c-4' },
+  ];
+  const hiddenAsk = { ...asked('seat-b'), reason: { kind: 'ability', owner: ownerOf('seat-b', 'hidden'), abilityId: 'hidden' } };
+
+  // seat-a's Main is face up, seat-b's is not, and both have Raid. seat-b has declined it.
+  function tableOf(patch: object = {}, shown: { a?: boolean; b?: boolean } = {}): GameState {
+    const state = makeState();
+    const [a, b] = state.seats;
+    a.generals!.main.revealed = shown.a ?? true;
+    b.generals!.main.revealed = shown.b ?? false;
+    return { ...state, seats: [a, b, createSeat('seat-c', 2, 'Wei', 'general-u', 'general-v', () => 4)], log: [asked('seat-b'), ...usedByA], ...patch } as unknown as GameState;
+  }
+  const askOf = (seatId: string) => ({
+    id: `ask-raid-${seatId}-4`, seatId, reason: { kind: 'ability', owner: ownerOf(seatId), abilityId: 'raid' }, verb: 'use',
+    options: [
+      { id: 'use', shows: { kind: 'use' }, effects: [{ kind: 'IncrementEffect', scope: 'turn', key: `${seatId}/main/raid`, by: 1 }, { kind: 'SetTurnFlagEffect', flag: 'raid:card-1' }, { kind: 'LoseHpEffect', seatId, amount: 1, abilityId: 'raid' }] },
+      { id: 'decline', shows: { kind: 'decline' }, effects: [{ kind: 'DyingEffect', seatId, order: [], acted: ['seat-b:main:raid', `${seatId}:main:raid`] }] },
+    ],
+  });
+
+  it('is named in every past event of the face-up one, and not in the hidden one’s ask', () => {
+    const state = tableOf();
+    for (const viewer of ['seat-a', 'seat-c']) {
+      expect(redactStateForSeat(state, viewer).log).toEqual([hiddenAsk, ...usedByA]);
+      expect(redactEventsForSeat(state, state.log.slice(1), viewer)).toEqual(usedByA);
+    }
+    expect(redactStateForSeat(state, 'seat-b').log).toEqual(state.log);
+  });
+
+  it('is named in the open ask of the face-up one, ids inside its strings included, bar the hidden one’s own key', () => {
+    const state = tableOf({ pendingChoice: askOf('seat-a') });
+    const open = askOf('seat-a');
+    open.options[1].effects = [{ kind: 'DyingEffect', seatId: 'seat-a', order: [], acted: ['seat-b:main:hidden', 'seat-a:main:raid'] }] as never;
+    expect(redactStateForSeat(state, 'seat-c').pendingChoice).toEqual(open);
+    expect(redactStateForSeat(state, 'seat-a').pendingChoice).toEqual(open);
+  });
+
+  it('is named in a pick, a conversion, a window and the queue of the face-up one', () => {
+    const owner = ownerOf('seat-a');
+    const reason = { kind: 'ability', owner, abilityId: 'raid' };
+    const patch = {
+      pendingSelection: {
+        id: 'convert-raid-wine-seat-a-3', seatId: 'seat-a', reason, of: 'cards', eligibleIds: [], min: 1, max: 1, onCancel: [], onSelect: [],
+        then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner, step: 'claim', data: { as: 'wine', conversionId: 'raid-wine' } } },
+      },
+      pendingResponse: { id: 'raid-seat-c-9', respondingSeatId: 'seat-c', allowedActionKinds: [], context: { effect: { kind: 'SkillStepEffect', owner, step: 'x' } }, sourceSkill: { owner, step: 'hit' } },
+      judgmentView: { seatId: 'seat-a', reader: { kind: 'skill', owner }, card: { instanceId: 'j', definitionId: 'sha', suit: 'club', rank: 3 }, changes: [], settled: true, rounds: 0 },
+      resolutionQueue: [
+        { kind: 'LoseHpEffect', seatId: 'seat-c', amount: 1, abilityId: 'raid' },
+        { kind: 'SkillStepEffect', owner, step: 'x', data: { conversionId: 'raid-wine' } },
+        { kind: 'GainSkillEffect', seatId: 'seat-a', slot: 'main', skillId: 'raid' },
+      ],
+    };
+    const view = redactStateForSeat(tableOf(patch), 'seat-c');
+    expect(view).toMatchObject(patch);
+  });
+
+  it('stays hidden in the hidden one’s own ask and queued use, while the face-up one’s events name it', () => {
+    const reveal = { kind: 'RevealGeneralEffect', seatId: 'seat-b', slot: 'main', forAbilityId: 'raid' };
+    const state = tableOf({ pendingChoice: askOf('seat-b'), resolutionQueue: [reveal, { kind: 'LoseHpEffect', seatId: 'seat-b', amount: 1, abilityId: 'raid' }] });
+    const view = redactStateForSeat(state, 'seat-c');
+    expect(JSON.stringify([view.pendingChoice, view.resolutionQueue])).not.toContain('raid');
+    expect(view.log.slice(1)).toEqual(usedByA);
+  });
+
+  it('leaves the skills beside each other apart when one use stands inside the other', () => {
+    // seat-b's ask is about a card that seat-a made with the same skill.
+    const via = { owner: ownerOf('seat-a'), abilityId: 'raid', conversionId: 'red-as-sha' };
+    const effects = [{ kind: 'SkillStepEffect', owner: ownerOf('seat-b'), step: 'x', data: { card: { as: 'sha', colour: 'red', physical: [], via } } }];
+    const state = tableOf({ pendingChoice: { ...askOf('seat-b'), options: [{ id: 'use', shows: { kind: 'use' }, effects }] } });
+    expect(redactStateForSeat(state, 'seat-c').pendingChoice!.options[0].effects).toEqual([{ ...effects[0], owner: ownerOf('seat-b', 'hidden') }]);
+  });
+
+  it('follows a General that is turned face down again, whatever an earlier view remembered', () => {
+    const shown = tableOf();
+    expect(redactStateForSeat(shown, 'seat-c').log).toEqual([hiddenAsk, ...usedByA]);
+    const turned = { ...tableOf({}, { a: false }), log: [...shown.log, { kind: 'GeneralHiddenEvent', seatId: 'seat-a', slot: 'main' }] } as GameState;
+    expect(JSON.stringify(redactStateForSeat(turned, 'seat-c').log)).not.toContain('raid');
+  });
+
+  it('names no use that may be the one of a General now face down again', () => {
+    // seat-b used Raid face up, then was turned face down; seat-a's use came after.
+    const byB = [{ kind: 'AbilityUsedEvent', owner: ownerOf('seat-b'), abilityId: 'raid', outcome: 'used' }, { kind: 'HpLostEvent', seatId: 'seat-b', amount: 1, abilityId: 'raid' }];
+    const log = [{ kind: 'GeneralRevealedEvent', seatId: 'seat-b', slot: 'main', forAbilityId: 'raid' }, ...byB, { kind: 'GeneralHiddenEvent', seatId: 'seat-b', slot: 'main' }, ...usedByA];
+    const view = redactStateForSeat(tableOf({ log }), 'seat-c');
+    expect(JSON.stringify(view.log.slice(0, 4))).not.toContain('raid');
+    expect(view.log.slice(4)).toEqual(usedByA);
+  });
+
+  it('keeps the ask a hidden General declined hidden after its player gains the same skill', () => {
+    const gained = { kind: 'SkillGainedEvent', seatId: 'seat-b', slot: 'main', skillId: 'raid' };
+    const used = { kind: 'AbilityUsedEvent', owner: ownerOf('seat-b'), abilityId: 'raid', outcome: 'used' };
+    const state = tableOf({ log: [asked('seat-b'), gained, used] });
+    state.seats[1].gainedSkills = [{ slot: 'main', skillId: 'raid', ofPlayer: true }];
+    expect(redactStateForSeat(state, 'seat-c').log).toEqual([hiddenAsk, gained, used]);
+    expect(redactEventsForSeat(state, state.log.slice(0, 1), 'seat-c')).toEqual([hiddenAsk]);
+  });
+});

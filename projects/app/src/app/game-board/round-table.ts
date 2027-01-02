@@ -1,7 +1,7 @@
-import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CardInstance, GameState, Seat, isAway, isSeatDying, ContentRegistry } from 'engine';
+import { CardInstance, GameState, Seat, barredColours, isAway, isSeatDying, ContentRegistry } from 'engine';
 import type { SkillNote } from 'content';
 import { actionHistory, latestSequence } from './action-history';
 import { waitingLine } from './response-description';
@@ -92,6 +92,7 @@ const STATUS_HEIGHT = 24;
             [isBot]="botSeatIds().includes(p.seat.id)"
             [bigKingdom]="bigKingdomSeatIds().has(p.seat.id)"
             [besieged]="besiegedSeatIds().has(p.seat.id)"
+            [barredColours]="barredColours(state(), p.seat.id)"
             [skillNotes]="skillNotes().get(p.seat.id) ?? []"
             [away]="isAway(state(), p.seat.id)"
             [equipment]="equipmentOf(p.seat.equipped.zoneId)"
@@ -104,6 +105,7 @@ const STATUS_HEIGHT = 24;
             [cue]="cues()[p.seat.id] ?? null"
             [damageEffect]="damageEffects()[p.seat.id] ?? null"
             [dimmed]="resolving() && !cues()[p.seat.id]?.involved"
+            (openDetails)="openDetails.emit($event)"
           />
         </div>
       }
@@ -168,7 +170,10 @@ const STATUS_HEIGHT = 24;
 export class RoundTable {
   protected readonly respondingSeatId = respondingSeatId;
   protected readonly isAway = isAway;
+  protected readonly barredColours = barredColours;
   readonly state = input.required<GameState>();
+  // The seat whose details a tile asks for.
+  readonly openDetails = output<string>();
   readonly viewerSeatId = input.required<string>();
   readonly thinkingSeatId = input<string | null>(null);
   readonly botSeatIds = input<string[]>([]);

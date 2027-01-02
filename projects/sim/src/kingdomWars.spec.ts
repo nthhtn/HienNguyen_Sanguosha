@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { createGame, createRng, getActiveSeatId, getLegalActions, redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
+import { createGame, createRng, getActiveSeatId, getLegalActions, printedGeneralId, redactEventsForSeat, redactStateForSeat, resolve } from 'engine';
 import type { Action } from 'engine';
 import { pickRandomAction } from 'bots';
 import type { ContentRegistry, GameState } from 'engine';
@@ -165,7 +165,9 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   // hidden to be called by the time bots show him themselves.
   // `firstSeed`: where the seeds start, near the first game in which a rare skill fires, which only saves time.
   // `outcomes`: what else one of its abilities must have logged, for a skill that does more than one thing.
-  const FORMATION_SEATS: { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true; firstSeed?: number }[] = [
+  // `ally`: two Generals of the same Kingdom for seat-2, shown with him, so that the two can besiege the player between them.
+  interface PackSeat { name: string; slot: 'main' | 'deputy'; partner: string; skills: string[]; outcomes?: string[]; shown?: true; firstSeed?: number; ally?: [string, string] }
+  const FORMATION_SEATS: PackSeat[] = [
     { name: 'deng-ai', slot: 'main', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:swift-raid'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'yue-jin', skills: ['military-farm', 'kingdomWars:grain-supply'] },
     { name: 'deng-ai', slot: 'deputy', partner: 'zhen-ji', skills: ['kingdomWars:grain-supply', 'kingdomWars:goddess-luo'] },
@@ -185,6 +187,30 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     { name: 'empress-he', slot: 'main', partner: 'lu-bu', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt'] },
     { name: 'empress-he', slot: 'deputy', partner: 'yu-ji', skills: ['kingdomWars:poisoned-wine', 'kingdomWars:palace-revolt', 'kingdomWars:thousand-illusions'] },
   ];
+
+  // An outcome of these games' own, not an ability's: seat-0 took cards from the top of the draw pile.
+  const TOOK_FROM_PILE = 'took-from-pile';
+  // The Momentum pack's Generals, in the same way.
+  const MOMENTUM_SEATS: PackSeat[] = [
+    { name: 'li-dian', slot: 'main', partner: 'yue-jin', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges'], outcomes: [TOOK_FROM_PILE] },
+    { name: 'li-dian', slot: 'deputy', partner: 'zhang-liao', skills: ['kingdomWars:quiet-respect', 'kingdomWars:forget-grudges', 'raid'], outcomes: [TOOK_FROM_PILE] },
+    { name: 'zang-ba', slot: 'main', partner: 'zhang-liao', skills: ['kingdomWars:bar-the-river', 'raid'], outcomes: ['hand-limit-lowered', 'drew'] },
+    { name: 'zang-ba', slot: 'deputy', partner: 'yue-jin', skills: ['kingdomWars:bar-the-river', 'kingdomWars:dauntless'], outcomes: ['hand-limit-lowered', 'drew'] },
+    { name: 'chen-wu-and-dong-xi', slot: 'main', partner: 'ding-feng', skills: ['kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death', 'kingdomWars:swift-and-deadly'] },
+    { name: 'chen-wu-and-dong-xi', slot: 'deputy', partner: 'zhou-tai', skills: ['kingdomWars:shared-shackles', 'kingdomWars:fight-to-the-death'] },
+    { name: 'dong-zhuo', slot: 'main', partner: 'zhang-jiao', skills: ['kingdomWars:extortion', 'kingdomWars:brutality', 'kingdomWars:collapse'], outcomes: ['collapsed', 'collapsed-max'] },
+    { name: 'dong-zhuo', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:extortion'] },
+    { name: 'zhang-ren', slot: 'main', partner: 'yu-ji', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'], ally: ['ma-teng', 'tian-feng'], shown: true },
+    { name: 'zhang-ren', slot: 'deputy', partner: 'lu-bu', skills: ['kingdomWars:pierce-the-heart', 'kingdomWars:arrowhead'], outcomes: ['must-discard-equipment'], ally: ['ma-teng', 'tian-feng'], shown: true },
+    { name: 'sun-ce', slot: 'main', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'heavens-justice'] },
+    { name: 'sun-ce', slot: 'deputy', partner: 'taishi-ci', skills: ['kingdomWars:passion', 'kingdomWars:eagles-flight', 'kingdomWars:fallen-soul', 'brave-gesture', 'brave-spirit'] },
+    // Beside Ma Chao others are 2 closer, so someone is always near enough.
+    { name: 'ma-dai', slot: 'main', partner: 'ma-chao', skills: ['kingdomWars:sneak-attack', 'iron-cavalry'], outcomes: ['red-barred', 'black-barred'] },
+    { name: 'ma-dai', slot: 'deputy', partner: 'zhao-yun', skills: ['kingdomWars:sneak-attack'], outcomes: ['red-barred', 'black-barred'] },
+    { name: 'mi-fu-ren', slot: 'main', partner: 'gan-fu-ren', skills: ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'], outcomes: ['took-back'] },
+    { name: 'mi-fu-ren', slot: 'deputy', partner: 'zhao-yun', skills: ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'], outcomes: ['took-back'] },
+  ];
+  const PACK_SEATS = [...FORMATION_SEATS.map((seat) => ({ ...seat, pack: 'formation' })), ...MOMENTUM_SEATS.map((seat) => ({ ...seat, pack: 'momentum' }))];
 
   // The registry with the skill `id` taken off every General.
   const withoutSkill = (registry: ContentRegistry, id: string): ContentRegistry => ({
@@ -206,7 +232,7 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
   // Whether seat-0 has used a card as Wuxie by Heaven's Cover.
   const coveredByHeaven = (state: GameState): boolean => state.log.some((e) => e.kind === 'CardPlayedEvent' && e.seatId === 'seat-0' && e.card.as === 'wuxie' && e.card.via?.abilityId === HEAVENS_COVER);
 
-  it.each(FORMATION_SEATS)('plays $name as $slot General beside $partner, with the Formation pack, until its skills have fired', ({ name, slot, partner, skills, outcomes = [], shown, firstSeed = 1 }) => {
+  it.each(PACK_SEATS)('plays $name as $slot General beside $partner, with the $pack pack, until its skills have fired', ({ pack, name, slot, partner, skills, outcomes = [], shown, firstSeed = 1, ally }) => {
     const wanted = [...skills, ...outcomes];
     const registry = buildContentRegistry();
     const [noBirds, noWing] = [withoutSkill(registry, SOARING_BIRDS), withoutSkill(registry, CRANE_WING)];
@@ -217,9 +243,15 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     const failures: string[] = [];
     const fired = new Set<string>();
     for (let seed = firstSeed; seed < firstSeed + MAX_SEEDS && (seed < firstSeed + 2 || wanted.some((id) => !fired.has(id))); seed++) {
-      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: ['formation'] });
-      const chosen = withChosenPair(withForcedPairing(base, 'seat-0', pair), 'seat-0', pair, ctx);
-      const initial = shown && seed % 2 ? withShownGeneral(chosen, 'seat-0', slot, seed, ctx) : chosen;
+      const base = createGame(guozhanMode, registry, ['seat-0', 'seat-1', 'seat-2', 'seat-3', 'seat-4'], seed * 17 + 3, { deck: 'kingdomWars', addOnPackIds: [pack] });
+      // Who takes which pair, and the slot a shown game turns face up: seat-0, and its ally.
+      const dealt: { seatId: string; generals: [string, string]; up: 'main' | 'deputy' }[] = [
+        { seatId: 'seat-0', generals: pair, up: slot },
+        ...(ally ? [{ seatId: 'seat-2', generals: ally.map((id) => `kingdomWars:${id}`) as [string, string], up: 'main' as const }] : []),
+      ];
+      const forced = withForcedPairing(base, 'seat-0', pair, Object.fromEntries(dealt.slice(1).map((d) => [d.seatId, d.generals])));
+      const chosen = dealt.reduce((state, d) => withChosenPair(state, d.seatId, d.generals, ctx), forced);
+      const initial = shown && seed % 2 ? dealt.reduce((state, d) => withShownGeneral(state, d.seatId, d.up, seed, ctx), chosen) : chosen;
       const broken = new Set<string>();
       let prev: GameState = initial;
       const record = (next: GameState) => {
@@ -235,7 +267,10 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
         checkInvariants(finalState, registry).forEach((v) => broken.add(v));
         firedSkills(finalState, 'seat-0').forEach((id) => ![SOARING_BIRDS, CRANE_WING, HEAVENS_COVER].includes(id) && fired.add(id));
         if (coveredByHeaven(finalState)) fired.add(HEAVENS_COVER);
-        for (const e of finalState.log) if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
+        for (const e of finalState.log) {
+          if (e.kind === 'AbilityUsedEvent' && e.owner.seatId === 'seat-0') fired.add(e.outcome);
+          if (e.kind === 'ArrangementMadeEvent' && e.taken && e.seatId === 'seat-0') fired.add(TOOK_FROM_PILE);
+        }
       } catch (e) {
         broken.add(`engine error ${(e as Error).message}`);
       }
@@ -283,16 +318,24 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     expect(seen).toBeGreaterThan(0);
   }, 120_000);
 
-  // All 8 at one table, two per Kingdom, with both bots, as Main and as Deputy, without and with the other pack's cards.
+  // All 8 of a pack at one table, two per Kingdom, with both bots, as Main and as Deputy, without and with the other packs.
   it.each([
     { kind: 'rule-based', slot: 'main', addOnPackIds: ['formation'], seed: 1 },
     { kind: 'random', slot: 'deputy', addOnPackIds: ['formation'], seed: 2 },
     { kind: 'random', slot: 'main', addOnPackIds: ['formation', 'strategicAdvantage'], seed: 3 },
     { kind: 'rule-based', slot: 'deputy', addOnPackIds: ['formation', 'strategicAdvantage'], seed: 4 },
-  ] as const)('plays all 8 Formation Generals at one table to a result: $kind bots, as $slot General, packs $addOnPackIds', ({ kind, slot, addOnPackIds, seed }) => {
+    { kind: 'rule-based', slot: 'main', addOnPackIds: ['momentum'], seed: 1 },
+    { kind: 'random', slot: 'deputy', addOnPackIds: ['momentum'], seed: 2 },
+    { kind: 'random', slot: 'main', addOnPackIds: ['momentum', 'formation'], seed: 3 },
+    { kind: 'rule-based', slot: 'deputy', addOnPackIds: ['momentum', 'formation'], seed: 4 },
+    { kind: 'rule-based', slot: 'main', addOnPackIds: ['momentum', 'strategicAdvantage'], seed: 5 },
+    { kind: 'random', slot: 'deputy', addOnPackIds: ['momentum', 'strategicAdvantage'], seed: 6 },
+    { kind: 'random', slot: 'main', addOnPackIds: ['momentum', 'formation', 'strategicAdvantage'], seed: 7 },
+    { kind: 'rule-based', slot: 'deputy', addOnPackIds: ['momentum', 'formation', 'strategicAdvantage'], seed: 8 },
+  ] as const)('plays all 8 Generals of the first of packs $addOnPackIds at one table to a result: $kind bots, as $slot General', ({ kind, slot, addOnPackIds, seed }) => {
     const registry = buildContentRegistry();
     const ctx = { registry, mode: guozhanMode };
-    const pack = [...registry.generals.values()].filter((g) => g.pack === 'formation' && !g.lordOf).map((g) => g.id);
+    const pack = [...registry.generals.values()].filter((g) => g.pack === addOnPackIds[0] && !g.lordOf).map((g) => g.id);
     expect(pack).toHaveLength(8);
     const taken = new Set(pack);
     const pairs = pack.map((id): [string, string] => {
@@ -319,7 +362,8 @@ describe('simulation: Kingdom Wars deck games with bots', () => {
     checkInvariants(finalState, registry).forEach((v) => broken.add(v));
     expect([...broken]).toEqual([]);
     expect(finalState.result).toBeTruthy();
-    expect(finalState.seats.map((s) => s.generals![slot]!.generalDefinitionId)).toEqual(pack);
+    // A removed General is still named by the Soldier in his place.
+    expect(finalState.seats.map((s) => printedGeneralId(s.generals![slot]!))).toEqual(pack);
   }, 120_000);
 
   // Games without an add-on pack, with the final states they had before the Formation pack's Jiang Wan and Fei Yi (commit

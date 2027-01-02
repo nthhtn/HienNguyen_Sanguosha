@@ -1,4 +1,4 @@
-import { allRevealed, anyRevealed, printedGeneralId } from '../domain/seatGenerals';
+import { allRevealed, anyRevealed, heldByPlayer, printedGeneralId } from '../domain/seatGenerals';
 import { EquipmentOwner, GameState, GameEvent, GeneralOwner, PendingChoice, PendingResponse, PendingSelection, QueueItem, Seat, Target, Turn, UsedCard } from '../domain/types';
 import { answersAs, usedCardFrom, usedCardOf } from '../domain/usedCard';
 import { sameValue } from '../rules/offered';
@@ -15,10 +15,11 @@ import { awaitsAcknowledgement } from '../rules/judgmentWait';
 import { cardsOverHandLimit } from '../rules/handLimit';
 import { validateArrangement } from '../rules/arrangement';
 import { advancePhaseOrTurn, discardOwed, phaseWaitsForPlayer, retreatTurnOf, startWindowOpens } from '../rules/phaseSequence';
-import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
+import { activeSkillActions, answerConditionMet, answeringConversions, cardBarredAsSelf, cardsNeeded, conversionActions, conversionCards, conversionsOf, fitsPick, hiddenSlots, playBarred, playConversionCards, sameAbilityOwner, targetsAllowed, usableWornAbilities, wornUseKey } from '../rules/legality';
 import { playableCards } from '../rules/usableCards';
+import { barredPicks, handCardBarred } from '../rules/barredCards';
 import { GiveAllianceCards, allianceGiftKey, allianceGiftPick, validateAllianceGift } from '../rules/allianceGift';
-import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
+import { abilityUseKeyFor, revealBlockedFor, skillOf, skillsAfterRemoval, skillsInPlay, skillTokenPayment } from '../skills/generalSkills';
 import { applyGeneralChoice } from '../rules/generalSelection';
 import { canBecomeLord, lordVersionOf } from '../rules/lord';
 import { AllianceCardsGivenEvent, ArrangementMadeEvent, CardPlayedEvent, SeatTurnedEvent, ChoiceMadeEvent, EngineEvent, SelectionMadeEvent, PhaseChangedEvent, PhaseEndingEvent, PhaseSkippedEvent, ResponsePassedEvent, SeatRegroupDueEvent, TurnAdvancedEvent } from './events';
@@ -438,7 +439,7 @@ function resolveEffect(state: GameState, effect: Effect, ctx: EngineContext, dec
             : current.kind === 'EnterStartPhaseEffect'
             ? enterStartPhase(state)
             : current.kind === 'DyingEffect'
-            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx))
+            ? applyDying(state, current, (seatId) => answeringConversions(state, seatId, current.rescueCardIds.any, ctx.registry, { revealedOnly: true }).length > 0, unsavedDeathHook(ctx), (seatId, card) => handCardBarred(state, seatId, card, ctx.registry))
             : current.kind === 'ReduceMaxHpEffect'
             ? applyReduceMaxHp(state, current, unsavedDeathHook(ctx))
             : applyEffect(state, current);
@@ -474,15 +475,17 @@ function withAllegiance(before: GameState, after: GameState, ctx: EngineContext)
 function askRevealBlocked(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
   const seat = state.seats.find((s) => s.id === ask.owner.seatId);
-  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false) return false;
+  if (!seat?.generals || !isInPlay(seat) || seat.generals[ask.owner.slot]?.revealed !== false || heldByPlayer(seat, ask.owner.slot, ask.owner.skillId)) return false;
   return revealBlockedFor(state, seat.id, ctx.registry);
 }
 
-// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held.
+// Whether `ask` is about a skill of a General removed while the ask waited. A skill gained in that place is still held, and one
+// that acts after its General's removal (SkillDefinition.afterRemoval) is still asked about.
 function askerRemoved(state: GameState, ask: Extract<Effect, { kind: 'AskUseEffect' }>, ctx: EngineContext): boolean {
   if (ask.owner.kind !== 'general') return false;
-  const { seatId, slot } = ask.owner;
-  return !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry);
+  const { seatId, slot, skillId } = ask.owner;
+  const seat = state.seats.find((s) => s.id === seatId);
+  return !!seat?.generals?.[slot]?.removed && !skillOf(state, ask.owner, ctx.registry) && !skillsAfterRemoval(seat, slot, ctx.registry).some((s) => s.id === skillId);
 }
 
 // Fire or thunder damage records its original amount before the target's own
@@ -805,6 +808,9 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
       if (!targetsAllowed(state, action.seatId, action.cardInstanceId, cardInHand.definitionId, action.targets, ctx.registry)) {
         throw new Error(`Card ${cardInHand.definitionId} cannot be played with those targets`);
       }
+      if (playBarred(state, action.seatId, cardInHand, action.targets, ctx.registry)) {
+        throw new Error(`Card ${cardInHand.definitionId} cannot be played as itself now`);
+      }
       return useCard(state, action.seatId, usedCardOf(cardInHand, ctx.registry), { targets: action.targets, counted: true }, ctx);
     }
 
@@ -971,16 +977,19 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         const usedNow = useCard(state, action.seatId, made, { targets: action.targets, counted: !action.pendingResponseId, ...(pending ? { respondTo: pending } : {}) }, ctx);
         return { state: queueFront(usedNow.state, [...reveal, ...(owned.conversion.cost?.(state, action.seatId, owned.owner) ?? [])]), events: usedNow.events };
       }
+      // A play may only use cards whose leaving keeps its targets legal.
+      const eligible = action.pendingResponseId ? conversionCards(state, action.seatId, owned.conversion, ctx.registry) : playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry);
+      const barred = barredPicks(state, action.seatId, eligible, ctx.registry);
       const selection: PendingSelection = {
         id: `convert-${owned.conversion.id}-${action.seatId}-${state.log.length}`,
         seatId: action.seatId,
         reason: { kind: 'ability', owner: owned.owner, abilityId: owned.abilityId },
         of: 'cards',
-        // A play may only use cards whose leaving keeps its targets legal.
-        eligibleIds: (action.pendingResponseId ? conversionCards(state, action.seatId, owned.conversion, ctx.registry) : playConversionCards(state, action.seatId, owned.conversion, action.targets, ctx.registry)).map((c) => c.instanceId),
+        eligibleIds: eligible.map((c) => c.instanceId),
         min: cardCount,
         max: cardCount,
         ...(owned.conversion.sameSuit ? { sameSuit: true as const } : {}),
+        ...(barred.length > 0 ? { barred } : {}),
         then: {
           kind: 'use-card',
           as: owned.conversion.as,
@@ -1023,9 +1032,16 @@ function resolveAction(state: GameState, action: Action, ctx: EngineContext): Re
         return found;
       };
       const rest = drawPile.cards.filter((c) => !arrangement.cardInstanceIds.includes(c.instanceId));
-      const zones = state.zones.map((z) => (z.id === drawPile.id ? { ...z, cards: [...action.top.map(inPile), ...rest, ...action.bottom.map(inPile)] } : z));
-      const event: ArrangementMadeEvent = { kind: 'ArrangementMadeEvent', seatId: action.seatId, reason: arrangement.reason, top: action.top.length, bottom: action.bottom.length };
-      return logWithTriggers({ ...cleared, zones }, [event], ctx);
+      // The cards taken lie on top until their moves, next in the queue, bring them to the hand.
+      const { taken } = action;
+      const zones = state.zones.map((z) => (z.id === drawPile.id ? { ...z, cards: [...(taken ?? []).map(inPile), ...action.top.map(inPile), ...rest, ...action.bottom.map(inPile)] } : z));
+      const event: ArrangementMadeEvent = {
+        kind: 'ArrangementMadeEvent', seatId: action.seatId, reason: arrangement.reason, top: action.top.length, bottom: action.bottom.length, ...(taken ? { taken: taken.length } : {}),
+      };
+      const made = logWithTriggers({ ...cleared, zones }, [event], ctx);
+      if (!taken) return made;
+      const toZoneId = state.seats.find((s) => s.id === action.seatId)!.hand.zoneId;
+      return { ...made, state: queueFront(made.state, taken.map((cardInstanceId): Effect => ({ kind: 'MoveCardEffect', cardInstanceId, toZoneId, onlyFrom: drawPile.id }))) };
     }
 
     case 'UseSkillAction': {

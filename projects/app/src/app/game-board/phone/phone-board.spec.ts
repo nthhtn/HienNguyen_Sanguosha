@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { colourBarredFlag } from 'engine';
 import type { Action, CardZone, GameState, Seat } from 'engine';
 import { buildContentRegistry } from 'content';
 import type { AvatarSkill } from '../avatar-skills';
@@ -74,6 +75,15 @@ describe('PhoneBoard', () => {
     fixture.detectChanges();
     const crowned = [...el.querySelectorAll('.big-kingdom')].map((crown) => crown.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
     expect(crowned.sort()).toEqual(['seat-0', 'seat-2']);
+  });
+
+  it('marks the seat whose colour is barred this turn, and no other', () => {
+    const { fixture, el } = render(4);
+    expect(el.querySelector('.barred-mark')).toBeNull();
+    const state = fixture.componentInstance.state();
+    fixture.componentRef.setInput('state', { ...state, turn: { ...state.turn, flags: { [colourBarredFlag('seat-1', 'black')]: true } } });
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.barred-mark')].map((mark) => mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'))).toEqual(['seat-1']);
   });
 
   it('marks the besieged seats, and no other', () => {

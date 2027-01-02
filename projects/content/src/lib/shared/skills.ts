@@ -190,6 +190,20 @@ export function on<S>(point: TriggerPoint, rule: SkillRule<S>): SkillTrigger {
   };
 }
 
+type AskUse = Extract<Effect, { kind: 'AskUseEffect' }>;
+
+// Drops a waiting ask of the owner's skill, the one whose Use leads to `step`, when its reason is gone by the time its
+// turn comes (a player died in between).
+export function askDroppedWhen(step: string, gone: (state: GameState, asked: AskUse, owner: GeneralOwner, registry: ContentRegistry) => boolean): SkillTrigger {
+  return on<AskUse>('before:AskUseEffect', {
+    condition: (state, asked, owner, registry) => {
+      if (asked.owner.kind !== 'general' || asked.owner.seatId !== owner.seatId || asked.owner.slot !== owner.slot || asked.abilityId !== owner.skillId) return false;
+      return asked.effects.some((e) => e.kind === 'SkillStepEffect' && e.step === step) && gone(state, asked, owner, registry);
+    },
+    effect: () => [],
+  });
+}
+
 interface DrawPhaseRule {
   condition?(state: GameState, draw: DrawPhase, owner: GeneralOwner, registry: ContentRegistry): boolean;
   // What Use does, given the draw marked as having had this skill's say.

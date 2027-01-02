@@ -1,5 +1,6 @@
 import { GameState } from '../domain/types';
 import { Action } from '../pipeline/actions';
+import { picksBarred } from './barredCards';
 
 // Why `action` can't fill the pending selection, or null when it can: the
 // selector, the selection's id, only eligible ids, no repeats, and between
@@ -14,6 +15,7 @@ export function validateSelection(state: GameState, action: Extract<Action, { ki
   if (action.ids.length < selection.min || action.ids.length > selection.max) {
     return `Pick between ${selection.min} and ${selection.max}; got ${action.ids.length}`;
   }
+  if (picksBarred(selection, action.ids)) return 'Cards of that colour can’t be used this turn';
   if (selection.sameSuit) {
     const cards = state.zones.flatMap((z) => z.cards);
     const suits = new Set(action.ids.map((id) => cards.find((c) => c.instanceId === id)?.suit));

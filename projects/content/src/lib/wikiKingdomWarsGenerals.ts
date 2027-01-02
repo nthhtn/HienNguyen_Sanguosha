@@ -24,7 +24,7 @@ export interface WikiKingdomWarsGeneral {
   maxHp: number;
   gender: 'male' | 'female';
   // The add-on pack the General belongs to, or 'Base' for one of the Kingdom Wars deck itself.
-  expansion: Extract<WikiPack, 'Base' | 'StrategicAdvantage' | 'Formation'>;
+  expansion: Extract<WikiPack, 'Base' | 'StrategicAdvantage' | 'Formation' | 'Momentum'>;
   skills: WikiKingdomWarsSkill[];
   partners: string[];
   // How the General differs from Identity's. Kept as data; the Wiki does not show it.

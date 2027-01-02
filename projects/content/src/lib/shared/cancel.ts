@@ -1,7 +1,8 @@
 import type { CardPlayedEvent, CardUse, ContentRegistry, Effect, GameState, GeneralOwner, SkillTrigger, UsedCard } from 'engine';
-import { lookupCard, sameValue, usedCardKey } from 'engine';
+import { lookupCard, sameValue } from 'engine';
 import { actedOn, askAtStep, atStep, CardStep } from './steps';
 import { ask, discardMoves, on, skillStep, used } from './skills';
+import { lastUseOf } from './queries';
 
 type ToolOnTarget = Extract<Effect, { kind: 'ToolOnTargetEffect' }>;
 
@@ -75,12 +76,8 @@ function onlyTargetOf(state: GameState, event: CardPlayedEvent, registry: Conten
 // Whether the Sha of `step` had one target when it was used, read off the log: what it was played at, or no target named when it
 // answers for one (Coerce, Instigate). A moved Sha keeps the answer of its use.
 function shaHadOneTarget(state: GameState, step: CardStep): boolean {
-  const key = usedCardKey(step.card);
-  for (let i = state.log.length - 1; i >= 0; i--) {
-    const e = state.log[i];
-    if (e.kind === 'CardPlayedEvent' && e.seatId === step.userSeatId && e.card.as === step.card.as && usedCardKey(e.card) === key) return e.targets.length <= 1;
-  }
-  return false;
+  const use = lastUseOf(state, step.card, step.userSeatId);
+  return !!use && use.targets.length <= 1;
 }
 
 // "When a player is the only target of a Basic or Tool card, you may ... to cancel it": the owner is asked before the card does

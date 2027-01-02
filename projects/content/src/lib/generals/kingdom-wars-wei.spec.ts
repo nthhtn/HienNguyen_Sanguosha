@@ -1,9 +1,9 @@
-import type { GameState, GeneralOwner } from 'engine';
-import { awaitsAcknowledgement, createGame, getActiveSeatId, getLegalActions, redactStateForSeat, resolve, skillsInPlay } from 'engine';
+import type { Effect, GameState, GeneralOwner, TurnAdvancedEvent } from 'engine';
+import { awaitsAcknowledgement, createGame, defaultActionsFor, discardOwed, getActiveSeatId, getLegalActions, handLimit, redactStateForSeat, resolve, skillsInPlay } from 'engine';
 import { generalDisplayData } from '../generalDisplay';
 import { guozhanMode } from '../modes/guozhan';
 import { FORMATION_CALL_OPTIONS, isFormationCallChoice } from '../shared/formation';
-import { seatDistance } from '../shared/queries';
+import { discardedInTurnBefore, seatDistance } from '../shared/queries';
 import { areSynergisticPartners } from '../synergisticPartners';
 import { abilityLog, askedAbout, card, handIds, harness, hp, ids, kwMode, registry, table, TableOptions } from './skills.testing';
 
@@ -943,6 +943,437 @@ describe('Kingdom Wars Cao Hong', () => {
         expect(offered(calling())).toBe(true);
         expect(offered(calling(false))).toBe(false);
       });
+    });
+  });
+});
+
+// Shared by the Momentum pack's Generals.
+const kw = harness(kwMode);
+// Both Generals of seat-a turned face down.
+const seatAFaceDown = (s: GameState): GameState => ({
+  ...s, seats: s.seats.map((x) => (x.id === 'seat-a' ? { ...x, generals: { main: { ...x.generals!.main, revealed: false }, deputy: { ...x.generals!.deputy!, revealed: false } } } : x)),
+});
+const facesSeen = (s: GameState, viewer: string) => JSON.stringify(redactStateForSeat(s, viewer));
+const hurts = (from: string | null, to: string, amount = 1, nature: 'normal' | 'thunder' = 'normal') => ({
+  kind: 'DamageEffect' as const,
+  damage: { source: from ? { kind: 'seat' as const, seatId: from } : null, target: { kind: 'seat' as const, seatId: to }, amount, nature, cause: {}, ...(nature === 'normal' ? {} : { base: amount }) },
+});
+// Nobody is saved.
+const passAll = (s: GameState): GameState => (s.pendingResponse?.reason?.kind === 'dying' ? passAll(kw.pass(s)) : s);
+
+describe('Kingdom Wars Li Dian', () => {
+  const LI = 'kingdomWars:li-dian';
+  const respect = 'kingdomWars:quiet-respect';
+  const grudges = 'kingdomWars:forget-grudges';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  // Six cards no other zone holds, by face, so that a leak shows.
+  const top = [card('t1', 'peach', 'heart', 3), card('t2', 'duel', 'club', 1), card('t3', 'lightning', 'spade', 1), card('t4', 'draw-two', 'heart', 7), card('t5', 'shan', 'diamond', 2), card('t6', 'shan', 'diamond', 5)];
+  const dian = (cards: Cards = {}, o: TableOptions = {}) => table({ drawPile: top, ...cards }, { generals: { 'seat-a': [LI, 'filler-meng-huo'] }, ...o });
+
+  it('joins only games with the Momentum pack, with 3 HP, partnered with Yue Jin both ways', () => {
+    expect(registry.generals.get(LI)).toMatchObject({ kingdom: 'Wei', maxHp: 3, gender: 'male', pack: 'momentum' });
+    expect(registry.generals.get(LI)!.skills.map((s) => s.id)).toEqual([respect, grudges]);
+    expect(areSynergisticPartners('li-dian', 'yue-jin')).toBe(true);
+    expect(generalDisplayData(LI, 'vi')).toMatchObject({ name: 'Lý Điển', skills: [{ name: 'Tuân tuân' }, { name: 'Vong khích' }] });
+  });
+
+  describe('Quiet Respect', () => {
+    const drawing = (cards: Cards = {}, o: TableOptions = {}, on: (s: GameState) => GameState = (s) => s) =>
+      h.run(on(dian(cards, { phase: 'Draw', ...o })), [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count: 2 }]);
+
+    it('may give up the draw to take 2 of the top 4 cards and put the other 2 at the bottom, in his order', () => {
+      let s = drawing();
+      expect(askedAbout(s)).toBe(respect);
+      s = h.use(s);
+      expect(s.pendingArrangement).toMatchObject({ seatId: 'seat-a', cardInstanceIds: ['t1', 't2', 't3', 't4'], take: 2 });
+      s = h.take(s, ['t4', 't1'], ['t3', 't2']);
+      expect(handIds(s, 'seat-a')).toEqual(['t4', 't1']);
+      expect(ids(s, 'drawPile')).toEqual(['t5', 't6', 't3', 't2']);
+      expect(s.log.some((e) => e.kind === 'CardsDrawnEvent')).toBe(false);
+      expect(s.log.find((e) => e.kind === 'ArrangementMadeEvent')).toMatchObject({ top: 0, bottom: 2, taken: 2 });
+    });
+
+    it('Don’t draws as usual, and other players’ draws do not ask him', () => {
+      const s = h.decline(drawing());
+      expect(handIds(s, 'seat-a')).toEqual(['t1', 't2']);
+      expect(askedAbout(s)).toBeNull();
+      expect(askedAbout(h.run(dian({}, { owner: 'seat-b', phase: 'Draw' }), [{ kind: 'DrawPhaseEffect', seatId: 'seat-b', count: 2 }]))).toBeNull();
+    });
+
+    it('comes up in the Draw Phase of a real turn, which goes on to his Play Phase', () => {
+      let s = kw.act(dian({}, { owner: 'seat-d' }), { kind: 'EndPhaseAction', seatId: 'seat-d' });
+      for (let i = 0; i < 6 && askedAbout(s) !== respect; i++) s = kw.act(s, kw.legal(s, getActiveSeatId(s)!).find((a) => a.kind === 'EndPhaseAction')!);
+      s = kw.take(kw.use(s), ['t1', 't2'], ['t3', 't4']);
+      expect([s.turn.ownerSeatId, s.phase, handIds(s, 'seat-a')]).toEqual(['seat-a', 'Play', ['t1', 't2']]);
+    });
+
+    it.each([
+      [3, ['t1', 't2', 't3'], ['t3', 't1'], ['t2']],
+      [2, ['t1', 't2'], ['t1', 't2'], []],
+      [1, ['t1'], ['t1'], []],
+    ])('with %i cards in the pile he looks at those and takes up to 2', (count, seen, taken, bottom) => {
+      const s = h.use(drawing({ drawPile: top.slice(0, count) }));
+      expect(s.pendingArrangement).toMatchObject({ cardInstanceIds: seen, take: taken.length });
+      const done = h.take(s, taken, bottom);
+      expect(handIds(done, 'seat-a')).toEqual(taken);
+      expect(ids(done, 'drawPile')).toEqual(bottom);
+    });
+
+    it('is not offered with an empty pile: he draws, from the shuffled discard pile', () => {
+      const s = drawing({ drawPile: [], discardPile: [card('x1', 'sha'), card('x2', 'sha')] });
+      expect(askedAbout(s)).toBeNull();
+      expect(handIds(s, 'seat-a')).toHaveLength(2);
+    });
+
+    it('a skill that adds to the draw adds nothing, before or after it', () => {
+      const gesture = { generals: { 'seat-a': [LI, 'kingdomWars:zhou-yu'] } } as TableOptions;
+      const first = h.take(h.use(drawing({}, gesture)), ['t1', 't2'], ['t3', 't4']);
+      expect(askedAbout(first)).toBeNull();
+      expect(handIds(first, 'seat-a')).toHaveLength(2);
+      let s = drawing({}, { generals: { 'seat-a': ['kingdomWars:zhou-yu', LI] } });
+      expect(askedAbout(s)).toBe('brave-gesture');
+      s = h.use(s);
+      expect(askedAbout(s)).toBe(respect);
+      expect(handIds(h.take(h.use(s), ['t1', 't2'], ['t3', 't4']), 'seat-a')).toHaveLength(2);
+    });
+
+    it('is not offered once Bare the Chest has cut the draw', () => {
+      const s = h.use(drawing({}, { generals: { 'seat-a': ['kingdomWars:xu-chu', LI] } }));
+      expect(askedAbout(s)).toBeNull();
+      expect(handIds(s, 'seat-a')).toHaveLength(1);
+    });
+
+    it('a timeout takes the first 2 and leaves the rest in order', () => {
+      const s = h.use(drawing());
+      const [action] = defaultActionsFor(s, h.legal(s, 'seat-a'), registry);
+      const done = h.act(s, action);
+      expect(handIds(done, 'seat-a')).toEqual(['t1', 't2']);
+      expect(ids(done, 'drawPile')).toEqual(['t5', 't6', 't3', 't4']);
+    });
+
+    it('only he sees the cards; the others learn that he took 2, never which', () => {
+      const asked = drawing();
+      const looking = h.use(asked);
+      const taken = h.take(looking, ['t1', 't4'], ['t2', 't3']);
+      for (const s of [asked, looking, taken]) {
+        for (const viewer of ['seat-b', 'seat-c', 'seat-d']) for (const { definitionId } of top) expect(facesSeen(s, viewer)).not.toContain(`"${definitionId}"`);
+      }
+      expect(facesSeen(asked, 'seat-a')).not.toContain('"lightning"');
+      expect(facesSeen(looking, 'seat-a')).toContain('"lightning"');
+      expect(facesSeen(taken, 'seat-a')).toContain('"draw-two"');
+      expect(facesSeen(taken, 'seat-a')).not.toContain('"lightning"');
+    });
+
+    it('from a face-down Li Dian: Use reveals him alone, then he looks; if the reveal left no card, he draws', () => {
+      const s = drawing({}, {}, seatAFaceDown);
+      expect(facesSeen(s, 'seat-b')).not.toContain('quiet-respect');
+      const used = h.use(s);
+      expect(used.seats[0].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+      expect(used.pendingArrangement).toMatchObject({ seatId: 'seat-a', take: 2 });
+      // The pile is empty by the time he may look.
+      const [ask] = [s.pendingChoice!.options.find((o) => o.id === 'use')!];
+      const late = h.run({ ...dian({ drawPile: [], discardPile: top }, { phase: 'Draw' }) }, ask.effects);
+      expect(late.pendingArrangement).toBeUndefined();
+      expect(handIds(late, 'seat-a')).toHaveLength(2);
+    });
+  });
+
+  describe('Forget Grudges', () => {
+    const drawn = (s: GameState) => s.log.flatMap((e) => (e.kind === 'CardsDrawnEvent' ? [`${e.seatId} ${e.cardInstanceIds.length}`] : []));
+
+    it.each([['deals', 'seat-a', 'seat-b'], ['takes', 'seat-b', 'seat-a']])('each time he %s 1 damage, he may have both draw 1 card', (_what, from, to) => {
+      const s = h.run(dian(), [hurts(from, to)]);
+      expect(askedAbout(s)).toBe(grudges);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { targetSeatId: 'seat-b' } });
+      expect(drawn(h.use(s))).toEqual(['seat-a 1', 'seat-b 1']);
+      expect(drawn(h.decline(s))).toEqual([]);
+    });
+
+    it('asks once per point: Don’t to the first, Use to the second', () => {
+      let s = h.decline(h.run(dian(), [hurts('seat-a', 'seat-b', 2)]));
+      expect(askedAbout(s)).toBe(grudges);
+      s = h.use(s);
+      expect(drawn(s)).toEqual(['seat-a 1', 'seat-b 1']);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('is not asked for damage between others, from himself, without a source, of 0, or for lost HP', () => {
+      const quiet = [hurts('seat-b', 'seat-c'), hurts('seat-a', 'seat-a'), hurts(null, 'seat-a', 3, 'thunder'), hurts('seat-b', 'seat-a', 0), { kind: 'LoseHpEffect' as const, seatId: 'seat-a', amount: 1 }];
+      for (const effect of quiet) expect(askedAbout(h.run(dian({}, { hp: { 'seat-a': 4 } }), [effect]))).toBeNull();
+    });
+
+    it('damage passed along chains counts for its source, player by player', () => {
+      const chained = (s: GameState): GameState => ({ ...s, seats: s.seats.map((x) => (['seat-b', 'seat-c'].includes(x.id) ? { ...x, chained: true } : x)) });
+      let s = kw.run(chained(dian()), [hurts('seat-a', 'seat-b', 1, 'thunder')]);
+      const asked: (string | undefined)[] = [];
+      while (askedAbout(s) === grudges) {
+        asked.push((s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId);
+        s = kw.use(s);
+      }
+      expect(asked).toEqual(['seat-b', 'seat-c']);
+      expect(drawn(s)).toEqual(['seat-a 1', 'seat-b 1', 'seat-a 1', 'seat-c 1']);
+    });
+
+    it('nothing is asked when the victim dies', () => {
+      const s = passAll(kw.run(dian({}, { hp: { 'seat-b': 1 } }), [hurts('seat-a', 'seat-b', 2)]));
+      expect(s.seats[1].eliminated).toBe(true);
+      expect(askedAbout(s)).toBeNull();
+      expect(s.log.some((e) => e.kind === 'ChoiceMadeEvent' && e.reason.kind === 'ability' && e.reason.abilityId === grudges)).toBe(false);
+    });
+
+    it('nothing is asked when he dies of it himself', () => {
+      const s = passAll(kw.run(dian({}, { hp: { 'seat-a': 1 } }), [hurts('seat-b', 'seat-a', 2)]));
+      expect(s.seats[0].eliminated).toBe(true);
+      expect(askedAbout(s)).toBeNull();
+    });
+
+    it('is asked after the rescue when the victim is saved, once per point', () => {
+      let s = kw.run(dian({ 'seat-b:hand': [card('p1', 'peach', 'heart'), card('p2', 'peach', 'heart')] }, { hp: { 'seat-b': 1 } }), [hurts('seat-a', 'seat-b', 2)]);
+      expect(s.pendingResponse?.reason).toMatchObject({ kind: 'dying', seatId: 'seat-b' });
+      while (s.pendingResponse) s = s.pendingResponse.respondingSeatId === 'seat-b' ? kw.respond(s, handIds(s, 'seat-b')[0]) : kw.pass(s);
+      expect(askedAbout(s)).toBe(grudges);
+      s = kw.use(s);
+      expect(askedAbout(s)).toBe(grudges);
+      expect(drawn(kw.use(s))).toEqual(['seat-a 1', 'seat-b 1', 'seat-a 1', 'seat-b 1']);
+    });
+
+    it('checks again once used: nobody draws if the other player has died since', () => {
+      const s = h.run(dian(), [hurts('seat-a', 'seat-b')]);
+      const dead: GameState = { ...s, seats: s.seats.map((x) => (x.id === 'seat-b' ? { ...x, eliminated: true } : x)) };
+      expect(drawn(h.use(dead))).toEqual([]);
+    });
+
+    it('works from the Deputy slot, and a face-down Li Dian is revealed by Use only, unnamed until then', () => {
+      expect(askedAbout(h.run(dian({}, { generals: { 'seat-a': ['filler-meng-huo', LI] } }), [hurts('seat-b', 'seat-a')]))).toBe(grudges);
+      const s = h.run(seatAFaceDown(dian()), [hurts('seat-b', 'seat-a', 2)]);
+      expect(askedAbout(s)).toBe(grudges);
+      for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(facesSeen(s, viewer)).not.toMatch(/forget-grudges|li-dian/);
+      expect(h.decline(s).seats[0].generals!.main.revealed).toBe(false);
+      const used = h.use(s);
+      expect(used.seats[0].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+      expect(drawn(used)).toEqual(['seat-a 1', 'seat-b 1']);
+      // The second point is asked once he is face up, and both draw again.
+      expect(askedAbout(used)).toBe(grudges);
+      expect(drawn(h.use(used))).toEqual(['seat-a 1', 'seat-b 1', 'seat-a 1', 'seat-b 1']);
+    });
+
+    it('a face-down Li Dian whose victim dies is neither asked nor revealed', () => {
+      const s = passAll(kw.run(seatAFaceDown(dian({}, { hp: { 'seat-b': 1 } })), [hurts('seat-a', 'seat-b', 2)]));
+      expect(s.seats[1].eliminated).toBe(true);
+      expect(askedAbout(s)).toBeNull();
+      expect(s.log.some((e) => e.kind === 'ChoiceMadeEvent' && e.reason.kind === 'ability' && e.reason.abilityId === grudges)).toBe(false);
+      expect(s.seats[0].generals).toMatchObject({ main: { revealed: false }, deputy: { revealed: false } });
+    });
+  });
+});
+
+describe('Kingdom Wars Zang Ba', () => {
+  const ZANG = 'kingdomWars:zang-ba';
+  const river = 'kingdomWars:bar-the-river';
+  type Cards = Record<string, ReturnType<typeof card>[]>;
+  const pile = Array.from({ length: 20 }, (_, i) => card(`p${i}`, 'shan', 'diamond', 2));
+  const hand = (n: number, of = 'b') => Array.from({ length: n }, (_, i) => card(`${of}${i}`, 'shan', 'diamond', 3));
+  // Seat-b's turn, Zang Ba in seat-a.
+  const ba = (cards: Cards = {}, o: TableOptions = {}) => table({ drawPile: pile, ...cards }, { owner: 'seat-b', generals: { 'seat-a': [ZANG, 'filler-meng-huo'] }, ...o });
+  const limit = (s: GameState, seatId = 'seat-b') => handLimit(s, seatId, registry);
+  const strike = (s: GameState, amount = 1, from: string | null = 'seat-b') => kw.run(s, [hurts(from, 'seat-a', amount)]);
+  const useAll = (s: GameState): GameState => (askedAbout(s) === river ? useAll(kw.use(s)) : s);
+  // Goes on, discarding the first cards when some are owed, until the turn after this one has begun.
+  const endTurn = (s: GameState): GameState => {
+    const { turnNumber } = s.turn;
+    let now = s;
+    for (let i = 0; i < 30 && now.turn.turnNumber === turnNumber; i++) {
+      const legal = kw.legal(now, now.turn.ownerSeatId);
+      now = kw.act(now, (now.phase === 'Discard' ? legal.find((a) => a.kind === 'DiscardCardAction') : undefined) ?? legal.find((a) => a.kind === 'EndPhaseAction')!);
+    }
+    expect(now.turn.turnNumber).toBe(turnNumber + 1);
+    return now;
+  };
+  // What he drew by the skill, one entry per draw.
+  const drew = (s: GameState) => abilityLog(s).filter((e) => e.kind === 'AbilityUsedEvent' && e.abilityId === river && e.outcome === 'drew').length;
+  const lowered = (s: GameState) => abilityLog(s).filter((e) => e.kind === 'AbilityUsedEvent' && e.outcome === 'hand-limit-lowered').map((e) => (e as { targetSeatId?: string }).targetSeatId);
+
+  it('joins only games with the Momentum pack, with 4 HP, partnered with Zhang Liao both ways', () => {
+    expect(registry.generals.get(ZANG)).toMatchObject({ kingdom: 'Wei', maxHp: 4, gender: 'male', pack: 'momentum' });
+    expect(registry.generals.get(ZANG)!.skills.map((s) => s.id)).toEqual([river]);
+    expect(areSynergisticPartners('zang-ba', 'zhang-liao')).toBe(true);
+    expect(generalDisplayData(ZANG, 'vi')).toMatchObject({ name: 'Tang Bá', skills: [{ name: 'Hoành giang' }] });
+  });
+
+  describe('lowering the hand limit', () => {
+    it('after he takes 1 damage he may lower the hand limit of the player whose turn it is by 1', () => {
+      const s = strike(ba());
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: river, targetSeatId: 'seat-b' } });
+      expect([limit(kw.use(s)), limit(kw.decline(s))]).toEqual([3, 4]);
+      expect(lowered(kw.use(s))).toEqual(['seat-b']);
+      expect(['seat-a', 'seat-c', 'seat-d'].map((id) => limit(kw.use(s), id))).toEqual([3, 4, 4]);
+    });
+
+    it('names the player whose turn it is, whoever dealt the damage, or nobody', () => {
+      for (const from of ['seat-c', null]) expect(strike(ba(), 1, from).pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { targetSeatId: 'seat-b' } });
+    });
+
+    it('asks once per point: Use, Don’t, Use lowers it by 2', () => {
+      let s = kw.decline(kw.use(strike(ba(), 3)));
+      expect(askedAbout(s)).toBe(river);
+      s = kw.use(s);
+      expect(askedAbout(s)).toBeNull();
+      expect(limit(s)).toBe(2);
+    });
+
+    it('never goes below 0, with 5 damage', () => {
+      const s = useAll(strike(ba({ 'seat-b:hand': hand(2) }, { hp: { 'seat-a': 6 }, maxHp: { 'seat-a': 6 } }), 5));
+      expect(lowered(s)).toHaveLength(5);
+      expect(limit(s)).toBe(0);
+      const discarding = kw.act(s, { kind: 'EndPhaseAction', seatId: 'seat-b' });
+      expect(discarding).toMatchObject({ phase: 'Discard', turn: { discardsLeft: 2 } });
+    });
+
+    it('is not asked for damage to others, damage of 0 or lost HP', () => {
+      for (const effect of [hurts('seat-a', 'seat-c'), hurts('seat-b', 'seat-a', 0), { kind: 'LoseHpEffect' as const, seatId: 'seat-a', amount: 1 }]) expect(askedAbout(kw.run(ba(), [effect]))).toBeNull();
+    });
+
+    it('his own turn counts, with Lightning', () => {
+      const lightning = card('l1', 'lightning', 'spade', 1);
+      let s = ba({ drawPile: [card('j1', 'sha', 'spade', 5), ...pile], 'seat-a:judgment': [lightning] }, { owner: 'seat-d', hp: { 'seat-a': 4 } });
+      s = kw.act(s, { kind: 'EndPhaseAction', seatId: 'seat-d' });
+      for (let i = 0; i < 10 && askedAbout(s) !== river; i++) s = kw.pass(s);
+      expect(hp(s, 'seat-a')).toBe(1);
+      expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', reason: { targetSeatId: 'seat-a' } });
+      s = useAll(s);
+      expect([s.turn.ownerSeatId, s.phase, limit(s, 'seat-a')]).toEqual(['seat-a', 'Play', 0]);
+      expect(drew(endTurn(s))).toBe(0);
+    });
+
+    it('is not asked when he dies of it, and is asked after a rescue, once per point', () => {
+      const dead = passAll(strike(ba({}, { hp: { 'seat-a': 1 } }), 2));
+      expect(dead.seats[0].eliminated).toBe(true);
+      expect(askedAbout(dead)).toBeNull();
+      let s = strike(ba({ 'seat-a:hand': [card('h1', 'peach', 'heart'), card('h2', 'peach', 'heart')] }, { hp: { 'seat-a': 1 } }), 2);
+      while (s.pendingResponse) s = s.pendingResponse.respondingSeatId === 'seat-a' ? kw.respond(s, handIds(s, 'seat-a')[0]) : kw.pass(s);
+      expect(askedAbout(s)).toBe(river);
+      expect(limit(useAll(s))).toBe(2);
+    });
+
+    it('is not asked once the player whose turn it is is out, and does nothing if they died since', () => {
+      const gone = (s: GameState): GameState => ({ ...s, seats: s.seats.map((x) => (x.id === 'seat-b' ? { ...x, eliminated: true } : x)) });
+      expect(askedAbout(h.run(gone(ba()), [hurts('seat-c', 'seat-a')]))).toBeNull();
+      expect(lowered(h.use(gone(h.run(ba(), [hurts('seat-c', 'seat-a')]))))).toEqual([]);
+    });
+
+    it('works from the Deputy slot; a face-down Zang Ba is revealed by Use only, unnamed until then', () => {
+      expect(askedAbout(strike(ba({}, { generals: { 'seat-a': ['filler-meng-huo', ZANG] } })))).toBe(river);
+      const s = strike(seatAFaceDown(ba()), 2);
+      expect(askedAbout(s)).toBe(river);
+      expect(s.pendingChoice!.options[0].shows).toEqual({ kind: 'use', reveals: 'main' });
+      for (const x of [s, kw.decline(s)]) for (const viewer of ['seat-b', 'seat-c', 'seat-d']) expect(facesSeen(x, viewer)).not.toMatch(/bar-the-river|zang-ba/);
+      const once = kw.use(s);
+      expect(once.seats[0].generals).toMatchObject({ main: { revealed: true }, deputy: { revealed: false } });
+      expect(askedAbout(once)).toBe(river);
+      // The lowered limit is open to all.
+      const done = kw.use(once);
+      for (const viewer of ['seat-a', 'seat-b', 'seat-c']) expect(limit(redactStateForSeat(done, viewer))).toBe(2);
+    });
+  });
+
+  describe('drawing as the turn ends', () => {
+    it('if the player discarded nothing he draws 1 without being asked, and the limit is back', () => {
+      const s = endTurn(useAll(strike(ba({ 'seat-b:hand': hand(3) }))));
+      expect(askedAbout(s)).toBeNull();
+      expect(drew(s)).toBe(1);
+      expect(handIds(s, 'seat-a')).toHaveLength(1);
+      expect([s.turn.ownerSeatId, limit(s)]).toEqual(['seat-c', 4]);
+      // Drawing is no new use: the next turn's end draws nothing more.
+      expect(drew(endTurn(s))).toBe(1);
+    });
+
+    it('if the lowered limit made them discard, he draws nothing', () => {
+      const s = endTurn(useAll(strike(ba({ 'seat-b:hand': hand(4) }))));
+      expect(ids(s, 'discardPile')).toEqual(['b0']);
+      expect(drew(s)).toBe(0);
+    });
+
+    it('draws 1 card however often he used it, and none when he did not', () => {
+      expect(drew(endTurn(useAll(strike(ba(), 3))))).toBe(1);
+      expect(drew(endTurn(kw.decline(strike(ba()))))).toBe(0);
+      expect(drew(endTurn(ba()))).toBe(0);
+    });
+
+    it('cards discarded outside the Discard Phase do not count', () => {
+      const s = useAll(strike(ba({ 'seat-b:hand': hand(2) })));
+      expect(drew(endTurn(kw.run(s, [{ kind: 'MoveCardEffect', cardInstanceId: 'b0', toZoneId: 'discardPile', discard: true }])))).toBe(1);
+    });
+
+    it('a card discarded in the phase counts even when a skill put it elsewhere', () => {
+      const s = endTurn(useAll(strike(ba({ 'seat-b:hand': hand(4) }))));
+      const at = s.log.findIndex((e) => e.kind === 'CardMovedEvent' && e.cardInstanceId === 'b0');
+      const log = s.log.map((e, i) => (i === at && e.kind === 'CardMovedEvent' ? { ...e, toZoneId: 'drawPile', insteadOf: 'discardPile' } : e));
+      const began = log.find((e) => e.kind === 'TurnAdvancedEvent')! as TurnAdvancedEvent;
+      expect(discardedInTurnBefore({ ...s, log }, began)).toBe(true);
+    });
+
+    it('a skipped Discard Phase means nothing was discarded', () => {
+      const s = endTurn(useAll(strike(ba({ 'seat-b:hand': hand(6) }, { flags: { skipDiscard: true } }))));
+      expect(handIds(s, 'seat-b')).toHaveLength(6);
+      expect(drew(s)).toBe(1);
+    });
+
+    it('if the player whose turn it is dies, the turn ends and he draws', () => {
+      const used = useAll(strike(ba({ 'seat-b:hand': hand(3) }, { hp: { 'seat-b': 1 } })));
+      const s = passAll(kw.run(used, [hurts('seat-c', 'seat-b')]));
+      expect(s.seats[1].eliminated).toBe(true);
+      expect(s.turn.ownerSeatId).toBe('seat-c');
+      expect(drew(s)).toBe(1);
+    });
+
+    it('the cards a player loses by dying in their Discard Phase are not discarded by them', () => {
+      const discarding = kw.act(useAll(strike(ba({ 'seat-b:hand': hand(5) }, { hp: { 'seat-b': 2 } }))), { kind: 'EndPhaseAction', seatId: 'seat-b' });
+      expect(discarding.phase).toBe('Discard');
+      expect(drew(passAll(kw.run(discarding, [hurts('seat-c', 'seat-b', 2)])))).toBe(1);
+      const paid = kw.act(discarding, { kind: 'DiscardCardAction', seatId: 'seat-b', cardInstanceId: 'b0' });
+      expect(drew(passAll(kw.run(paid, [hurts('seat-c', 'seat-b', 2)])))).toBe(0);
+    });
+
+    it('damage in the Discard Phase itself: what is owed was counted as the phase began, and a use there draws too', () => {
+      const discarding = kw.act(ba({ 'seat-b:hand': hand(5) }), { kind: 'EndPhaseAction', seatId: 'seat-b' });
+      expect(discarding).toMatchObject({ phase: 'Discard', turn: { discardsLeft: 1 } });
+      const s = useAll(strike(discarding));
+      expect([limit(s), discardOwed(s, 'seat-b', registry)]).toEqual([3, 1]);
+      const done = endTurn(s);
+      expect(handIds(done, 'seat-b')).toHaveLength(4);
+      expect(drew(done)).toBe(0);
+      // A use as the turn is in its End Phase, after a phase that owed nothing.
+      expect(drew(useAll(strike(ba({}, { phase: 'End' }))))).toBe(1);
+    });
+
+    it('an extra turn is a turn of its own: he draws for the turn he used it in, and the limit is back in the extra one', () => {
+      const s = ba({ 'seat-b:hand': hand(1) });
+      const extra = endTurn(useAll(strike({ ...s, turn: { ...s.turn, extraTurnStack: ['seat-b'] } })));
+      expect([extra.turn.ownerSeatId, limit(extra), drew(extra)]).toEqual(['seat-b', 4, 1]);
+      const again = endTurn(useAll(strike(extra)));
+      expect(drew(again)).toBe(2);
+      expect(drew(endTurn(again))).toBe(2);
+    });
+
+    it('a player lying face down, whose turn is passed over, neither hides the use nor repeats the draw', () => {
+      const s = ba();
+      const over = useAll(strike({ ...s, seats: s.seats.map((x) => (x.id === 'seat-c' ? { ...x, faceDown: true } : x)) }));
+      const next = kw.act(over, { kind: 'EndPhaseAction', seatId: 'seat-b' });
+      expect(next.turn).toMatchObject({ ownerSeatId: 'seat-d', turnNumber: 3 });
+      expect(drew(next)).toBe(1);
+    });
+
+    it.each<[string, Effect]>([
+      ['turned face down', { kind: 'HideGeneralEffect', seatId: 'seat-a', slot: 'main' }],
+      ['silenced', { kind: 'SilenceSeatEffect', seatId: 'seat-a', slot: 'main' }],
+      ['removed', { kind: 'RemoveGeneralEffect', seatId: 'seat-a', slot: 'main' }],
+    ])('%s before the turn ends, he draws nothing and is asked nothing; the limit stays lowered', (_what, effect) => {
+      const s = kw.run(useAll(strike(ba())), [effect]);
+      expect(limit(s)).toBe(3);
+      const done = endTurn(s);
+      expect(askedAbout(done)).toBeNull();
+      expect(drew(done)).toBe(0);
+      expect(handIds(done, 'seat-a')).toEqual([]);
     });
   });
 });

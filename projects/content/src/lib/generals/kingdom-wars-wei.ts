@@ -1,14 +1,14 @@
-import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition } from 'engine';
-import { livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
+import type { CardInstance, ChoiceOption, ContentRegistry, DamageDealtEvent, Effect, GameState, GeneralOwner, PhaseChangedEvent, SkillDefinition, TurnAdvancedEvent } from 'engine';
+import { drawPileTop, handLimitLoweredKey, livingSeatOrderFrom, requireZoneOfKind, isInPlay } from 'engine';
 import { makeEternalLoyalty } from './fire';
-import { riverGoddessOutcome } from './wei';
+import { BARE_THE_CHEST_FLAG, riverGoddessOutcome } from './wei';
 import { seatCardOptions } from '../shared/choices';
 import { freeSlotSeats } from '../shared/equipment';
 import { stashMove, stashZoneOf } from '../shared/farm';
 import { formationMates, withFormationCall } from '../shared/formation';
 import { isOfOwnersKingdom } from '../shared/kingdom';
-import { handOf, seatDistance } from '../shared/queries';
-import { ask, choiceOf, discardMoves, equipZoneId, handZoneId, isLiving, on, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import { abilityAppliedInTurnBefore, discardedInTurnBefore, handOf, seatDistance } from '../shared/queries';
+import { ask, askDroppedWhen, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, isLiving, on, ownCards, reasonOf, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
 import { afterSurvivedDamage } from '../shared/survivedDamage';
 
 // Bequeathed Strategy (may): after each 1 damage he suffers he may look at the top 2 cards of the draw
@@ -246,6 +246,103 @@ const craneWing = withFormationCall(
   'row'
 );
 
+// Quiet Respect (may): in his Draw Phase, instead of drawing, he looks at the top 4 cards of the draw pile (at all of them when
+// there are fewer), takes 2 into his hand and puts the rest at the bottom in the order he likes. Only he sees them; the log says
+// how many he took. With an empty pile he is not asked. As he does not draw, what adds to the draw adds nothing.
+const QUIET_RESPECT_ID = 'kingdomWars:quiet-respect';
+const LOOKED_AT = 4;
+const TAKEN = 2;
+
+const quietRespect: SkillDefinition = {
+  id: QUIET_RESPECT_ID,
+  triggers: [
+    atDrawPhase({
+      // Not once Bare the Chest has cut this draw: its 1 fewer card must be drawn (as Raid).
+      condition: (state) => drawPileTop(state, 1).length > 0 && !state.turn.flags?.[BARE_THE_CHEST_FLAG],
+      use: (_state, passed, owner) => [skillStep(owner, 'look', { draw: passed })],
+    }),
+  ],
+  onStep: (state, step) => {
+    const { owner } = step;
+    if (!isLiving(state, owner.seatId)) return [];
+    const cards = drawPileTop(state, LOOKED_AT);
+    // His reveal may have led to the last cards being drawn: then he draws after all.
+    if (cards.length === 0) return [step.data!['draw'] as Effect];
+    return [{
+      kind: 'OpenArrangementEffect',
+      arrangement: {
+        id: `${QUIET_RESPECT_ID}-${owner.seatId}-${state.log.length}`, seatId: owner.seatId, reason: reasonOf(owner), cardInstanceIds: cards.map((c) => c.instanceId), take: Math.min(TAKEN, cards.length),
+      },
+    }];
+  },
+};
+
+// Forget Grudges (may): for each 1 damage he deals to another player or takes from one, if that player is alive, both draw 1
+// card. Asked once per point, after any rescue; the asks still waiting are dropped once either of the two is out.
+const FORGET_GRUDGES_ID = 'kingdomWars:forget-grudges';
+const bothLive = (state: GameState, owner: GeneralOwner, other: string): boolean => isLiving(state, owner.seatId) && isLiving(state, other);
+// The other player in damage he deals or takes; null for damage without a source, to himself from himself, or between others.
+const otherInDamage = ({ damage }: DamageDealtEvent, me: string): string | null => {
+  const from = damage.source?.kind === 'seat' ? damage.source.seatId : null;
+  const to = damage.target.seatId;
+  if (!from || from === to || damage.amount <= 0) return null;
+  return from === me ? to : to === me ? from : null;
+};
+
+const forgetGrudges: SkillDefinition = {
+  id: FORGET_GRUDGES_ID,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, event, owner) => {
+        const other = otherInDamage(event, owner.seatId);
+        return !!other && bothLive(state, owner, other);
+      },
+      effect: (_state, event, owner) => {
+        const other = otherInDamage(event, owner.seatId)!;
+        return Array.from({ length: event.damage.amount }, () => ask(owner, [skillStep(owner, 'draw', { other })], [], other));
+      },
+    }),
+    askDroppedWhen('draw', (state, asked, owner) => !bothLive(state, owner, asked.targetSeatId!)),
+  ],
+  onStep: (state, step) => {
+    const other = step.data?.['other'] as string;
+    return bothLive(state, step.owner, other) ? [draw(step.owner.seatId, 1), draw(other, 1)] : [];
+  },
+};
+
+// Bar the River (may): each time he takes 1 damage, he may lower the hand limit of the player whose turn it is by 1 until the
+// turn ends; his own turn counts. Asked once per point, after any rescue; not once either of the two is out. When a turn he used
+// it in ends and its player discarded no card in the Discard Phase (it was skipped, they died: none), he draws 1 card, once
+// however often he used it. The draw is part of the use, so he is not asked: a General turned face down, silenced or removed
+// by then does not draw.
+const BAR_THE_RIVER_ID = 'kingdomWars:bar-the-river';
+const LIMIT_LOWERED = 'hand-limit-lowered';
+const isRevealed = (state: GameState, { seatId, slot }: GeneralOwner): boolean => !!state.seats.find((s) => s.id === seatId)?.generals?.[slot]?.revealed;
+
+const barTheRiver: SkillDefinition = {
+  id: BAR_THE_RIVER_ID,
+  triggers: [
+    on<DamageDealtEvent>('after:DamageDealtEvent', {
+      condition: (state, { damage }, owner) => damage.target.seatId === owner.seatId && damage.amount > 0 && bothLive(state, owner, state.turn.ownerSeatId),
+      effect: (state, { damage }, owner) => {
+        const player = state.turn.ownerSeatId;
+        return Array.from({ length: damage.amount }, () => ask(owner, [skillStep(owner, 'lower', { player })], [], player));
+      },
+    }),
+    askDroppedWhen('lower', (state, asked, owner) => !bothLive(state, owner, asked.targetSeatId!)),
+    on<TurnAdvancedEvent>('after:TurnAdvancedEvent', {
+      condition: (state, began, owner) =>
+        isLiving(state, owner.seatId) && isRevealed(state, owner) && abilityAppliedInTurnBefore(state, began, owner.seatId, owner.skillId, LIMIT_LOWERED) && !discardedInTurnBefore(state, began),
+      effect: (_state, _began, owner) => [used(owner, 'drew'), draw(owner.seatId, 1)],
+    }),
+  ],
+  onStep: (state, step) => {
+    const player = step.data?.['player'] as string;
+    if (!bothLive(state, step.owner, player)) return [];
+    return [used(step.owner, LIMIT_LOWERED, player), { kind: 'IncrementEffect', scope: 'turn', key: handLimitLoweredKey(player), by: 1 }];
+  },
+};
+
 // Kingdom Wars Wei skills whose rules differ from Identity's, by General id then the Chinese skill name.
 // Each variant's id is `kingdomWars:` plus the id of the Kingdom Wars English skill name.
 export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<string, SkillDefinition>>>> = {
@@ -261,4 +358,8 @@ export const KINGDOM_WARS_WEI_VARIANTS: Readonly<Record<string, Readonly<Record<
   'deng-ai': { 急袭: swiftRaid, 资粮: grainSupply },
   // Guardian Aid, Crane Wing: Cao Hong is new to Kingdom Wars (Identity has no such General).
   'cao-hong': { 护援: guardianAid, 鹤翼: craneWing },
+  // Quiet Respect, Forget Grudges: Li Dian is new to Kingdom Wars (Identity has no such General).
+  'li-dian': { 恂恂: quietRespect, 忘隙: forgetGrudges },
+  // Bar the River: Zang Ba is new to Kingdom Wars (Identity has no such General).
+  'zang-ba': { 横江: barTheRiver },
 };

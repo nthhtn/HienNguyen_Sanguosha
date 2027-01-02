@@ -1,9 +1,9 @@
-import { abilityUseKey, isInPlay, pickAllows, skillsInPlay } from 'engine';
+import { abilityUseKey, isInPlay, pickAllows, skillsInPlay, picksBarred } from 'engine';
 import { kingdomHasRoom } from 'content';
 import { identityAlly, isIdentityView } from './identity';
 import { isLandlordView, landlordAlly } from './landlord';
 import { hulaoGateAlly, isHulaoGateView } from './hulaoGate';
-import type { Action, CardInstance, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
+import type { Action, CardInstance, ChoiceOption, ContentRegistry, GameState, GeneralOwner, PendingSelection, Seat, Target, TargetPick } from 'engine';
 
 // What the rule-based bot knows about cards and seats, shared by its rules.
 
@@ -77,6 +77,19 @@ export function keepRankOfCard(registry: ContentRegistry, definitionId: string |
   return 0;
 }
 
+// What taking or discarding the shown card costs its holder: a weapon, then armour, then a mount, then an unseen hand card;
+// among face-up cards on the table (Harvest), the one worth keeping most.
+export function pickWorth(view: GameState, registry: ContentRegistry, shows: ChoiceOption['shows']): number {
+  if (shows.kind === 'hidden-hand') return 1;
+  if (shows.kind !== 'card') return 0;
+  const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === shows.card.instanceId));
+  if (zone?.kind === 'processing') return keepRank(view, registry, shows.card.instanceId);
+  // Its holder would draw for losing it.
+  if (zone?.ownerSeatId && claimsCard(view, zone.ownerSeatId, shows.card.definitionId, registry)) return -2;
+  const slot = registry.cards.get(shows.card.definitionId)?.equipSlot;
+  return slot === 'weapon' ? 4 : slot === 'armor' ? 3 : slot ? 2 : 0;
+}
+
 // Instance ids, least useful first (then lowest rank).
 export function leastUseful(view: GameState, registry: ContentRegistry, ids: readonly string[]): string[] {
   return [...ids].sort((a, b) => keepRank(view, registry, a) - keepRank(view, registry, b));
@@ -111,9 +124,16 @@ export function equipmentForAllies(view: GameState, me: Seat, registry: ContentR
 }
 
 // The first `selection.min` of `ordered` (eligible ids, best first) that the
-// selection accepts: for a same-suit pick, the first suit with enough cards.
-export function fillSelection(view: GameState, selection: PendingSelection, ordered: readonly string[]): string[] {
-  if (!selection.sameSuit) return ordered.slice(0, selection.min);
+// selection accepts: for a same-suit pick, the first suit with enough cards; when those break a bar (picksBarred), the last
+// of them makes way for the first one that frees them.
+export function fillSelection(view: GameState, selection: Pick<PendingSelection, 'min' | 'sameSuit' | 'barred'>, ordered: readonly string[]): string[] {
+  if (!selection.sameSuit) {
+    const first = ordered.slice(0, selection.min);
+    if (!picksBarred(selection, first)) return first;
+    const kept = first.slice(0, -1);
+    const freeing = ordered.find((id) => !first.includes(id) && !picksBarred(selection, [...kept, id]));
+    return freeing ? [...kept, freeing] : first;
+  }
   const suitOf = (id: string) => view.zones.flatMap((z) => z.cards).find((c) => c.instanceId === id)?.suit;
   for (const id of ordered) {
     const group = ordered.filter((other) => suitOf(other) === suitOf(id));
@@ -172,12 +192,14 @@ export const lowestHpFirst = (a: Seat, b: Seat): number => a.combinedHp - b.comb
 //   skills.ts   skillSelection sow-revolt
 //   skills.ts   skillSelection kingdomWars:guardian-aid (whose card to discard)
 //   skills.ts   skillSelection kingdomWars:noble-candour (whom to look at)
+//   skills.ts   skillSelection kingdomWars:shared-shackles (whom to chain)
 //   skills.ts   skillChoice kingdomWars:deathly-counsel
 //   skills.ts   skillChoice kingdomWars:double-edged (its Sha)
 //   skills.ts   skillChoice displace
 //   skills.ts   skillChoice sow-discord (the first pick)
 //   skills.ts   wantsActive kingdomWars:swift-and-deadly (a seat exists)
 //   skills.ts   wantsActive kingdomWars:noble-candour (a seat exists)
+//   skills.ts   wantsActive kingdomWars:shared-shackles (a seat exists)
 //   skills.ts   wantsActive sow-revolt (a seat exists)
 //   skills.ts   wantsActive sow-discord (a seat exists)
 //   wind.ts     wantsWind godspeed (a seat exists)

@@ -1,6 +1,6 @@
 import { baseSkillId, isKingdomWarsGeneralId } from 'content';
 import type { ContentRegistry, GameState, PendingChoice, PendingSelection, Seat } from 'engine';
-import { cardCountsAs, isInPlay, skillsInPlay } from 'engine';
+import { cardCountsAs, heldByPlayer, isInPlay, skillsInPlay } from 'engine';
 import { reaches } from './fire';
 import { equipmentForAllies, handCards, isAlly, keepRank, leastUseful, mayHarm, ownCards, rankHarmTargets, takenWhenWorn, TargetRanker } from './helpers';
 
@@ -114,7 +114,7 @@ export function mountainChoice(view: GameState, me: Seat, choice: PendingChoice,
     // Kingdom Wars Sorrow (Heartbroken's variant): the killer's General with more skills it can see, Main on a tie.
     case 'heartbroken': {
       const killer = choice.reason.targetSeatId;
-      const count = (slot: string) => (killer ? skillsInPlay(view, killer, registry, true).filter((x) => x.owner.slot === slot).length : 0);
+      const count = (slot: string) => (killer ? skillsInPlay(view, killer, registry, true).filter((x) => x.owner.slot === slot && !heldByPlayer(view.seats.find((s) => s.id === killer), x.owner.slot, x.skill.id)).length : 0);
       return choice.options.reduce<string | null>((best, o) => (best === null || count(o.id) > count(best) ? o.id : best), null);
     }
     case 'insurrection':

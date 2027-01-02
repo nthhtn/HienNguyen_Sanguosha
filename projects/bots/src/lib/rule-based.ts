@@ -2,7 +2,7 @@ import type { Action, ContentRegistry, Effect, GameState, PendingChoice, Seat } 
 import { conversionsOf, findSkill, handLimit, isInPlay, sameAbilityOwner } from 'engine';
 import { baseSkillId, FORMATION_CALL_OPTIONS, isFormationCallChoice } from 'content';
 import { BotDecision, BotPolicy, BotTurnMemory, MAX_BOT_ACTIONS_PER_TURN } from './policy';
-import { attackable, claimsCard, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, RankerFactory, takenWhenWorn, TargetRanker, weakestFirst } from './helpers';
+import { attackable, claimsCard, definitionIdOf, handCards, isShaCard, fillPick, fillSelection, isAlly, keepRank, leastUseful, lordAction, pickWorth, RankerFactory, takenWhenWorn, TargetRanker, weakestFirst } from './helpers';
 import { tableRank } from './table-rank';
 import { massAttackWorthIt, relationOf } from './table';
 import { dangerOf } from './danger';
@@ -69,7 +69,9 @@ function wantsToUse(view: GameState, self: Seat, abilityId: string, targetSeatId
 const KEEP_ON_TOP = new Set(['peach', 'shan']);
 
 // Abilities whose discard choice (a judgment card) the skill rules pick: Soar (Landlord) and Asura (Hulao Gate).
-const DISCARD_PICKS: ReadonlySet<string> = new Set(['soar', 'asura']);
+const DISCARD_PICKS: ReadonlySet<string> = new Set(['soar', 'asura', 'kingdomWars:fight-to-the-death']);
+// Abilities whose choice of a card to take they pick.
+const TAKE_PICKS: ReadonlySet<string> = new Set(['kingdomWars:extortion']);
 
 // Abilities whose card selections the bot fills rather than cancels.
 const SELECTS_FOR = new Set(['axe', 'green-dragon-blade', 'serpent-spear', ...CONVERSION_SKILLS]);
@@ -145,6 +147,13 @@ function decide(
   if (arrangeTemplate && view.pendingArrangement) {
     const ids = view.pendingArrangement.cardInstanceIds;
     const onTop = (id: string) => KEEP_ON_TOP.has(definitionIdOf(view, id) ?? '') || isShaCard(registry, definitionIdOf(view, id));
+    // Cards to take (Quiet Respect): the ones it values most.
+    const { take: count } = view.pendingArrangement;
+    if (count !== undefined) {
+      const worst = leastUseful(view, registry, ids);
+      const split = worst.length - count;
+      return take({ ...arrangeTemplate, top: [], bottom: worst.slice(0, split), taken: worst.slice(split) });
+    }
     // Top only (Winning Hearts): everything goes back on top, the cards worth drawing first.
     if (view.pendingArrangement.topOnly) return take({ ...arrangeTemplate, top: [...ids.filter(onTop), ...ids.filter((id) => !onTop(id))], bottom: [] });
     return take({ ...arrangeTemplate, top: ids.filter(onTop), bottom: ids.filter((id) => !onTop(id)) });
@@ -223,7 +232,7 @@ function decide(
       if (pick) return take(pick);
     }
     // A skill's pick of a seat, a suit or a label, or who gets given cards.
-    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))))) {
+    if (choiceNow.reason.kind === 'ability' && (choiceNow.verb === 'pick' || choiceNow.verb === 'give' || (choiceNow.verb === 'discard' && DISCARD_PICKS.has(baseSkillId(choiceNow.reason.abilityId))) || (choiceNow.verb === 'take' && TAKE_PICKS.has(choiceNow.reason.abilityId)))) {
       const abilityId = choiceNow.reason.abilityId;
       const optionId = ruleFor(features, abilityId)?.choose?.(ruleContext(me), choiceNow) ?? (ruled(abilityId) ? null : skillChoice(view, me, choiceNow, registry, legacyRank));
       return take(choiceActions.find((a) => a.optionId === optionId) ?? choiceActions[0]);
@@ -244,15 +253,7 @@ function decide(
     const options = view.pendingChoice.options;
     const worth = (p: ChooseOption): number => {
       const shows = options.find((o) => o.id === p.optionId)?.shows;
-      if (!shows) return -1;
-      if (shows.kind === 'hidden-hand') return 1;
-      if (shows.kind !== 'card') return 0;
-      const zone = view.zones.find((z) => z.cards.some((c) => c.instanceId === shows.card.instanceId));
-      if (zone?.kind === 'processing') return keepRank(view, registry, shows.card.instanceId);
-      // Its holder would draw for losing it.
-      if (zone?.ownerSeatId && claimsCard(view, zone.ownerSeatId, shows.card.definitionId, registry)) return -2;
-      const slot = registry.cards.get(shows.card.definitionId)?.equipSlot;
-      return slot === 'weapon' ? 4 : slot === 'armor' ? 3 : slot ? 2 : 0;
+      return shows ? pickWorth(view, registry, shows) : -1;
     };
     return take(picks.reduce((best, p) => (worth(p) > worth(best) ? p : best)));
   }

@@ -249,11 +249,24 @@ const ABILITY_HINTS: Record<string, string> = {
   'kingdomWars:noble-candour': 'Show another player your hand; then look at theirs and you may discard a black card of it, or look at their face-down Generals',
   'kingdomWars:decoy-walls': 'The target of the Sha draws 1 card, then discards 1 card',
   'kingdomWars:thousand-illusions': 'Put the top card of the draw pile on this General as an Illusion; if its suit is already there, it is discarded',
+  'kingdomWars:gentlewoman': 'Revealed: draw 2 cards. Removed: recover 1 HP',
   // `<ability>/card`: what an ask about a card says, as its question ({card} at {target}).
   'kingdomWars:thousand-illusions/card': 'Discard an Illusion to cancel {card} on {target}?',
+  'kingdomWars:bold-resolve/card': 'Take back {card}?',
   'kingdomWars:poisoned-wine': 'Discard a hand card; {target} counts as using Wine, then takes 1 damage from you',
   'kingdomWars:palace-revolt': 'You killed someone in the turn that just ended; draw 3 cards',
   'kingdomWars:stirring-edict': 'Refill your hand and recover to 2 HP?',
+  'kingdomWars:quiet-respect': 'Instead of drawing, look at the top 4 cards of the draw pile, take 2 and put the rest at the bottom',
+  'kingdomWars:forget-grudges': 'You and {target} each draw 1 card',
+  'kingdomWars:bar-the-river': "Lower {target}'s hand limit by 1 until the turn ends",
+  'kingdomWars:shared-shackles': 'Chain another player; then you are chained too',
+  'kingdomWars:fight-to-the-death': 'Discard 1 card of every chained player, you included',
+  'kingdomWars:extortion': 'Instead of drawing, take 1 card from every other player',
+  'kingdomWars:passion': 'Draw 1 card',
+  'kingdomWars:eagles-flight': 'Raise or lower the number of your card by 3',
+  'kingdomWars:sneak-attack': 'Judge, then choose a player at distance 1: this turn they cannot use or play hand cards of that colour',
+  'kingdomWars:fallen-soul': 'This turn, you have Heroic Demeanor and Heroic Spirit',
+  'kingdomWars:pierce-the-heart': 'Prevent the damage; the target discards all Equipment and loses 1 HP, or removes their Deputy General',
   'kingdomWars:femme-fatale': 'Reveal this General; while it is revealed, other seats cannot reveal Generals in your turn',
   'kingdomWars:impetus-for-conflicts': 'Discard an Equipment card to hide a General of a seat whose Generals are both revealed',
   nirvana: 'Discard every card, draw 3, recover to 3 HP and turn face up',
@@ -422,6 +435,7 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   'sow-revolt': { prompt: 'Choose a seat', confirm: 'Choose' },
   'strike-at-the-heart': { prompt: 'Choose a seat to look at', confirm: 'Look' },
   'kingdomWars:noble-candour': { prompt: 'Choose a seat to show your hand to', confirm: 'Show' },
+  'kingdomWars:shared-shackles': { prompt: 'Choose a player to chain', confirm: 'Chain' },
   unprecedented: { prompt: 'Choose a seat whose Armor to switch off', confirm: 'Choose' },
   fantasy: { prompt: 'Choose a heart card to discard', confirm: 'Discard' },
   godspeed: { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
@@ -445,6 +459,8 @@ const SELECTION_TEXT: Record<string, { prompt: string; confirm: string; cancel?:
   lament: { prompt: 'Choose cards to discard', confirm: 'Discard' },
   'direct-instruction': { prompt: 'Choose an Equipment card to place', confirm: 'Place' },
   instigate: { prompt: 'Choose a seat to play a Slash at you', confirm: 'Choose' },
+  'kingdomWars:sneak-attack': { prompt: 'Choose a player at distance 1', confirm: 'Choose' },
+  'kingdomWars:save-the-heir': { prompt: 'Choose who gains Bold Resolve', confirm: 'Choose' },
 };
 
 export function selectionText(abilityId: string, locale = 'en'): { prompt: string; confirm: string; cancel?: string } | null {
@@ -503,6 +519,10 @@ const CHOICE_PROMPT_TEXT: Record<string, string> = {
   'kingdomWars:impetus-for-conflicts': "Choose which of {target}'s Generals to hide",
   // Beside another seat's cards it may pick from ("skill/cards").
   'kingdomWars:noble-candour/cards': 'You may discard a black card',
+  // Instead of "Choose a card to discard from {target}".
+  'kingdomWars:fight-to-the-death/cards': 'Choose a card of {target}',
+  'kingdomWars:extortion/cards': 'Choose a card of {target}',
+  'kingdomWars:collapse': 'Choose how Collapse costs you',
 };
 
 export function choicePromptText(abilityId: string, locale = 'en'): string | null {
@@ -546,6 +566,8 @@ const STEP_SELECTION_TEXT: Record<string, { prompt: string; confirm: string; can
   'kingdomWars:guardian-aid/discard': { prompt: 'Choose whose card to discard', confirm: 'Choose' },
   'kingdomWars:guardian-aid/discard-own': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:decoy-walls/discarded': { prompt: 'Choose a card to discard', confirm: 'Discard' },
+  'kingdomWars:arrowhead/discarded': { prompt: 'Choose an Equipment card to discard', confirm: 'Discard' },
+  'kingdomWars:fight-to-the-death/discard': { prompt: 'Choose a card to discard', confirm: 'Discard' },
   'kingdomWars:poisoned-wine/discarded': { prompt: 'Choose a hand card to discard', confirm: 'Discard' },
 };
 
@@ -581,7 +603,8 @@ function kingdomWarsSkillNames(locale: string): ReadonlyMap<string, string> {
   return names;
 }
 
-// The names of skills no General prints: a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four).
+// The names of skills no General prints (GAINED_ONLY_SKILLS): a mode's own (the Landlord's Soar and Domineer; Hulao Gate's four),
+// and those another skill gives in play (Brutality's Collapse, Save the Heir's Bold Resolve).
 const MODE_SKILL_NAMES: Record<string, string> = {
   soar: 'Soar',
   domineer: 'Domineer',
@@ -589,6 +612,8 @@ const MODE_SKILL_NAMES: Record<string, string> = {
   'divine-wrath': 'Divine Wrath',
   'divine-halberd': 'Divine Halberd',
   'ally-reforge': 'Reforge',
+  'kingdomWars:collapse': 'Collapse',
+  'kingdomWars:bold-resolve': 'Bold Resolve',
 };
 
 // The effect text of those skills, as a General's printed skill text reads.
@@ -599,9 +624,12 @@ const MODE_SKILL_TEXTS: Record<string, string> = {
   'divine-wrath': 'Compulsory. In your Draw Phase, you draw 2 extra cards. Your hand limit is raised by 2.',
   'divine-halberd': 'While you have no Weapon equipped, your Sha can target up to 3 players.',
   'ally-reforge': 'In your Play Phase, you may put a Weapon card from your hand into the discard pile to draw 1 card, any number of times.',
+  'kingdomWars:collapse': 'Compulsory. In your End Phase, if you do not have the lowest HP, choose: Lose 1 HP, or lower your max HP by 1.',
+  'kingdomWars:bold-resolve':
+    'When a Sha that a player of your Kingdom used in their Play Phase is resolved and enters the discard pile, if it was the first card they used in that phase, they may take it back.',
 };
 
-// The effect text of a mode's own skill, in a language; null for a skill that is not one.
+// The effect text of a skill no General prints, in a language; null for any other.
 export function modeSkillText(abilityId: string, locale = 'en'): string | null {
   return lookup(proseOf(locale)?.modeSkillTexts, abilityId) ?? lookup(MODE_SKILL_TEXTS, abilityId) ?? null;
 }
@@ -719,6 +747,10 @@ const JUDGMENT_OUTCOMES: Record<string, Record<string, string>> = {
     red: '{owner} takes the card and may play black hand cards as Duel this turn',
     black: '{owner} takes the card and may play red hand cards as Duel this turn',
   },
+  'kingdomWars:sneak-attack': {
+    red: '{owner} chooses a player at distance 1, who cannot use or play red hand cards this turn',
+    black: '{owner} chooses a player at distance 1, who cannot use or play black hand cards this turn',
+  },
   'military-farm': { farm: '{owner} stashes the card as a Farm', discard: 'The card is discarded' },
   'violent-tyrant': { heal: '{owner} heals 1 HP', nothing: 'Dong Zhuo is not healed' },
   'expand-and-recover': { heal: '{seat} recovers 1 HP', draw: '{seat} draws as many cards as the damage' },
@@ -754,6 +786,7 @@ const JUDGMENT_RULES: Record<string, string> = {
   'lightning-strike': 'A spade deals 2 thunder damage.',
   'kingdomWars:lightning-strike': 'A spade deals 2 thunder damage.',
   'dueling-heroes': 'The card goes to the hand, and its colour decides which hand cards may be played as Duel.',
+  'kingdomWars:sneak-attack': 'Its colour decides which hand cards a player at distance 1 cannot use or play this turn.',
   'military-farm': 'Anything but a heart is stashed as a Farm.',
   'violent-tyrant': 'A spade heals Dong Zhuo 1 HP.',
   'fighting-soul': 'A Peach or Peach Garden saves the judged seat. Anything else kills it.',

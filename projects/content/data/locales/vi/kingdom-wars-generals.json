@@ -172,7 +172,9 @@
       }
     },
     "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
-    "partners": []
+    "partners": [
+      "Lý Điển"
+    ]
   },
   "deng-ai": {
     "name": "Đặng Ngải",
@@ -212,6 +214,38 @@
       "Tào Nhân"
     ]
   },
+  "li-dian": {
+    "name": "Lý Điển",
+    "title": "Thấu hiểu đại nghĩa",
+    "skills": {
+      "quiet-respect": {
+        "name": "Tuân tuân",
+        "text": "Khi giai đoạn rút bài của bạn bắt đầu, bạn có thể bỏ việc rút bài để xem bốn lá trên cùng của chồng bài rút, lấy hai lá trong đó và đặt hai lá còn lại xuống đáy chồng bài rút."
+      },
+      "forget-grudges": {
+        "name": "Vong khích",
+        "text": "Mỗi khi bạn gây 1 sát thương cho người khác, hoặc chịu 1 sát thương do người khác gây ra, nếu người đó còn sống, bạn có thể để cả hai cùng rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Nhạc Tiến"
+    ]
+  },
+  "zang-ba": {
+    "name": "Tang Bá",
+    "title": "Trấn giữ Thanh Từ",
+    "skills": {
+      "bar-the-river": {
+        "name": "Hoành giang",
+        "text": "Mỗi khi bạn chịu 1 sát thương, bạn có thể giảm 1 giới hạn bài trên tay của người đang trong lượt cho đến hết lượt này. Khi lượt đó kết thúc, nếu người đó không bỏ lá nào trong giai đoạn bỏ bài, bạn rút một lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": [
+      "Trương Liêu"
+    ]
+  },
   "zhang-he": {
     "name": "Trương Cáp",
     "title": "Liệu địch cơ tiên",
@@ -234,7 +268,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tang Bá"
+    ]
   },
   "zhen-ji": {
     "name": "Chân Cơ",
@@ -482,7 +518,27 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Mã Đại"
+    ]
+  },
+  "ma-dai": {
+    "name": "Mã Đại",
+    "title": "Lâm nguy thụ mệnh",
+    "skills": {
+      "horsemanship": {
+        "name": "Mã thuật",
+        "text": "Khoảng cách của bạn tính đến người chơi khác giảm 1."
+      },
+      "sneak-attack": {
+        "name": "Tiềm tập",
+        "text": "Vào giai đoạn bắt đầu, bạn có thể phán xét, rồi chọn một người có khoảng cách 1 tính từ bạn. Người đó không thể dùng hoặc đánh bài trên tay cùng màu với kết quả trong lượt này."
+      }
+    },
+    "differenceNote": "Mã thuật giữ nguyên. Tiềm tập cấm một màu bài trên tay thay vì giảm Sinh lực tối đa.",
+    "partners": [
+      "Mã Siêu"
+    ]
   },
   "meng-huo": {
     "name": "Mạnh Hoạch",
@@ -501,6 +557,22 @@
     "partners": [
       "Chúc Dung (Vợ)"
     ]
+  },
+  "mi-fu-ren": {
+    "name": "Mi phu nhân",
+    "title": "Trầm hương thời loạn",
+    "skills": {
+      "gentlewoman": {
+        "name": "Khuê tú",
+        "text": "Sau khi bạn lật Tướng này, bạn có thể rút hai lá. Sau khi Tướng này bị loại bỏ, bạn có thể hồi 1 Sinh lực."
+      },
+      "save-the-heir": {
+        "name": "Tồn tự",
+        "text": "Trong giai đoạn ra bài, bạn có thể loại bỏ Tướng này và chọn một người chơi. Người đó có Dũng quyết. Nếu đó là người khác, họ rút hai lá."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
   },
   "pang-tong": {
     "name": "Bàng Thống",
@@ -580,6 +652,22 @@
       "Chu Thái (Người đã cứu ông)"
     ]
   },
+  "chen-wu-and-dong-xi": {
+    "name": "Trần Vũ & Đổng Tập",
+    "title": "Tráng hoài kích liệt",
+    "skills": {
+      "shared-shackles": {
+        "name": "Đoạn tiết",
+        "text": "Mỗi giai đoạn ra bài một lần, bạn có thể xích một người chơi khác, rồi bạn cũng bị xích."
+      },
+      "fight-to-the-death": {
+        "name": "Phấn mệnh",
+        "text": "Vào giai đoạn kết thúc, nếu bạn đang bị xích, bạn có thể bỏ một lá bài của mỗi người đang bị xích."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
+  },
   "da-qiao": {
     "name": "Đại Kiều",
     "title": "Căng trì chi hoa",
@@ -595,7 +683,8 @@
     },
     "differenceNote": "Không có khác biệt.",
     "partners": [
-      "Tiểu Kiều (Chị em)"
+      "Tiểu Kiều (Chị em)",
+      "Tôn Sách"
     ]
   },
   "ding-feng": {
@@ -704,6 +793,30 @@
     "differenceNote": "Độ thế thay cho Liên doanh. Trong giai đoạn ra bài, ông có thể dùng một lá bài đỏ trên tay làm Dĩ Dật Đãi Lao, bao nhiêu lần tùy ý.\nKhiêm tốn giờ có thể bị chọn làm mục tiêu. Thuận Thủ Khiên Dương hoặc Lạc Bất Tư Thục nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.",
     "partners": []
   },
+  "sun-ce": {
+    "name": "Tôn Sách",
+    "title": "Tiểu Bá Vương Giang Đông",
+    "skills": {
+      "passion": {
+        "name": "Kích ngang",
+        "text": "Khi bạn dùng Quyết Đấu hoặc Sát đỏ, hoặc trở thành mục tiêu của một trong hai lá đó, bạn có thể rút một lá."
+      },
+      "eagles-flight": {
+        "name": "Ưng dương",
+        "text": "Khi bài đấu điểm của bạn được lật, bạn có thể tăng hoặc giảm 3 số của lá đó cho lần đấu điểm này."
+      },
+      "fallen-soul": {
+        "name": "Hồn thương",
+        "text": "Phó tướng kỹ. Tướng này được tính giảm nửa điểm Sinh lực. Vào giai đoạn bắt đầu, nếu Sinh lực của bạn là 1, bạn có Anh tư và Anh hồn trong lượt này."
+      }
+    },
+    "differenceNote": "Kích ngang là tùy chọn và chỉ tính một lần cho mỗi lá. Ưng dương và Hồn thương là kỹ năng mới.",
+    "partners": [
+      "Chu Du",
+      "Thái Sử Từ",
+      "Đại Kiều"
+    ]
+  },
   "sun-jian": {
     "name": "Tôn Kiên",
     "title": "Vũ Liệt Đế",
@@ -726,7 +839,9 @@
       }
     },
     "differenceNote": "Không có khác biệt.",
-    "partners": []
+    "partners": [
+      "Tôn Sách"
+    ]
   },
   "sun-shangxiang": {
     "name": "Tôn Thượng Hương",
@@ -824,7 +939,8 @@
     "differenceNote": "Không có khác biệt.",
     "partners": [
       "Hoàng Cái (Đối tác trong kế “Khổ nhục”)",
-      "Tiểu Kiều (Vợ)"
+      "Tiểu Kiều (Vợ)",
+      "Tôn Sách"
     ]
   },
   "yuan-shao": {
@@ -939,6 +1055,22 @@
       }
     },
     "differenceNote": "Duy mạc giờ có thể bị chọn làm mục tiêu. Cẩm nang đen nhắm vào ông sẽ bị hủy và mất tác dụng. Ở Vương triều chiến ông hoàn toàn không thể bị chọn.\nLoạn vũ buộc mỗi người chơi khác đánh Sát vào người chơi gần họ nhất, nếu không sẽ mất 1 Sinh lực. Ở Vương triều chiến họ được chọn bất kỳ ai trong tầm tấn công. Kỹ năng vẫn chỉ dùng một lần mỗi ván.",
+    "partners": []
+  },
+  "dong-zhuo": {
+    "name": "Đổng Trác",
+    "title": "Ma vương",
+    "skills": {
+      "extortion": {
+        "name": "Hoành chinh",
+        "text": "Khi giai đoạn rút bài của bạn bắt đầu, nếu bạn còn 1 Sinh lực hoặc không có bài trên tay, bạn có thể bỏ việc rút bài để lấy một lá bài ở khu vực của mỗi người chơi khác."
+      },
+      "brutality": {
+        "name": "Bạo lăng",
+        "text": "Chủ tướng kỹ, kỹ năng khóa. Khi giai đoạn ra bài của bạn kết thúc, nếu Tướng này đang ngửa và bạn có Phó tướng, bạn loại bỏ Phó tướng, tăng 3 Sinh lực tối đa, hồi 3 Sinh lực và có Băng hoại."
+      }
+    },
+    "differenceNote": "Sinh lực tối đa là 4, không phải 8, và kỹ năng khác với Vương triều chiến.",
     "partners": []
   },
   "empress-he": {
@@ -1072,6 +1204,22 @@
     "partners": [
       "Tả Từ"
     ]
+  },
+  "zhang-ren": {
+    "name": "Trương Nhiệm",
+    "title": "Thần xạ đoạt mệnh",
+    "skills": {
+      "pierce-the-heart": {
+        "name": "Xuyên tâm",
+        "text": "Khi Sát hoặc Quyết Đấu bạn dùng trong giai đoạn ra bài của mình gây sát thương cho một mục tiêu khác thế lực có Phó tướng, bạn có thể ngăn sát thương đó. Người đó phải chọn: bỏ mọi trang bị rồi mất 1 Sinh lực, hoặc loại bỏ Phó tướng."
+      },
+      "arrowhead": {
+        "name": "Phong thỉ",
+        "text": "Trận pháp kỹ. Khi bạn là người vây, nếu bạn hoặc người vây còn lại dùng Sát lên người bị vây, người đó phải bỏ một lá trang bị đang mặc."
+      }
+    },
+    "differenceNote": "Tướng mới của Quốc chiến. Vương triều chiến không có Tướng này.",
+    "partners": []
   },
   "zou-shi": {
     "name": "Trâu Thị",

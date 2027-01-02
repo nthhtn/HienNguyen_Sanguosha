@@ -23,6 +23,19 @@ describe('God Cao Cao — Tribute', () => {
     expect(faceDown(s, 'seat-a')).toBe(true);
   });
 
+  it('keeps who is left in its own step, and shows one seat’s cards at a time', () => {
+    const owner = { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: 'tribute' };
+    const s = use(hit(cao({ ...base, 'seat-b:equip': [card('b2', 'crossbow', 'club', 1)], 'seat-b:judgment': [card('b3', 'lightning')] })));
+    const next = { kind: 'SkillStepEffect', owner, step: 'take', data: { queue: ['seat-c', 'seat-d'] } };
+    expect(s.pendingChoice).toEqual({
+      id: `tribute-seat-a-${s.log.length}`, seatId: 'seat-a', verb: 'take', reason: { kind: 'ability', owner, abilityId: 'tribute', targetSeatId: 'seat-b' },
+      options: [
+        { id: 'hand', shows: { kind: 'hidden-hand', seatId: 'seat-b', count: 1 }, effects: [{ kind: 'MoveRandomCardEffect', fromZoneId: 'seat-b:hand', toZoneId: 'seat-a:hand' }, next] },
+        ...['b2', 'b3'].map((id) => ({ id, shows: { kind: 'card', card: expect.objectContaining({ instanceId: id }) }, effects: [{ kind: 'MoveCardEffect', cardInstanceId: id, toZoneId: 'seat-a:hand' }, next] })),
+      ],
+    });
+  });
+
   it('Don’t takes and flips nothing', () => {
     const s = decline(hit(cao(base)));
     expect(handIds(s, 'seat-a')).toHaveLength(0);

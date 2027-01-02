@@ -186,29 +186,31 @@ export function findReshuffleLeaks(prev: GameState, next: GameState): string[] {
     .map((id) => `reshuffled card ${id} kept the id it had in the discard pile`);
 }
 
-// The skill ids a General slot holds: its General's, any it gained, and the Form it chose; and any it has lost alone. A Soldier's
+// The skill ids a General slot holds (one its player holds is public, and not the slot's): its General's, any it gained (for this turn too), and the Form it chose; and any it has lost alone. A Soldier's
 // slot still counts the skills of the General it replaced: everyone saw that one before it was removed.
-function slotSkillIds(seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
+function slotSkillIds(state: GameState, seat: Seat, slot: 'main' | 'deputy', registry: ContentRegistry): string[] {
   const general = seat.generals?.[slot];
   if (!general) return [];
   return [
     ...(registry.generals.get(printedGeneralId(general))?.skills.map((s) => s.id) ?? []),
-    ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot).map((g) => g.skillId),
+    ...(seat.gainedSkills ?? []).filter((g) => g.slot === slot && !g.ofPlayer).map((g) => g.skillId),
+    ...(state.turn?.grantedSkills ?? []).filter((g) => g.seatId === seat.id && g.slot === slot).map((g) => g.skillId),
     ...(seat.lostSkills ?? []).filter((l) => l.slot === slot).map((l) => l.skillId),
     ...(seat.forms?.slot === slot && seat.forms.chosen ? [seat.forms.chosen.skillId] : []),
   ];
 }
 
 // Skill ids `viewerSeatId` must not learn: those of other seats' face-down
-// General slots, bar any it can see anyway (its own, or a shown General's).
+// General slots, bar any it can see anyway (its own, a shown General's, or one a player holds).
 export function secretSkillIds(state: GameState, viewerSeatId: string, registry: ContentRegistry): Set<string> {
   const secret = new Set<string>();
   const seen = new Set<string>();
   for (const seat of state.seats) {
+    for (const g of seat.gainedSkills ?? []) if (g.ofPlayer) seen.add(g.skillId);
     for (const slot of ['main', 'deputy'] as const) {
       const general = seat.generals?.[slot];
       if (!general) continue;
-      const ids = slotSkillIds(seat, slot, registry);
+      const ids = slotSkillIds(state, seat, slot, registry);
       ids.forEach((id) => (seat.id === viewerSeatId || general.revealed ? seen : secret).add(id));
     }
   }
@@ -267,6 +269,36 @@ export function findSkillLeaks(state: GameState, view: object, events: readonly 
   return leaks;
 }
 
+// Where `view` and `events` (both as sent to `viewerSeatId`) read 'hidden' for a skill of a General it sees face up: that
+// would tell that a face-down General has the same skill.
+export function findOverMaskedSkills(state: GameState, view: object, events: readonly EngineEvent[], viewerSeatId: string): string[] {
+  // While seats still pick one General each, a pick is shown to nobody else.
+  if (state.generalSelection?.generalsPerSeat === 1) return [];
+  const faceUp = (owner: unknown): boolean => {
+    const { seatId, slot } = (owner ?? {}) as { seatId?: unknown; slot?: unknown };
+    const seat = state.seats.find((s) => s.id === seatId);
+    return (slot === 'main' || slot === 'deputy') && !!seat?.generals?.[slot]?.revealed;
+  };
+  const masked = /(?<![a-z0-9])hidden(?![a-z0-9])/;
+  const leaks: string[] = [];
+  const judge = (v: unknown, path: string): void => {
+    const report = (at: string) => void leaks.push(`${viewerSeatId}: ${at} hides a skill of a face-up General`);
+    // An `acted` key or a use counter.
+    const key = typeof v === 'string' ? /^([^:/]+)[:/](main|deputy)[:/]hidden(?![a-z0-9])/.exec(v) : null;
+    if (key && faceUp({ seatId: key[1], slot: key[2] })) report(path);
+    if (v === null || typeof v !== 'object') return;
+    const o = v as Record<string, unknown> & Partial<Record<'owner' | 'reason' | 'sourceSkill', { owner?: unknown }>>;
+    // Its own skill, or the skill of the owner beside it.
+    if (faceUp(o)) for (const k of ['skillId', 'forAbilityId']) if (o[k] === HIDDEN) report(`${path}.${k}`);
+    if (faceUp(o.owner)) for (const k of ['abilityId', 'conversionId']) if (o[k] === HIDDEN) report(`${path}.${k}`);
+    // The id of a decision or window about it.
+    if (faceUp(o.reason?.owner ?? o.sourceSkill?.owner) && typeof o['id'] === 'string' && masked.test(o['id'])) report(`${path}.id`);
+  };
+  walk(view, judge, 'view');
+  events.forEach((event, i) => walk(event, judge, `log ${event.kind} events[${i}]`));
+  return leaks;
+}
+
 // Where `view` (as sent to `viewerSeatId`) names a Soldier the viewer sees in no slot: the Soldier of a General still to be
 // removed would tell that General's Kingdom and gender.
 export function findSoldierLeaks(state: GameState, view: object, viewerSeatId: string, registry: ContentRegistry): string[] {
@@ -296,7 +328,7 @@ export function findStepLeaks(prev: GameState, next: GameState, registry?: Conte
     const { rng, log, ...view } = redactStateForSeat(next, seat.id);
     const sent = redactEventsForSeat(next, events, seat.id);
     leaks.push(...findViewLeaks(next, view, seat.id));
-    leaks.push(...findEventLeaks(next, sent, seat.id));
+    leaks.push(...findEventLeaks(next, sent, seat.id), ...findOverMaskedSkills(next, view, sent, seat.id));
     if (registry) leaks.push(...findSkillLeaks(next, view, sent, seat.id, registry), ...findSoldierLeaks(next, view, seat.id, registry));
   }
   leaks.push(...findReshuffleLeaks(prev, next));

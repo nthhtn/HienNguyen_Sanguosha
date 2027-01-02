@@ -1,0 +1,27 @@
+{
+  "id": "zang-ba",
+  "name": "Zang Ba",
+  "nameZh": "臧霸",
+  "force": "wei",
+  "title": "Warden of Qing and Xu",
+  "maxHp": 4,
+  "gender": "male",
+  "hpFrom": "manual",
+  "pack": "momentum",
+  "skills": [
+    {
+      "name": "Bar the River",
+      "nameZh": "横江",
+      "text": "Each time you take 1 damage, you may lower the hand limit of the player whose turn it is by 1 until the turn ends. When that turn ends, if they discarded no card in the Discard Phase, you draw 1 card."
+    }
+  ],
+  "synergisticPartners": [
+    "Zhang Liao 张辽"
+  ],
+  "differenceFromNormal": "A new General for Kingdom Wars. Identity has no General like this.",
+  "source": {
+    "url": "https://gltjk.com/sanguosha/rules/",
+    "listedUnder": "wei",
+    "crawledAt": "2026-12-30"
+  }
+}

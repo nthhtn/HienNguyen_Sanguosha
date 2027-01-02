@@ -168,7 +168,9 @@ export interface Seat {
   // Skills gained for the rest of the game. `slot` is the General that gained
   // them: its reveal state governs their use.
   // `payToken`: a seat mark that pays 1 for each use of the skill (God Sima Yi's Promotion: Endurance Tokens).
-  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string }[];
+  // `ofPlayer`: the player holds it, not the General in `slot`, so nothing that happens to a General touches it, and it is
+  // public. Every reader asks `heldByPlayer`; `slot` is then only part of the skill's owner key.
+  gainedSkills?: { slot: 'main' | 'deputy'; skillId: string; payToken?: string; ofPlayer?: true }[];
   // Single skills lost for the rest of the game (LoseSkillEffect), by the General in `slot` that held them, however it did:
   // gaining one again under that General changes nothing. Its other skills stay. Another seat sees which only while that General is face up.
   lostSkills?: { slot: 'main' | 'deputy'; skillId: string }[];
@@ -314,6 +316,14 @@ export interface ChoiceOption {
   disabled?: true;
 }
 
+// Cards used together as one: one of `ids`, hand cards of the barred `colour`, needs one of `freedBy`, a card of another
+// colour, beside it.
+export interface BarredPicks {
+  colour: 'red' | 'black';
+  ids: string[];
+  freedBy: string[];
+}
+
 // A seat picking cards or seats (Axe's 2 cards, Sky Scorcher's extra targets,
 // Serpent Spear's 2 hand cards). Pauses the queue like a response window or a
 // choice, and may be open over a response window (Serpent Spear answering).
@@ -327,6 +337,8 @@ export interface PendingSelection {
   eligibleIds: string[];
   // Picks must share a suit.
   sameSuit?: true;
+  // Cards that may be picked only with one that frees them (picksBarred). For the chooser's eyes: they tell of its hand.
+  barred?: BarredPicks[];
   min: number;
   max: number;
   // What the picks lead to.
@@ -371,6 +383,9 @@ export interface PendingArrangement {
   cardInstanceIds: string[];
   // The cards may only go back on top, in any order (Winning Hearts). Absent otherwise.
   topOnly?: true;
+  // The seat takes exactly this many of the cards into its hand, and the rest goes to the bottom in the order it
+  // likes: nothing stays on top (Quiet Respect). Absent otherwise.
+  take?: number;
 }
 
 export interface CardZone {

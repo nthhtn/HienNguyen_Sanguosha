@@ -123,6 +123,19 @@ describe('pickRandomAction with an arrangement', () => {
   });
 });
 
+describe('pickRandomAction with an arrangement that takes cards', () => {
+  it('takes the first ones and puts the rest at the bottom, as given', () => {
+    const s: GameState = {
+      ...state(),
+      pendingArrangement: {
+        id: 'arr', seatId: 'seat-a', cardInstanceIds: ['t1', 't2', 't3'], take: 2,
+        reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-a', slot: 'main', skillId: 'x' }, abilityId: 'x' },
+      },
+    };
+    expect(pickRandomAction(s, createRng(3), emptyRegistry).action).toEqual({ kind: 'ArrangeCardsAction', seatId: 'seat-a', arrangementId: 'arr', top: [], bottom: ['t3'], taken: ['t1', 't2'] });
+  });
+});
+
 describe('pickRandomAction with a gift of alliance cards', () => {
   it('gives 1 to `max` of the marked cards to one receiver, and the engine takes it', () => {
     const marked = ['m1', 'm2', 'm3', 'm4'].map((id): CardInstance => ({ ...card(id, 'shan'), alliance: true }));

@@ -135,18 +135,26 @@ An add-on pack can also add Generals to the Kingdom Wars deck. Trận (`formatio
 - **Shared rules the Generals brought**, for the next ones to reuse:
   - **`afterSurvivedDamage`** (`shared/survivedDamage.ts`): "When a player takes damage and survives", asked after a rescue too.
   - **`isOfOwnersKingdom`** (`shared/kingdom.ts`): Of the owner's Kingdom, himself included. Check it again after his reveal.
+  - **`groupOnReveal`** (`shared/kingdom.ts`): The group the owner would show, for a skill about other Kingdoms that a face-down General may offer: As `ownGroup`, but an Ambitionist once his Kingdom is full (Pierce the Heart).
+  - **`lastUseOf`, `targetedByCardOfDamage`** (`shared/queries.ts`): The last use of a card, read off the log, and whether a damage is what that card does to a player it was used on, not one it was moved or passed to.
   - **`damageDealtInPlayPhase`, `playPhaseSkipped`** (`shared/playPhase.ts`): Read off the log.
   - **`mayCancelOnlyTarget`** (`shared/cancel.ts`): [Cancelling a card at its only target](rules-engine.md#cancelling-a-card-at-its-only-target).
+  - **`cardFromEach`** (`shared/cardFromEach.ts`): One card from each of several players, taken or discarded, one player at a time (Tribute, Fight to the Death, Extortion). Who is left waits in the step's own data.
+  - **`canBeChained`** (`shared/abilities.ts`): In play, not chained yet, and no `refusesChain` modifier of its own (Iron Armor).
+  - **`competeShift`, `competeAsked`** (`shared/compete.ts`): A skill that changes its owner's Compete number, and both shown cards while it decides, for the app's words and the bots (Eagle's Flight).
+  - **`shaBarsReveals`** (`cards/sha.ts`): Whether a Sha keeps its targets from revealing a General, for a skill that asks before the Sha's own block is set (Passion).
+  - **`handCardBarred`, `colourBarredFlag`** (engine, `rules/barredCards.ts`): A colour of hand cards a seat cannot use or play this turn (Sneak Attack). A card or skill that uses a hand card outside the play, answer and conversion actions must ask `handCardBarred` itself.
+  - **`PendingArrangement.take`** (engine): The seat takes exactly this many of the cards and the rest goes to the bottom (Quiet Respect). `ArrangeCardsAction.taken` names them, and the log says only how many.
   - **`choiceOf` with `look`** (`shared/skills.ts`): [A private look](rules-engine.md#private-looks).
 - **Tags.** `skillTraits` turns the flags into the tags Main-Only, Deputy-Only, Formation Skill and Lord Skill.
 - **Bots.** `slotValues` in a `DeckTable` (`projects/bots/src/lib/general-values.ts`) gives a General another value in one slot.
 - **Whole games.** Two specs of `projects/sim/src`:
   - **`formation.spec.ts`** plays seeded games with 24 stand-in Generals beside the real ones, and requires calls, joins, refusals, sieges and a paid half HP to happen.
-  - **`kingdomWars.spec.ts`** seats each of the 8 in every slot its skills need until each skill has worked, and all 8 at one table.
+  - **`kingdomWars.spec.ts`** seats each pack's 8 in every slot their skills need until each skill has worked, and all 8 at one table. A skill that needs a neighbour gets an `ally` in its row (Arrowhead).
 
 ### Soldiers and removing a General
 
-The Thế pack (`momentum`) removes Generals. What it does in play is in [the rules engine](rules-engine.md#removing-a-general). Spec: [Thế (Momentum) pack](../superpowers/specs/2026-12-30-momentum-pack-design.md).
+The Thế pack (`momentum`) is the second: 8 Generals, two per Kingdom, and no card of its own yet. It removes Generals. What that does in play is in [the rules engine](rules-engine.md#removing-a-general). Spec: [Thế (Momentum) pack](../superpowers/specs/2026-12-30-momentum-pack-design.md).
 
 - **Soldiers.** `SOLDIERS` ([soldiers.ts](../../projects/content/src/lib/soldiers.ts)) holds 8 `GeneralDefinition`s marked `soldier`, one for each Kingdom and gender.
   - They have no skills, no data file and 0 HP. Code that shows a Soldier's 0 HP forgot `printedGeneralId`.
@@ -156,9 +164,17 @@ The Thế pack (`momentum`) removes Generals. What it does in play is in [the ru
 - **`removeGeneral(state, seatId, slot, abilityId?)`** (`shared/removal.ts`) is the one way for a skill to remove a General.
   - Queue what it returns. It is empty when there is nothing to remove: A Lord, a Soldier, an empty place or a player out of play.
   - `abilityId` names the skill in the Action History.
+- **After the removal.** Brutality (`generals/kingdom-wars-qun.ts`) is the first skill to use it. A gain that follows waits as a step that checks its owner is alive, as losing Zhou Tai's cards can kill.
+- **Skills gained in play that no General prints.** Collapse, from Brutality, is the first:
+  - It is a `SkillDefinition` exported by its force file and listed in `GAINED_ONLY_SKILLS` (`generals/gainedSkills.ts`), beside the modes' own skills. `ContentRegistry.skills` and the skill's tags read that list.
+  - Its name and text are in `MODE_SKILL_NAMES` and `MODE_SKILL_TEXTS` (`display.ts`), and in `modeSkillNames` and `modeSkillTexts` of the Vietnamese `prose.json`.
+  - Its id goes in `VARIANTS_WITHOUT_BASE` when Identity has another skill of that name. It has no entry in `skill-danger.json`.
+  - **Held by the player.** Bold Resolve, from Save the Heir, is gained with `ofPlayer`, so it stays whatever becomes of the Generals ([event-chain.md](event-chain.md)). A list of gained skills reads `gainedByGeneral` or `playerSkillLines` (`seatSkills.ts`), never `gainedSkills` itself, so that it stands under "Skills of the Player" and not under a General.
+- **A skill that removes its own General.** Save the Heir (`generals/kingdom-wars-shu.ts`): What follows the removal is direct effects, as a step would be dropped.
+- **The first card of a Play Phase.** `isFirstUseOfPlayPhase` (`shared/playPhase.ts`) reads the log. A Sha played as an answer and a Recast are no uses.
 - **`keepsCards`.** A skill that stores cards must name their place, `'stash'` or `'pile'`. Without it the cards stay behind when its General is removed. Military Farm, Yu Ji's Illusions and Refusing Death have it.
 - **Modes.** A mode with removals must list `generalRemovedTrigger`, or stored cards and Zhou Tai's dying round are never settled.
-- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
+- **Whole games.** `momentum.spec.ts` in `projects/sim/src` plays seeded games with 24 stand-in Generals, beside the real ones, that remove others and themselves. It requires every kind of removal and a later rounding draw to happen. `findSoldierLeaks` (`leaks.ts`) fails it when a player's view names a Soldier who is in no place that player can see.
 
 ### Adding a Lord General
 
@@ -291,6 +307,7 @@ conversions) and adds:
 | `onStep` | The skill's own multi-move resolution |
 | `onJudged` | Reading a judgment the skill asked for |
 | `spareGenerals`, `afterDeath` | The two special cases Incarnation and Heartbroken need |
+| `afterRemoval` | Acts once more after its General was removed (Gentlewoman) |
 
 Most skills are written with the helpers in
 [shared/skills.ts](../../projects/content/src/lib/shared/skills.ts) so they all
@@ -317,6 +334,8 @@ reference example:
 - `compete-user` opens the target's pick.
 - `compete-target` shows and discards both cards and queues the owning skill's
   result step with `won` set.
+- `compete-shown` comes between the two when a side may change its number
+  ([Competing](event-chain.md)).
 - Heaven's Justice, Rouse the Tiger and Intense Edge each supply only their own
   result step.
 - The same pattern drives Bewilder's doubt round and Sha's dodge steps.
@@ -342,7 +361,7 @@ A mode is a `GameModeDefinition`: `setup`, `checkWinCondition`, `triggers`,
 - **Shared triggers.** The Draw Phase, Judgment Phase, dying round and elimination triggers both modes use live in
   [commonTriggers.ts](../../projects/content/src/lib/modes/commonTriggers.ts).
 - **Lookup.** [modes/index.ts](../../projects/content/src/lib/modes/index.ts) holds `MODES` and `modeById(id)`, which throws for an unknown id. A new mode adds one entry there.
-- **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills`, `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
+- **Mode skills.** A mode can own skills no General holds (Landlord's Soar and Domineer): They live in `ContentRegistry.skills` (built from `GAINED_ONLY_SKILLS`), `findSkill` finds them after the General skills, and the mode grants them with `GainSkillEffect`.
 - **Hulao Gate.** The fourth mode, in [hulaoGate.ts](../../projects/content/src/lib/modes/hulaoGate.ts) and `hulaoGateSkills.ts`: A fixed Lü Bu (role `lubu`) against three Allies. Spec: [Hulao Gate design](../superpowers/specs/2026-12-21-hulao-gate-mode-design.md).
   - **Flip.** Lü Bu turns into the Enraged God of War at 4 HP or less: The mode marks him `hulao-gate:enraged` and resets his HP with `TransformSeatEffect`, which logs one public `SeatTransformedEvent` so the board shows the new form at its own beat.
   - **Allies.** An Ally who dies unsaved retreats (`onUnsavedDeath` returns `RetreatSeatEffect`) and later regroups, so only Lü Bu's death or a full Retreat ends the game.
@@ -413,7 +432,7 @@ Small optional fields, each absent unless a skill sets it, so stored games hash 
 - **`HealEffect.source`.** The seat that heals another seat, set by the code that heals (Peach Garden, Green Vesicle, Marriage, Lament, Amend); read by Fa Zheng's Grudge. A dying-round Peach is read from the log instead.
 - **`PendingArrangement.topOnly`.** The cards may only go back on top of the draw pile (Winning Hearts); `validateArrangement` rejects a bottom placement, and the Arrange dialog hides it.
 - **`SkillTrigger.afterSkills`.** A mode trigger that resolves after the Generals' skills for the same point; the Identity Rebel bounty and the Lord's penalty set it, so Bottomless Tears acts before them.
-- **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack).
+- **`SkillTrigger.beforeSkills`.** The mirror of `afterSkills`: A skill's or a worn card's trigger that resolves ahead of every other skill and worn card at its point, behind the mode's (Dragon Phoenix's taken card, from the Trận pack; Pierce the Heart, from the Thế pack, so that no skill or worn card of the target lowers or moves the damage first).
 - **`AbilityModifiers.cannotUseAsSelf`.** Card ids the owner cannot use as themselves (Forbid Drink: Wine), read by the Wine card's own play and answer checks.
 - **Ambush flags.** A turn flag naming the opponent (`ambushFlagOf`), read by the Sha target distance, the armor-ignore test and the Sha play limit; plays at the opponent are tallied under `AMBUSH_PLAYS`.
 - **`wouldStop` for the user.** Bots read a trigger's `stops` hook for the user's own seat too (Speechless wastes the Tools he uses).

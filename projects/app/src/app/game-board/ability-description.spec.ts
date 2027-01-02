@@ -33,6 +33,20 @@ const ask = (abilityId: string, targetSeatId?: string): PendingChoice => ({
 const asked: Action[] = ['use', 'decline'].map((optionId) => ({ kind: 'ChooseOptionAction', seatId: 'seat-0', choiceId: 'ask', optionId }));
 
 describe('describeAsk', () => {
+  it("Eagle's Flight: the ask shows both Compete cards, and what an earlier change made of the other", () => {
+    const eagle = { kind: 'general' as const, seatId: 'seat-0', slot: 'main' as const, skillId: 'kingdomWars:eagles-flight' };
+    const competing = { kind: 'general' as const, seatId: 'seat-1', slot: 'main' as const, skillId: 'heavens-justice' };
+    const at = (ranks?: { user: number; target: number }): GameState => {
+      const next = { kind: 'SkillStepEffect' as const, owner: competing, step: 'compete-shown', data: { target: 'seat-0', userCard: 'p1', targetCard: 's2', asked: ['seat-0'], ...(ranks ? { ranks } : {}) } };
+      const choice = ask('kingdomWars:eagles-flight', 'seat-1');
+      const s = state({ pendingChoice: { ...choice, reason: { kind: 'ability', owner: eagle, abilityId: eagle.skillId, targetSeatId: 'seat-1' }, options: choice.options.map((o) => (o.id === 'decline' ? { ...o, effects: [next] } : o)) } });
+      return { ...s, log: [{ kind: 'CardShownEvent', seatId: 'seat-1', card: peach }, { kind: 'CardShownEvent', seatId: 'seat-0', card: sha }] };
+    };
+    expect(describeAsk(at(), 'seat-0', asked)).toMatchObject({ title: "Eagle's Flight", hint: "Your card: 7 ♠. Seat 1's card: 3 ♥. Raise or lower the number of your card by 3" });
+    expect(describeAsk(at({ user: 6, target: 7 }), 'seat-0', asked)).toMatchObject({ hint: "Your card: 7 ♠. Seat 1's card: 6 ♥. Raise or lower the number of your card by 3" });
+    expect(describeAsk(at(), 'seat-0', asked, makeTranslator(vi, 'vi'))).toMatchObject({ title: 'Ưng dương', hint: 'Lá của bạn: 7 ♠. Lá của Người chơi 1: 3 ♥. Tăng hoặc giảm 3 số của lá bài của bạn' });
+  });
+
   it('Dragon Phoenix: the ask names the target, and its target picks with the usual words', () => {
     const phoenix = 'dragon-phoenix';
     expect(describeAsk(state({ pendingChoice: ask(phoenix, 'seat-1') }), 'seat-0', asked)).toMatchObject({ title: 'Dragon Phoenix', hint: 'Make Seat 1 discard a card?' });
@@ -145,6 +159,11 @@ describe('describeSelection', () => {
     expect(describe2(sel)!.title).toBe('Amass');
   });
 
+  it('passes on the picks the engine refuses', () => {
+    const barred = [{ colour: 'red' as const, ids: ['p1'], freedBy: ['s2'] }];
+    expect(describe2(selection('serpent-spear', { eligibleIds: ['p1', 's2'], barred }))!.barred).toEqual(barred);
+  });
+
   it('Axe: choose 2 cards to discard, shown face up, with Cancel', () => {
     expect(describe2(selection('axe', { eligibleIds: ['p1', 's2'] }))).toEqual({
       title: 'Axe', prompt: 'Choose 2 cards to discard', confirmLabel: 'Discard', cancelLabel: 'Cancel', min: 2, max: 2,
@@ -249,6 +268,19 @@ describe('describeArrangement', () => {
     });
     expect(describeArrangement(s, 'seat-1', [])).toBeNull();
   });
+
+  it('says how many cards to take, and with nothing left over says no more', () => {
+    const s = state();
+    const taking: Action = { ...template, taken: [] };
+    s.zones = [...s.zones, { id: 'drawPile', kind: 'drawPile', cards: [sha, peach] }];
+    const reason = { kind: 'ability' as const, owner: { ...owner, skillId: 'kingdomWars:quiet-respect' }, abilityId: 'kingdomWars:quiet-respect' };
+    s.pendingArrangement = { id: 'arr', seatId: 'seat-0', reason, cardInstanceIds: ['s2', 'p1'], take: 1 };
+    expect(describeArrangement(s, 'seat-0', [taking])).toEqual({
+      title: 'Quiet Respect', prompt: 'Take 1 card. The others go to the bottom of the draw pile.', cards: [sha, peach], template: taking, take: 1,
+    });
+    s.pendingArrangement = { ...s.pendingArrangement, take: 2 };
+    expect(describeArrangement(s, 'seat-0', [taking])!.prompt).toBe('Take 2 cards.');
+  });
 });
 
 it('an ask of a removed General’s skill still shows that General', () => {
@@ -263,4 +295,22 @@ it('an ask of a removed General’s skill still shows that General', () => {
     hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
   }];
   expect(describeAsk({ ...state({ pendingChoice }), seats }, 'seat-0', asked)).toMatchObject({ generalId: 'kingdomWars:zhang-liao' });
+});
+
+it.each([
+  ['en', englishTranslator, 'Bold Resolve', 'Take back Slash?'],
+  ['vi', makeTranslator(vi, 'vi'), 'Dũng quyết', 'Lấy lại Sát?'],
+] as const)('an ask of a skill the player holds names no General, and asks about the card (%s)', (_locale, tr, title, prompt) => {
+  const pendingChoice: PendingChoice = {
+    id: 'ask', seatId: 'seat-0', verb: 'use',
+    reason: { kind: 'ability', owner: { kind: 'general', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:bold-resolve' }, abilityId: 'kingdomWars:bold-resolve', targetSeatId: 'seat-0', cardId: 'sha' },
+    options: [{ id: 'use', shows: { kind: 'use' }, effects: [] }, { id: 'decline', shows: { kind: 'decline' }, effects: [] }],
+  };
+  const seats: GameState['seats'] = [{
+    id: 'seat-0', index: 0, kingdom: 'Wei', combinedHp: 3, maxCombinedHp: 3, eliminated: false,
+    generals: { main: { generalDefinitionId: 'guan-yu', revealed: false }, deputy: { generalDefinitionId: 'zhang-fei', revealed: false } },
+    gainedSkills: [{ slot: 'main', skillId: 'kingdomWars:bold-resolve', ofPlayer: true }],
+    hand: { zoneId: 'seat-0:hand' }, equipped: { zoneId: 'seat-0:equip' }, judgment: { zoneId: 'seat-0:judgment' },
+  }];
+  expect(describeAsk({ ...state({ pendingChoice }), seats }, 'seat-0', asked, tr)).toMatchObject({ generalId: null, title, prompt, hint: null });
 });

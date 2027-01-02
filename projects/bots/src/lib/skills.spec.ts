@@ -1,6 +1,7 @@
 import type { Action, CardInstance, Effect, GameState, PendingChoice, PendingSelection } from 'engine';
-import { advanceToDecision, getLegalActions } from 'engine';
-import { fillPick, weakestFirst } from './helpers';
+import { advanceToDecision, colourBarredFlag, getLegalActions } from 'engine';
+import { playableSha } from './exposure';
+import { fillPick, fillSelection, leastUseful, weakestFirst } from './helpers';
 import { conversionSpare, pickActiveSkill } from './skills';
 import { registry, ctx, card, table, actor, decide, act, general, asking, picked, useSkill } from './testing';
 
@@ -173,6 +174,14 @@ describe('Devil', () => {
       then: { kind: 'replace-judgment', judgment: (shown('seat-a') as Extract<Effect, { kind: 'JudgmentShownEffect' }>).judgment, owner: general('seat-a', 'devil'), abilityId: 'devil' }, onCancel: [],
     };
     expect(picked(decide({ ...table({ 'seat-a:hand': hand }), pendingSelection: selection }))).toEqual(['h']);
+  });
+
+  it('counts no hand card that is barred this turn', () => {
+    const answer = (flags: Record<string, boolean>) => {
+      const s = asking(table({ 'seat-a:hand': hand, processing: [card('j', 'sha', 'club', 9)] }), 'devil', 'seat-a', [shown('seat-a')]);
+      return picked(decide({ ...s, turn: { ...s.turn, flags } }));
+    };
+    expect([answer({}), answer({ [colourBarredFlag('seat-a', 'red')]: true })]).toEqual(['use', 'decline']);
   });
 
   it('swaps a Starvation judgment that would land on an ally, with a club', () => {
@@ -1064,5 +1073,291 @@ describe('Kingdom Wars Cao Hong, Guardian Aid', () => {
     const cards = [card('e1', 'crossbow'), card('e2', 'black-shield')].map((c) => ({ id: c.instanceId, shows: { kind: 'card' as const, card: c }, effects: [] }));
     const choice: PendingChoice = { id: 'p', seatId: 'seat-a', verb: 'discard', reason: { kind: 'ability', owner: general('seat-a', id), abilityId: id, targetSeatId: 'seat-b' }, options: cards };
     expect(picked(decide({ ...s, pendingChoice: choice }))).toBe('e1');
+  });
+});
+
+describe('Kingdom Wars Li Dian', () => {
+  const respect = 'kingdomWars:quiet-respect';
+  const grudges = 'kingdomWars:forget-grudges';
+  const hand = (n: number, of: string) => Array.from({ length: n }, (_, i) => card(`${of}${i}`, 'shan'));
+
+  it('always uses Quiet Respect, and takes the 2 cards it values most', () => {
+    const s = table({ drawPile: [card('l', 'lightning'), card('s', 'sha'), card('p', 'peach', 'heart'), card('d', 'shan', 'diamond'), card('x', 'sha')] });
+    expect(picked(decide(asking(s, respect)))).toBe('use');
+    const owner = general('seat-a', respect);
+    const looking: GameState = { ...s, pendingArrangement: { id: 'a', seatId: 'seat-a', reason: { kind: 'ability', owner, abilityId: respect }, cardInstanceIds: ['l', 's', 'p', 'd'], take: 2 } };
+    const action = decide(looking);
+    if (action.kind !== 'ArrangeCardsAction') throw new Error(action.kind);
+    expect([[...action.taken!].sort(), action.top, [...action.bottom].sort()]).toEqual([['d', 'p'], [], ['l', 's']]);
+    expect(act(looking, action).zones.find((z) => z.id === 'seat-a:hand')!.cards).toHaveLength(2);
+  });
+
+  it('uses Forget Grudges with an ally always, with a foe only when it holds fewer cards', () => {
+    const asked = (mine: number, theirs: number, kingdom: 'Wei' | 'Shu') =>
+      picked(decide(asking(table({ 'seat-a:hand': hand(mine, 'a'), 'seat-b:hand': hand(theirs, 'b') }, { kingdoms: { 'seat-b': kingdom, 'seat-c': 'Wu', 'seat-d': 'Qun' } }), grudges, 'seat-b')));
+    expect([asked(5, 0, 'Wei'), asked(0, 5, 'Wei')]).toEqual(['use', 'use']);
+    expect([asked(1, 3, 'Shu'), asked(3, 3, 'Shu'), asked(4, 1, 'Shu')]).toEqual(['use', 'decline', 'decline']);
+  });
+});
+
+describe('Kingdom Wars Zang Ba', () => {
+  it('uses Bar the River on a foe always, never on an ally or itself', () => {
+    const asked = (target: string, kingdom: 'Wei' | 'Shu' = 'Shu') =>
+      picked(decide(asking(table({}, { kingdoms: { 'seat-b': kingdom, 'seat-c': 'Wu', 'seat-d': 'Qun' } }), 'kingdomWars:bar-the-river', target)));
+    expect([asked('seat-b'), asked('seat-b', 'Wei'), asked('seat-a')]).toEqual(['use', 'decline', 'decline']);
+  });
+});
+
+describe('Kingdom Wars Chen Wu and Dong Xi', () => {
+  const shackles = 'kingdomWars:shared-shackles';
+  const fight = 'kingdomWars:fight-to-the-death';
+  const at = (cards: Record<string, CardInstance[]> = {}, o: Parameters<typeof table>[1] = {}, chained: string[] = []): GameState => {
+    const s = table(cards, { generals: { 'seat-a': ['kingdomWars:chen-wu-and-dong-xi', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': 'Wu', 'seat-c': 'Shu', 'seat-d': 'Qun' }, ...o });
+    return { ...s, seats: s.seats.map((x) => (chained.includes(x.id) ? { ...x, chained: true as const } : x)) };
+  };
+  const uses = (s: GameState) => {
+    const a = decide(s);
+    return a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === shackles;
+  };
+
+  it('uses Shared Shackles on the weakest foe, never on an ally', () => {
+    expect(uses(at())).toBe(true);
+    const s = useSkill(at({}, { hp: { 'seat-b': 1, 'seat-d': 2 } }), shackles);
+    expect(picked(decide(s))).toEqual(['seat-d']);
+    expect(uses(at({}, {}, ['seat-c', 'seat-d']))).toBe(false);
+    // The last foe cannot be chained: Wu is the only big Kingdom, and he wears Iron Armor.
+    expect(uses(at({ 'seat-c:equip': [card('ia', 'iron-armor')] }, {}, ['seat-d']))).toBe(false);
+  });
+
+  it('uses Fight to the Death only when more foes than allies would lose a card', () => {
+    const hand = (id: string) => ({ [`${id}:hand`]: [card(`${id}1`, 'shan')] });
+    const asked = (chained: string[], holding = ['seat-a', 'seat-b', 'seat-c', 'seat-d']) => picked(decide(asking(at(Object.assign({}, ...holding.map(hand)), {}, ['seat-a', ...chained]), fight)));
+    expect([asked(['seat-c']), asked(['seat-b', 'seat-c', 'seat-d'])]).toEqual(['use', 'use']);
+    expect([asked([]), asked(['seat-b']), asked(['seat-b', 'seat-c'])]).toEqual(['decline', 'decline', 'decline']);
+    expect(asked(['seat-c'], ['seat-a', 'seat-b'])).toBe('decline');
+  });
+
+  it('discards its own least useful card, a foe’s best worn card and what an ally misses least', () => {
+    const cards = { 'seat-a:hand': [card('a1', 'peach', 'heart'), card('a2', 'lightning')], 'seat-b:hand': [card('b1', 'shan')], 'seat-b:equip': [card('b2', 'crossbow')], 'seat-c:hand': [card('c1', 'shan')], 'seat-c:equip': [card('c2', 'crossbow')], 'seat-d:hand': [card('d1', 'shan')] };
+    const owner = general('seat-a', fight);
+    const start: Effect = { kind: 'SkillStepEffect', owner, step: 'start', data: {} };
+    let s = advanceToDecision({ ...at(cards, {}, ['seat-a', 'seat-b', 'seat-c', 'seat-d']), resolutionQueue: [start] }, ctx).state;
+    expect(picked(decide(s))).toEqual(['a2']);
+    s = act(s, decide(s));
+    expect([(s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(s))]).toEqual(['seat-b', 'hand']);
+    s = act(s, decide(s));
+    expect([(s.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(s))]).toEqual(['seat-c', 'c2']);
+  });
+});
+
+describe('Kingdom Wars Dong Zhuo', () => {
+  const extortion = 'kingdomWars:extortion';
+  const collapse = 'kingdomWars:collapse';
+  const at = (cards: Record<string, CardInstance[]> = {}, o: Parameters<typeof table>[1] = {}): GameState =>
+    table(cards, { generals: { 'seat-a': ['kingdomWars:dong-zhuo', 'filler-meng-huo'] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Shu', 'seat-d': 'Wei' }, ...o });
+  const holding = (letters: string) => Object.fromEntries([...letters].map((x) => [`seat-${x}:hand`, [card(`${x}1`, 'shan')]]));
+  const drawing = (count = 2): Effect[] => [{ kind: 'DrawPhaseEffect', seatId: 'seat-a', count }];
+
+  it('uses Extortion when it brings more than the draw and foes lose more than allies', () => {
+    const asked = (letters: string, count = 2, o: Parameters<typeof table>[1] = {}) => picked(decide(asking(at(holding(letters), o), extortion, undefined, drawing(count))));
+    expect([asked('bcd'), asked('bcd', 3), asked('cd'), asked('bc')]).toEqual(['use', 'decline', 'decline', 'decline']);
+    // Two allies and one foe.
+    expect(asked('bcd', 2, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Wei' } })).toBe('decline');
+    // An ally rid of a delayed Tool loses nothing.
+    const relieved = at({ ...holding('d'), 'seat-b:judgment': [card('b2', 'capture')], 'seat-c:judgment': [card('c2', 'lightning')] }, { kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Qun', 'seat-c': 'Qun', 'seat-d': 'Wei' } });
+    expect(picked(decide(asking(relieved, extortion, undefined, drawing(1))))).toBe('use');
+    // So does a foe: one with nothing else gains by it, though the card itself counts.
+    const jailed = (cards: Record<string, CardInstance[]>) => picked(decide(asking(at({ ...holding('b'), ...cards, 'seat-d:judgment': [card('d2', 'capture')] }), extortion, undefined, drawing(1))));
+    expect([jailed({}), jailed(holding('c')), jailed(holding('d')), jailed(holding('cd'))]).toEqual(['decline', 'decline', 'decline', 'use']);
+  });
+
+  it('takes a foe’s best worn card, and an ally’s delayed Tool or what it misses least', () => {
+    const cards = { 'seat-b:hand': [card('b1', 'shan')], 'seat-b:equip': [card('b2', 'crossbow')], 'seat-b:judgment': [card('b3', 'capture')], 'seat-c:hand': [card('c1', 'shan')], 'seat-c:equip': [card('c2', 'crossbow')], 'seat-c:judgment': [card('c3', 'capture')] };
+    const take = (c: Record<string, CardInstance[]>) => advanceToDecision({ ...at(c), phase: 'Draw', resolutionQueue: [{ kind: 'SkillStepEffect', owner: general('seat-a', extortion), step: 'start', data: {} }] }, ctx).state;
+    const first = take(cards);
+    expect([(first.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(first))]).toEqual(['seat-b', 'b3']);
+    const second = act(first, decide(first));
+    expect([(second.pendingChoice!.reason as { targetSeatId?: string }).targetSeatId, picked(decide(second))]).toEqual(['seat-c', 'c2']);
+    expect(picked(decide(take({ ...cards, 'seat-b:judgment': [] })))).toBe('hand');
+  });
+
+  it('for Collapse lowers max HP while hurt, else loses HP as long as it stays above 1', () => {
+    const price = (hp: number, max: number): string => {
+      const s = at({}, { hp: { 'seat-a': hp }, maxHp: { 'seat-a': max } });
+      const options = ['lose-hp', 'reduce-max-hp'].map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] }));
+      return picked(decide({ ...s, pendingChoice: { id: 'p', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-a', collapse), abilityId: collapse }, options } })) as string;
+    };
+    expect([price(7, 7), price(3, 3), price(6, 7), price(2, 2), price(1, 2)]).toEqual(['lose-hp', 'lose-hp', 'reduce-max-hp', 'reduce-max-hp', 'reduce-max-hp']);
+  });
+});
+
+describe('Kingdom Wars Zhang Ren', () => {
+  const pierce = 'kingdomWars:pierce-the-heart';
+  const arrowhead = 'kingdomWars:arrowhead';
+  const bow = [card('e1', 'crossbow')];
+  const at = (deputy: string, cards: Record<string, CardInstance[]> = {}, hp = 4): GameState =>
+    table(cards, { generals: { 'seat-a': ['kingdomWars:zhang-ren', 'filler-meng-huo'], 'seat-b': ['filler-xu-huang', deputy] }, kingdoms: { 'seat-a': 'Qun', 'seat-b': 'Wu', 'seat-c': 'Shu', 'seat-d': 'Wei' }, hp: { 'seat-b': hp } });
+  const damage = (amount: number): Effect[] => [{ kind: 'DamageEffect', damage: { source: { kind: 'seat', seatId: 'seat-a' }, target: { kind: 'seat', seatId: 'seat-b' }, amount, nature: 'normal' } }];
+  const asked = (s: GameState, amount = 1) => picked(decide(asking(s, pierce, 'seat-b', damage(amount))));
+  const STRONG = 'kingdomWars:lu-meng';
+  const WEAK = 'filler-dong-zhuo'; // no skills
+
+  it('pierces when the Deputy or the Equipment is worth more than the damage', () => {
+    expect([asked(at('kingdomWars:zhou-yu')), asked(at(WEAK))]).toEqual(['use', 'decline']);
+    expect(asked(at('kingdomWars:zhou-yu'), 3)).toBe('decline');
+    // The target pays the cheaper price: 1 HP and its one worn card, against 2 damage.
+    expect([asked(at('kingdomWars:zhou-yu', { 'seat-b:equip': bow })), asked(at('kingdomWars:zhou-yu', { 'seat-b:equip': bow }), 2)]).toEqual(['use', 'decline']);
+    // A face-down Deputy is worth an average one.
+    const down = at(WEAK);
+    down.seats[1].generals!.deputy!.revealed = false;
+    expect(asked(down)).toBe('use');
+  });
+
+  it('never when the damage would kill', () => {
+    expect([asked(at('kingdomWars:zhou-yu', {}, 1)), asked(at('kingdomWars:zhou-yu', {}, 2))]).toEqual(['decline', 'use']);
+    expect(asked(at(STRONG, {}, 2), 2)).toBe('decline');
+  });
+
+  it('chosen against, keeps the Deputy only with HP to spare', () => {
+    const choosing = (hp: number) => {
+      const s = table({ 'seat-a:equip': bow }, { hp: { 'seat-a': hp } });
+      const options = ['pierced-discard', 'pierced-remove'].map((id) => ({ id, shows: { kind: 'label' as const, text: id }, effects: [] }));
+      return picked(decide({ ...s, pendingChoice: { id: 'p', seatId: 'seat-a', verb: 'pick', reason: { kind: 'ability', owner: general('seat-b', pierce), abilityId: pierce, targetSeatId: 'seat-a' }, options } }));
+    };
+    expect([choosing(4), choosing(3), choosing(2), choosing(1)]).toEqual(['pierced-discard', 'pierced-discard', 'pierced-remove', 'pierced-remove']);
+  });
+
+  it('besieged, gives up the worn card it values least', () => {
+    const s = table({ 'seat-a:equip': [card('e1', 'eight-trigrams'), card('e2', 'crossbow')] });
+    const selection: PendingSelection = { id: 'p', seatId: 'seat-a', reason: { kind: 'ability', owner: general('seat-b', arrowhead), abilityId: arrowhead }, of: 'cards', eligibleIds: ['e1', 'e2'], min: 1, max: 1, then: { kind: 'discard' } };
+    const pick = picked(decide({ ...s, pendingSelection: selection })) as string[];
+    expect(pick).toEqual(leastUseful(s, registry, ['e1', 'e2']).slice(0, 1));
+  });
+});
+
+describe('Kingdom Wars Sun Ce', () => {
+  const eagle = 'kingdomWars:eagles-flight';
+  it('always draws with Passion and uses Fallen Soul', () => {
+    for (const id of ['kingdomWars:passion', 'kingdomWars:fallen-soul']) expect(picked(decide(asking(table(), id)))).toBe('use');
+  });
+
+  // seat-a has Eagle's Flight and `mine`; seat-b has Heaven's Justice and `theirs`, and competes unless `byMe`.
+  const competing = (mine: number, theirs: number, o: { byMe?: boolean; ally?: boolean; hidden?: boolean } = {}): GameState => {
+    const CI = 'kingdomWars:taishi-ci';
+    const user = o.byMe ? 'seat-a' : 'seat-b';
+    let s = table(
+      { 'seat-a:hand': [card('x', 'shan', 'spade', mine)], 'seat-b:hand': [card('y', 'shan', 'spade', theirs)] },
+      { owner: user, generals: { 'seat-a': o.byMe ? [CI, 'kingdomWars:sun-ce'] : ['kingdomWars:sun-ce', 'filler-meng-huo'], 'seat-b': o.byMe ? ['filler-xu-huang', 'filler-dong-zhuo'] : [CI, 'filler-dong-zhuo'] }, kingdoms: { 'seat-a': 'Wu', 'seat-b': o.ally ? 'Wu' : 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } }
+    );
+    const pick = (ids: string[]) => { s = act(s, { kind: 'SelectAction', seatId: s.pendingSelection!.seatId, selectionId: s.pendingSelection!.id, ids }); };
+    if (o.hidden) s.seats[0].generals!.main.revealed = false;
+    const use = getLegalActions(s, user, registry).find((a) => a.kind === 'UseSkillAction' && a.owner.kind === 'general' && a.owner.skillId === 'heavens-justice')!;
+    s = act(s, use);
+    if (s.pendingSelection?.of === 'seats') pick([o.byMe ? 'seat-b' : 'seat-a']);
+    pick([o.byMe ? 'x' : 'y']);
+    pick([o.byMe ? 'y' : 'x']);
+    expect(s.pendingChoice).toMatchObject({ seatId: 'seat-a', verb: 'use', reason: { abilityId: eagle } });
+    return s;
+  };
+  const chosen = (s: GameState) => {
+    const first = decide(s);
+    return picked(first) === 'use' ? picked(decide(act(s, first))) : 'decline';
+  };
+
+  it('changes its Compete number only when 3 more, or 3 less, gives the result it wants', () => {
+    // As the target it wins a tie; as the user it needs more.
+    expect([[7, 10], [6, 10], [10, 7], [7, 7]].map(([m, t]) => chosen(competing(m, t)))).toEqual(['rank-up', 'decline', 'decline', 'decline']);
+    expect([[8, 10], [7, 10], [7, 7], [11, 10]].map(([m, t]) => chosen(competing(m, t, { byMe: true })))).toEqual(['rank-up', 'decline', 'rank-up', 'decline']);
+    // Up to 13, no further.
+    expect([chosen(competing(12, 13, { byMe: true })), chosen(competing(12, 13))]).toEqual(['decline', 'rank-up']);
+  });
+
+  it('lets an ally who competes with it win', () => {
+    expect([chosen(competing(9, 8, { ally: true })), chosen(competing(7, 10, { ally: true })), chosen(competing(12, 8, { ally: true }))]).toEqual(['rank-down', 'decline', 'decline']);
+  });
+
+  it('decides the same while face down', () => {
+    expect([chosen(competing(7, 10, { hidden: true })), chosen(competing(6, 10, { hidden: true }))]).toEqual(['rank-up', 'decline']);
+  });
+});
+
+describe('Kingdom Wars Ma Dai', () => {
+  const sneak = 'kingdomWars:sneak-attack';
+  const DAI = 'kingdomWars:ma-dai';
+  const picking = (eligibleIds: string[], o: Parameters<typeof table>[1] = {}, cards: Record<string, CardInstance[]> = {}): GameState => {
+    const owner = general('seat-a', sneak);
+    return {
+      ...table(cards, { generals: { 'seat-a': [DAI, 'filler-meng-huo'] }, ...o }),
+      pendingSelection: { id: 'p', seatId: 'seat-a', reason: { kind: 'ability', owner, abilityId: sneak }, of: 'seats', eligibleIds, min: 1, max: 1, then: { kind: 'skill-step', step: { kind: 'SkillStepEffect', owner, step: 'picked', data: { colour: 'red' } } } },
+    };
+  };
+  const target = (s: GameState) => (decide(s) as Extract<Action, { kind: 'SelectAction' }>).ids;
+
+  it('always judges, and bars the foe it would attack first', () => {
+    expect(picked(decide(asking(table({}, { generals: { 'seat-a': [DAI, 'filler-meng-huo'] } }), sneak)))).toBe('use');
+    const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Wei' } as const;
+    expect(target(picking(['seat-b', 'seat-c', 'seat-d'], { kingdoms, hp: { 'seat-d': 1 } }))).toEqual(['seat-d']);
+  });
+
+  it('with only allies near it takes the one with the fewest hand cards', () => {
+    const kingdoms = { 'seat-a': 'Shu', 'seat-b': 'Shu', 'seat-c': 'Wei', 'seat-d': 'Shu' } as const;
+    expect(target(picking(['seat-b', 'seat-d'], { kingdoms }, { 'seat-b:hand': [card('x', 'shan'), card('y', 'shan')], 'seat-d:hand': [card('z', 'shan')] }))).toEqual(['seat-d']);
+  });
+
+  describe('a bot whose red hand cards are barred', () => {
+    const barred = (s: GameState): GameState => ({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-a', 'red')]: true } } });
+    const spear = [card('sp', 'serpent-spear', 'spade', 12)];
+
+    it('fills a two-card pick with a pair the bar allows', () => {
+      const sel = { min: 2, barred: [{ colour: 'red' as const, ids: ['r1', 'r2'], freedBy: ['b1'] }] };
+      expect([fillSelection(table(), sel, ['r1', 'r2', 'b1']), fillSelection(table(), sel, ['r1', 'b1', 'r2']), fillSelection(table(), { min: 2 }, ['r1', 'r2'])]).toEqual([['r1', 'b1'], ['r1', 'b1'], ['r1', 'r2']]);
+    });
+
+    it('uses Serpent Spear with such a pair, and not when that costs a Peach', () => {
+      const s = (free: string) => barred(table({ 'seat-a:hand': [card('r1', 'di-lu', 'heart'), card('r2', 'di-lu', 'heart'), card('b1', free, 'spade')], 'seat-a:equip': spear }));
+      const spare = (x: GameState) => {
+        const use = getLegalActions(x, 'seat-a', registry).find((a): a is Extract<Action, { kind: 'UseConversionAction' }> => a.kind === 'UseConversionAction')!;
+        return conversionSpare(x, x.seats[0], use, registry);
+      };
+      expect([spare(s('di-lu')), spare(s('peach'))]).toEqual([true, false]);
+      const use = getLegalActions(s('di-lu'), 'seat-a', registry).find((a) => a.kind === 'UseConversionAction')!;
+      const open = act(s('di-lu'), use);
+      expect(act(open, decide(open)).pendingSelection ?? null).toBeNull();
+    });
+
+    it('counts only the Sha it may play', () => {
+      const hand = [card('r1', 'sha', 'heart'), card('b1', 'sha', 'spade')];
+      const s = table({ 'seat-a:hand': hand });
+      expect([barred(s), s].map((x) => playableSha(x, x.seats[0], registry))).toEqual([1, 2]);
+    });
+  });
+});
+
+describe('Kingdom Wars Lady Mi', () => {
+  const [gentle, heir, bold] = ['kingdomWars:gentlewoman', 'kingdomWars:save-the-heir', 'kingdomWars:bold-resolve'];
+  const mi = (o: { hp?: number; kingdoms?: Record<string, 'Wei' | 'Shu' | 'Wu' | 'Qun'>; cards?: Record<string, CardInstance[]> } = {}) =>
+    table({ 'seat-a:hand': [card('k1', 'shan')], ...o.cards }, { hp: { 'seat-a': o.hp ?? 2 }, generals: { 'seat-a': ['kingdomWars:mi-fu-ren', 'filler-meng-huo', true] }, kingdoms: { 'seat-a': 'Shu', ...o.kingdoms } });
+  const wants = (s: GameState) => pickActiveSkill(s, s.seats[0], getLegalActions(s, 'seat-a', registry), registry, 'early');
+
+  it('Gentlewoman and Bold Resolve are always used', () => {
+    for (const id of [gentle, bold]) expect(picked(decide(asking(table(), id)))).toBe('use');
+  });
+
+  it('Save the Heir is used when she is hurt, before any other card, and not at full HP', () => {
+    expect(wants(mi())).toMatchObject({ owner: { skillId: heir } });
+    expect(wants(mi({ hp: 4 }))).toBeUndefined();
+  });
+
+  it('gives Bold Resolve to the ally with the most Sha to expect; with no ally, to herself', () => {
+    const target = (s: GameState) => picked(decide(useSkill(s, heir)));
+    const kingdoms = { 'seat-b': 'Wei', 'seat-c': 'Shu', 'seat-d': 'Qun' } as const;
+    expect(target(mi({ kingdoms: { ...kingdoms, 'seat-c': 'Wu' } }))).toEqual(['seat-a']);
+    expect(target(mi({ kingdoms }))).toEqual(['seat-c']);
+    const two = mi({ kingdoms: { ...kingdoms, 'seat-d': 'Shu' }, cards: { 'seat-d:hand': [card('h1', 'hidden'), card('h2', 'hidden')] } });
+    const allied = { ...two, seats: two.seats.map((s) => ({ ...s, ...(s.kingdom === 'Shu' ? { allegiance: 'kingdom' as const } : {}) })) };
+    expect(target(allied)).toEqual(['seat-d']);
+    // Her side has the skill already: one holder serves the whole Kingdom, so she stays. A foe's does not count.
+    const held = (id: string) => ({ ...allied, seats: allied.seats.map((s) => (s.id === id ? { ...s, gainedSkills: [{ slot: 'main' as const, skillId: bold, ofPlayer: true as const }] } : s)) });
+    expect([wants(held('seat-d')), wants(held('seat-b'))]).toMatchObject([undefined, { owner: { skillId: heir } }]);
   });
 });

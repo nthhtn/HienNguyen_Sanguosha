@@ -20,7 +20,9 @@
       "text": "After selecting a player as the target of your ATTACK 杀, you can make a judgement. If the result is red-suited, the target cannot respond to this ATTACK with DODGE 闪."
     }
   ],
-  "synergisticPartners": [],
+  "synergisticPartners": [
+    "Ma Dai 马岱"
+  ],
   "differenceFromNormal": "The ability description of “Iron Calvary” has been changed from “cannot be evaded” to “cannot respond with DODGE.",
   "source": {
     "url": "http://sanguoshaenglish.blogspot.sg/2012/09/ma-chao.html",

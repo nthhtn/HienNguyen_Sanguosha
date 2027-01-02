@@ -290,6 +290,8 @@ describe('choices and skills in Vietnamese', () => {
     expect(vi_([arranged(3, 0)])).toEqual(['Người chơi 0 đặt 3 lá bài lên trên chồng bài rút']);
     expect(vi_([arranged(0, 1)])).toEqual(['Người chơi 0 đặt 1 lá bài xuống dưới cùng chồng bài rút']);
     expect(en_([arranged(0, 0)])).toEqual(['Seat 0 put ']);
+    expect(vi_([{ ...arranged(0, 2), taken: 2 } as EngineEvent])).toEqual(['Người chơi 0 lấy 2 lá bài từ chồng bài rút và đặt 2 xuống dưới cùng']);
+    expect(vi_([{ ...arranged(0, 0), taken: 1 } as EngineEvent])).toEqual(['Người chơi 0 lấy 1 lá bài từ chồng bài rút']);
   });
 
   it('turning over, showing a card and turning cards up', () => {

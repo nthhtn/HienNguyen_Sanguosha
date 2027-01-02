@@ -1,10 +1,11 @@
 import { GameState } from '../domain/types';
 import type { ContentRegistry } from '../registry/types';
 import { Action } from '../pipeline/actions';
+import { arrangementAsGiven } from './arrangement';
 import { discardOwed } from './phaseSequence';
 
 // What a timeout submits when nobody has said: Cancel or the first picks for
-// a selection, every card on top for an arrangement, Don't for an ask, the
+// a selection, an arrangement as given, Don't for an ask, the
 // first option of a choice, No Response, the first General pair, the first
 // discards, else End Phase. Several actions for a discard: submit them as one.
 export function defaultActionsFor(state: GameState, legal: readonly Action[], registry: ContentRegistry): Action[] {
@@ -12,7 +13,7 @@ export function defaultActionsFor(state: GameState, legal: readonly Action[], re
   const acknowledge = legal.find((a) => a.kind === 'AcknowledgeJudgmentAction');
   if (acknowledge) return [{ ...acknowledge, timeout: true }];
   const arrange = legal.find((a): a is Extract<Action, { kind: 'ArrangeCardsAction' }> => a.kind === 'ArrangeCardsAction');
-  if (arrange && state.pendingArrangement) return [{ ...arrange, top: [...state.pendingArrangement.cardInstanceIds], bottom: [] }];
+  if (arrange && state.pendingArrangement) return [{ ...arrange, ...arrangementAsGiven(state.pendingArrangement) }];
   // A selection: Cancel when it may be, else the first eligible picks.
   const cancel = legal.find((a) => a.kind === 'CancelSelectionAction');
   if (cancel) return [cancel];

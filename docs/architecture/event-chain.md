@@ -347,8 +347,8 @@ Attack and Lightning thunder), and the engine reads only the field. A card used
 as a Sha keeps `as: 'sha'` and carries its nature on its definition, so every
 rule about Sha still applies to it.
 
-A seat can be **chained** (`Seat.chained`), set by the Chains card or Shackle
-through `SetChainedEffect`.
+A seat can be **chained** (`Seat.chained`), set by the Chains card, Shackle or
+Shared Shackles through `SetChainedEffect`.
 
 - When fire or thunder damage is actually dealt to a
   chained seat, `applyEffect` unchains it (`ChainToggledEvent`), and the pipeline
@@ -378,7 +378,8 @@ A worn card can carry **abilities** (`CardDefinition.abilities`):
   lets the owner of a Play Phase skip it first, and Stirring Edict lets the
   other skills of the same dying have their say. One flagged `beforeSkills`, a
   worn card's too, comes ahead of all of them: Dragon Phoenix takes a hand card
-  before the dying player's own skills.) Their owner is
+  before the dying player's own skills, and Pierce the Heart is decided before
+  the target's skills and armor change the damage.) Their owner is
   `{ kind: 'equipment', seatId, cardInstanceId }`; a General's is
   `{ kind: 'general', seatId, slot }`. Every trigger also receives the
   registry, so it can read other worn cards' modifiers (Silver Lion checks
@@ -541,7 +542,8 @@ the count or replace the draw.
 - `pendingArrangement` asks a seat to put cards from the top of the draw
   pile back, some on top and some at the bottom, in its order
   (`ArrangeCardsAction`, checked by `validateArrangement`). Only that seat
-  sees the cards.
+  sees the cards. With `take` it takes that many of them into its hand, and
+  the rest goes to the bottom.
 
 **Judgment changers' order.** Content lists the skills that may replace a
 judgment's card (`JUDGMENT_CHANGERS` in `shared/judgments.ts`), each with the
@@ -557,7 +559,25 @@ hand or worn card). A card under a Treasure is neither.
 
 **The Discard Phase's count.** It owes what the owner was over its hand limit
 as the phase began (`Turn.discardsLeft`), so a card drawn mid-phase (Linked
-Camps) isn't owed too.
+Camps) isn't owed too, and neither is a hand limit lowered mid-phase.
+
+**A hand limit lowered for the turn.** An `IncrementEffect` with scope `turn` on `handLimitLoweredKey(seatId)`, which
+`handLimit` subtracts (Bar the River). A new turn starts without the counter.
+
+**A colour barred for the turn.** A `SetTurnFlagEffect` on `colourBarredFlag(seatId, colour)` (Sneak Attack): Until the
+turn ends, that seat cannot use or play hand cards of the colour. The flag is public, and `barredColours` reads it for
+the mark on the seat's tile; an eliminated seat has none. `rules/barredCards.ts` holds the rule:
+
+- **One card:** `handCardBarred` is true for a card in the seat's own hand whose colour, as its skills read the suit, is
+  barred. Worn cards, stored cards and those under a Treasure are never barred.
+- **Where it is asked:** Playing and answering (`cardBarredAsSelf`), conversions (`conversionCards`), and who is asked
+  for a Wuxie or a rescue. A player whose only such card is barred is passed over, as one who has none.
+- **A changed judgment:** Demonic Talent plays the card, so a barred one is not among its cards (`JUDGMENT_CHANGERS`), and
+  its player is not asked with no other. Dark Magic interchanges the cards, which is no play, so it takes any black card.
+- **Not barred:** Discards, costs, a Compete, showing a card, and a Recast, which is no use of the card.
+- **Two cards as one:** Cards of both colours make a card with no colour, which is allowed. The selection's `barred`
+  lists the colour and which cards need another beside them, `validateSelection` checks it, and only the chooser is sent
+  it. `colourPickedBarred` names the colour some picks break, so the selection window says why it cannot be confirmed.
 
 **The end of the Play Phase.** Before leaving Play, the pipeline gathers triggers on `PhaseEndingEvent`, so cards drawn
 then count in the Discard Phase.
@@ -605,6 +625,11 @@ last hand card, Heaven's Justice's +1).
   `AbilityUsedEvent` says `compete-won` or `compete-lost`, and the skill's result
   step gets `won`.
 - A tie loses.
+- **A changed number.** A skill with the modifier `competeShift` may change its owner's number for that Compete (Eagle's Flight):
+  - Once both cards are shown, each side that has one is asked, the user first, face-down Generals included (`compete-shown`).
+  - Use leads to the skill's own `pick` step (`shiftStep`): Raise or lower, between 1 and 13. The numbers wait in the step's data.
+  - The result is then worked out from them, and its `AbilityUsedEvent` carries `ranks` if one differs from its card. The Compete popup shows the printed cards, compares `ranks` and says which card counts as another number. The Action History gives a changed number a line of its own, and its result line keeps the printed cards.
+  - With no such skill on either side, the effects and the log are the same as without this rule.
 - The app's `competeResults` reads the public log (the two `CardShownEvent`s and
   the `AbilityUsedEvent`) into the Compete popup's data; the outcome wording per
   skill is `competeOutcomeText` in `display.ts`, and the popup is themed in the
@@ -653,6 +678,12 @@ mixed pick.
   General in `slot` (a hidden slot still needs a reveal; its compulsory modifiers are off).
   `skillOf` finds them too, so their steps and judgments resolve. A step for a
   skill the seat no longer holds does nothing.
+- **Skills held by the player.** `GainSkillEffect.ofPlayer` marks the entry as the
+  player's own, not the General's in `slot`. Every reader asks `heldByPlayer`:
+  - It is in play while both Generals are face down, silenced or removed, and never
+    needs a reveal. Only `Seat.silenced` turns it off.
+  - It is public, so redaction and the leak check never mask it. The Generals stay hidden.
+  - `LoseSkillEffect` names a General, so it does not take it.
 - **Awakening.** `SkillDefinition.awakening`; content's `awakeningAtTurnStart`
   fires once at its owner's turn start when its condition holds and marks the
   seat (`awakened:<skillId>`, an `IncrementEffect`). `limited` and `awakening`
@@ -665,6 +696,9 @@ mixed pick.
   (the seat's `heldSkills`), not only its printed skills. The killer travels on the dying round:
   `DyingEffect.killerSeatId` (set by the mode from the fatal damage's source) →
   `SeatEliminatedEvent.killerSeatId`.
+- **A skill that outlives its General.** A Soldier has no skills. `SkillDefinition.afterRemoval`
+  skills of the removed General are gathered for its own `GeneralRemovedEvent` only
+  (`skillsAfterRemoval`), and their question opens. They lead to direct effects: A step would be dropped.
 - **Spare Generals (Forms).** `GameState.spareGenerals` is the pool of Generals
   nobody was dealt. When Generals are chosen, a Guozhan trigger on
   `after:GeneralsChosenEvent` deals `SkillDefinition.spareGenerals` of them
@@ -711,7 +745,7 @@ mixed pick.
 | A worn card's ability used on purpose | `CardDefinition.wornActive` → `UseSkillAction` | Wooden Ox |
 | Changing or taking a judgment | `before:JudgmentShownEffect` / `before:JudgmentDoneEffect` triggers | Devil, Heaven's Envy |
 | Rewriting the Draw Phase | A `before:DrawPhaseEffect` trigger (content's `atDrawPhase`, asked once per draw via `acted`) | Brave Gesture, Bare the Chest, Raid |
-| Arranging the draw pile | `OpenArrangementEffect` (`drawPileTop` for the cards) | Astrology |
+| Arranging the draw pile | `OpenArrangementEffect` (`drawPileTop` for the cards) | Astrology, Quiet Respect |
 | A skill deciding in several moves | `SkillStepEffect` → `SkillDefinition.onStep`; a selection's `skill-step` continuation | Raid, Kindness, Sow Revolt |
 | A seat using a card a skill made | `UseCardEffect` (not counted, outside limits) | Sow Discord's Duel |
 | Showing a card to everyone | `ShowCardEffect` → `CardShownEvent` | Sow Revolt |

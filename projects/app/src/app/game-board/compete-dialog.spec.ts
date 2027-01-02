@@ -58,6 +58,18 @@ describe('CompeteDialog', () => {
     expect(slots[0].offsetTop).toBe(slots[1].offsetTop);
   });
 
+  it('says which card counts as another number, with the result; nothing when none does', () => {
+    const changed = result({ comparison: { winnerRank: 'Q', loserRank: '4', tie: false } });
+    const { el, at } = render({ ...changed, user: { ...changed.user, countsAs: 'Q' }, target: { ...changed.target, countsAs: '4' } });
+    const lines = () => [...el.querySelectorAll('.counts-as')].map((p) => [p.textContent!.trim(), p.classList.contains('in')]);
+    expect(lines()).toEqual([["Hing's Compete card counts as Q", false], ["Seat 1's Compete card counts as 4", false]]);
+    at(2500);
+    expect(lines().map(([, shown]) => shown)).toEqual([true, true]);
+    expect([...el.querySelectorAll('.side app-playing-card')].map((c) => c.textContent)).toEqual([expect.stringContaining('9 ♠'), expect.stringContaining('7 ♥')]);
+    TestBed.resetTestingModule();
+    expect(count(render(result()).el, '.counts-as')).toBe(0);
+  });
+
   it('plays the beats in order: players and VS, cards down, cards turned together, winner lit, outcome', () => {
     const { el, at } = render(result());
     at(0);

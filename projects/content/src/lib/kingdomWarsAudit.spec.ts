@@ -17,6 +17,7 @@ const WORDING_ONLY: Readonly<Record<string, readonly string[]>> = {
   'huang-zhong': ['烈弓'],
   'liu-shan': ['享乐', '放权'],
   'ma-chao': ['马术', '铁骑'],
+  'ma-dai': ['马术'],
   'pang-tong': ['连环'],
   'zhu-rong': ['巨象'],
   'cao-cao': ['奸雄'],
@@ -40,8 +41,8 @@ const WORDING_ONLY: Readonly<Record<string, readonly string[]>> = {
 describe('wording-only Kingdom Wars skills', () => {
   const cases = Object.entries(WORDING_ONLY).flatMap(([id, names]) => names.map((zh) => [id, zh] as const));
 
-  it('covers 29 skills', () => {
-    expect(cases).toHaveLength(29);
+  it('covers 30 skills', () => {
+    expect(cases).toHaveLength(30);
   });
 
   it.each(cases)('%s %s runs as an Identity skill of the same General', (id, zh) => {

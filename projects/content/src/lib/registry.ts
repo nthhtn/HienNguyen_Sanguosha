@@ -4,8 +4,7 @@ import { GENERAL_SKILLS } from './generals';
 import { kingdomWarsGeneralRecords, type KingdomWarsGeneralRecord } from './kingdomWarsGenerals';
 import { readyKingdomWarsSkills } from './kingdomWarsSkills';
 import { kingdomWarsGeneralId } from './generalIds';
-import { LANDLORD_SKILLS } from './modes/landlordSkills';
-import { HULAO_GATE_SKILLS } from './modes/hulaoGateSkills';
+import { GAINED_ONLY_SKILLS } from './generals/gainedSkills';
 import { SOLDIERS } from './soldiers';
 import { allianceGiftRule } from './shared/alliance';
 import { fireAttackCard, lightningAttackCard, shaCard } from './cards/sha';
@@ -99,9 +98,7 @@ export function buildContentRegistry(): ContentRegistry {
     cards: new Map(cards.map((c) => [c.id, c])),
     generals: new Map(generals.map((g) => [g.id, g])),
     allianceGift: allianceGiftRule,
-    // Skills no General prints, gained in a mode (the Landlord's Soar and Domineer; Hulao Gate's Asura, Divine
-    // Wrath, Divine Halberd and the Allies' Reforge).
-    skills: new Map([...LANDLORD_SKILLS, ...HULAO_GATE_SKILLS].map((s) => [s.id, s])),
+    skills: new Map(GAINED_ONLY_SKILLS.map((s) => [s.id, s])),
   };
 }
 

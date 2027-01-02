@@ -168,6 +168,14 @@ describe('describeArrangement in Vietnamese', () => {
     });
   });
 
+  it('says how many cards to take', () => {
+    const s = state();
+    s.zones = [...s.zones, { id: 'drawPile', kind: 'drawPile', cards: [sha, peach, { ...sha, instanceId: 's3' }] }];
+    const abilityId = 'kingdomWars:quiet-respect';
+    s.pendingArrangement = { id: 'arr', seatId: 'seat-0', reason: { kind: 'ability', owner: { ...owner2, skillId: abilityId }, abilityId }, cardInstanceIds: ['s2', 'p1', 's3'], take: 2 };
+    expect(describeArrangement(s, 'seat-0', [{ ...template, taken: [] }], tr)).toMatchObject({ prompt: 'Lấy 2 lá. Các lá còn lại xuống đáy chồng bài rút.' });
+  });
+
   it('falls back to a plain title when no skill asked', () => {
     const s = state();
     s.zones = [...s.zones, { id: 'drawPile', kind: 'drawPile', cards: [sha] }];

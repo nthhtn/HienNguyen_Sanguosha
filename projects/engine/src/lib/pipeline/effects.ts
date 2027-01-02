@@ -1,12 +1,12 @@
-import { AbilityOwner, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, Turn, UsedCard, WuxieSubject } from '../domain/types';
+import { AbilityOwner, CardInstance, ClockHint, GeneralOwner, GameEvent, GameState, Kingdom, ToolCancellation, Damage, Judgment, JudgmentReader, PendingArrangement, PendingChoice, PendingResponse, PendingSelection, Seat, Target, Turn, UsedCard, WuxieSubject } from '../domain/types';
 import { queueFront } from './queue';
 import { toolKeyOf } from '../domain/usedCard';
 import { nextInt } from '../rng/rng';
 import { drawTop, moveCard, recordCountsAs, requireZoneOfKind } from '../cards/zones';
-import { EngineEvent } from './events';
+import { CompeteRanks, EngineEvent } from './events';
 import type { TriggerPoint } from '../registry/types';
 import { isFaceUpZoneKind } from '../domain/redact';
-import { generalSlots } from '../domain/seatGenerals';
+import { generalSlots, heldByPlayer } from '../domain/seatGenerals';
 import { lostSkill, skillTokenPayment } from '../skills/generalSkills';
 import { ownSkillChoice } from '../rules/activeSeat';
 import { isAway } from '../domain/away';
@@ -72,7 +72,7 @@ export type Effect =
   | { kind: 'RevealRoleEffect'; seatId: string }
   // The seat gains a skill for the rest of the game, held by the General in `slot`.
   // `payToken`: each use of it costs 1 of that seat mark, and it can't be used without one.
-  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string }
+  | { kind: 'GainSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string; payToken?: string; ofPlayer?: true }
   // The General in `slot` loses one skill it holds, printed, gained or chosen, for the rest of the game: gaining it again
   // there does nothing (Seat.lostSkills). Content names only a skill it holds.
   | { kind: 'LoseSkillEffect'; seatId: string; slot: 'main' | 'deputy'; skillId: string }
@@ -175,7 +175,8 @@ export type Effect =
   | { kind: 'AskUseEffect'; owner: AbilityOwner; abilityId: string; effects: Effect[]; otherwise?: Effect[]; targetSeatId?: string; cardId?: string; judgmentChange?: true; clock?: ClockHint }
   // Logs that an ability applied, for the Action History.
   // `cardId`: the card it was about (Bewilder's claim).
-  | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string }
+  // `ranks`: the numbers a Compete was decided by, when a skill changed one.
+  | { kind: 'AbilityUsedEffect'; owner: AbilityOwner; abilityId: string; outcome: string; targetSeatId?: string; cardId?: string; ranks?: CompeteRanks }
   // Asks `selection.seatId` to pick cards or seats; the queue waits.
   | { kind: 'OpenSelectionEffect'; selection: PendingSelection }
   // One step of a General's skill (SkillDefinition.onStep).
@@ -337,8 +338,13 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const held = seat.gainedSkills ?? [];
-      if (lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId)) return { state, events: [] };
-      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}) }] } : s));
+      // A player holds a skill once, in whatever slot it came, and no loss of a General's keeps it away.
+      const refused = effect.ofPlayer
+        ? held.some((g) => g.ofPlayer && g.skillId === effect.skillId)
+        : lostSkill(seat, effect.slot, effect.skillId) || held.some((g) => g.slot === effect.slot && g.skillId === effect.skillId);
+      if (refused) return { state, events: [] };
+      const gained = { slot: effect.slot, skillId: effect.skillId, ...(effect.payToken ? { payToken: effect.payToken } : {}), ...(effect.ofPlayer ? { ofPlayer: true as const } : {}) };
+      const seats = state.seats.map((s) => (s.id === seat.id ? { ...s, gainedSkills: [...held, gained] } : s));
       const event: EngineEvent = { kind: 'SkillGainedEvent', seatId: seat.id, slot: effect.slot, skillId: effect.skillId };
       return { state: { ...state, seats, log: [...state.log, event] }, events: [event] };
     }
@@ -346,7 +352,8 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       const seat = state.seats.find((s) => s.id === effect.seatId);
       if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
       const { slot, skillId } = effect;
-      if (lostSkill(seat, slot, skillId)) return { state, events: [] };
+      // A General loses it; what the player holds stays.
+      if (lostSkill(seat, slot, skillId) || heldByPlayer(seat, slot, skillId)) return { state, events: [] };
       const { gainedSkills = [], ...rest } = seat;
       const kept = gainedSkills.filter((g) => g.slot !== slot || g.skillId !== skillId);
       const without: Seat = { ...rest, ...(kept.length > 0 ? { gainedSkills: kept } : {}), lostSkills: [...(seat.lostSkills ?? []), { slot, skillId }] };
@@ -545,7 +552,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
       // An owner who is out can't be asked: what happens otherwise goes ahead.
       if (!owner || !isInPlay(owner)) return { state: queueFront(state, effect.otherwise ?? []), events: [] };
       // A hidden General's skill: Use reveals it first.
-      const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false ? effect.owner.slot : null;
+      const hidden = effect.owner.kind === 'general' && owner.generals && owner.generals[effect.owner.slot]?.revealed === false && !heldByPlayer(owner, effect.owner.slot, effect.owner.skillId) ? effect.owner.slot : null;
       const reveal: Effect[] = hidden ? [{ kind: 'RevealGeneralEffect', seatId: owner.id, slot: hidden, forAbilityId: effect.abilityId }] : [];
       const choice: PendingChoice = {
         id: `ask-${effect.abilityId}-${owner.id}-${state.log.length}`,
@@ -572,6 +579,7 @@ export function applyEffect(state: GameState, effect: Effect): ApplyResult {
         outcome: effect.outcome,
         ...(effect.targetSeatId ? { targetSeatId: effect.targetSeatId } : {}),
         ...(effect.cardId ? { cardId: effect.cardId } : {}),
+        ...(effect.ranks ? { ranks: effect.ranks } : {}),
       };
       return { state: { ...state, log: [...state.log, event] }, events: [event] };
     }
@@ -752,12 +760,14 @@ export function applyReduceMaxHp(state: GameState, effect: Extract<Effect, { kin
 // only while it holds a rescue card; eliminated when no one is left to ask.
 // `mayRescue`: whether a seat with no usable rescue card could still answer
 // with one (a conversion into a Peach); the pipeline supplies it, since it
-// needs the registry. `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
+// needs the registry, and so `cardBarred`: whether a seat may not use a card of its hand this turn.
+// `onUnsavedDeath`: the mode's hook, for a seat no one saved (see seatDied).
 export function applyDying(
   state: GameState,
   effect: Extract<Effect, { kind: 'DyingEffect' }>,
   mayRescue?: (seatId: string) => boolean,
-  onUnsavedDeath?: UnsavedDeathHook
+  onUnsavedDeath?: UnsavedDeathHook,
+  cardBarred?: (seatId: string, card: CardInstance) => boolean
 ): ApplyResult {
   const seat = state.seats.find((s) => s.id === effect.seatId);
   if (!seat) throw new Error(`Unknown seat: ${effect.seatId}`);
@@ -772,7 +782,7 @@ export function applyDying(
 
   // Other seats are asked only while they hold a card that may save someone else.
   const holdsRescue = (seatId: string) =>
-    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId)) || !!mayRescue?.(seatId);
+    usableHandCards(state, seatId).some((c) => effect.rescueCardIds.any.includes(c.definitionId) && !cardBarred?.(seatId, c)) || !!mayRescue?.(seatId);
   const isLiving = (seatId: string) => state.seats.some((x) => x.id === seatId && isInPlay(x));
   // A rescue is a card at the dying seat: none reaches a seat away from the table, and such a seat uses none.
   const index = isAway(state, seat.id) ? -1 : effect.order.findIndex((id) => isLiving(id) && !isAway(state, id) && (id === seat.id || holdsRescue(id)));

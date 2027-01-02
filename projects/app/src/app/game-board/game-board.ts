@@ -1,4 +1,5 @@
 import { PhoneBoard } from './phone/phone-board';
+import { SeatDetailsDialog, SeatDetailsData } from './phone/seat-details-dialog';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
 import { ScreenWakeLock } from '../screen-wake-lock.service';
@@ -11,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Action, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, isAway, isSeatDying, generalSlots, lordVersionOf } from 'engine';
+import { Action, barredColours, borrowedCards, CardInstance, ChooseGeneralsAction, GameState, Seat, describeDecision, discardOwed, handCardBarred, isAway, isSeatDying, generalSlots, lordVersionOf } from 'engine';
 
 type DiscardCardAction = Extract<Action, { kind: 'DiscardCardAction' }>;
 import { finalSeatViews } from 'protocol';
@@ -184,6 +185,7 @@ const FLIP_NOTICE_MS = 6000;
                       [isBot]="gameService.botSeatIds().includes(seat.id)"
                       [bigKingdom]="bigKingdoms().has(seat.id)"
                       [besieged]="besieged().has(seat.id)"
+                      [barredColours]="barredColours(visible, seat.id)"
                       [skillNotes]="seatSkillNotes().get(seat.id) ?? []"
                       [away]="isAway(visible, seat.id)"
                       [equipment]="zoneCards(seat.equipped.zoneId)"
@@ -191,6 +193,7 @@ const FLIP_NOTICE_MS = 6000;
                       [judgmentCountsAs]="countsAsOf(seat.judgment.zoneId)"
                       [underCount]="ownUnder().length"
                       (openUnder)="openTreasureCards()"
+                      (openDetails)="openSeatDetails($event)"
                       [pile]="zoneCards(seat.pile?.zoneId ?? '')"
                       [stash]="[...zoneCards(seat.stash?.zoneId ?? ''), ...zoneCards(seat.stars?.zoneId ?? '')]"
                       [dying]="dyingOf(seat)"
@@ -234,7 +237,7 @@ const FLIP_NOTICE_MS = 6000;
             <div class="board">
               <app-phase-indicator [appTutorialAnchor]="anchor.phaseIndicator()" [state]="visible" [viewerSeatId]="viewerSeatId()" />
               <div class="board-grid">
-                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [besiegedSeatIds]="besieged()" [skillNotes]="seatSkillNotes()" [registry]="gameService.registry" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()">
+                <app-round-table class="battlefield" [reserveBottom]="seatReserve()" [state]="visible" [viewerSeatId]="viewerSeatId()!" [thinkingSeatId]="director.idle() && !hidesAnswerer(visible.pendingResponse) ? gameService.botThinkingSeatId() : null" [botSeatIds]="gameService.botSeatIds()" [bigKingdomSeatIds]="bigKingdoms()" [besiegedSeatIds]="besieged()" [skillNotes]="seatSkillNotes()" [registry]="gameService.registry" [cues]="seatCueMap()" [damageEffects]="damageEffects()" [resolving]="resolving()" (openDetails)="openSeatDetails($event)">
                   @if (layout.panelAsOverlay()) {
                     <div viewerSeat><ng-container [ngTemplateOutlet]="seatTpl" /></div>
                   }
@@ -390,6 +393,7 @@ export class GameBoard {
   protected readonly anchor = anchor;
   protected readonly respondingSeatId = respondingSeatId;
   protected readonly isAway = isAway;
+  protected readonly barredColours = barredColours;
   protected readonly hidesAnswerer = hidesAnswerer;
   protected readonly gameService = inject(GameService);
   private readonly router = inject(Router);
@@ -812,6 +816,16 @@ export class GameBoard {
     this.treasureDialog = openTreasureCards(this.dialog, { cards: this.ownUnder, treasure: this.ownTreasureName });
   }
 
+  // The window with a seat's details, as on a phone, closed with the board.
+  private seatDetails: MatDialogRef<SeatDetailsDialog> | null = null;
+  private readonly closeSeatDetailsOnLeave = inject(DestroyRef).onDestroy(() => this.seatDetails?.close());
+  protected openSeatDetails(seatId: string): void {
+    const opened = this.visibleState();
+    if (!opened) return;
+    const state = computed(() => this.visibleState() ?? opened);
+    this.seatDetails = this.dialog.open<SeatDetailsDialog, SeatDetailsData>(SeatDetailsDialog, { data: { state, registry: this.gameService.registry, seatId, viewerSeatId: this.viewerSeatId() }, width: 'min(92vw, 560px)' });
+  }
+
   // The besieged seats on the state the board shows.
   protected readonly besieged = computed(() => {
     const visible = this.visibleState();
@@ -1128,7 +1142,7 @@ export class GameBoard {
     const visible = this.visibleState();
     const seatId = this.viewerSeatId();
     if (this.responseDialogFor === pendingId || !visible || !seatId) return;
-    const description = describeResponse(visible, seatId, (effect) => this.gameService.previewEffect(visible, effect), this.i18n.translator);
+    const description = describeResponse(visible, seatId, (effect) => this.gameService.previewEffect(visible, effect), this.i18n.translator, (card) => handCardBarred(visible, seatId, card, this.gameService.registry));
     const legal = this.legalActions();
     const noResponse = legal.find((a) => a.kind === 'PassAction');
     if (!description || !noResponse) return;

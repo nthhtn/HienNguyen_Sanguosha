@@ -1,4 +1,4 @@
-import type { Effect, SkillTrigger } from 'engine';
+import type { AbilityModifiers, Effect, SkillTrigger } from 'engine';
 import { makeEquipmentCard } from './index';
 import { stopsSha } from '../../shared/armor';
 import { kingdomSize } from '../../shared/kingdom';
@@ -25,7 +25,8 @@ const stopsFireTools: SkillTrigger = {
 };
 
 // A wearer of a small Kingdom can't be chained. One chained already stays so until something unchains it.
-const refusesChain: SkillTrigger = {
+const refusesChain: NonNullable<AbilityModifiers['refusesChain']> = (state, seatId, registry) => kingdomSize(state, seatId, registry) === 'small';
+const stopsChain: SkillTrigger = {
   point: 'before:SetChainedEffect',
   condition: (state, subject, owner, registry) => {
     const { seatId, chained } = subject as SetChained;
@@ -35,7 +36,7 @@ const refusesChain: SkillTrigger = {
       chained &&
       seatId === owner.seatId &&
       !state.seats.find((s) => s.id === seatId)?.chained &&
-      kingdomSize(state, seatId, registry) === 'small'
+      refusesChain(state, seatId, registry)
     );
   },
   effect: (_state, _subject, owner) => [{ kind: 'AbilityUsedEffect', owner: owner!, abilityId: 'iron-armor', outcome: 'not-chained' }],
@@ -45,6 +46,7 @@ const refusesChain: SkillTrigger = {
 // while of a small Kingdom. A Sha whose user ignores armour is not stopped.
 export const ironArmorCard = makeEquipmentCard('iron-armor', 'Iron Armor', 'armor', undefined, {
   abilities: {
-    triggers: [stopsSha('iron-armor', (card) => card.nature === 'fire' || card.as === 'fire-attack'), stopsFireTools, refusesChain],
+    triggers: [stopsSha('iron-armor', (card) => card.nature === 'fire' || card.as === 'fire-attack'), stopsFireTools, stopsChain],
+    modifiers: { refusesChain },
   },
 });

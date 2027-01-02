@@ -113,7 +113,7 @@ What the engine keeps:
 
 What is still waiting when the General goes:
 
-- **Dropped:** A question (`AskUseEffect`) or a step (`SkillStepEffect`) of a skill that left with it. A question's `otherwise` effects still happen.
+- **Dropped:** A question (`AskUseEffect`) or a step (`SkillStepEffect`) of a skill that left with it. A question's `otherwise` effects still happen. The one exception is a question of a skill marked `afterRemoval`, which acts on its own General's removal ([event-chain.md](event-chain.md)).
 - **Still happens:** A direct effect. Every trigger of one event is gathered before any of them resolves, so an effect the General's skill already queued for that event goes on after the General is removed. Effects already running (a barred colour, a lowered hand limit) go on too.
 
 **The mode settles the rest.** `generalRemovedTrigger` listens to `after:GeneralRemovedEvent`:
@@ -123,6 +123,31 @@ What is still waiting when the General goes:
 - A mode where Generals can be removed must list it in its `triggers`. Only Guozhan does today.
 
 **A hidden General's skill that removes** still asks its owner to reveal it first (`withReveal`). The reveal that is part of a removal does not count as that, not even when the General removes itself.
+
+### Skills that outlive their General
+
+Two optional marks let a skill act although no General in play has it. How they are gathered is in [event-chain.md](event-chain.md).
+
+- **Held by the player.** `GainSkillEffect.ofPlayer` makes a gained skill the player's own (Bold Resolve):
+  - It works while both Generals are face down, silenced or removed, and never asks to reveal one. Only `Seat.silenced` turns it off.
+  - Everyone knows it, so redaction never masks it.
+  - Ask `heldByPlayer`, never the entry's `slot`.
+- **After the removal.** `SkillDefinition.afterRemoval` lets a skill answer its own General's `GeneralRemovedEvent` once (Gentlewoman). What it leads to must be direct effects: A step would be dropped with the General.
+
+### A barred colour of hand cards
+
+A seat may be kept from using or playing hand cards of one colour until the turn ends (Sneak Attack). `rules/barredCards.ts` holds the rule, and [event-chain.md](event-chain.md) says where it is asked.
+
+- **The bar** is a turn flag (`colourBarredFlag`), so it is public, ends with the turn and does not depend on who set it.
+- **What it stops:** Playing, answering and converting a card of the seat's own hand, read in the colour its skills give it. Discards, costs, a Compete and a Recast stay open, and so do worn cards and those under a Treasure.
+- **Secrets:** A seat whose only Wuxie or Peach is barred is passed over, exactly as one that has none.
+
+### A changed Compete number
+
+A skill with the modifier `competeShift` may change the number of its owner's Compete card for that Compete (Eagle's Flight). Compete is content ([compete.ts](../../projects/content/src/lib/shared/compete.ts)); the engine knows only the log entry.
+
+- **The cards** stay as printed. `AbilityUsedEvent.ranks` holds the two numbers compared, and only when one of them differs from its card.
+- **A reader of the result** must take `ranks` before the cards' own numbers.
 
 ### Formation skills and sieges
 
@@ -256,6 +281,13 @@ Generals are secret. The state stored by the application is the **full** state;
   masked as tokens, so a Wine card stays Wine while Dong Zhuo's hidden Wine
   skill is masked. A longer known id that holds a hidden one stays whole too:
   `kingdomWars:swift-raid` while `raid` is hidden;
+  - **Whose skill it is decides:** What belongs to a General the viewer sees
+    (its own, or a face-up one), or to a player who holds the skill, keeps the
+    id, also beside a hidden General that has the same skill. A `'hidden'` there
+    would give that General away. `findOverMaskedSkills` in the simulator checks it;
+  - **No owner named** (`HpLostEvent`): The id stays if a General in plain sight
+    has the skill and no hidden one can have used it. An event from before a
+    General was turned face down again stays masked.
 - `judgmentView` is public (the judged card is already face up), so redaction
   keeps it as it is;
 - Another seat's `role` is dropped unless that seat's `roleRevealed` is set (the Identity Lord, or a dead seat);
@@ -428,7 +460,7 @@ deterministic:
 2. Then each seat's Generals' skills in play (seat by seat, Main before Deputy). Those flagged `afterSkills` wait behind the others, in the same order (Poisoned Wine, Stirring Edict).
 3. Then worn equipment.
 
-A skill's or a worn card's trigger flagged `beforeSkills` comes right after the mode's, ahead of every other skill and worn card (Dragon Phoenix).
+A skill's or a worn card's trigger flagged `beforeSkills` comes right after the mode's, ahead of every other skill and worn card (Dragon Phoenix, Pierce the Heart).
 
 - A hidden General's *compulsory* skills are off; its optional skills still trigger
   but using one reveals the General first (`needsReveal`; the reveal rule is under
@@ -444,7 +476,8 @@ Instead it carries **plain data describing what happens next**:
 - A `ChoiceOption` carries `effects`, queued at the front when it is picked.
 - A `PendingSelection.then` is a `SelectionContinuation`: "discard the picked
   cards", "use them as a Sha", or "queue this skill step with the picked ids
-  added to its data".
+  added to its data". `barred` lists picks the engine refuses together and the
+  colour they break, for the chooser's eyes only.
 - `CardStepEffect` and `SkillStepEffect` name a step of a card or skill
   (`'sha-shan'`, `'compete-user'`) and carry its data. The card's or skill's
   `onStep` is looked up in the registry when the step comes up.

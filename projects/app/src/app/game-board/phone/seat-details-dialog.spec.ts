@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { colourBarredFlag } from 'engine';
 import type { CardInstance, CardZone, GameState, Seat } from 'engine';
 import { buildContentRegistry, generalDisplayData, strengthenedSkillText, generalSkinUrl, HIDDEN_GENERAL_ART_URL, LUBU_FLIPPED_MARK } from 'content';
 import { CardInfoDialog } from '../card-info-dialog';
@@ -243,6 +244,18 @@ describe('SeatDetailsDialog', () => {
     expect(states).toContain('Eliminated');
   });
 
+  it('says which hand cards the player cannot use or play this turn', () => {
+    const s = state(revealed());
+    const { el } = render({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } } });
+    expect(el.querySelector('.states')!.textContent).toContain('Cannot use or play red hand cards this turn');
+  });
+
+  it('says nothing of a barred colour for an eliminated player', () => {
+    const s = state(revealed({ eliminated: true }));
+    const { el } = render({ ...s, turn: { ...s.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } } });
+    expect(el.querySelector('.states')!.textContent).not.toContain('Cannot use or play');
+  });
+
   it('says Lured Away for a player away from the table (Lure Tiger)', () => {
     const s = state(revealed());
     const { el } = render({ ...s, turn: { ...s.turn, away: [revealed().id] } });
@@ -317,6 +330,22 @@ describe('SeatDetailsDialog in an Identity game', () => {
     return fixture.nativeElement as HTMLElement;
   }
   const one = { main: { generalDefinitionId: 'cao-cao', revealed: true } };
+
+  it('lists a skill the player holds under its own heading, and under no General', () => {
+    const gainedSkills = [{ slot: 'main' as const, skillId: 'kingdomWars:bold-resolve', ofPlayer: true as const }, { slot: 'main' as const, skillId: 'kingdomWars:collapse' }];
+    const el = render(testSeat('seat-2', 2, { generals: one, gainedSkills }));
+    const section = el.querySelector('section.player-skills')!;
+    expect(section.querySelector('h3')!.textContent).toBe('Skills of the Player');
+    expect(section.querySelector('.skill')!.textContent).toBe('Bold Resolve');
+    expect(section.querySelector('.skill-text')!.textContent).toContain('they may take it back');
+    expect(el.querySelector('.general')!.textContent).toContain('Collapse');
+    expect(el.querySelector('.general')!.textContent).not.toContain('Bold Resolve');
+    TestBed.resetTestingModule();
+    const hidden = { main: { generalDefinitionId: 'hidden', revealed: false } };
+    expect(render(testSeat('seat-2', 2, { generals: hidden, gainedSkills: gainedSkills.slice(0, 1) })).querySelector('.player-skills .skill')!.textContent).toBe('Bold Resolve');
+    TestBed.resetTestingModule();
+    expect(render(testSeat('seat-2', 2, { generals: one })).querySelector('.player-skills')).toBeNull();
+  });
 
   it('a one-General seat shows one portrait and no Deputy slot', () => {
     const el = render(testSeat('seat-2', 2, { generals: one }));

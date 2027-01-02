@@ -64,9 +64,22 @@
     "kingdomWars:decoy-walls": "Người bị Sát nhắm tới rút 1 lá bài, rồi bỏ 1 lá bài",
     "kingdomWars:thousand-illusions": "Đặt lá trên cùng của chồng bài rút lên Tướng này làm Huyễn; nếu trùng chất với một lá Huyễn đã có, lá đó bị bỏ",
     "kingdomWars:thousand-illusions/card": "Bỏ một Huyễn để hủy {card} nhắm vào {target}?",
+    "kingdomWars:gentlewoman": "Khi được lật: rút 2 lá bài. Khi bị loại bỏ: hồi 1 Sinh lực",
+    "kingdomWars:bold-resolve/card": "Lấy lại {card}?",
     "kingdomWars:poisoned-wine": "Bỏ một lá bài trên tay; coi như {target} dùng Tửu, rồi chịu 1 sát thương từ bạn",
     "kingdomWars:palace-revolt": "Bạn đã hạ gục một người trong lượt vừa kết thúc; rút 3 lá bài",
     "kingdomWars:stirring-edict": "Bổ sung bài trên tay và hồi đến 2 Sinh lực?",
+    "kingdomWars:quiet-respect": "Thay vì rút bài, xem 4 lá trên cùng của chồng bài rút, lấy 2 lá và đặt các lá còn lại xuống đáy chồng bài rút",
+    "kingdomWars:forget-grudges": "Bạn và {target} mỗi người rút 1 lá bài",
+    "kingdomWars:bar-the-river": "Giảm 1 giới hạn bài trên tay của {target} cho đến hết lượt này",
+    "kingdomWars:shared-shackles": "Xích một người chơi khác; rồi bạn cũng bị xích",
+    "kingdomWars:fight-to-the-death": "Bỏ một lá bài của mỗi người đang bị xích, kể cả bạn",
+    "kingdomWars:extortion": "Thay vì rút bài, lấy một lá bài của mỗi người chơi khác",
+    "kingdomWars:passion": "Rút 1 lá bài",
+    "kingdomWars:eagles-flight": "Tăng hoặc giảm 3 số của lá bài của bạn",
+    "kingdomWars:sneak-attack": "Phán xét, rồi chọn một người có khoảng cách 1: người đó không thể dùng hoặc đánh bài trên tay cùng màu với kết quả trong lượt này",
+    "kingdomWars:fallen-soul": "Trong lượt này, bạn có Anh tư và Anh hồn",
+    "kingdomWars:pierce-the-heart": "Ngăn sát thương; mục tiêu bỏ mọi trang bị rồi mất 1 Sinh lực, hoặc loại bỏ Phó tướng",
     "kingdomWars:femme-fatale": "Lật ngửa Tướng này; khi Tướng này đã lật ngửa, người chơi khác không thể lật ngửa Tướng trong lượt của bạn",
     "kingdomWars:impetus-for-conflicts": "Bỏ một lá Trang bị để úp lại một Tướng của một người chơi đã lật ngửa cả hai Tướng",
     "kingdomWars:divine-wisdom": "Bỏ toàn bộ bài trên tay; nếu số bài bỏ không nhỏ hơn Sinh lực hiện tại, hồi 1 Sinh lực",
@@ -235,6 +248,10 @@
     "sow-revolt": {
       "prompt": "Chọn một người chơi",
       "confirm": "Chọn"
+    },
+    "kingdomWars:shared-shackles": {
+      "prompt": "Chọn một người chơi để xích",
+      "confirm": "Xích"
     },
     "kingdomWars:noble-candour": {
       "prompt": "Chọn một người chơi để cho xem bài trên tay của bạn",
@@ -461,6 +478,14 @@
     "feign-innocence": {
       "prompt": "Chọn người hoặc lá bài để bỏ",
       "confirm": "Chọn"
+    },
+    "kingdomWars:save-the-heir": {
+      "prompt": "Chọn người nhận Dũng quyết",
+      "confirm": "Chọn"
+    },
+    "kingdomWars:sneak-attack": {
+      "prompt": "Chọn một người có khoảng cách 1",
+      "confirm": "Chọn"
     }
   },
   "seatPick": {
@@ -483,6 +508,9 @@
     "kingdomWars:swift-and-deadly": "Chọn một người chơi để ở khoảng cách 1 với bạn đến hết lượt"
   },
   "choicePrompt": {
+    "kingdomWars:fight-to-the-death/cards": "Chọn một lá bài của {target}",
+    "kingdomWars:extortion/cards": "Chọn một lá bài của {target}",
+    "kingdomWars:collapse": "Chọn cách Băng hoại gây tổn hại cho bạn",
     "kingdomWars:noble-candour/cards": "Bạn có thể bỏ một lá đen",
     "kingdomWars:grain-supply": "Chọn một Điền để đưa cho {target}",
     "winning-hearts": "Lấy lá Cơ này vào bài trên tay?",
@@ -623,6 +651,14 @@
       "prompt": "Chọn một lá bài để bỏ",
       "confirm": "Bỏ bài"
     },
+    "kingdomWars:arrowhead/discarded": {
+      "prompt": "Chọn một lá Trang bị để bỏ",
+      "confirm": "Bỏ bài"
+    },
+    "kingdomWars:fight-to-the-death/discard": {
+      "prompt": "Chọn một lá bài để bỏ",
+      "confirm": "Bỏ bài"
+    },
     "kingdomWars:poisoned-wine/discarded": {
       "prompt": "Chọn một lá bài trên tay để bỏ",
       "confirm": "Bỏ bài"
@@ -729,6 +765,10 @@
       "red": "{owner} nhận lá bài và có thể đánh bài đen trên tay làm Quyết Đấu trong lượt này",
       "black": "{owner} nhận lá bài và có thể đánh bài đỏ trên tay làm Quyết Đấu trong lượt này"
     },
+    "kingdomWars:sneak-attack": {
+      "red": "{owner} chọn một người có khoảng cách 1; người đó không thể dùng hoặc đánh bài đỏ trên tay trong lượt này",
+      "black": "{owner} chọn một người có khoảng cách 1; người đó không thể dùng hoặc đánh bài đen trên tay trong lượt này"
+    },
     "military-farm": {
       "farm": "{owner} cất lá bài làm Điền",
       "discard": "Lá bài bị bỏ"
@@ -781,6 +821,7 @@
     "lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "kingdomWars:lightning-strike": "Lá Bích gây 2 sát thương sét.",
     "dueling-heroes": "Lá bài vào tay, và màu của nó quyết định bài trên tay nào được đánh làm Quyết Đấu.",
+    "kingdomWars:sneak-attack": "Màu của lá bài quyết định một người có khoảng cách 1 không thể dùng hoặc đánh bài trên tay màu nào trong lượt này.",
     "military-farm": "Khác Cơ thì được cất làm Điền.",
     "expand-and-recover": "Đỏ: hồi 1 Sinh lực; đen: rút số lá bằng lượng sát thương.",
     "violent-tyrant": "Lá Bích giúp Đổng Trác hồi 1 Sinh lực.",
@@ -796,7 +837,9 @@
     "asura": "Tu la",
     "divine-wrath": "Thần uy",
     "divine-halberd": "Thần kích",
-    "ally-reforge": "Đúc lại"
+    "ally-reforge": "Đúc lại",
+    "kingdomWars:collapse": "Băng hoại",
+    "kingdomWars:bold-resolve": "Dũng quyết"
   },
   "modeSkillTexts": {
     "soar": "Đầu giai đoạn phán xét, có thể bỏ 2 lá bài trên tay để bỏ 1 lá trong khu phán xét của mình.",
@@ -804,7 +847,9 @@
     "asura": "Trong giai đoạn chuẩn bị, có thể bỏ 1 lá bài trên tay để bỏ 1 lá Cẩm nang trì hoãn cùng chất trong khu phán xét của mình.",
     "divine-wrath": "Kỹ năng bắt buộc. Trong giai đoạn rút bài, rút thêm 2 lá. Giới hạn bài trên tay tăng thêm 2.",
     "divine-halberd": "Khi không trang bị Vũ khí, Sát của mình có thể chỉ định tối đa 3 người chơi.",
-    "ally-reforge": "Trong giai đoạn ra bài, có thể bỏ 1 lá Vũ khí trên tay vào chồng bài bỏ để rút 1 lá, không giới hạn số lần."
+    "ally-reforge": "Trong giai đoạn ra bài, có thể bỏ 1 lá Vũ khí trên tay vào chồng bài bỏ để rút 1 lá, không giới hạn số lần.",
+    "kingdomWars:collapse": "Kỹ năng khóa. Vào giai đoạn kết thúc, nếu bạn không phải người có ít Sinh lực nhất, bạn phải chọn: mất 1 Sinh lực, hoặc giảm 1 Sinh lực tối đa.",
+    "kingdomWars:bold-resolve": "Khi lá Sát do một người cùng thế lực dùng trong giai đoạn ra bài của họ được xử lý xong và vào chồng bài bỏ, nếu đó là lá bài đầu tiên họ dùng trong giai đoạn đó, họ có thể lấy lại lá đó."
   },
   "strengthenedSkills": {
     "fighting-saint": "Bạn có thể dùng hoặc đánh một lá bài bất kỳ trên tay làm Sát.",

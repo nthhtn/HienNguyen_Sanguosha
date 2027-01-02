@@ -85,6 +85,31 @@ export const VARIANTS_WITHOUT_BASE: ReadonlySet<string> = new Set<string>([
   'kingdomWars:reign-of-zhangwu',
   'kingdomWars:bestowed-command',
   'kingdomWars:stirring-edict',
+  // Li Dian is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:quiet-respect',
+  'kingdomWars:forget-grudges',
+  // Zang Ba is new in Kingdom Wars: his skill has no Identity counterpart.
+  'kingdomWars:bar-the-river',
+  // Chen Wu and Dong Xi are new in Kingdom Wars: neither skill has an Identity counterpart.
+  'kingdomWars:shared-shackles',
+  'kingdomWars:fight-to-the-death',
+  // Dong Zhuo's printed skills are new in Kingdom Wars. Collapse, which he gains, shares only its name with Identity's.
+  'kingdomWars:extortion',
+  'kingdomWars:brutality',
+  'kingdomWars:collapse',
+  // Zhang Ren is new in Kingdom Wars: both his skills have no Identity counterpart.
+  'kingdomWars:pierce-the-heart',
+  'kingdomWars:arrowhead',
+  // Sun Ce's Passion differs from Identity's in every text, and his other two skills are new.
+  'kingdomWars:passion',
+  'kingdomWars:eagles-flight',
+  'kingdomWars:fallen-soul',
+  // Ma Dai's Sneak Attack shares only its name with Identity's.
+  'kingdomWars:sneak-attack',
+  // Lady Mi is new in Kingdom Wars: neither of her skills, nor the one she gives, has an Identity counterpart.
+  'kingdomWars:gentlewoman',
+  'kingdomWars:save-the-heir',
+  'kingdomWars:bold-resolve',
 ]);
 
 // The Identity skill id a skill id shares texts and bot behaviour with: its base when it is a variant, else itself.

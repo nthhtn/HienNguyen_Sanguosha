@@ -32,6 +32,16 @@ describe('describeChoice in Vietnamese', () => {
     expect(describeChoice(state(skill('sudden-attack', 'discard', 'seat-1')), 'seat-0', tr)).toMatchObject({ prompt: 'Chọn một lá bài của Người chơi 1 để bỏ', confirmLabel: 'Bỏ bài' });
   });
 
+  it('Fight to the Death: a card of the player, in its own words', () => {
+    expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0', makeTranslator(vi, 'vi'))).toMatchObject({ prompt: 'Chọn một lá bài của Người chơi 1', confirmLabel: 'Bỏ bài' });
+  });
+
+  it('Extortion: a card of the player; Collapse: its own words', () => {
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(state(skill('kingdomWars:extortion', 'take', 'seat-1')), 'seat-0', viTr)).toMatchObject({ title: 'Hoành chinh', prompt: 'Chọn một lá bài của Người chơi 1', confirmLabel: 'Lấy' });
+    expect(describeChoice(state(skill('kingdomWars:collapse', 'pick', undefined)), 'seat-0', viTr)).toMatchObject({ title: 'Băng hoại', prompt: 'Chọn cách Băng hoại gây tổn hại cho bạn' });
+  });
+
   it('a Tool taking from another seat', () => {
     expect(describeChoice(state(toolChoice('take', 'seat-1')), 'seat-0', tr)).toMatchObject({ prompt: 'Chọn một lá bài để lấy từ Người chơi 1', confirmLabel: 'Lấy' });
   });
@@ -132,6 +142,8 @@ describe('the Action History wording of a label the engine sent', () => {
     expect(translateLabelText('Draw 3, Then Discard 1', trVi)).toBe('Rút 3 lá bài, rồi bỏ 1 lá');
     expect(translateLabelText('Draw 1, Then Discard 3', trVi)).toBe('Rút 1 lá bài, rồi bỏ 3 lá');
     expect(translateLabelText('Reduce Max HP by 1', trVi)).toBe('Giảm Sinh lực tối đa đi 1');
+    expect(translateLabelText('Discard All Equipment and Lose 1 HP', trVi)).toBe('Bỏ mọi trang bị và mất 1 Sinh lực');
+    expect(translateLabelText('Remove the Deputy General', trVi)).toBe('Loại bỏ Phó tướng');
   });
   it('is the text itself for an unknown label', () => {
     expect(translateLabelText('Something else', trVi)).toBe('Something else');

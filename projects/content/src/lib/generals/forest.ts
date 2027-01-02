@@ -10,9 +10,11 @@ import { competeStart, competeStep } from '../shared/compete';
 import { colourFor, suitOf } from '../shared/suits';
 import { abilityKey } from '../shared/steps';
 import { seatForce } from '../shared/force';
+import { cardFromEach } from '../shared/cardFromEach';
 import { seatCardOptions } from '../shared/choices';
 import { shaAt } from '../cards/sha';
 import { ask, atDrawPhase, choiceOf, discardMoves, draw, equipZoneId, handZoneId, heal, hpOf, isHurt, isLiving, on, otherLivingSeatIds, ownCards, seatOptions, selectionOf, skillDamage, skillStep, used } from '../shared/skills';
+import type { SkillStep } from '../shared/skills';
 
 // The Forest Generals' skills (stage 10 spec, "Rule text"). Every skill acts
 // for the `owner` the engine passes in: the same General can sit at two seats
@@ -447,30 +449,38 @@ export const wine: SkillDefinition = { id: 'wine', conversions: [{ id: 'wine', a
 // Shan (read by the Sha's steps).
 export const gardenOfLust: SkillDefinition = { id: 'garden-of-lust', compulsory: true, modifiers: { doubleAnswersWithFemale: true } };
 
-// Collapse (compulsory): at the end of your turn, with strictly more HP than
-// every other living seat, lose 1 HP or reduce your max HP by 1.
-export const collapse: SkillDefinition = {
-  id: 'collapse',
-  compulsory: true,
-  triggers: [
-    on<PhaseChangedEvent>('after:PhaseChangedEvent', {
-      condition: (state, event, owner) => {
-        if (event.phase !== 'End' || event.seatId !== owner.seatId || !isLiving(state, owner.seatId)) return false;
-        const others = otherLivingSeatIds(state, owner.seatId);
-        return others.length > 0 && others.every((id) => hpOf(state, id) < hpOf(state, owner.seatId));
-      },
-      effect: (state, _event, owner) => [
-        choiceOf(state, owner, {
-          verb: 'pick',
-          options: [
-            { id: 'lose-hp', shows: { kind: 'label', text: 'Lose 1 HP' }, effects: [used(owner, 'collapsed'), { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId }] },
-            { id: 'reduce-max-hp', shows: { kind: 'label', text: 'Reduce Max HP by 1' }, effects: [used(owner, 'collapsed-max'), { kind: 'ReduceMaxHpEffect', seatId: owner.seatId, amount: 1 }] },
-          ],
-        }),
-      ],
-    }),
-  ],
-};
+// Collapse's price, which its owner chooses: 1 HP, or 1 of his max HP.
+const collapsePrice = (state: GameState, owner: GeneralOwner): Effect =>
+  choiceOf(state, owner, {
+    verb: 'pick',
+    options: [
+      { id: 'lose-hp', shows: { kind: 'label', text: 'Lose 1 HP' }, effects: [used(owner, 'collapsed'), { kind: 'LoseHpEffect', seatId: owner.seatId, amount: 1, abilityId: owner.skillId }] },
+      { id: 'reduce-max-hp', shows: { kind: 'label', text: 'Reduce Max HP by 1' }, effects: [used(owner, 'collapsed-max'), { kind: 'ReduceMaxHpEffect', seatId: owner.seatId, amount: 1 }] },
+    ],
+  });
+
+// Collapse (compulsory): in your End Phase, while `due` holds, lose 1 HP or reduce your max HP by 1.
+// `rechecks` (Kingdom Wars): the price waits as a step and `due` is read again when its turn comes, as his reveal or another
+// skill of the same moment may have changed somebody's HP.
+export function makeCollapse(id: string, due: (state: GameState, seatId: string) => boolean, { rechecks = false } = {}): SkillDefinition {
+  return {
+    id,
+    compulsory: true,
+    triggers: [
+      on<PhaseChangedEvent>('after:PhaseChangedEvent', {
+        condition: (state, event, owner) => event.phase === 'End' && event.seatId === owner.seatId && isLiving(state, owner.seatId) && due(state, owner.seatId),
+        effect: (state, _event, owner) => [rechecks ? skillStep(owner, 'price') : collapsePrice(state, owner)],
+      }),
+    ],
+    ...(rechecks ? { onStep: (state: GameState, { owner }: SkillStep) => (isLiving(state, owner.seatId) && due(state, owner.seatId) ? [collapsePrice(state, owner)] : []) } : {}),
+  };
+}
+
+// Identity's: with strictly more HP than every other living seat.
+export const collapse = makeCollapse('collapse', (state, seatId) => {
+  const others = otherLivingSeatIds(state, seatId);
+  return others.length > 0 && others.every((id) => hpOf(state, id) < hpOf(state, seatId));
+});
 
 // Complete Kill (compulsory): in your turn only you and the dying seat can use
 // Peach. Guozhan's dying round reads this when it lists who is asked.
@@ -608,15 +618,7 @@ export const tribute: SkillDefinition = {
     const { owner } = step;
     const queue = (step.data?.['queue'] as string[] | undefined) ?? livingSeatOrderFrom(state, owner.seatId).filter((id) => id !== owner.seatId);
     const turn = (): Effect[] => [{ kind: state.seats.find((s) => s.id === owner.seatId)?.faceDown ? 'TurnFaceUpEffect' : 'TurnFaceDownEffect', seatId: owner.seatId }];
-    for (let i = 0; i < queue.length; i++) {
-      const seatId = queue[i];
-      const options = isLiving(state, seatId) ? seatCardOptions(state, seatId, handZoneId(state, owner.seatId)) : [];
-      if (options.length === 0) continue;
-      const next = skillStep(owner, 'take', { queue: queue.slice(i + 1) });
-      if (options.length === 1 && options[0].id === 'hand') return [...options[0].effects, next];
-      return [choiceOf(state, owner, { verb: 'take', options: options.map((o) => ({ ...o, effects: [...o.effects, next] })), targetSeatId: seatId })];
-    }
-    return [used(owner, 'turned'), ...turn()];
+    return cardFromEach(state, step, queue, { verb: 'take', judgment: true }) ?? [used(owner, 'turned'), ...turn()];
   },
 };
 

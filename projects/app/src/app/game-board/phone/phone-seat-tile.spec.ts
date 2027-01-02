@@ -86,6 +86,21 @@ describe('PhoneSeatTile', () => {
     expect(render(testSeat('seat-3', 3)).querySelector('.siege-mark')).toBeNull();
   });
 
+  it('shows a barred colour in place of the hand icon, named, and the count still', () => {
+    for (const [colour, label] of [['red', 'Cannot use or play red hand cards this turn'], ['black', 'Cannot use or play black hand cards this turn']]) {
+      const hand = render(testSeat('seat-3', 3), { barredColours: [colour] }).querySelector('.hand')!;
+      const mark = hand.querySelector('.barred-mark')!;
+      expect([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title'), hand.querySelector('mat-icon')]).toEqual(['img', label, label, null]);
+      expect(hand.textContent).toMatch(/\d/);
+    }
+    // The tile is one button, which hides what is inside it from a screen reader.
+    const tile = render(testSeat('seat-3', 3), { barredColours: ['red', 'black'] }).querySelector('button.tile')!;
+    expect(tile.getAttribute('aria-description')).toBe('Cannot use or play red hand cards this turn. Cannot use or play black hand cards this turn');
+    expect(render(testSeat('seat-3', 3)).querySelector('button.tile')!.hasAttribute('aria-description')).toBe(false);
+    const plain = render(testSeat('seat-3', 3)).querySelector('.hand')!;
+    expect([plain.querySelector('.barred-mark'), plain.querySelector('mat-icon')]).toEqual([null, expect.anything()]);
+  });
+
   it('crowns a seat of a big Kingdom beside its name, and no other', () => {
     const crown = render(testSeat('seat-3', 3), { bigKingdom: true }).querySelector('.name-row .big-kingdom')!;
     expect(crown.getAttribute('aria-label')).toBe('Big Kingdom');
@@ -289,6 +304,16 @@ describe('PhoneSeatTile', () => {
   });
 
   describe('HP', () => {
+    it('shows 7 max HP (Dong Zhuo after Brutality) as 7 icons on a full tile and as numbers on a slim one', () => {
+      const deputy = { generalDefinitionId: 'kingdomWars:soldier-qun-male', revealed: true, removed: 'kingdomWars:lu-bu' };
+      const seat = testSeat('seat-3', 3, { kingdom: 'Qun', combinedHp: 5, maxCombinedHp: 7, generals: { main: { generalDefinitionId: 'kingdomWars:dong-zhuo', revealed: true }, deputy } });
+      const el = render(seat);
+      expect([el.querySelectorAll('.hp .hp-icon').length, el.querySelectorAll('.hp .hp-icon.lost').length]).toEqual([7, 2]);
+      expect(el.querySelector('.hp-numbers')).toBeNull();
+      expect(el.querySelector('.hp')!.getAttribute('aria-label')).toBe('HP 5/7');
+      expect(render(seat, { slim: true }).querySelector('.hp')!.textContent!.trim()).toBe('favorite5/7');
+    });
+
     it('shows one HP icon per max HP on a full tile, lost ones dark, with the numbers as its label', () => {
       const el = render(testSeat('seat-3', 3, { combinedHp: 3, maxCombinedHp: 4 }));
       const icons = [...el.querySelectorAll('.hp .hp-icon')];

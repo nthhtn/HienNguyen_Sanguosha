@@ -198,6 +198,9 @@ export interface SkillTrigger {
 export interface AbilityModifiers {
   // Sha plays allowed per turn: the highest wins; Infinity = no limit (Crossbow).
   shaLimit?: number;
+  // The owner may raise or lower the number of its Compete card by this much for that Compete (Eagle's Flight: 3). Read by
+  // the shared Compete, hidden Generals included, which asks the skill and hands its `pick` step the rest.
+  competeShift?: number;
   // Extra Sha plays per turn, added after the highest shaLimit is taken; several sum.
   extraShaPlays?: number;
   // More targets, by card id, for the wearer's play of that card when it is its last hand card (Sky Scorcher: { sha: 2 }).
@@ -258,6 +261,8 @@ export interface AbilityModifiers {
   doubleAnswersWithFemale?: boolean;
   // Whether `attackerSeatId`'s Sha at `targetSeatId` needs two Shan, whoever they are (the besiegers of a siege). A Duel is unchanged.
   doubleShanFor?(state: GameState, ownerSeatId: string, attackerSeatId: string, targetSeatId: string): boolean;
+  // Whether `seatId`, the owner, cannot become chained now (Iron Armor). One chained already stays so.
+  refusesChain?(state: GameState, seatId: string, registry: ContentRegistry): boolean;
   // While the owner shows a Kingdom, it is the only big one (Jade Seal).
   onlyBigKingdom?: true;
   // Players showing the owner's Kingdom, the owner included, use the stronger version of the skills that have one
@@ -377,6 +382,9 @@ export interface SkillDefinition extends Abilities {
   // Its triggers are also gathered for its own seat's elimination, though an
   // eliminated seat has no skills in play (Heartbroken).
   afterDeath?: true;
+  // Its triggers on after:GeneralRemovedEvent are also gathered for its own General's removal, though the Soldier in its
+  // place has no skills. They must lead to direct effects: a step of the skill would be dropped (applySkillStep).
+  afterRemoval?: true;
   // While revealed, in its owner's turn: no other seat may reveal a General by
   // choice or by an ask (revealBlockedFor). A death's reveal still happens.
   blocksOtherReveals?: true;
@@ -422,7 +430,7 @@ export interface GeneralDefinition {
 export interface ContentRegistry {
   cards: Map<string, CardDefinition>;
   generals: Map<string, GeneralDefinition>;
-  // Skills printed on no General (a mode's own skills); findSkill falls back to them.
+  // Skills printed on no General (a mode's own, or one another skill gives); findSkill falls back to them.
   skills?: Map<string, SkillDefinition>;
   // The rule for giving away cards with an alliance mark; without it, marks do nothing.
   allianceGift?: AllianceGiftRule;

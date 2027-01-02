@@ -1,6 +1,7 @@
 import { Action, ChoiceOption, GameState, PendingChoice, Player, Seat } from 'engine';
 import { abilityName, cardDisplayData, choicePromptText, generalDisplayData, isFormationCallChoice, seatPickText } from 'content';
 import { englishTranslator, localeOf, Translator } from '../i18n/translator';
+import { describeCompeteCards } from './compete-cards';
 import { abilityDisplayName, cardFaceLabel, cardIdDisplayName, seatForce, generalDisplayName, seatName, suitLabel } from '../labels';
 import type { MessageKey } from '../i18n/messages';
 import type { ChoiceDialogOption } from './choice-dialog';
@@ -38,6 +39,10 @@ const LABEL_OPTIONS: Record<string, { key: MessageKey; params: (numbers: string[
   'order-lose-hp': { key: 'choice.label.loseHp', params: () => ({}) },
   'feast-recover': { key: 'choice.label.recover', params: () => ({}) },
   'feast-draw': { key: 'choice.label.feastDraw', params: () => ({}) },
+  'pierced-discard': { key: 'choice.label.piercedDiscard', params: () => ({}) },
+  'pierced-remove': { key: 'choice.label.piercedRemove', params: () => ({}) },
+  'rank-up': { key: 'choice.label.raiseBy', params: (n) => ({ n: n[0] }) },
+  'rank-down': { key: 'choice.label.lowerBy', params: (n) => ({ n: n[0] }) },
   'burn-discard': { key: 'choice.label.burnDiscard', params: (n) => ({ n: n[0] }) },
   'burn-damage': { key: 'choice.label.burnDamage', params: () => ({}) },
   'persuade-add': { key: 'choice.label.addTarget', params: () => ({}) },
@@ -170,12 +175,17 @@ export function describeChoice(state: GameState, viewerSeatId: string, tr: Trans
   if (choice.reason.kind === 'ability' && (choice.verb === 'take' || choice.verb === 'discard')) {
     const from = choice.reason.targetSeatId ? seatName(state.players, choice.reason.targetSeatId, tr) : null;
     const take = choice.verb === 'take';
-    return { title: abilityDisplayName(choice.reason.abilityId, tr), prompt: chooseCardTo(tr, choice.verb, from), confirmLabel: tr(take ? 'choice.confirm.take' : 'choice.confirm.discard') };
+    // A skill's own words, its target named (Fight to the Death).
+    const own = from === null ? null : choicePromptText(`${choice.reason.abilityId}/cards`, localeOf(tr))?.replace('{target}', from);
+    return { title: abilityDisplayName(choice.reason.abilityId, tr), prompt: own ?? chooseCardTo(tr, choice.verb, from), confirmLabel: tr(take ? 'choice.confirm.take' : 'choice.confirm.discard') };
   }
   // A skill's pick (a seat, a suit, one of several labels) or who gets given cards.
   if (choice.reason.kind === 'ability' && (choice.verb === 'pick' || choice.verb === 'give')) {
     const title = abilityDisplayName(choice.reason.abilityId, tr);
     if (choice.verb === 'give') return { title, prompt: tr('choice.give'), confirmLabel: tr('choice.confirm.give') };
+    // A change to a Compete's number: both shown cards (Eagle's Flight).
+    const cards = describeCompeteCards(state, viewerSeatId, tr);
+    if (cards) return { title, prompt: cards, confirmLabel: tr('choice.confirm.choose') };
     const fixed = choicePromptText(choice.reason.abilityId, localeOf(tr));
     // A seat pick keeps the seat wording (Exile, Alliance); a mixed or label pick uses its own prompt.
     const onlySeats = choice.options.every((o) => o.shows.kind === 'seat');

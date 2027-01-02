@@ -15,6 +15,12 @@ describe('defaultActionsFor', () => {
     expect(defaultActionsFor(s, [template], registry)).toEqual([{ ...template, top: ['t1', 't2'], bottom: [] }]);
   });
 
+  it('an arrangement that takes cards times out with the first ones taken and the rest below, as given', () => {
+    const template: Action = { kind: 'ArrangeCardsAction', seatId: 'seat-0', arrangementId: 'arr', top: [], bottom: [], taken: [] };
+    const s = state({ pendingArrangement: { id: 'arr', seatId: 'seat-0', cardInstanceIds: ['t1', 't2', 't3', 't4'], take: 2 } });
+    expect(defaultActionsFor(s, [template], registry)).toEqual([{ ...template, taken: ['t1', 't2'], bottom: ['t3', 't4'] }]);
+  });
+
   it('cancels a selection that may be cancelled', () => {
     const cancel: Action = { kind: 'CancelSelectionAction', seatId: 'seat-0', selectionId: 's' };
     const select: Action = { kind: 'SelectAction', seatId: 'seat-0', selectionId: 's', ids: [] };

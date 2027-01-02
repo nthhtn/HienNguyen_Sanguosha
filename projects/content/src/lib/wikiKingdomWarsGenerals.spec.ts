@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { buildContentRegistry } from './registry';
 import { kingdomWarsSkillFor } from './kingdomWarsSkills';
-import { generalDisplayData } from './generalDisplay';
+import { gainedSkillDisplayData, generalDisplayData } from './generalDisplay';
 import { kingdomWarsGeneralIds, kingdomWarsGeneralRecords } from './kingdomWarsGenerals';
 import { KINGDOM_WARS_PACKS } from './wiki';
 import { byWikiOrder, kingdomWarsSkillStatus, recordsShown, wikiKingdomWarsGeneralTabs, wikiKingdomWarsGenerals } from './wikiKingdomWarsGenerals';
@@ -162,6 +162,55 @@ describe('Lord Liu Bei of the Formation pack', () => {
       ['Stirring Edict', 'worksAsKingdomWars', ['limited']],
     ]);
     expect(generals.find((g) => g.id === 'liu-bei')!.skills.map((s) => s.name)).toEqual(['Benevolence']);
+  });
+});
+
+describe('Li Dian of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Yue Jin both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('li-dian');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const liDian = generals.find((g) => g.id === 'li-dian')!;
+    expect(liDian).toMatchObject({ name: 'Li Dian', title: 'Man of Principle', kingdom: 'Wei', maxHp: 3, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: ['Yue Jin 乐进'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(liDian.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Quiet Respect', 'worksAsKingdomWars', []], ['Forget Grudges', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'yue-jin')!.partners).toEqual(['Li Dian 李典']);
+  });
+});
+
+describe('Zang Ba of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zhang Liao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('zang-ba');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const zangBa = generals.find((g) => g.id === 'zang-ba')!;
+    expect(zangBa).toMatchObject({ name: 'Zang Ba', title: 'Warden of Qing and Xu', kingdom: 'Wei', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: ['Zhang Liao 张辽'], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(zangBa.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Bar the River', 'worksAsKingdomWars', []]]);
+    expect(generals.find((g) => g.id === 'zhang-liao')!.partners).toEqual(['Zang Ba 臧霸']);
+  });
+});
+
+describe('Chen Wu and Dong Xi of the Momentum pack', () => {
+  it('are in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('chen-wu-and-dong-xi');
+    const pair = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'chen-wu-and-dong-xi')!;
+    expect(pair).toMatchObject({ name: 'Chen Wu & Dong Xi', title: 'Fierce in Spirit', kingdom: 'Wu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(pair.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Shared Shackles', 'worksAsKingdomWars', []], ['Fight to the Death', 'worksAsKingdomWars', []]]);
+  });
+});
+
+describe('Dong Zhuo of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack; Collapse, which he gains, is not one of his lines', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('dong-zhuo');
+    const zhuo = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'dong-zhuo')!;
+    expect(zhuo).toMatchObject({ name: 'Dong Zhuo', title: 'Daemon King', kingdom: 'Qun', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: "Maximum HP is 4, not 8, and his skills are different from Identity's." });
+    expect(zhuo.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Extortion', 'worksAsKingdomWars', []], ['Brutality', 'worksAsKingdomWars', ['mainOnly', 'locked']]]);
+  });
+});
+
+describe('Zhang Ren of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('zhang-ren');
+    const ren = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'zhang-ren')!;
+    expect(ren).toMatchObject({ name: 'Zhang Ren', title: 'Deadly Marksman', kingdom: 'Qun', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true, partners: [], differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.' });
+    expect(ren.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Pierce the Heart', 'worksAsKingdomWars', []], ['Arrowhead', 'worksAsKingdomWars', ['formation']]]);
   });
 });
 
@@ -399,5 +448,48 @@ describe('Kingdom Wars skill traits', () => {
   it('marks Call of Valour Limited', () => {
     const traits = wikiKingdomWarsGenerals().flatMap((g) => g.skills).filter((s) => s.traits.includes('limited'));
     expect(traits.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Sun Ce of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Zhou Yu, Taishi Ci and Da Qiao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('sun-ce');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const ce = generals.find((g) => g.id === 'sun-ce')!;
+    expect(ce).toMatchObject({
+      name: 'Sun Ce', title: 'Little Conqueror of Jiangdong', kingdom: 'Wu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true,
+      partners: ['Zhou Yu 周瑜', 'Taishi Ci 太史慈', 'Da Qiao 大乔'],
+      differenceNote: "Passion is optional and counts once per card. Eagle's Flight and Fallen Soul are new.",
+    });
+    expect(ce.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Passion', 'worksAsKingdomWars', []], ["Eagle's Flight", 'worksAsKingdomWars', []], ['Fallen Soul', 'worksAsKingdomWars', ['deputyOnly']]]);
+    for (const id of ['zhou-yu', 'taishi-ci', 'da-qiao']) expect(generals.find((g) => g.id === id)!.partners).toContain('Sun Ce 孙策');
+  });
+});
+
+describe('Ma Dai of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, partnered with Ma Chao both ways', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('ma-dai');
+    const generals = wikiKingdomWarsGenerals(['momentum']);
+    const dai = generals.find((g) => g.id === 'ma-dai')!;
+    expect(dai).toMatchObject({
+      name: 'Ma Dai', title: 'Takes Charge in Danger', kingdom: 'Shu', maxHp: 4, gender: 'male', expansion: 'Momentum', skillsWorking: true,
+      partners: ['Ma Chao 马超'],
+      differenceNote: 'Horsemanship is the same. Sneak Attack bars a colour of hand cards instead of lowering max HP.',
+    });
+    expect(dai.skills.map((s) => [s.name, s.status])).toEqual([['Horsemanship', 'worksAsIdentity'], ['Sneak Attack', 'worksAsKingdomWars']]);
+    expect(generals.find((g) => g.id === 'ma-chao')!.partners).toContain('Ma Dai 马岱');
+  });
+});
+
+describe('Lady Mi of the Momentum pack', () => {
+  it('is in the Wiki only of a build that shows the pack, with no partner; Bold Resolve, which she gives, is not one of her lines', () => {
+    expect(wikiKingdomWarsGenerals(['formation']).map((g) => g.id)).not.toContain('mi-fu-ren');
+    const mi = wikiKingdomWarsGenerals(['momentum']).find((g) => g.id === 'mi-fu-ren')!;
+    expect(mi).toMatchObject({
+      name: 'Lady Mi', title: 'Fragrance in Troubled Times', kingdom: 'Shu', maxHp: 3, gender: 'female', expansion: 'Momentum', skillsWorking: true, partners: [],
+      differenceNote: 'A new General for Kingdom Wars. Identity has no General like this.',
+    });
+    expect(mi.skills.map((s) => [s.name, s.status, s.traits])).toEqual([['Gentlewoman', 'worksAsKingdomWars', []], ['Save the Heir', 'worksAsKingdomWars', []]]);
+    expect([gainedSkillDisplayData('kingdomWars:bold-resolve'), gainedSkillDisplayData('kingdomWars:bold-resolve', 'vi')]).toMatchObject([{ name: 'Bold Resolve' }, { name: 'Dũng quyết' }]);
   });
 });

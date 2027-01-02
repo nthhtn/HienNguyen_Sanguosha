@@ -14,7 +14,9 @@
       "text": "During your drawing phase, you can forfeit drawing cards from the deck. Instead, you acquire one on-hand card each from one to two other players."
     }
   ],
-  "synergisticPartners": [],
+  "synergisticPartners": [
+    "Zang Ba 臧霸"
+  ],
   "differenceFromNormal": "Minor description clarifications, but makes no difference to the usual way he is played.",
   "source": {
     "url": "http://sanguoshaenglish.blogspot.sg/2012/09/zhang-liao.html",

@@ -3,7 +3,7 @@ import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Action, CardInstance, ContentRegistry, GameState, Seat, isAway, isSeatDying } from 'engine';
+import { Action, CardInstance, ContentRegistry, GameState, Seat, barredColours, isAway, isSeatDying } from 'engine';
 import { BattlefieldBackgrounds, battlefieldBackgroundCss } from '../../battlefield-background.service';
 import { I18n } from '../../i18n/i18n.service';
 import { Layout } from '../../layout.service';
@@ -43,6 +43,7 @@ const OWN_TILE_WIDTH = 150;
         [isBot]="botSeatIds().includes(seat.id)"
         [bigKingdom]="bigKingdomSeatIds().has(seat.id)"
         [besieged]="besiegedSeatIds().has(seat.id)"
+        [barredColours]="barredColours(state(), seat.id)"
         [away]="isAway(state(), seat.id)"
         [equipment]="zoneCards(seat.equipped.zoneId)"
         [judgment]="zoneCards(seat.judgment.zoneId)"
@@ -177,6 +178,7 @@ const OWN_TILE_WIDTH = 150;
 export class PhoneBoard {
   protected readonly respondingSeatId = respondingSeatId;
   protected readonly isAway = isAway;
+  protected readonly barredColours = barredColours;
   protected readonly ownTileWidth = OWN_TILE_WIDTH;
   readonly state = input.required<GameState>();
   readonly viewerSeatId = input<string | null>(null);

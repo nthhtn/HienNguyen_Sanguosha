@@ -28,7 +28,7 @@ import { SeatTile } from './seat-tile';
 import { CompeteDialog } from './compete-dialog';
 import { MusicService, SoundEffects } from '../music.service';
 import { SpritePreload } from '../sprite-preload.service';
-import { Action, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
+import { Action, colourBarredFlag, GameRules, GameState, Kingdom, cardsOverHandLimit, createRng } from 'engine';
 import { GeneralSelection } from './general-selection';
 import { HandView } from './hand-view';
 import { cardDefinitionId } from '../labels';
@@ -958,6 +958,28 @@ describe('GameBoard: formations', () => {
   }
 
   const marked = (el: HTMLElement) => [...el.querySelectorAll('.siege-mark')].map((mark) => mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'));
+
+  it('marks a seat whose colour is barred this turn, the viewer’s own too, and no other', () => {
+    siegeTable((state) => ({ ...state, turn: { ...state.turn, flags: { [colourBarredFlag('seat-0', 'black')]: true, [colourBarredFlag('seat-2', 'red')]: true } } }));
+    const el = board();
+    expect([...el.querySelectorAll('.barred-mark')].map((mark) => [mark.closest('[data-seat-id]')!.getAttribute('data-seat-id'), mark.getAttribute('aria-label')]).sort()).toEqual([
+      ['seat-0', 'Cannot use or play black hand cards this turn'],
+      ['seat-2', 'Cannot use or play red hand cards this turn'],
+    ]);
+    // A screen reader gets both off the count: the mark's own label lies inside an image with a name.
+    const count = (seatId: string) => el.querySelector(`[data-seat-id="${seatId}"] .hand-count`)!;
+    expect([count('seat-0').getAttribute('role'), count('seat-0').getAttribute('aria-label')]).toEqual(['img', expect.stringMatching(/^Cards in Hand: \d+\. Cannot use or play black hand cards this turn$/)]);
+    expect(count('seat-1').getAttribute('aria-label')).toMatch(/^Cards in Hand: \d+$/);
+  });
+
+  it('marks no eliminated seat', () => {
+    siegeTable((state) => ({
+      ...state,
+      seats: state.seats.map((seat) => (seat.id === 'seat-2' ? { ...seat, eliminated: true } : seat)),
+      turn: { ...state.turn, flags: { [colourBarredFlag('seat-2', 'red')]: true } },
+    }));
+    expect(board().querySelector('.barred-mark')).toBeNull();
+  });
 
   it('marks the besieged seat only', () => {
     siegeTable();
@@ -1949,7 +1971,7 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     ({ id: `w-${as}`, respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: allowed, reason: { kind: 'card-effect', card: { ...used, as }, userSeatId: 'seat-1' }, context: { effect: { kind: 'noop' } } }) as never;
   const pass = { kind: 'PassAction', seatId: 'seat-0', pendingResponseId: 'w-sha' } as Action;
 
-  const setup = async (skip: readonly AutoPassWindow[], pending: unknown) => {
+  const setup = async (skip: readonly AutoPassWindow[], pending: unknown, change: (s: GameState) => GameState = (s) => s) => {
     await TestBed.configureTestingModule({
       imports: [GameBoard],
       providers: [provideRouter([{ path: 'setup', children: [] }]), { provide: FEATURE_FLAGS, useValue: { ...featureFlagsFor(true), autoPassWindows: skip } }],
@@ -1964,13 +1986,28 @@ describe('GameBoard: skipping response windows with no answer (experiment)', () 
     const submit = jest.spyOn(gameService, 'submit').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(GameBoard);
     fixture.detectChanges();
-    online._state.update((s) => ({ ...s, pendingResponse: pending as never }));
+    online._state.update((s) => change({ ...s, pendingResponse: pending as never }));
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, submit, owed };
   };
   const dialogs = () => TestBed.inject(MatDialog).openDialogs.filter((d) => d.componentInstance instanceof ResponseDialog);
+
+  it('the popup names no card that is barred this turn', async () => {
+    const dying = { id: 'w-sha', respondingSeatId: 'seat-0', allowedActionKinds: ['RespondAction', 'PassAction'], allowedCardIds: ['peach', 'wine'], reason: { kind: 'dying', seatId: 'seat-0' }, context: { effect: { kind: 'noop' } } };
+    const hand = [{ instanceId: 'b-peach', definitionId: 'peach', suit: 'heart' as const, rank: 3 }, { instanceId: 'b-wine', definitionId: 'wine', suit: 'spade' as const, rank: 9 }];
+    await setup([], dying, (s) => ({
+      ...s,
+      seats: s.seats.map((seat) => (seat.id === 'seat-0' ? { ...seat, combinedHp: 0 } : seat)),
+      zones: s.zones.map((zone) => (zone.kind === 'hand' && zone.ownerSeatId === 'seat-0' ? { ...zone, cards: hand } : zone)),
+      turn: { ...s.turn, flags: { [colourBarredFlag('seat-0', 'red')]: true } },
+    }));
+    expect(dialogs()).toHaveLength(1);
+    const text = document.querySelector('app-response-dialog')!.textContent;
+    expect(text).toContain('Play a Wine to save yourself?');
+    expect(text).not.toContain('Peach');
+  });
 
   it('opens the popup as before while the list is empty', async () => {
     const { submit } = await setup([], window('sha', ['shan']));

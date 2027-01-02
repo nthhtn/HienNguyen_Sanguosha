@@ -42,5 +42,6 @@ export * from './lib/rules/offered';
 export * from './lib/rules/allianceGift';
 export * from './lib/rules/dying';
 export * from './lib/rules/usableCards';
+export * from './lib/rules/barredCards';
 export * from './lib/rules/playbackTiming';
 export * from './lib/rules/borrowed';

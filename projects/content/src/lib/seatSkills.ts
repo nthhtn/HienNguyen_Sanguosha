@@ -29,6 +29,12 @@ export function skillNotes(state: GameState, seatId: string, registry: ContentRe
   ];
 }
 
+// The skills the seat gained, by whose they are: those of the General in `slot`, and those the player holds whatever becomes of
+// the Generals (Bold Resolve). Every list of gained skills goes through these, so that none puts a player's skill under a General.
+type Gained = Pick<Seat, 'gainedSkills'>;
+export const gainedByGeneral = (seat: Gained | null | undefined, slot: 'main' | 'deputy'): string[] => (seat?.gainedSkills ?? []).filter((g) => g.slot === slot && !g.ofPlayer).map((g) => g.skillId);
+export const playerSkillLines = (seat: Gained | null | undefined, locale = 'en'): SkillLine[] => (seat?.gainedSkills ?? []).filter((g) => g.ofPlayer).flatMap((g) => gainedSkillDisplayData(g.skillId, locale) ?? []);
+
 // A skill line as it stands in the game: `text` is the text that holds now, `addedText` what a stronger version adds to it.
 export interface NotedSkillLine extends SkillLine {
   states: SkillState[];

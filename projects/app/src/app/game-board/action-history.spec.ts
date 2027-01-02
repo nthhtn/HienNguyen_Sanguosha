@@ -91,6 +91,21 @@ describe('actionHistory with a Lord', () => {
     expect(texts(log)).toEqual(['Seat 0 took Dragon Phoenix (6 ♠) with Reign of Zhangwu', "Seat 1's Dragon Phoenix was discarded"]);
   });
 
+  // Bold Resolve: the holder's skill (seat-1) gives the user (seat-0) their Sha back.
+  const BOLD = 'kingdomWars:bold-resolve';
+  const tookBack = (holder: string, ...taken: CardInstance[]): EngineEvent[] => [
+    { kind: 'ChoiceMadeEvent', seatId: 'seat-0', reason: { kind: 'ability', owner: { kind: 'general', seatId: holder, slot: 'main', skillId: BOLD }, abilityId: BOLD, targetSeatId: 'seat-0', cardId: 'sha' }, verb: 'use', shows: { kind: 'use' } },
+    by(holder, BOLD, 'took-back', 'seat-0'),
+    ...taken.map((c) => move(c, 'discardPile', 'seat-0:hand')),
+  ];
+  const sword: CardInstance = { ...phoenix, instanceId: 'x', definitionId: 'sha', suit: 'heart', rank: 9 };
+
+  it.each(['seat-0', 'seat-1'])('a Sha taken back is one line about its user, whoever holds the skill (%s)', (holder) => {
+    expect(texts(tookBack(holder, sword))).toEqual(['Seat 0 took Slash (9 ♥) with Bold Resolve']);
+    expect(texts(tookBack(holder, sword, phoenix))).toEqual(['Seat 0 took Slash (9 ♥), Dragon Phoenix (6 ♠) with Bold Resolve']);
+    expect(lines(tookBack(holder, sword), makeTranslator(vi, 'vi')).map(([text]) => text)).toEqual(['Người chơi 0 lấy Sát (9 ♥) bằng Dũng quyết']);
+  });
+
   it('leaves the line alone when the skill drew cards instead', () => {
     expect(texts([by('seat-0', REIGN, 'used')])).toEqual(['Seat 0 used Reign of Zhangwu']);
   });
@@ -624,6 +639,15 @@ describe('skill lines', () => {
       'Seat 0 put 2 cards on top of the draw pile and 1 at the bottom',
     ]);
   });
+
+  it('cards taken from the draw pile, by their count', () => {
+    const abilityId = 'kingdomWars:quiet-respect';
+    const reason = { kind: 'ability' as const, owner: general('seat-0', 'main', abilityId), abilityId };
+    expect(lines([
+      { kind: 'ArrangementMadeEvent', seatId: 'seat-0', reason, top: 0, bottom: 2, taken: 2 },
+      { kind: 'ArrangementMadeEvent', seatId: 'seat-0', reason, top: 0, bottom: 0, taken: 1 },
+    ])).toEqual(['Seat 0 took 1 card from the draw pile', 'Seat 0 took 2 cards from the draw pile and put 2 at the bottom']);
+  });
 });
 
 describe('actionHistory: the base Generals’ skills', () => {
@@ -718,6 +742,20 @@ describe('actionHistory: the Wind skills', () => {
       expect(texts(competed('rouse-the-tiger', 'compete-lost'))).toEqual(['Seat 0 competed with Seat 1: 9 ♠ against 7 ♥, Seat 1 won']);
     });
 
+    it('a Compete number a skill changed has its own line, and the result keeps the printed cards', () => {
+      const changed = (ranks: { user: number; target: number }) => competed('rouse-the-tiger', 'compete-won').map((e) => (e.kind === 'AbilityUsedEvent' ? { ...e, ranks } : e));
+      // The newest line comes first.
+      expect(texts(changed({ user: 12, target: 7 }))).toEqual(['Seat 0 competed with Seat 1: 9 ♠ against 7 ♥, Seat 0 won', "Seat 0's Compete card counts as Q"]);
+      expect(texts(changed({ user: 9, target: 4 }))).toEqual(['Seat 0 competed with Seat 1: 9 ♠ against 7 ♥, Seat 0 won', "Seat 1's Compete card counts as 4"]);
+      expect(texts(changed({ user: 12, target: 4 }))).toHaveLength(3);
+    });
+
+    it('Passion draws in one line, and Fallen Soul is used', () => {
+      const line = (skillId: string, outcome: string) => texts([{ kind: 'AbilityUsedEvent', owner: general('seat-0', skillId), abilityId: skillId, outcome }]);
+      expect(line('kingdomWars:passion', 'drew')).toEqual(['Seat 0 drew a card (Passion)']);
+      expect(line('kingdomWars:fallen-soul', 'used')).toEqual(['Seat 0 used Fallen Soul']);
+    });
+
     it("Heaven's Justice says what the win or loss means", () => {
       expect(texts(competed('heavens-justice', 'compete-won'))).toEqual([
         "Seat 0's Heaven's Justice: one more Slash this turn, at any distance, with one more target",
@@ -779,6 +817,14 @@ describe('actionHistory: the Wind skills', () => {
       expect(line('kingdomWars:decoy-walls', 'used', 'seat-1')).toEqual(['Seat 0 used Decoy Walls']);
       expect(line('kingdomWars:poisoned-wine', 'used', 'seat-1')).toEqual(['Seat 0 used Poisoned Wine']);
       expect(line('kingdomWars:palace-revolt', 'used')).toEqual(['Seat 0 used Palace Revolt']);
+      expect(line('kingdomWars:bar-the-river', 'hand-limit-lowered', 'seat-1')).toEqual(["Seat 1's hand limit is lowered by 1 this turn"]);
+      expect(line('kingdomWars:bar-the-river', 'drew')).toEqual(['Seat 0 drew a card (Bar the River)']);
+      expect(line('kingdomWars:shared-shackles', 'used')).toEqual(['Seat 0 used Shared Shackles']);
+      expect(line('kingdomWars:fight-to-the-death', 'used')).toEqual(['Seat 0 used Fight to the Death']);
+      expect(line('kingdomWars:pierce-the-heart', 'used', 'seat-1')).toEqual(['Seat 0 used Pierce the Heart']);
+      // A formation skill at work, told apart from its call.
+      expect(line('kingdomWars:arrowhead', 'must-discard-equipment', 'seat-1')).toEqual(['Seat 1 must discard an Equipment card because of Arrowhead']);
+      expect(line('kingdomWars:arrowhead', 'used')).toEqual(['Seat 0 made a formation call with Arrowhead']);
       expect(line('kingdomWars:thousand-illusions', 'stored-illusion')).toEqual(["Seat 0's Thousand Illusions: the top card becomes an Illusion"]);
       expect(line('kingdomWars:thousand-illusions', 'repeated-suit')).toEqual(["Seat 0's Thousand Illusions: the top card repeats a suit and is discarded"]);
       expect(line('kingdomWars:guardian-aid', 'placed', 'seat-1')).toEqual(["Seat 0 placed an Equipment card in Seat 1's equipment (Guardian Aid)"]);
@@ -962,6 +1008,16 @@ describe('actionHistory with a removed General', () => {
   it('says who was removed, and by which skill', () => {
     expect(lines([removed])).toEqual(["Seat 0's General Zhang Liao was removed"]);
     expect(lines([{ ...removed, abilityId: 'fighting-saint' }])).toEqual(["Seat 0's General Zhang Liao was removed by Fighting Saint"]);
+  });
+
+  it('tells Brutality whole: the skill, who left, the HP and the skill it gives', () => {
+    const owner = { kind: 'general' as const, seatId: 'seat-0', slot: 'main' as const, skillId: 'kingdomWars:brutality' };
+    expect(lines([
+      { kind: 'AbilityUsedEvent', owner, abilityId: owner.skillId, outcome: 'used' },
+      { ...removed, abilityId: owner.skillId },
+      { kind: 'MaxHpGrantedEvent', seatId: 'seat-0', amount: 3, maxHp: 7 },
+      { kind: 'SkillGainedEvent', seatId: 'seat-0', slot: 'main', skillId: 'kingdomWars:collapse' },
+    ]).reverse()).toEqual(['Seat 0 used Brutality', "Seat 0's General Zhang Liao was removed by Brutality", 'Seat 0 gets +3 max HP and HP', 'Seat 0 gained Collapse']);
   });
 
   it('keeps naming the General in the reveal line from before the removal', () => {

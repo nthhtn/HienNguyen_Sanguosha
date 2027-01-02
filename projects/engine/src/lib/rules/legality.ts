@@ -1,4 +1,5 @@
 import { NO_TOOLS_FLAG } from './cardFlags';
+import { barredColours, handCardBarred, suitReadWith, unbarredCards } from './barredCards';
 import { AbilityOwner, CardInstance, EquipmentOwner, GameState, GeneralOwner, PendingChoice, PendingResponse, Target } from '../domain/types';
 import { Action } from '../pipeline/actions';
 import { answersAs } from '../domain/usedCard';
@@ -31,20 +32,31 @@ function requireRegistry(registry: ContentRegistry | undefined): ContentRegistry
   return registry;
 }
 
-// Whether one of the seat's abilities bars `card` from being used as itself: its suit (as the seat reads it) is one the seat may only
-// use as another card (War God's hearts), and it does not already play as that card.
+// Whether `card` may not be used as itself: its colour is barred (handCardBarred), or one of the seat's abilities bars it.
 export function cardBarredAsSelf(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
+  return handCardBarred(state, seatId, card, registry) || onlyAsAnother(state, seatId, card, registry);
+}
+
+// Whether the suit of `card` (as the seat reads it) is one the seat may only use as another card (War God's hearts), and it does
+// not already play as that card.
+function onlyAsAnother(state: GameState, seatId: string, card: CardInstance, registry: ContentRegistry): boolean {
   const skills = skillsInPlay(state, seatId, registry).map(({ skill }) => skill);
   for (const skill of skills) {
     const conditional = skill.modifiers?.cardOnlyAs?.(state, seatId, card);
     if (conditional && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== conditional) return true;
     const only = skill.modifiers?.suitsOnlyAs;
     if (!only) continue;
-    const suit = skills.reduce<CardInstance['suit']>((s, k) => k.modifiers?.suitAs?.[card.suit] ?? s, card.suit);
+    const suit = suitReadWith(skills, card);
     const as = only[suit];
     if (as && (registry.cards.get(card.definitionId)?.playsAs ?? card.definitionId) !== as) return true;
   }
   return false;
+}
+
+// Whether `card` may not be played at `targets` as itself. A Recast is no use of the card, so a barred colour leaves it open.
+export function playBarred(state: GameState, seatId: string, card: CardInstance, targets: readonly Target[], registry: ContentRegistry): boolean {
+  const recast = targets.length === 0 && !!registry.cards.get(card.definitionId)?.recastable;
+  return onlyAsAnother(state, seatId, card, registry) || (!recast && handCardBarred(state, seatId, card, registry));
 }
 
 export function getLegalActions(state: GameState, seatId: string, registry?: ContentRegistry): Action[] {
@@ -110,8 +122,8 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   if (state.pendingArrangement) {
     const arrangement = state.pendingArrangement;
     if (arrangement.seatId !== seatId) return [];
-    // A template: the seat fills in top and bottom (validateArrangement checks them).
-    return [{ kind: 'ArrangeCardsAction', seatId, arrangementId: arrangement.id, top: [], bottom: [] }];
+    // A template: the seat fills in top, bottom and taken (validateArrangement checks them).
+    return [{ kind: 'ArrangeCardsAction', seatId, arrangementId: arrangement.id, top: [], bottom: [], ...(arrangement.take !== undefined ? { taken: [] } : {}) }];
   }
 
   if (state.pendingResponse) {
@@ -156,7 +168,12 @@ function legalActionsOf(state: GameState, seatId: string, registry?: ContentRegi
   if (state.phase !== 'Play' || state.turn.playPhaseOver) return [];
   const actions: Action[] = [{ kind: 'EndPhaseAction', seatId }];
   for (const card of playableCards(state, seatId)) {
-    if (registry && cardBarredAsSelf(state, seatId, card, registry)) continue;
+    if (registry && cardBarredAsSelf(state, seatId, card, registry)) {
+      if (!playBarred(state, seatId, card, [], registry) && untargetedAllowed(state, seatId, card.instanceId, card.definitionId, registry)) {
+        actions.push({ kind: 'PlayCardAction', seatId, cardInstanceId: card.instanceId, targets: [] });
+      }
+      continue;
+    }
     // Several targets allowed now: one template carrying the pick, and the
     // card's no-target play beside it when it has one (Chains' Recast).
     const pick = targetPickFor(state, seatId, card.instanceId, card.definitionId, registry);
@@ -371,9 +388,15 @@ export function conversionCards(state: GameState, seatId: string, conversion: Co
   return acceptedOf(pool, state, seatId, conversion, registry);
 }
 
+// Those of `cards` the conversion may still use while a colour of the seat's hand cards is barred.
+function withoutBarred(cards: CardInstance[], state: GameState, seatId: string, conversion: Conversion, registry: ContentRegistry): CardInstance[] {
+  return barredColours(state, seatId).length > 0 ? unbarredCards(state, seatId, cards, cardsNeeded(conversion, state, seatId), !!conversion.sameSuit, registry) : cards;
+}
+
 // Those of `pool` the conversion takes.
 function acceptedOf(pool: CardInstance[], state: GameState, seatId: string, conversion: Conversion, registry: ContentRegistry): CardInstance[] {
-  const accepted = conversion.accepts ? pool.filter((c) => conversion.accepts!(c, state, seatId, registry)) : pool;
+  const taken = conversion.accepts ? pool.filter((c) => conversion.accepts!(c, state, seatId, registry)) : pool;
+  const accepted = withoutBarred(taken, state, seatId, conversion, registry);
   if (!conversion.sameSuit) return accepted;
   // Same suit: only suits with enough accepted cards (the printed suit).
   return accepted.filter((c) => accepted.filter((o) => o.suit === c.suit).length >= cardsNeeded(conversion, state, seatId));
@@ -387,7 +410,7 @@ export function playConversionCards(state: GameState, seatId: string, conversion
   const handVia = conversionVia(conversion, state, seatId, registry);
   const under = underTreasureIds(state, seatId);
   const wornIds = new Set(state.zones.find((z) => z.id === state.seats.find((s) => s.id === seatId)?.equipped.zoneId)?.cards.map((c) => c.instanceId) ?? []);
-  return conversionCards(state, seatId, conversion, registry).filter((card) => {
+  const usable = conversionCards(state, seatId, conversion, registry).filter((card) => {
     // A card from under a Treasure is no hand card: it never earns a "last hand card" bonus.
     const via = under.has(card.instanceId) ? { ...handVia, fromHandOnly: false } : handVia;
     const pick = targetPickFor(state, seatId, '', conversion.as, registry, via);
@@ -398,6 +421,8 @@ export function playConversionCards(state: GameState, seatId: string, conversion
     if (pick) return targetsAllowed(without, seatId, '', conversion.as, targets, registry, via);
     return legalTargetListsFor(without, seatId, '', conversion.as, registry, via).some((t) => sameValue(t, targets));
   });
+  // A card left out here may have been the one that frees a barred one.
+  return withoutBarred(usable, state, seatId, conversion, registry);
 }
 
 // Whether `owned` can be used now: enough cards, and not barred by whose turn it is.

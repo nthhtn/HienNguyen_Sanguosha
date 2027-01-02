@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Action, CardInstance, Seat } from 'engine';
-import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, type SkillNote } from 'content';
+import { abilityName, AMBITIONIST_ICON_URL, CHAIN_LEFT_URL, CHAIN_RIGHT_URL, equipSlotOf, generalDisplayData, hpIconUrls, kingdomBannerUrl, playerSkillLines, type SkillNote } from 'content';
 import { cardIdDisplayName, seatForce, seatKingdomLabel } from '../labels';
 import { TutorialAnchor } from '../tutorial/tutorial-anchor';
 import { anchor } from '../tutorial/anchors';
@@ -10,6 +10,7 @@ import { SeatAvatar } from './seat-avatar';
 import { RoleBadge } from './role-badge';
 import { shownSlots, SLOT_ICONS, underCountText } from './equip-slots';
 import { BigKingdomCrown } from './big-kingdom-crown';
+import { BarredMark, barredText } from './barred-mark';
 import { SiegeMark } from './siege-mark';
 import { LordBadge } from './lord-badge';
 import { AvatarSkill } from './avatar-skills';
@@ -25,7 +26,7 @@ import { SpriteEffect } from './sprite-effect';
 // One seat at the round table, compact enough to sit on the table's rim.
 @Component({
   selector: 'app-seat-tile',
-  imports: [SeatAvatar, RoleBadge, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
+  imports: [SeatAvatar, RoleBadge, BarredMark, BigKingdomCrown, SiegeMark, LordBadge, PlayingCard, SpriteEffect, MatIconModule, TPipe, TMsgPipe, TutorialAnchor],
   template: `
     <div
       class="tile"
@@ -108,6 +109,10 @@ import { SpriteEffect } from './sprite-effect';
         @if (formName(); as form) {
           <span class="form-badge">{{ 'seat.form' | t: { form: form } }}</span>
         }
+        <!-- A skill the player holds, whatever becomes of the Generals (Bold Resolve). -->
+        @for (skill of playerSkills(); track skill.name) {
+          <button type="button" class="player-skill" [attr.aria-label]="'ui.info' | t: { name: skill.name }" [attr.title]="('seat.playerSkills' | t) + ': ' + skill.text" (click)="openDetails.emit(seat().id)">{{ skill.name }}</button>
+        }
         @if (seat().silenced) {
           <span class="silenced-badge">{{ 'seat.noSkills' | t }}</span>
         } @else {
@@ -136,8 +141,14 @@ import { SpriteEffect } from './sprite-effect';
             </span>
           }
           <span>{{ 'seat.hp' | t: { hp: seat().combinedHp, max: seat().maxCombinedHp } }}</span>
-          <span class="hand-count" [attr.title]="'seat.handTitle' | t" [attr.aria-label]="'seat.handAria' | t: { n: handCount() }">
-            <mat-icon aria-hidden="true">style</mat-icon>{{ handCount() }}
+          <span class="hand-count" role="img" [attr.title]="'seat.handTitle' | t" [attr.aria-label]="handLabel()">
+            <!-- The mark takes the icon's place, so the stats row does not wrap when a colour is barred. -->
+            @for (colour of barredColours(); track colour) {
+              <app-barred-mark [colour]="colour" />
+            } @empty {
+              <mat-icon aria-hidden="true">style</mat-icon>
+            }
+            {{ handCount() }}
           </span>
         </div>
       </section>
@@ -323,7 +334,8 @@ import { SpriteEffect } from './sprite-effect';
     .equip.with-treasure { column-gap: 2px; }
     .generals { position: relative; }
     .generals.face-down app-seat-avatar { filter: grayscale(0.6) brightness(0.8); }
-    .form-badge, .silenced-badge { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
+    .form-badge, .silenced-badge, .player-skill { align-self: center; padding: 0 6px; border-radius: 6px; font-size: 11px; background: #3b2f2a; color: #fbf7ec; }
+    .player-skill { border: 0; font-family: inherit; cursor: pointer; }
     /* The two chain pieces hang from the holder's top corners, over its border; the holder is the General panel. */
     .panel.general { position: relative; }
     .chain { position: absolute; top: -6px; width: 44%; max-width: 120px; height: auto; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%)); }
@@ -337,13 +349,12 @@ import { SpriteEffect } from './sprite-effect';
     /* A card placed as another (Country Scene's Capture): named over its bottom edge. */
     .counts-as { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; line-height: 1.2; text-align: center; background: rgb(251 247 236 / 0.9); pointer-events: none; }
     .slot-card { padding: 0; border: none; background: none; cursor: pointer; display: block; }
-    .slot-card:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+    .slot-card:focus-visible, button.under-count:focus-visible, .player-skill:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .under-count {
       position: absolute; right: 0; bottom: 0; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box;
       border: 1px solid #fbf7ec; border-radius: 6px 0 0 0; background: #3b2f2a; color: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center;
     }
     button.under-count { cursor: pointer; }
-    button.under-count:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
     .judgment { display: flex; flex-direction: column; gap: 5px; align-items: center; }
     .slot.empty mat-icon { font-size: 22px; width: 22px; height: 22px; color: #b9a37a; }
   `,
@@ -364,6 +375,9 @@ export class SeatTile {
   readonly bigKingdom = input(false);
   // Whether the seat is besieged, as content works it out.
   readonly besieged = input(false);
+  // The colours of hand cards the seat cannot use or play this turn, as the engine reads them.
+  readonly barredColours = input<readonly ('red' | 'black')[]>([]);
+  protected readonly handLabel = computed(() => [this.i18n.t('seat.handAria', { n: this.handCount() }), ...this.barredColours().map((colour) => this.i18n.t(barredText(colour)))].join('. '));
   // What the game has done to the seat's skills, as content works it out.
   readonly skillNotes = input<readonly SkillNote[]>([]);
   // Whether the seat is away from the table until the end of the turn (Lure Tiger).
@@ -374,6 +388,8 @@ export class SeatTile {
   // How many cards lie under the seat's Treasure, and a press on that number, offered on the viewer's own seat only.
   readonly underCount = input(0);
   readonly openUnder = output<void>();
+  // A press on a skill the player holds: the board opens the seat's details, where its text is.
+  readonly openDetails = output<string>();
   protected readonly underCountLabel = computed(() => underCountText(this.underCount(), this.equipment(), this.i18n.translator));
   // The cards kept face up under the seat's General (Refusing Death).
   readonly pile = input<CardInstance[]>([]);
@@ -384,6 +400,7 @@ export class SeatTile {
     const chosen = this.seat().forms?.chosen;
     return chosen ? this.i18n.t('seat.formName', { general: generalDisplayData(chosen.generalId, this.i18n.locale())?.name ?? this.i18n.t('seat.formFallback'), skill: abilityName(chosen.skillId, this.i18n.locale()) }) : null;
   });
+  protected readonly playerSkills = computed(() => playerSkillLines(this.seat(), this.i18n.locale()));
   // A retreating seat's turns still to skip (Hulao Gate), as the tile's second line.
   protected readonly retreatTurns = computed(() => {
     const n = this.seat().retreat?.turnsLeft ?? 0;

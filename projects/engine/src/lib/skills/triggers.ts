@@ -7,7 +7,7 @@ import {
   TriggerOwner,
   TriggerPoint,
 } from '../registry/types';
-import { heldSkills, skillAffordable, skillsInPlay, slotSilenced } from './generalSkills';
+import { heldSkills, skillAffordable, skillsAfterRemoval, skillsInPlay, slotSilenced } from './generalSkills';
 import { isInPlay } from '../domain/inPlay';
 
 // A trigger paired with the General or worn card it was gathered for. `owner` is
@@ -60,6 +60,15 @@ export function gatherTriggeredSkills(
     if (!skill.afterDeath || lordSkillInert(skill, gone!) || slotSilenced(gone!, owner.slot)) continue;
     for (const trigger of skill.triggers ?? []) {
       if (trigger.point === 'after:SeatEliminatedEvent') candidates.push({ trigger, owner });
+    }
+  }
+
+  // A removed General's afterRemoval skills, for its own removal only: a Soldier already stands in its place.
+  if (point === 'after:GeneralRemovedEvent') {
+    const { seatId, slot } = subject as { seatId: string; slot: 'main' | 'deputy' };
+    const seat = state.seats.find((s) => s.id === seatId);
+    for (const skill of seat && isInPlay(seat) ? skillsAfterRemoval(seat, slot, registry) : []) {
+      for (const trigger of skill.triggers ?? []) if (trigger.point === point) candidates.push({ trigger, owner: { kind: 'general', seatId, slot, skillId: skill.id } });
     }
   }
 

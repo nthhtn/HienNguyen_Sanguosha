@@ -11,7 +11,7 @@ Date: 2026-12-30. Status: Approved by the developer on 2026-12-30, the **(call)*
 ## How to read this
 
 - **VI** is the Vietnamese text players would see, **EN** the English one. The developer confirmed both on 2026-12-30; the Vietnamese still gets the usual native review in Finishing.
-- **(call)** marks my reading where the source is silent or unclear. All are confirmed.
+- **(call)** marks my reading where the source is silent or unclear. All are confirmed, except three added on 2027-01-02, while part 2 was built: The two about recasting and the Wooden Ox (Sneak Attack), and the one about a face-down Main General (Fallen Soul).
 - The English skill names are my own proposals. The pack has no official English names.
 
 ## Decided by the developer
@@ -165,6 +165,9 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Colour** is that of the card as it would be used. A hand card turned into another card keeps its colour. Two hand cards of different colours used as one card have no colour, so they are allowed. **(call)**
 - **Hand cards only:** Worn Equipment, stored cards and the Eight Trigrams still work.
 - **Discarding** a barred card, or paying a cost with it, is allowed.
+- **Recasting** a barred card (Chains) is allowed: It is discarded to draw a card, not used. **(call)**
+- **A hand card with a card under the Wooden Ox,** used together as one, is barred when both have the barred colour: The card they make has that colour and uses a hand card. Two cards under the Wooden Ox are free. **(call)**
+- **Changing a judgment:** Sima Yi's Demonic Talent plays a hand card, so a barred one cannot replace the judgment. Zhang Jiao's Dark Sorcery interchanges the cards, which is no play, so it is allowed. **(call)**
 - **Everyone sees** who is barred, and from which colour.
 - **Not the Identity skill:** That one has the same name, but lowers max HP.
 
@@ -191,7 +194,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **VI:** Khi lá Sát do một người cùng thế lực dùng trong giai đoạn ra bài của họ được xử lý xong và vào chồng bài bỏ, nếu đó là lá bài đầu tiên họ dùng trong giai đoạn đó, họ có thể lấy lại lá đó.
 - **EN:** When a Sha that a player of your Kingdom used in their Play Phase is resolved and enters the discard pile, if it was the first card they used in that phase, they may take it back.
 - **It belongs to the player,** not to one of their Generals. It works while both are face down, never reveals one, and stays for the rest of the game, whatever happens to the Generals. **(call)**
-- **"Your Kingdom" is the holder's.** The holder always counts, also as an Ambitionist or with no Kingdom shown.
+- **"Your Kingdom" is the holder's.** The holder always counts, also as an Ambitionist or with no Kingdom shown. What counts is the Kingdom shown when the Sha is resolved: The user may reveal a General during it.
 - **The user of the Sha decides** and takes the card.
 - **First card of any kind:** A Wine or an Equipment before the Sha uses up the chance.
 - **A Sha made of other cards:** They take all the cards that made it. A Sha with no card gives nothing. **(call)**
@@ -223,6 +226,7 @@ HP is the printed value. "In game" means an Identity General of that name exists
 - **Heroic Demeanor:** Draw 1 more card in your Draw Phase, if you like.
 - **Heroic Spirit** works in the same Start Phase: Another player draws X and discards 1, or draws 1 and discards X (X is the HP you have lost).
 - **If your Main General already has one of them,** you get no second copy, as with Identity's Sun Ce. **(call)**
+- **Also when that Main General is face down:** The log shows the same gains as beside any other General, but the skill asks once, not twice. From the ask that does not come, others can infer a face-down Zhou Yu or Sun Jian. **(call)**
 
 ### Chen Wu & Dong Xi (Trần Vũ & Đổng Tập)
 

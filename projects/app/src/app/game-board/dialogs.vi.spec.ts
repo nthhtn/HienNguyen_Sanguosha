@@ -97,6 +97,14 @@ describe('AskDialog, ArrangeDialog and DiscardDialog in Vietnamese', () => {
     expect(text(el.querySelector('button.confirm'))).toBe('Xác nhận');
   });
 
+  it('Arrange with cards to take: the names of both rows', async () => {
+    const cards: CardInstance[] = ['t1', 't2', 't3'].map((instanceId) => ({ instanceId, definitionId: 'peach', suit: 'heart', rank: 3 }));
+    const template: Extract<Action, { kind: 'ArrangeCardsAction' }> = { kind: 'ArrangeCardsAction', seatId: 'seat-0', arrangementId: 'arr', top: [], bottom: [], taken: [] };
+    const { el } = await mount(ArrangeDialog, { description: { title: 'Tuân tuân', prompt: 'Lấy…', cards, template, take: 2 } });
+    expect([...el.querySelectorAll('section.group h3')].map((h) => text(h))).toEqual(['Lấy', 'Đáy chồng']);
+    expect(text(el.querySelector('[data-card-id="t3"] button.take'))).toBe('Lấy');
+  });
+
   it('Discard: the title for one and several, the hint and the button', async () => {
     const hand: CardInstance[] = [{ instanceId: 'c1', definitionId: 'sha', suit: 'spade', rank: 7 }, { instanceId: 'c2', definitionId: 'shan', suit: 'heart', rank: 2 }];
     const two = await mount(DiscardDialog, { cards: hand, count: 2 });
@@ -139,6 +147,12 @@ describe('CompeteDialog and competeResults in Vietnamese', () => {
     expect(text(el.querySelector('.result'))).toBe('9 ♠ so với 7 ♥, Hing thắng');
     expect(text(el.querySelector('.outcome .label'))).toBe('Kết quả');
     expect(el.querySelector('.timer')!.getAttribute('aria-label')).toBe(`Còn ${AUTO_CLOSE_SECONDS} giây`);
+  });
+
+  it('a card whose number a skill changed', async () => {
+    const plain = result();
+    const { el } = await mount(CompeteDialog, { ...plain, user: { ...plain.user, countsAs: 'Q' } });
+    expect([...el.querySelectorAll('.counts-as')].map(text)).toEqual(['Lá đấu điểm của Hing được tính là Q']);
   });
 
   it('a tie counts as a loss for the challenger', async () => {

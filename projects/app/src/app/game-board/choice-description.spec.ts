@@ -27,6 +27,37 @@ describe('describeChoice', () => {
     expect(describeChoice(state(skill('sudden-attack', 'discard', 'seat-1')), 'seat-0')).toEqual({ title: 'Sudden Attack', prompt: 'Choose a card to discard from Seat 1', confirmLabel: 'Discard' });
   });
 
+  it("Eagle's Flight: the prompt shows both Compete cards, and its labels are translated", () => {
+    const eagle = 'kingdomWars:eagles-flight';
+    const next = (rank: number) => ({ kind: 'SkillStepEffect' as const, owner: { kind: 'general' as const, seatId: 'seat-0', slot: 'deputy' as const, skillId: 'heavens-justice' }, step: 'compete-shown', data: { target: 'seat-1', userCard: 'x', targetCard: 'y', asked: ['seat-0'], ranks: { user: rank, target: 10 } } });
+    const options: ChoiceOption[] = [
+      { id: 'rank-up', shows: { kind: 'label', text: 'Raise by 3' }, effects: [next(12)] },
+      { id: 'rank-down', shows: { kind: 'label', text: 'Lower by 3' }, effects: [next(6)] },
+    ];
+    const s: GameState = {
+      ...state(skill(eagle, 'pick', 'seat-1', options)),
+      log: [{ kind: 'CardShownEvent', seatId: 'seat-0', card: { instanceId: 'x', definitionId: 'shan', suit: 'heart', rank: 9 } }, { kind: 'CardShownEvent', seatId: 'seat-1', card: { instanceId: 'y', definitionId: 'sha', suit: 'spade', rank: 10 } }],
+    };
+    const viTr = makeTranslator(vi, 'vi');
+    expect(describeChoice(s, 'seat-0')).toEqual({ title: "Eagle's Flight", prompt: "Your card: 9 ♥. Seat 1's card: 10 ♠", confirmLabel: 'Choose' });
+    expect(describeChoice(s, 'seat-0', viTr)).toMatchObject({ title: 'Ưng dương', prompt: 'Lá của bạn: 9 ♥. Lá của Người chơi 1: 10 ♠' });
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Raise by 3', 'Lower by 3']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Tăng 3', 'Giảm 3']);
+  });
+
+  it('Fight to the Death: a card of the player, in its own words', () => {
+    expect(describeChoice(state(skill('kingdomWars:fight-to-the-death', 'discard', 'seat-1')), 'seat-0')).toEqual({ title: 'Fight to the Death', prompt: 'Choose a card of Seat 1', confirmLabel: 'Discard' });
+  });
+
+  it('Extortion: a card of the player; the Collapse it leads to: its own words', () => {
+    expect(describeChoice(state(skill('kingdomWars:extortion', 'take', 'seat-1')), 'seat-0')).toEqual({ title: 'Extortion', prompt: 'Choose a card of Seat 1', confirmLabel: 'Take' });
+    expect(describeChoice(state(skill('kingdomWars:collapse', 'pick', undefined, [])), 'seat-0')).toEqual({ title: 'Collapse', prompt: 'Choose how Collapse costs you', confirmLabel: 'Choose' });
+  });
+
+  it('Pierce the Heart: its target picks one of two labels', () => {
+    expect(describeChoice(state(skill('kingdomWars:pierce-the-heart', 'pick', 'seat-0', [])), 'seat-0')).toMatchObject({ title: 'Pierce the Heart', confirmLabel: 'Choose' });
+  });
+
   it('Rouse the Tiger: the seat its target damages', () => {
     expect(describeChoice(state(skill('rouse-the-tiger', 'pick', 'seat-1')), 'seat-0')).toEqual({ title: 'Rouse the Tiger', prompt: 'Choose a seat for Seat 1 to damage', confirmLabel: 'Choose' });
   });
@@ -80,6 +111,16 @@ describe('describeChoice', () => {
     expect(describeChoice(state(pick), 'seat-0', viTr)).toMatchObject({ prompt: 'Chọn một', confirmLabel: 'Chọn' });
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ toàn bộ trang bị', 'Chịu 1 sát thương sét']);
     expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Your Equipment', 'Take 1 Thunder Damage']);
+  });
+
+  it("Pierce the Heart's label choice has translated options", () => {
+    const options: ChoiceOption[] = [
+      { id: 'pierced-discard', shows: { kind: 'label', text: 'Discard All Equipment and Lose 1 HP' }, effects: [] },
+      { id: 'pierced-remove', shows: { kind: 'label', text: 'Remove the Deputy General' }, effects: [] },
+    ];
+    const viTr = makeTranslator(vi, 'vi');
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, viTr, o.id))).toEqual(['Bỏ mọi trang bị và mất 1 Sinh lực', 'Loại bỏ Phó tướng']);
+    expect(options.map((o) => choiceOptionLabel(o.shows, players, undefined, undefined, o.id))).toEqual(['Discard All Equipment and Lose 1 HP', 'Remove the Deputy General']);
   });
 
   it("Alliance Feast's label choice has translated options", () => {

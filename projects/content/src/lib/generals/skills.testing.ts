@@ -113,6 +113,9 @@ export function harness(mode: GameModeDefinition = stubMode) {
     },
     arrange: (s: GameState, top: string[], bottom: string[]) =>
       act(s, { kind: 'ArrangeCardsAction', seatId: s.pendingArrangement!.seatId, arrangementId: s.pendingArrangement!.id, top, bottom }),
+    // An arrangement that takes cards: `taken` to the hand, `bottom` under the pile.
+    take: (s: GameState, taken: string[], bottom: string[]) =>
+      act(s, { kind: 'ArrangeCardsAction', seatId: s.pendingArrangement!.seatId, arrangementId: s.pendingArrangement!.id, top: [], bottom, taken }),
   };
 }
 

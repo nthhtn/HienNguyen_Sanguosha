@@ -1,5 +1,5 @@
 import type { EngineEvent } from '../pipeline/events';
-import { allRevealed, anyRevealed } from './seatGenerals';
+import { allRevealed, anyRevealed, heldByPlayer } from './seatGenerals';
 import { CardInstance, CardZone, GameState, GeneralOwner, GeneralSelectionState, PendingChoice, PendingSelection, Seat, SeatGenerals } from './types';
 
 const HIDDEN_GENERAL_ID = 'hidden';
@@ -89,6 +89,9 @@ function hiddenInChoice(choice: PendingChoice, viewerSeatId: string, hidden: Rea
 interface OwnerMention {
   owner: GeneralOwner;
   ids: string[];
+  // `acted`: only such a key, so the owner has had its say, and nothing it is doing is left here. `placed`: a place and a
+  // skill with no owner object (a skill gained): it hides no id by itself.
+  as?: 'acted' | 'placed';
 }
 
 function isGeneralOwner(o: Partial<GeneralOwner> | undefined): o is GeneralOwner {
@@ -103,6 +106,14 @@ function actedOwner(key: unknown): GeneralOwner | null {
   return seatId && skillId && (slot === 'main' || slot === 'deputy') ? { kind: 'general', seatId, slot, skillId } : null;
 }
 
+// A place and a skill of its own, with no owner object: a skill gained, lost or granted, or a General revealed for one.
+function placedOwner(value: object): GeneralOwner | null {
+  const v = value as Partial<Record<'kind' | 'seatId' | 'slot' | 'skillId' | 'forAbilityId', unknown>>;
+  if (v.kind === 'general') return null;
+  const owner = { kind: 'general' as const, seatId: v.seatId, slot: v.slot, skillId: v.skillId ?? v.forAbilityId } as Partial<GeneralOwner>;
+  return isGeneralOwner(owner) ? owner : null;
+}
+
 // What a value says about skills: the General skill owners it mentions, and every skill id it names by a field of its own.
 interface SkillMentions {
   owners: OwnerMention[];
@@ -110,13 +121,15 @@ interface SkillMentions {
 }
 
 function skillMentions(value: unknown, found: SkillMentions = { owners: [], ids: new Set() }): SkillMentions {
-  const add = (owner: GeneralOwner, ids: string[]) => {
-    found.owners.push({ owner, ids });
+  const add = (owner: GeneralOwner, ids: string[], as?: OwnerMention['as']) => {
+    found.owners.push({ owner, ids, ...(as ? { as } : {}) });
     [owner.skillId, ...ids].forEach((id) => found.ids.add(id));
   };
   if (Array.isArray(value)) value.forEach((v) => skillMentions(v, found));
   else if (value !== null && typeof value === 'object') {
     if (isGeneralOwner(value as Partial<GeneralOwner>)) add(value as GeneralOwner, []);
+    const placed = placedOwner(value);
+    if (placed) add(placed, [], 'placed');
     // A lost skill names its General by seat and slot, in the queue and in the log; so does the skill a queued reveal is for.
     const named = value as { kind?: unknown; forAbilityId?: string } & Omit<GeneralOwner, 'kind'>;
     if (named.kind === 'LoseSkillEffect' || named.kind === 'SkillLostEvent') add({ kind: 'general', seatId: named.seatId, slot: named.slot, skillId: named.skillId }, []);
@@ -128,7 +141,7 @@ function skillMentions(value: unknown, found: SkillMentions = { owners: [], ids:
     // A declined ask leaves only its `acted` key behind in the queue.
     if (Array.isArray(acted)) for (const key of acted) {
       const actor = actedOwner(key);
-      if (actor) add(actor, []);
+      if (actor) add(actor, [], 'acted');
     }
     Object.values(value).forEach((x) => skillMentions(x, found));
   }
@@ -150,27 +163,105 @@ function mentionsOf(value: unknown): SkillMentions {
   return mentions;
 }
 
-// Of the skill ids that `values` mention: `known`, all of them, and `hidden`, those of another seat's hidden
-// Generals (a GeneralOwner whose slot is still hidden), which the viewer mustn't learn.
-// Each of `values` is walked once and remembered, so pass immutable data only.
-function skillIdsIn(values: readonly unknown[], state: GameState, viewerSeatId: string): { hidden: Set<string>; known: Set<string> } {
+const placeOf = (owner: { seatId: string; slot: string }): string => `${owner.seatId}:${owner.slot}`;
+
+// When the log last turned each place's General face down, and when it first says that each place gained each skill. An
+// index is a place in the log; what is pending or queued comes after all of it.
+interface LogFacts {
+  turnedDown: ReadonlyMap<string, number>;
+  gainedAt: ReadonlyMap<string, number>;
+}
+
+const NOW = Infinity;
+
+// A log is never changed, and every seat reads the same one, so each is walked once.
+const logFacts = new WeakMap<readonly EngineEvent[], LogFacts>();
+
+function factsOf(log: readonly EngineEvent[]): LogFacts {
+  let facts = logFacts.get(log);
+  if (!facts) {
+    const turnedDown = new Map<string, number>();
+    const gainedAt = new Map<string, number>();
+    for (let i = 0; i < log.length; i++) {
+      const event = log[i];
+      if (event.kind === 'GeneralHiddenEvent') turnedDown.set(placeOf(event), i);
+      else if (event.kind === 'SkillGainedEvent') {
+        const key = `${placeOf(event)}:${event.skillId}`;
+        if (!gainedAt.has(key)) gainedAt.set(key, i);
+      }
+    }
+    logFacts.set(log, (facts = { turnedDown, gainedAt }));
+  }
+  return facts;
+}
+
+// What one viewer may know of who has which skill, over the whole log.
+interface Viewer extends LogFacts {
+  // The seats by id, and for each whether the viewer sees the General in each place: its own, or a face-up one.
+  places: ReadonlyMap<string, { seat: Seat; main: boolean; deputy: boolean }>;
+}
+
+function viewerOf(state: GameState, seatId: string): Viewer {
+  const places = new Map(
+    state.seats.map((seat) => {
+      const masked = isMaskedPick(seat, seatId, state);
+      // A place with no General in it has nothing to hide.
+      const seen = (slot: 'main' | 'deputy') => seat.id === seatId || !seat.generals?.[slot] || (seat.generals[slot]!.revealed && !masked);
+      return [seat.id, { seat, main: seen('main'), deputy: seen('deputy') }] as const;
+    })
+  );
+  return { places, ...factsOf(state.log) };
+}
+
+// Whether the viewer may read that `owner` has its skill, in what stands at `index`: its own General's, a face-up one's,
+// or one its player held by then (it says nothing about the General in its slot; an ask from before he held it does).
+function isPublicOwner(owner: GeneralOwner, viewer: Viewer, index: number): boolean {
+  const place = viewer.places.get(owner.seatId);
+  if (!place || place[owner.slot]) return true;
+  return heldByPlayer(place.seat, owner.slot, owner.skillId) && index >= (viewer.gainedAt.get(`${placeOf(owner)}:${owner.skillId}`) ?? 0);
+}
+
+// What `values` say about skills, for one viewer.
+interface SkillsSeen {
+  // The skill ids of other seats' hidden Generals, which the viewer mustn't learn.
+  hidden: Set<string>;
+  // Every skill id mentioned.
+  known: Set<string>;
+  // The ids a General in plain sight has, each with the last time a General who has it and is hidden now was turned face
+  // down (-1: never): a mention after that with no owner beside it can only be of the one in plain sight.
+  open: Map<string, number>;
+}
+
+// `lists`: values beside the place of the first of each list in the log. Each value is walked once and remembered, so
+// pass immutable data only.
+function skillIdsIn(lists: readonly { values: readonly unknown[]; from: number }[], viewer: Viewer): SkillsSeen {
   const hidden = new Set<string>();
   const known = new Set<string>();
-  for (const value of values) {
+  const open = new Map<string, number>();
+  const turnedDown = new Map<string, number>();
+  const read = (value: unknown, index: number): void => {
     const mentions = mentionsOf(value);
-    if (mentions === NO_MENTIONS) continue;
+    if (mentions === NO_MENTIONS) return;
     for (const id of mentions.ids) known.add(id);
-    for (const { owner, ids } of mentions.owners) {
-      if (owner.seatId === viewerSeatId) continue;
-      const seat = state.seats.find((s) => s.id === owner.seatId);
-      const general = seat?.generals?.[owner.slot];
-      if (!seat || !general) continue;
-      if (general.revealed && !isMaskedPick(seat, viewerSeatId, state)) continue;
-      hidden.add(owner.skillId);
-      ids.forEach((id) => hidden.add(id));
+    for (const { owner, ids, as } of mentions.owners) {
+      if (isPublicOwner(owner, viewer, index)) {
+        for (const id of [owner.skillId, ...ids]) open.set(id, -1);
+        continue;
+      }
+      if (as === 'placed') continue;
+      const last = viewer.turnedDown.get(placeOf(owner)) ?? -1;
+      for (const id of [owner.skillId, ...ids]) {
+        hidden.add(id);
+        if (last > (turnedDown.get(id) ?? -1)) turnedDown.set(id, last);
+      }
     }
+  };
+  for (const { values, from } of lists) values.forEach((value, i) => read(value, from + i));
+  for (const id of open.keys()) {
+    if (hidden.has(id)) open.set(id, turnedDown.get(id) ?? -1);
+    else open.delete(id);
   }
-  return { hidden, known };
+  return { hidden, known, open };
 }
 
 const SKILL_ID_KEYS = new Set(['skillId', 'abilityId', 'forAbilityId', 'conversionId']);
@@ -181,13 +272,18 @@ const TOKEN_KEYS = new Set(['id', 'key', 'flag', 'tally']);
 
 // The skills to hide from one viewer. `pattern` finds them in a composite string, and also each longer known id
 // that holds one of them ('strong-wine' while 'wine' is hidden), so that it is passed over whole. `key` names the pair.
+// `open`: those of them that a General in plain sight has too (SkillsSeen.open). Hiding such an id where it is his would
+// tell that a hidden General has it.
 interface HiddenSkills {
   ids: ReadonlySet<string>;
   key: string;
   pattern: RegExp;
+  open: ReadonlyMap<string, number>;
+  viewer: Viewer | null;
 }
 
-const NO_HIDDEN_SKILLS: HiddenSkills = { ids: new Set(), key: '', pattern: /(?!)/g };
+const NO_IDS: ReadonlySet<string> = new Set();
+const NO_HIDDEN_SKILLS: HiddenSkills = { ids: NO_IDS, key: '', pattern: /(?!)/g, open: new Map(), viewer: null };
 
 // A whole token: hyphens, '/' and ':' are boundaries, so 'fire' stands in 'ask-fire-1' but not in 'firewall'.
 const tokenPattern = (ids: readonly string[], flags?: string): RegExp =>
@@ -196,7 +292,7 @@ const tokenPattern = (ids: readonly string[], flags?: string): RegExp =>
 // One pattern per pair of sets, longest ids first so 'fire-attack' wins over 'fire'.
 const skillPatterns = new Map<string, RegExp>();
 
-function toHide(hidden: ReadonlySet<string>, known: ReadonlySet<string>): HiddenSkills {
+function toHide({ hidden, known, open }: SkillsSeen, viewer: Viewer): HiddenSkills {
   if (hidden.size === 0) return NO_HIDDEN_SKILLS;
   const sorted = (ids: Iterable<string>) => [...ids].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
   const short = sorted(hidden);
@@ -208,34 +304,101 @@ function toHide(hidden: ReadonlySet<string>, known: ReadonlySet<string>): Hidden
     if (skillPatterns.size >= 256) skillPatterns.clear();
     skillPatterns.set(key, (pattern = tokenPattern(sorted([...short, ...longer]), 'g')));
   }
-  return { ids: hidden, key, pattern };
+  return { ids: hidden, key, pattern, open, viewer };
+}
+
+// The General whose skill an object is about: itself, its `owner`, the one of its reason, window or reader, or a place and
+// a skill of its own (a skill gained or lost, a General revealed for one). Null when it names none.
+function ownerOf(value: object): GeneralOwner | null {
+  if (isGeneralOwner(value as Partial<GeneralOwner>)) return value as GeneralOwner;
+  const v = value as { owner?: Partial<GeneralOwner> } & Partial<Record<'sourceSkill' | 'reason' | 'reader', { owner?: Partial<GeneralOwner> } | null>>;
+  for (const owner of [v.owner, v.sourceSkill?.owner, v.reason?.owner, v.reader?.owner]) if (isGeneralOwner(owner)) return owner;
+  return placedOwner(value);
+}
+
+// What a mask reads a value with. `index`: where it stands in the log. `open`: the hidden ids left alone here.
+// `ofHidden`: it belongs to a hidden owner, and `ofOpen`, to one in plain sight, whose conversions have ids of their own.
+interface MaskScope {
+  index: number;
+  open: ReadonlySet<string>;
+  ofHidden?: true;
+  ofOpen?: true;
+}
+
+// The conversion ids anywhere inside `value`, which an id beside it may be made from (a pick's, 'convert-<conversion>-…').
+function conversionIdsIn(value: unknown, found: string[] = []): string[] {
+  if (Array.isArray(value)) value.forEach((v) => conversionIdsIn(v, found));
+  else if (value !== null && typeof value === 'object')
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'conversionId' && typeof v === 'string') found.push(v);
+      else conversionIdsIn(v, found);
+    }
+  return found;
+}
+
+// The scope of what belongs to `owner`, inside `outer`.
+function scopeOf(owner: GeneralOwner, value: object, skills: HiddenSkills, outer: MaskScope): MaskScope {
+  const { index } = outer;
+  // A skill given to a player is public whoever stands in the place.
+  const toPlayer = (value as { ofPlayer?: true }).ofPlayer;
+  if (!toPlayer && !isPublicOwner(owner, skills.viewer!, index)) return { index, open: NO_IDS, ofHidden: true };
+  return { index, open: new Set([...outer.open, owner.skillId, ...conversionIdsIn(value)]), ofOpen: true };
 }
 
 // `text` with each hidden skill replaced by 'hidden' where it stands as a whole token of its own.
-function maskInString(text: string, skills: HiddenSkills): string {
-  return text.replace(skills.pattern, (id) => (skills.ids.has(id) ? HIDDEN_GENERAL_ID : id));
+function maskInString(text: string, skills: HiddenSkills, scope: MaskScope): string {
+  return text.replace(skills.pattern, (id) => (skills.ids.has(id) && !isOpenIn(text, id, skills, scope) ? HIDDEN_GENERAL_ID : id));
+}
+
+// Whether the hidden `id` is left alone in `text`. An `acted` key or a use counter says whose it is itself:
+// `<seatId>:<slot>:<skillId>`, `<seatId>/<slot>/<skillId>` and what follows.
+function isOpenIn(text: string, id: string, skills: HiddenSkills, scope: MaskScope): boolean {
+  const [, seatId, sep, slot, rest] = /^([^:/]+)([:/])(main|deputy)[:/](.+)$/.exec(text) ?? [];
+  if (!seatId) return scope.open.has(id);
+  const owner = { kind: 'general', seatId, slot, skillId: sep === ':' ? rest : rest.split(/[/@]/)[0] } as GeneralOwner;
+  return isPublicOwner(owner, skills.viewer!, scope.index);
 }
 
 // `value` with every mention of `skills` (as a skill, ability or conversion id, inside an id, an `acted`
-// ability key, a use counter key or a turn flag) replaced by 'hidden'. A skill, ability or conversion id is
-// compared whole. `ofHidden`: `value` belongs to a hidden owner, whose conversions name it by ids of their own.
-function maskSkills<T>(value: T, skills: HiddenSkills, ofHidden = false): T {
+// ability key, a use counter key or a turn flag) replaced by 'hidden', but for those of a General in plain sight who has
+// the same skill. A skill, ability or conversion id is compared whole.
+function maskSkills<T>(value: T, skills: HiddenSkills, scope: MaskScope): T {
   if (skills.ids.size === 0) return value;
-  if (Array.isArray(value)) return value.map((v) => maskSkills(v, skills, ofHidden)) as T;
+  if (Array.isArray(value)) return value.map((v) => maskSkills(v, skills, scope)) as T;
   if (value === null || typeof value !== 'object') return value;
   // An owner says whose the rest is (UsedCard.via, a step and its data).
-  const owner = (value as { owner?: Partial<GeneralOwner> }).owner;
-  const hiddenOwner = owner?.kind ? owner.kind === 'general' && typeof owner.skillId === 'string' && skills.ids.has(owner.skillId) : ofHidden;
+  const owner = ownerOf(value);
+  const worn = (value as { owner?: { kind?: string } }).owner?.kind === 'equipment';
+  const inner = owner ? scopeOf(owner, value, skills, scope) : worn ? { index: scope.index, open: scope.open } : scope;
   const maskField = (k: string, v: unknown): unknown => {
     if (typeof v === 'string') {
-      if (SKILL_ID_KEYS.has(k)) return skills.ids.has(v) || (hiddenOwner && k === 'conversionId') ? HIDDEN_GENERAL_ID : v;
+      if (k === 'conversionId' && inner.ofHidden) return HIDDEN_GENERAL_ID;
+      if (k === 'conversionId' && inner.ofOpen) return v;
+      if (SKILL_ID_KEYS.has(k)) return skills.ids.has(v) && !inner.open.has(v) ? HIDDEN_GENERAL_ID : v;
       if (IDENTITY_KEYS.has(k)) return v;
-      return TOKEN_KEYS.has(k) || k.endsWith('Id') ? maskInString(v, skills) : v;
+      return TOKEN_KEYS.has(k) || k.endsWith('Id') ? maskInString(v, skills, inner) : v;
     }
-    if (k === 'acted' && Array.isArray(v)) return v.map((x) => (typeof x === 'string' ? maskInString(x, skills) : maskSkills(x, skills, hiddenOwner)));
-    return maskSkills(v, skills, hiddenOwner);
+    if (k === 'acted' && Array.isArray(v)) return v.map((x) => (typeof x === 'string' ? maskInString(x, skills, inner) : maskSkills(x, skills, inner)));
+    return maskSkills(v, skills, inner);
   };
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskField(k, v)])) as T;
+}
+
+// The open ids in `value` that stand with no owner beside them: none that a hidden General is acting with here.
+function openIn(value: unknown, skills: HiddenSkills, index: number): ReadonlySet<string> {
+  if (skills.open.size === 0) return NO_IDS;
+  const open = new Set<string>();
+  for (const [id, since] of skills.open) if (since < index) open.add(id);
+  for (const { owner, ids, as } of mentionsOf(value).owners) {
+    if (as === 'acted' || isPublicOwner(owner, skills.viewer!, index)) continue;
+    [owner.skillId, ...ids].forEach((id) => open.delete(id));
+  }
+  return open;
+}
+
+// `masked`, a pending decision or the queue (`value`) as the viewer may see it so far, without the hidden skills.
+function maskPending<T>(masked: T, value: T, skills: HiddenSkills): T {
+  return skills.ids.size === 0 ? masked : maskSkills(masked, skills, { index: NOW, open: openIn(value, skills, NOW) });
 }
 
 // `value` with every id of a hidden card taken out, wherever it stands: dropped from a list,
@@ -253,7 +416,11 @@ function hideCardIds<T>(value: T, hidden: ReadonlySet<string>): T {
 // such id in what the picks or a Cancel lead to either (the card a skill has already chosen).
 function redactPendingSelection(selection: PendingSelection, viewerSeatId: string, hidden: ReadonlySet<string>): PendingSelection {
   const masked = maskHiddenCards(selection, hidden);
-  if (selection.seatId !== viewerSeatId) return hideCardIds(masked, hidden);
+  if (selection.seatId !== viewerSeatId) {
+    // That there are bars at all would tell that it holds a barred card.
+    const { barred: _bars, ...rest } = masked;
+    return hideCardIds(rest, hidden);
+  }
   return { ...masked, eligibleIds: masked.eligibleIds.filter((id) => !hidden.has(id)) };
 }
 
@@ -341,26 +508,46 @@ function redactSelection(selection: GeneralSelectionState | null, viewerSeatId: 
 // The skills of another seat's hidden Generals that `viewerSeatId` must not
 // learn: those the log, a pending decision, the queue or `extra` mention.
 // One set per state and viewer, for the log and every pending field alike.
-function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly unknown[] = []): HiddenSkills {
+function hiddenSkillsFor(state: GameState, viewerSeatId: string, extra: readonly EngineEvent[] = []): HiddenSkills {
   // Nothing to hide when every other seat's Generals are shown (or it has none yet).
   const anyHidden = state.seats.some((s) => s.id !== viewerSeatId && !!s.generals && (!allRevealed(s.generals) || isMaskedPick(s, viewerSeatId, state)));
   if (!anyHidden) return NO_HIDDEN_SKILLS;
-  const values = [...state.log, state.pendingResponse, state.pendingChoice, state.pendingSelection, state.pendingArrangement, state.judgmentView, state.resolutionQueue, ...extra];
-  const { hidden, known } = skillIdsIn(values, state, viewerSeatId);
-  return toHide(hidden, known);
+  const viewer = viewerOf(state, viewerSeatId);
+  const pending = [state.pendingResponse, state.pendingChoice, state.pendingSelection, state.pendingArrangement, state.judgmentView, state.resolutionQueue];
+  const lists = [
+    { values: state.log, from: 0 },
+    { values: extra, from: firstIndex(extra, state) },
+    { values: pending, from: NOW },
+  ];
+  return toHide(skillIdsIn(lists, viewer), viewer);
 }
 
-// Each event's masking per set of hidden skills (events are immutable and shared between log copies).
+// Where `events`, a slice of the log, begin in it; after all of it when they are no part of it.
+function firstIndex(events: readonly EngineEvent[], state: GameState): number {
+  const at = state.log.lastIndexOf(events[0]);
+  return at < 0 ? state.log.length : at;
+}
+
+// Each event's masking per set of hidden skills and of what is left alone in it (events are immutable and shared between log copies).
 const maskedEvents = new WeakMap<EngineEvent, Map<string, EngineEvent>>();
 
-// `events` with `skills` read 'hidden', or `events` itself when there is nothing to hide. Never changes them.
-function maskEvents(events: readonly EngineEvent[], skills: HiddenSkills): readonly EngineEvent[] {
+// `events`, the first of them at `from` in the log, with `skills` read 'hidden', or `events` itself when there is nothing
+// to hide. Never changes them.
+function maskEvents(events: readonly EngineEvent[], skills: HiddenSkills, from: number): readonly EngineEvent[] {
   if (skills.ids.size === 0) return events;
-  return events.map((event) => {
+  // After `settled` every open id is open.
+  const settled = Math.max(-1, ...skills.open.values());
+  const allOpen = [skills.key, ...skills.open.keys()].join('<');
+  return events.map((event, i) => {
+    const index = from + i;
+    // What decides the masking besides the hidden ids: who of its owners is in plain sight, and the open ids by then.
+    let key = index > settled ? allOpen : skills.key;
+    if (index <= settled) for (const [id, since] of skills.open) if (since < index) key += `<${id}`;
+    for (const { owner } of mentionsOf(event).owners) key += isPublicOwner(owner, skills.viewer!, index) ? '+' : '-';
     let byKey = maskedEvents.get(event);
     if (!byKey) maskedEvents.set(event, (byKey = new Map()));
-    let masked = byKey.get(skills.key);
-    if (!masked) byKey.set(skills.key, (masked = maskSkills(event, skills)));
+    let masked = byKey.get(key);
+    if (!masked) byKey.set(key, (masked = maskSkills(event, skills, { index, open: openIn(event, skills, index) })));
     return masked;
   });
 }
@@ -411,8 +598,8 @@ function hidePickedCards(events: readonly EngineEvent[], hidden: ReadonlySet<str
 }
 
 // `events` as the viewer may see them: the one way out for the log of a view and for the events sent beside it.
-function redactLog(events: readonly EngineEvent[], state: GameState, viewerSeatId: string, hidden: ReadonlySet<string>, skills: HiddenSkills): EngineEvent[] {
-  return maskEvents(hidePickedCards(hideSecretMoves(events, state, viewerSeatId), hidden), skills) as EngineEvent[];
+function redactLog(events: readonly EngineEvent[], state: GameState, viewerSeatId: string, hidden: ReadonlySet<string>, skills: HiddenSkills, from = 0): EngineEvent[] {
+  return maskEvents(hidePickedCards(hideSecretMoves(events, state, viewerSeatId), hidden), skills, from) as EngineEvent[];
 }
 
 // `events` (usually a slice of `state.log`) as `viewerSeatId` may see them,
@@ -421,7 +608,7 @@ function redactLog(events: readonly EngineEvent[], state: GameState, viewerSeatI
 export function redactEventsForSeat(state: GameState, events: readonly EngineEvent[], viewerSeatId: string): EngineEvent[] {
   // Only a pick of cards needs the hidden cards.
   const hidden = events.some(isCardPick) ? hiddenInstanceIds(state, viewerSeatId, shownToViewer(state, viewerSeatId)) : new Set<string>();
-  return [...redactLog(events, state, viewerSeatId, hidden, hiddenSkillsFor(state, viewerSeatId, events))];
+  return [...redactLog(events, state, viewerSeatId, hidden, hiddenSkillsFor(state, viewerSeatId, events), firstIndex(events, state))];
 }
 
 // The turn as `viewerSeatId` sees it. `playPhaseOver` is there only while a skill acts as the Play Phase ends, so it would
@@ -448,13 +635,13 @@ export function redactStateForSeat(state: GameState, viewerSeatId: string): Game
     ),
     zones: state.zones.map((zone) => redactZone(zone, viewerSeatId, shown)),
     generalSelection: redactSelection(state.generalSelection, viewerSeatId),
-    pendingResponse: maskSkills(maskHiddenCards(hideSecrets(state.pendingResponse), hidden), skills),
+    pendingResponse: maskPending(maskHiddenCards(hideSecrets(state.pendingResponse), hidden), state.pendingResponse, skills),
     ...(state.pendingChoice
-      ? { pendingChoice: maskSkills(redactPendingChoice(hideSecrets(state.pendingChoice), viewerSeatId, hidden), skills) }
+      ? { pendingChoice: maskPending(redactPendingChoice(hideSecrets(state.pendingChoice), viewerSeatId, hidden), state.pendingChoice, skills) }
       : {}),
-    ...(state.pendingSelection ? { pendingSelection: maskSkills(redactPendingSelection(hideSecrets(state.pendingSelection), viewerSeatId, hidden), skills) } : {}),
-    ...(state.pendingArrangement ? { pendingArrangement: maskSkills(state.pendingArrangement, skills) } : {}),
-    ...(state.judgmentView ? { judgmentView: maskSkills(state.judgmentView, skills) } : {}),
-    ...(state.resolutionQueue ? { resolutionQueue: maskSkills(hideCardIds(maskHiddenCards(hideSecrets(state.resolutionQueue), hidden), hidden), skills) } : {}),
+    ...(state.pendingSelection ? { pendingSelection: maskPending(redactPendingSelection(hideSecrets(state.pendingSelection), viewerSeatId, hidden), state.pendingSelection, skills) } : {}),
+    ...(state.pendingArrangement ? { pendingArrangement: maskPending(state.pendingArrangement, state.pendingArrangement, skills) } : {}),
+    ...(state.judgmentView ? { judgmentView: maskPending(state.judgmentView, state.judgmentView, skills) } : {}),
+    ...(state.resolutionQueue ? { resolutionQueue: maskPending(hideCardIds(maskHiddenCards(hideSecrets(state.resolutionQueue), hidden), hidden), state.resolutionQueue, skills) } : {}),
   };
 }
